@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { verifiedCaller } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
+import { buildProposeTool, toRawProposals } from "../_shared/routerTool.ts";
 
 /**
  * agent-route — the agentic router.
@@ -232,7 +233,7 @@ PROJECT MEMBERS (the only people a task can be ASSIGNED to):
 ${memberList}
 ${buildMemorySection(memories)}${roleSection}${hintSection}
 
-Output STRICT JSON of this exact shape (no prose, no markdown):
+Answer by calling the propose_changes tool (never prose). Its arguments have this shape:
 {
   "proposals": [
     {
@@ -246,11 +247,11 @@ Output STRICT JSON of this exact shape (no prose, no markdown):
 }
 
 Allowed action objects:
-- { "type": "update_task", "taskId": "<existing task id>", "changes": { "status"?: string, "title"?: string, "description"?: string, "progress"?: number, "due_date"?: "YYYY-MM-DD", "start_date"?: "YYYY-MM-DD", "budget"?: <number>, "priority"?: "low"|"medium"|"high" } }
+- { "type": "update_task", "taskId": "<existing task id>", "changes": [ { "field": "status"|"title"|"description"|"progress"|"due_date"|"start_date"|"budget"|"priority", "value": <string|number|null> }, ... ] } — one entry per field the note changes; priority is "low"|"medium"|"high", dates "YYYY-MM-DD"
 - { "type": "set_progress", "taskId": "<existing task id>", "progress": <0..100>, "status"?: string }
 - { "type": "create_room", "name": "<room name the user said, e.g. Badrum>" }
 - { "type": "create_task", "roomId"?: "<existing room id>", "roomName"?: "<room name when the room does NOT exist yet — pair with a create_room proposal>", "title": string, "description"?: string }
-- { "type": "create_purchase", "roomId"?: "<existing room id>", "item": string, "quantity"?: number, "unit"?: string }
+- { "type": "create_purchase", "roomId"?: "<existing room id>", "item": string, "quantity"?: number, "unit"?: string } — quantity and unit ONLY when the note states an amount ("tio kvm", "3 hinkar"); "köp spikar" has quantity null, never a guessed number
 - { "type": "log_time", "taskId"?: "<existing task id>", "hours": <number>, "date"?: "YYYY-MM-DD", "description"?: string }
 - { "type": "toggle_checklist", "taskId": "<existing task id>", "itemText": "<the checklist item text, taken from that task's checklist=[...]>", "completed"?: <boolean, default true> }
 - { "type": "create_checklist", "taskId": "<existing task id>", "title"?: string, "items": ["<moment 1>", "<moment 2>", ...] }
@@ -273,11 +274,11 @@ Rules:
 - CHECKLIST AUTHORING: "skapa en checklista på kakelsättningen: primer, tätskikt, kakel, foga" → ONE create_checklist { taskId, items: ["Primer", "Tätskikt", "Kakel", "Foga"] }. Adding single items ("lägg till en punkt…") is ALSO create_checklist (the app appends) — but when the task ALREADY has checklist items (see checklist=[...]), phrase the summary as adding a point ("Lägger till punkten X i …"), NOT as creating a list. Any request to break a task into steps/moments → create_checklist (NEVER toggle_checklist — toggling only ticks items that already exist in checklist=[...]).
 - REMOVING a checklist item ("ta bort punkten primer") → remove_checklist_item { taskId, itemText } — NOT toggle_checklist (unticking is not removing). Unticking ("bocka ur", "var inte klar ändå") → toggle_checklist { completed: false }.
 - PLANNING FIELDS on an existing task → update_task with the matching change (resolve relative dates using TODAY below):
-    "sätt deadline på fredag för kakelsättningen" → { "changes": { "due_date": "<next Friday as YYYY-MM-DD>" } }
-    "målningen ska börja på måndag" → { "changes": { "start_date": "<next Monday>" } }
-    "höj budgeten för golvslipningen till 15000" → { "changes": { "budget": 15000 } }
-    "sätt hög prioritet på kakelsättningen" → { "changes": { "priority": "high" } }
-    "ta bort deadlinen på kakelsättningen" → { "changes": { "due_date": null } } — null CLEARS a field (works for due_date/start_date/budget). Clearing is a normal update_task, never "unknown".
+    "sätt deadline på fredag för kakelsättningen" → changes: [{ "field": "due_date", "value": "<next Friday as YYYY-MM-DD>" }]
+    "målningen ska börja på måndag" → changes: [{ "field": "start_date", "value": "<next Monday>" }]
+    "höj budgeten för golvslipningen till 15000" → changes: [{ "field": "budget", "value": 15000 }]
+    "sätt hög prioritet på kakelsättningen" → changes: [{ "field": "priority", "value": "high" }]
+    "ta bort deadlinen på kakelsättningen" → changes: [{ "field": "due_date", "value": null }] — null CLEARS a field (works for due_date/start_date/budget). Clearing is a normal update_task, never "unknown".
 - ASSIGNMENT to a PERSON: "tilldela målningen till <namn>", "säg åt <namn> att <göra jobbet>", "<namn> ska göra <jobbet>", "ge <namn> uppgiften <jobbet>" → assign_task { taskId, assigneeProfileId } ONLY when <namn> fuzzy-matches the name of a PROJECT MEMBER above (first name alone or small spelling/inflection differences are fine). Pick the task whose work matches the described job, and set matchConfidence + candidateTaskIds like other task-targeting actions. If the named person does NOT match any member — or PROJECT MEMBERS is empty — this is a WORK INSTRUCTION instead: add_note on the matching task (see below). NEVER invent a member id, and NEVER assign to a member whose name was not said.
     Example: PROJECT MEMBERS has name="Ahmed Hassan" and the note is "säg åt Ahmed att fixa eluttagen" → assign_task { taskId: <the electrical task's id>, assigneeProfileId: <Ahmed's member id> } — NOT add_note. Always check PROJECT MEMBERS for the named person BEFORE falling back to add_note.
     Counter-example: "säg åt målaren att taket ska ha två strykningar" — "målaren" is a TRADE WORD, not a member's name → add_note on the painting task, NOT assign_task. NEVER guess which member a trade word refers to; only an explicitly said member name triggers assign_task.
@@ -691,11 +692,15 @@ serve(async (req) => {
         model: "gpt-4o-mini",
         temperature: 0.1,
         max_tokens: 1200,
-        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: buildSystemPrompt(language, rooms, tasks, memories, members, userType, intentHint) },
           { role: "user", content: input.content },
         ],
+        // One forced tool with a strict schema: ids are enums over this project,
+        // so the model cannot propose a task, room or person that does not exist.
+        tools: [buildProposeTool({ rooms, tasks, members, userType })],
+        tool_choice: { type: "function", function: { name: "propose_changes" } },
+        parallel_tool_calls: false,
       }),
     });
 
@@ -708,17 +713,17 @@ serve(async (req) => {
     }
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content ?? "{}";
+    const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments ?? "{}";
 
-    let parsed: { proposals?: RawProposal[] };
+    let rawProposals: RawProposal[];
     try {
-      parsed = JSON.parse(content);
+      rawProposals = toRawProposals(JSON.parse(args)) as RawProposal[];
     } catch {
-      parsed = { proposals: [] };
+      rawProposals = [];
     }
 
     const { proposals, refusals } = normalizeProposals(
-      Array.isArray(parsed.proposals) ? parsed.proposals : [],
+      rawProposals,
       rooms,
       tasks,
       members,

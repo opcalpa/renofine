@@ -1,0 +1,174 @@
+// The router's one tool: propose_changes, with a strict JSON schema.
+//
+// Shared by agent-route (Deno) and evals/run-router.mjs (Node, type stripping),
+// so the eval scores the exact schema production sends. Erasable TypeScript only.
+//
+// Why a schema and not prompt rules: ids are enums over THIS project's tasks,
+// rooms and members, so the model cannot name one that does not exist. A
+// quantity is nullable, so "köp spikar" no longer borrows the prompt example's 10.
+// One tool with a proposals array, not one tool per action: strict schemas are
+// not guaranteed with parallel tool calls, and a single note often yields several
+// proposals (room + task, progress + purchase).
+
+export const PROPOSE_TOOL_NAME = "propose_changes";
+
+// Above this many tasks the enum is dropped (OpenAI caps total enum size);
+// normalizeProposals still turns an unknown id into "unknown".
+const MAX_ENUM_TASKS = 150;
+
+type Json = Record<string, unknown>;
+
+interface RouterToolContext {
+  rooms: { id: string; name?: string }[];
+  tasks: { id: string; title?: string }[];
+  members: { id: string; name?: string }[];
+  userType?: string | null;
+}
+
+const str = { type: "string" };
+const num = { type: "number" };
+const nullable = (schema: Json): Json => ({ anyOf: [schema, { type: "null" }] });
+
+function obj(properties: Json): Json {
+  return { type: "object", properties, required: Object.keys(properties), additionalProperties: false };
+}
+
+function action(type: string, properties: Json): Json {
+  return obj({ type: { type: "string", enum: [type] }, ...properties });
+}
+
+const CHANGE_FIELDS = ["status", "title", "description", "progress", "due_date", "start_date", "budget", "priority"];
+
+export function buildProposeTool({ rooms, tasks, members, userType = null }: RouterToolContext): Json {
+  const hasTasks = tasks.length > 0;
+  const hasRooms = rooms.length > 0;
+  const hasMembers = members.length > 0;
+
+  const defs: Json = {};
+  if (hasTasks) {
+    defs.TaskId = tasks.length <= MAX_ENUM_TASKS
+      ? { type: "string", enum: tasks.map((t) => t.id), description: "An id from TASKS" }
+      : { type: "string", description: "An id from TASKS" };
+  }
+  if (hasRooms) defs.RoomId = { type: "string", enum: rooms.map((r) => r.id), description: "An id from ROOMS" };
+  if (hasMembers) defs.MemberId = { type: "string", enum: members.map((m) => m.id), description: "An id from PROJECT MEMBERS" };
+
+  const taskId = { $ref: "#/$defs/TaskId" };
+  const roomIdOrNull = hasRooms ? nullable({ $ref: "#/$defs/RoomId" }) : { type: "null" };
+  const date = { type: "string", description: "YYYY-MM-DD, taken from the date table" };
+
+  const actions: Json[] = [
+    action("create_room", { name: str }),
+    action("create_task", {
+      roomId: roomIdOrNull,
+      roomName: nullable({ ...str, description: "Room name when the room does NOT exist yet" }),
+      title: str,
+      description: nullable(str),
+    }),
+    action("create_purchase", {
+      roomId: roomIdOrNull,
+      item: str,
+      quantity: nullable({ ...num, description: "Only when the note states an amount; otherwise null" }),
+      unit: nullable(str),
+    }),
+    action("log_time", {
+      taskId: hasTasks ? nullable(taskId) : { type: "null" },
+      hours: num,
+      date: nullable(date),
+      description: nullable(str),
+    }),
+  ];
+  if (hasRooms) actions.push(action("add_note", { target: { type: "string", enum: ["room"] }, targetId: { $ref: "#/$defs/RoomId" }, text: str }));
+  if (hasTasks) {
+    actions.push(
+      action("update_task", {
+        taskId,
+        changes: {
+          type: "array",
+          description: "One entry per field the note changes. value null CLEARS the field (due_date, start_date, budget).",
+          items: obj({
+            field: { type: "string", enum: CHANGE_FIELDS },
+            value: { anyOf: [str, num, { type: "null" }] },
+          }),
+        },
+      }),
+      action("set_progress", { taskId, progress: num, status: nullable(str) }),
+      action("toggle_checklist", { taskId, itemText: str, completed: nullable({ type: "boolean" }) }),
+      action("create_checklist", { taskId, title: nullable(str), items: { type: "array", items: str } }),
+      action("remove_checklist_item", { taskId, itemText: str }),
+      action("add_note", { target: { type: "string", enum: ["task"] }, targetId: taskId, text: str }),
+    );
+    if (hasMembers) actions.push(action("assign_task", { taskId, assigneeProfileId: { $ref: "#/$defs/MemberId" } }));
+  }
+  if (!userType || userType === "contractor") {
+    actions.push(
+      action("open_feature", { feature: { type: "string", enum: ["new_quote", "new_invoice", "new_ata"] }, label: str }),
+      action("set_default_rate", {
+        field: { type: "string", enum: ["hourly_rate", "markup_percent", "material_markup_percent"] },
+        value: num,
+      }),
+    );
+  }
+
+  // Most specific first: with the project-wide note listed before the room and
+  // task notes, the model saved a room instruction on both (3 of 6 runs, 4 nov).
+  actions.push(
+    action("add_note", { target: { type: "string", enum: ["project"] }, targetId: str, text: str }),
+    action("unknown", { rawText: str, reason: str }),
+  );
+
+  const proposal = obj({
+    summary: str,
+    confidence: num,
+    action: { anyOf: actions },
+    matchConfidence: nullable({ ...num, description: "For task-targeting actions: how sure taskId is the RIGHT task" }),
+    candidateTaskIds: { type: "array", items: hasTasks ? taskId : str, description: "Up to 3 existing task ids that could be meant" },
+  });
+
+  const parameters: Json = { ...obj({ proposals: { type: "array", items: proposal } }) };
+  if (Object.keys(defs).length) parameters.$defs = defs;
+
+  return {
+    type: "function",
+    function: {
+      name: PROPOSE_TOOL_NAME,
+      description: "Propose the changes the user's note asks for. The user confirms each one before anything is applied.",
+      strict: true,
+      parameters,
+    },
+  };
+}
+
+// Tool arguments → the RawProposal shape normalizeProposals has always read.
+// Strict mode sends every optional field as null; null means "not said", so it
+// is dropped. The one place null means something is update_task.changes, where
+// it is an explicit entry ({ field: "due_date", value: null } clears the date).
+export function toRawProposals(args: unknown): Json[] {
+  const list = (args as { proposals?: unknown })?.proposals;
+  if (!Array.isArray(list)) return [];
+  return list.map((p) => {
+    const { action = {}, matchConfidence, ...rest } = (p ?? {}) as Json & { action?: Json };
+    const clean: Json = {};
+    for (const [k, v] of Object.entries(action as Json)) {
+      if (v === null) continue;
+      if (k === "changes" && Array.isArray(v)) clean.changes = changesToObject(v);
+      else clean[k] = v;
+    }
+    const out: Json = { ...rest, action: clean };
+    if (matchConfidence !== null && matchConfidence !== undefined) out.matchConfidence = matchConfidence;
+    return out;
+  });
+}
+
+function changesToObject(entries: unknown[]): Json {
+  const out: Json = {};
+  for (const e of entries) {
+    const { field, value } = (e ?? {}) as { field?: string; value?: unknown };
+    if (!field || !CHANGE_FIELDS.includes(field)) continue;
+    const numeric = field === "progress" || field === "budget";
+    out[field] = numeric && typeof value === "string" && value.trim() !== "" && !Number.isNaN(Number(value))
+      ? Number(value)
+      : value;
+  }
+  return out;
+}

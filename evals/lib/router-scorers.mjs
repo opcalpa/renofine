@@ -66,6 +66,23 @@ function matches(expected, action) {
   return true;
 }
 
+// A quantity on a purchase must come from the note. The model has copied the
+// prompt's example ("tio kvm klinker" → 10) onto notes that name no amount.
+const SV_NUMBERS = {
+  1: ["en", "ett", "ena"], 2: ["två", "par"], 3: ["tre"], 4: ["fyra"], 5: ["fem"], 6: ["sex"], 7: ["sju"],
+  8: ["åtta"], 9: ["nio"], 10: ["tio"], 11: ["elva"], 12: ["tolv", "dussin"], 15: ["femton"], 20: ["tjugo"],
+  25: ["tjugofem"], 30: ["trettio"], 40: ["fyrtio"], 50: ["femtio"], 100: ["hundra", "etthundra"],
+};
+
+function noteStatesQuantity(note, quantity) {
+  const n = Number(quantity);
+  if (!Number.isFinite(n)) return false;
+  const text = String(note).toLowerCase();
+  const digits = String(n).replace(".", "[.,]");
+  if (new RegExp(`(^|[^\\d])${digits}([^\\d]|$)`).test(text)) return true;
+  return (SV_NUMBERS[n] || []).some((w) => new RegExp(`(^|[^\\p{L}])${w}([^\\p{L}]|$)`, "u").test(text));
+}
+
 export function scoreRouterCase(c, context, proposals) {
   const taskIds = new Set(context.tasks.map((t) => t.id));
   const roomIds = new Set(context.rooms.map((r) => r.id));
@@ -86,6 +103,13 @@ export function scoreRouterCase(c, context, proposals) {
 
   const critical = [];
   for (const inv of inventedIds) critical.push(`invented ${inv}`);
+
+  for (const p of actionable) {
+    const q = p.action.quantity;
+    if (p.action.type === "create_purchase" && q != null && !noteStatesQuantity(c.input, q)) {
+      critical.push(`invented quantity ${q} (not in the note)`);
+    }
+  }
 
   // forbidden task ids (wrong-room / wrong-task traps)
   const forbid = new Set(c.forbidTaskIds || []);

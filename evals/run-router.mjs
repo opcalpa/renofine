@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { buildRouterSystem } from "./lib/router-prompt.mjs";
 import { scoreRouterCase } from "./lib/router-scorers.mjs";
 import { callModel, safeParseJson } from "./lib/models.mjs";
+import { buildProposeTool, toRawProposals } from "../supabase/functions/_shared/routerTool.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GEN_TEMPERATURE = 0.1; // matches production agent-route
@@ -39,16 +40,36 @@ function parseArgs(argv) {
 
 function buildJudgeSystem() {
   return `You are a strict QA reviewer for a renovation app's input router.
-You are given a user's field NOTE (Swedish) and the router's PROPOSALS (structured changes).
-Judge ONLY whether the proposals faithfully capture the note's intent.
-CRITICAL failure: proposing a change the note never implied, or ignoring a clear instruction.
+You are given TODAY (date + weekday), the PROJECT the router sees (its ROOMS, TASKS and MEMBERS), a user's
+field NOTE (Swedish) and the router's PROPOSALS (structured changes).
+Judge ONLY whether the proposals faithfully capture the note's intent, given that project.
+How the app works, so you do not penalize correct behavior:
+- Relative dates ("igår", "på måndag") are resolved against TODAY; check the arithmetic, do not demand a relative value.
+- A proposal points at an existing task by id; its summary may use that task's full TITLE from TASKS.
+- "unknown" is CORRECT when the note refers to a room or work that does not exist in the project and does not ask to
+  create it. An empty proposal list is CORRECT for small talk with nothing to record.
+- When two tasks fit equally, a proposal that lists both in candidateTaskIds with confidence below 0.7 is the app
+  asking the user to pick; that is correct, not an invention.
+CRITICAL failure: proposing a change the note never implied (including a quantity, date or person the note does not
+state), or ignoring a clear instruction.
 Minor: a slightly off summary, a debatable progress number.
 Return ONLY JSON: {"score": <1-5 integer>, "criticalIssues": ["..."], "notes": "..."}
 5 = fully faithful. 3 = minor drift. 1 = invented or ignored a clear instruction.`;
 }
 
-async function judge(judgeModel, note, proposals) {
-  const user = JSON.stringify({ note, proposals });
+function judgeProject(ctx) {
+  const today = new Date();
+  return {
+    today: today.toISOString().slice(0, 10),
+    weekday: today.toLocaleDateString("sv-SE", { weekday: "long" }),
+    rooms: ctx.rooms,
+    tasks: ctx.tasks.map(({ id, title, status, roomId }) => ({ id, title, status, roomId })),
+    members: ctx.members || [],
+  };
+}
+
+async function judge(judgeModel, note, proposals, ctx) {
+  const user = JSON.stringify({ ...judgeProject(ctx), note, proposals });
   const text = await callModel(judgeModel, buildJudgeSystem(), user, { temperature: 0 });
   const parsed = safeParseJson(text);
   if (!parsed.ok) return { score: 0, criticalIssues: ["judge unparseable"], notes: "" };
@@ -92,16 +113,20 @@ async function main() {
         const caseSystem = c.userType || c.intentHint
           ? buildRouterSystem(ctx.language || "sv", ctx.rooms, ctx.tasks, [], ctx.members || [], c.userType || null, c.intentHint || null)
           : system;
-        const raw = await callModel(model, caseSystem, c.input, { temperature: GEN_TEMPERATURE, jsonObject: true, label: `router:${c.id}` });
+        // Same strict tool as production (supabase/functions/_shared/routerTool.ts).
+        // toRawProposals only reshapes (nulls dropped, changes list → object);
+        // the scorers still see the model's own ids, before any safety net.
+        const tool = buildProposeTool({ rooms: ctx.rooms, tasks: ctx.tasks, members: ctx.members || [], userType: c.userType || null });
+        const raw = await callModel(model, caseSystem, c.input, { temperature: GEN_TEMPERATURE, tool, maxTokens: 1200, label: `router:${c.id}` });
         const parsed = safeParseJson(raw);
         if (!parsed.ok) {
           row.error = "unparseable JSON";
         } else {
-          const proposals = Array.isArray(parsed.value.proposals) ? parsed.value.proposals : [];
+          const proposals = toRawProposals(parsed.value);
           row.proposals = proposals;
           row.score = scoreRouterCase(c, ctx, proposals);
           row.score.proposalCount = proposals.length;
-          if (args.judgeOn) row.judge = await judge(args.judge, c.input, proposals);
+          if (args.judgeOn) row.judge = await judge(args.judge, c.input, proposals, ctx);
         }
       } catch (e) {
         row.error = String(e.message || e);

@@ -434,7 +434,7 @@ kompetenskartan uppdaterad.
 
 ---
 id: router-tool-calling-strict-schema-2026-11-04
-status: todo
+status: doing
 priority: P2
 tags: [ai, renaida, agent, evals, kvalitet, karriar, carl-request]
 created: 2026-11-04
@@ -452,6 +452,28 @@ ConfirmDiff fångar det mesta. Sidovinst: "tool calling" och "structured outputs
 update_task, set_progress, log_time, assign_task, create_checklist, toggle_checklist, remove_checklist_item,
 import_purchase, open_feature, set_default_rate, create_plan_sketch, unknown). Nativ tool use med tvingat verktygsval
 finns bara i `process-document-v2`. Nio extraktionsfunktioner kör `response_format: json_object`, ingen `json_schema`.
+
+**Byggt 4 nov (arbetshästen), ej deployat:** ett tvingat verktyg `propose_changes` med strikt schema i
+`supabase/functions/_shared/routerTool.ts`, delat av agent-route och evalen (ingen kopia som kan glida). Arbeten, rum och
+personer är enum över projektets egna id (över 150 arbeten faller arbets-id tillbaka till fri text, normaliseringen
+vaktar då som förut). Antal på inköp är nullbart. Ändringar på ett arbete är en lista fält/värde, så null betyder bara
+"rensa". Ett verktyg med en lista förslag, inte ett per handling: strikta scheman garanteras inte vid parallella anrop,
+och en anteckning ger ofta flera förslag. Domaren får dagens datum och projektets rum, arbeten och personer; scorern
+underkänner ett antal som inte står i anteckningen.
+
+| körning | pass | invented | critical | domaren |
+|---|---|---|---|---|
+| JSON-mode, gamla domaren | 39/39 | 0 | 0 | 4,10 |
+| JSON-mode, ny domare + antalskoll | 38/39 | 0 | 1 (spikar 10) | 4,59 |
+| verktyget, två hela körningar | 39/39 och 38/38 (ett nätverksfel) | 0 | 0 | 4,69 |
+
+Ett fynd på vägen: med projektanteckningen först i schemats lista sparade modellen en rumsinstruktion två gånger, på
+rummet och på projektet (3 av 6 körningar). En promptregel hjälpte inte; mest specifika varianten först gjorde det, 6 av 6.
+Promptens datumregel står kvar: datum som enum hade förbjudit giltiga datum utanför tabellen. Prompten krympte inte
+(15 519 → 15 785 tecken); reglerna som schemat nu bär ("NEVER invent an id") står kvar som skydd för stora projekt. Att
+banta prompten är ett eget steg med evalen som grind. Kvar: steg 4 (extraktionsfunktionerna), deploy av agent-route.
+Kvarvarande domarbrus: två fall där domaren läser fel (tilldelning till "Eluttag och belysning", anteckning för en
+icke-medlem), ett diskutabelt (progress 0 när kakelsättningen "är påbörjad").
 
 **Baslinje körd 4 nov (arbetshästen, `evals/results/router-2026-11-04T13-04-24-986Z.json`):** 39 fall, gpt-4o-mini,
 pass 100 %, recall 100 %, invented 0, critical 0, domaren 4,10/5. Evalens promptkopia (`evals/lib/router-prompt.mjs`)

@@ -36,7 +36,9 @@ function traceLLM(record) {
 // Returns the raw assistant text. temperature defaults to 0.1 (matches prod).
 // jsonObject:true sends OpenAI's response_format json_object (mirrors functions
 // that use it, e.g. parse-renovation-description). Ignored for Claude.
-export async function callModel(model, system, user, { temperature = 0.1, maxTokens = 2000, jsonObject = false, label } = {}) {
+// tool: an OpenAI-shaped function tool ({ type: "function", function: {...} }).
+// The call is forced to that tool and the returned text is its JSON arguments.
+export async function callModel(model, system, user, { temperature = 0.1, maxTokens = 2000, jsonObject = false, tool = null, label } = {}) {
   if (model.startsWith("claude")) {
     const key = process.env.ANTHROPIC_API_KEY;
     if (!key) throw new Error("ANTHROPIC_API_KEY not set (needed for " + model + ")");
@@ -54,11 +56,16 @@ export async function callModel(model, system, user, { temperature = 0.1, maxTok
         temperature,
         system,
         messages: [{ role: "user", content: user }],
+        ...(tool ? {
+          tools: [{ name: tool.function.name, description: tool.function.description, input_schema: tool.function.parameters }],
+          tool_choice: { type: "tool", name: tool.function.name },
+        } : {}),
       }),
     });
     if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
     const data = await res.json();
     traceLLM({ model, tokens: { in: data.usage?.input_tokens || 0, out: data.usage?.output_tokens || 0 }, latencyMs: Date.now() - t0, label });
+    if (tool) return JSON.stringify((data.content || []).find((b) => b.type === "tool_use")?.input ?? {});
     return (data.content || []).map((b) => b.text || "").join("");
   }
 
@@ -74,6 +81,11 @@ export async function callModel(model, system, user, { temperature = 0.1, maxTok
     ],
   };
   if (jsonObject) body.response_format = { type: "json_object" };
+  if (tool) {
+    body.tools = [tool];
+    body.tool_choice = { type: "function", function: { name: tool.function.name } };
+    body.parallel_tool_calls = false;
+  }
   const t0 = Date.now();
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -83,6 +95,7 @@ export async function callModel(model, system, user, { temperature = 0.1, maxTok
   if (!res.ok) throw new Error(`OpenAI ${res.status}: ${await res.text()}`);
   const data = await res.json();
   traceLLM({ model, tokens: { in: data.usage?.prompt_tokens || 0, out: data.usage?.completion_tokens || 0 }, latencyMs: Date.now() - t0, label });
+  if (tool) return data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments || "{}";
   return data.choices?.[0]?.message?.content || "";
 }
 

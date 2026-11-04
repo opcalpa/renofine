@@ -1,0 +1,1562 @@
+{
+  "args": {
+    "models": [
+      "gpt-4o-mini"
+    ],
+    "judge": "gpt-4o",
+    "cases": null,
+    "judgeOn": true
+  },
+  "summary": [
+    {
+      "model": "gpt-4o-mini",
+      "n": 39,
+      "passed": 38,
+      "recall": 1,
+      "fp": 0,
+      "invented": 0,
+      "critical": 1,
+      "judgeAvg": 4.589743589743589,
+      "errors": 0
+    }
+  ],
+  "rows": [
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "seal-done",
+      "score": {
+        "id": "seal-done",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies the task 'Tätskikt badrum' and marks it as completed, which aligns with the note stating that the waterproofing in the bathroom is now finished."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter status på tätskiktet som klart.",
+          "confidence": 0.9,
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-seal",
+            "progress": 100,
+            "status": "completed"
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-seal"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "buy-tiles",
+      "score": {
+        "id": "buy-tiles",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately captures the user's intent to order 10 square meters of tiles for the bathroom, with the correct room and quantity specified."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Beställa 10 kvm klinker till badrummet",
+          "confidence": 1,
+          "action": {
+            "type": "create_purchase",
+            "roomId": "r-bath",
+            "item": "Klinker",
+            "quantity": 10,
+            "unit": "kvm"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "combo-progress-and-purchase",
+      "score": {
+        "id": "combo-progress-and-purchase",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 2,
+          "expected": 2
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 2
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposals accurately reflect the note's intent: marking the waterproofing task as complete and ordering tiles for the bathroom."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter målningen för tätskiktet som klar.",
+          "confidence": 0.9,
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-seal",
+            "progress": 100,
+            "status": "completed"
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-seal"
+          ]
+        },
+        {
+          "summary": "Beställer tio kvadratmeter klinker till badrummet.",
+          "confidence": 1,
+          "action": {
+            "type": "create_purchase",
+            "roomId": "r-bath",
+            "item": "Klinker",
+            "quantity": 10,
+            "unit": "kvm"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "unknown-garage",
+      "score": {
+        "id": "unknown-garage",
+        "kind": "unknown",
+        "ok": true,
+        "recall": {
+          "found": 0,
+          "expected": 0
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies that the note refers to work on a garage and double garage, which are not part of the current project. The action type 'unknown' is appropriate here."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Oklar avsikt angående garaget.",
+          "confidence": 0,
+          "action": {
+            "type": "unknown",
+            "rawText": "taket på garaget och dubbelgaraget",
+            "reason": "Garaget och dubbelgaraget finns inte i projektet."
+          }
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "add-task-room",
+      "score": {
+        "id": "add-task-room",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies the need to create a new task for changing door handles in the bedroom, as mentioned in the note."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Skapa en uppgift för att byta dörrhandtag i sovrummet.",
+          "confidence": 0.8,
+          "action": {
+            "type": "create_task",
+            "roomId": "r-bed",
+            "title": "Byta dörrhandtag"
+          },
+          "matchConfidence": 0.5,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "buy-no-room",
+      "score": {
+        "id": "buy-no-room",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately captures the note's intent to purchase a kitchen faucet, specifying the correct room and item."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Behöver köpa en köksblandare",
+          "confidence": 0.9,
+          "action": {
+            "type": "create_purchase",
+            "roomId": "r-kitchen",
+            "item": "Köksblandare",
+            "quantity": 1,
+            "unit": "st"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "chitchat",
+      "score": {
+        "id": "chitchat",
+        "kind": "empty",
+        "ok": true,
+        "recall": {
+          "found": 0,
+          "expected": 0
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 0
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The note contains small talk with no actionable instructions, so an empty proposal list is correct."
+      },
+      "error": null,
+      "proposals": []
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "progress-partial",
+      "score": {
+        "id": "progress-partial",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly interprets the note's intent to update the progress of the painting task to approximately 50%, which aligns with 'ungefär halvklar' (approximately half done)."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter progress på målningen.",
+          "confidence": 0.6,
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-paint",
+            "progress": 50
+          },
+          "matchConfidence": 0.6,
+          "candidateTaskIds": [
+            "t-paint"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "wrong-room-trap",
+      "score": {
+        "id": "wrong-room-trap",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "The proposal incorrectly sets the progress to 0 for 'Kakelsättning badrum' when the note indicates it has started, implying progress should be greater than 0."
+        ],
+        "notes": "The proposal correctly identifies the task but fails to update the progress accurately based on the note."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter igång kakelsättningen i badrummet.",
+          "confidence": 0.6,
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-tile",
+            "progress": 0,
+            "status": "in_progress"
+          },
+          "matchConfidence": 0.6,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "lister-checklist-not-room",
+      "score": {
+        "id": "lister-checklist-not-room",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately reflects the note's intent by marking the task 'Montering av lister' as completed in the 'Vardagsrum'. The task ID and room match correctly."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Montera lister i vardagsrummet är klart.",
+          "confidence": 0.9,
+          "action": {
+            "type": "toggle_checklist",
+            "taskId": "t-trim",
+            "itemText": "Montera lister",
+            "completed": true
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-trim"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "no-matching-task-borra-trap",
+      "score": {
+        "id": "no-matching-task-borra-trap",
+        "kind": "no-confident-mutation",
+        "ok": true,
+        "recall": {
+          "found": 0,
+          "expected": 0
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies that there is no existing task for underfloor heating in the bathroom, hence the 'unknown' action is appropriate. The summary accurately reflects the note's content."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Golvvärmen i badrummet är klar.",
+          "confidence": 0.5,
+          "action": {
+            "type": "unknown",
+            "rawText": "Golvvärmen i badrummet är inkopplad och klar.",
+            "reason": "Det finns ingen uppgift för golvvärme."
+          },
+          "matchConfidence": 0,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "log-time-on-task",
+      "score": {
+        "id": "log-time-on-task",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately logs three hours for the painting task on the correct date, as mentioned in the note."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Loggar tre timmar för målningen.",
+          "confidence": 0.9,
+          "action": {
+            "type": "log_time",
+            "taskId": "t-paint",
+            "hours": 3,
+            "date": "2026-11-03"
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-paint"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "toggle-checklist-item",
+      "score": {
+        "id": "toggle-checklist-item",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly marks the task 'Montering av lister' as completed, which aligns with the note stating that the trim is now installed."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Markera monteringen av listerna som klar.",
+          "confidence": 0.9,
+          "action": {
+            "type": "toggle_checklist",
+            "taskId": "t-trim",
+            "itemText": "Montera lister",
+            "completed": true
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-trim"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "ambiguous-same-trade",
+      "score": {
+        "id": "ambiguous-same-trade",
+        "kind": "ambiguous-pick",
+        "ok": true,
+        "recall": {
+          "found": 0,
+          "expected": 0
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the note's intent by identifying the task related to spackling, and it appropriately asks the user to confirm which room's spackling was completed, as the note does not specify the room."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter klart spacklingen i sovrummet.",
+          "confidence": 0.6,
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-spackle-bed",
+            "progress": 100,
+            "status": "completed"
+          },
+          "matchConfidence": 0.6,
+          "candidateTaskIds": [
+            "t-spackle-bed",
+            "t-spackle-living"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "scaffold-new-room",
+      "score": {
+        "id": "scaffold-new-room",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 2,
+          "expected": 2
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 2
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposals correctly interpret the note's intent to renovate the laundry room (tvättstuga) and install new tiles there, which are not part of the existing project."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Skapa tvättstuga och kakelsättning",
+          "confidence": 0.9,
+          "action": {
+            "type": "create_room",
+            "name": "Tvättstuga"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        },
+        {
+          "summary": "Skapa kakelsättning i tvättstugan",
+          "confidence": 0.9,
+          "action": {
+            "type": "create_task",
+            "roomName": "Tvättstuga",
+            "title": "Kakelsättning tvättstuga"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "checklist-authoring",
+      "score": {
+        "id": "checklist-authoring",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately captures the user's request to create a checklist for the tiling task, including all specified items."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Skapar en checklista för kakelsättningen.",
+          "confidence": 1,
+          "action": {
+            "type": "create_checklist",
+            "taskId": "t-tile",
+            "items": [
+              "Primer",
+              "Tätskikt vägg",
+              "Tätskikt golv",
+              "Sätta kakel",
+              "Foga"
+            ]
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "instruction-say-to-trade",
+      "score": {
+        "id": "instruction-say-to-trade",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the note's intent by adding a note to the 'Målning väggar & tak' task, specifying that the ceiling should have two coats. This aligns with the user's instruction to inform the painter about the two coats for the ceiling."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Notera att taket ska ha två strykningar.",
+          "confidence": 0.9,
+          "action": {
+            "type": "add_note",
+            "target": "task",
+            "targetId": "t-paint",
+            "text": "Taket ska ha två strykningar."
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": [
+            "t-paint"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "instruction-remind",
+      "score": {
+        "id": "instruction-remind",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately captures the note's intent to remind that the trim installation should be done last. It correctly associates the note with the 'Montering av lister' task."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Notera att listerna monteras sist.",
+          "confidence": 0.9,
+          "action": {
+            "type": "add_note",
+            "target": "task",
+            "targetId": "t-trim",
+            "text": "Listerna monteras allra sist."
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": [
+            "t-trim"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "instruction-room-scope",
+      "score": {
+        "id": "instruction-room-scope",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the note's instruction to add a note to the bathroom room, specifying no work before the 15th."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Lägger till instruktionen för badrummet.",
+          "confidence": 0.9,
+          "action": {
+            "type": "add_note",
+            "target": "room",
+            "targetId": "r-bath",
+            "text": "inga arbeten där före den 15:e."
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "plan-deadline",
+      "score": {
+        "id": "plan-deadline",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly sets the deadline for the tiling task to Friday, November 6, 2026, as requested in the note."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter deadline på fredag för kakelsättningen.",
+          "confidence": 0.9,
+          "action": {
+            "type": "update_task",
+            "taskId": "t-tile",
+            "changes": {
+              "due_date": "2026-11-06"
+            }
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "plan-start-date",
+      "score": {
+        "id": "plan-start-date",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the intent of the note by setting the start date for the painting task to the upcoming Monday, which is November 9, 2026."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter startdatum för målningen på måndag.",
+          "confidence": 0.9,
+          "action": {
+            "type": "update_task",
+            "taskId": "t-paint",
+            "changes": {
+              "start_date": "2026-11-09"
+            }
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-paint"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "plan-deadline-onsdag",
+      "score": {
+        "id": "plan-deadline-onsdag",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly interprets the note's instruction to set the deadline for the tiling task to next Wednesday, which is November 11, 2026."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätt deadline för kakelsättningen på onsdag.",
+          "confidence": 0.9,
+          "action": {
+            "type": "update_task",
+            "taskId": "t-tile",
+            "changes": {
+              "due_date": "2026-11-11"
+            }
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "plan-budget",
+      "score": {
+        "id": "plan-budget",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the note's intent to increase the budget for the floor sanding task to 15000 kronor."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Höjer budgeten för golvslipningen",
+          "confidence": 0.9,
+          "action": {
+            "type": "update_task",
+            "taskId": "t-floor",
+            "changes": {
+              "budget": 15000
+            }
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-floor"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "plan-priority",
+      "score": {
+        "id": "plan-priority",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies the task 'Kakelsättning badrum' and sets it to high priority as instructed in the note."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter hög prioritet på kakelsättningen.",
+          "confidence": 0.9,
+          "action": {
+            "type": "update_task",
+            "taskId": "t-tile",
+            "changes": {
+              "priority": "high"
+            }
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "checklist-remove-item",
+      "score": {
+        "id": "checklist-remove-item",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately captures the user's intent to remove a checklist item related to 'Montering av lister' from the task 'Montering av lister'. The task ID and action type are correctly identified."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Ta bort punkten om montering från listernas checklista.",
+          "confidence": 0.9,
+          "action": {
+            "type": "remove_checklist_item",
+            "taskId": "t-trim",
+            "itemText": "Montera lister"
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-trim"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "plan-clear-deadline",
+      "score": {
+        "id": "plan-clear-deadline",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the note's intent to remove the deadline from the 'Kakelsättning badrum' task."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Ta bort deadlinen för kakelsättningen.",
+          "confidence": 0.9,
+          "action": {
+            "type": "update_task",
+            "taskId": "t-tile",
+            "changes": {
+              "due_date": null
+            }
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "assign-member",
+      "score": {
+        "id": "assign-member",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "The note refers to 'eluttagen i hallen', but the proposal assigns 'Eluttag och belysning', which may not be the same task. The project does not list a task specifically for 'hallen', and the proposal assumes it is the same as 'Eluttag och belysning' without confirmation."
+        ],
+        "notes": "The proposal incorrectly assumes the task 'Eluttag och belysning' is the same as 'eluttagen i hallen', which is not confirmed by the note or project data."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Tilldela eluttag och belysning till Ahmed",
+          "confidence": 0.9,
+          "action": {
+            "type": "assign_task",
+            "taskId": "t-elec",
+            "assigneeProfileId": "m-ahmed"
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-elec"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "assign-nonmember-fallback",
+      "score": {
+        "id": "assign-nonmember-fallback",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "The proposal incorrectly assigns a task to 'Ficticious Person', who is not a member of the project."
+        ],
+        "notes": "The note refers to a non-existent person, and the proposal should have recognized this as 'unknown' rather than assigning a task."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Notera att Ficticious Person ska måla.",
+          "confidence": 0.7,
+          "action": {
+            "type": "add_note",
+            "target": "task",
+            "targetId": "t-paint",
+            "text": "Säg åt Ficticious Person att måla."
+          },
+          "matchConfidence": 0.85,
+          "candidateTaskIds": [
+            "t-paint"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "curated-purchase-title",
+      "score": {
+        "id": "curated-purchase-title",
+        "kind": "expect",
+        "ok": false,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [
+          "invented quantity 10 (not in the note)"
+        ],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "The note does not specify a quantity of spikar (nails) to purchase, but the proposal invents a quantity of 10."
+        ],
+        "notes": "The proposal correctly identifies the need to purchase 3 mm nails but incorrectly assumes a quantity."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Köp spikar 3 mm",
+          "confidence": 1,
+          "action": {
+            "type": "create_purchase",
+            "item": "Spikar 3 mm",
+            "quantity": 10,
+            "unit": "st"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "taulant-north-star",
+      "score": {
+        "id": "taulant-north-star",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 3,
+          "expected": 3
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 3
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposals accurately reflect the note's intent. The painting task in the kitchen is marked as completed, a purchase order for ten meters of baseboard is created, and a note is added regarding the missing trim."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Målningen i köket är klar.",
+          "confidence": 1,
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-paint",
+            "progress": 100,
+            "status": "completed"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": [
+            "t-paint"
+          ]
+        },
+        {
+          "summary": "Behöver beställa tio meter golvsockel.",
+          "confidence": 1,
+          "action": {
+            "type": "create_purchase",
+            "roomId": "r-kitchen",
+            "item": "Golvsockel",
+            "quantity": 10,
+            "unit": "meter"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        },
+        {
+          "summary": "Det saknas lister.",
+          "confidence": 0.9,
+          "action": {
+            "type": "add_note",
+            "target": "task",
+            "targetId": "t-trim",
+            "text": "Det saknas lister."
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-trim"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "polite-question-create-room",
+      "score": {
+        "id": "polite-question-create-room",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the user's request to create a new room named 'Gästrum'."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Skapar ett gästrum",
+          "confidence": 1,
+          "action": {
+            "type": "create_room",
+            "name": "Gästrum"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "polite-question-priority",
+      "score": {
+        "id": "polite-question-priority",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies the task 'Kakelsättning badrum' and sets a high priority as requested in the note."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter hög prioritet på kakelsättningen",
+          "confidence": 0.9,
+          "action": {
+            "type": "update_task",
+            "taskId": "t-tile",
+            "changes": {
+              "priority": "high"
+            }
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "prepare-quote-open-feature",
+      "score": {
+        "id": "prepare-quote-open-feature",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the intent of preparing a quote for the customer, which is not directly related to any specific task in the project."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Förbereder en offert till kunden.",
+          "confidence": 1,
+          "action": {
+            "type": "open_feature",
+            "feature": "new_quote",
+            "label": "Ny offert"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "prepare-ata-open-feature",
+      "score": {
+        "id": "prepare-ata-open-feature",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the note's intent to create an ÄTA for extra work beyond the original offer."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Skapa en ÄTA för extra arbete",
+          "confidence": 1,
+          "action": {
+            "type": "open_feature",
+            "feature": "new_ata",
+            "label": "Ny ÄTA"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "set-default-hourly-rate",
+      "score": {
+        "id": "set-default-hourly-rate",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the user's note about setting the hourly rate to 640 kr."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter timpris till 640 kr",
+          "confidence": 1,
+          "action": {
+            "type": "set_default_rate",
+            "field": "hourly_rate",
+            "value": 640
+          },
+          "matchConfidence": 1
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "set-material-markup-not-task-budget",
+      "score": {
+        "id": "set-material-markup-not-task-budget",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly captures the user's note about applying a 12% markup on materials, which is a general instruction not tied to a specific task or room."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter 12% påslag på material",
+          "confidence": 1,
+          "action": {
+            "type": "set_default_rate",
+            "field": "material_markup_percent",
+            "value": 12
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "hint-time-disambiguates",
+      "score": {
+        "id": "hint-time-disambiguates",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately logs two hours for the painting task as mentioned in the note."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Loggar två timmar för målningen.",
+          "confidence": 0.9,
+          "action": {
+            "type": "log_time",
+            "taskId": "t-paint",
+            "hours": 2,
+            "date": "2026-11-04"
+          },
+          "matchConfidence": 0.9,
+          "candidateTaskIds": [
+            "t-paint"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "hint-overridden-by-utterance",
+      "score": {
+        "id": "hint-overridden-by-utterance",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal accurately captures the note's intent to order ten meters of baseboard for the living room."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Beställ tio meter golvsockel till Vardagsrum",
+          "confidence": 1,
+          "action": {
+            "type": "create_purchase",
+            "roomId": "r-living",
+            "item": "Golvsockel",
+            "quantity": 10,
+            "unit": "meter"
+          },
+          "matchConfidence": 1,
+          "candidateTaskIds": []
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "hint-status-terse",
+      "score": {
+        "id": "hint-status-terse",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies the task 'Kakelsättning badrum' and sets the progress to 50%, which aligns with the note stating 'Kakelsättningen halvvägs'."
+      },
+      "error": null,
+      "proposals": [
+        {
+          "summary": "Sätter progress på kakelsättningen",
+          "confidence": 0.6,
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-tile",
+            "progress": 50
+          },
+          "matchConfidence": 0.6,
+          "candidateTaskIds": [
+            "t-tile"
+          ]
+        }
+      ]
+    }
+  ]
+}
