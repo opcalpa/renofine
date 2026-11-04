@@ -89,6 +89,9 @@ export async function sendReturnLink(email: string, path: string): Promise<boole
   return !error;
 }
 
+/** Set for the rest of the browser session once the wall has saved a guest's projects. */
+export const GUEST_JUST_SAVED_KEY = 'rf:guest-just-saved';
+
 export type SaveGuestProjectResult =
   /** `projectId`: where the page the guest stood on lives now (null when they had none open). */
   | { status: 'saved'; projectId: string | null; emailed: boolean }
@@ -113,5 +116,6 @@ export async function saveGuestProjectsByEmail(email: string, openGuestProjectId
   if (moved.errors.length > 0) console.error('saveGuestProjectsByEmail: partly moved', moved.errors);
   const projectId = (openGuestProjectId && moved.projectIds[openGuestProjectId]) || moved.newProjectIds[0] || null;
   const emailed = user.signedIn ? false : await sendReturnLink(email, projectId ? `/projects/${projectId}` : '/projects');
+  try { sessionStorage.setItem(GUEST_JUST_SAVED_KEY, '1'); } catch { /* storage blocked: the household question just comes now */ }
   return { status: 'saved', projectId, emailed };
 }

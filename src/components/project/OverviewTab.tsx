@@ -39,6 +39,7 @@ import { HomeownerPlanningView } from "./overview/HomeownerPlanningView";
 import { GuestPlanningSection } from "./overview/GuestPlanningSection";
 import { ProjectHeader } from "./overview/ProjectHeader";
 import { HouseholdRotDialog } from "./overview/HouseholdRotDialog";
+import { GUEST_JUST_SAVED_KEY } from "@/services/guestAccount";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CompletedProjectSummary } from "./overview/CompletedProjectSummary";
@@ -164,6 +165,11 @@ const OverviewTab = ({
   // Check if household ROT dialog should show (once for homeowners)
   useEffect(() => {
     if (!isHomeowner || !isProjectOwner || isGuest) return;
+    // Not in the visit where the guest's wall just saved the project: the saved project and its mail come
+    // first, the household question the next time (beslut 4 nov, one next thing).
+    let justSaved = false;
+    try { justSaved = sessionStorage.getItem(GUEST_JUST_SAVED_KEY) === "1"; } catch { /* storage blocked */ }
+    if (justSaved) return;
     const checkHousehold = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
