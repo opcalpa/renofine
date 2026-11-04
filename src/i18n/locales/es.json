@@ -144,7 +144,7 @@
       "plan": {
         "title": "El plano",
         "body": "Dibuja la vivienda con medidas reales o sube el plano del agente o del arquitecto. La vista de pared muestra dónde van muebles, azulejos y enchufes.",
-        "try": "Pasa el ratón sobre una habitación, o cambia a Pared y 3D."
+        "try": "Arrastra una pared y mira cómo se recalculan suelo y paredes, o cambia a Pared y 3D."
       },
       "budget": {
         "title": "El presupuesto, estancia por estancia",
@@ -181,7 +181,17 @@
       "budget": "Presupuesto",
       "purchases": "Compras",
       "customer": "Vista del cliente"
-    }
+    },
+    "invite": "Pruébalo: arrastra una pared o haz clic en una habitación y elige Detalles del suelo.",
+    "chainLabel": "Calculado a partir del plano",
+    "chainFloor": "Suelo",
+    "chainWall": "Pared",
+    "chainSkirting": "Rodapié",
+    "notKept": "Los cambios no se guardan aquí.",
+    "notKeptOwn": "Los cambios no se guardan. El planificador abre tu propio plano.",
+    "startOver": "Empezar de nuevo",
+    "continue": "Seguir dibujando en el planificador, tus cambios te acompañan",
+    "openPlanner": "Abrir el planificador"
   },
   "access": {
     "noAccess": "Sin acceso",

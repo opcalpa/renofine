@@ -730,7 +730,7 @@
       "plan": {
         "title": "The floor plan",
         "body": "Draw up the home to real dimensions, or bring in the floor plan from the agent or the architect. The wall view shows where cabinets, tiles and sockets go.",
-        "try": "Hover over a room, or switch to Wall and 3D."
+        "try": "Drag a wall and watch the floor and walls recount, or switch to Wall and 3D."
       },
       "budget": {
         "title": "The budget, room by room",
@@ -767,7 +767,17 @@
       "budget": "Budget",
       "purchases": "Purchases",
       "customer": "Client view"
-    }
+    },
+    "invite": "Try it: drag a wall, or click a room and choose Floor details.",
+    "chainLabel": "Counted from the drawing",
+    "chainFloor": "Floor",
+    "chainWall": "Wall",
+    "chainSkirting": "Skirting",
+    "notKept": "Changes are not saved here.",
+    "notKeptOwn": "Changes are not saved. The planner opens your own drawing.",
+    "startOver": "Start over",
+    "continue": "Keep drawing in the planner, your changes come along",
+    "openPlanner": "Open the planner"
   },
   "startProject": {
     "title": "How do you want to proceed?",

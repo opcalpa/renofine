@@ -1,6 +1,6 @@
 /**
  * The landing hero is the product (BACKLOG landing-stage-real-planner-2026-11-03): the demo project in
- * the app's own views, locked, in a frame. These guard what the visitor does: the one green button
+ * the app's own views, in a frame, the plan open to change in that page only. These guard what the visitor does: the one green button
  * opens a sheet to draw on (a computer) or the new-project card (a phone, which never draws), the scene's tabs and views switch, nothing in it writes, and the page scrolls
  * past it. The phone gets a picture that opens the demo, never the frame.
  */
@@ -49,7 +49,8 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
   await page.goto('/');
   const stage = page.frameLocator('[data-testid="landing-stage"]');
   await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
-  await expect(stage.getByTestId('editor-v2-canvas')).toHaveAttribute('data-view-only', 'true');
+  // The plan may be changed in the scene (4 nov); what it never does is write.
+  await expect(stage.getByTestId('editor-v2-canvas')).not.toHaveAttribute('data-view-only', 'true');
 
   // Vägg with nothing marked opens a room's wall, not a toast asking for a target.
   await stage.getByTestId('stage-view-elevation').click();
@@ -90,6 +91,87 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
   await expect(stage.getByTestId('room-jobs-lines')).toContainText('18 000 kr');
 
   expect(writes, writes.join('\n')).toEqual([]);
+});
+
+/** Drags the wall `wallId` in the scene `dx` screen pixels sideways, through the real pointer. */
+async function dragStageWall(page: Page, wallId: string, dx: number) {
+  const frameEl = page.getByTestId('landing-stage');
+  await frameEl.scrollIntoViewIfNeeded();
+  const frame = page.frames().find((f) => f.url().includes('/embed/stage'));
+  if (!frame) throw new Error('no scene frame');
+  const { view, wall } = await frame.evaluate((id) => {
+    const d = (window as unknown as { __rfEditorDebug: { getView: () => { zoom: number; panX: number; panY: number }; getShapes: () => { id: string; coordinates: { x1: number; y1: number; x2: number; y2: number } }[] } }).__rfEditorDebug;
+    return { view: d.getView(), wall: d.getShapes().find((s) => s.id === id)?.coordinates };
+  }, wallId);
+  if (!wall) throw new Error(`no wall ${wallId}`);
+  const box = await frameEl.boundingBox();
+  if (!box) throw new Error('no frame box');
+  const x = box.x + ((wall.x1 + wall.x2) / 2) * view.zoom + view.panX;
+  const y = box.y + ((wall.y1 + wall.y2) / 2) * view.zoom + view.panY;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x + (i * dx) / 10, y);
+  await page.mouse.up();
+}
+
+// The wall between the hall and the bedroom in the demo flat.
+const HALL_BEDROOM_WALL = '8f049b69-fc17-40ee-a83a-a4cb5d8c6e4e';
+
+test('scenen går att ändra: en dragen vägg räknar om golv och vägg, Börja om tar tillbaka, inget skrivs', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await sv(page);
+  const writes: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() !== 'GET' && r.method() !== 'HEAD' && r.method() !== 'OPTIONS' && /\/rest\/v1\//.test(r.url())) writes.push(`${r.method()} ${r.url()}`);
+  });
+  await page.goto('/');
+  const stage = page.frameLocator('[data-testid="landing-stage"]');
+  const chain = stage.getByTestId('stage-chain');
+  await expect(chain).toContainText('Golv', { timeout: 25000 });
+  await expect(stage.getByTestId('stage-invite')).toContainText('dra i en vägg');
+  const before = await chain.innerText();
+  await expect(stage.getByTestId('stage-chain-delta')).toHaveCount(0);
+
+  await dragStageWall(page, HALL_BEDROOM_WALL, 40);
+  // The chain moves under the drawing, and the invite gives way to what happens to the change.
+  await expect(stage.getByTestId('stage-chain-delta').first()).toBeVisible();
+  await expect(stage.getByTestId('stage-invite')).toHaveCount(0);
+  await expect(stage.getByTestId('stage-note')).toContainText('sparas inte');
+  // Rum follows the drawing: the bedroom is smaller than its stored 12,3 m².
+  await stage.getByTestId('stage-tab-rooms').click();
+  await expect(stage.getByTestId('stage-panel-rooms').getByText('Sovrum').first()).toBeVisible({ timeout: 15000 });
+  await expect(stage.getByTestId('stage-panel-rooms')).not.toContainText('12,3');
+  await stage.getByTestId('stage-tab-drawing').click();
+
+  await stage.getByTestId('stage-start-over').click();
+  await expect(stage.getByTestId('stage-chain-delta')).toHaveCount(0);
+  expect(await chain.innerText()).toBe(before);
+  await expect(stage.getByTestId('stage-invite')).toBeVisible();
+
+  expect(writes, writes.join('\n')).toEqual([]);
+});
+
+test('Fortsätt rita i planeraren: den dragna väggen följer med till planeraren, och knappen i hjälten öppnar fortfarande ett eget blad', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await sv(page);
+  await page.goto('/');
+  const stage = page.frameLocator('[data-testid="landing-stage"]');
+  await expect(stage.getByTestId('stage-chain')).toContainText('Golv', { timeout: 25000 });
+  // Changing the scene keeps nothing in this browser: the hero's button still opens her own sheet.
+  await dragStageWall(page, HALL_BEDROOM_WALL, 40);
+  await expect(stage.getByTestId('stage-note')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('rf:planner-draft:v1'))).toBeNull();
+
+  await stage.getByTestId('stage-continue').click();
+  await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
+  await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
+  const moved = await page.waitForFunction((id) => {
+    const d = (window as unknown as { __rfEditorDebug?: { getShapes: () => { id: string; coordinates: { x1: number } }[] } }).__rfEditorDebug;
+    const w = d?.getShapes().find((s) => s.id === id);
+    return w ? w.coordinates.x1 : null;
+  }, HALL_BEDROOM_WALL, { timeout: 15000 });
+  // The demo's wall stands at x 510; hers moved right.
+  expect(Number(await moved.jsonValue())).toBeGreaterThan(510);
 });
 
 test('hjulet över scenen rullar sidan, det fastnar inte i ramen', async ({ page }) => {
@@ -156,7 +238,7 @@ test('stegen bredvid scenen: ett steg öppnar sin del, en flik i scenen markerar
   await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
   // One step open at a time, with one thing to try in the scene.
   await expect(page.getByTestId('tour-try')).toHaveCount(1);
-  await expect(page.getByTestId('tour-step-plan').getByTestId('tour-try')).toContainText('Håll musen över ett rum');
+  await expect(page.getByTestId('tour-step-plan').getByTestId('tour-try')).toContainText('Dra i en vägg');
 
   await page.getByTestId('tour-step-purchases').getByRole('button').click();
   await expect(stage.getByTestId('stage-tab-purchases')).toHaveAttribute('aria-selected', 'true');

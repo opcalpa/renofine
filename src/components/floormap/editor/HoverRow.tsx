@@ -83,9 +83,35 @@ function describe(shape: FloorMapShape, jobs: RoomJobs, t: ReturnType<typeof use
   return [objectLabel(shape, t), dims.length ? `${dims.join(' × ')} mm` : ''].filter(Boolean);
 }
 
-export function HoverRow({ container }: { container: React.RefObject<HTMLDivElement> }) {
+/** The topmost room whose outline holds the world point (even-odd ray cast). */
+function roomAt(shapes: FloorMapShape[], planId: string | null, x: number, y: number): FloorMapShape | undefined {
+  for (let i = shapes.length - 1; i >= 0; i--) {
+    const s = shapes[i];
+    if (s.type !== 'room' || (planId && s.planId && s.planId !== planId)) continue;
+    const pts = (s.coordinates as PolygonCoordinates | undefined)?.points ?? [];
+    let inside = false;
+    for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+      if (pts[a].y > y !== pts[b].y > y && x < ((pts[b].x - pts[a].x) * (y - pts[a].y)) / (pts[b].y - pts[a].y) + pts[a].x) inside = !inside;
+    }
+    if (inside) return s;
+  }
+  return undefined;
+}
+
+interface HoverRowProps {
+  container: React.RefObject<HTMLDivElement>;
+  /**
+   * Name the room under the pointer too. The select tool marks walls, openings and objects only
+   * (a room outline following the pointer is noise), so where the plan may be changed and the row
+   * is still wanted, the landing scene, the row finds the room itself.
+   */
+  roomsToo?: boolean;
+}
+
+export function HoverRow({ container, roomsToo }: HoverRowProps) {
   const { t } = useTranslation();
   const hoverId = useEditorUiStore((s) => s.hoverShapeId);
+  const gestureActive = useEditorUiStore((s) => s.gestureActive);
   const shapes = useFloorMapStore((s) => s.shapes);
   const projectId = useFloorMapStore((s) => s.currentProjectId);
   const jobs = useRoomJobs(projectId);
@@ -112,9 +138,13 @@ export function HoverRow({ container }: { container: React.RefObject<HTMLDivElem
   }, [container]);
 
   const parts = useMemo(() => {
-    const shape = hoverId ? shapes.find((s) => s.id === hoverId) : undefined;
+    let shape = hoverId ? shapes.find((s) => s.id === hoverId) : undefined;
+    if (!shape && roomsToo && at && !gestureActive) {
+      const { viewState, currentPlanId } = useFloorMapStore.getState();
+      shape = roomAt(shapes, currentPlanId, (at.x - viewState.panX) / viewState.zoom, (at.y - viewState.panY) / viewState.zoom);
+    }
     return shape ? describe(shape, jobs, t) : [];
-  }, [hoverId, shapes, jobs, t]);
+  }, [hoverId, shapes, jobs, t, roomsToo, at, gestureActive]);
 
   if (!at || parts.length === 0) return null;
   const width = container.current?.clientWidth ?? 0;

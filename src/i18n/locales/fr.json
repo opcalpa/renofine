@@ -144,7 +144,7 @@
       "plan": {
         "title": "Le plan",
         "body": "Dessinez le logement aux cotes réelles, ou importez le plan de l'agent ou de l'architecte. La vue mur montre où vont les meubles, le carrelage et les prises.",
-        "try": "Survolez une pièce, ou passez à Mur et 3D."
+        "try": "Tirez un mur et voyez le sol et les murs recalculés, ou passez à Mur et 3D."
       },
       "budget": {
         "title": "Le budget, pièce par pièce",
@@ -181,7 +181,17 @@
       "budget": "Budget",
       "purchases": "Achats",
       "customer": "Vue client"
-    }
+    },
+    "invite": "Essayez : tirez un mur, ou cliquez sur une pièce et choisissez Détails du sol.",
+    "chainLabel": "Calculé à partir du plan",
+    "chainFloor": "Sol",
+    "chainWall": "Mur",
+    "chainSkirting": "Plinthe",
+    "notKept": "Les modifications ne sont pas enregistrées ici.",
+    "notKeptOwn": "Les modifications ne sont pas enregistrées. Le planificateur ouvre votre propre plan.",
+    "startOver": "Recommencer",
+    "continue": "Continuer dans le planificateur, vos modifications suivent",
+    "openPlanner": "Ouvrir le planificateur"
   },
   "access": {
     "noAccess": "Aucun accès",

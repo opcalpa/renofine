@@ -23,7 +23,7 @@ export const TOUR_STEPS: TourStep[] = [
     tabs: ["drawing", "rooms"],
     title: "Planritningen",
     body: "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Väggvyn visar var skåp, kakel och uttag sitter.",
-    tryIt: "Håll musen över ett rum, eller byt till Vägg och 3D.",
+    tryIt: "Dra i en vägg och se golv och väggar räknas om, eller byt till Vägg och 3D.",
   },
   {
     key: "budget",

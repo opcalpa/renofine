@@ -144,7 +144,7 @@
       "plan": {
         "title": "Der Grundriss",
         "body": "Zeichne die Wohnung mit echten Maßen auf oder lade den Grundriss vom Makler oder Architekten hoch. Die Wandansicht zeigt, wo Schränke, Fliesen und Steckdosen sitzen.",
-        "try": "Fahre mit der Maus über einen Raum oder wechsle zu Wand und 3D."
+        "try": "Zieh an einer Wand und sieh, wie Boden und Wände neu gerechnet werden, oder wechsle zu Wand und 3D."
       },
       "budget": {
         "title": "Das Budget, Raum für Raum",
@@ -181,7 +181,17 @@
       "budget": "Budget",
       "purchases": "Einkauf",
       "customer": "Kundenansicht"
-    }
+    },
+    "invite": "Probier es aus: zieh an einer Wand oder klick auf einen Raum und wähle Bodendetails.",
+    "chainLabel": "Aus der Zeichnung gerechnet",
+    "chainFloor": "Boden",
+    "chainWall": "Wand",
+    "chainSkirting": "Sockelleiste",
+    "notKept": "Änderungen werden hier nicht gespeichert.",
+    "notKeptOwn": "Änderungen werden nicht gespeichert. Der Planer öffnet deine eigene Zeichnung.",
+    "startOver": "Neu anfangen",
+    "continue": "Im Planer weiterzeichnen, deine Änderungen kommen mit",
+    "openPlanner": "Planer öffnen"
   },
   "access": {
     "noAccess": "Kein Zugriff",

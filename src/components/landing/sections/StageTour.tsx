@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { useTranslation } from "react-i18next";
 import { analytics } from "@/lib/analytics";
 import { TOUR_STEPS, stepForTab, type TourStep } from "./tourSteps";
 
 /**
  * Read about a part and try it beside it: the four steps in a column on the left, the scene
- * (/embed/stage, the app itself, locked) on the right. A step opens its part in the scene; a tab
+ * (/embed/stage, the app itself, the plan open to change) on the right. A step opens its part in the scene; a tab
  * clicked in the scene marks its step in the list. Only the chosen step is open, so the column
  * stays quiet. Computer only: a phone gets the picture and the chain (ChainSection).
  */
 export function StageTour() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [active, setActive] = useState<TourStep["key"]>("plan");
   const [stageReady, setStageReady] = useState(false);
   const reported = useRef(new Set<string>());
@@ -25,8 +28,18 @@ export function StageTour() {
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
-      const data = e.data as { source?: string; what?: string; active?: string } | null;
+      const data = e.data as { source?: string; what?: string; active?: string; open?: string } | null;
       if (data?.source !== "renofine-stage") return;
+      // "Fortsätt rita i planeraren": the example's plan in the planner, where her changes wait in this browser.
+      if (data.open === "planner") {
+        try {
+          if (!localStorage.getItem("demo_view_role")) localStorage.setItem("demo_view_role", "homeowner");
+        } catch {
+          // Blocked storage: the demo asks who she is, as before.
+        }
+        navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
+        return;
+      }
       if (data.active) {
         const step = stepForTab(data.active);
         const asked = pending.current;
@@ -51,7 +64,7 @@ export function StageTour() {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [navigate]);
 
   const choose = (step: TourStep) => {
     setActive(step.key);

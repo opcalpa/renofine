@@ -467,14 +467,16 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           objectBoxes,
           (run) => runFaces(run, drawnWalls, shapes, planId, dimensionReference),
         )
-          .map((d) => (
+          .map((d, i) => (
           // Clickable (name="dim:<wallId>:<face>") — the select tool opens an inline
           // length editor for that face; typing a new value moves the wall's freer endpoint.
           // A length over several pieces is read, not typed: no piece is that long.
           // One wall selected: its chain writes the length in blue, so the plain figure is not
           // drawn under it ("6 600 mm" twice, blind review 22 okt); it stays clickable.
           <Text
-            key={`dim-${d.key}`}
+            // A run's key (wall id and start) can repeat: both faces of one wall, or a wall measured from two
+            // rooms. React then reuses the wrong label and an undone length stays on screen (scene, 4 nov).
+            key={`dim-${d.key}-${d.face ?? 'run'}-${i}`}
             name={d.wallId ? `dim:${d.wallId}:${d.face}` : undefined}
             x={d.x}
             y={d.y}

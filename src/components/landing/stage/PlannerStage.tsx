@@ -47,7 +47,7 @@ function defaultWallRoom(shapes: FloorMapShape[], planId: string | null): FloorM
  * example's rows were seeded without them, so the scene fills what is missing from the drawing it shows:
  * area and perimeter as the planner would write them, width and depth from the room's outline.
  */
-function withDrawnMeasures(rooms: Room[], shapes: FloorMapShape[]): Room[] {
+function withDrawnMeasures(rooms: Room[], shapes: FloorMapShape[], drawingWins = false): Room[] {
   return rooms.map((room) => {
     const shape = shapes.find((s) => s.type === "room" && s.roomId === room.id);
     const points = (shape?.coordinates as PolygonCoordinates | undefined)?.points ?? [];
@@ -61,7 +61,10 @@ function withDrawnMeasures(rooms: Room[], shapes: FloorMapShape[]): Room[] {
       width_mm: Math.round(worldToMm(Math.max(...xs) - Math.min(...xs))),
       height_mm: Math.round(worldToMm(Math.max(...ys) - Math.min(...ys))),
     };
-    return { ...room, dimensions: { ...drawn, ...(room.dimensions ?? {}) } } as Room;
+    // Once the visitor has changed the plan, the list follows her drawing, not the stored row.
+    const dimensions = drawingWins ? { ...(room.dimensions ?? {}), ...drawn } : { ...drawn, ...(room.dimensions ?? {}) };
+    const name = drawingWins && shape?.name ? shape.name : room.name;
+    return { ...room, name, dimensions } as Room;
   });
 }
 
@@ -75,15 +78,17 @@ interface PlannerStageProps {
   onReady?: () => void;
   /** The open tab, whoever opened it: the page around the frame marks the step it belongs to. */
   onTabChange?: (tab: StageTab) => void;
+  /** She asked to go on drawing in the planner (her changes are already in this browser). */
+  onContinue?: () => void;
 }
 
 /**
- * The landing page's scene: the demo project as the app shows it, locked. Five tabs
- * (Ritning, Rum, Budget, Inköp, Kundvy) are the app's own views in read mode, and
- * Ritning switches between the plan, the wall view and 3D. One row of chrome, nothing
- * that writes.
+ * The landing page's scene: the demo project as the app shows it. Five tabs (Ritning,
+ * Rum, Budget, Inköp, Kundvy) are the app's own views; Ritning switches between the plan,
+ * the wall view and 3D. The plan may be changed in this page (StageDrawing) and Rum follows
+ * it; everything else reads. One row of chrome, nothing that writes to the database.
  */
-export function PlannerStage({ projectId, onInteract, command, onReady, onTabChange }: PlannerStageProps) {
+export function PlannerStage({ projectId, onInteract, command, onReady, onTabChange, onContinue }: PlannerStageProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<StageTab>("drawing");
   const [project, setProject] = useState<Project | null>(null);
@@ -93,7 +98,13 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
   const viewMode = useFloorMapStore((s) => s.viewMode);
   // The rooms' outlines, read on their own: the list must not wait for the drawing tab to have loaded.
   const [roomShapes, setRoomShapes] = useState<FloorMapShape[]>([]);
-  const listedRooms = useMemo(() => withDrawnMeasures(rooms, roomShapes), [rooms, roomShapes]);
+  const edited = useEditorUiStore((s) => s.canUndo);
+  // Read when the list is up: the plan's rooms as drawn now, so a dragged wall shows in Rum too.
+  const listedRooms = useMemo(() => {
+    if (!edited || tab !== "rooms") return withDrawnMeasures(rooms, roomShapes);
+    const drawn = useFloorMapStore.getState().shapes.filter((s) => s.type === "room");
+    return withDrawnMeasures(rooms, drawn, true);
+  }, [rooms, roomShapes, edited, tab]);
 
   useEffect(() => {
     onTabChange?.(tab);
@@ -261,7 +272,17 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
 
       <main className="relative min-h-0 flex-1">
         {tab === "drawing" && (
-          <StageDrawing projectId={projectId} wallRoom={wallRoom} wallId={wallId} onLeaveWall={() => openView("floor")} />
+          <StageDrawing
+            projectId={projectId}
+            wallRoom={wallRoom}
+            wallId={wallId}
+            onLeaveWall={() => openView("floor")}
+            onEdit={() => onInteract?.("edit")}
+            onContinue={() => {
+              onInteract?.("continue");
+              onContinue?.();
+            }}
+          />
         )}
         {tab !== "drawing" && (
           <div className="h-full overflow-y-auto" data-testid={`stage-panel-${tab}`}>

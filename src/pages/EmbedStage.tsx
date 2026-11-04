@@ -36,6 +36,14 @@ export default function EmbedStage() {
     if (window.parent === window) return;
     window.parent.postMessage({ source: "renofine-stage", what }, window.location.origin);
   };
+  // She goes on in the planner: the page around the frame navigates, the frame cannot.
+  const openPlanner = useCallback(() => {
+    if (window.parent === window) {
+      window.location.assign(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
+      return;
+    }
+    window.parent.postMessage({ source: "renofine-stage", open: "planner" }, window.location.origin);
+  }, []);
   const reportTab = useCallback((active: string) => {
     if (window.parent === window) return;
     window.parent.postMessage({ source: "renofine-stage", active }, window.location.origin);
@@ -43,7 +51,7 @@ export default function EmbedStage() {
 
   return (
     <div className="h-screen w-screen">
-      <PlannerStage projectId={PUBLIC_DEMO_PROJECT_ID} onInteract={report} command={command} onReady={() => report("ready")} onTabChange={reportTab} />
+      <PlannerStage projectId={PUBLIC_DEMO_PROJECT_ID} onInteract={report} command={command} onReady={() => report("ready")} onTabChange={reportTab} onContinue={openPlanner} />
     </div>
   );
 }

@@ -111,9 +111,16 @@ interface EditorCanvasProps {
    * (pinch and ctrl/cmd + wheel still zoom), so a visitor never gets stuck in it.
    */
   bare?: boolean;
+  /**
+   * With `isDemo`: the landing page's scene. The visitor may change the example, but the
+   * changes live in this page only: no draft is read or written, so "Rita upp bostaden"
+   * still opens her own sheet. The scene hands the drawing on when she asks (StageDrawing).
+   * Files dropped here are not taken in either; the scene has no import.
+   */
+  scratch?: boolean;
 }
 
-export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: EditorCanvasProps) => {
+export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratch }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
   useVersionsLoader({ isDemo, isReadOnly });
   const { t, i18n } = useTranslation();
@@ -208,6 +215,10 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: Edit
 
   const isDemoRef = useRef(isDemo);
   isDemoRef.current = isDemo;
+  // The demo's drawing is kept in this browser, except in the landing page's scene.
+  const keepsDraft = !!isDemo && !scratch;
+  const keepsDraftRef = useRef(keepsDraft);
+  keepsDraftRef.current = keepsDraft;
   const announceDraft = useCallback(
     (savedAt: string, original: FloorMapShape[]) => {
       const when = new Date(savedAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' });
@@ -277,7 +288,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: Edit
       );
       if (cancelled) return;
       // The demo's visitor gets back what they drew here last time.
-      const draft = isDemoRef.current ? readDemoDraft(currentPlanId) : null;
+      const draft = keepsDraftRef.current ? readDemoDraft(currentPlanId) : null;
       const loaded = draft ? draft.shapes : fromDatabase;
 
       // The user may have drawn while the plan was still loading (plan id
@@ -492,21 +503,21 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: Edit
 
   // Keep the visitor's drawing in this browser, a moment after each change.
   useEffect(() => {
-    if (!isDemo || !currentPlanId || dirtyCounter <= loadDirtyRef.current) return;
+    if (!keepsDraft || !currentPlanId || dirtyCounter <= loadDirtyRef.current) return;
     const timer = window.setTimeout(() => {
       const shapes = useFloorMapStore.getState().shapes.filter((sh) => !sh.planId || sh.planId === currentPlanId);
       writeDemoDraft(currentPlanId, shapes);
     }, 800);
     return () => window.clearTimeout(timer);
-  }, [isDemo, currentPlanId, dirtyCounter]);
+  }, [keepsDraft, currentPlanId, dirtyCounter]);
 
   // The first time a guest actually changes something. Where the drawing lives is said in the demo banner beside
   // "Spara min ritning", not in a toast: it lay over the tools and stacked with the import's own (blind review 20 okt).
   useEffect(() => {
-    if (!isDemo || dirtyCounter <= loadDirtyRef.current || demoNoticeShownThisVisit) return;
+    if (!keepsDraft || dirtyCounter <= loadDirtyRef.current || demoNoticeShownThisVisit) return;
     demoNoticeShownThisVisit = true;
     homeEvent('started');
-  }, [isDemo, dirtyCounter]);
+  }, [keepsDraft, dirtyCounter]);
 
   // Compatibility bridge for the legacy toolbar (removed in phase 5 when the
   // new EditorToolbar replaces SimpleToolbar/HomeownerToolbar).
@@ -666,7 +677,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: Edit
     useDrawingHandoff.getState().hand(drawings.map((file) => ({ kind: 'file' as const, file, at, via: 'canvas_drop' as const })));
   };
 
-  const isFileDrag = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
+  const isFileDrag = (e: React.DragEvent) => !scratch && e.dataTransfer.types.includes('Files');
 
   const dndHandlers = isReadOnly
     ? {}
@@ -753,7 +764,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: Edit
       {!isReadOnly && <WallViewsDock />}
       {!isReadOnly && <TextEditor />}
       <RoomNamingController isReadOnly={isReadOnly} isDemo={isDemo} />
-      {isReadOnly && <HoverRow container={containerRef} />}
+      {/* The reader's row at the pointer; the landing scene keeps it while the plan may be changed. */}
+      {(isReadOnly || scratch) && <HoverRow container={containerRef} roomsToo={scratch} />}
       <Stage
         ref={stageRef}
         width={size.width}
