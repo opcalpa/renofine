@@ -148,7 +148,7 @@
       },
       "budget": {
         "title": "Das Budget, Raum für Raum",
-        "body": "Die Räume ergeben die Mengen: Böden und Wände in m², Leisten in Metern. Die Firma legt ihre Preise pro Arbeit selbst fest, sie ändern sich also nicht, wenn du eine Wand ziehst. Das Angebot erhält den Steuerabzug.",
+        "body": "Die Räume ergeben die Mengen: Böden und Wände in m², Leisten in Metern. Die Arbeiten werden pro Raum kalkuliert, und das Angebot erhält den Steuerabzug.",
         "try": "Öffne einen Raum und sieh die Arbeiten darin."
       },
       "purchases": {

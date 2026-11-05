@@ -148,7 +148,7 @@
       },
       "budget": {
         "title": "Le budget, pièce par pièce",
-        "body": "Les pièces donnent les quantités : sols et murs en m², plinthes en mètres. L'entreprise fixe elle-même ses prix par travail, ils ne changent donc pas quand vous déplacez un mur. Le devis applique la déduction fiscale.",
+        "body": "Les pièces donnent les quantités : sols et murs en m², plinthes en mètres. Les travaux sont chiffrés par pièce, et le devis applique la déduction fiscale.",
         "try": "Ouvrez une pièce et voyez ses travaux."
       },
       "purchases": {

@@ -148,7 +148,7 @@
       },
       "budget": {
         "title": "El presupuesto, estancia por estancia",
-        "body": "Las estancias dan las cantidades: suelos y paredes en m², rodapiés en metros. La empresa fija sus propios precios por trabajo, así que no cambian al mover una pared. La oferta aplica la deducción fiscal.",
+        "body": "Las estancias dan las cantidades: suelos y paredes en m², rodapiés en metros. Los trabajos se presupuestan por estancia y la oferta aplica la deducción fiscal.",
         "try": "Abre una habitación y mira sus trabajos."
       },
       "purchases": {
