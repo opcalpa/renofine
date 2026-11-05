@@ -589,8 +589,11 @@ status: doing
 priority: P2
 tags: [ai, renaida, agent, evals, kvalitet, karriar, carl-request]
 created: 2026-11-04
+owner: renofine-3e [19184a]
+claimed: 2026-11-05 09:59
 ---
 ## Renaida väljer bara det som finns: routern på verktygsanrop med strikt schema
+Rör: supabase/functions/agent-route, supabase/functions/_shared/routerTool.ts, evals/lib/router-prompt.mjs, evals/dataset/agent-route.json, src/components/agent/ConfirmDiff.tsx
 
 **Varför (Carl 4 nov, omdömesmodellen):** routern (`supabase/functions/agent-route/index.ts`, gpt-4o-mini) kör
 JSON-mode, och prompten är 740 rader där en stor del är regler som ersätter ett schema: "NEVER invent an id", "NEVER
@@ -716,8 +719,11 @@ status: doing
 priority: P1
 tags: [floorplanner, import, ux, design, pelare-visuell, pelare-basal, carl-request, omdomesmodellen-forst]
 created: 2026-10-31
+owner: renofine-f4 [5ca6b2]
+claimed: 2026-11-05 10:01
 ---
 ## Skala av ritverktyget: import, bekräftelser, menyer, Lager, detaljer — varje pixel motiverad
+Rör: src/components/floormap/editor/{ImportStagesPanel,ImportQuestionsPanel,DrawingImport,PictureSuggestion,VectorImportDialog}.tsx, editor/review/*, e2e/planner-*import*
 
 Carl 31 okt: "se över hela nuvarande ritverktyg och flöden i det för att importera ritningar, alla bekräftelse steg,
 menyerna, Layers och detaljer hur dessa hjälper och lever ihop, kan vi skala av utan att tappa funktion för både
@@ -8392,7 +8398,7 @@ går nu direkt på URL:en. 7 test lever igen.
 (letar efter en språkknapp vars tillgänglighetsnamn inte finns kvar),
 `pwa-share-target`, `worker-wall-resolution` och `wallview-secondary-host`.
 
----
+* * *
 
 ## ✅ ANALYS KLAR 2026-08-25 (Fable) — rotorsaken är hittad och mätt
 
@@ -9243,7 +9249,7 @@ metadatatabell), bostadens papper (property-scopade, egen grind), tidrapporter/
 foton (armar på ~8 rader var när de efterfrågas). Armar utan data på testkontot
 (offerter, fakturor, medlemmar, rumsobjekt, fältrapporter) är verifierade
 strukturellt men inte mot rader — de delar exakt form med de databevisade.
----
+* * *
 ## Sökningen når fem tabeller på ett fält var — resten är osynligt
 
 Efter fixen 2026-09-02 (`74909d5`) är sökningen KORREKT men GRUND. Carl frågade
@@ -11987,7 +11993,7 @@ Full rapport:
 **Läs "Där jag hade fel" i rapporten först.** Fyra kort är rättade under natten
 och två "fynd" försvann helt vid kontroll.
 
----
+* * *
 
 ### 1. Bundeln — halvdag, traffar VARJE besokare
 
@@ -12000,7 +12006,7 @@ Gör `ProjectDetail`, `Projects`, `Profile`, `Admin` och offert/faktura-sidorna
 Mät före/efter:
 `for f in dist/assets/*.js; do echo "$(gzip -c $f | wc -c) $f"; done | sort -rn`
 
----
+* * *
 
 ### 2. Datum och tidszon — nagra timmar, en delad hjalpare
 
@@ -12014,7 +12020,7 @@ Ett `toLocalDateString(d)` i `src/lib/` löser hela klustret:
 
 31 förekomster totalt, sju är semantiska. Resten är filnamn och kan lämnas.
 
----
+* * *
 
 ### 3. ROT — en dag, men det ar kundens pengar
 
@@ -12039,7 +12045,7 @@ sannolikt tom — den skrivs inte av någonting.
 
 Gör dem samtidigt, annars fixar du ROT tre gånger och får en fjärde variant.
 
----
+* * *
 
 ### 4. Sakerhet — kraver eftertanke, inte lang tid
 
@@ -12058,7 +12064,7 @@ Gör dem samtidigt, annars fixar du ROT tre gånger och får en fjärde variant.
 **Kör `get_advisors` själv efter varje DDL-ändring.** Den hittade det här på en
 sekund och kostar ingenting.
 
----
+* * *
 
 ### 5. Grindar som finns i navet men inte i datan
 
@@ -12070,7 +12076,7 @@ Tio av tretton flikpaneler har `isTabBlocked()`. Lägg den på de tre som saknar
 den — samma rad, tre ställen. Samma lärdom som `task_costs`-migrationen redan
 dokumenterar: navigeringen är inte skyddet.
 
----
+* * *
 
 ### 6. i18n — stort men mekaniskt, kan delegeras
 
@@ -12084,7 +12090,7 @@ dokumenterar: navigeringen är inte skyddet.
 - `language-choice-silently-reverts` (P2), `eleven-keys-…` (P3),
   `de-fr-es-missing-574-keys` (P3)
 
----
+* * *
 
 ### 7. UI och mobil
 
@@ -12096,7 +12102,7 @@ dokumenterar: navigeringen är inte skyddet.
 - `overview-chat-renders-duplicate-comments` (P2) — dedup i `fetchAllProjectComments`
 - `legal-pages-fake-last-updated` (P2) — fem minuter
 
----
+* * *
 
 ### 8. Tillganglighet
 
@@ -12106,7 +12112,7 @@ Sedan `icon-buttons-…` (P3, siffrorna är rättade),
 `profile-selects-lack-accessible-labels` (P3),
 `renaida-zzz-…` (P3).
 
----
+* * *
 
 ### 9. Stadning — nar du anda ar i filerna
 
@@ -12118,7 +12124,7 @@ inkoppling, inte städning.
 `dark-mode-is-built-but-unreachable` (P3), `de-patch-json-is-dead-weight` (P4),
 `isvisible-timeout-trap-is-back-in-floorplanner-spec` (P2 — lägg en grep i CI).
 
----
+* * *
 
 ### 10. Kort som INTE kraver nagot av dig
 
@@ -12130,7 +12136,7 @@ changelog, proffsytorna.
 De finns för att nästa granskning ska slippa göra om arbetet — och för att
 listan ovan annars ger en orättvis bild av kodbasen.
 
----
+* * *
 
 ### Vad som INTE ar tackt
 
@@ -13801,7 +13807,7 @@ Med profilspråk en visar väggvyn "Vägg 3" bredvid "Wall 3 of 6", "Floor", "�
 pilarna…", "Ange ytskikt för väggen"), så det enda felet är väggens namn på andra språk. Namnet sätts
 troligen vid skapandet ("Vägg" + index) och översätts inte vid visning. Låg prio: svenska är primärspråk.
 Skärmdumpar: kritiker/06-vaggvy.png (en), kritiker/09-demo-sv-vaggvy.png (sv).
----
+* * *
 ## Väggvyn blandar svenska och engelska i samma vy
 Med profilspråk en visar väggvyn "Vägg 3" + "Wall 3 of 6 · Swipe or use arrows", "Floor", "↓ SOUTH",
 "Set wall finish". Väggens namn är hårdkodat svenskt, resten går via i18n. **Motbevisförsök:** inte
