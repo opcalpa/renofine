@@ -5250,7 +5250,14 @@
     "photoRequiredHint": "Zdjęcie wymagane do zakończenia",
     "acknowledge": "Przeczytałem zlecenie",
     "acknowledged": "Potwierdziłeś zlecenie",
-    "doneSent": "Zgłoszono jako gotowe, czeka na sprawdzenie przez firmę"
+    "doneSent": "Zgłoszono jako gotowe, czeka na sprawdzenie przez firmę",
+    "plan": {
+      "title": "Rysunek",
+      "hint": "Twoje pomieszczenie jest zaznaczone. Rozsuń palce, aby powiększyć, przeciągnij, aby przesunąć.",
+      "close": "Zamknij",
+      "loading": "Ładowanie rysunku",
+      "open": "Otwórz rysunek"
+    }
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",

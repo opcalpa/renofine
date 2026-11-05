@@ -1228,6 +1228,13 @@
     "instructionsTitle": "Instrukcijos",
     "acknowledge": "Perskaičiau darbą",
     "acknowledged": "Patvirtinote darbą",
-    "doneSent": "Pažymėta kaip baigta, laukia įmonės patikrinimo"
+    "doneSent": "Pažymėta kaip baigta, laukia įmonės patikrinimo",
+    "plan": {
+      "title": "Brėžinys",
+      "hint": "Jūsų patalpa pažymėta. Suimkite pirštais, kad padidintumėte, tempkite, kad perkeltumėte.",
+      "close": "Uždaryti",
+      "loading": "Brėžinys įkeliamas",
+      "open": "Atidaryti brėžinį"
+    }
   }
 }

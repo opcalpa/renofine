@@ -1228,6 +1228,13 @@
     "instructionsTitle": "Juhised",
     "acknowledge": "Olen tööd lugenud",
     "acknowledged": "Olete töö kinnitanud",
-    "doneSent": "Märgitud valmis, ootab firma kontrolli"
+    "doneSent": "Märgitud valmis, ootab firma kontrolli",
+    "plan": {
+      "title": "Joonis",
+      "hint": "Sinu ruum on märgitud. Suumimiseks näpista, liigutamiseks lohista.",
+      "close": "Sulge",
+      "loading": "Joonis laadib",
+      "open": "Ava joonis"
+    }
   }
 }

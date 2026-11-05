@@ -226,6 +226,24 @@ serve(async (req) => {
         name: roomsMap[s.room_id as string] ? (roomsMap[s.room_id as string] as Record<string, unknown>).name : null,
       }));
 
+    // 5b2. The whole plan the worker's rooms are on, as the planner stores it (avskalningen kort 7, Carl
+    // 5 nov: hela planen, hans rum markerade). The page draws it with the planner's own canvas, read-only.
+    // Raw rows: the client converts units itself (rowToShape), so no inWorldUnits here.
+    const workerPlanIds = [...new Set(
+      (floorShapes || [])
+        .filter((s) => s.shape_type === "room" && s.plan_id && roomIds.includes(s.room_id as string))
+        .map((s) => s.plan_id as string),
+    )];
+    let planRows: unknown[] = [];
+    if (workerPlanIds.length > 0) {
+      const { data: rows } = await sb
+        .from("floor_map_shapes")
+        .select("id, shape_type, shape_data, room_id, color, stroke_color, schema_version, plan_id")
+        .in("plan_id", workerPlanIds)
+        .limit(5000);
+      planRows = rows || [];
+    }
+
     // Pick the first/largest image as background for minimap
     const imageShapes = (floorShapes || []).filter((s) => s.shape_type === "image");
     const backgroundImage = imageShapes.length > 0
@@ -919,6 +937,7 @@ serve(async (req) => {
       tasks: workerTasks,
       floorPlan: floorPlanShapes.length > 0 ? floorPlanShapes : null,
       floorPlanImage: backgroundImage,
+      planRows: planRows.length > 0 ? planRows : null,
       floorPlanObjects,
       wallObjects,
       wallSurfaces,

@@ -8313,7 +8313,14 @@
     "taskCount": "{{count}} tasks",
     "acknowledge": "I have read the job",
     "acknowledged": "You have confirmed the job",
-    "doneSent": "Reported done, waiting for the company's check"
+    "doneSent": "Reported done, waiting for the company's check",
+    "plan": {
+      "title": "The drawing",
+      "hint": "Your room is marked. Pinch to zoom, drag to move.",
+      "close": "Close",
+      "loading": "Loading the drawing",
+      "open": "Open the drawing"
+    }
   },
   "teamWorker": {
     "workers": "Workers",

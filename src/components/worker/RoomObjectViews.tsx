@@ -6,6 +6,8 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Map as MapIcon } from "lucide-react";
+import { useWorkerPlan, usePlanHasRoom } from "./workerPlanStore";
 import { RoomMiniMap } from "./RoomMiniMap";
 import { WallElevationMiniView } from "./WallElevationMiniView";
 import { numberedInstructions, type PlanNote } from "./instructionNumbers";
@@ -50,6 +52,8 @@ export function RoomObjectViews({
   className,
 }: RoomObjectViewsProps) {
   const { t } = useTranslation();
+  const planHasRoom = usePlanHasRoom(highlightRoomId);
+  const openPlan = useWorkerPlan((s) => s.open);
 
   const hasWall =
     (wallObjects || []).some((o) => o.roomId === highlightRoomId) ||
@@ -94,6 +98,18 @@ export function RoomObjectViews({
             {t("roomItems.wallView", "Wall view")}
           </button>
         </div>
+      )}
+
+      {planHasRoom && highlightRoomId && (
+        <button
+          type="button"
+          onClick={() => openPlan(highlightRoomId)}
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border text-sm font-medium"
+          data-testid="worker-open-plan"
+        >
+          <MapIcon className="h-4 w-4" />
+          {t("worker.plan.open", "Öppna ritningen")}
+        </button>
       )}
 
       {active === "floor" ? (

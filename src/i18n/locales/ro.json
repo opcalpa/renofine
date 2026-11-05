@@ -1228,6 +1228,13 @@
     "instructionsTitle": "Instrucțiuni",
     "acknowledge": "Am citit lucrarea",
     "acknowledged": "Ai confirmat lucrarea",
-    "doneSent": "Raportat ca gata, așteaptă verificarea firmei"
+    "doneSent": "Raportat ca gata, așteaptă verificarea firmei",
+    "plan": {
+      "title": "Planul",
+      "hint": "Camera ta este marcată. Ciupește pentru zoom, trage pentru a muta.",
+      "close": "Închide",
+      "loading": "Se încarcă planul",
+      "open": "Deschide planul"
+    }
   }
 }

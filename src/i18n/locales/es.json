@@ -7982,7 +7982,14 @@
     "taskCount": "{{count}} tareas",
     "acknowledge": "He leído el trabajo",
     "acknowledged": "Has confirmado el trabajo",
-    "doneSent": "Marcado como terminado, espera la revisión de la empresa"
+    "doneSent": "Marcado como terminado, espera la revisión de la empresa",
+    "plan": {
+      "title": "El plano",
+      "hint": "Tu habitación está marcada. Pellizca para hacer zoom, arrastra para mover.",
+      "close": "Cerrar",
+      "loading": "Cargando el plano",
+      "open": "Abrir el plano"
+    }
   },
   "teamWorker": {
     "workers": "Trabajadores",

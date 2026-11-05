@@ -7982,7 +7982,14 @@
     "taskCount": "{{count}} tâches",
     "acknowledge": "J'ai lu le travail",
     "acknowledged": "Vous avez confirmé le travail",
-    "doneSent": "Signalé terminé, en attente de vérification par l'entreprise"
+    "doneSent": "Signalé terminé, en attente de vérification par l'entreprise",
+    "plan": {
+      "title": "Le plan",
+      "hint": "Votre pièce est marquée. Pincez pour zoomer, glissez pour déplacer.",
+      "close": "Fermer",
+      "loading": "Chargement du plan",
+      "open": "Ouvrir le plan"
+    }
   },
   "teamWorker": {
     "workers": "Ouvriers",

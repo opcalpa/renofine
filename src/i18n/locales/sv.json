@@ -8313,7 +8313,14 @@
     "taskCount": "{{count}} uppgifter",
     "acknowledge": "Jag har läst jobbet",
     "acknowledged": "Du har bekräftat jobbet",
-    "doneSent": "Anmält klart, väntar på firmans granskning"
+    "doneSent": "Anmält klart, väntar på firmans granskning",
+    "plan": {
+      "title": "Ritningen",
+      "hint": "Ditt rum är markerat. Nyp för att zooma, dra för att flytta.",
+      "close": "Stäng",
+      "loading": "Ritningen laddas",
+      "open": "Öppna ritningen"
+    }
   },
   "teamWorker": {
     "workers": "Arbetare",

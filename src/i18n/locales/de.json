@@ -7982,7 +7982,14 @@
     "taskCount": "{{count}} Aufgaben",
     "acknowledge": "Ich habe den Auftrag gelesen",
     "acknowledged": "Sie haben den Auftrag bestätigt",
-    "doneSent": "Als fertig gemeldet, wartet auf Prüfung der Firma"
+    "doneSent": "Als fertig gemeldet, wartet auf Prüfung der Firma",
+    "plan": {
+      "title": "Die Zeichnung",
+      "hint": "Dein Raum ist markiert. Mit zwei Fingern zoomen, ziehen zum Verschieben.",
+      "close": "Schließen",
+      "loading": "Zeichnung wird geladen",
+      "open": "Zeichnung öffnen"
+    }
   },
   "teamWorker": {
     "workers": "Arbeiter",

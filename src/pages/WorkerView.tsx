@@ -12,6 +12,9 @@ import { WorkerPurchaseRequestDialog } from "@/components/worker/WorkerPurchaseR
 import { WorkerComposer } from "@/components/worker/WorkerComposer";
 import { MyHoursCard, type MyHoursEntry } from "@/components/worker/MyHoursCard";
 import { MyThreadCard, type ThreadEntry } from "@/components/worker/MyThreadCard";
+import { WorkerPlanSheet } from "@/components/worker/WorkerPlanSheet";
+import { useWorkerPlan } from "@/components/worker/workerPlanStore";
+import type { ShapeRow } from "@/components/floormap/utils/shapeRow";
 import {
   WorkerLanguageSelector,
   workerLangOverrideKey,
@@ -57,6 +60,8 @@ interface WorkerViewData {
   tasks: WorkerTask[];
   floorPlan: FloorPlanShape[] | null;
   floorPlanImage: { url: string; x: number; y: number } | null;
+  /** The whole plan the worker's rooms are on, as stored: drawn read-only by the planner's canvas. */
+  planRows?: ShapeRow[] | null;
   floorPlanObjects?: FloorPlanObject[];
   wallObjects?: WallObject[];
   wallSurfaces?: WallSurface[];
@@ -78,6 +83,9 @@ export default function WorkerView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ErrorState>(null);
   const [data, setData] = useState<WorkerViewData | null>(null);
+  useEffect(() => {
+    useWorkerPlan.getState().setRows(data?.planRows ?? null);
+  }, [data?.planRows]);
   const [workerViewMode, setWorkerViewMode] = useState<"rooms" | "list">("rooms");
   // Translated welcome_message (filled when worker_language ≠ sv).
   // Original always stays on data.welcomeMessage so user can toggle back.
@@ -353,6 +361,7 @@ export default function WorkerView() {
   // -------------------------------------------------------------------------
   return (
     <div className="rf-paper min-h-screen bg-[var(--rf-paper)]">
+      <WorkerPlanSheet />
       {/* Sticky header */}
       <header className="sticky top-0 z-50 bg-[var(--rf-surface)] border-b border-[var(--rf-hairline)] px-4 py-3 safe-area-top">
         <div className="max-w-lg mx-auto flex items-center gap-3">
