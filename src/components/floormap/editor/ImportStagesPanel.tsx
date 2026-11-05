@@ -13,9 +13,12 @@
  *
  * Each stage is one transaction, so taking it back is the editor's own undo.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { planAreas } from '../utils/planAreas';
+import { typedM2 } from './measuresGuessed';
 import { useEditorUiStore } from './state/uiStore';
 import { undo } from './core/executor';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
@@ -45,6 +48,53 @@ function objectList(ids: string[], t: (k: string, d: string) => string): string 
       return n > 1 ? `${n} × ${name}` : name;
     })
     .join(', ');
+}
+
+/**
+ * A picture with no size on it: the rooms lie on the plan at a guessed scale, and the home's area is asked
+ * here, beside them, with the guess said out loud (beslut 5 nov). The answer lays them in again at that size.
+ */
+function AreaAsk({ ask }: { ask: { oneFloor: boolean; apply: (m2: number) => void } }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState('');
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const planId = useFloorMapStore((s) => s.currentPlanId);
+  const now = useMemo(() => Math.round(planAreas(shapes, planId).boaM2), [shapes, planId]);
+  const m2 = typedM2(value);
+  const give = () => {
+    if (m2) ask.apply(m2);
+  };
+  return (
+    <div className="space-y-1.5 rounded-md border border-amber-200 bg-amber-50/60 p-2.5" data-testid="import-stage-area">
+      <p className="text-sm text-gray-900">
+        {t('floormap.importStages.areaAsk', 'Måtten är gissade, planen blev ≈ {{now}} m². Hur stor är bostaden?', { now })}
+      </p>
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          give();
+        }}
+      >
+        <Input
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          inputMode="decimal"
+          placeholder={t('floormap.pictureImport.areaPlaceholder', 't.ex. 112')}
+          className="h-8 w-20 bg-white"
+          data-testid="import-stage-area-input"
+        />
+        <span className="text-sm">m²</span>
+        <Button type="submit" size="sm" variant="outline" disabled={!m2} data-testid="import-stage-area-apply">
+          {t('floormap.importStages.areaApply', 'Rätta måtten')}
+        </Button>
+      </form>
+      <p className="text-xs text-muted-foreground">
+        {ask.oneFloor && `${t('floormap.pictureImport.oneFloor', 'Bilden ser ut att visa en våning.')} `}
+        {t('floormap.importStages.areaHint', 'Boarean står i annonsen. Rummen läggs in igen i rätt storlek.')}
+      </p>
+    </div>
+  );
 }
 
 export function ImportStagesPanel() {
@@ -122,6 +172,7 @@ export function ImportStagesPanel() {
     >
         {!roomsOk ? (
           <div className="space-y-2" data-testid="import-stage-rooms">
+            {run.askArea && <AreaAsk ask={run.askArea} />}
             <p className="text-sm">
               {hasPreview
                 ? t('floormap.importStages.roomsAskWalls', 'Rummen ligger innanför väggarna jag hittade (grått). Stämmer rummen?')

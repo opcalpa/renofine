@@ -8,6 +8,7 @@
  * a measurement, type the real one, the plan adapts.
  */
 
+import { markMeasuresGuessed } from './measuresGuessed';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineCoordinates } from '../types';
@@ -110,6 +111,7 @@ export const WallLengthEditor = () => {
       toast.error(t('wallRescale.failed', 'Kunde inte skala om planen med det måttet.'));
       return;
     }
+    markMeasuresGuessed(false);
     toast.success(
       t('wallRescale.done', 'Hela planen är omskalad: väggen är {{mm}} mm och rummens ytor räknade om.', { mm: typed.toLocaleString('sv-SE') }),
       { action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } }

@@ -48,8 +48,8 @@ test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med de
   await expect(suggestion).toBeVisible({ timeout: 20000 });
   expect(askedAs).toBe('picture');
   await expect(suggestion).toContainText('3 rum');
-  await expect(suggestion).toContainText('måtten blir gissade');
-  await expect(suggestion.getByTestId('picture-import-area')).toBeVisible();
+  // No size on the picture: the area is asked once the rooms are on the plan, not before (beslut 5 nov).
+  await expect(suggestion).toContainText('frågar jag om ytan');
 
   // The first-time user clicks the one primary button.
   const primary = steps.locator('button.bg-primary');
@@ -63,6 +63,11 @@ test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med de
   // The picture lies under its rooms once: the layer placed on upload gave way to the import's own.
   const layers = await page.evaluate(() => window.__rfEditorDebug?.getShapes().filter((s) => s.type === 'image').length ?? 0);
   expect(layers).toBe(1);
+  // The guess is said where the sizes are read, until a measure is given.
+  await expect(page.getByTestId('import-stage-area')).toContainText('Måtten är gissade');
+  await page.getByTestId('legend-dock-toggle').click();
+  await expect(page.getByTestId('plan-areas-guessed')).toBeVisible();
+  await expect(page.getByTestId('plan-areas-floor')).toContainText('≈');
 });
 
 test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', async ({ page }) => {
@@ -82,10 +87,13 @@ test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', as
   const suggestion = steps.getByTestId('picture-suggestion');
   await expect(suggestion).toBeVisible({ timeout: 20000 });
 
-  await suggestion.getByTestId('picture-import-area').fill('60');
-  await expect(suggestion).toContainText('bostadens yta som du skrev');
-  if (process.env.RF_SHOTS) await steps.screenshot({ path: `${process.env.RF_SHOTS}/picture-area.png` });
   await steps.locator('button.bg-primary').click();
+  // The rooms lie on the plan at the guessed scale; the dock asks the area beside them.
+  const area = page.getByTestId('import-stage-area');
+  await expect(area).toBeVisible({ timeout: 15000 });
+  await area.getByTestId('import-stage-area-input').fill('60');
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/picture-area.png` });
+  await area.getByTestId('import-stage-area-apply').click();
 
   const m2 = async () =>
     page.evaluate(() => {
@@ -107,6 +115,12 @@ test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', as
   await expect(page.getByTestId('layer-next-steps')).toBeHidden();
   if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/picture-landed.png` });
   expect(await m2()).toBeLessThan(70);
+  // Laid in again at the given size: one picture under the rooms, the guess no longer said.
+  expect(await page.evaluate(() => window.__rfEditorDebug?.getShapes().filter((s) => s.type === 'image').length ?? 0)).toBe(1);
+  await expect(page.getByTestId('import-stage-area')).toBeHidden();
+  await page.getByTestId('legend-dock-toggle').click();
+  await expect(page.getByTestId('plan-areas-floor')).toBeVisible();
+  await expect(page.getByTestId('plan-areas-guessed')).toBeHidden();
 });
 
 test('modellens fönster snäpps till väggarna och förslaget säger hur många som kommer med', async ({ page }) => {
@@ -193,6 +207,10 @@ test('Treors öppna spis, ritad ihålig, blir en murstock i vardagsrummet (inred
   await steps.locator('button.bg-primary').click();
   await expect(steps.getByTestId('picture-suggestion')).toBeVisible({ timeout: 30000 });
   await steps.locator('button.bg-primary').click();
+  // The scale is guessed from typical room sizes, so the rooms come first and the rest stage by stage (beslut 5 nov).
+  const stages = page.getByTestId('import-stages-panel');
+  await stages.getByTestId('import-stage-rooms-keep').click();
+  await stages.getByTestId('import-stage-apply').click();
 
   const objectIds = () =>
     page.evaluate(() => (window.__rfEditorDebug?.getShapes() ?? []).map((s) => (s.metadata as { unifiedObjectId?: string } | undefined)?.unifiedObjectId).filter(Boolean));

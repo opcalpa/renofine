@@ -149,6 +149,23 @@ läsresultat mäts nu. e2e 14/14.
    Rum 1 och namnpanelen täcker halva planen, så helheten syns inte medan man döper rummen.
 3. Rättat direkt: filväljaren ("eller välj den här") bredvid meningen om att släppa bilden.
 
+**Beslut om fynd 1 och 2 (omdömesmodellen 5 nov, Carl "kör"), byggt samma dag (arbetshästen):**
+Koden visade orsaken: utan namn och mått antar läsaren att bilden är 15 m bred (`GUESSED_SHEET_WIDTH_MM`), ytfrågan
+kom innan något syntes, nudgen "Måtten är gissade" kördes bara på den säkra vägen, och "Nej: fel skala" fanns bara för
+PDF. "Vardagsrum 59,0 m²" med decimal är en påhittad siffra som ser mätt ut, mot beslutet 4 nov § 2. Ingen grind före
+importen (16 okt: fråga inte om det man inte ser); bostadens yta är något man vet, den står i annonsen.
+1. Gissad skala är aldrig säker: rummen läggs in först, och docken frågar bredvid dem "Måtten är gissade, planen blev
+   ≈ N m². Hur stor är bostaden?" Svaret ångrar och lägger in igen i rätt storlek (samma läsning och provimport som
+   förut). Ytfältet i första steget borta; där står att frågan kommer när rummen ligger på planen.
+2. Planen minns att måtten är gissade (`viewSettings.measuresGuessed`, `editor/measuresGuessed.ts`) tills ytan ges,
+   skalan sätts eller planen skalas om ur en vägglängd. Teckenförklaringen sätter ≈ på ytorna och säger "Måtten är
+   gissade ur bilden. Klicka och mät något du vet längden på" (klick = Sätt skalan på bilden).
+3. Ingen rimlighetsflagga för namnlösa rum: heuristik utan data, och ytfrågan löser samma sak.
+4. Saknade ytterväggar = läsarkvaliteten Carl godtog 4 nov; fixturen är syntetisk och byggd för att reta just den.
+   Facit-kortet mäter riktiga bilder.
+5. Fynd 2: bildens första fråga står i importdocken vid vänsterkanten, bilden inramad bredvid, aldrig modal (16 okt).
+   Namnfrågor ramar in hela planen med rummet markerat ("Rum 1" känns igen på var det ligger); objektfrågor zoomar som förut.
+
 **Carls önskan (4 nov):** dra och släpp en egen bild på planritningen direkt i demon på startsidan.
 
 **Beslut (omdömesmodellen 4 nov):** droppen är triggern, planeraren är scenen. Filen tolkas inte inne i

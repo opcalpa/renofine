@@ -21,7 +21,6 @@ import { toast } from 'sonner';
 import { Loader2, PenLine, Ruler } from 'lucide-react';
 import { getFileUrl } from '@/lib/fileUrl';
 import { countPdfPages } from '@/lib/vectorPlan/readPdfPage';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, planLayerFromStoredFile, uploadPlanImage } from '../utils/uploadPlanImage';
@@ -37,6 +36,8 @@ import { VectorImportDialog, type DrawingSource } from './VectorImportDialog';
 import { homeEvent, isPlannerHome } from './sync/plannerHomeEvents';
 import { PictureSuggestion } from './PictureSuggestion';
 import { useImportDock } from './review/dockState';
+import { ImportDock } from './review/ImportDock';
+import { boxOf, frameBesideDock } from './review/dockCamera';
 import { readImageAsPicture, type PictureCandidate } from './pictureImport';
 
 interface Props {
@@ -349,59 +350,65 @@ const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: Floor
   };
   const roomFallbackName = (n: number, kind?: 'balcony') =>
     kind === 'balcony' ? t('floormap.vectorImport.balconyFallback', 'Balcony') : t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n });
-  return (
-    <Dialog open={layer !== null} onOpenChange={(o) => !o && !reading && close()}>
-      <DialogContent size="md" data-testid="layer-next-steps">
-        <DialogHeader>
-          <DialogTitle>{t('floormap.drawingImport.layerTitle', 'Bilden ligger under planen')}</DialogTitle>
-          <DialogDescription>
-            {t(
-              'floormap.drawingImport.layerDescription',
-              '"{{name}}" ligger som ett lager under planen, så du kan rita på den. Vad vill du göra nu?',
-              // The layer is a rendered picture of the PDF; the person knows it by the file they picked.
-              { name: (layer?.name ?? '').replace(/\.(png|jpe?g|webp)$/i, '') }
-            )}
-          </DialogDescription>
-        </DialogHeader>
-        {found && layer ? (
-          <PictureSuggestion
-            name={layer.name ?? ''}
-            storeUnderlay={async () => {
-              // The import lays the picture down again at the size it was read in, under its rooms.
-              useFloorMapStore.getState().deleteShape(layer.id);
-              return layer.imageUrl ?? null;
-            }}
-            viewCenter={viewCenter}
-            roomFallbackName={roomFallbackName}
-            onDone={close}
-            found={found}
-            writtenM2={null}
-          />
-        ) : reading ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="layer-step-reading">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            {t('floormap.drawingImport.readingPicture', 'Läser rummen ur bilden …')}
+  // In the import's dock at the left edge, the picture framed beside it: never a modal over what it asks about
+  // (beslut 16 okt; blind review 4 nov: the picture was hidden behind the dialog's dimming).
+  return layer ? (
+    <ImportDock
+      testId="layer-next-steps"
+      sheet={{ name: layer.name ?? '' }}
+      title={t('floormap.drawingImport.layerTitle', 'Bilden ligger under planen')}
+      onClose={reading ? undefined : close}
+      footer={
+        !found && (
+          <Button variant="ghost" size="sm" disabled={reading} onClick={() => { chosen('later'); close(); }} data-testid="layer-step-done">
+            {t('floormap.drawingImport.later', 'Inget nu, jag ritar själv')}
+          </Button>
+        )
+      }
+    >
+      <FrameLayer id={layer.id} />
+      {found ? (
+        <PictureSuggestion
+          name={layer.name ?? ''}
+          storeUnderlay={async () => {
+            // The import lays the picture down again at the size it was read in, under its rooms.
+            useFloorMapStore.getState().deleteShape(layer.id);
+            return layer.imageUrl ?? null;
+          }}
+          viewCenter={viewCenter}
+          roomFallbackName={roomFallbackName}
+          onDone={close}
+          found={found}
+          writtenM2={null}
+        />
+      ) : reading ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="layer-step-reading">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          {t('floormap.drawingImport.readingPicture', 'Läser rummen ur bilden …')}
+        </p>
+      ) : (
+        <div className="grid gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t('floormap.drawingImport.layerDescriptionDock', 'Du kan rita ovanpå den. Vad vill du göra nu?')}
           </p>
-        ) : (
-          <div className="grid gap-2">
-            <StepButton icon={PenLine} onClick={() => void trace()} testId="layer-step-trace" primary
-              label={t('floormap.drawingImport.trace', 'Hämta rummen ur bilden')}
-              hint={t('floormap.drawingImport.traceHintPicture', 'Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in. Saknar bilden mått frågar jag om bostadens yta.')} />
-            <StepButton icon={Ruler} onClick={calibrate} testId="layer-step-calibrate"
-              label={t('floormap.drawingImport.calibrate', 'Sätt skalan')}
-              hint={t('floormap.drawingImport.calibrateHint', 'Klicka på något vars längd du vet, så mäter allt du ritar rätt.')} />
-          </div>
-        )}
-        {!found && (
-          <DialogFooter>
-            <Button variant="ghost" disabled={reading} onClick={() => { chosen('later'); close(); }} data-testid="layer-step-done">
-              {t('floormap.drawingImport.later', 'Inget nu, jag ritar själv')}
-            </Button>
-          </DialogFooter>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
+          <StepButton icon={PenLine} onClick={() => void trace()} testId="layer-step-trace" primary
+            label={t('floormap.drawingImport.trace', 'Hämta rummen ur bilden')}
+            hint={t('floormap.drawingImport.traceHintPictureAfter', 'Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in.')} />
+          <StepButton icon={Ruler} onClick={calibrate} testId="layer-step-calibrate"
+            label={t('floormap.drawingImport.calibrate', 'Sätt skalan')}
+            hint={t('floormap.drawingImport.calibrateHint', 'Klicka på något vars längd du vet, så mäter allt du ritar rätt.')} />
+        </div>
+      )}
+    </ImportDock>
+  ) : null;
+};
+
+/** The picture just laid down, framed beside the dock once. */
+const FrameLayer = ({ id }: { id: string }) => {
+  useEffect(() => {
+    frameBesideDock(boxOf([id]), 0.8);
+  }, [id]);
+  return null;
 };
 
 /** One way on from the picture; `primary` is the one most people want (blind review 3: three alike buttons, no lead). */

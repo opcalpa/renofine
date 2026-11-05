@@ -44,9 +44,16 @@ export function openImportQuestions(): void {
 const FILL = { room: 0.7, object: 0.25 };
 
 /** Zoom and pan so the asked-about shape stands beside the dock. */
-function bringIntoView(shapeId: string, also: string[] = []) {
-  const shape = useFloorMapStore.getState().shapes.find((s) => s.id === shapeId);
+function bringIntoView(shapeId: string, also: string[] = [], kind?: ImportQuestion['kind']) {
+  const { shapes, currentPlanId } = useFloorMapStore.getState();
+  const shape = shapes.find((s) => s.id === shapeId);
   if (!shape) return;
+  // Naming a room needs the whole plan: "Rum 1" is told from the others by where it lies (blind review 4 nov).
+  if (kind === 'room_name') {
+    const rooms = shapes.filter((s) => s.type === 'room' && !s.hidden && (!currentPlanId || !s.planId || s.planId === currentPlanId));
+    frameBesideDock(boxOf(rooms.map((r) => r.id)), 0.8);
+    return;
+  }
   frameBesideDock(boxOf([shapeId, ...also]), shape.type === 'room' || also.length ? FILL.room : FILL.object);
 }
 
@@ -85,7 +92,7 @@ export function ImportQuestionsPanel() {
   useEffect(() => {
     const ui = useEditorUiStore.getState();
     ui.setQuestionTarget(q?.shapeId ?? null, q?.also);
-    if (q) bringIntoView(q.shapeId, q.also);
+    if (q) bringIntoView(q.shapeId, q.also, q.kind);
   }, [q]);
 
   const close = () => useEditorUiStore.getState().setImportQuestions(null);

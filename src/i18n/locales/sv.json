@@ -3076,7 +3076,9 @@
       "shortNoPicture": "Linjerna ger bara {{found}} av {{written}} m², och som bild hittar jag inga rum jag litar på. Lägg den som underlag, så kan du rita av den.",
       "fitsAdds": "Den passar planen du har: {{what}}.",
       "fitsLoosely": "Den liknar planen du redan har, men väggarna stämmer inte helt.",
-      "titleReading": "Vad är det för ritning?"
+      "titleReading": "Vad är det för ritning?",
+      "layerDescriptionDock": "Du kan rita ovanpå den. Vad vill du göra nu?",
+      "traceHintPictureAfter": "Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in."
     },
     "imports": {
       "atTime": "{{name}} kl. {{time}}",
@@ -3135,7 +3137,8 @@
       "doorCount_other": "{{count}} dörrar",
       "windowCount_one": "{{count}} fönster",
       "windowCount_other": "{{count}} fönster",
-      "foundNameless": "Bilden har inga rumsnamn, men väggarna sluter {{count}} rum. De heter Rum 1, Rum 2 och så vidare tills du döper dem: dubbelklicka på ett rum efteråt."
+      "foundNameless": "Bilden har inga rumsnamn, men väggarna sluter {{count}} rum. De heter Rum 1, Rum 2 och så vidare tills du döper dem: dubbelklicka på ett rum efteråt.",
+      "scaleAskAfter": "Bilden säger inte hur stor bostaden är. När rummen ligger på planen frågar jag om ytan, så stämmer måtten."
     },
     "fileDrop": {
       "notDrawings": "{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.",
@@ -3157,7 +3160,10 @@
       "details": "delar av inredning och el",
       "done": "Klart. Det du hoppade över kan du rita själv ovanpå ritningen.",
       "roomsFloors": "{{count}} rum får golv ur ritningen: {{list}}.",
-      "floorIn": "{{material}} i {{room}}"
+      "floorIn": "{{material}} i {{room}}",
+      "areaAsk": "Måtten är gissade, planen blev ≈ {{now}} m². Hur stor är bostaden?",
+      "areaApply": "Rätta måtten",
+      "areaHint": "Boarean står i annonsen. Rummen läggs in igen i rätt storlek."
     },
     "mergeRooms": {
       "step": "Slå ihop rum",
@@ -10423,7 +10429,8 @@
     "overlap": "Rum ligger på varandra, räknat en gång",
     "overlapHint": "Två rum täcker samma golv. Golvytan räknar det en gång. Klicka = visa var. Se över ritningen rättar det.",
     "sourceDrawn": "ritat i planen",
-    "sourceHint": "Planen har rum från flera ritningar. Golvytan ovan räknar alla; här står varje ritnings egen del."
+    "sourceHint": "Planen har rum från flera ritningar. Golvytan ovan räknar alla; här står varje ritnings egen del.",
+    "guessed": "Måtten är gissade ur bilden. Klicka och mät något du vet längden på, så stämmer allt."
   },
   "legendDock": {
     "floor": "Golv",

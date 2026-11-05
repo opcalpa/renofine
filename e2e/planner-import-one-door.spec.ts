@@ -297,6 +297,8 @@ test('en ritning som inte passar planen läggs bredvid, och rummen som redan fin
   const after = await rooms();
   for (const room of drawn) expect(after.find((r) => r.id === room.id)).toEqual(room);
   // The legend says each drawing's own floor, so the import's area can be checked against the sheet.
+  // openDemoPlanner folds the legend away (4 nov); open it to read.
+  await page.getByTestId('legend-dock-toggle').click();
   await expect(page.getByTestId('plan-areas-source-drawn')).toContainText('49,8 m²');
   await expect(page.locator('[data-testid^="plan-areas-source-"]')).toHaveCount(2);
   await expect(page.locator('[data-testid^="plan-areas-source-"]').nth(1)).toContainText('arkitektplan-utan-dorrar');

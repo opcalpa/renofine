@@ -347,6 +347,8 @@ export interface ViewSettings {
    * offers "Lägg in", from `path` when it is a project file. A sheet that went in drops off the list.
    */
   sheetsLeftOut?: { name: string; why: string; what?: string; notLaidIn?: boolean; path?: string; isPdf?: boolean }[];
+  /** A picture was laid in at a guessed scale and no area or scale has been given since (editor/measuresGuessed). */
+  measuresGuessed?: boolean;
   /** Fasning on: the plan draws what stays, what is torn out and what is new (editor/phase.ts). */
   phasing?: boolean;
   /** With fasning on: the whole drawing, only what is there before (rivningsplan), or the result (färdigt läge). */

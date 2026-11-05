@@ -13,6 +13,7 @@
  * Ångra, and a span between two room corners lands on the typed millimetre.
  */
 
+import { markMeasuresGuessed } from './measuresGuessed';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useImage from 'use-image';
@@ -114,6 +115,8 @@ export const CalibrationEditor = () => {
     ui.setDraft([], null, null);
   };
   const done = () => {
+    // A measure the person gave: the plan's sizes are no longer guessed.
+    markMeasuresGuessed(false);
     // Done: the next click should select, not start another measurement (Cowork F105).
     useFloorMapStore.getState().setActiveTool('select');
     close();

@@ -20,9 +20,9 @@ import { useFloorMapStore } from '../store';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
 import { planAreas } from '../utils/planAreas';
-import { transaction } from './core/executor';
+import { transaction, undo } from './core/executor';
+import { markMeasuresGuessed } from './measuresGuessed';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import i18n from '@/i18n/config';
 
 interface Props {
@@ -98,98 +98,138 @@ function trialBoarea(options: ImportOptions): number {
   return boa;
 }
 
-/** The home's area as typed ("112", "112,5 m²"); null when it is no home's. */
-function typedM2(value: string): number | null {
-  const n = Number(value.replace(/m²|m2/giu, '').replace(',', '.').trim());
-  return Number.isFinite(n) && n >= 15 && n <= 1000 ? n : null;
+const tr = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
+
+/** What a picture's rooms are laid in from: the same whether at the read scale or again at a given area. */
+interface Landing {
+  found: PictureCandidate;
+  name: string;
+  storagePath: string | null;
+  viewCenter: () => { x: number; y: number };
+  roomFallbackName: (n: number, kind?: 'balcony') => string;
+  writtenM2: number | null;
+}
+
+/**
+ * Lay the picture's rooms in. With no area given and a guessed scale, the rooms go in first and the
+ * dock asks for the home's area beside them (beslut 5 nov: a question asked before anything shows is
+ * skipped, blind review 4 nov); the answer lays them in again at that size, one Ångra step each.
+ */
+function landPicture(l: Landing, givenM2: number | null): void {
+  let read = (givenM2 && l.found.withTotalM2?.(givenM2)) || l.found;
+  // The candidate is in pixels of the read picture, so the layer's size is too.
+  const underlay = l.storagePath ? { storagePath: l.storagePath, name: l.name, pageWidthPt: read.sheet.width, pageHeightPt: read.sheet.height } : undefined;
+  const optionsFor = (r: PictureCandidate): ImportOptions => ({
+    candidate: r.candidate,
+    labels: r.labels,
+    viewCenter: l.viewCenter(),
+    besideDrawn: true,
+    underlay,
+    undoLabel: tr('floormap.pictureImport.undo', 'Rum ur ritningen som bild'),
+    importName: l.name,
+    roomFallbackName: l.roomFallbackName,
+  });
+  // The given area is the boarea: measured on a trial import and read once more at the area that lands on it.
+  if (givenM2 && read !== l.found) {
+    // Without the underlay: a layer landing opens its next steps, and the trial's would be left behind empty.
+    const landed = trialBoarea({ ...optionsFor(read), underlay: undefined });
+    if (landed > 0 && Math.abs(landed - givenM2) / givenM2 > 0.02) read = l.found.withTotalM2?.((givenM2 * givenM2) / landed) ?? read;
+  }
+  const guessed = read.scaleSource === 'guess' && !givenM2;
+  const asksArea = guessed && !!l.found.withTotalM2;
+  // Guessed measures are never sure: the rooms are shown and the area asked before the walls go in.
+  const sure = !asksArea && importIsSure({ rooms: l.found.indoorRooms, named: l.found.namedIndoor, foundM2: l.found.totalM2, writtenM2: l.writtenM2, roomMisses: l.found.roomMisses });
+  const importOptions = optionsFor(read);
+  const before = new Set(useFloorMapStore.getState().shapes.map((sh) => sh.id));
+  const sayArea = () => {
+    if (!givenM2) return;
+    // Said back as the legend measures it, on the import's own shapes (blind review 19 okt: the legend summed
+    // the demo's plan and the garage too, and 128 read as 197,8).
+    toast.info(tr('floormap.pictureImport.areaKept', 'Bostaden blev ≈ {{boa}} m² boarea (du skrev {{given}} m²).', { boa: Math.round(addedBoarea(before)), given: givenM2 }));
+  };
+  const beside = (movedBeside?: boolean) => {
+    if (movedBeside) toast.info(tr('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
+  };
+  markMeasuresGuessed(guessed);
+
+  if (!sure) {
+    const staged = stageVectorImport(importOptions);
+    const ui = useEditorUiStore.getState();
+    ui.setImportPreview(staged.preview.walls.length ? staged.preview : null);
+    ui.setImportStages({
+      name: l.name,
+      rooms: read.candidate.result.rooms.length,
+      stages: staged.stages,
+      roomFloors: staged.roomFloors,
+      askArea: asksArea
+        ? {
+            oneFloor: showsOneFloor(l.name, l.found.names),
+            apply: (m2: number) => {
+              analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'stage_rooms_area', area_given: true });
+              undo();
+              useEditorUiStore.getState().setImportStages(null);
+              useEditorUiStore.getState().setImportPreview(null);
+              landPicture(l, m2);
+            },
+          }
+        : undefined,
+    });
+    beside(staged.movedBeside);
+    sayArea();
+    return;
+  }
+  const counts = commitVectorImport(importOptions);
+  openImportQuestions();
+  beside(counts.movedBeside);
+  toast.success(
+    tr('floormap.pictureImport.added', 'Lade in {{rooms}} rum och {{walls}} väggar som förslag. Dra i väggarna där de inte stämmer.', {
+      rooms: counts.rooms,
+      walls: counts.walls,
+    })
+  );
+  sayArea();
+  // Guessed with no area to ask for: said again where it can be fixed (blind review 19 okt).
+  if (guessed && l.storagePath) askForScale(l.storagePath);
 }
 
 export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbackName, onDone, found, writtenM2 }: Props) {
   const { t } = useTranslation();
   const [placing, setPlacing] = useState(false);
-  // A guessed scale asks for the home's area, which every listing states (held-out 19 okt: 12 of 12 pictures had none).
+  // A guessed scale asks for the home's area, which every listing states (held-out 19 okt: 12 of 12 pictures had none),
+  // once the rooms are on the plan (beslut 5 nov).
   const asksArea = found.scaleSource === 'guess' && !!found.withTotalM2;
-  const [area, setArea] = useState('');
-  const givenM2 = asksArea ? typedM2(area) : null;
   const [earlier] = useState(() => earlierImport(name));
   const [replace, setReplace] = useState(true);
   // Every room named and the area near the written one (Lazuli): one sweep. Otherwise rooms first, then stage by stage.
-  const sure = importIsSure({ rooms: found.indoorRooms, named: found.namedIndoor, foundM2: found.totalM2, writtenM2, roomMisses: found.roomMisses });
+  const sure = !asksArea && importIsSure({ rooms: found.indoorRooms, named: found.namedIndoor, foundM2: found.totalM2, writtenM2, roomMisses: found.roomMisses });
 
   // What else comes with the rooms, said before anything lands (blind review 19 okt: only rooms were named).
   const openings = useMemo(() => previewVectorImport(found.candidate, found.labels, roomFallbackName).found, [found, roomFallbackName]);
-  const measures = givenM2
-    ? t('floormap.pictureImport.scaleGiven', 'Måtten följer bostadens yta som du skrev.')
-    : found.scaleSource === 'written'
+  const measures =
+    found.scaleSource === 'written'
       ? t('floormap.pictureImport.scaleWritten', 'Måtten följer skalan som står på ritningen.')
       : found.scaleSource === 'roomAreas'
         ? t('floormap.pictureImport.scaleRooms', 'Måtten följer ytorna som står i rummen.')
         : found.scaleSource === 'totalArea'
           ? t('floormap.pictureImport.scaleTotal', 'Måtten följer lägenhetens yta som står på ritningen.')
           : asksArea
-            ? t('floormap.pictureImport.scaleAsk', 'Bilden säger inte hur stor bostaden är, så måtten blir gissade om du inte skriver ytan nedan.')
+            ? t('floormap.pictureImport.scaleAskAfter', 'Bilden säger inte hur stor bostaden är. När rummen ligger på planen frågar jag om ytan, så stämmer måtten.')
             : t('floormap.pictureImport.scaleGuess', 'Måtten är gissade: sätt skalan efteråt genom att klicka på något du vet längden på.');
 
   const place = async () => {
-    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'picture_rooms', area_given: !!givenM2 });
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'picture_rooms', area_given: false });
     setPlacing(true);
-    // Read again at the given area (seconds on a large picture), after the spinner has shown.
+    // After the spinner has shown: storing and reading take seconds on a large picture.
     await new Promise((resolve) => setTimeout(resolve, 0));
-    let read = (givenM2 && found.withTotalM2?.(givenM2)) || found;
     if (earlier && replace) removeImportFromPlan(earlier, t('floormap.vectorImport.replaceStep', 'Ersätt ritningen'));
-    let underlay: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number } | undefined;
+    let storagePath: string | null = null;
     try {
-      const storagePath = await storeUnderlay();
-      // The candidate is in pixels of the read picture, so the layer's size is too.
-      if (storagePath) underlay = { storagePath, name, pageWidthPt: read.sheet.width, pageHeightPt: read.sheet.height };
+      storagePath = await storeUnderlay();
     } catch (error) {
       console.error('Storing the picture underlay failed:', error);
     }
-    const optionsFor = (r: PictureCandidate): ImportOptions => ({
-      candidate: r.candidate,
-      labels: r.labels,
-      viewCenter: viewCenter(),
-      besideDrawn: true,
-      underlay,
-      undoLabel: t('floormap.pictureImport.undo', 'Rum ur ritningen som bild'),
-      importName: name,
-      roomFallbackName,
-    });
-    // The given area is the boarea: measured on a trial import and read once more at the area that lands on it.
-    if (givenM2 && read !== found) {
-      // Without the underlay: a layer landing opens its next steps, and the trial's would be left behind empty.
-      const landed = trialBoarea({ ...optionsFor(read), underlay: undefined });
-      if (landed > 0 && Math.abs(landed - givenM2) / givenM2 > 0.02) read = found.withTotalM2?.((givenM2 * givenM2) / landed) ?? read;
-    }
-    const importOptions = optionsFor(read);
-    if (!sure) {
-      const staged = stageVectorImport(importOptions);
-      setPlacing(false);
-      useEditorUiStore.getState().setImportPreview(staged.preview.walls.length ? staged.preview : null);
-      useEditorUiStore.getState().setImportStages({ name, rooms: read.candidate.result.rooms.length, stages: staged.stages });
-      if (staged.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
-      onDone();
-      return;
-    }
-    const before = new Set(useFloorMapStore.getState().shapes.map((sh) => sh.id));
-    const counts = commitVectorImport(importOptions);
-    openImportQuestions();
+    landPicture({ found, name, storagePath, viewCenter, roomFallbackName, writtenM2 }, null);
     setPlacing(false);
-    if (counts.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
-    toast.success(
-      t('floormap.pictureImport.added', 'Lade in {{rooms}} rum och {{walls}} väggar som förslag. Dra i väggarna där de inte stämmer.', {
-        rooms: counts.rooms,
-        walls: counts.walls,
-      })
-    );
-    // The area the person gave, said back as the legend measures it, on the import's own shapes (blind review 19 okt:
-    // the legend summed the demo's plan and the garage too, and 128 read as 197,8).
-    if (givenM2) {
-      const boa = addedBoarea(before);
-      toast.info(t('floormap.pictureImport.areaKept', 'Bostaden blev ≈ {{boa}} m² boarea (du skrev {{given}} m²).', { boa: Math.round(boa), given: givenM2 }));
-    }
-    // Guessed measures are said again where they can be fixed (blind review 19 okt: the dialog said it once, then nothing).
-    if (read.scaleSource === 'guess' && underlay) askForScale(underlay.storagePath);
     onDone();
   };
 
@@ -213,27 +253,6 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
           }) + ' '}
         {t('floormap.pictureImport.rough', 'Väggarna blir ungefärliga, ett förslag att justera.')} {measures}
       </p>
-      {asksArea && (
-        <div className="space-y-1">
-          <label className="flex items-center gap-2 text-sm">
-            <span>{t('floormap.pictureImport.areaLabel', 'Hur stor är ytan på bilden?')}</span>
-            <Input
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              inputMode="decimal"
-              placeholder={t('floormap.pictureImport.areaPlaceholder', 't.ex. 112')}
-              className="h-8 w-20"
-              disabled={placing}
-              data-testid="picture-import-area"
-            />
-            <span>m²</span>
-          </label>
-          <p className="text-xs text-muted-foreground">
-            {showsOneFloor(name, found.names) && `${t('floormap.pictureImport.oneFloor', 'Bilden ser ut att visa en våning.')} `}
-            {t('floormap.pictureImport.areaHint', 'Boarean i annonsen om bilden visar hela bostaden. Visar den en våning: skriv den våningens yta om du vet den, annars lämna tomt så gissar jag.')}
-          </p>
-        </div>
-      )}
       {earlier && (
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={replace} onCheckedChange={(v) => setReplace(v === true)} disabled={placing} data-testid="picture-import-replace" />

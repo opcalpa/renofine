@@ -1592,7 +1592,8 @@
     "overlap": "Räume übereinander, einmal gezählt",
     "overlapHint": "Zwei Räume decken denselben Boden ab. Die Bodenfläche zählt ihn einmal.",
     "sourceDrawn": "im Plan gezeichnet",
-    "sourceHint": "Der Plan hat Räume aus mehreren Zeichnungen. Die Bodenfläche oben zählt alle; hier steht der Anteil jeder Zeichnung."
+    "sourceHint": "Der Plan hat Räume aus mehreren Zeichnungen. Die Bodenfläche oben zählt alle; hier steht der Anteil jeder Zeichnung.",
+    "guessed": "Die Maße sind aus dem Bild geschätzt. Klicken und etwas messen, dessen Länge Sie kennen, dann stimmt alles."
   },
   "legendDock": {
     "floor": "Boden",
@@ -2174,7 +2175,9 @@
       "elevation_other": "Das sind Wandansichten: {{count}} Wände von vorn, mit Fliesen und Schränken in gezeichneter Größe.",
       "samePlan": "Dieser Plan ist schon hier ({{fit}} % Passung). Die ganze Zeichnung noch einmal ergibt doppelte Wände und Räume: wähle einen neuen Plan oder lege nur Boden und Elektrik auf den vorhandenen.",
       "handover": "Die Linien ergeben nur {{found}} von {{written}} m², deshalb lese ich sie stattdessen als Bild.",
-      "shortNoPicture": "Die Linien ergeben nur {{found}} von {{written}} m², und als Bild finde ich keine Räume, denen ich traue. Lege sie als Unterlage hin, dann kannst du sie nachzeichnen."
+      "shortNoPicture": "Die Linien ergeben nur {{found}} von {{written}} m², und als Bild finde ich keine Räume, denen ich traue. Lege sie als Unterlage hin, dann kannst du sie nachzeichnen.",
+      "layerDescriptionDock": "Sie können darauf zeichnen. Was möchten Sie jetzt tun?",
+      "traceHintPictureAfter": "Raumnamen liest eine KI (nur das Bild wird gesendet, ≈ 3 Öre). Räume und Wände zeichnet Renofine selbst, und Sie sehen sie, bevor etwas eingefügt wird."
     },
     "underlayPicker": {
       "uploadLocal": "Vom Computer hochladen",
@@ -2215,7 +2218,10 @@
       "details": "Einrichtung und Elektrik",
       "done": "Fertig. Was du übersprungen hast, kannst du selbst auf der Zeichnung zeichnen.",
       "roomsFloors": "{{count}} Räume bekommen einen Boden aus der Zeichnung: {{list}}.",
-      "floorIn": "{{material}} in {{room}}"
+      "floorIn": "{{material}} in {{room}}",
+      "areaAsk": "Die Maße sind geschätzt, der Plan ergibt ≈ {{now}} m². Wie groß ist die Wohnung?",
+      "areaApply": "Maße korrigieren",
+      "areaHint": "Die Wohnfläche steht in der Anzeige. Die Räume werden in der richtigen Größe neu eingefügt."
     },
     "pictureImport": {
       "openings": "In den Wänden: {{doors}} Türen und {{windows}} Fenster.",
@@ -2230,7 +2236,8 @@
       "doorCount_one": "{{count}} Tür",
       "doorCount_other": "{{count}} Türen",
       "windowCount_one": "{{count}} Fenster",
-      "windowCount_other": "{{count}} Fenster"
+      "windowCount_other": "{{count}} Fenster",
+      "scaleAskAfter": "Das Bild sagt nicht, wie groß die Wohnung ist. Sobald die Räume auf dem Plan liegen, frage ich nach der Fläche, damit die Maße stimmen."
     },
     "phoneView": "Ziehen zum Verschieben, mit zwei Fingern zoomen, tippen für Details. Gezeichnet wird am Computer.",
     "planCreatedDescription": "\"{{name}}\" ist geöffnet. Du zeichnest jetzt darin.",

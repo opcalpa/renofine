@@ -1592,7 +1592,8 @@
     "overlap": "Habitaciones superpuestas, contadas una vez",
     "overlapHint": "Dos habitaciones cubren el mismo suelo. La superficie lo cuenta una vez.",
     "sourceDrawn": "dibujado en el plano",
-    "sourceHint": "El plano tiene habitaciones de varios dibujos. La superficie de arriba las cuenta todas; aquí está la parte de cada dibujo."
+    "sourceHint": "El plano tiene habitaciones de varios dibujos. La superficie de arriba las cuenta todas; aquí está la parte de cada dibujo.",
+    "guessed": "Las medidas están estimadas a partir de la imagen. Haz clic y mide algo cuya longitud conozcas, y todo cuadrará."
   },
   "legendDock": {
     "floor": "Suelo",
@@ -2174,7 +2175,9 @@
       "elevation_other": "Son alzados: {{count}} paredes vistas de frente, con azulejos y muebles a tamaño dibujado.",
       "samePlan": "Este plano ya está aquí ({{fit}} %). Todo el dibujo otra vez duplica paredes y estancias: elige un plano nuevo o pon solo el suelo y la electricidad en el que tienes.",
       "handover": "Las líneas solo dan {{found}} de {{written}} m², así que la leo como imagen.",
-      "shortNoPicture": "Las líneas solo dan {{found}} de {{written}} m², y como imagen no encuentro habitaciones fiables. Ponla como base y podrás calcarla."
+      "shortNoPicture": "Las líneas solo dan {{found}} de {{written}} m², y como imagen no encuentro habitaciones fiables. Ponla como base y podrás calcarla.",
+      "layerDescriptionDock": "Puedes dibujar encima. ¿Qué quieres hacer ahora?",
+      "traceHintPictureAfter": "Los nombres de las habitaciones los lee una IA (solo se envía la imagen, ≈ 3 öre). Renofine dibuja las habitaciones y paredes, y las ves antes de añadir nada."
     },
     "underlayPicker": {
       "uploadLocal": "Subir desde el ordenador",
@@ -2215,7 +2218,10 @@
       "details": "mobiliario y electricidad",
       "done": "Listo. Lo que saltaste puedes dibujarlo tú encima del plano.",
       "roomsFloors": "{{count}} habitaciones reciben un suelo del plano: {{list}}.",
-      "floorIn": "{{material}} en {{room}}"
+      "floorIn": "{{material}} en {{room}}",
+      "areaAsk": "Las medidas son estimadas, el plano salió de ≈ {{now}} m². ¿Cuánto mide la vivienda?",
+      "areaApply": "Corregir las medidas",
+      "areaHint": "La superficie útil aparece en el anuncio. Las habitaciones se vuelven a colocar con el tamaño correcto."
     },
     "pictureImport": {
       "openings": "En las paredes: {{doors}} puertas y {{windows}} ventanas.",
@@ -2230,7 +2236,8 @@
       "doorCount_one": "{{count}} puerta",
       "doorCount_other": "{{count}} puertas",
       "windowCount_one": "{{count}} ventana",
-      "windowCount_other": "{{count}} ventanas"
+      "windowCount_other": "{{count}} ventanas",
+      "scaleAskAfter": "La imagen no dice cuánto mide la vivienda. Cuando las habitaciones estén en el plano te pregunto la superficie, para que las medidas sean correctas."
     },
     "phoneView": "Arrastra para mover, pellizca para ampliar, toca algo para ver detalles. Se dibuja en un ordenador.",
     "planCreatedDescription": "\"{{name}}\" está abierto. Ahora dibujas en él.",

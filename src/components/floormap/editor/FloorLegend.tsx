@@ -20,6 +20,7 @@ import { getAdminDefaults } from '../canvas/constants';
 import { HIDE_KEYS } from './planLayers';
 import { planReview } from './review/planReview';
 import { showFinding } from './review/reviewActions';
+import { useMeasuresGuessed } from './measuresGuessed';
 
 const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
   const piece = floorPatternFor(row.look.pattern, row.material);
@@ -75,8 +76,17 @@ export function useFloorLegend(): ReactNode {
   const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
   // The plan's quantities beside its area (beslut 4 nov § 2): what the drawing adds up to, without opening a room.
   const takeoff = useMemo(() => planTakeoff(shapes, planId, getAdminDefaults().wallHeightMM), [shapes, planId]);
-  const metres = (mm: number) => `${dec(mm / 1000)} m`;
-  const m2 = (v: number) => `${dec(v)} m²`;
+  // A picture laid in at a guessed scale: every size is about, until the person gives one (beslut 5 nov).
+  const guessed = useMeasuresGuessed();
+  const about = guessed ? '≈ ' : '';
+  const metres = (mm: number) => `${about}${dec(mm / 1000)} m`;
+  const m2 = (v: number) => `${about}${dec(v)} m²`;
+  const setScale = () => {
+    const store = useFloorMapStore.getState();
+    const picture = [...store.shapes].reverse().find((sh) => sh.type === 'image' && (!sh.planId || sh.planId === planId) && !sh.hidden);
+    store.setSelectedShapeIds(picture ? [picture.id] : []);
+    store.setActiveTool('calibrate');
+  };
   const showOverlap = () => {
     const f = planReview(useFloorMapStore.getState().shapes, planId).find((x) => x.kind === 'overlap');
     if (f) showFinding(f);
@@ -98,6 +108,16 @@ export function useFloorLegend(): ReactNode {
         <li className="space-y-0.5 border-b pb-2 tabular-nums" data-testid="plan-areas">
           {areas.rooms > 0 && (
             <>
+              {guessed && (
+                <button
+                  type="button"
+                  onClick={setScale}
+                  className="block w-full pb-1 text-left text-[11px] leading-snug text-amber-700 hover:underline"
+                  data-testid="plan-areas-guessed"
+                >
+                  {t('planAreas.guessed', 'Måtten är gissade ur bilden. Klicka och mät något du vet längden på, så stämmer allt.')}
+                </button>
+              )}
               <span className="flex justify-between gap-4" title={t('planAreas.floorHint', 'Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.')}>
                 <span className="text-gray-500">{t('planAreas.floor', 'Golvyta')}</span>
                 <span className="text-gray-900" data-testid="plan-areas-floor">{m2(areas.floorM2)}</span>
@@ -144,7 +164,7 @@ export function useFloorLegend(): ReactNode {
               )}
               <span className="flex justify-between gap-4" title={t('planAreas.boaHint', 'Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.')}>
                 <span className="text-gray-500">{t('planAreas.boa', 'Boarea, uppskattad')}</span>
-                <span className="text-gray-900" data-testid="plan-areas-boa">≈ {m2(areas.boaM2)}</span>
+                <span className="text-gray-900" data-testid="plan-areas-boa">{guessed ? '' : '≈ '}{m2(areas.boaM2)}</span>
               </span>
             </>
           )}
