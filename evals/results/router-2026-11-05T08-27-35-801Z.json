@@ -1,0 +1,65 @@
+{
+  "args": {
+    "models": [
+      "gpt-4o-mini"
+    ],
+    "judge": "gpt-4o",
+    "cases": [
+      "add-task-room"
+    ],
+    "judgeOn": false
+  },
+  "summary": [
+    {
+      "model": "gpt-4o-mini",
+      "n": 1,
+      "passed": 0,
+      "recall": 0,
+      "fp": 0,
+      "invented": 0,
+      "critical": 1,
+      "judgeAvg": null,
+      "errors": 0,
+      "repeatedNotes": 0
+    }
+  ],
+  "rows": [
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "add-task-room",
+      "score": {
+        "id": "add-task-room",
+        "kind": "expect",
+        "ok": false,
+        "recall": {
+          "found": 0,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [
+          "missed the only expected action"
+        ],
+        "proposalCount": 1
+      },
+      "judge": null,
+      "error": null,
+      "repeatedNotes": 0,
+      "proposals": [
+        {
+          "summary": "Byta dörrhandtag i sovrummet",
+          "confidence": 0.5,
+          "candidateTaskIds": [],
+          "action": {
+            "type": "unknown",
+            "rawText": "byta dörrhandtagen i sovrummet",
+            "reason": "Ingen uppgift för dörrhandtag finns.",
+            "taskTitle": "Byta dörrhandtag",
+            "roomId": "r-bed"
+          },
+          "matchConfidence": 0
+        }
+      ]
+    }
+  ]
+}

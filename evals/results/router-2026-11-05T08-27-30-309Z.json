@@ -1,0 +1,71 @@
+{
+  "args": {
+    "models": [
+      "gpt-4o-mini"
+    ],
+    "judge": "gpt-4o",
+    "cases": [
+      "add-task-room"
+    ],
+    "judgeOn": false
+  },
+  "summary": [
+    {
+      "model": "gpt-4o-mini",
+      "n": 1,
+      "passed": 0,
+      "recall": 1,
+      "fp": 1,
+      "invented": 0,
+      "critical": 0,
+      "judgeAvg": null,
+      "errors": 0,
+      "repeatedNotes": 0
+    }
+  ],
+  "rows": [
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "add-task-room",
+      "score": {
+        "id": "add-task-room",
+        "kind": "expect",
+        "ok": false,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 1,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 2
+      },
+      "judge": null,
+      "error": null,
+      "repeatedNotes": 0,
+      "proposals": [
+        {
+          "summary": "Skapa en uppgift för att byta dörrhandtag i sovrummet.",
+          "confidence": 0.9,
+          "candidateTaskIds": [],
+          "action": {
+            "type": "create_task",
+            "roomId": "r-bed",
+            "title": "Byta dörrhandtag"
+          }
+        },
+        {
+          "summary": "Skapa en uppgift för att byta dörrhandtag i sovrummet.",
+          "confidence": 0.9,
+          "candidateTaskIds": [],
+          "action": {
+            "type": "create_task",
+            "roomId": "r-bed",
+            "roomName": "Sovrum",
+            "title": "Byta dörrhandtag"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -126,7 +126,7 @@ export function buildProposeTool({ rooms, tasks, members, userType = null }: Rou
     action("unknown", {
       rawText: str,
       reason: str,
-      taskTitle: nullable({ ...str, description: "When the note is about work with no matching task: a short task name (2 to 4 words). Null for small talk or questions." }),
+      taskTitle: nullable({ ...str, description: "When the note REPORTS work (done or under way) that no task covers: a short task name (2 to 4 words). Work the user asks for is create_task instead; when an existing task could be meant, pick it with candidateTaskIds instead. Null for small talk or questions." }),
       roomId: roomIdOrNull,
       workDone: nullable({ type: "boolean", description: "True when the note says the work is already done" }),
     }),

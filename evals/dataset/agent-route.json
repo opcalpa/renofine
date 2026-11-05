@@ -210,10 +210,13 @@
     {
       "id": "new-work-no-task-not-done",
       "input": "Vi behöver byta proppskåpet också.",
-      "expectNoConfidentTaskMutation": true,
-      "expectTaskSuggestion": {
-        "titleIncludes": "proppskåp"
-      }
+      "note": "Work someone asks for is create_task, not 'förstår inte' with a suggestion (add-task-room went that way 4 of 8, 5 nov).",
+      "expect": [
+        {
+          "type": "create_task",
+          "titleIncludes": "proppskåp"
+        }
+      ]
     },
     {
       "id": "log-time-on-task",

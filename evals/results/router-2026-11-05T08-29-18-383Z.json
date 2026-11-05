@@ -1,0 +1,61 @@
+{
+  "args": {
+    "models": [
+      "gpt-4o-mini"
+    ],
+    "judge": "gpt-4o",
+    "cases": [
+      "new-work-no-task-not-done"
+    ],
+    "judgeOn": false
+  },
+  "summary": [
+    {
+      "model": "gpt-4o-mini",
+      "n": 1,
+      "passed": 1,
+      "recall": 1,
+      "fp": 0,
+      "invented": 0,
+      "critical": 0,
+      "judgeAvg": null,
+      "errors": 0,
+      "repeatedNotes": 0
+    }
+  ],
+  "rows": [
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "new-work-no-task-not-done",
+      "score": {
+        "id": "new-work-no-task-not-done",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": null,
+      "error": null,
+      "repeatedNotes": 0,
+      "proposals": [
+        {
+          "summary": "Byta proppskåp",
+          "confidence": 0.5,
+          "candidateTaskIds": [],
+          "action": {
+            "type": "create_task",
+            "roomId": "r-living",
+            "title": "Byta proppskåp"
+          },
+          "matchConfidence": 0.5
+        }
+      ]
+    }
+  ]
+}
