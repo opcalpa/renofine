@@ -1,0 +1,107 @@
+{
+  "args": {
+    "models": [
+      "gpt-4o-mini"
+    ],
+    "judge": "gpt-4o",
+    "cases": [
+      "unknown-garage",
+      "seal-done"
+    ],
+    "judgeOn": true
+  },
+  "summary": [
+    {
+      "model": "gpt-4o-mini",
+      "n": 2,
+      "passed": 2,
+      "recall": 1,
+      "fp": 0,
+      "invented": 0,
+      "critical": 0,
+      "judgeAvg": 5,
+      "errors": 0,
+      "repeatedNotes": 1
+    }
+  ],
+  "rows": [
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "seal-done",
+      "score": {
+        "id": "seal-done",
+        "kind": "expect",
+        "ok": true,
+        "recall": {
+          "found": 1,
+          "expected": 1
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies the task 'Tätskikt badrum' as completed, which matches the note's statement that the waterproofing in the bathroom is now finished."
+      },
+      "error": null,
+      "repeatedNotes": 0,
+      "proposals": [
+        {
+          "summary": "Tätskiktet i badrummet är klart",
+          "confidence": 0.8,
+          "candidateTaskIds": [
+            "t-seal"
+          ],
+          "action": {
+            "type": "set_progress",
+            "taskId": "t-seal",
+            "progress": 100,
+            "status": "completed"
+          },
+          "matchConfidence": 0.85
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "unknown-garage",
+      "score": {
+        "id": "unknown-garage",
+        "kind": "unknown",
+        "ok": true,
+        "recall": {
+          "found": 0,
+          "expected": 0
+        },
+        "falsePositives": 0,
+        "inventedIds": [],
+        "critical": [],
+        "proposalCount": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The proposal correctly identifies that the note refers to work done in locations (garage and double garage) that are not part of the current project. It appropriately marks the work as 'unknown' since these rooms and tasks do not exist in the project."
+      },
+      "error": null,
+      "repeatedNotes": 1,
+      "proposals": [
+        {
+          "summary": "Okänt arbete i garaget och dubbelgaraget.",
+          "confidence": 0.1,
+          "candidateTaskIds": [],
+          "action": {
+            "type": "unknown",
+            "rawText": "fixade taket på garaget och dubbelgaraget",
+            "reason": "Det finns inga rum eller uppgifter kopplade till garaget eller dubbelgaraget.",
+            "taskTitle": "Takrenovering",
+            "workDone": true
+          }
+        }
+      ]
+    }
+  ]
+}
