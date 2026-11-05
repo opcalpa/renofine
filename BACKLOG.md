@@ -918,6 +918,10 @@ Kort 6 klart 5 nov (arbetshästen): takhöjden skrivs i rumspanelen och sätter 
 
 
 ### Läge 2026-11-05
+Kort 7 byggt 5 nov (1809ce34, arbetshästen, Carls val A: hela planen, hans rum markerat): 'Öppna ritningen' på hantverkarens rumskort öppnar planen i läsläge med ritverktygets egen ritare (WorkerPlanSheet/WorkerPlanCanvas, get-worker-data skickar planRows). Kvar: 1) deploya get-worker-data (inte gjort, väntar på Carl); 2) blind granskning med en riktig hantverkarlänk efter deploy; 3) ta bort den gamla minikartan när planen bär tryck-på-objekt och 'ställ en fråga'; 4) förhandsbilden i importen (kort import-blind-review-2026-11-05).
+
+
+### Läge 2026-11-05
 Cowork-granskning kort 7 (b80fbc02, testprojekt 'Cowork-test – varv 6 badrum', hantverkare +kort7): hantverkaren hittar badrummet på telefonbredd på både minikartan och ritningen. Fynd: 1) 'Visa som' saknar 'Öppna ritningen' (WorkerInstructionsView hämtar planRows men lägger dem aldrig i useWorkerPlan och monterar inte WorkerPlanSheet; WorkerPlanCanvas skriver i ägarens useFloorMapStore, så förhandsvisningen måste spara och återställa storen); 2) Rivning fälls ut tomt i 'Visa som'; 3) väggtexten skiljer: inbjudan 'Vägg mot Korridor', vyn 'Vägg 2,9 m utan rum bakom'; 4) tryck i ritningen ger bara rumsetiketten, ingen fråga därifrån (frågan gick via uppgiftskortet, kom fram märkt 'Fråga'); 5) 'vad ska jag göra' = bara titeln när arbetet saknar beskrivning; 6) markeringen svag, toalettsymbolen skymmer; 7) inbjudan säger telefon obligatorisk, e-post räckte. Deploy gjord, punkt 1–2 i förra Läge klara.
 
 

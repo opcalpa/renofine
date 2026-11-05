@@ -213,6 +213,17 @@ serve(async (req) => {
     // Rows from before plans existed (plan_id null) hold another scale: beside a plan's rows they drew
     // a second, smaller home that the objects' markers landed on. Only when no plan exists are they the drawing.
     const onAPlan = (floorShapes || []).some((s) => s.shape_type === "room" && s.plan_id);
+    // The other rooms' names too: a wall toward the corridor says "Vägg mot Korridor", not "utan rum
+    // bakom" (Cowork 5 nov). Only the name; the worker sees those rooms on the plan anyway.
+    const roomNames: Record<string, string> = {};
+    for (const [id, r] of Object.entries(roomsMap)) roomNames[id] = String((r as Record<string, unknown>).name ?? "");
+    const otherRoomIds = [...new Set((floorShapes || [])
+      .filter((s) => s.shape_type === "room" && s.room_id && !roomsMap[s.room_id as string])
+      .map((s) => s.room_id as string))];
+    if (otherRoomIds.length > 0) {
+      const { data: others } = await sb.from("rooms").select("id, name").eq("project_id", tokenRecord.project_id).in("id", otherRoomIds);
+      for (const r of others || []) roomNames[r.id] = r.name;
+    }
     const floorPlanShapes = (floorShapes || [])
       .filter((s) => s.shape_type === "room" && (!onAPlan || s.plan_id))
       .map((s) => ({
@@ -223,7 +234,7 @@ serve(async (req) => {
         points: normalizeRoomPoints(s.shape_data as Record<string, unknown>),
         color: s.color || "rgba(59, 130, 246, 0.2)",
         strokeColor: s.stroke_color || "rgba(41, 91, 172, 0.8)",
-        name: roomsMap[s.room_id as string] ? (roomsMap[s.room_id as string] as Record<string, unknown>).name : null,
+        name: roomNames[s.room_id as string] || null,
       }));
 
     // 5b2. The whole plan the worker's rooms are on, as the planner stores it (avskalningen kort 7, Carl

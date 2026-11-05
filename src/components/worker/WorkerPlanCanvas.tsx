@@ -8,6 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EditorCanvas } from '@/components/floormap/editor/EditorCanvas';
 import { useFloorMapStore } from '@/components/floormap/store';
+import { useEditorUiStore } from '@/components/floormap/editor/state/uiStore';
 import { rowToShape, type ShapeRow } from '@/components/floormap/utils/shapeRow';
 import { migrateShapes } from '@/components/floormap/editor/migration/migrateShapes';
 import { calculateFitToContent } from '@/components/floormap/canvas/utils/fitToContent';
@@ -15,6 +16,19 @@ import { calculateFitToContent } from '@/components/floormap/canvas/utils/fitToC
 export default function WorkerPlanCanvas({ rows, roomId }: { rows: ShapeRow[]; roomId: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+
+  // The owner's "Visa som" opens this inside the app, where the same stores hold the owner's own
+  // drawing: it is put back once the sheet closes, after the canvas has unmounted.
+  useLayoutEffect(() => {
+    const floor = useFloorMapStore.getState();
+    const ui = useEditorUiStore.getState();
+    return () => {
+      queueMicrotask(() => {
+        useFloorMapStore.setState(floor);
+        useEditorUiStore.setState(ui);
+      });
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const room = rows.find((r) => r.shape_type === 'room' && r.room_id === roomId);

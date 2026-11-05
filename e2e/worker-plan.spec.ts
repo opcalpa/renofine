@@ -4,6 +4,7 @@
  * the canvas never asks the database (the worker has no login). The edge function's answer is stubbed.
  */
 import { test, expect, Page } from '@playwright/test';
+import { login } from './helpers/auth';
 
 const SHOTS = process.env.RF_SHOTS;
 const PLAN = 'plan-1';
@@ -75,4 +76,36 @@ test('hantverkarens karta: hela planen med ritverktygets egen ritare, rummet mar
 
   await sheet.getByRole('button', { name: 'Stäng' }).click();
   await expect(sheet).toBeHidden();
+});
+
+// "Visa som" (Cowork 5 nov): the owner's preview has the same "Öppna ritningen", and closing it gives the
+// planner's store back as it was, so the owner's own drawing never holds the preview's plan.
+const PRO_EMAIL = process.env.E2E_PRO_EMAIL ?? '';
+const PRO_PASSWORD = process.env.E2E_PRO_PASSWORD ?? '';
+
+test('Visa som: ägaren öppnar samma ritning som hantverkaren, och ritningen i appen är orörd efteråt', async ({ page }) => {
+  test.skip(!PRO_EMAIL || !PRO_PASSWORD, 'E2E_PRO_EMAIL / E2E_PRO_PASSWORD not set');
+  test.setTimeout(90_000);
+  const { signIn, ensureProject } = await import('../evals/lib/rag-env.mjs');
+  const { sb, profileId } = await signIn('pro');
+  const projectId = await ensureProject(sb, profileId, 'RAG-eval A');
+  await stub(page);
+  await login(page, PRO_EMAIL, PRO_PASSWORD);
+  await page.goto(`/projects/${projectId}?tab=sharing`);
+
+  await page.getByRole('combobox').filter({ hasText: /Kundvy|Client view/ }).click();
+  await page.getByRole('option', { name: /En hantverkare|A tradesperson/ }).click();
+  await page.getByTestId('worker-open-plan').first().click();
+  const sheet = page.getByTestId('worker-plan-sheet');
+  await expect(sheet.getByTestId('worker-plan-canvas').locator('canvas').first()).toBeVisible({ timeout: 20000 });
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug?.getShapes().length ?? 0)).toBe(8);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/worker-plan-view-as.png` });
+
+  await page.getByTestId('worker-plan-close').click();
+  await expect(sheet).toBeHidden();
+  // The owner's own drawing, opened in the app without a reload: none of the preview's plan in it.
+  await page.getByText(/^(Ritning|Drawing)$/).first().click();
+  await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 20000 });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.__rfEditorDebug?.getShapes().filter((s) => ['r-bad', 'r-kok', 'w-mid', 'door'].includes(s.id)).length)).toBe(0);
 });

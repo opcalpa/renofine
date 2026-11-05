@@ -11,6 +11,9 @@ import {
   applyWorkerRuntimeTranslations,
   WELCOME_ID,
 } from "@/lib/workerContentTranslation";
+import { WorkerPlanSheet } from "@/components/worker/WorkerPlanSheet";
+import { useWorkerPlan } from "@/components/worker/workerPlanStore";
+import type { ShapeRow } from "@/components/floormap/utils/shapeRow";
 
 interface WorkerInstructionsViewProps {
   projectId: string;
@@ -46,6 +49,8 @@ interface WorkerViewData {
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
   wallFinishes?: WallFinish[];
+  /** The whole plan behind the worker's rooms, for "Öppna ritningen". */
+  planRows?: ShapeRow[] | null;
 }
 
 export function WorkerInstructionsView({
@@ -65,6 +70,12 @@ export function WorkerInstructionsView({
     () => (data?.tasks ? groupWorkerTasksByRoom(data.tasks) : []),
     [data?.tasks]
   );
+
+  // Same plan the worker's link gets, so "Öppna ritningen" shows here too.
+  useEffect(() => {
+    useWorkerPlan.getState().setRows(data?.planRows ?? null);
+  }, [data?.planRows]);
+  useEffect(() => () => useWorkerPlan.setState({ rows: null, openRoomId: null }), []);
 
   useEffect(() => {
     loadData();
@@ -148,6 +159,7 @@ export function WorkerInstructionsView({
 
   return (
     <div className="space-y-4">
+      <WorkerPlanSheet />
       {/* Header — mirrors worker view header */}
       <div className="flex items-center gap-3">
         <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
