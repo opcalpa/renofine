@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { buildRouterSystem } from "./lib/router-prompt.mjs";
 import { scoreRouterCase } from "./lib/router-scorers.mjs";
 import { callModel, safeParseJson } from "./lib/models.mjs";
-import { buildProposeTool, dropRepeatedProjectNotes, toRawProposals } from "../supabase/functions/_shared/routerTool.ts";
+import { buildProposeTool, dropIdenticalProposals, dropRepeatedProjectNotes, toRawProposals } from "../supabase/functions/_shared/routerTool.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GEN_TEMPERATURE = 0.1; // matches production agent-route
@@ -122,10 +122,10 @@ async function main() {
         if (!parsed.ok) {
           row.error = "unparseable JSON";
         } else {
-          // dropRepeatedProjectNotes is product behavior (what the user sees), so
-          // it is scored; how often it fired is counted so the model's habit shows.
+          // Both drops are product behavior (what the user sees), so they are
+          // scored; how often they fired is counted so the model's habit shows.
           const reshaped = toRawProposals(parsed.value);
-          const proposals = dropRepeatedProjectNotes(reshaped);
+          const proposals = dropRepeatedProjectNotes(dropIdenticalProposals(reshaped));
           row.repeatedNotes = reshaped.length - proposals.length;
           row.proposals = proposals;
           row.score = scoreRouterCase(c, ctx, proposals);
@@ -178,7 +178,7 @@ async function main() {
   }
 
   for (const s of summary) {
-    if (s.repeatedNotes) console.log(`\n${s.model}: ${s.repeatedNotes} project note(s) repeating a room/task note dropped by dropRepeatedProjectNotes`);
+    if (s.repeatedNotes) console.log(`\n${s.model}: ${s.repeatedNotes} repeated proposal(s) dropped (identical, or a project note repeating a room/task note)`);
   }
 
   const criticalList = rows

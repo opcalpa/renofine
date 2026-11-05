@@ -188,6 +188,24 @@ function changesToObject(entries: unknown[]): Json {
   return out;
 }
 
+// The same change is proposed once. On 5 nov gpt-4o-mini started returning an
+// identical proposal twice (open_feature, set_progress) in 3 of 41 cases, every
+// run, with no code change since a green gate the day before. Confirming both
+// would buy the same tiles twice, so an exact repeat is dropped in code.
+export function dropIdenticalProposals(proposals: Json[]): Json[] {
+  const sorted = (v: unknown): unknown =>
+    Array.isArray(v) ? v.map(sorted)
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v as Json).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, sorted(x)]))
+    : v;
+  const seen = new Set<string>();
+  return proposals.filter((p) => {
+    const key = JSON.stringify(sorted(p.action));
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 // A note is saved once, on its most specific place. With the strict tool the
 // model also saved a room instruction on the project in about 1 run of 4
 // (11 of 40, 4 nov; the JSON-mode router 0 of 10), and prompt or schema wording

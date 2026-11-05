@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes } from '../../supabase/functions/_shared/routerTool';
+import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes, dropIdenticalProposals } from '../../supabase/functions/_shared/routerTool';
 
 const ctx = {
   rooms: [{ id: 'r-bath', name: 'Badrum' }],
@@ -71,4 +71,12 @@ test('a different project note stays', () => {
 
 test('a project note alone stays', () => {
   assert.equal(dropRepeatedProjectNotes([note('project', 'project', 'Nyckeln ligger hos grannen.')]).length, 1);
+});
+
+test('an identical proposal is kept once, a different one stays', () => {
+  const quote = { summary: 'a', action: { type: 'open_feature', feature: 'new_quote', label: 'Ny offert' } };
+  const same = { summary: 'b', action: { label: 'Ny offert', type: 'open_feature', feature: 'new_quote' } };
+  const tiles = { summary: 'c', action: { type: 'create_purchase', item: 'Klinker', quantity: 10 } };
+  const moreTiles = { summary: 'd', action: { type: 'create_purchase', item: 'Klinker', quantity: 12 } };
+  assert.equal(dropIdenticalProposals([quote, same, tiles, moreTiles]).length, 3);
 });
