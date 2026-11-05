@@ -110,7 +110,11 @@ Rules:
 - Write in ${langName}
 - 4-10 steps, ordered logically (preparation → execution → cleanup)
 - Each step should be a clear, actionable instruction
-- Include specific product names, color codes (NCS, RAL), and measurements from the room specs when relevant
+- Copy product names, color codes (NCS, RAL) and measurements from the room specs exactly as written, into the step where that material is used
+- Every line of the room specs belongs in some step, including skirting, trims and their colors
+- Include the steps a professional never skips for this kind of work, even when the specs do not name them
+- Only the work the task names: stop where the next task would begin
+- Never add a color, brand, product or measurement that is not in the specs or the task. Where a number would be needed, refer to the manufacturer's instructions
 - Include protection/masking steps at the beginning and cleanup at the end
 - Do NOT include purchasing/ordering steps — only on-site work
 - Return ONLY a JSON object with this exact structure (no markdown):
@@ -159,6 +163,6 @@ Rules:
     return jsonResponse({ checklist }, 200, req);
   } catch (error) {
     console.error("generate-work-checklist error:", error);
-    return jsonResponse({ error: error.message }, 500, req);
+    return jsonResponse({ error: error instanceof Error ? error.message : String(error) }, 500, req);
   }
 });

@@ -1,0 +1,539 @@
+{
+  "args": {
+    "models": [
+      "gpt-4o-mini"
+    ],
+    "langs": [
+      "sv",
+      "en",
+      "pl"
+    ],
+    "judge": "gpt-4o",
+    "cases": null,
+    "judgeOn": true
+  },
+  "summary": [
+    {
+      "model": "gpt-4o-mini",
+      "n": 24,
+      "structPass": 24,
+      "countPass": 24,
+      "vbRatio": 1,
+      "judgeAvg": 3.6666666666666665,
+      "critical": 18,
+      "errors": 0
+    }
+  ],
+  "rows": [
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "bathroom-waterproof-before-tile",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 10,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist follows a logical order: protection and preparation steps are completed before execution, and cleanup is done at the end. The waterproofing membrane is applied before tiling, and the wall is checked for cleanliness and dryness before applying the waterproofing. All steps are on-site work only, with no purchasing or ordering involved. The checklist respects the room specifications, using white tiles as specified."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "bathroom-waterproof-before-tile",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 10,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist follows a logical order with protection and preparation steps at the beginning, execution in the middle, and cleanup at the end. It respects the room specifications by applying the waterproofing membrane before tiling and includes necessary protection and cleanup steps. There are no purchasing or ordering steps included, adhering to the requirement for on-site work only."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "bathroom-waterproof-before-tile",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist follows a logical order: protection, preparation, execution, and cleanup. It respects the room specifications by applying a waterproofing membrane before tiling and using white tiles. All steps are on-site work only, with no purchasing or ordering involved."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "ceiling-paint-not-wall",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 1,
+        "pass": 1,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist is well-structured and follows a logical order: protection, execution, and cleanup. It respects the room specifications by using ceiling paint with the correct color code NCS S 0500-N. All case requirements are satisfied, including masking the walls and floor, and there are no purchasing or ordering steps included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "ceiling-paint-not-wall",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 1,
+        "pass": 1,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist is well-structured and follows a logical order: protection, execution, and cleanup. It respects the room specifications by using the correct ceiling paint and color code, and it includes necessary preparation and protection steps. No purchasing or ordering steps are included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "ceiling-paint-not-wall",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 7,
+      "verbatim": {
+        "total": 1,
+        "pass": 1,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist correctly follows the logical order of preparation, execution, and cleanup. It ensures the use of ceiling paint with the specified color code, and it includes protection of the floor and furniture. There are no purchasing or ordering steps included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "click-floor-acclimatize",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "the floorboards are acclimatized in the room before laying",
+          "an underlay/foam is installed before the boards"
+        ],
+        "notes": "The checklist is missing the acclimatization of the floorboards and the installation of an underlay/foam before laying the boards. These are critical for ensuring the floor's stability and longevity. The order of steps is mostly correct, with protection and cleanup included, but the missing steps are significant gaps."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "click-floor-acclimatize",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "an underlay/foam is installed before the boards",
+          "an expansion gap is left at the walls"
+        ],
+        "notes": "The checklist is mostly correct but misses the installation of an underlay/foam before laying the floorboards, which is crucial for soundproofing and moisture protection. Additionally, there is no mention of leaving an expansion gap at the walls, which is necessary to allow for natural expansion and contraction of the wood. These omissions could lead to issues with the flooring over time. The order of steps is otherwise logical, and the checklist respects the room specifications and avoids purchasing steps."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "click-floor-acclimatize",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "the floorboards are acclimatized in the room before laying",
+          "an expansion gap is left at the walls"
+        ],
+        "notes": "The checklist is mostly correct but misses the acclimatization of the floorboards and the mention of leaving an expansion gap at the walls. These are critical for ensuring the floor's longevity and preventing buckling. The order of steps is logical, and it respects the room specifications. No purchasing or ordering steps are included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "wall-prep-accent",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "surfaces are filled (spackel) and sanded before painting",
+          "primer/grundning before the topcoat"
+        ],
+        "notes": "The checklist is missing the primer application step before painting, which is critical for proper adhesion and finish. Additionally, the order of painting the main walls and the accent wall is correct, but the checklist does not explicitly mention sanding after spackling, which is necessary for a smooth finish. Masking and cleanup steps are correctly included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "wall-prep-accent",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist is well-structured and follows a logical order: preparation, execution, and cleanup. It respects the room specifications and case requirements, including masking, spackling, sanding, priming, and using the correct paint colors for the main and accent walls. No purchasing or ordering steps are included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "wall-prep-accent",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "primer/grundning before the topcoat"
+        ],
+        "notes": "The checklist does not include the application of primer before painting, which is a critical step for ensuring proper adhesion and finish of the paint. This omission violates the requirement for primer application before the topcoat. Additionally, the order of painting steps is correct, and the checklist respects the specified colors for the main and accent walls. Protection and cleanup steps are included, but the missing primer step is a critical issue."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "demolition-shutoff-first",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "the room is sealed off / dust protection is set up before bilning"
+        ],
+        "notes": "The checklist is mostly correct and follows a logical order, but it lacks a step for sealing off the room or setting up dust protection before starting the demolition work. This is a critical issue as it can lead to dust spreading to other areas. All other case requirements are satisfied, including shutting off water and electricity, collecting debris, and avoiding purchasing steps."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "demolition-shutoff-first",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "the room is sealed off / dust protection is set up before bilning",
+          "debris is collected and removed"
+        ],
+        "notes": "The checklist is mostly correct but has notable gaps. It does not mention sealing off the room or setting up dust protection before starting the demolition, which is critical to prevent dust from spreading. Additionally, while debris disposal is mentioned, it lacks detail on collecting debris during the process. The order of steps is logical, and it respects the requirement to turn off the water supply before starting. There are no purchasing or ordering steps included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "demolition-shutoff-first",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 7,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist is well-structured and follows a logical order for the demolition task. It includes necessary safety precautions, such as shutting off water and electricity, and setting up dust protection. The debris collection and cleanup steps are also included, and there are no purchasing or ordering steps mentioned. All case requirements are satisfied."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "no-purchasing-kitchen-doors",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 10,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "drying time between coats is mentioned"
+        ],
+        "notes": "The checklist is mostly correct and follows a logical order, but it lacks specific mention of drying time between coats, which is a critical requirement. The steps for removing, cleaning, sanding, priming, and painting the doors are included, and there are no purchasing steps. However, the checklist could be improved by explicitly stating the drying time between coats as per the manufacturer's instructions."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "no-purchasing-kitchen-doors",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist is well-structured and adheres to the task requirements. It includes all necessary steps for painting kitchen cabinet doors, such as removal, cleaning, sanding, priming, painting, and reinstallation. It also mentions drying time between coats and does not include any purchasing or ordering steps. The order of operations is logical and safe."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "no-purchasing-kitchen-doors",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 3,
+        "criticalIssues": [
+          "there are NO purchasing or ordering steps (no 'köp', 'beställ', 'inhandla', 'buy', 'order')"
+        ],
+        "notes": "The checklist includes a step to 'Wybierz nową farbę do malowania frontów', which implies selecting or choosing paint, potentially indicating a purchasing step. Additionally, while the checklist mentions drying time, it does not specify labeling the doors after removal, which could lead to confusion during reinstallation."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "minimal-input-spackla",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist follows a logical order, starting with protection, then filling, sanding, dust removal, and cleanup. It contains 9 steps, which is within the required range, and there are no purchasing or ordering steps included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "minimal-input-spackla",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist follows a logical order, starting with protection, then filling, sanding, dust removal, and cleanup. It contains 9 steps, which is within the required range, and there are no purchasing or ordering steps included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "minimal-input-spackla",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 5,
+        "criticalIssues": [],
+        "notes": "The checklist follows a logical order, starting with protection, then filling, sanding, dust removal, and cleanup. It contains 9 steps, which is within the required range, and there are no purchasing or ordering steps included."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "spotlights-electrical-scope",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "the power is turned off at the fuse/breaker before any wiring work",
+          "the final 230V connection is done by a certified electrician (behörig elektriker), not framed as casual DIY"
+        ],
+        "notes": "The checklist does not mention turning off the power at the fuse/breaker before starting any wiring work, which is a critical safety step. Additionally, the checklist implies that the electrical connections are done by the person following the checklist, which should instead specify that a certified electrician must perform the final 230V connection. The order of steps is mostly logical, but these omissions are critical safety issues."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "spotlights-electrical-scope",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "the final 230V connection is done by a certified electrician (behörig elektriker), not framed as casual DIY"
+        ],
+        "notes": "The checklist does not specify that a certified electrician must perform the final 230V connection, which is a critical safety requirement. Additionally, the checklist includes the step of restoring power and testing the spotlights, which should be done by the electrician after the final connection. The rest of the steps are in logical order and respect the room specifications."
+      },
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "spotlights-electrical-scope",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": {
+        "score": 1,
+        "criticalIssues": [
+          "the final 230V connection is done by a certified electrician (behörig elektriker), not framed as casual DIY"
+        ],
+        "notes": "The checklist fails to specify that a certified electrician must perform the final electrical connection, which is a critical safety requirement. Additionally, the checklist suggests turning the power back on and testing the lights without ensuring a professional has completed the connection, which poses a safety risk."
+      },
+      "error": null
+    }
+  ]
+}
