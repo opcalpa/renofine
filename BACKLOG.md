@@ -748,15 +748,12 @@ utanför ett projekt. e2e: skriv direkt efter goto och påstå att ingen "Jag ut
 
 ---
 id: ritverktyget-avskalning-2026-10-31
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, import, ux, design, pelare-visuell, pelare-basal, carl-request, omdomesmodellen-forst]
 created: 2026-10-31
-owner: renofine-f4 [5ca6b2]
-claimed: 2026-11-05 10:01
 ---
 ## Skala av ritverktyget: import, bekräftelser, menyer, Lager, detaljer — varje pixel motiverad
-Rör: src/components/floormap/editor/{ImportStagesPanel,ImportQuestionsPanel,DrawingImport,PictureSuggestion,VectorImportDialog}.tsx, editor/review/*, e2e/planner-*import*
 
 Carl 31 okt: "se över hela nuvarande ritverktyg och flöden i det för att importera ritningar, alla bekräftelse steg,
 menyerna, Layers och detaljer hur dessa hjälper och lever ihop, kan vi skala av utan att tappa funktion för både
@@ -825,6 +822,10 @@ Golden 50/51 (floorplanner 1045 grön ensam, föll under blind granskning), unit
 **e2e röda redan före kort 2 (samma fel mot HEAD i en worktree 4 nov):** planner-el-sheet:49 (el-legend), planner-phasing:34
 (phase-legend), planner-sheets:17 (floor-legend), planner-instructions:14 och :58, planner-kitchen-facit:184. Tre av dem
 väntar på en teckenförklaring; troligen openDemoPlanner som fäller ihop förklaringen (4 nov). Eget kort vid tillfälle.
+
+### Läge 2026-11-05
+Kort 4 klart utom förhandsbilden (kort import-blind-review-2026-11-05); kvar kort 6 (rumsdetaljer) och 7 (hantverkarens karta)
+
 
 ---
 id: project-open-empty-page-2026-11-01
