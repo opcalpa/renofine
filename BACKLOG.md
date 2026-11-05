@@ -917,6 +917,10 @@ Delvis byggt (genomlysningen). 41f121e4 (kort 1), 2a635f27/0ecd3781 (kort 2), 09
 Kort 6 klart 5 nov (arbetshästen): takhöjden skrivs i rumspanelen och sätter rummets väggar som når taket (halvväggar, räcken, rumsgränser står kvar), ett Ångra; en lång vägg längs två rum hör till båda (wallsAroundRoom). Prisfälten bakom 'Sätt à-priser (n saknar pris) ▾', stängt syns bara summan, valet minns; Mängder öppen 2 007 → 1 371 px. 'Rummets sida ›' fanns sedan 1 nov. Blind granskning: båda målen nådda utan tvekan. Fynd kvar: Golvlist 'inte vald' men mängden räknar 7,5 m list och den prissätts; golv 'Befintligt, behålls' får ändå en prisrad; 2 600 syns inte på ritningen; à-prislänken liten. Kvar: kort 7 (hantverkarens karta), förhandsbilden i importen.
 
 
+### Läge 2026-11-05
+Cowork-granskning kort 7 (b80fbc02, testprojekt 'Cowork-test – varv 6 badrum', hantverkare +kort7): hantverkaren hittar badrummet på telefonbredd på både minikartan och ritningen. Fynd: 1) 'Visa som' saknar 'Öppna ritningen' (WorkerInstructionsView hämtar planRows men lägger dem aldrig i useWorkerPlan och monterar inte WorkerPlanSheet; WorkerPlanCanvas skriver i ägarens useFloorMapStore, så förhandsvisningen måste spara och återställa storen); 2) Rivning fälls ut tomt i 'Visa som'; 3) väggtexten skiljer: inbjudan 'Vägg mot Korridor', vyn 'Vägg 2,9 m utan rum bakom'; 4) tryck i ritningen ger bara rumsetiketten, ingen fråga därifrån (frågan gick via uppgiftskortet, kom fram märkt 'Fråga'); 5) 'vad ska jag göra' = bara titeln när arbetet saknar beskrivning; 6) markeringen svag, toalettsymbolen skymmer; 7) inbjudan säger telefon obligatorisk, e-post räckte. Deploy gjord, punkt 1–2 i förra Läge klara.
+
+
 ---
 id: project-open-empty-page-2026-11-01
 status: done
@@ -5729,7 +5733,7 @@ till Claude. (P4-rest från session 50 — Claude saknar proffs-testläge i sand
 
 ---
 id: gsc-validate-sitemap
-status: todo
+status: done
 priority: P3
 tags: [carl, seo]
 created: 2026-07-06
@@ -5746,6 +5750,8 @@ bara få startskottet.)
 Kunde inte avgöras ur koden (genomlysningen). 3-minuters Carl-uppgift i Search Console; går inte att se från koden. behåll P3, Carl
 ### Läge 2026-11-05 (Carls beslut)
 Carl 5 nov: görs (tre minuter i Search Console, Validate Fix + skicka in https://renofine.com/sitemap.xml). Carls egen uppgift, kräver hans Google-inloggning.
+### Läge 2026-11-05 (Carls beslut)
+Gjort 5 nov. Felet satt kvar: index.html hade canonical = startsidan för alla adresser och krockade med Canonical.tsx; borttagen, /find-pros ur sitemapen (8162da98, live). Carl startade 'Validera korrigering' samma dag (Verifieringen: Startat 2026-11-05). Titta i Search Console om ett par veckor: blir Dubblett-raden 0 och fler än 3 sidor indexerade?
 
 
 ---
