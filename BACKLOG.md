@@ -13,6 +13,45 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: router-findings-ai-doc-2026-11-05
+status: todo
+priority: P2
+tags: [renaida, router, evals, eval-gate]
+created: 2026-11-05
+---
+## Routern: tre fynd ur körningarna till docs/ai-lagret-forklarat.md (5 nov)
+
+Alla tre sedda i riktiga körningar 5 nov, inget gissat:
+1. **Samma köp en gång till som "förstår inte".** Drift, e2e-proffsets demokopia: "Tätskiktet i badrummet är klart, och vi behöver
+   köpa 12 kvm klinker till badrummet." gav set_progress + create_purchase (12 kvm) + unknown "klinker till badrummet" (0,3).
+   `dropIdenticalProposals` tar inte en unknown som upprepar ett köp. Användaren får en fråga om något som redan är föreslaget.
+2. **Garage som inte finns blir rum eller arbete.** Grinden 12.29 (`evals/results/router-2026-11-05T11-30-21-710Z.json`):
+   unknown-garage gav två create_room (Garage, Dubbelgarage, 0,9) bredvid unknown. Drift: "Jag fixade taket på garaget idag" gav
+   unknown + create_task med `roomName: "Garaget"` (0,5). Med Autopilot hade ett ensamt create_room på 0,9 genomförts utan tryck.
+3. **Grinden kör varje fall en gång.** Samma kod: röd 12.29 (unknown-garage, taulant-north-star), grön 12.32. Ett rött resultat
+   säger "titta", inte säkert regression. Överväg: ett rött fall körs om två gånger innan grinden dömer, eller tröskeln mäts på tre körningar.
+👤 Renaida föreslår inte rum och köp som ingen bad om, och frågar inte om det hon redan föreslagit.
+
+---
+id: ai-lagret-forklarat-2026-11-05
+status: doing
+priority: P2
+tags: [ai, docs, evals, renaida]
+created: 2026-11-05
+owner: renofine-3e [19184a]
+claimed: 2026-11-05 12:27
+---
+## Dokument: AI-lagret förklarat ur koden (docs/ai-lagret-forklarat.md)
+Rör: docs/ai-lagret-forklarat.md
+
+Carl vill lära sig exakt hur AI-lagret fungerar HÄR: tool calling med strikt schema, evals med facit, eval-grinden i CI, RAG över
+projektdokument, LLM som domare, mänskligt godkännande. Per mekanism: felet utan den, var den bor (fil:rad + kod), ett riktigt
+fall från början till slut, hur den testas (kör testerna), gränserna (drift mot bara repot, inget avrundat uppåt), en sann
+intervjumening. Sist en spårning av EN riktig förfrågan och en ordlista buzzword → namn i koden. Varje påstående pekbart; osäkert
+skrivs "osäkert". Loggade fall bara ur Carls konto eller demot.
+👤 Carl kan förklara Renofines AI som den som byggt den, utan att runda av uppåt.
+
+---
 id: import-blind-review-2026-11-05
 status: todo
 priority: P2
