@@ -118,6 +118,8 @@ test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', as
   // Laid in again at the given size: one picture under the rooms, the guess no longer said.
   expect(await page.evaluate(() => window.__rfEditorDebug?.getShapes().filter((s) => s.type === 'image').length ?? 0)).toBe(1);
   await expect(page.getByTestId('import-stage-area')).toBeHidden();
+  // Still stage by stage: the walls are asked about after the area too (blind review 5 nov).
+  await expect(page.getByTestId('import-stage-rooms-keep')).toBeVisible();
   await page.getByTestId('legend-dock-toggle').click();
   await expect(page.getByTestId('plan-areas-floor')).toBeVisible();
   await expect(page.getByTestId('plan-areas-guessed')).toBeHidden();

@@ -115,7 +115,7 @@ interface Landing {
  * dock asks for the home's area beside them (beslut 5 nov: a question asked before anything shows is
  * skipped, blind review 4 nov); the answer lays them in again at that size, one Ångra step each.
  */
-function landPicture(l: Landing, givenM2: number | null): void {
+function landPicture(l: Landing, givenM2: number | null, staged = false): void {
   let read = (givenM2 && l.found.withTotalM2?.(givenM2)) || l.found;
   // The candidate is in pixels of the read picture, so the layer's size is too.
   const underlay = l.storagePath ? { storagePath: l.storagePath, name: l.name, pageWidthPt: read.sheet.width, pageHeightPt: read.sheet.height } : undefined;
@@ -138,7 +138,8 @@ function landPicture(l: Landing, givenM2: number | null): void {
   const guessed = read.scaleSource === 'guess' && !givenM2;
   const asksArea = guessed && !!l.found.withTotalM2;
   // Guessed measures are never sure: the rooms are shown and the area asked before the walls go in.
-  const sure = !asksArea && importIsSure({ rooms: l.found.indoorRooms, named: l.found.namedIndoor, foundM2: l.found.totalM2, writtenM2: l.writtenM2, roomMisses: l.found.roomMisses });
+  // Laid in again at a given area, it keeps the rhythm it started in: the walls are still asked about (blind review 5 nov).
+  const sure = !staged && !asksArea && importIsSure({ rooms: l.found.indoorRooms, named: l.found.namedIndoor, foundM2: l.found.totalM2, writtenM2: l.writtenM2, roomMisses: l.found.roomMisses });
   const importOptions = optionsFor(read);
   const before = new Set(useFloorMapStore.getState().shapes.map((sh) => sh.id));
   const sayArea = () => {
@@ -164,12 +165,13 @@ function landPicture(l: Landing, givenM2: number | null): void {
       askArea: asksArea
         ? {
             oneFloor: showsOneFloor(l.name, l.found.names),
+            before,
             apply: (m2: number) => {
               analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'stage_rooms_area', area_given: true });
               undo();
               useEditorUiStore.getState().setImportStages(null);
               useEditorUiStore.getState().setImportPreview(null);
-              landPicture(l, m2);
+              landPicture(l, m2, true);
             },
           }
         : undefined,
@@ -259,11 +261,13 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
           {t('floormap.vectorImport.replaceEarlier', 'Ersätt "{{name}}" som redan ligger på planen', { name: earlier.name ?? name })}
         </label>
       )}
-      <Button onClick={() => void place()} disabled={placing} data-testid="picture-import-confirm">
+      <Button onClick={() => void place()} disabled={placing} className="h-auto py-2 text-left" data-testid="picture-import-confirm">
         {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        <span className="min-w-0 whitespace-normal">
         {sure
           ? t('floormap.pictureImport.confirm', 'Lägg in {{count}} rum som förslag', { count: found.candidate.result.rooms.length })
           : t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, väggarna får du se först', { rooms: found.candidate.result.rooms.length })}
+        </span>
       </Button>
     </div>
   );

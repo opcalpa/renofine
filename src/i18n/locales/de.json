@@ -2219,7 +2219,7 @@
       "done": "Fertig. Was du übersprungen hast, kannst du selbst auf der Zeichnung zeichnen.",
       "roomsFloors": "{{count}} Räume bekommen einen Boden aus der Zeichnung: {{list}}.",
       "floorIn": "{{material}} in {{room}}",
-      "areaAsk": "Die Maße sind geschätzt, der Plan ergibt ≈ {{now}} m². Wie groß ist die Wohnung?",
+      "areaAsk": "Die Maße sind geschätzt, die Zeichnung ergibt ≈ {{now}} m². Wie groß ist die Wohnung?",
       "areaApply": "Maße korrigieren",
       "areaHint": "Die Wohnfläche steht in der Anzeige. Die Räume werden in der richtigen Größe neu eingefügt."
     },

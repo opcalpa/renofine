@@ -3161,7 +3161,7 @@
       "done": "Klart. Det du hoppade över kan du rita själv ovanpå ritningen.",
       "roomsFloors": "{{count}} rum får golv ur ritningen: {{list}}.",
       "floorIn": "{{material}} i {{room}}",
-      "areaAsk": "Måtten är gissade, planen blev ≈ {{now}} m². Hur stor är bostaden?",
+      "areaAsk": "Måtten är gissade, ritningen blev ≈ {{now}} m². Hur stor är bostaden?",
       "areaApply": "Rätta måtten",
       "areaHint": "Boarean står i annonsen. Rummen läggs in igen i rätt storlek."
     },

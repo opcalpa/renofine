@@ -54,12 +54,13 @@ function objectList(ids: string[], t: (k: string, d: string) => string): string 
  * A picture with no size on it: the rooms lie on the plan at a guessed scale, and the home's area is asked
  * here, beside them, with the guess said out loud (beslut 5 nov). The answer lays them in again at that size.
  */
-function AreaAsk({ ask }: { ask: { oneFloor: boolean; apply: (m2: number) => void } }) {
+function AreaAsk({ ask }: { ask: { oneFloor: boolean; before: Set<string>; apply: (m2: number) => void } }) {
   const { t } = useTranslation();
   const [value, setValue] = useState('');
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
-  const now = useMemo(() => Math.round(planAreas(shapes, planId).boaM2), [shapes, planId]);
+  // The import's own rooms: a drawing already on the plan is not this home (blind review 5 nov: 199 m² = 138 + 56).
+  const now = useMemo(() => Math.round(planAreas(shapes.filter((s) => !ask.before.has(s.id)), planId).boaM2), [shapes, planId, ask.before]);
   const m2 = typedM2(value);
   const give = () => {
     if (m2) ask.apply(m2);
@@ -67,7 +68,7 @@ function AreaAsk({ ask }: { ask: { oneFloor: boolean; apply: (m2: number) => voi
   return (
     <div className="space-y-1.5 rounded-md border border-amber-200 bg-amber-50/60 p-2.5" data-testid="import-stage-area">
       <p className="text-sm text-gray-900">
-        {t('floormap.importStages.areaAsk', 'Måtten är gissade, planen blev ≈ {{now}} m². Hur stor är bostaden?', { now })}
+        {t('floormap.importStages.areaAsk', 'Måtten är gissade, ritningen blev ≈ {{now}} m². Hur stor är bostaden?', { now })}
       </p>
       <form
         className="flex items-center gap-2"
