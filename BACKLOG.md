@@ -34,15 +34,12 @@ Alla tre sedda i riktiga körningar 5 nov, inget gissat:
 
 ---
 id: ai-lagret-forklarat-2026-11-05
-status: doing
+status: done
 priority: P2
 tags: [ai, docs, evals, renaida]
 created: 2026-11-05
-owner: renofine-3e [19184a]
-claimed: 2026-11-05 12:27
 ---
 ## Dokument: AI-lagret förklarat ur koden (docs/ai-lagret-forklarat.md)
-Rör: docs/ai-lagret-forklarat.md
 
 Carl vill lära sig exakt hur AI-lagret fungerar HÄR: tool calling med strikt schema, evals med facit, eval-grinden i CI, RAG över
 projektdokument, LLM som domare, mänskligt godkännande. Per mekanism: felet utan den, var den bor (fil:rad + kod), ett riktigt
