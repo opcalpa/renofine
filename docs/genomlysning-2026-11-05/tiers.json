@@ -1,0 +1,62 @@
+{
+  "P1": [
+    "two-edge-functions-write-anywhere-with-service-key","six-edge-functions-deployed-without-callers","intern-maskningsfunktion-ar-anropbar-av-anon",
+    "guest-migration-skip-dataloss",
+    "panels-blind-review-2026-11-05","blind-review-view-menu-2026-11-04","selection-row-blind-review-2026-11-01","new-project-card-blind-review-2026-11-01",
+    "blind-review-twin-partition-2026-10-20","planner-merge-rooms-2026-10-20","import-first-visit-friction-2026-10-20","nattprov-decimalkomma-i-rummatt",
+    "guest-wizard-step5-blocks-without-saying-why","guest-can-draw",
+    "rot-is-modelled-six-different-ways","faktura-rot-avviker-fran-offerten","stored-quote-totals-still-ignore-the-rot-cap",
+    "completed-work-invoices-can-never-be-rot-eligible","nattprov-offertrader-utan-rot","nattprov-faktura-utan-betalsatt",
+    "nattprov-offertens-bottenrad-genomskinlig","email-delivery-silent-failure","nattprov-accept-ra-databasfel",
+    "nattprov-vantande-inbjudan-visar-fel-behorighet","klient-accept-behover-serversida","nattprov-firmans-text-till-kunden",
+    "nattprov-2026-11-03-index","ai-konsult-sparet-2026-11-01","plan-tvillingen-vagor-2026-10-21","produktionskansla-prioritering-2026-10-30"
+  ],
+  "P2": [
+    "storage-insert-open-for-legacy-photo-prefixes","comment-reactions-select-is-not-actually-scoped","chat-panel-has-no-access-gate","timetracking-panel-has-no-access-gate",
+    "nattprov-offertchatten-tappar-sammanhang","legal-pages-fake-last-updated","auth-page-shown-to-logged-in-user","language-choice-silently-reverts",
+    "thirtyfour-raw-i18n-keys-render-literally","worker-languages-shipped-mostly-untranslated","de-fr-es-missing-574-keys",
+    "nattprov-arbeten-klara-raknas-aldrig","nattprov-renaida-rot-50-procent","user-type-hemagare-forbrukat-tvetydigt","nattprov-forseningen-syns-inte",
+    "nattprov-renaidas-plan-foljer-inte-med","completed-work-invoice-shows-nan-and-button-stays-enabled","two-surfaces-hardcode-their-own-vat-rate",
+    "sie4-can-produce-an-unbalanced-verification-silently","undo-restores-a-whole-row-snapshot-up-to-48h-later",
+    "llm-trace-all-functions-2026-11-04","router-tool-calling-strict-schema-2026-11-04","renaida-svarar-ur-dokumenten-2026-11-03","eval-financial-extraction",
+    "classifier-reads-photos-sideways-and-invents-the-heading","floorplan-ai-through-suggestion-path","import-corpus-and-evals","mcp-planeraren-rita-via-claude-code-2026-10-23",
+    "e2e-own-database-2026-10-22","overviewtab-villkorliga-hooks","overview-chat-renders-duplicate-comments","isvisible-timeout-trap-is-back-in-floorplanner-spec",
+    "company-price-list-articles","room-type-field-and-rules","surface-and-object-product-links","projects-table-last-changed",
+    "nattprov-firmans-start-ingen-vag","nattprov-foretagsuppgifter-sparas-inte","nattprov-ata-gommer-sig","nattprov-rot-rutan-tappar-klick","nattprov-renaida-lagesrapport-nar-inte-kunden",
+    "granskning-beslut-2026-10-20","vinn-bygglet-kunder","renaida-projektfodelse-multimodal","worker-trust-owner-confidence",
+    "cowork-7-efterarbete-2026-10-28","home-twin-from-drawings-2026-10-19","picture-import-hand-sketches-2026-10-19","drawings-folder-builds-the-twin",
+    "blind-review-gate-2026-10-16","blind-review-stages-2026-10-16","carl-reimport-rev-e-and-balcony-door","carl-review-3d-light-and-fronts","landing-stage-editable-chain-2026-11-04"
+  ],
+  "P3": [
+    "corrections-as-evals-flywheel","confidence-in-confirmdiff","checklist-engine-quality","renaida-project-race-2026-11-04",
+    "photo-filter-spec-is-flaky-under-parallel-workers","tysta-skrivfel-samma-fil-gor-bade-ratt-och-fel","databasens-prestandaskuld-456-lints","det-finns-ingen-ci",
+    "dead-code-v1-quote-pages","three-thousand-lines-of-components-nobody-renders","de-patch-json-is-dead-weight","three-screenshots-ship-but-are-never-used",
+    "drop-total-budget-column","invoicelistsection-dod-eller-inkopplad","unified-document-extraction","unified-purchase-budget","files-page-part2","scaffold-project-engine",
+    "library-stairs-and-recurring-objects-2026-10-19","import-objects-and-surfaces-translated-to-our-library","import-elevation-pass-2","elevation-free-objects-and-section-lines",
+    "ventilation-sheet-and-objects","object-library-3d-and-el-template","elevation-view-header-and-3d-miniplan","planner-3d-customer-snapshot",
+    "import-gate-findings-2026-10-16","picture-import-killinge-entreplan-gaps-2026-10-30","import-rev-e-facit-and-facade-pocket","import-sale-plans-floor-and-junk","import-answers-as-facit",
+    "vector-import-walls-behind-fixtures","vector-import-misses-white-wardrobes","site-built-shelf-as-one-object","sketch-to-site-built-object",
+    "renaida-panel-has-no-dialog-semantics","renaida-zzz-leaks-into-accessible-text","three-greetings-disagree-about-the-time","deeplink-to-hidden-tab-lands-silently-elsewhere",
+    "external-error-pages-disagree","findpros-lists-test-accounts-publicly","dark-mode-is-built-but-unreachable","eleven-keys-fall-back-to-swedish-for-everyone",
+    "floorplanner-ui-is-hardcoded-swedish","nattprov-arbetsdatum-slut-fore-start","nattprov-mejlen-en-gemensam-mall","gsc-validate-sitemap",
+    "offert-med-total-men-utan-rader","intake-requests-shows-wrong-avatar","profile-selects-lack-accessible-labels","post-activation-guidance",
+    "user-type-smaerre-inkonsekvenser","worker-preview-toggle-latency","planner-tecknad-vy-filter","cowork-ritning-in-2026-10-16"
+  ],
+  "PARKERAD": [
+    "tio-samtal-i-veckan","de-elva-som-forsvann","en-framling-skickar-en-faltrapport","hemagare-eller-proffs-stangs-med-data","test-lackaget-som-forsta-painkiller",
+    "user-research-planner-pros-five-calls",
+    "beslut-prismodell-proffs","beslut-pilotens-form","scrive-esign-quotes","fortnox-api","ics-calendar-export","gast-offert-forhandsvisning-proffs",
+    "paminnelse-vid-dagens-slut","beslut-nar-fragas-om-notiser","ratta-garddagens-timmar","inkopsbild-onskemal-malaren","invite-persona-preview-client-reviewer",
+    "worker-content-token-fk","worker-request-product-photo","purchase-access-upgrade-suggestion","arbetar-lank-utan-utskick","worker-post-gar-ej-radera",
+    "worker-comment-general-feed-attribution","worker-view-viral-cta","approve-hours-button-offscreen-on-mobile","renaida-role-gated-actions","approve-not-operate-ux",
+    "user-type-budget-mode-saknas","user-type-mottagen-faktura-hemagare","homeowner-time-surface-missing","late-purchases-visibility","user-type-kundvy-persona-kontrakt",
+    "role-based-ux-audit","rot-rules-popover-pa-levande-ytan",
+    "renaida-mobile-first-surface","imperial-units-full-support","prod-readiness-hardening","agent-cost-guardrails","klaro-self-serve-releases","community-traffic-play",
+    "product-sheet-to-object","renaida-feedback-intake","floorplan-correction-learning","eval-help-bot-rag-grounding","ai-verification-pass","tax-deduction-multicountry",
+    "i18n-locale-audit","post-project-phase","start-page-redesign","calendar-mobile-horizons","files-demo-realism-mobile-ui","folder-drop-files-only-everywhere",
+    "rfq-invite-email-enrich","global-sok-hittar-filer","bilden-som-arkiveras-vrids-och-beskars","wizard-rumschips-rageclick-mobil","import-us-electrical-symbols",
+    "retire-planning-wizard","renaida-birth-capture-direction","offline-stodet-gar-varken-att-na-eller-se","engine-agent-api-surface"
+  ],
+  "ARKIVERA": ["trace-walls-step-overwrites-rooms","trace-gate-rerun-after-measurement"],
+  "PLAN": ["plan-tvillingen-vagor-2026-10-21","produktionskansla-prioritering-2026-10-30","ai-konsult-sparet-2026-11-01","nattprov-2026-11-03-index","vinn-bygglet-kunder"]
+}

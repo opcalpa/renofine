@@ -1,0 +1,450 @@
+[
+ {
+  "id": "scaffold-project-engine",
+  "verdict": "PARTLY",
+  "evidence": "src/services/scaffoldProject.ts used by intakeService, AIProjectImportModal, PlanningSmartImportDialog",
+  "remaining": "CreateProjectDialog.tsx:148,225 still inserts projects directly; QuoteReviewDialog left out on purpose",
+  "note": ""
+ },
+ {
+  "id": "renaida-role-gated-actions",
+  "verdict": "PARTLY",
+  "evidence": "agent-route/index.ts:191 role section by userType; open_feature (6 hits) = vägvisaren",
+  "remaining": "Builder flows via Renaida (prepare quote, invoice, ÄTA) do not exist",
+  "note": ""
+ },
+ {
+  "id": "wizard-proffs-test",
+  "verdict": "SUPERSEDED",
+  "evidence": "2c14f2c9 hide-legacy-wizards: Renaida is the only visible create path, wizards behind A/B flag",
+  "remaining": "",
+  "note": "Manual test of a path users no longer see"
+ },
+ {
+  "id": "pdf-mobil-fitwidth",
+  "verdict": "BUILT",
+  "evidence": "src/components/project/files/PdfCanvasPreview.tsx:14,120 whole page fitted to container (pdfjs-dist)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "startvikt-code-splitting",
+  "verdict": "BUILT",
+  "evidence": "src/App.tsx 31 lazy() routes; FloorMapEditor.tsx:31 lazy 3D",
+  "remaining": "",
+  "note": "Bundle size not measured"
+ },
+ {
+  "id": "demo-renaida-prova",
+  "verdict": "SUPERSEDED",
+  "evidence": "Landing redone 31 okt-4 nov (233f89dc, 21cacf4b) leads with plan drop; RenaidaLive only in /embed/renaida",
+  "remaining": "",
+  "note": "Need may remain but showcase is now the planner"
+ },
+ {
+  "id": "agent-mode-additive-flag",
+  "verdict": "BUILT",
+  "evidence": "src/stores/renaidaStore.ts:11 'suggest' default (ConfirmDiff), autopilot opt-in; manual flows intact",
+  "remaining": "",
+  "note": "No separate kill-switch flag"
+ },
+ {
+  "id": "engine-pure-translate-contract",
+  "verdict": "SUPERSEDED",
+  "evidence": "translate-task-content/index.ts:78 still {taskIds}; gate premise gone (memory project_moat_domain_system: moat is not translation)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "checklist-engine-quality",
+  "verdict": "PARTLY",
+  "evidence": "ff8ab535 new rules, verbatim 78->100%, judge 3.67; evals/gate.mjs:61 checklist in CI gate",
+  "remaining": "Judge still ~3.7/5 and 18 critical per ff8ab535",
+  "note": ""
+ },
+ {
+  "id": "engine-agent-api-surface",
+  "verdict": "NOT_BUILT",
+  "evidence": "No API-key/MCP function in supabase/functions",
+  "remaining": "",
+  "note": "Strategically dormant since June; likely moot"
+ },
+ {
+  "id": "approve-not-operate-ux",
+  "verdict": "PARTLY",
+  "evidence": "Renaida propose->ConfirmDiff->apply (src/components/agent/ConfirmDiff.tsx)",
+  "remaining": "No agent-proposed checklists/assignment for the contractor flow",
+  "note": ""
+ },
+ {
+  "id": "multilang-crew-assignment",
+  "verdict": "BUILT",
+  "evidence": "worker_language per token (TeamManagement.tsx:537), trade glossary translation 5dbc1cd3, 548cfdb2",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "role-based-ux-audit",
+  "verdict": "PARTLY",
+  "evidence": "PurchaseOrderDetailSheet maskEconomy:607,620; ProjectDetail.tsx:320 client planning=none",
+  "remaining": "L3 masking still behind isTeamV2MaskingEnabled (PurchaseRequestsTab.tsx:236)",
+  "note": ""
+ },
+ {
+  "id": "ai-onboarding-edge-cases",
+  "verdict": "SUPERSEDED",
+  "evidence": "Renaida birth dialog with per-row review (fd7322e, f41ebb1); AIProjectImportModal.tsx:292 handles no rooms",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "role-separation-arkitektur",
+  "verdict": "BUILT",
+  "evidence": "src/pages/owner, src/pages/contractor, HomeownerBudgetView, HomeownerPlanningView, BuilderSummaryCards",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "unified-purchase-budget",
+  "verdict": "PARTLY",
+  "evidence": "Blocks 1-6 shipped (0bda77db); process-document-v2 receipt mode 1e60128b",
+  "remaining": "Split-row + sunset V1 process-document (still called in smartUploadService.ts:419,443)",
+  "note": ""
+ },
+ {
+  "id": "unified-document-extraction",
+  "verdict": "PARTLY",
+  "evidence": "process-receipt removed 40e4268e; receipt mode in v2 1e60128b; ef7fc9e7",
+  "remaining": "V1 process-document still used (PlanningSmartImportDialog.tsx:312, smartUploadService.ts)",
+  "note": ""
+ },
+ {
+  "id": "drop-total-budget-column",
+  "verdict": "NOT_BUILT",
+  "evidence": "total_budget still written in CreateProjectDialog.tsx:130; no DROP migration",
+  "remaining": "",
+  "note": "Still read by InvitePreviewOverlay.tsx:101"
+ },
+ {
+  "id": "post-activation-guidance",
+  "verdict": "CANNOT_TELL",
+  "evidence": "No dedicated post-activation prompt found; room details moved to Rumsbeskrivning (4876170a)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "intake-form-redesign",
+  "verdict": "BUILT",
+  "evidence": "src/components/intake/steps: DescribeStep, RoomsStep, PhotosStep, ContactSummaryStep (the 4 planned steps)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "batch-smart-tolk",
+  "verdict": "BUILT",
+  "evidence": "Epic 'Släpp din mapp' all 5 slices done (1cc9de59, 27f8d273)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "joel-beta-features",
+  "verdict": "BUILT",
+  "evidence": "DirectMessageSheet.tsx + avatar click (FeedCommentCard.tsx:95); quote->tasks AIProjectImportModal; rooms on drawings",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "alla-rum-shortcut",
+  "verdict": "BUILT",
+  "evidence": "src/components/shared/MultiRoomSelect.tsx:130 'Alla rum'",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "taskstab-toolbar-layout",
+  "verdict": "BUILT",
+  "evidence": "89a61784 hoist Filter+Add to top; 168a46da Table/Kanban below Timeline",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "landing-page-v2",
+  "verdict": "SUPERSEDED",
+  "evidence": "Landing redone 31 okt-4 nov (233f89dc, a193d8c0, 21cacf4b); old handoff obsolete",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "i18n-locale-audit",
+  "verdict": "PARTLY",
+  "evidence": "ROT gated by country/market in src/hooks/useTaxDeduction.ts:11-25; 5+ locales maintained",
+  "remaining": "No evident full translation-quality audit",
+  "note": ""
+ },
+ {
+  "id": "ai-verification-pass",
+  "verdict": "NOT_BUILT",
+  "evidence": "No actor-critic on extraction; renaida-critic is only a missing-items pass on the creation draft",
+  "remaining": "",
+  "note": "Conditional card; no signal it is needed"
+ },
+ {
+  "id": "start-page-redesign",
+  "verdict": "PARTLY",
+  "evidence": "src/components/project/PortfolioTimeline.tsx + usePortfolioTimelineData in Projects.tsx",
+  "remaining": "Reminder-box order and proffs/hemägare split not verified",
+  "note": ""
+ },
+ {
+  "id": "post-project-phase",
+  "verdict": "PARTLY",
+  "evidence": "Adresser/property entity + 'Bostadens papper' (src/components/property)",
+  "remaining": "No warranty tracking or maintenance mode (no 'warranty' in src)",
+  "note": ""
+ },
+ {
+  "id": "feedback-pipeline",
+  "verdict": "BUILT",
+  "evidence": "supabase/functions/send-feedback/index.ts:58 inserts user_feedback; migration 20260313120000",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "tax-deduction-multicountry",
+  "verdict": "NOT_BUILT",
+  "evidence": "Only src/lib/rot.ts; no DE/US deduction rules",
+  "remaining": "",
+  "note": "Card itself says build when a market asks"
+ },
+ {
+  "id": "files-page-part2",
+  "verdict": "PARTLY",
+  "evidence": "ProjectFilesTab.tsx 1686 lines (was ~2500); files/ subdir with FileColumnCell etc.",
+  "remaining": "ProjectFilesTab.tsx still over the 1000-line rule",
+  "note": ""
+ },
+ {
+  "id": "sharing-team-merge",
+  "verdict": "SUPERSEDED",
+  "evidence": "TeamSharingSwitcher.tsx (dc6a2186) links the two views instead of merging",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "renaida-worker-assistant",
+  "verdict": "SUPERSEDED",
+  "evidence": "WorkerComposer.tsx note/question/done/progress/hours/purchase + AI reader (aab41469) covers guided reporting",
+  "remaining": "",
+  "note": "No Renaida in WorkerView, by structure not need"
+ },
+ {
+  "id": "eval-financial-extraction",
+  "verdict": "NOT_BUILT",
+  "evidence": "evals/dataset has no receipt/invoice amount set (only receipt-orientation.json); gate extraction = free-text rooms",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "eval-generate-quote-items",
+  "verdict": "SUPERSEDED",
+  "evidence": "generate-quote-items deleted as dead function, 40e4268e",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "eval-help-bot-rag-grounding",
+  "verdict": "NOT_BUILT",
+  "evidence": "RAG built 3 nov is over project documents (ask-documents, RAG-SCOREBOARD.md), not building norms",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "corrections-as-evals-flywheel",
+  "verdict": "NOT_BUILT",
+  "evidence": "No script mining renaida_corrected/dismissed into evals/dataset",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "confidence-in-confirmdiff",
+  "verdict": "PARTLY",
+  "evidence": "ConfirmDiff.tsx:164 uses proposal confidence for autoselect; Renaida.tsx:60 auto-apply floor",
+  "remaining": "No per-field confidence on money extraction review",
+  "note": ""
+ },
+ {
+  "id": "email-delivery-silent-failure",
+  "verdict": "NOT_BUILT",
+  "evidence": "quoteService.ts send-quote-email: invoke result unchecked, return true; same for send-invoice-email",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "dead-code-v1-quote-pages",
+  "verdict": "PARTLY",
+  "evidence": "App.tsx:41,43 now lazy (not in main bundle); :72-73 USE_*_V2 = true",
+  "remaining": "Delete CreateQuote.tsx + ViewQuote.tsx and the flags",
+  "note": ""
+ },
+ {
+  "id": "guest-migration-skip-dataloss",
+  "verdict": "NOT_BUILT",
+  "evidence": "GuestMigrationDialog.tsx:111-113 handleSkip -> clearAllGuestData, no confirm; still mounted Auth.tsx:581",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "plattforms-audit-anvandartyper",
+  "verdict": "BUILT",
+  "evidence": "Audit done 2026-07-24; findings logged as user-type-* cards",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "user-type-hemagare-forbrukat-tvetydigt",
+  "verdict": "NOT_BUILT",
+  "evidence": "HomeownerBudgetView.tsx:215 usedPct from totalCommitted vs :519 bar from invoicedTotal",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "user-type-budget-mode-saknas",
+  "verdict": "NOT_BUILT",
+  "evidence": "Only private_budget_cap (CreateProjectDialog.tsx:178); no budget_mode in migrations",
+  "remaining": "",
+  "note": "Needs product decision first"
+ },
+ {
+  "id": "user-type-mottagen-faktura-hemagare",
+  "verdict": "NOT_BUILT",
+  "evidence": "No received-invoice entity; BuilderSummaryCards.tsx:172 receivedInvoices = paid outgoing invoices",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "user-type-kundvy-persona-kontrakt",
+  "verdict": "PARTLY",
+  "evidence": "c63600b9 client budget view (Avtalat/Fakturerat/Betalat) regardless of flag; ProjectDetail.tsx:320 planning=none for client",
+  "remaining": "Masking still flag-gated in PurchaseRequestsTab.tsx:236; no dedicated Kundvy shell",
+  "note": ""
+ },
+ {
+  "id": "user-type-smaerre-inkonsekvenser",
+  "verdict": "CANNOT_TELL",
+  "evidence": "is_professional still in 9 tsx refs; 'Ekonomins fem ord' rule and labelled amounts decided 27 okt",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "arbetar-lank-utan-utskick",
+  "verdict": "NOT_BUILT",
+  "evidence": "useInviteWizard.ts:322 worker needs email or phone to advance; copy link only after send (InviteWizard.tsx:406)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "worker-post-gar-ej-radera",
+  "verdict": "NOT_BUILT",
+  "evidence": "No delete of revoked worker_access_tokens rows in src",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "renaida-project-creation-dialog",
+  "verdict": "BUILT",
+  "evidence": "RenaidaProjectDialog.tsx + renaidaProjectFlow.ts; 2c14f2c9 Renaida only visible create path",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "renaida-birth-provenance-review",
+  "verdict": "BUILT",
+  "evidence": "fd7322e, f41ebb1, 459962e (inc 1-3: provenance, mobile review, inline edit)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "renaida-birth-capture-direction",
+  "verdict": "PARTLY",
+  "evidence": "Fas D inc1 grovskiss dfca1f9; SP1 photo->planner e6a91a1",
+  "remaining": "Capture-request step (Renaida asks for a photo) not found",
+  "note": "Grovskiss path replaced by plan import 19 okt"
+ },
+ {
+  "id": "dialog-width-trap-migration",
+  "verdict": "SUPERSEDED",
+  "evidence": "DialogContent desktopCaps (2026-10-16) remaps old max-w-* to md:, so the clipping no longer happens",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "retire-planning-wizard",
+  "verdict": "PARTLY",
+  "evidence": "HomeownerPlanningView.tsx:614-620 PlanningWizard kept as a choice next to Renaida",
+  "remaining": "Full swap parked as product decision (renaida-fill-existing-project)",
+  "note": ""
+ },
+ {
+  "id": "renaida-feedback-intake",
+  "verdict": "NOT_BUILT",
+  "evidence": "No report_feedback action in agent-route or src",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "worker-read-receipt",
+  "verdict": "BUILT",
+  "evidence": "ccc9c0b0; TeamTable.tsx:124,151 opened/last accessed",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "worker-status-aggregate",
+  "verdict": "BUILT",
+  "evidence": "WorkerActivityPanel.tsx:175 'Se vad {{name}} ser' + photos 79484952",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "worker-ask-in-rooms-view",
+  "verdict": "BUILT",
+  "evidence": "WorkerView.tsx:467 WorkerComposer renders above both rooms and list views",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "worker-explicit-status-report",
+  "verdict": "BUILT",
+  "evidence": "WorkerComposer.tsx:377 'Klart' add-on with note text",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "comment-delete-missing",
+  "verdict": "BUILT",
+  "evidence": "de47781b; FeedCommentCard.tsx:64-71 delete own (incl. worker comments carrying owner id)",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "worker-comment-general-feed-attribution",
+  "verdict": "NOT_BUILT",
+  "evidence": "FeedCommentCard.tsx:105 renders comment.creator.name; author_display_name only in useFieldInbox",
+  "remaining": "",
+  "note": "Field inbox names workers correctly"
+ },
+ {
+  "id": "worker-msg-optimistic-double-render",
+  "verdict": "SUPERSEDED",
+  "evidence": "WorkerMessageInput removed; replaced by WorkerComposer + MyThreadCard",
+  "remaining": "",
+  "note": ""
+ },
+ {
+  "id": "worker-preview-toggle-latency",
+  "verdict": "CANNOT_TELL",
+  "evidence": "Translations now cached in text_translations (5dbc1cd3); toggle speed not measured",
+  "remaining": "",
+  "note": ""
+ }
+]
