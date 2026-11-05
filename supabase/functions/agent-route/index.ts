@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { verifiedCaller } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
-import { buildProposeTool, dropIdenticalProposals, dropRepeatedProjectNotes, toRawProposals } from "../_shared/routerTool.ts";
+import { buildProposeTool, dropIdenticalProposals, dropRepeatedProjectNotes, toRawProposals, unknownWithCandidatesToPick } from "../_shared/routerTool.ts";
 
 /**
  * agent-route — the agentic router.
@@ -732,7 +732,7 @@ serve(async (req) => {
 
     let rawProposals: RawProposal[];
     try {
-      rawProposals = dropRepeatedProjectNotes(dropIdenticalProposals(toRawProposals(JSON.parse(args)))) as RawProposal[];
+      rawProposals = dropRepeatedProjectNotes(dropIdenticalProposals(unknownWithCandidatesToPick(toRawProposals(JSON.parse(args)), new Set(tasks.map((t) => t.id))))) as RawProposal[];
     } catch {
       rawProposals = [];
     }

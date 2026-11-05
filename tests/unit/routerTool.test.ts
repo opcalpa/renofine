@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes, dropIdenticalProposals } from '../../supabase/functions/_shared/routerTool';
+import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes, dropIdenticalProposals, unknownWithCandidatesToPick } from '../../supabase/functions/_shared/routerTool';
 
 const ctx = {
   rooms: [{ id: 'r-bath', name: 'Badrum' }],
@@ -79,4 +79,24 @@ test('an identical proposal is kept once, a different one stays', () => {
   const tiles = { summary: 'c', action: { type: 'create_purchase', item: 'Klinker', quantity: 10 } };
   const moreTiles = { summary: 'd', action: { type: 'create_purchase', item: 'Klinker', quantity: 12 } };
   assert.equal(dropIdenticalProposals([quote, same, tiles, moreTiles]).length, 3);
+});
+
+test('a purchase without its room is dropped when the same purchase names the room', () => {
+  const out = dropIdenticalProposals([
+    { summary: 'a', action: { type: 'create_purchase', roomId: 'r-bath', item: 'Klinker', quantity: 10, unit: 'kvm' } },
+    { summary: 'b', action: { type: 'create_purchase', item: 'Klinker', quantity: 10, unit: 'kvm' } },
+  ]);
+  assert.equal(out.length, 1);
+  assert.equal((out[0].action as { roomId?: string }).roomId, 'r-bath');
+});
+
+test('unknown naming two existing tasks becomes a pick between them', () => {
+  const ids = new Set(['t-a', 't-b']);
+  const done = unknownWithCandidatesToPick([{ summary: 's', candidateTaskIds: ['t-a', 't-b'], action: { type: 'unknown', rawText: 'x', reason: 'y', taskTitle: 'Spackling', workDone: true } }], ids);
+  assert.deepEqual(done[0].action, { type: 'set_progress', taskId: 't-a', progress: 100 });
+  assert.ok((done[0].matchConfidence as number) < 0.7);
+  const notDone = unknownWithCandidatesToPick([{ summary: 's', candidateTaskIds: ['t-a', 't-b'], action: { type: 'unknown', rawText: 'x', reason: 'y', taskTitle: 'Spackling' } }], ids);
+  assert.deepEqual(notDone[0].action, { type: 'unknown', rawText: 'x', reason: 'y' });
+  const noTask = unknownWithCandidatesToPick([{ summary: 's', candidateTaskIds: [], action: { type: 'unknown', rawText: 'x', reason: 'y', taskTitle: 'Golvvärme', workDone: true } }], ids);
+  assert.equal((noTask[0].action as { taskTitle?: string }).taskTitle, 'Golvvärme');
 });

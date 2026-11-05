@@ -190,19 +190,55 @@ function changesToObject(entries: unknown[]): Json {
 
 // The same change is proposed once. On 5 nov gpt-4o-mini started returning an
 // identical proposal twice (open_feature, set_progress) in 3 of 41 cases, every
-// run, with no code change since a green gate the day before. Confirming both
-// would buy the same tiles twice, so an exact repeat is dropped in code.
+// run, with no code change since a green gate the day before; it also repeated a
+// purchase once with its room and once without. Confirming both buys the tiles
+// twice, so a proposal that says nothing its sibling does not (same type, every
+// field equal in the other) is dropped, and the more specific one is kept.
 export function dropIdenticalProposals(proposals: Json[]): Json[] {
-  const sorted = (v: unknown): unknown =>
-    Array.isArray(v) ? v.map(sorted)
-    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v as Json).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, sorted(x)]))
-    : v;
-  const seen = new Set<string>();
-  return proposals.filter((p) => {
-    const key = JSON.stringify(sorted(p.action));
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
+  const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+  const covers = (big: Json, small: Json) =>
+    big.type === small.type && Object.entries(small).every(([k, v]) => k in big && same(big[k], v));
+  return proposals.filter((p, i) => {
+    const mine = (p.action ?? {}) as Json;
+    return !proposals.some((other, j) => {
+      if (j === i) return false;
+      const theirs = (other.action ?? {}) as Json;
+      if (!covers(theirs, mine)) return false;
+      // Equal both ways: keep the first. Otherwise keep the one that says more.
+      return covers(mine, theirs) ? j < i : true;
+    });
+  });
+}
+
+function sorted(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(sorted);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.entries(v as Json).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, sorted(x)]));
+  }
+  return v;
+}
+
+// "Förstår inte" is for work NO task covers. When the model answers unknown but
+// names two or more existing tasks as candidates, the note is a choice between
+// them ("klar med spacklingen i ett av rummen", 3 of 5 runs on 5 nov). Unknown
+// would hide those tasks behind a "create a new task" suggestion, so the answer
+// becomes the picker: 100 % on one of them, low confidence, the user chooses.
+// Only for finished work; otherwise the action is unclear and only the misleading
+// new-task suggestion is removed. Unknowns about work no task covers carry no
+// candidates (golvvärme, köksfläkt, garage: 0 of 29), so they are untouched.
+export function unknownWithCandidatesToPick(proposals: Json[], taskIds: Set<string>): Json[] {
+  return proposals.map((p) => {
+    const a = (p.action ?? {}) as Json;
+    if (a.type !== "unknown") return p;
+    const cands = Array.isArray(p.candidateTaskIds)
+      ? (p.candidateTaskIds as unknown[]).filter((c): c is string => typeof c === "string" && taskIds.has(c))
+      : [];
+    if (cands.length < 2) return p;
+    if (a.workDone === true) {
+      return { ...p, matchConfidence: 0.5, candidateTaskIds: cands, action: { type: "set_progress", taskId: cands[0], progress: 100 } };
+    }
+    const { taskTitle: _t, roomId: _r, workDone: _w, ...rest } = a;
+    return { ...p, action: rest };
   });
 }
 
