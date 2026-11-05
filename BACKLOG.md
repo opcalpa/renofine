@@ -13,6 +13,32 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: import-blind-review-2026-11-05
+status: todo
+priority: P2
+tags: [floorplanner, import, avskalning, blind-granskning, pelare-basal]
+created: 2026-11-05
+---
+## Kvar efter kort 4 (importen) och blind granskning av PDF-importen (5 nov)
+
+Granskaren (förstagångsanvändare, vektorplan-tre-rum.pdf från "Rita upp bostaden"): 4 klick från fil till plan, 6 till en ritning
+med inget kvar att se över. Underlaget dolde sig själv, Rätta tog skarvarna. Rättat samma pass: underlaget som man själv tänder i
+Lager listas inte igen i Se över. Kvar:
+1. **Förhandsbilden vid förslaget (beslut kort 4) är inte byggd.** Bilden i dockan ligger där den laddades upp, i sin egen skala;
+   importen lägger rummen vid vyns mitt i läst skala. Ett ghost av `planVectorImport` skulle hamna fel mot bilden. Kräver att
+   uppladdade lagret läggs om i importens skala och läge FÖRE förslaget (eller att förslaget ritas i bildens koordinater).
+2. **Importen hittar på saker som ser ut som fakta:** köksöppningen med streckad tröskel blev en dörr med slagbåge, och golven fick
+   "Parkett · befintligt, slipas och lackas" / "nytt, matchar befintligt" som inte står på PDF:en. Se över tar upp skarvar man
+   inte ser men inte det man ser som fel. (Golvtexten: varifrån kommer "Vad händer"? Mätt mot fixturen, inte gissat.)
+3. **Dubbel uppladdning:** tomlägets "Ladda upp en ritning" öppnar en dialog med "Ladda upp från datorn"; i demot (inget att välja)
+   borde knappen öppna filväljaren direkt. Dialogen har demotext ("här finns inget att välja").
+4. **Paneler och toaster över ritningen:** tre toaster staplade efter importen (import, underlaget dolt, sparas bara här);
+   teckenförklaringen skär hallens mått och hoppar in över planen när Lager öppnas; ytterdörrens båge går genom hallens area.
+5. Inte gjort ur beslutet: skalan erbjuds fortfarande både som "Sätt skalan" i bildens val och i förslaget; elevationens
+   "Klar med väggvyerna ›" står både som länk och knapp.
+👤 Det importen inte vet säger den, i stället för att hitta på det; och det man laddar upp syns där det hamnar innan man säger ja.
+
+---
 id: panels-blind-review-2026-11-05
 status: todo
 priority: P2
@@ -786,6 +812,16 @@ Gruppnamnen tunna, inte versaler. Ord: Detaljer (inte Vägg-/Golvdetaljer) på r
 Sockel under skåpen. Inte gjort: öppningens fot (Ta bort) står kvar; rumsdetaljernas Mängder/takhöjd är kort 6. Golden 51/51,
 unit 1041. e2e röda även på HEAD (5 nov, worktree): room-type 25 och 61 (plan-areas), wall-details 19 (bandets drag 1250),
 wave5-small 30 (Rivs på skåpets rad), phasing 34 (phase-legend). Blind granskning: kort `panels-blind-review-2026-11-05`.
+**5 nov (arbetshästen): kort 4 byggt (importen), utom förhandsbilden.** "Rätta alla (N)" överst i Se över-listan och tar alla
+städsorter i ett Ångra: hörn, väggar i rad, väggbitar, underlaget (FIX_ALL_KINDS; dubbla väggar, sneda, överlapp och sockel en
+och en). Underlaget döljs självt när importen är klar (inga frågor kvar, eller sista frågan besvarad), i importens eget Ångra-steg
+när det är det senaste (`joinStepThatAdded`), med en toast som säger att Lager visar det; tänds det igen listas det inte. En
+granskningsyta: under en import visar teckenförklaringen ingen Se över-rad; frågedockan slutar med "Se över ritningen" (samma
+lista, PlanReviewList) när planen har något att städa. "‹ Föregående" borta (bläddrarens ‹ gör det). Bildens val: AI-raden
+"Rumsnamnen läses av AI. Bara bilden skickas, ≈ 3 öre." Filväljarens ingress tyst (sr-only, utan jargong). Felet för bild utan
+rumsnamn hade redan "Sätt skalan och rita av". Inte byggt: förhandsbilden, se kort `import-blind-review-2026-11-05`.
+Golden 50/51 (floorplanner 1045 grön ensam, föll under blind granskning), unit 1043, importens e2e gröna utom plan-review 110
+(röd även på HEAD).
 **e2e röda redan före kort 2 (samma fel mot HEAD i en worktree 4 nov):** planner-el-sheet:49 (el-legend), planner-phasing:34
 (phase-legend), planner-sheets:17 (floor-legend), planner-instructions:14 och :58, planner-kitchen-facit:184. Tre av dem
 väntar på en teckenförklaring; troligen openDemoPlanner som fäller ihop förklaringen (4 nov). Eget kort vid tillfälle.

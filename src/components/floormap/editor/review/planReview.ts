@@ -593,5 +593,9 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
   );
 }
 
-/** The kinds "Rätta alla" takes: those whose fix only joins what the drawing meant to join. */
-export const FIX_ALL_KINDS: readonly FindingKind[] = ['corner'];
+/**
+ * The kinds "Rätta alla" takes: fixes that only tidy what the import left (a corner left open, a wall drawn in
+ * pieces, a stub, the drawing still over the names), never a judgement about the home (avskalningen kort 4).
+ * Double walls, askew runs, overlapping rooms and plinths stay one by one.
+ */
+export const FIX_ALL_KINDS: readonly FindingKind[] = ['corner', 'inline', 'stub', 'underlay'];

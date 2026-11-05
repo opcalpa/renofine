@@ -2103,7 +2103,8 @@
       "closeHint": "Stop asking. Anything unanswered stays as it is.",
       "guessHint": "My guess. Enter picks it.",
       "skip": "Skip",
-      "restOk": "The rest looks right ({{count}} left as they are)"
+      "restOk": "The rest looks right ({{count}} left as they are)",
+      "reviewDone": "Listo"
     },
     "roomGap": {
       "label": "no sigue las paredes",
@@ -9409,7 +9410,11 @@
     "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them.",
     "effectNewRoom": "Las paredes cierran una nueva habitación, {{name}} de {{m2}} m².",
     "effectNewRooms": "Las paredes cierran {{count}} habitaciones nuevas.",
-    "effectFloor": "Superficie {{from}} → {{to}} m²."
+    "effectFloor": "Superficie {{from}} → {{to}} m².",
+    "fixAll": "Corregir todo ({{count}})",
+    "fixAllStep": "Corregir todo",
+    "fixedAll": "{{count}} cosas corregidas",
+    "underlayHidden": "El dibujo bajo el plano está oculto, para que se vean los nombres. Capas lo muestra de nuevo."
   },
   "approvals": {
     "title": "Por aprobar",

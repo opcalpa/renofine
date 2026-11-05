@@ -2103,7 +2103,8 @@
       "closeHint": "Stop asking. Anything unanswered stays as it is.",
       "guessHint": "My guess. Enter picks it.",
       "skip": "Skip",
-      "restOk": "The rest looks right ({{count}} left as they are)"
+      "restOk": "The rest looks right ({{count}} left as they are)",
+      "reviewDone": "Terminé"
     },
     "roomGap": {
       "label": "ne suit pas les murs",
@@ -9409,7 +9410,11 @@
     "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them.",
     "effectNewRoom": "Les murs ferment une nouvelle pièce, {{name}} de {{m2}} m².",
     "effectNewRooms": "Les murs ferment {{count}} nouvelles pièces.",
-    "effectFloor": "Surface au sol {{from}} → {{to}} m²."
+    "effectFloor": "Surface au sol {{from}} → {{to}} m².",
+    "fixAll": "Tout corriger ({{count}})",
+    "fixAllStep": "Tout corriger",
+    "fixedAll": "{{count}} éléments corrigés",
+    "underlayHidden": "Le dessin sous le plan est masqué, pour que les noms des pièces se voient. Calques le réaffiche."
   },
   "approvals": {
     "title": "À approuver",

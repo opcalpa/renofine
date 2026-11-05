@@ -87,7 +87,7 @@ test('rummets eget namn skrivs i fältet, och Föregående visar svaret och låt
 
   const panel = page.getByTestId('import-questions-panel');
   await expect(panel).toBeVisible({ timeout: 10000 });
-  await expect(page.getByTestId('import-questions-back')).toHaveCount(0);
+  await expect(page.getByTestId('import-questions-prev')).toBeDisabled();
   await expect(panel).toContainText('Namnet och sorten hamnar på rummet');
   const field = page.getByTestId('import-question-name');
   await field.fill('Korridor');
@@ -98,7 +98,7 @@ test('rummets eget namn skrivs i fältet, och Föregående visar svaret och låt
 
   await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-back-available.png` });
-  await page.getByTestId('import-questions-back').click();
+  await page.getByTestId('import-questions-prev').click();
   await expect(page.getByTestId('import-questions-count')).toContainText('1 av 2');
   await expect(field).toHaveValue('Korridor');
   await expect(page.getByTestId('import-question-choice-hall')).toHaveAttribute('aria-pressed', 'true');
@@ -111,7 +111,7 @@ test('rummets eget namn skrivs i fältet, och Föregående visar svaret och låt
   expect(room!.metadata?.roomType).toBe('storage');
 
   // Back again, clear the name, pick a chip: its word becomes the name.
-  await page.getByTestId('import-questions-back').click();
+  await page.getByTestId('import-questions-prev').click();
   await field.fill('');
   await page.getByTestId('import-question-choice-bedroom').click();
   room = (await shapes(page)).find((s) => s.id === room!.id);
@@ -120,13 +120,13 @@ test('rummets eget namn skrivs i fältet, och Föregående visar svaret och låt
   await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
 
   // Blind review 19 okt: forward from an answered question keeps the answer (it used to be "Hoppa över").
-  await page.getByTestId('import-questions-back').click();
+  await page.getByTestId('import-questions-prev').click();
   await expect(page.getByTestId('import-question-skip')).toHaveCount(0);
   await page.getByTestId('import-question-forward').click();
   await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
   room = (await shapes(page)).find((s) => s.id === room!.id);
   expect(room!.name).toBe('Sovrum');
-  await page.getByTestId('import-questions-back').click();
+  await page.getByTestId('import-questions-prev').click();
   await expect(page.getByTestId('import-question-skipped')).toHaveCount(0);
   await expect(page.getByTestId('import-question-choice-bedroom')).toHaveAttribute('aria-pressed', 'true');
 });

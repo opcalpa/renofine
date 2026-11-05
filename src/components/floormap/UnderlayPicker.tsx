@@ -291,11 +291,12 @@ export const UnderlayPicker = ({
           <DialogTitle>
             {title ?? t('floormap.underlayPicker.title', 'Välj ritning ur projektets filer')}
           </DialogTitle>
-          <DialogDescription>
+          {/* The empty plan already said what an upload does; the picker only picks (avskalningen kort 4). */}
+          <DialogDescription className={description ? undefined : 'sr-only'}>
             {description ??
               t(
                 'floormap.underlayPicker.description',
-                'Läggs under canvasen att kalkera på. Sätt skalan efteråt med Kalibrera skala.'
+                'Ritningen läggs under planen, så du kan rita ovanpå den.'
               )}
           </DialogDescription>
         </DialogHeader>

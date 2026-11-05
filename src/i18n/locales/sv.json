@@ -2685,7 +2685,7 @@
     },
     "underlayPicker": {
       "title": "Välj ritning ur projektets filer",
-      "description": "Läggs under canvasen att kalkera på. Sätt skalan efteråt med Kalibrera skala.",
+      "description": "Ritningen läggs under planen, så du kan rita ovanpå den.",
       "root": "Projektets rot",
       "empty": "Projektet har inga ritningar ännu. Ladda upp en från datorn med knappen ovanför.",
       "pagePrompt": "\"{{name}}\" har {{count}} sidor. Vilken vill du lägga in?",
@@ -2996,7 +2996,8 @@
       "restOk": "Resten ser rätt ut ({{count}} kvar som de är)",
       "wall": "Vägg här? Ritningen har linjer längs {{share}} % av den, så den kan vara gissad.",
       "wallRemove": "Nej, ta bort den",
-      "wallKeep": "Ja, väggen finns"
+      "wallKeep": "Ja, väggen finns",
+      "reviewDone": "Klar"
     },
     "roomGap": {
       "label": "följer inte väggarna",
@@ -3078,7 +3079,7 @@
       "fitsLoosely": "Den liknar planen du redan har, men väggarna stämmer inte helt.",
       "titleReading": "Vad är det för ritning?",
       "layerDescriptionDock": "Du kan rita ovanpå den. Vad vill du göra nu?",
-      "traceHintPictureAfter": "Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in."
+      "traceHintPictureAfter": "Rumsnamnen läses av AI. Bara bilden skickas, ≈ 3 öre."
     },
     "imports": {
       "atTime": "{{name}} kl. {{time}}",
@@ -10466,7 +10467,7 @@
     "dismissed": "Raden visas inte igen på den här ritningen",
     "fixAll_one": "Slut hörnet, ett Ångra tar tillbaka det",
     "fixAll_other": "Slut alla {{count}} hörn, ett Ångra tar tillbaka dem",
-    "fixAllStep": "Slut alla hörn",
+    "fixAllStep": "Rätta alla",
     "fixedCorner": "Hörnet är slutet",
     "fixed": "Rättat",
     "fixedAll_one": "1 hörn slutet",
@@ -10503,7 +10504,11 @@
     "slantLeft_other": "{{count}} väggar står kvar snett: rummen runt dem skulle ändras. Dra dem raka med Shift, eller Låt vara.",
     "effectNewRoom": "Väggarna slöt ett nytt rum, {{name}} på {{m2}} m².",
     "effectNewRooms": "Väggarna slöt {{count}} nya rum.",
-    "effectFloor": "Golvytan {{from}} → {{to}} m²."
+    "effectFloor": "Golvytan {{from}} → {{to}} m².",
+    "fixAll": "Rätta alla ({{count}})",
+    "fixAllTitle": "Sluter hörn, slår ihop väggar i rad, tar bort väggbitar och döljer bilden under planen. Ett Ångra tar tillbaka allt.",
+    "fixedAll": "{{count}} saker rättade",
+    "underlayHidden": "Ritningen under planen är dold, så rumsnamnen syns. Lager visar den igen."
   },
   "floorLegend": {
     "title": "Teckenförklaring"

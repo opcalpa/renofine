@@ -21,6 +21,8 @@ import { execute } from './core/commands';
 import { DockPager, ImportDock } from './review/ImportDock';
 import { boxOf, frameBesideDock } from './review/dockCamera';
 import { useImportDock } from './review/dockState';
+import { hideUnderlayAfterImport } from './review/reviewActions';
+import { PlanReviewList, usePlanReview } from './review/PlanReviewRow';
 import { answer, isRoomRow, notARoom, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
 import { answerCheck, CHECK, renameChecked } from './importSelfCheck';
 
@@ -38,6 +40,8 @@ interface Given {
 export function openImportQuestions(): void {
   const pending = pendingQuestions();
   useEditorUiStore.getState().setImportQuestions(pending);
+  // Nothing left to ask: the import is over, and the drawing under it steps back.
+  if (!pending) hideUnderlayAfterImport();
 }
 
 /** Beside the dock, the asked-about thing fills this much of the view; a cupboard still shows its room. */
@@ -71,11 +75,16 @@ export function ImportQuestionsPanel() {
   const [shaping, setShaping] = useState(false);
   /** The room as it was before "Formen är fel" freed it: put back when no corner was moved. */
   const beforeShaping = useRef<FloorMapShape | null>(null);
+  /** Every question answered and the plan has things to tidy: the same dock shows "Se över ritningen" last. */
+  const [reviewing, setReviewing] = useState(false);
+  // The drawing under the plan is hidden when the import ends, so it is not one of the things to tidy here.
+  const findings = usePlanReview().filter((f) => f.kind !== 'underlay');
 
   useEffect(() => {
     setIndex(0);
     setStreak(0);
     setGiven({});
+    setReviewing(false);
   }, [run]);
 
   const questions: ImportQuestion[] = useMemo(() => run?.questions ?? [], [run]);
@@ -95,12 +104,19 @@ export function ImportQuestionsPanel() {
     if (q) bringIntoView(q.shapeId, q.also, q.kind);
   }, [q]);
 
-  const close = () => useEditorUiStore.getState().setImportQuestions(null);
+  const close = () => {
+    useEditorUiStore.getState().setImportQuestions(null);
+    hideUnderlayAfterImport();
+  };
   const next = () => {
     if (index + 1 < questions.length) return setIndex(index + 1);
-    close();
     // The last one answered: say it ended, rather than the panel just vanishing (blind reviews 19 okt).
     toast.success(t('floormap.importQuestions.done', 'Klart. Svaren ligger på rummen och sakerna på planen.'));
+    if (findings.length > 0) {
+      useEditorUiStore.getState().setQuestionTarget(null);
+      return setReviewing(true);
+    }
+    close();
   };
   const pick = (choiceId: string) => {
     if (!q) return;
@@ -185,7 +201,7 @@ export function ImportQuestionsPanel() {
   const forward = () => next();
 
   useEffect(() => {
-    if (!q) return;
+    if (!q || reviewing) return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
@@ -201,6 +217,25 @@ export function ImportQuestionsPanel() {
   });
 
   if (!run || !q || staging || dockBusy) return null;
+  if (reviewing) {
+    return (
+      <ImportDock
+        testId="import-review-panel"
+        sheet={run.name ? { name: run.name } : null}
+        title={t('planReview.title', 'Se över ritningen')}
+        onClose={close}
+        footer={
+          <Button size="sm" onClick={close} data-testid="import-review-done">
+            {t('floormap.importQuestions.reviewDone', 'Klar')}
+          </Button>
+        }
+      >
+        <div className="-mx-3 text-xs" data-testid="import-review-list">
+          <PlanReviewList findings={findings} />
+        </div>
+      </ImportDock>
+    );
+  }
   const rest = questions.length - index;
   const goNext = () => {
     if (index + 1 < questions.length) setIndex(index + 1);
@@ -231,19 +266,7 @@ export function ImportQuestionsPanel() {
       }
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        {index > 0 ? (
-          <button
-            type="button"
-            onClick={back}
-            className="text-xs text-gray-500 hover:text-gray-900 hover:underline"
-            data-testid="import-questions-back"
-            title={t('floormap.importQuestions.backHint', 'Visa förra frågan och ditt svar. Inget ångras; ett nytt val ersätter svaret.')}
-          >
-            {t('floormap.importQuestions.back', '‹ Föregående')}
-          </button>
-        ) : (
-          <span />
-        )}
+        {/* The pager's ‹ is the way back: a "‹ Föregående" beside it said the same twice (avskalningen kort 4). */}
         <DockPager n={index + 1} total={questions.length} onPrev={back} onNext={goNext} testId="import-questions" />
         {questions.length <= 1 && (
           <span className="text-xs text-gray-500" data-testid="import-questions-count">

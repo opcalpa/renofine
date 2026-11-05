@@ -27,9 +27,7 @@ const ACTION = 'rounded px-1.5 py-0.5 text-[11px] font-medium text-gray-600 hove
 export function PlanReviewRow({ findings }: { findings: Finding[] }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const planId = useFloorMapStore((s) => s.currentPlanId);
   if (findings.length === 0) return null;
-  const fixable = findings.filter((f) => f.fix && FIX_ALL_KINDS.includes(f.kind)).length;
   const Chevron = open ? ChevronDown : ChevronUp;
 
   return (
@@ -49,48 +47,65 @@ export function PlanReviewRow({ findings }: { findings: Finding[] }) {
       </button>
       {open && (
         <div className="border-t">
-          <p className="px-3 pt-2 text-[11px] leading-snug text-gray-500">
-            {t('planReview.intro', 'Det här kan bli bättre på ritningen. Inget ändras förrän du trycker Rätta, och Ångra tar tillbaka det.')}
-          </p>
-          <ul className="max-h-64 overflow-y-auto py-1">
-            {findings.map((f) => (
-              <li key={f.id} className="px-3 py-1.5" data-testid="plan-review-item" data-kind={f.kind}>
-                <p className="leading-snug text-gray-800">{t(f.text.key, f.text.fallback, f.text.vars)}</p>
-                <div className="-ml-1.5 mt-1 flex flex-wrap gap-1">
-                  <button type="button" className={ACTION} onClick={() => showFinding(f)} data-testid="plan-review-show">
-                    {t('planReview.show', 'Visa var')}
-                  </button>
-                  {f.fix && (
-                    <button type="button" className={`${ACTION} text-gray-900 underline decoration-gray-300 underline-offset-2`} onClick={() => fixFinding(f)} data-testid="plan-review-fix">
-                      {t('planReview.fix', 'Rätta')}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={ACTION}
-                    onClick={() => dismissFinding(planId, f.id)}
-                    data-testid="plan-review-dismiss"
-                  >
-                    {t('planReview.dismiss', 'Låt vara')}
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          {fixable > 1 && (
-            <div className="border-t px-3 py-2">
-              <button
-                type="button"
-                className="rounded border px-2 py-1 text-[11px] font-medium text-gray-800 hover:bg-gray-50"
-                onClick={() => fixAll(planId)}
-                data-testid="plan-review-fix-all"
-              >
-                {t('planReview.fixAll', 'Slut alla {{count}} hörn, ett Ångra tar tillbaka', { count: fixable })}
-              </button>
-            </div>
-          )}
+          <PlanReviewList findings={findings} />
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The list itself: Rätta alla on top, then one row per finding. In the legend dock's row, and as the import
+ * dock's last page when an import ends with things to tidy (avskalningen kort 4: one place to look).
+ */
+export function PlanReviewList({ findings }: { findings: Finding[] }) {
+  const { t } = useTranslation();
+  const planId = useFloorMapStore((s) => s.currentPlanId);
+  const fixable = findings.filter((f) => f.fix && FIX_ALL_KINDS.includes(f.kind)).length;
+  return (
+    <>
+      <p className="px-3 pt-2 text-[11px] leading-snug text-gray-500">
+        {t('planReview.intro', 'Det här kan bli bättre på ritningen. Inget ändras förrän du trycker Rätta, och Ångra tar tillbaka det.')}
+      </p>
+      {/* Most of the list is the import's own tidying: one click takes it all (avskalningen kort 4). */}
+      {fixable > 1 && (
+        <div className="px-3 pt-2">
+          <button
+            type="button"
+            className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-900 hover:bg-gray-50"
+            onClick={() => fixAll(planId)}
+            title={t('planReview.fixAllTitle', 'Sluter hörn, slår ihop väggar i rad, tar bort väggbitar och döljer bilden under planen. Ett Ångra tar tillbaka allt.')}
+            data-testid="plan-review-fix-all"
+          >
+            {t('planReview.fixAll', 'Rätta alla ({{count}})', { count: fixable })}
+          </button>
+        </div>
+      )}
+      <ul className="max-h-64 overflow-y-auto py-1">
+        {findings.map((f) => (
+          <li key={f.id} className="px-3 py-1.5" data-testid="plan-review-item" data-kind={f.kind}>
+            <p className="leading-snug text-gray-800">{t(f.text.key, f.text.fallback, f.text.vars)}</p>
+            <div className="-ml-1.5 mt-1 flex flex-wrap gap-1">
+              <button type="button" className={ACTION} onClick={() => showFinding(f)} data-testid="plan-review-show">
+                {t('planReview.show', 'Visa var')}
+              </button>
+              {f.fix && (
+                <button type="button" className={`${ACTION} text-gray-900 underline decoration-gray-300 underline-offset-2`} onClick={() => fixFinding(f)} data-testid="plan-review-fix">
+                  {t('planReview.fix', 'Rätta')}
+                </button>
+              )}
+              <button
+                type="button"
+                className={ACTION}
+                onClick={() => dismissFinding(planId, f.id)}
+                data-testid="plan-review-dismiss"
+              >
+                {t('planReview.dismiss', 'Låt vara')}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

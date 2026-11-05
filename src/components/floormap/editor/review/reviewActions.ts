@@ -11,7 +11,7 @@ import type { FloorMapShape } from '../../types';
 import { updatePlanInDB } from '../../utils/plans';
 import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 import { execute, transaction } from '../core/commands';
-import { savepoint, undo } from '../core/executor';
+import { joinStepThatAdded, savepoint, undo } from '../core/executor';
 import { mmToWorld } from '../core/units';
 import { slantedWalls, straightRun } from '../geometry/wallStraighten';
 import { FIX_ALL_KINDS, inlinePairs, planReview, type Finding } from './planReview';
@@ -189,23 +189,67 @@ export function fixFinding(f: Finding): void {
 }
 
 /**
- * Right every finding of the kinds that only join what the drawing meant to join,
- * as ONE Ångra step. Read again after each: closing one corner can move the next.
+ * The import is over (its stages and questions answered): the drawing it laid under the plan is hidden, as
+ * one Ångra step, instead of a review row asking for it (avskalningen kort 4). Lager brings it back. Left
+ * shown when someone chose Låt vara for it on this plan.
+ */
+export function hideUnderlayAfterImport(): void {
+  const planId = useFloorMapStore.getState().currentPlanId;
+  const f = planReview(useFloorMapStore.getState().shapes, planId, dismissedOf(planId)).find((x) => x.kind === 'underlay');
+  if (!f?.fix) return;
+  const fix = f.fix;
+  // Straight after the import's own step it joins that step: one Ångra still takes the whole import back.
+  const joined = joinStepThatAdded(f.shapeIds[0], () => execute('shapes.update', { label: fix.label, changes: fix.changes }));
+  // Shown again from Lager, it is shown on purpose: the review does not ask to hide it once more (blind review 5 nov).
+  if (planId) setDismissed(planId, [...new Set([...dismissedOf(planId), f.id])]);
+  toast(t('planReview.underlayHidden', 'Ritningen under planen är dold, så rumsnamnen syns. Lager visar den igen.'), {
+    ...(joined ? {} : { action: undoStep(fix.label) }),
+    duration: TOAST_MS,
+  });
+}
+
+/** One finding's fix, without a toast: false when it changed nothing (a merge refused, a stub already gone). */
+function applyQuietly(f: Finding, planId: string | null): boolean {
+  if (!f.fix) return false;
+  if (f.fix.mergeInline) {
+    let merged = 0;
+    for (let i = 0; i < MAX_FIX_STEPS; i++) {
+      const next = inlinePairs(useFloorMapStore.getState().shapes, planId)[0];
+      if (!next || !execute('wall.merge', { ids: next })) break;
+      merged++;
+    }
+    return merged > 0;
+  }
+  if (f.fix.remove) {
+    const before = useFloorMapStore.getState().shapes.length;
+    execute('shape.delete', { ids: f.fix.remove, confirmed: true });
+    return useFloorMapStore.getState().shapes.length < before;
+  }
+  if (f.fix.merge || f.fix.straighten) return false;
+  execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
+  return true;
+}
+
+/**
+ * "Rätta alla": every finding of the tidy kinds (FIX_ALL_KINDS), as ONE Ångra step. Read again after each:
+ * closing one corner can move the next, merging a row removes others' walls.
  */
 export function fixAll(planId: string | null): number {
   let count = 0;
-  const label = t('planReview.fixAllStep', 'Slut alla hörn');
+  const tried = new Set<string>();
+  const label = t('planReview.fixAllStep', 'Rätta alla');
+  const floorBefore = floorSnapshot(useFloorMapStore.getState().shapes, planId);
   transaction(label, () => {
     for (let i = 0; i < MAX_FIX_STEPS; i++) {
       const next = planReview(useFloorMapStore.getState().shapes, planId, dismissedOf(planId)).find(
-        (f) => f.fix && FIX_ALL_KINDS.includes(f.kind)
+        (f) => f.fix && FIX_ALL_KINDS.includes(f.kind) && !tried.has(f.id)
       );
-      if (!next?.fix) break;
-      execute('shapes.update', { label: next.fix.label, changes: next.fix.changes });
-      count++;
+      if (!next) break;
+      tried.add(next.id);
+      if (applyQuietly(next, planId)) count++;
     }
   });
-  if (count) toast.success(t('planReview.fixedAll', '{{count}} hörn slutna', { count }), { action: undoStep(label), duration: TOAST_MS });
+  if (count) toast.success(withEffect(t('planReview.fixedAll', '{{count}} saker rättade', { count }), floorBefore, planId), { action: undoStep(label), duration: TOAST_MS });
   return count;
 }
 

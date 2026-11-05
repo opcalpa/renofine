@@ -2103,7 +2103,8 @@
       "closeHint": "Stop asking. Anything unanswered stays as it is.",
       "guessHint": "My guess. Enter picks it.",
       "skip": "Skip",
-      "restOk": "The rest looks right ({{count}} left as they are)"
+      "restOk": "The rest looks right ({{count}} left as they are)",
+      "reviewDone": "Fertig"
     },
     "roomGap": {
       "label": "folgt den Wänden nicht",
@@ -9409,7 +9410,11 @@
     "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them.",
     "effectNewRoom": "Die Wände schließen einen neuen Raum, {{name}} mit {{m2}} m².",
     "effectNewRooms": "Die Wände schließen {{count}} neue Räume.",
-    "effectFloor": "Bodenfläche {{from}} → {{to}} m²."
+    "effectFloor": "Bodenfläche {{from}} → {{to}} m².",
+    "fixAll": "Alle korrigieren ({{count}})",
+    "fixAllStep": "Alle korrigieren",
+    "fixedAll": "{{count}} Dinge korrigiert",
+    "underlayHidden": "Die Zeichnung unter dem Plan ist ausgeblendet, damit die Raumnamen sichtbar sind. Ebenen zeigt sie wieder."
   },
   "approvals": {
     "title": "Zu genehmigen",

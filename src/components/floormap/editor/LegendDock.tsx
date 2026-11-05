@@ -14,6 +14,7 @@ import { useFloorLegend } from './FloorLegend';
 import { useElectricalLegend } from './ElectricalLegend';
 import { usePhaseLegend } from './PhaseLegend';
 import { PlanReviewRow, usePlanReview } from './review/PlanReviewRow';
+import { useEditorUiStore } from './state/uiStore';
 
 const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
 
@@ -25,7 +26,9 @@ export function LegendDock({ canEdit = false }: { canEdit?: boolean }) {
   const el = useElectricalLegend();
   const phase = usePhaseLegend();
   const review = usePlanReview();
-  const findings = canEdit ? review : [];
+  // While an import asks its questions, its dock is the one place to look: the list joins it at the end.
+  const importAsking = useEditorUiStore((s) => s.importQuestions !== null || s.importStages !== null);
+  const findings = canEdit && !importAsking ? review : [];
 
   const tabs = [
     // An ombyggnadsritning is read for what goes and what comes first.
