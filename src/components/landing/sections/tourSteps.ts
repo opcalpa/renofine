@@ -30,7 +30,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: { tab: "budget" },
     tabs: ["budget"],
     title: "Budgeten, rum för rum",
-    body: "Rummen ger mängderna: golv och väggar i m², lister i meter. Arbetena prissätts per rum, och offerten får ROT-avdraget enligt Skatteverkets regler.",
+    body: "Rummen ger mängderna: golv och väggar i m², lister i meter. Priserna sätter firman själv per arbete, så de ändras inte när du drar i en vägg. Offerten får ROT-avdraget enligt Skatteverkets regler.",
     tryIt: "Öppna ett rum och se arbetena i det.",
   },
   {

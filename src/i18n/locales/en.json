@@ -734,7 +734,7 @@
       },
       "budget": {
         "title": "The budget, room by room",
-        "body": "The rooms give the quantities: floors and walls in m², skirting in metres. Jobs are priced per room, and the quote gets the tax deduction by the tax agency rules.",
+        "body": "The rooms give the quantities: floors and walls in m², skirting in metres. The firm sets its own price per job, so prices do not change when you drag a wall. The quote gets the tax deduction by the tax agency rules.",
         "try": "Open a room and see the jobs in it."
       },
       "purchases": {
