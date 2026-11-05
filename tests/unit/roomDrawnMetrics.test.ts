@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
-import { roomDrawnMetrics, roomPolygonMetrics } from '@/components/floormap/editor/sync/roomDrawnMetrics';
+import { roomDrawnMetrics, roomPolygonMetrics, wallsAroundRoom } from '@/components/floormap/editor/sync/roomDrawnMetrics';
 
 const U = 0.1; // world units per mm (the store's default)
 
@@ -82,4 +82,15 @@ test('a balcony has no ceiling: its railing height never becomes the room list\'
   const balcony = { ...room('balcony', 0, 0, 4000, 3000), name: 'Balkong' } as FloorMapShape;
   const rail = [wall('r1', 0, 0, 4000, 0, 1100), wall('r2', 0, 0, 0, 3000, 1100), wall('r3', 0, 3000, 4000, 3000, 1100), balcony];
   assert.equal(roomDrawnMetrics(balcony, rail, 2400).ceilingHeightMm, null);
+});
+
+test('a long wall along two rooms belongs to both: the ceiling height typed in either room reaches it', () => {
+  // Rooms to the walls' insides (50 mm off the centre line), one north wall along both.
+  const kitchen = room('kitchen', 50, 50, 3950, 2950);
+  const living = room('living', 4050, 50, 6950, 2950);
+  const north = wall('north', 0, 0, 7000, 0, 2400);
+  const all = [north, wall('k-w', 0, 0, 0, 3000), wall('mid', 4000, 0, 4000, 3000), kitchen, living];
+  assert.ok(wallsAroundRoom(kitchen, all).some((w) => w.id === 'north'));
+  assert.ok(wallsAroundRoom(living, all).some((w) => w.id === 'north'));
+  assert.ok(!wallsAroundRoom(living, all).some((w) => w.id === 'k-w'));
 });

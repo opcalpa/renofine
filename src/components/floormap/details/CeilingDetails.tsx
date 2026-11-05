@@ -1,6 +1,7 @@
 /**
  * Taket in the room panel (BACKLOG surfaces-and-objects-in-all-three-views):
- * the ceiling's colour and finish, and its height as the walls give it. The
+ * the ceiling's colour and finish, and its height as the walls give it. Typing a height here
+ * sets it on every wall around the room that reaches the ceiling, as one undo step. The
  * same rows open from a click on the ceiling in 3D (walking round) and on the
  * ceiling edge in the wall view.
  *
@@ -16,11 +17,13 @@ import { execute } from '../editor/core/commands';
 import { saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
 import { CEILING_FINISHES, ceilingOf, type RoomCeiling } from '../editor/geometry/roomSurfaces';
 import { ceilingSpecFields } from '../editor/sync/roomSurfaceMirror';
-import { roomDrawnMetrics } from '../editor/sync/roomDrawnMetrics';
+import { roomDrawnMetrics, wallsAroundRoom } from '../editor/sync/roomDrawnMetrics';
+import { wallKindOf } from '../utils/wallKind';
 import { getAdminDefaults } from '../canvas/constants';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { Choice, Row, RowGroup } from './panelParts';
 import { PaintPicker } from './PaintPicker';
+import { MmField } from './ObjectDetailsPanel';
 
 export function CeilingDetails({
   room,
@@ -38,6 +41,19 @@ export function CeilingDetails({
   const { t } = useTranslation();
   const ceiling = ceilingOf(room);
   const heightMm = useMemo(() => roomDrawnMetrics(room, shapes, getAdminDefaults().wallHeightMM).ceilingHeightMm, [room, shapes]);
+  // The walls that reach the ceiling: a railing, a room boundary or a half wall kept lower stay as they are.
+  const ceilingWalls = useMemo(() => {
+    if (!heightMm) return [];
+    const fallback = getAdminDefaults().wallHeightMM;
+    return wallsAroundRoom(room, shapes).filter((w) => {
+      const kind = wallKindOf(w);
+      return (kind === 'wall' || kind === 'glass') && (w.heightMM ?? fallback) >= heightMm;
+    });
+  }, [room, shapes, heightMm]);
+  const setHeight = (mm: number) => {
+    if (!ceilingWalls.length || mm === heightMm) return;
+    execute('wall.setHeight', { ids: ceilingWalls.map((w) => w.id), heightMM: mm });
+  };
 
   const set = (patch: Partial<RoomCeiling>) => {
     const next: RoomCeiling = { ...ceiling, ...patch };
@@ -95,7 +111,6 @@ export function CeilingDetails({
         />
       </Row>
       <Row
-        info
         id="ceiling-height"
         label={t('ceilingDetails.height', 'Takhöjd')}
         value={heightMm ? `${heightMm.toLocaleString('sv-SE')} mm` : t('ceilingDetails.noWalls', 'inga väggar')}
@@ -103,9 +118,23 @@ export function CeilingDetails({
         open={openId === 'ceiling-height'}
         onToggle={onToggle}
       >
-        <p className="text-[11px] text-gray-500">
-          {t('ceilingDetails.heightHint', 'Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden.')}
-        </p>
+        {heightMm ? (
+          <>
+            <MmField
+              label={t('ceilingDetails.height', 'Takhöjd')}
+              value={heightMm}
+              min={1000}
+              disabled={disabled}
+              testId="ceiling-height-input"
+              onCommit={setHeight}
+            />
+            <p className="mt-2 text-[11px] text-gray-500">
+              {t('ceilingDetails.heightSets', 'Ändrar höjden på rummets {{count}} väggar. Halvväggar och räcken står kvar.', { count: ceilingWalls.length })}
+            </p>
+          </>
+        ) : (
+          <p className="text-[11px] text-gray-500">{t('ceilingDetails.heightNoWalls', 'Rita väggar runt rummet, så får det en takhöjd.')}</p>
+        )}
       </Row>
     </RowGroup>
   );

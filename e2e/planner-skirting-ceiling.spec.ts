@@ -180,3 +180,21 @@ test('taket: kulör i Taket-raden, dolt uppifrån i 3D, "Visa tak" lägger på d
   await expect.poll(async () => (await surfaces())?.ceilings?.[0]?.look).toBe('shown');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/B-3-tak-ga-runt-efter.png` });
 });
+
+test('takhöjden skrivs i rummet: rummets väggar får höjden, ett Ångra tar tillbaka den (avskalningen kort 6)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await drawRoom(page, 'Sovrum');
+  await openRoomPanel(page, c);
+  const heights = () =>
+    page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').map((s) => s.heightMM ?? null));
+
+  await page.getByTestId('row-ceiling-height-toggle').click();
+  const input = page.getByTestId('ceiling-height-input');
+  await input.fill('2700');
+  await input.press('Enter');
+  await expect.poll(heights).toEqual([2700, 2700, 2700, 2700]);
+  await expect(page.getByTestId('row-ceiling-height-value')).toHaveText('2 700 mm');
+
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
+  await expect.poll(async () => (await heights()).every((h) => h !== 2700)).toBe(true);
+});

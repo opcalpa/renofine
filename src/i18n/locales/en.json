@@ -11060,7 +11060,10 @@
     "bandTo": "up to {{h}} mm",
     "bandToRange": "up to {{low}}–{{high}} mm",
     "paintAboveBand": "on the wall above the {{band}}",
-    "paintWalls": "on the walls, not the ceiling"
+    "paintWalls": "on the walls, not the ceiling",
+    "setPrices": "Set unit prices",
+    "setPricesMissing": "Set unit prices ({{count}} without a price)",
+    "pricePerUnit": "kr/{{unit}}"
   },
   "ataApprovalPage": {
     "invalidTitle": "The link is invalid",
@@ -11293,7 +11296,8 @@
     },
     "height": "Ceiling height",
     "noWalls": "no walls",
-    "heightHint": "Read from the walls round the room. Change it on the wall: double-click a wall and change its height."
+    "heightSets": "Changes the height of the room's {{count}} walls. Half walls and railings stay as they are.",
+    "heightNoWalls": "Draw walls round the room and it gets a ceiling height."
   },
   "elevationRow": {
     "deleteTitle": "Delete (Delete key). Undo is in the notice and in the bar on the left.",

@@ -9431,7 +9431,10 @@
     "bandTo": "bis {{h}} mm",
     "bandToRange": "bis {{low}}–{{high}} mm",
     "paintAboveBand": "an der Wand über {{band}}",
-    "paintWalls": "an den Wänden, nicht an der Decke"
+    "paintWalls": "an den Wänden, nicht an der Decke",
+    "setPrices": "Stückpreise setzen",
+    "setPricesMissing": "Stückpreise setzen ({{count}} ohne Preis)",
+    "pricePerUnit": "kr/{{unit}}"
   },
   "phase": {
     "stage": "Auf der Zeichnung zeigen",
@@ -9460,5 +9463,9 @@
   },
   "panelHint": {
     "how": "So funktioniert es"
+  },
+  "ceilingDetails": {
+    "heightSets": "Ändert die Höhe der {{count}} Wände des Raums. Halbwände und Geländer bleiben.",
+    "heightNoWalls": "Zeichne Wände um den Raum, dann bekommt er eine Deckenhöhe."
   }
 }

@@ -11060,7 +11060,10 @@
     "bandTo": "till {{h}} mm",
     "bandToRange": "till {{low}}–{{high}} mm",
     "paintAboveBand": "på väggen ovanför {{band}}",
-    "paintWalls": "på väggarna, inte taket"
+    "paintWalls": "på väggarna, inte taket",
+    "setPrices": "Sätt à-priser",
+    "setPricesMissing": "Sätt à-priser ({{count}} saknar pris)",
+    "pricePerUnit": "kr/{{unit}}"
   },
   "ataApprovalPage": {
     "invalidTitle": "Länken är ogiltig",
@@ -11293,7 +11296,8 @@
     },
     "height": "Takhöjd",
     "noWalls": "inga väggar",
-    "heightHint": "Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden."
+    "heightSets": "Ändrar höjden på rummets {{count}} väggar. Halvväggar och räcken står kvar.",
+    "heightNoWalls": "Rita väggar runt rummet, så får det en takhöjd."
   },
   "elevationRow": {
     "deleteTitle": "Ta bort (Delete). Ångra finns i notisen och i raden till vänster.",

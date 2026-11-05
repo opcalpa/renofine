@@ -9431,7 +9431,10 @@
     "bandTo": "jusqu’à {{h}} mm",
     "bandToRange": "jusqu’à {{low}}–{{high}} mm",
     "paintAboveBand": "sur le mur au-dessus de {{band}}",
-    "paintWalls": "sur les murs, pas le plafond"
+    "paintWalls": "sur les murs, pas le plafond",
+    "setPrices": "Définir les prix unitaires",
+    "setPricesMissing": "Définir les prix unitaires ({{count}} sans prix)",
+    "pricePerUnit": "kr/{{unit}}"
   },
   "phase": {
     "stage": "Afficher sur le plan",
@@ -9460,5 +9463,9 @@
   },
   "panelHint": {
     "how": "Comment ça marche"
+  },
+  "ceilingDetails": {
+    "heightSets": "Modifie la hauteur des {{count}} murs de la pièce. Les murets et garde-corps restent tels quels.",
+    "heightNoWalls": "Dessinez des murs autour de la pièce pour lui donner une hauteur sous plafond."
   }
 }

@@ -9431,7 +9431,10 @@
     "bandTo": "hasta {{h}} mm",
     "bandToRange": "hasta {{low}}–{{high}} mm",
     "paintAboveBand": "en la pared sobre {{band}}",
-    "paintWalls": "en las paredes, no el techo"
+    "paintWalls": "en las paredes, no el techo",
+    "setPrices": "Poner precios unitarios",
+    "setPricesMissing": "Poner precios unitarios ({{count}} sin precio)",
+    "pricePerUnit": "kr/{{unit}}"
   },
   "phase": {
     "stage": "Mostrar en el plano",
@@ -9460,5 +9463,9 @@
   },
   "panelHint": {
     "how": "Cómo funciona"
+  },
+  "ceilingDetails": {
+    "heightSets": "Cambia la altura de las {{count}} paredes de la habitación. Los muretes y barandillas se mantienen.",
+    "heightNoWalls": "Dibuja paredes alrededor de la habitación y tendrá una altura de techo."
   }
 }

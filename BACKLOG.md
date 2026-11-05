@@ -792,12 +792,9 @@ status: todo
 priority: P1
 tags: [floorplanner, import, ux, design, pelare-visuell, pelare-basal, carl-request, omdomesmodellen-forst]
 created: 2026-10-31
-owner: renofine-f4 [5ca6b2]
-claimed: 2026-11-05 12:11
 updated: 2026-11-05
 ---
 ## Skala av ritverktyget: import, bekräftelser, menyer, Lager, detaljer — varje pixel motiverad
-Rör: src/components/floormap/details/CeilingDetails.tsx, RoomArticles.tsx, editor/sync/roomDrawnMetrics.ts, i18n locales, e2e som rör room-article-price/ceiling-height
 
 Carl 31 okt: "se över hela nuvarande ritverktyg och flöden i det för att importera ritningar, alla bekräftelse steg,
 menyerna, Layers och detaljer hur dessa hjälper och lever ihop, kan vi skala av utan att tappa funktion för både
@@ -873,6 +870,10 @@ Kort 4 klart utom förhandsbilden (kort import-blind-review-2026-11-05); kvar ko
 
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 41f121e4 (kort 1), 2a635f27/0ecd3781 (kort 2), 0972de33 (kort 3), 27741498 (kort 5), c5671f1e, 4876170a, 97c5efe0, bc4e8d55. Kvar: Kort 4 och resterna (t.ex. takhöjdens två källor) ej sett i commits
+
+
+### Läge 2026-11-05
+Kort 6 klart 5 nov (arbetshästen): takhöjden skrivs i rumspanelen och sätter rummets väggar som når taket (halvväggar, räcken, rumsgränser står kvar), ett Ångra; en lång vägg längs två rum hör till båda (wallsAroundRoom). Prisfälten bakom 'Sätt à-priser (n saknar pris) ▾', stängt syns bara summan, valet minns; Mängder öppen 2 007 → 1 371 px. 'Rummets sida ›' fanns sedan 1 nov. Blind granskning: båda målen nådda utan tvekan. Fynd kvar: Golvlist 'inte vald' men mängden räknar 7,5 m list och den prissätts; golv 'Befintligt, behålls' får ändå en prisrad; 2 600 syns inte på ritningen; à-prislänken liten. Kvar: kort 7 (hantverkarens karta), förhandsbilden i importen.
 
 
 ---

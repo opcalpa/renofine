@@ -43,6 +43,7 @@ test('her own sheet: the named room shows its quantities, the legend sums the pl
   // Mängder open without a click, the articles below.
   const articles = page.getByTestId('room-articles');
   await expect(articles).toBeVisible({ timeout: 10000 });
+  await page.getByTestId('room-articles-prices-toggle').click();
   const floor = page.getByTestId('room-article-work-floor_sqm');
   await expect(floor).toContainText('m²');
   // The legend sums the plan.

@@ -45,6 +45,10 @@ test('artiklar: firman skriver ett pris på köket och ser summan; hemägaren se
   await page.getByTestId('room-takeoff-open').click();
 
   const articles = page.getByTestId('room-articles');
+  // Closed: only the sum and how many lines lack a price; the boxes are behind "Sätt à-priser".
+  await expect(page.getByTestId('room-articles-sum')).toContainText('0 kr');
+  await expect(page.getByTestId('room-article-price')).toHaveCount(0);
+  await page.getByTestId('room-articles-prices-toggle').click();
   await expect(articles).toContainText('Artiklar');
   const floor = page.getByTestId('room-article-work-floor_sqm');
   await expect(floor).toContainText('8 m²');

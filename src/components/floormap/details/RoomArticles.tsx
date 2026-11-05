@@ -4,6 +4,9 @@
  * each object sort) with its quantity and the firm's own price. A price typed here is saved in the
  * firm's price list, so the next project and the quote already know it ("koppla före skapa").
  *
+ * The price boxes sit behind "Sätt à-priser ▾" (avskalningen kort 6): the drawing's question is "how much",
+ * so closed the firm sees only the sum and how many lines lack a price; the choice is remembered.
+ *
  * A homeowner sees the quantities without prices. In the example project (or her own sheet) a visitor who looks as a
  * firm can type prices too; they stay in this browser, since nobody owns the demo.
  */
@@ -11,6 +14,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { ChevronDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useAuthSession } from '@/hooks/useAuthSession';
 import { useIsProfessional } from '@/hooks/useIsProfessional';
 import { useDemoPriceList, usePointRates, usePriceList } from '@/lib/priceList';
@@ -23,6 +28,15 @@ import { pointWork, roomArticleWants, type ArticleWant, type PointWork } from '.
 
 const kr = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 2 })} kr`;
 const num = (v: number) => v.toLocaleString('sv-SE', { maximumFractionDigits: 1 });
+
+const PRICES_OPEN_KEY = 'rf.articles.pricesOpen';
+const readPricesOpen = () => {
+  try {
+    return localStorage.getItem(PRICES_OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 function demoLooksAsFirm(): boolean {
   try {
@@ -51,6 +65,16 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
   const list = demo ? inTab : real;
   const rates = usePointRates(!demo && isProfessional);
   const wants = useMemo(() => roomArticleWants(takeoff, shapes, kitchen), [takeoff, shapes, kitchen]);
+  const [pricesOpen, setPricesOpen] = useState(readPricesOpen);
+  const togglePrices = () => {
+    const next = !pricesOpen;
+    setPricesOpen(next);
+    try {
+      localStorage.setItem(PRICES_OPEN_KEY, next ? '1' : '0');
+    } catch {
+      // A private window keeps the choice for this panel only.
+    }
+  };
 
   const unitText = (unit: PriceUnit) => (unit === 'm2' ? 'm²' : unit === 'st' ? t('takeoff.pcs', 'st') : unit);
   const nameOf = (w: ArticleWant) => t(w.nameKey, w.name);
@@ -116,9 +140,42 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
     }
   };
 
+  const sumRow = (
+    <div className="flex items-baseline justify-between text-[12px]" data-testid="room-articles-sum">
+      <span className="text-gray-700">{t('articles.sum', 'Summa ex moms')}</span>
+      <span className="tabular-nums text-gray-900">{kr(sum.totalExVat)}</span>
+    </div>
+  );
+  const toggle = (
+    <button
+      type="button"
+      onClick={togglePrices}
+      aria-expanded={pricesOpen}
+      data-testid="room-articles-prices-toggle"
+      className="mt-1.5 flex items-center gap-1 text-[11px] text-gray-600 underline decoration-dotted underline-offset-2 hover:text-gray-900"
+    >
+      {sum.unpriced > 0
+        ? t('articles.setPricesMissing', 'Sätt à-priser ({{count}} saknar pris)', { count: sum.unpriced })
+        : t('articles.setPrices', 'Sätt à-priser')}
+      <ChevronDown className={cn('h-3 w-3 transition-transform', pricesOpen && 'rotate-180')} />
+    </button>
+  );
+
+  if (!pricesOpen) {
+    return (
+      <div className="mt-3 border-t pt-3" data-testid="room-articles">
+        {sumRow}
+        {toggle}
+      </div>
+    );
+  }
+
   return (
     <div className="mt-3 border-t pt-3" data-testid="room-articles">
-      <Heading title={t('articles.title', 'Artiklar')} aside={t('articles.exVat', 'à-pris ex moms')} />
+      {toggle}
+      <div className="mt-2">
+        <Heading title={t('articles.title', 'Artiklar')} aside={t('articles.exVat', 'à-pris ex moms')} />
+      </div>
       <ul className="space-y-2 text-[12px]">
         {lines.map((l) => (
           <ArticleRow
@@ -130,10 +187,7 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
           />
         ))}
       </ul>
-      <div className="mt-2 flex items-baseline justify-between border-t pt-2 text-[12px]" data-testid="room-articles-sum">
-        <span className="text-gray-700">{t('articles.sum', 'Summa ex moms')}</span>
-        <span className="tabular-nums text-gray-900">{kr(sum.totalExVat)}</span>
-      </div>
+      <div className="mt-2 border-t pt-2">{sumRow}</div>
       <p className="mt-1.5 text-[11px] text-gray-500" data-testid="room-articles-help">
         {demo
           ? t('articles.demoHelp', 'Utan konto finns priserna bara i den här webbläsaren. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.')
@@ -198,7 +252,7 @@ function ArticleRow({ title, line, unitText, onCommit }: { title: string; line: 
         type="text"
         inputMode="decimal"
         value={shown}
-        placeholder={t('articles.pricePlaceholder', 'pris')}
+        placeholder={t('articles.pricePerUnit', 'kr/{{unit}}', { unit: unitText })}
         aria-label={t('articles.priceFor', 'Pris för {{name}}, kr ex moms', { name: title })}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => {

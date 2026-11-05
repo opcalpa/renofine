@@ -8,7 +8,7 @@
  */
 
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
-import { roomsBesideWall } from '../geometry/wallSides';
+import { faceLengthInRoomMm, roomsBesideWall } from '../geometry/wallSides';
 import { openingHeights, openingPlacement, wallFrame } from '../geometry/openingGeometry';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { mmToWorld, worldToMm } from '../core/units';
@@ -23,12 +23,23 @@ export interface RoomDrawnMetrics {
 }
 
 /** Height of the walls facing `room`, weighted by length; ties go to the lower one. */
+/**
+ * The walls the room's outline runs along, on either face: the ones its ceiling height is read from and
+ * written to. A long wall shared with the next room counts for both (the kitchen's back wall that
+ * continues along the living room), which roomsBesideWall alone would give to one room per face.
+ */
+export function wallsAroundRoom(room: FloorMapShape, shapes: FloorMapShape[]): FloorMapShape[] {
+  return shapes.filter((wall) => {
+    if (wall.type !== 'wall' || (room.planId && wall.planId && wall.planId !== room.planId)) return false;
+    const beside = roomsBesideWall(wall, shapes, room.planId ?? null);
+    if (beside.front?.id === room.id || beside.back?.id === room.id) return true;
+    return Math.max(faceLengthInRoomMm(wall, 'front', room) ?? 0, faceLengthInRoomMm(wall, 'back', room) ?? 0) >= 100;
+  });
+}
+
 function wallHeightOfRoom(room: FloorMapShape, shapes: FloorMapShape[], defaultHeightMm: number): number | null {
   const byHeight = new Map<number, number>();
-  for (const wall of shapes) {
-    if (wall.type !== 'wall' || (room.planId && wall.planId && wall.planId !== room.planId)) continue;
-    const beside = roomsBesideWall(wall, shapes, room.planId ?? null);
-    if (beside.front?.id !== room.id && beside.back?.id !== room.id) continue;
+  for (const wall of wallsAroundRoom(room, shapes)) {
     const frame = wallFrame(wall);
     if (!frame) continue;
     const h = wall.heightMM ?? defaultHeightMm;
