@@ -73,6 +73,9 @@ Lager listas inte igen i Se över. Kvar:
 5. Inte gjort ur beslutet: skalan erbjuds fortfarande både som "Sätt skalan" i bildens val och i förslaget; elevationens
    "Klar med väggvyerna ›" står både som länk och knapp.
 👤 Det importen inte vet säger den, i stället för att hitta på det; och det man laddar upp syns där det hamnar innan man säger ja.
+### Läge 2026-11-05 (Carls beslut)
+Tillagt ur carl-reimport-rev-e-and-balcony-door: när Carl nästa gång importerar Layout rev E, se att de fyra 710-dörrarna blir skjutdörrar och att 1 000 mm-slagdörren vid tvättnischen (x ≈ 2 980) stämmer mot ritningen.
+
 
 ---
 id: panels-blind-review-2026-11-05
@@ -225,6 +228,8 @@ när planeraren öppnas i samma flik.
 
 ### Läge 2026-11-05
 Verifierat byggt (genomlysningen). c1214317 + stage/StageChain.tsx; uppföljning 5a472e9c, 612baff8, b3f6065e ute i prod. Status doing men byggt; bara kronor per m2 i kedjeraden väntar på Carls beslut
+### Läge 2026-11-05 (Carls beslut)
+Carl 5 nov, fynd 1: inga kronor per m² i kedjeraden (exemplets priser följer inte ritningen, kronor ur en dragen vägg vore påhittade, 4 nov § 2). I stället säger Budget i scenen rakt ut att priserna är firmans och inte följer ritningen. Det var redan byggt 4 nov (5a472e9c, raden överst i scenens Budget); inget mer att göra.
 
 
 ---
@@ -2550,6 +2555,8 @@ Coworks regressionsmanus; (c) oavsett om fler än en användare ska in. Vakt: go
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). playwright.config.ts har bara BASE_URL, inget E2E_SUPABASE_URL eller supabase start i package.json. Väntar på Carls val a/b/c
+### Läge 2026-11-05 (Carls beslut)
+Carl 5 nov: val (b). Lokal Supabase (supabase start, seedad ur seed_demo_content()) som E2E_SUPABASE_URL för agenter och golden; prod bara för Coworks regressionsmanus. (c) uppgradering väntar tills fler än en användare är aktiva. Eget bygge, ungefär en halv dag.
 
 
 ---
@@ -5737,6 +5744,8 @@ bara få startskottet.)
 
 ### Läge 2026-11-05
 Kunde inte avgöras ur koden (genomlysningen). 3-minuters Carl-uppgift i Search Console; går inte att se från koden. behåll P3, Carl
+### Läge 2026-11-05 (Carls beslut)
+Carl 5 nov: görs (tre minuter i Search Console, Validate Fix + skicka in https://renofine.com/sitemap.xml). Carls egen uppgift, kräver hans Google-inloggning.
 
 
 ---
@@ -9549,7 +9558,7 @@ Inte byggt (genomlysningen). src/services/invoiceService.ts:107 createInvoiceFro
 
 ---
 id: offert-med-total-men-utan-rader
-status: todo
+status: done
 priority: P3
 tags: [data, offert, hygien, agent-proposed]
 created: 2026-08-27
@@ -9570,6 +9579,8 @@ trigger äga båda så att huvudet aldrig kan säga en sak och raderna en annan.
 
 ### Läge 2026-11-05
 Kunde inte avgöras ur koden (genomlysningen). data issue; no migration found that fixes rows or moves total_amount to trigger. needs prod SELECT
+### Läge 2026-11-05 (Carls beslut)
+Utrett och åtgärdat 5 nov (Carls ja). De sex var demokopior från juni och juli, gjorda innan demots offert fick rader (20260817170000); tre tillhörde externa konton (sthlmrides, svenssonsbyggvvs, taulant.bara). Migration 20261105130000_fill_old_demo_quote_items.sql gav dem demots 12 rader (engelska på den engelska kopian), i drift: varje offert 12 rader, 134 000 kr, moms 33 500. Kvar, eget och litet: demots egna rader summerar ROT till 21 030 kr medan huvudet (total_rot_deduction) säger 21 120 kr; felet fanns redan i 20260817170000 (kommentaren säger 21 120, värdena ger 21 030) och följer med i kopiorna. Förslaget om att en trigger ska äga både vat_total och total_amount står kvar som idé.
 
 
 ---
@@ -9651,7 +9662,7 @@ som överhoppad. Testdata borttagen, kontrollerad i egen sats.
 
 ---
 id: invoicelistsection-dod-eller-inkopplad
-status: todo
+status: done
 priority: P3
 tags: [dod-kod, hygien, faktura, agent-proposed]
 created: 2026-08-27
@@ -9671,6 +9682,8 @@ lämnat till Carl.
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/project/budget/InvoiceListSection.tsx exists, imported nowhere. product choice for Carl
+### Läge 2026-11-05 (Carls beslut)
+Carl 5 nov: raderad. Filen fanns inte importerad någonstans; SIE-exporten finns på sin levande yta. Ligger kvar i git-historiken.
 
 
 ---
@@ -11768,7 +11781,7 @@ Kunde inte avgöras ur koden (genomlysningen). Profile.tsx:769,788,808,1014 Sele
 
 ---
 id: dark-mode-is-built-but-unreachable
-status: todo
+status: archived
 priority: P3
 tags: [cleanup, ui, nattsvep]
 created: 2026-09-03
@@ -11819,6 +11832,8 @@ vända om du ändå är i filen.
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). next-themes is only used in ui/sonner.tsx; no ThemeProvider or toggle in src/
+### Läge 2026-11-05 (Carls beslut)
+Carl 5 nov: arkiverat. Koden får ligga avslagen: att slå på kräver granskning av varje vy mot 'gör inget fult', att ta bort är 302 ändringar i 65 filer utan nytta för någon.
 
 
 ---
@@ -19928,7 +19943,7 @@ Ej mätt: hur många av rev E:s rum som nu binds i appen (evalerna kör inte rec
 
 ---
 id: carl-review-3d-light-and-fronts
-status: todo
+status: archived
 priority: P2
 tags: [carl, floorplanner, 3d, pelare-visuell]
 created: 2026-10-15
@@ -19947,10 +19962,13 @@ Om nej: vad stör först.
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). Carl-bedömning, ej gjord. Carl: 5 min med jamfor.html
+### Läge 2026-11-05 (Carls beslut)
+Carl 5 nov: arkiverat. Svaret gavs 21 okt (ljus är nice to have). Fronterna som geometri hör till köksspåret.
+
 
 ---
 id: carl-reimport-rev-e-and-balcony-door
-status: todo
+status: done
 priority: P2
 tags: [carl, floorplanner, import, pelare-basal]
 created: 2026-10-15
@@ -19978,6 +19996,8 @@ Unit `balconyDoor.test.ts` (+2). **Bladtyp:** ritningen visar inget blad, så d�
 
 ### Läge 2026-11-05
 Kunde inte avgöras ur koden (genomlysningen). Carl-uppgift; kan vara gjord i tvillingarbetet 19 okt. fråga Carl
+### Läge 2026-11-05 (Carls beslut)
+Carl 5 nov: stängt. Balkongdörren löstes 15 okt. Kontrollen att de fyra 710-dörrarna blir skjutdörrar flyttas till import-blind-review-2026-11-05 och görs nästa gång Carl importerar sin egen ritning.
 
 
 ---
