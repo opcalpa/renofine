@@ -7,7 +7,7 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Home, Wrench, Loader2, ArrowLeft, ChevronDown } from "lucide-react";
+import { Home, Wrench, Loader2, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type UserType = "homeowner" | "contractor";
@@ -27,20 +27,9 @@ const PRIMARY_LANGUAGES = [
   { code: "uk", native: "Українська", flag: "\u{1F1FA}\u{1F1E6}" },
 ];
 
-const ADDITIONAL_LANGUAGES = [
-  { code: "de", native: "Deutsch", flag: "\u{1F1E9}\u{1F1EA}" },
-  { code: "fr", native: "Français", flag: "\u{1F1EB}\u{1F1F7}" },
-  { code: "es", native: "Español", flag: "\u{1F1EA}\u{1F1F8}" },
-  { code: "ro", native: "Română", flag: "\u{1F1F7}\u{1F1F4}" },
-  { code: "lt", native: "Lietuvių", flag: "\u{1F1F1}\u{1F1F9}" },
-  { code: "et", native: "Eesti", flag: "\u{1F1EA}\u{1F1EA}" },
-];
-
-const ALL_LANGUAGES = [...PRIMARY_LANGUAGES, ...ADDITIONAL_LANGUAGES];
-
 /** The language is known when it was chosen before or the browser speaks one of ours: then it is not asked. */
 const languageKnown = () => {
-  const codes = new Set(ALL_LANGUAGES.map((l) => l.code));
+  const codes = new Set(PRIMARY_LANGUAGES.map((l) => l.code));
   try {
     const saved = localStorage.getItem("i18nextLng");
     if (saved && codes.has(saved.slice(0, 2))) return true;
@@ -62,10 +51,12 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
   // Only what cannot be known is asked (onboarding betyg 1 nov): a guest who chose a role on the landing in a
   // language we speak is asked nothing at all.
   const [step, setStep] = useState<Step | null>(() => (!languageKnown() ? "language" : hasPreselectedType ? null : "userType"));
-  const [selectedLanguage, setSelectedLanguage] = useState<string>(i18n.language);
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(() => {
+    const code = i18n.language.slice(0, 2);
+    return PRIMARY_LANGUAGES.some((l) => l.code === code) ? code : "";
+  });
   const [selectedType, setSelectedType] = useState<UserType | null>(null);
   const [saving, setSaving] = useState(false);
-  const [showAllLanguages, setShowAllLanguages] = useState(false);
 
   // Pre-fill user type from guest selection (avoids asking twice)
   useEffect(() => {
@@ -86,8 +77,6 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
     if (open && step === null) void handleQuickStartChoice("new");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, step]);
-
-  const selectedInAdditional = ADDITIONAL_LANGUAGES.some(l => l.code === selectedLanguage);
 
   const handleLanguageContinue = async () => {
     if (!selectedLanguage) return;
@@ -241,7 +230,7 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {(showAllLanguages || selectedInAdditional ? ALL_LANGUAGES : PRIMARY_LANGUAGES).map((lang) => (
+                {PRIMARY_LANGUAGES.map((lang) => (
                   <button
                     key={lang.code}
                     onClick={() => setSelectedLanguage(lang.code)}
@@ -257,16 +246,6 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
                   </button>
                 ))}
               </div>
-
-              {!showAllLanguages && !selectedInAdditional && (
-                <button
-                  onClick={() => setShowAllLanguages(true)}
-                  className="flex items-center justify-center gap-1 w-full mt-2 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <ChevronDown className="h-3 w-3" />
-                  {t("welcome.moreLanguages", "+6 more languages")}
-                </button>
-              )}
 
               <Button
                 onClick={handleLanguageContinue}

@@ -8,7 +8,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Home, Wrench, ArrowLeft, ChevronDown } from "lucide-react";
+import { Home, Wrench, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DemoViewRole } from "@/hooks/useDemoPreferences";
 
@@ -18,17 +18,6 @@ const PRIMARY_LANGUAGES = [
   { code: "pl", native: "Polski", flag: "\u{1F1F5}\u{1F1F1}" },
   { code: "uk", native: "Українська", flag: "\u{1F1FA}\u{1F1E6}" },
 ];
-
-const ADDITIONAL_LANGUAGES = [
-  { code: "de", native: "Deutsch", flag: "\u{1F1E9}\u{1F1EA}" },
-  { code: "fr", native: "Français", flag: "\u{1F1EB}\u{1F1F7}" },
-  { code: "es", native: "Español", flag: "\u{1F1EA}\u{1F1F8}" },
-  { code: "ro", native: "Română", flag: "\u{1F1F7}\u{1F1F4}" },
-  { code: "lt", native: "Lietuvių", flag: "\u{1F1F1}\u{1F1F9}" },
-  { code: "et", native: "Eesti", flag: "\u{1F1EA}\u{1F1EA}" },
-];
-
-const ALL_LANGUAGES = [...PRIMARY_LANGUAGES, ...ADDITIONAL_LANGUAGES];
 
 type Step = "language" | "role";
 
@@ -41,10 +30,10 @@ interface DemoRoleModalProps {
 export function DemoRoleModal({ open, onComplete, onDismiss }: DemoRoleModalProps) {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<Step>("language");
-  const [selectedLanguage, setSelectedLanguage] = useState<string>(i18n.language);
-  const [showAllLanguages, setShowAllLanguages] = useState(false);
-
-  const selectedInAdditional = ADDITIONAL_LANGUAGES.some((l) => l.code === selectedLanguage);
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(() => {
+    const code = i18n.language.slice(0, 2);
+    return PRIMARY_LANGUAGES.some((l) => l.code === code) ? code : "";
+  });
 
   const handleLanguageContinue = async () => {
     if (!selectedLanguage) return;
@@ -73,7 +62,7 @@ export function DemoRoleModal({ open, onComplete, onDismiss }: DemoRoleModalProp
             </DialogHeader>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4">
-              {(showAllLanguages || selectedInAdditional ? ALL_LANGUAGES : PRIMARY_LANGUAGES).map((lang) => (
+              {PRIMARY_LANGUAGES.map((lang) => (
                 <button
                   key={lang.code}
                   onClick={() => setSelectedLanguage(lang.code)}
@@ -90,18 +79,6 @@ export function DemoRoleModal({ open, onComplete, onDismiss }: DemoRoleModalProp
                 </button>
               ))}
             </div>
-
-            {!showAllLanguages && !selectedInAdditional && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowAllLanguages(true)}
-                className="w-full text-muted-foreground"
-              >
-                <ChevronDown className="h-4 w-4 mr-1" />
-                {t("welcome.moreLanguages", "+6 more languages")}
-              </Button>
-            )}
 
             <Button onClick={handleLanguageContinue} disabled={!selectedLanguage} className="w-full mt-2" size="lg">
               {t("welcome.continue", "Continue")}

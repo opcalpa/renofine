@@ -30,14 +30,8 @@ import { useIsProfessional } from "@/hooks/useIsProfessional";
 const LANGUAGES = [
   { code: 'en', name: 'English', flag: '\u{1F1EC}\u{1F1E7}' },
   { code: 'sv', name: 'Swedish', flag: '\u{1F1F8}\u{1F1EA}' },
-  { code: 'de', name: 'German', flag: '\u{1F1E9}\u{1F1EA}' },
-  { code: 'fr', name: 'French', flag: '\u{1F1EB}\u{1F1F7}' },
-  { code: 'es', name: 'Spanish', flag: '\u{1F1EA}\u{1F1F8}' },
   { code: 'pl', name: 'Polish', flag: '\u{1F1F5}\u{1F1F1}' },
   { code: 'uk', name: 'Ukrainian', flag: '\u{1F1FA}\u{1F1E6}' },
-  { code: 'ro', name: 'Romanian', flag: '\u{1F1F7}\u{1F1F4}' },
-  { code: 'lt', name: 'Lithuanian', flag: '\u{1F1F1}\u{1F1F9}' },
-  { code: 'et', name: 'Estonian', flag: '\u{1F1EA}\u{1F1EA}' },
 ];
 
 interface SimpleProject {

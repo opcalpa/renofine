@@ -6,14 +6,8 @@ import { Logo } from "./Logo";
 const LANGUAGES = [
   { code: 'en', flag: '\u{1F1EC}\u{1F1E7}', label: 'English' },
   { code: 'sv', flag: '\u{1F1F8}\u{1F1EA}', label: 'Svenska' },
-  { code: 'de', flag: '\u{1F1E9}\u{1F1EA}', label: 'Deutsch' },
-  { code: 'fr', flag: '\u{1F1EB}\u{1F1F7}', label: 'Fran\u00e7ais' },
-  { code: 'es', flag: '\u{1F1EA}\u{1F1F8}', label: 'Espa\u00f1ol' },
   { code: 'pl', flag: '\u{1F1F5}\u{1F1F1}', label: 'Polski' },
   { code: 'uk', flag: '\u{1F1FA}\u{1F1E6}', label: '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430' },
-  { code: 'ro', flag: '\u{1F1F7}\u{1F1F4}', label: 'Rom\u00e2n\u0103' },
-  { code: 'lt', flag: '\u{1F1F1}\u{1F1F9}', label: 'Lietuvi\u0173' },
-  { code: 'et', flag: '\u{1F1EA}\u{1F1EA}', label: 'Eesti' },
 ];
 
 interface PublicNavProps {
