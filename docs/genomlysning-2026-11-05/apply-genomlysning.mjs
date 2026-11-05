@@ -10,7 +10,7 @@ const tiers = JSON.parse(fs.readFileSync(S + "/tiers.json"));
 const tierOf = {};
 for (const k of ["P1", "P2", "P3", "PARKERAD"]) for (const id of tiers[k]) tierOf[id] = k;
 const isPlan = new Set(tiers.PLAN);
-const owned = new Set(["router-tool-calling-strict-schema-2026-11-04"]); // paxat av levande session: rör inte status
+const owned = new Set([]); // paxat av levande session: rör inte status
 
 const L = fs.readFileSync("BACKLOG.md", "utf8").split("\n");
 const isHr = (l) => /^---\s*$/.test(l);

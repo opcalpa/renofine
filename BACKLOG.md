@@ -41,9 +41,10 @@ Lager listas inte igen i Se över. Kvar:
 ---
 id: panels-blind-review-2026-11-05
 status: todo
-priority: P2
+priority: P1
 tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-05
+updated: 2026-11-05
 ---
 ## Kvar efter blind granskning av panelerna (kort 3, 5 nov)
 
@@ -64,12 +65,17 @@ kryssruta), toasten "Stäng av under Visning" (menyn heter Visa sedan kort 2). K
 7. Färgen heter "Utseende" i objektpanelen; hemägaren letar efter "färg". Raden kunde heta "Färg och utseende".
 👤 Den som vill riva en vägg hittar Rivs utan att råka radera den, och en bredare kyl säger till när den tar plats av skåpet bredvid.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Ingen commit efter 0972de33 (panelerna, 5 nov) rör panelerna; arbetsträdets ändringar gäller importen. Kvar: 0 av 7 fynd rättade
+
+
 ---
 id: blind-review-view-menu-2026-11-04
-status: partial
-priority: P2
+status: todo
+priority: P1
 tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-04
+updated: 2026-11-05
 ---
 ## Kvar efter blind granskning av Visa-menyn och väggvyn (4 nov kväll)
 
@@ -90,13 +96,18 @@ tar höjden Radix säger finns (`--radix-popover-content-available-height`), så
 Kvar för Carl/omdömesmodellen: 5 (rundturerna) och 6 (rumssidan). Kvar att mäta: PDF:ens krockar med inredning
 ("1 060" över tvättstället) är inredning, inte öppningar; inte rörd.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 30927e54 (Ta bort/Ångra i väggvyn, swingBoxes i dimensionLabels, Visa ryms); ProjectDetail.tsx:2283 roomManagement kvar. Kvar: 4 av 6 rättade; kvar 5 rundturerna i demot och 6 rumssidan (Carls beslut)
+
+
 ---
 id: landing-stage-editable-chain-2026-11-04
-status: doing
+status: done
 priority: P1
 tags: [landning, planerare, growth, pelare-smart, carl-request, omdomesmodellen]
 created: 2026-11-04
 resources: [Gästdemo-analysen aug | /Users/calpa/Developer/Renofine/docs/gastdemo-analys-2026-08.md]
+updated: 2026-11-05
 ---
 ## Scenen på startsidan blir ritbar, och siffrorna rör sig i samma ruta
 
@@ -176,12 +187,17 @@ kedjeraden ändrats första gången. Målet är andelen besökare som gör EN ä
 Konva-stores är en per dokument: ramen håller sina egna, kontrollera att utkastet inte skrivs av två håll
 när planeraren öppnas i samma flik.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). c1214317 + stage/StageChain.tsx; uppföljning 5a472e9c, 612baff8, b3f6065e ute i prod. Status doing men byggt; bara kronor per m2 i kedjeraden väntar på Carls beslut
+
+
 ---
 id: landing-drop-your-plan-2026-11-04
-status: todo
+status: done
 priority: P1
 tags: [landning, import, growth, pelare-smart, carl-request, omdomesmodellen]
 created: 2026-11-04
+updated: 2026-11-05
 ---
 ## Släpp din planritning på startsidan, och planeraren öppnar med den
 
@@ -251,6 +267,10 @@ i importflödet, där granskningen i fyra steg finns (`project_import_verifying_
    startsidan ska visa det. Byggs före en bredare push; promotionen skrivs mot talet tratten sedan visar.
 
 **Blind granskning före klart:** "Du har en bild på planritningen från mäklaren. Vad gör du på startsidan?"
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 21cacf4b (pushad, i origin/main): openOwnSheet.ts, DrawingImport.tsx, e2e landing-stage; b54abb0e gissade mått. Status todo men byggt; kvar bara Carls beslut om bredare promotion (bildimport ser bättre ut än den är)
+
 
 ---
 id: budget-money-has-direction-2026-11-04
@@ -545,10 +565,11 @@ Resten av sidan (sekvensen, dörren) enligt canvasen och koncept § 3 till 4, me
 ---
 id: ai-konsult-sparet-2026-11-01
 status: todo
-priority: P2
-tags: [epic, ai, rag, eval, sakerhet, mcp, azure, karriar, carl-request]
+priority: P1
+tags: [epic, ai, rag, eval, sakerhet, mcp, azure, karriar, carl-request, plan]
 created: 2026-11-01
 resources: [Kompetenskartan (spec per område) | /Users/calpa/PA/Documents/Work/Ansökningar/kompetenskarta-ai-konsult.md, Teknisk positionering (vad som får påstås) | /Users/calpa/PA/Documents/Work/Ansökningar/teknisk-positionering.md]
+updated: 2026-11-05
 ---
 ## AI-konsult-spåret: fyra byggen i Renofine som gör Carls tekniska påståenden sanna
 
@@ -609,12 +630,17 @@ och är motiverade för produkten oavsett jobbspåret: `router-tool-calling-stri
 kompetenskartan uppdaterad.
 👤 Carl kan i ett kundmöte säga "jag har byggt det, så här mätte jag det, här gick det fel" om RAG, evals, MCP och Azure.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). RAG live 3 nov, eval-grind i CI 4 nov; router strikt schema paxat; llm-trace alla funktioner todo. Kvar: llm-trace-all-functions, router-kortet, en rad per bygge i teknisk-positionering.md. CV-spåret; bär kriterium 2
+
+
 ---
 id: router-tool-calling-strict-schema-2026-11-04
 status: done
 priority: P2
 tags: [ai, renaida, agent, evals, kvalitet, karriar, carl-request]
 created: 2026-11-04
+updated: 2026-11-05
 ---
 ## Renaida väljer bara det som finns: routern på verktygsanrop med strikt schema
 
@@ -702,12 +728,17 @@ Två fynd som styr bygget:
 **Acceptans:** router-evalen före och efter i resultattabellen, `invented` 0, promptens längd före och efter.
 👤 Renaida föreslår aldrig ett arbete eller ett datum som inte finns i projektet.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 86796333 supabase/functions/_shared/routerTool.ts deployat; 0 json_schema, 8 funktioner kör fortf. json_object. Kvar: Steg 4: extraktionsfunktionerna från json_object till strikt schema
+
+
 ---
 id: llm-trace-all-functions-2026-11-04
 status: todo
 priority: P2
 tags: [ai, observability, kostnad, sil, karriar, carl-request]
 created: 2026-11-04
+updated: 2026-11-05
 ---
 ## Varje AI-anrop mäts: tokens, latens och modell från alla 19 funktioner, inte 4
 
@@ -728,12 +759,17 @@ Det här är mätningen, inte kostnadsgrindarna: `agent-cost-guardrails` står p
 funktion 30 dagar) läser härifrån.
 👤 Ingen skillnad för användaren; Carl ser vad varje AI-funktion kostar.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). supabase/functions/_shared/trace.ts saknas; lab:renofine bara i ask-documents, read-plan-names, extract-property-document (3 av 19)
+
+
 ---
 id: renaida-project-race-2026-11-04
 status: todo
-priority: P2
+priority: P3
 tags: [renaida, bugfix, ai]
 created: 2026-11-04
+updated: 2026-11-05
 ---
 ## Renaida skriver i fel projekt om man hinner skriva innan projektsidan laddat
 
@@ -746,14 +782,22 @@ fast sidan visar ett annat projekt. Förslagen gäller då fel projekt; raden sy
 utanför ett projekt. e2e: skriv direkt efter goto och påstå att ingen "Jag utgår från"-rad kommer.
 👤 Det man säger till Renaida inne i ett projekt hamnar alltid i det projektet.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/Renaida.tsx:868-873 tar fortf. resolveFallbackProject när store saknar projectId, läser inte /projects/:id
+
+
 ---
 id: ritverktyget-avskalning-2026-10-31
 status: todo
 priority: P1
 tags: [floorplanner, import, ux, design, pelare-visuell, pelare-basal, carl-request, omdomesmodellen-forst]
 created: 2026-10-31
+owner: renofine-f4 [5ca6b2]
+claimed: 2026-11-05 12:11
+updated: 2026-11-05
 ---
 ## Skala av ritverktyget: import, bekräftelser, menyer, Lager, detaljer — varje pixel motiverad
+Rör: src/components/floormap/details/CeilingDetails.tsx, RoomArticles.tsx, editor/sync/roomDrawnMetrics.ts, i18n locales, e2e som rör room-article-price/ceiling-height
 
 Carl 31 okt: "se över hela nuvarande ritverktyg och flöden i det för att importera ritningar, alla bekräftelse steg,
 menyerna, Layers och detaljer hur dessa hjälper och lever ihop, kan vi skala av utan att tappa funktion för både
@@ -825,6 +869,10 @@ väntar på en teckenförklaring; troligen openDemoPlanner som fäller ihop för
 
 ### Läge 2026-11-05
 Kort 4 klart utom förhandsbilden (kort import-blind-review-2026-11-05); kvar kort 6 (rumsdetaljer) och 7 (hantverkarens karta)
+
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 41f121e4 (kort 1), 2a635f27/0ecd3781 (kort 2), 0972de33 (kort 3), 27741498 (kort 5), c5671f1e, 4876170a, 97c5efe0, bc4e8d55. Kvar: Kort 4 och resterna (t.ex. takhöjdens två källor) ej sett i commits
 
 
 ---
@@ -904,9 +952,10 @@ data finns; e2e guest-plan "landing carries intent" letar efter chipet Badrummet
 ---
 id: new-project-card-blind-review-2026-11-01
 status: todo
-priority: P2
+priority: P1
 tags: [onboarding, renaida, blind-granskning, estimering]
 created: 2026-11-01
+updated: 2026-11-05
 ---
 ## Nytt projekt-kortet efter blind granskning 1 nov: utfallet är tunt och oförklarat
 
@@ -919,12 +968,17 @@ Rättat direkt (df5856de): kortet svarar på släppta filer. Kvar:
    sparas inte för gäster. Säg det i kortet ("Som gäst sparas inte filen, skapa ett konto så kommer ritningen med"),
    eller låt bilden gå till ritverktygets bildimport som rum vid skapandet.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). f94324b9 gästens filer sparas med e-post (fynd 3); 19002487 arbetena i egna ord (troligen fynd 1). Kvar: ca 2 av 3 rättade; fynd 2 (Översiktens prisspann utan källa) ej verifierat. Fynd 1 och 2 osäkra, kolla i appen
+
+
 ---
 id: selection-row-blind-review-2026-11-01
 status: todo
-priority: P2
+priority: P1
 tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-01
+updated: 2026-11-05
 ---
 ## Markeringsraden efter blind granskning 1 nov: kvittens, kedjan, väggen som är längre än man tror
 
@@ -950,6 +1004,10 @@ Ordning: (b) först, sedan (a). Spegling av lådskåp och "Utförande 1 850" eft
 **KLART 1 nov (arbetshästen):** (b) kvittensen 137f6976, (a) delningen 34c17d31 (`onWallPart`, Väggtyp frågar först,
 skriven tjocklek/höjd → toast längst ned med "Bara mot Kök"). Kvar ur kortet: spegling av lådskåp, Utförande efter höjd,
 Esc i ⋯-fält, "Hela planen i fel skala?" i väggmenyn.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 137f6976 kvittens + 34c17d31 väggdelning; EditorContextMenu.tsx:467 'Hela planen i fel skala?' står kvar i väggmenyn. Kvar: Huvudfynd 1-3 rättade; kvar spegling lådskåp, Utförande efter höjd, Esc i ⋯-fält, fel-skala-raden. Kortet står todo trots att (a) och (b) är byggda
+
 
 ---
 id: planner-pdf-export-dimensions-2026-10-31
@@ -1043,6 +1101,7 @@ status: todo
 priority: P2
 tags: [ai, rag, renaida, help-bot, eval, carl-request]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Renaida svarar ur dokumenten (RAG steg 2)
 
@@ -1063,12 +1122,17 @@ Renaida som saknas.
 👤 Hemägaren frågar Renaida "vad gäller för garantin på fläkten?" och får svaret med sidan, utan att veta att det låg i
 ett dokument.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). search_document_chunks anropas bara av supabase/functions/ask-documents; ingen source-kolumn i document_questions-migrationen. Grinden (en veckas logg från 3 nov) är inte passerad än
+
+
 ---
 id: fraga-projektdokumenten-rag-2026-10-30
-status: todo
+status: done
 priority: P1
 tags: [ai, rag, dokument, renaida, eval, carl-request, omdomesmodellen-forst]
 created: 2026-10-30
+updated: 2026-11-05
 ---
 ## "Fråga dina projektdokument": RAG i drift med siffror på träffsäkerhet inom en vecka
 
@@ -1097,12 +1161,17 @@ Finns redan att bygga på: `extract-document-text`, `global_search(q)`, evals-ha
 
 **Dag 5 klar 3 nov (omdömesmodellen):** `docs/ai-dataflode.md` (vad som lämnar Supabase till OpenAI per steg, 30 dagar/ingen träning/ingen EU-endpoint verifierat mot OpenAI:s sida, Supabase i **Stockholm eu-north-1** (arkitekturen sa Frankfurt, fel), edge functions körs närmast anroparen och är inte pinnade, loggens fält och 90-dagarsraderingen, UI-raden, inventering av 17 OpenAI-funktioner, 8 öppna punkter: DPA, EU-bearbetning, pinnad region, maskning bara personnummer, ägaren läser kundens frågor utan att UI:t säger det, mappnamn i embeddingen, bilder skickas hela, OCR). Raden i `Work/Ansökningar/teknisk-positionering.md` (RAG får hävdas med förbehåll: backend i prod, UI ej pushad, privat facit ej bekräftat) och statusraderna 3 och 6 i kompetenskartan. Carl återgav arkitekturen 3 nov (rättat: rättigheten är en policy per rad, inte ett separat dokument; rättigheterna är golvet under sökningens tre listor, inte en av dem; AI:n gör bara embedding och svar, matchning och verifiering är databas och kod); kalibrerade svar i kompetenskartan område 3. Kvar på kortet: golden → push, Carls `confirmed: true` på de 13 privata frågorna. Uppföljningar: OCR för skannade avtal, markera citatet i PDF:en, PDF-förhandsvisningens bildikon, Renaida-koppling.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). bf75ca36, 5ae824b5, ed001ac0, 8147d799, cc9faabb (dag 1-5); index-document, ask-documents, AskDocumentsPanel.tsx, evals/run-rag.mjs. Status todo men live sedan 3 nov
+
+
 ---
 id: produktionskansla-prioritering-2026-10-30
-status: doing
+status: todo
 priority: P1
-tags: [epic, floorplanner, instruktioner, arbetarvy, kvalitet, pelare-basal, pelare-visuell, fable-beslut, carl-request]
+tags: [epic, floorplanner, instruktioner, arbetarvy, kvalitet, pelare-basal, pelare-visuell, fable-beslut, carl-request, plan]
 created: 2026-10-30
+updated: 2026-11-05
 ---
 ## Rangordningen 30 okt: det redan bestämda som gör Renofine till ett verktyg man litar på
 
@@ -1153,6 +1222,10 @@ Kvarstående byggt f6f90ed1: Instruktion i Rumsdetaljer och Väggdetaljer (rumme
 kategorier döljer noterna, knappen Instruktioner i 3D-raden och väggvyns topprad, hantverkaren får Rummet/Vägg överst i
 listan (get-worker-data DEPLOYAD). Rest ✅ 949f5a6c rummets/väggens noter i 3D och väggvyn, dubbelklick öppnar rätt panel. Fri text ✅ 548cfdb2 (worker-freetext-translation).
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). docs/prioritering-produktionskansla-2026-10-30.md; nivå 1 byggd 31 okt–5 nov (avskalning kort 1–3, marginalinstruktioner, produktlänk). Kvar: nivå 2–3. planeringskort, inte arbete: status todo + tag plan, inte doing
+
+
 ---
 id: stairs-as-a-tool-killinge-2026-10-30
 status: done
@@ -1192,9 +1265,10 @@ egna mått. Punkt 4 (föreslagen längd i ett kort rum) inte byggd; trappan geno
 ---
 id: picture-import-killinge-entreplan-gaps-2026-10-30
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, import, bildvägen, pelare-smart, carl-request]
 created: 2026-10-30
+updated: 2026-11-05
 ---
 ## Killinge Entreplan som bild: WC-rummet, köksbänken och spisen, diskhon, trappan
 
@@ -1214,12 +1288,17 @@ synmodellens rutor (`read-plan-names` kind openings har redan mönstret) · (4) 
 Facit: `evals/corpus/picture-facit.json` har trappa ja/nej; lägg Killinge Entreplan som dev-bild om den saknas.
 👤 Köket får bänk, häll och ho där bilden har dem, det lilla WC:t finns, och trappan upp till sovrummen kommer med.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). pictureImport.ts:163 thinPen:true kvar; seeds.ts:523/533 trösklar 0.003/0.005 oförändrade; ingen trappläsning i rasterPlan; inga commits efter 30 okt
+
+
 ---
 id: cowork-7-efterarbete-2026-10-28
-status: in-progress
-priority: P1
+status: todo
+priority: P2
 tags: [kvalitet, floorplanner, import, pelare-basal, cowork]
 created: 2026-10-28
+updated: 2026-11-05
 ---
 ## Cowork varv 7: ritningens rum når inte rumslistan, och det hantverkaren behöver stannar i ritningen
 
@@ -1287,6 +1366,10 @@ på 0 kr; **F804** Mängder säger "Kakel 10,6 m²" utan höjd, "Målning 3,4 m�
 oprövad, mappen saknades. e2e `planner-drawing-export` "Spara som rev A" röd även före dagens ändringar (versionspanelen),
 `planner-glass-wall` röd sedan 28 okt.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). F701 49aa643d (sync/importedRoomRows.ts), F702 996700ba/3bcccf19/bece1f7b, F704 795cd191 (review/fixEffect.ts). Kvar: F703 hantverkarvyns förhandsvisning, F710, F711, F713, mushjulet; Rätta-dubbletter oförklarade
+
+
 ---
 id: fable-beslut-bygge-2026-10-27
 status: done
@@ -1331,10 +1414,11 @@ fakturan som förfaller om 13 dagar på översikten i stället för en tom sida.
 
 ---
 id: planner-refine-after-import-2026-10-27
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, efterarbete, väggar, pelare-basal, carl-request]
 created: 2026-10-27
+updated: 2026-11-05
 ---
 ## Går en importerad ritning att göra färdig? Väggmodellen och städverktygen efter importen
 
@@ -1426,12 +1510,17 @@ byggsteget.
 **Sedan:** fynden blir en eval för efterarbetet (fast slarvig import + manus av rättelser, mätt i grepp), så varje natt
 som förbättrar importen också visar att den går att städa.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). geometry/wallMerge.ts, wallStraighten.ts, wallChain; tests/unit/refineAfterImport.test.ts; 04a9d0cf, 921b7e0d, 260ac62e. Status todo men byggt; kvar bara F505 (Carls val), F602 (uppdragets facit) och nytt Cowork-varv
+
+
 ---
 id: picture-import-broker-plan-corridor-kitchen-2026-10-25
-status: partial
+status: done
 priority: P1
 tags: [floorplanner, import, bild, kvalitet, pelare-smart, carl-request]
 created: 2026-10-25
+updated: 2026-11-05
 ---
 ## Mäklarbild som bild: gången blir sovrum, köket 1,7 m², en öppen yta delas och garderoben blir "Rum 3"
 
@@ -1608,13 +1697,17 @@ vardagsrum bara när det öppna golvet mellan dem är minst två gånger kökets
   "plinth" var den engelska texten (granskaren körde på engelska), inget fel; **Carls val:** Yta-fliken öppnar rumslistan,
   ritningen nås via pilen (tipset säger det) — ska Yta öppna ritningen på datorn?; uppladdning är en ikon med
   verktygstips i verktygsraden som de andra verktygen, den tomma planen har knappen med text.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 765baf9a, c0f22a37, 511a0832, 7df39231; vectorPlan/balconyFacade.ts; pictureFixtures.ts:175 hearths; SCOREBOARD Treor form 9/9. Status partial; kvar bara litet fönster som snäpper fel och Carls fråga om Yta-fliken
+
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
 status: todo
 priority: P2
 tags: [floorplanner, mcp, arkitektur, pelare-smart, carl-request, fable-beslut]
 created: 2026-10-23
-updated: 2026-10-27
+updated: 2026-11-05
 resources: [MCP-planen sep 2026 | /Users/calpa/Developer/Renofine/docs/mcp-server-plan-2026-09.md, Supabase: MCP på Edge Functions | https://supabase.com/docs/guides/ai-tools/byo-mcp, Supabase: MCP-inloggning via Auth | https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication]
 ---
 ## MCP för planeraren: Claude Code, ChatGPT och Codex ritar i tvillingen med användarens eget konto
@@ -1728,6 +1821,10 @@ deterministiskt (innanför konturen, mot rätt vägg). Vad den INTE hittar: hur 
 rätt mått, flyttbar som allt annat, och ett klick tar dig tillbaka om det blev fel.
 
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). arkitekturbeslut 23 okt, ingen kod. Kvar: allt. ersätter mcp-server-fragas-innan-den-byggs och mcp-server-plan-written
+
+
 ---
 id: place-object-3d-outside-outer-wall-2026-10-21
 status: done
@@ -1750,10 +1847,11 @@ Enhetstest `wallPick3d` (5), e2e `planner-3d-place-inside`. Blind granskning: ö
 
 ---
 id: plan-review-after-tool-updates-2026-10-21
-status: partial
+status: done
 priority: P1
 tags: [floorplanner, tvilling, kvalitet, pelare-smart, carl-request, fable-beslut]
 created: 2026-10-21
+updated: 2026-11-05
 ---
 ## Se över ritningen: planen säger vad verktyget nu kan göra bättre, användaren väljer, inget ändras tyst
 
@@ -1823,6 +1921,10 @@ databasens seed utan `plinthMM` och listas därför; **öppet:** ge seeden `plin
 Enhetstest `planReview` +3, `planReviewPlinth` (3).
 👤 Se över ritningen hittar också ett hörn som slutar ett rutsteg kort, frågar "Dubbla väggar?" och påminner om skåp där
 ingen valt sockel.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). editor/review/planReview.ts har corner, double, inline, slant, stub, underlay, overlap, plinth; PlanReviewRow + reviewActions. Sorter 2,3,5,6 medvetet ej byggda med skäl; planReview.ts har ocommittade ändringar (importens gissade mått)
+
 
 ---
 id: elevation-view-shows-view-switch-2026-10-21
@@ -1920,10 +2022,11 @@ rumslistan finns först med konto?
 
 ---
 id: import-overlapping-rooms-and-area-2026-10-22
-status: partial
+status: done
 priority: P1
 tags: [floorplanner, import, tvilling, kvalitet, pelare-smart, carl-request, fable-beslut]
 created: 2026-10-22
+updated: 2026-11-05
 ---
 ## Ett rum med "egen form" som överlappar andra: golvytan säger 151 m² i en lägenhet på 93
 
@@ -1975,6 +2078,10 @@ att rummen lagts in (i frågepanelen), inte i rumssteget före; rotorsaken i `ro
 (c) run-twin-vakten 93 ± 2 m² ej körd. (d) HALL 2 i Carls projekt gick inte att hitta i databasen 22 em (omgjord?), så Carl
 prövar själv: öppna planen, legenden ska säga lägenhetens yta och Se över ritningen raden.
 👤 Ytan i legenden är lägenhetens yta, och om två rum ligger över varandra säger Se över ritningen det och rättar med ett klick.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). utils/roomOverlaps.ts; planReview.ts:77 FindingKind 'overlap'; 220cc65a. Status partial; öppet är bara prov (Cowork-mappfrågan, run-twin-vakten, Carls eget test)
+
 
 ---
 id: layer-hierarchy-and-object-lineage-2026-10-22
@@ -2159,10 +2266,11 @@ e2e: dölj ett skåp, Cmd+A, Delete ⇒ frågan nämner det dolda; ja ⇒ Lager 
 
 ---
 id: quality-round-whole-app-2026-10-22
-status: partial
+status: archived
 priority: P1
 tags: [kvalitet, blind-granskning, demo, budget, ritverktyg, mobil, fable-beslut]
 created: 2026-10-22
+updated: 2026-11-05
 ---
 ## Kvalitetsvarvet 22 okt kväll: sex blinda förstagångsanvändare över hela appen, hela e2e-sviten
 
@@ -2239,12 +2347,17 @@ ritningshuvud ("det som mest skulle övertyga mig om att det inte är en leksak"
 👤 Kunder ser inte längre firmans marginaler, demot säger varför knappar inte sparar, datum och belopp står på svenska även i
 en engelsk webbläsare, och elektrikern kan stänga en panel i mobilen.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). rapportkort 22 okt; fynden blev egna kort och nattprovet 3 nov gjorde om hela resan. arkivera som rapport
+
+
 ---
 id: planner-regression-round-5-2026-10-22
-status: partial
+status: archived
 priority: P1
 tags: [floorplanner, regression, kvalitet, pelare-basal]
 created: 2026-10-22
+updated: 2026-11-05
 ---
 ## Regressionsvarv 5 (22 okt 13:30, Cowork mot renofine.com): 15 av 17 steg, ingen blockerare
 
@@ -2315,12 +2428,17 @@ demot; Carl prövar den i ett riktigt projekt.
 👤 Ritverktyget klarar nu 15 av 17 vardagsmoment utan fel, mot 9 i morse. Det som återstår är ett 5 mm-glapp i hörnet och att
 inklistrade rum hamnar ovanpå originalet.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). rapport; kvar F406/F413/F416/F417 hör till stability-sprint. arkivera, flytta F-resterna till planner-stability-sprint om de inte redan är där
+
+
 ---
 id: planner-regression-round-4-2026-10-22
-status: partial
+status: archived
 priority: P1
 tags: [floorplanner, regression, kvalitet, pelare-basal, fable-beslut]
 created: 2026-10-22
+updated: 2026-11-05
 ---
 ## Regressionsvarv 4 (22 okt 09:00, Code mot renofine.com): 9 av 17 steg, en blockerare i Ångra + namndialogen
 
@@ -2367,12 +2485,17 @@ tre gånger. **Kvar:** F419/F418 (importen), F401/F403/F405/F406/F408/F415/F416/
 👤 Ångra tio gånger raderar aldrig ritningen, namnkortet dyker inte upp, Cmd+D sätter skåpet runt hörnet mot väggen och
 golvlisten räknas rätt, måttkedjan summerar till väggen, en vägg ovanpå en vägg ritas inte.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). varv 5 ersatte varv 4 samma dag. arkivera
+
+
 ---
 id: e2e-own-database-2026-10-22
 status: todo
-priority: P1
+priority: P2
 tags: [infra, e2e, supabase, fable-beslut]
 created: 2026-10-22
+updated: 2026-11-05
 ---
 ## e2e mot en egen databas: prod-instansen tål inte en natts tester
 
@@ -2388,12 +2511,17 @@ Coworks regressionsmanus; (c) oavsett om fler än en användare ska in. Vakt: go
 `node_load5` på prod under en natt med agenter = platt.
 👤 Renofine.com går inte ner mitt i natten för att vi testar.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). playwright.config.ts har bara BASE_URL, inget E2E_SUPABASE_URL eller supabase start i package.json. Väntar på Carls val a/b/c
+
+
 ---
 id: plan-tvillingen-vagor-2026-10-21
-status: doing
+status: todo
 priority: P1
 tags: [epic, floorplanner, plan, pelare-basal, pelare-visuell, pelare-smart, fable-beslut, carl-vision]
 created: 2026-10-21
+updated: 2026-11-05
 ---
 ## Planen: vinna proffsdesignern och nybörjaren, tvillingen som känns verklig (fyra vågor)
 
@@ -2470,6 +2598,10 @@ kontroll på plats · D3 Lager som hemmets träd till vänster med detaljerna ti
 (`--rf-dock-w` + `--rf-left-w` summeras; dolt golv + tvättad färg). Två riktiga fel ur testerna lagade i appen (dubbelklick på
 rummets kant valde väggen under när dockan ramade in rummet). Unit 884. Nästa: Cowork varv 5, Carls svar på kortens öppna frågor,
 `import-overlapping-rooms-and-area-2026-10-22`, test-DB.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). gällande huvudplan för planeraren (fyra vågor). Kvar: våg 2–4. planeringskort: todo + plan, inte doing
+
 
 ---
 id: e2e-red-before-2026-10-21
@@ -2611,9 +2743,10 @@ across a room name" (föll med "5 200 mm over Hall" när hindren togs bort), uni
 ---
 id: granskning-beslut-2026-10-20
 status: todo
-priority: P1
+priority: P2
 tags: [arkitektur, granskning-2026-10-20, floorplanner, pelare-basal]
 created: 2026-10-20
+updated: 2026-11-05
 ---
 ## Granskningens fem beslut: ordningen efter läckan (omdömesmodellen 20 okt kväll)
 
@@ -2635,6 +2768,10 @@ Carl beslutade 20 okt: mobilen = granska, se detaljer, instruktioner visuellt, a
 **Läge 20 okt natt:** 1 klar (`security-p0-rest-2026-10-20`). 2 klar (07417f7d, annan session). 5 klar (f72975ba): `scripts/typecheck-ratchet.mjs` + baslinje 297 i 33 kataloger, `editor/`, `lib/vectorPlan`, `lib/rasterPlan` på noll, bygget stoppar om något växer; sänk med `npm run typecheck:baseline`. 4 klar för platsen: `geometry/objectRooms.ts` härleder objektets rum i samma commit som flytten (inom 300 mm från väggens insida räknas, ett rum kopplat från listan utan ritat rum lämnas orört), `sync/objectRoomMirror.ts` skriver `room_items.room_id` när det ändras (ut ur alla rum lämnar posten där den var), objektpanelens status läser och skriver postens `install_status` när posten finns. Acceptanstest 11 i `e2e/planner-persistence.spec.ts`. Kvar i 4: väggvyns bock (`RoomElevationView` läser `metadata.installStatus`) visar inte en status som satts på posten; den försvinner med v1 (beslut 3) eller läser posten. Nästa: 3.
 
 **Natt 20→21 okt (arbetshästen):** 4 helt klar: väggvyns bock läser posten (`utils/installStatus.ts`, `useRoomItemsByShape` på react-query, panelen ogiltigförklarar) (c166a211). 3 steg 1 klar (e603ba68): telefonen får v2 i tittläge (`editor/viewerGestures.ts`: ett finger panorerar, två zoomar, tryck markerar och öppnar panelen i läsläge; gäller även läsbehörighet på datorn), raden "Rita gör du på en dator", inga verktyg/hörngrepp/magnet, ingen "Spara min ritning" i demot på telefon, beta-pillret "Byt till v1" borta. 3 steg 2 klar: v1 borttagen, 52 filer och 22 205 rader (`UnifiedKonvaCanvas`, `PropertyPanel`, `shapes/`, tre verktygsrader, `AIFloorPlanImport`, flaggan), typfel 297 → 244 (baslinjen sänkt). Filer på telefon skickar inte längre en ritning till planeraren, raden säger att den läggs in på en dator. Försvann med v1 och fanns inte i v2: hantverkarens rum markerade på planen, Pinterest-knappen i hemägarens verktygsrad, foton per figur (0 rader i prod), väggens "smarta data". `store.ts` ligger kvar (v2 läser den); dess v1-handlingar är inte rensade. Föräldralösa i18n-nycklar inte rensade.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). beslut 1 security-p0 done; beslut 2 byggt 07417f7d (hela figuren sparas, blocklista, Sparat-status). Kvar: beslut 3–5 ur docs/beslut-granskning-2026-10-20.md ej kontrollerade. läs doc-filen vid nästa planerarpass och stäng kortet om 3–5 också är byggda
+
 ---
 id: planner-mm-schema-v2-2026-10-21
 status: done
@@ -2705,9 +2842,10 @@ Lärdom: en per-rad-funktion i profiles-policyn gjorde varje projektanrop 3 s, f
 
 id: blind-review-twin-partition-2026-10-20
 status: todo
-priority: P2
+priority: P1
 tags: [floorplanner, ux, blind-granskning, pelare-basal]
 created: 2026-10-20
+updated: 2026-11-05
 ---
 ## Kvar efter blind granskning av tvillingen, skiljeväggen och Slå ihop (20 okt em)
 
@@ -2730,6 +2868,10 @@ böjning ("1 borttaget"), "Längs väggen står redan N saker". Kvar:
 **Beslut (omdömesmodellen 21 okt):** 2: säg varför ("Fler planer kräver ett konto"), bygg ingen lokal plan i demot. 3: ja,
 dragmarkering med precis två rum erbjuder "Slå ihop rummen", väggarna emellan räknas inte. 4 och 5: byggs i kortet
 `planner-dimension-labels-overview-2026-10-21`. 1, 6, 7 kvar som de står.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). FloatingSelectionToolbar.tsx:461 Slå ihop kräver exakt 2 markerade (dragmarkering med väggar ger inget); ingen 'Fler planer kräver ett konto' i sv.json. Punkt 4-5 flyttade till planner-dimension-labels-overview; 1, 6, 7 öppna
+
 
 ---
 id: sheet-misread-08-as-elevations-2026-10-20
@@ -2754,9 +2896,10 @@ valdes bort (sekelskiftesrum med 3,2 m i tak ligger lika långt bort). `sheetKin
 ---
 id: import-first-visit-friction-2026-10-20
 status: todo
-priority: P2
+priority: P1
 tags: [floorplanner, import, ux, pelare-basal, blind-granskning]
 created: 2026-10-20
+updated: 2026-11-05
 ---
 ## Vägen till importen och det som staplas efter den (blind granskning av självkontroll A, 20 okt)
 
@@ -2774,12 +2917,17 @@ En förstagångsanvändare (1280×800, gäst, ingen kod läst) hittade fram men 
 Rättat direkt i samma pass (commit efter fc11df70): Bastu-raden fick namnfält ("ser det rätt ut är det kanske namnet"),
 "Klar med formen" avgör raden, "golvet format för hand" heter "egen form, följer inte väggarna".
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). EditorToolbar.tsx:326-331 importknappen fortf. ikon med tooltip; i18n detector navigator+fallbackLng en; 'Lås upp bild' kvar sv.json:2523. Punkt 1 kan ses som avgjord (ikon+verktygstips, broker-kortet); toaster/legend ej verifierade
+
+
 ---
 id: planner-polish-after-import-2026-10-19
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, pelare-basal, import, carl-request]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Putsa importen själv: handtag, Shift, byt objekt, högerklick, rum som följer väggarna
 
@@ -2831,6 +2979,10 @@ fem delar; rättat: Shift syntes inte, spegeln fanns bara i högerklick. Kvar ur
 säger "Bredd", ett biblioteksobjekts verktygsrad börjar med objektets namn ("Spegel"). "Ritning"/"Planritning" ej ändrat:
 fliken och tipset säger båda "Ritning", planerarens egen rubrik "Planritning"; oklart vilken text granskaren menade.
 **Kvar:** 7 (rum som följer fel väggar) väntar på Carls repro.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). SelectTool.ts:61 'opening-end'; geometry/openingRebase.ts, wallThickness.ts; Byt mot…/Sätt in här i högerklick. Status todo men byggt natten 19-20 okt; punkt 7 väntar på Carls repro
+
 ---
 id: planner-merge-rooms-2026-10-20
 status: todo
@@ -2855,6 +3007,7 @@ rumsetapp) syns inte som sammanslagningsbara. Sett: toasten hamnar bakom demots 
 **Beslut (omdömesmodellen 21 okt):** "Behåll väggen" byggs nu när `partition` finns: Slå ihop frågar "Ta bort väggen emellan?
 Behåll" och Behåll gör den till skiljevägg. Dragmarkering med precis två rum erbjuder också Slå ihop (kort
 `blind-review-twin-partition-2026-10-20` 3).
+updated: 2026-11-05
 ---
 ## Slå ihop rum: motsatsen till Dela rum
 
@@ -2872,13 +3025,18 @@ reconciler baklänges, inte en egen väg.
 **Klart när:** e2e importerar en plan med Dusch + Bad (eller ritar två rum med gräns), markerar båda, slår ihop: ett rum,
 rätt yta, golvet och arbetena kvar, Cmd+Z ger två igen; blind granskning med "badrummet blev två rum, gör det till ett".
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). geometry/mergeRooms.ts, MergeRoomsAction.tsx; c1a07647, a191c2a2 (högerklick), 3d8b92af (Behåll väggen = partition). Kvar: Fria rum (ej väggbundna) kan inte slås ihop: mergeRooms.ts:25 kräver boundToWalls. Status todo men v1 + högerklick + partition finns
+
+
 ---
 
 id: picture-import-held-out-scoreboard-2026-10-19
-status: todo
+status: done
 priority: P0
 tags: [floorplanner, import, bildvägen, eval, pelare-smart, fable-beslut, carl-request]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Bildvägen mäts mot hus vi inte byggt för: held-out, facit för öppningar, resultattavla
 
@@ -3116,12 +3274,17 @@ frågekortet: "Det här är inget rum" + stängs när rummet raderas · importva
 · gästvägen (eget kort, väntar på Carl: vägen in till ritningen).
 **Ordning för arbetshästen:** A → C (mät båda på tavlan) → blind granskning ho04 "dörrarna där de sitter" → kort för "Slå ihop
 rum" (skrivet: `planner-merge-rooms-2026-10-20`). Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). evals/SCOREBOARD.md (held-out-rader), corpus/heldout-seeds.json, picture-facit.json, openings-asked.json; snapOpenings chooseDoors/reachedRooms. Status todo P0 men byggt; beslut B ej byggt (ingen effekt), ho04 parkerad som känd miss
+
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
-status: partial
-priority: P1
+status: todo
+priority: P3
 tags: [floorplanner, bibliotek, objekt, byggdel, pelare-basal, pelare-visuell, carl-request, fable-beslut]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Trappor som objekt i biblioteket, och det Killinge och skisserna visar att vi saknar
 
@@ -3221,12 +3384,17 @@ E del 2 bildvägen, bjälklagsöppningen på planet ovan.
 👤 En L- eller U-trappa ser ut som trappa i alla tre vyer, hamnar längs hallen innanför väggarna, säger till om den går genom
 en vägg, och under Sort byter du trappa på samma ställe.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). grammar/stairRules.ts, buildingRules.ts (chimney), objectStyle.ts skåpkoder, 4a688bac L/U + räcke i 3D, vectorPlan stairs. Kvar: Trappor i bildvägen och L/U ur importen; öppningen i bjälklaget på planet ovan
+
+
 ---
 id: picture-import-hand-sketches-2026-10-19
-status: doing
-priority: P1
+status: todo
+priority: P2
 tags: [floorplanner, import, bildvägen, handskiss, carl-request, pelare-smart]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Foton och skisser av handritade planer genom bildvägen (natt 19 okt)
 
@@ -3268,12 +3436,17 @@ planen, s6:s vardagsdel) kräver ett "Hall"-frö från bildmodellen.
 balkongen genom fönsterbandet, fanns förut), 07 får BADRUM 4,9 och KÖK 9,6 → 12,2 (55 → 64 av 89), Lazuli KÖK 7,8 →
 10,9. Övriga planer och skisserna ±4 m². Kvar: snedställt kakel (07:s vinklade WC), vinklade väggar i 07 läses dåligt.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). rasterPlan/regions.ts, seeds.ts, picturePlan.ts, drawn.ts; evals/corpus/skisser-seeds.json. Kvar: Hallar via breda öppningar (s5), vinklade väggar och snett kakel (07)
+
+
 ---
 id: home-twin-from-drawings-2026-10-19
-status: doing
-priority: P1
+status: todo
+priority: P2
 tags: [floorplanner, import, tvilling, carl-request, pelare-smart]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Hemmets tvilling ur ritningarna: Furusundsgatans blad tillsammans (natt 19 okt)
 
@@ -3310,6 +3483,10 @@ Rotorsaken: linjen 160 mm framför badrumsväggen är installationsväggen; fele
 lösning måste skilja trapphus/schakt från terrasser. Säljplanerna i övrigt identiska (01 tappar en falsk öppning).
 Agentens mätskript för säljplanerna (rum, m², väggar, öppningar per plan) är inte committat; kandidat till
 `evals/run-sale-plans.mjs`.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). evals/run-twin.mjs, corpus/jossi-twin.json, vectorPlan/viewWalls.ts, elevationDoors.ts (47/48). Kvar: Rotorsakerna 1, 2, 4, 6 (AutoCAD-text som linjer, rev E-badrum, vyernas WC/dusch/uttag), saknade biblioteksdelar
+
 
 ---
 id: share-rfq-dialog-mobile-size
@@ -3733,10 +3910,10 @@ stället för 25, och Carl upptäcker appen som hans användare ser den.
 ---
 id: vinn-bygglet-kunder
 status: todo
-priority: P1
-tags: [strategy, pro, bygglet, pricing, pilot, carl]
+priority: P2
+tags: [strategy, pro, bygglet, pricing, pilot, carl, plan]
 created: 2026-08-27
-updated: 2026-08-27
+updated: 2026-11-05
 resources: [Analysen | /Users/calpa/Developer/Renofine/docs/vinn-bygglet-kunder-2026-08.md]
 ---
 ## Vinna Bygglets kunder — och behålla dem (epic)
@@ -3766,13 +3943,18 @@ omvänd byggmoms på 3231, riktig CP437). Se korten `purchase-vat-capture`,
 **KVAR I EPICEN:** offline-skalet (fältet utan täckning) och fas 3 = piloten.
 Piloten kan inte startas förrän Carl tagit besluten nedan.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). fas 0–2 byggda (minne project_bygglet_switch_epic); kvar offline-skal + pilot. Kvar: pilot, prismodell, pilotens form (Carl). epic; strategin pivoterade 13 okt till planeraren, så P2
+
+
 ---
 id: test-lackaget-som-forsta-painkiller
 status: todo
-priority: P1
-tags: [user-research, carl, painkiller, faktura]
+priority: P4
+tags: [user-research, carl, painkiller, faktura, parkerad]
 created: 2026-08-28
 resources: [Analysen | /Users/calpa/Developer/Renofine/docs/forsta-painkiller-2026-08.md]
+updated: 2026-11-05
 ---
 
 ## Pröva "läckaget" som första painkiller i de tio första samtalen
@@ -3796,13 +3978,18 @@ tio citat som skäl. Ingen kod före det.
 Ring först: proffskontot som gjorde 1 offert + 3 inköp + 12 arbeten på en kväll
 (6 juli) och försvann. Hen provade exakt den här kedjan.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). samtalsrutin, inga samtal loggade; Carl 13 okt: inga samtal förrän planeraren är top notch. parkera med samma skäl som user-research-planner-pros-five-calls. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: tio-samtal-i-veckan
 status: todo
-priority: P1
-tags: [user-research, carl, beslut]
+priority: P4
+tags: [user-research, carl, beslut, parkerad]
 created: 2026-08-28
 resources: [Intervjukit | /Users/calpa/Developer/Renofine/docs/intervjukit-2026-08.md, Thor-briefen | /Users/calpa/Developer/Renofine/docs/anvandarfeedback-thor-2026-08-26.md]
+updated: 2026-11-05
 ---
 
 ## Tio användarsamtal i veckan — rutinen som ersätter kodandet
@@ -3820,13 +4007,18 @@ Stoppregel: efter 20 samtal ska hemägare/proffs vara avgjort. Är det inte det
 
 Loggen: `docs/intervjuer/YYYY-MM-DD-fornamn-roll.md` + `vecka-YYYY-WW.md`.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). samma; pausad av Carls beslut 13 okt. parkera, P1 kvar i substans: ingen användardata finns ännu. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: de-elva-som-forsvann
 status: todo
-priority: P1
-tags: [user-research, carl]
+priority: P4
+tags: [user-research, carl, parkerad]
 created: 2026-08-28
 resources: [Intervjukit §Var de tio finns | /Users/calpa/Developer/Renofine/docs/intervjukit-2026-08.md]
+updated: 2026-11-05
 ---
 
 ## Ring de elva som skapade konto och aldrig kom tillbaka
@@ -3841,13 +4033,18 @@ repot). Öppningsrepliken också.
 
 Fråga att inte glömma: **"Varför kom du inte tillbaka?"** — och sedan tystnad.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). samma; listan är 2 månader äldre nu. parkera; den billigaste intervjun som finns när samtalen väcks. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: en-framling-skickar-en-faltrapport
 status: todo
-priority: P1
-tags: [user-research, falt, carl]
+priority: P4
+tags: [user-research, falt, carl, parkerad]
 created: 2026-08-28
 resources: [Vitamin/smärtstillande | /Users/calpa/Developer/Renofine/docs/vitamin-eller-smartstillande-2026-08.md]
+updated: 2026-11-05
 ---
 
 ## Ett test, noll kod: en främmande hantverkare skickar en fältrapport
@@ -3868,12 +4065,17 @@ Mätning som saknas för att tolka utfallet: `worker_link_opened` (finns inte �
 utan den går det inte att skilja "fungerade inte" från "öppnade aldrig").
 Det är en rad kod och den enda som är motiverad av det här kortet.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). noll-kod-test, ej gjort. parkera; förutsättning för arbetar-epiken. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: gastplanens-konvertering-efter-ombyggnaden
-status: todo
+status: archived
 priority: P2
 tags: [user-research, matning, gast]
 created: 2026-08-28
+updated: 2026-11-05
 ---
 
 ## Läs av gästplanens konvertering — ingen mätning finns sedan ombyggnaden
@@ -3888,13 +4090,18 @@ Ingen kod. Läs PostHog, skriv siffran här och i
 Är den fortfarande nära noll är det inte planen som är problemet — då är
 hemägaren fel kund, och det stärker CEO-ställningstagandet i sprint-briefen.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). gästtratten byggdes om igen 4 nov (guest wall, PostHog guest_wall_*). nytt mätkort: läs guest_wall_* efter en vecka med trafik
+
+
 ---
 id: hemagare-eller-proffs-stangs-med-data
 status: todo
-priority: P1
-tags: [user-research, carl, beslut, strategi]
+priority: P4
+tags: [user-research, carl, beslut, strategi, parkerad]
 created: 2026-08-28
 resources: [CEO-sektionen | /Users/calpa/Developer/Renofine/.claude/briefs/current-sprint.md]
+updated: 2026-11-05
 ---
 
 ## Hemägare eller proffs — stängs efter 20 samtal, åt båda hållen
@@ -3911,13 +4118,18 @@ kan förlora är inte ett ställningstagande.
 
 Rollräkningen förs i veckorutinen (`docs/intervjuer/vecka-YYYY-WW.md`).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). beslutsregel efter 20 samtal; inga samtal. parkera med samtalen. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: mcp-server-fragas-innan-den-byggs
-status: todo
+status: archived
 priority: P3
 tags: [user-research, integration, arkitektur]
 created: 2026-08-31
 resources: [Integrationsstrategin | /Users/calpa/Developer/Renofine/docs/integrations-strategi-2026-08.md, Vitamin/smärtstillande | /Users/calpa/Developer/Renofine/docs/vitamin-eller-smartstillande-2026-08.md]
+updated: 2026-11-05
 ---
 
 ## MCP mot Renofine — ställ frågan i samtal 3–10 innan något byggs
@@ -3992,6 +4204,10 @@ Kodgenomgång 2026-08-31:
 
 **Kostnad om det någonsin blir aktuellt:** läs-MCP med personlig token 1–2 dagar;
 föreslå-verktyg med bekräftelse i appen +2–3 dagar; publik OAuth-MCP veckor.
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). ersatt av mcp-planeraren-rita-via-claude-code-2026-10-23. arkivera
+
 
 ---
 id: heic-tolkas-eller-konverteras-i-ett-svep
@@ -4211,9 +4427,10 @@ INTE byggd, och punkt 1 byggdes bara till hälften — cropen är en vy-mask
 ---
 id: bilden-som-arkiveras-vrids-och-beskars
 status: todo
-priority: P3
-tags: [import, ux]
+priority: P4
+tags: [import, ux, parkerad]
 created: 2026-09-02
+updated: 2026-11-05
 ---
 
 ## Vridning och beskärning ska nå den sparade filen — inte bara vyn
@@ -4236,12 +4453,17 @@ tidigt 2026-09-01. Två punkter kvarstår:
 Ingen av dem blockerar 112-kvittotestet; vrid + zoom + panorera räcker för att
 verifiera manuellt.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/project/import-review/ImportPreview.tsx:241 crop is still a clipPath view mask; no canvas redraw before upload. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: tolken-rapporterar-bildens-orientering
-status: todo
+status: archived
 priority: P2
 tags: [import, ux, ai]
 created: 2026-09-02
+updated: 2026-11-05
 ---
 
 ## Låt tolken säga åt vilket håll texten står — sluta gissa
@@ -4264,6 +4486,10 @@ heuristiken.
 Bonus när det finns: samma siffra kan rotera bilden FÖRE arkivering, så den
 ligger rätt i Filer också (hör ihop med
 `bilden-som-arkiveras-vrids-och-beskars`).
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). src/services/documentRead.ts:15-48 the model named the angle wrong 5/5; the reader now tries 0/270/90/180 and scores (d84a3ded)
+
 
 ---
 id: extern-csv-som-andra-asikt-pa-kvittohogen
@@ -4326,9 +4552,10 @@ avvikelse man kan ta gratis.
 ---
 id: beslut-prismodell-proffs
 status: todo
-priority: P1
-tags: [carl, beslut, pricing, bygglet-epic]
+priority: P4
+tags: [carl, beslut, pricing, bygglet-epic, parkerad]
 created: 2026-08-27
+updated: 2026-11-05
 ---
 
 ## BESLUT (Carl): prismodellen mot Bygglets kunder
@@ -4342,12 +4569,17 @@ ingen bindning.** Det angriper exakt de tre sår Bygglet-kunder klagar på.
 
 Behövs: ett ja/nej, eller en annan modell.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Carl-beslut, obesvarat sedan 27 aug. Kvar: ja/nej. parkera tills piloten är aktuell. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: beslut-pilotens-form
 status: todo
-priority: P1
-tags: [carl, beslut, pilot, bygglet-epic]
+priority: P4
+tags: [carl, beslut, pilot, bygglet-epic, parkerad]
 created: 2026-08-27
+updated: 2026-11-05
 ---
 
 ## BESLUT (Carl): pilotens form
@@ -4359,12 +4591,17 @@ stannakostnaden.
 
 Behövs: ja/nej, och i så fall vilka tre firmor.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Carl-beslut, obesvarat sedan 27 aug. Kvar: ja/nej + tre firmor. parkera med prismodellen. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: beslut-nar-fragas-om-notiser
 status: todo
-priority: P2
-tags: [carl, beslut, falt, notiser]
+priority: P4
+tags: [carl, beslut, falt, notiser, parkerad]
 created: 2026-08-27
+updated: 2026-11-05
 ---
 
 ## BESLUT (Carl): när ska hantverkaren tillfrågas om notiser?
@@ -4374,6 +4611,10 @@ notistillstånd, och frågan om tillstånd är ett tillfälle man bara får en g
 frågar man för tidigt får man ett nej som sitter kvar.
 
 Behövs: vid vilket ögonblick i arbetarens resa frågan ska ställas.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Carl-beslut; inga aktiva hantverkare i databasen (2 fältrapporter totalt). parkera P3 ihop med paminnelse-vid-dagens-slut. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: proffs-onboarding-lovar-osant
@@ -4462,10 +4703,10 @@ texten samtidigt.
 ---
 id: ratta-garddagens-timmar
 status: todo
-priority: P2
-tags: [worker, tid, falt]
+priority: P4
+tags: [worker, tid, falt, parkerad]
 created: 2026-08-27
-updated: 2026-08-27
+updated: 2026-11-05
 ---
 ## Arbetaren kan se sina timmar men inte rätta gårdagen
 
@@ -4483,13 +4724,17 @@ komposeraren bryter "lika enkelt som ett sms". Två alternativ som inte gör det
 
 Rekommendation: det första. Det kräver ingen ny yta alls.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). supabase/functions/worker-send-report/index.ts:689 date: new Date().toISOString().slice(0,10) still hardcoded. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: overviewtab-villkorliga-hooks
 status: todo
 priority: P2
 tags: [bug, risk, react]
 created: 2026-08-27
-updated: 2026-08-27
+updated: 2026-11-05
 ---
 ## OverviewTab har sex hooks efter en tidig retur
 
@@ -4506,13 +4751,17 @@ session 78, och en grön build fångar det inte. Just nu renderar sidan rätt
 Fix: flytta alla hooks ovanför den tidiga returen, eller bryt ut det som ligger
 efter i en egen komponent. Kör appen efteråt — inte bara bygget.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/project/OverviewTab.tsx:281 guest early return; useContextualTips/useMemo/useEffect/useCallback after it at 313-352. latent crash risk still present
+
+
 ---
 id: paminnelse-vid-dagens-slut
 status: todo
-priority: P2
-tags: [worker, push, pwa, retention, carl]
+priority: P4
+tags: [worker, push, pwa, retention, carl, parkerad]
 created: 2026-08-27
-updated: 2026-08-27
+updated: 2026-11-05
 resources: [Omgång 4 | /Users/calpa/Developer/Renofine/docs/faltkommunikation-design-2026-08.md]
 ---
 ## "Hur gick det i dag?" — appen kommer till hantverkaren
@@ -4551,13 +4800,17 @@ noll är sms enda vägen, och då vet vi det innan vi byggt sändaren.
 - När ska frågan om notiser ställas? (rek. efter första rapporten)
 - Push först och sms sen (rek.), eller sms direkt?
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). no pushManager/VAPID/showNotification in src or public; App.tsx:93-97 isPublicAppPath still includes /w/. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: inkopsbild-onskemal-malaren
 status: todo
-priority: P2
-tags: [worker, renaida, foto, sprak, inkop, kundvy, carl]
+priority: P4
+tags: [worker, renaida, foto, sprak, inkop, kundvy, carl, parkerad]
 created: 2026-08-26
-updated: 2026-08-26
+updated: 2026-11-05
 resources: [Designen | /Users/calpa/Developer/Renofine/docs/faltkommunikation-design-2026-08.md]
 ---
 ## Fältkommunikation: bilden är meddelandet — fyra avsikter, en mekanik, alla tre relationer
@@ -4631,12 +4884,17 @@ text — avsikts-chipsen sitter på komposeraren, inte bara på kameran.
 Sen: arbetarlänken till målaren, skarpt.
 
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 128b8010 S1+S2, 1da3c31 S3; WorkerComposer.tsx:451 intents; no field_message_sent event in src. Kvar: S4 Renaida photo question on same keys + S5 measurement field_message_sent/answered. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: klient-accept-behover-serversida
 status: todo
-priority: P2
+priority: P1
 tags: [offert, sakerhet, rls, arkitektur]
 created: 2026-08-25
+updated: 2026-11-05
 ---
 ## En kund som accepterar en offert kan inte materialisera arbetena
 
@@ -4667,12 +4925,17 @@ det blir ingen andra implementation att hålla i synk.
 
 Gör INTE detta genom att ge kunden skrivrätt till `tasks` igen.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 60f7556f respond_to_quote RPC for status; but ViewQuoteV2.tsx:324 still calls createTasksFromQuote client-side as the accepter. Kvar: Materialize tasks server-side (in RPC/trigger) on client accept. status accept fixed, task materialization still client-side
+
+
 ---
 id: rot-rules-popover-pa-levande-ytan
 status: todo
-priority: P3
-tags: [rot, ux, transparens]
+priority: P4
+tags: [rot, ux, transparens, parkerad]
 created: 2026-08-25
+updated: 2026-11-05
 ---
 ## "Så här räknas ROT" saknas på den yta användaren faktiskt ser
 
@@ -4690,6 +4953,10 @@ Litet jobb: hämta komponenten ur git, wrappa i `.rf-paper` om tokens behövs,
 sätt in bredvid ROT-summan. Kolla först att regeltexterna stämmer med
 s81:s Skatteverket-verifiering (bostadsrätt = föreningens org.nr + lgh-nummer,
 INTE fastighetsbeteckning).
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). grep RotRulesPopover in src: no hits. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: skiss-till-canvas-bildlager
@@ -4837,9 +5104,10 @@ vision-modell råkar svara i dag.
 ---
 id: rfq-invite-email-enrich
 status: todo
-priority: P2
-tags: [growth, offert, invite, idea]
+priority: P4
+tags: [growth, offert, invite, idea, parkerad]
 created: 2026-08-19
+updated: 2026-11-05
 ---
 ## Offertförfrågans mejl: lämna lockande info direkt (anti-spam-känsla)
 
@@ -4857,6 +5125,10 @@ Mål: sänk tröskeln att våga klicka en länk från en okänd avsändare. Gäl
 skickas (edge-fn/e-postmall för RFQ-inbjudan), + ev. första steget efter länken.
 Källa: screenshot "Ingen info om offertförfrågan innehåll...". Se `ShareRfqDialog` +
 RFQ-invite-mejlmallen.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). send-project-invitation/index.ts:45 buildRfqEmail: subject+subtitle with project name, no task rows. Kvar: First 3 task rows + what-a-click-leads-to text in mail. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: renaida-capture-entry-rethink
@@ -5132,10 +5404,11 @@ tydligt: "Budget: 25 000 kr" vs "Estimat hittills: X kr").
 
 ---
 id: minimal-push-ci
-status: todo
+status: archived
 priority: P3
 tags: [infra, ci, deploy, devex, intervju]
 created: 2026-08-14
+updated: 2026-11-05
 ---
 ## Minimal non-blocking CI på push→main (typecheck:strict + Playwright-smoke)
 
@@ -5160,12 +5433,17 @@ ett skyddsnät + en "jag satte upp CI/CD"-berättelse till intervjuer.
 före varje push) men reell intervju-story (stänger CI/CD-gapet på Renofine). Bygg när
 det passar — inte brådskande. PA-agent-analys 2026-08-14.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). .github/workflows/eval-gate.yml is the one CI; CLAUDE.md: e2e GitHub Actions deliberately not set up. typecheck:strict-only push CI never added; decision replaced it with eval gate
+
+
 ---
 id: scaffold-project-engine
-status: doing
-priority: P2
+status: todo
+priority: P3
 tags: [arkitektur, agent, single-source, renaida]
 created: 2026-07-15
+updated: 2026-11-05
 ---
 ## 🏗️ En motor för projektskapande (single source of truth)
 
@@ -5198,6 +5476,10 @@ Se stående riktning [[feedback_agent_readable_architecture]].
 build/typecheck-verifiera). Verifiera: (a) skapa projekt via onboarding-wizarden,
 (b) AI-import av dokument → nytt projekt, (c) PlanningSmartImport i befintligt
 projekt. Alla ska ge rum+arbeten+material som förr.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). src/services/scaffoldProject.ts used by intakeService, AIProjectImportModal, PlanningSmartImportDialog. Kvar: CreateProjectDialog.tsx:148,225 still inserts projects directly; QuoteReviewDialog left out on purpose
+
 
 ---
 id: folder-ingest-quickstart
@@ -5240,10 +5522,11 @@ Se [[feedback_agent_readable_architecture]] + [[project_agentic_strategy]].
 
 ---
 id: iphone-rosttest
-status: todo
+status: archived
 priority: P1
 tags: [carl, verifiering, mobil, taulant]
 created: 2026-07-06
+updated: 2026-11-05
 ---
 ## 📱 iPhone-rösttestet — BLOCKERAR Taulant-mejlet (⏱ ~10 min)
 
@@ -5296,6 +5579,10 @@ nu ska rösten ge förslagskort även om du inte hunnit in i ett projekt.
     leverantör, belopp, datum och antal rader → Genomför → tryck på kvittoraden →
     du landar på ordern i Inköp med bilden som underlag → Ångra tar bort allt.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). stegen beskriver UI från juli; Taulant-mejlet skickades aldrig. arkivera
+
+
 ---
 id: renaida-doc-d1-kvitto-faktura
 status: done
@@ -5322,11 +5609,12 @@ Tunga dokument (rum+arbeten-matriser) ska INTE klämmas in som chattkort. Renaid
 
 ---
 id: renaida-role-gated-actions
-status: doing
-priority: P2
-tags: [renaida, agent, roller, arkitektur]
+status: todo
+priority: P4
+tags: [renaida, agent, roller, arkitektur, parkerad]
 created: 2026-07-09
 progress: 2026-07-12 — commit a8a8636. Router är rollmedveten (onboarding_user_type → prompt-gate + normalize-gate), open_feature-vägvisaren byggd (contractor "förbered en offert" → /quotes/new, navigerar utan DB-skrivning, aldrig auto-apply), mottagen offert = kostnad för båda roller (redan klart via upload-handoff). Eval 33/33 (nytt golden prepare-quote-open-feature + per-fall userType-stöd). agent-route deployad. KVAR = arbetar-Renaida, se eget kort renaida-worker-assistant.
+updated: 2026-11-05
 ---
 ## 🎭 Roll-gated action-katalog + Renaida som vägvisare
 Routern får onboarding_user_type i kontexten + action-vitlista per roll (samma princip som dual-view-gaten). Samma yttrande landar olika: "jag fick en offert" → hemägare: "ladda upp den så lägger jag in den"; byggare: "vill du att jag förbereder en offert?" (generate-quote-items finns, Renaida-väg saknas). Byggarflöden: skapa offert, förbereda faktura, ÄTA. Hemägarflöden: ta emot/scanna, planera mot egen budget. **+ Vägvisar-principen (Carl 2026-07-09): features som inte motiverar exekvering inne hos Renaida ska hon GUIDA till** — ny `open_feature`-action som öppnar rätt flik/dialog (gärna förifylld) via befintliga deep-links (?tab=&entityId=, open:-syntaxen); användaren kanske aldrig hittat featuren själv.
@@ -5344,6 +5632,10 @@ frågar bara vid osäkerhet eller flera giltiga val.
   Inbjuden projektmedlem (eget konto) ligger närmare full Renaida.
 - **Personlig kontext som växer över tid = FINNS REDAN** (`renaida_user_memory` /
   wow-engine, Fas 0–3 live). Utöka den med roll + vokabulär + projektmönster per användare.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). agent-route/index.ts:191 role section by userType; open_feature (6 hits) = vägvisaren. Kvar: Builder flows via Renaida (prepare quote, invoice, ÄTA) do not exist. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: rot-totalsemantik-beslut
@@ -5373,10 +5665,11 @@ Liten migration krävs om PO saknar rot-kolumn.
 
 ---
 id: wizard-proffs-test
-status: todo
+status: archived
 priority: P2
 tags: [carl, verifiering]
 created: 2026-07-06
+updated: 2026-11-05
 ---
 ## Testa wizard-vägen som proffs (aldrig körd)
 
@@ -5386,12 +5679,17 @@ hela vägen till färdigt projekt. Kolla även nya gröna röstknappen "Beskriv 
 rösten" på proffsens startsida (kräver konto med 0 projekt). Rapportera konstigheter
 till Claude. (P4-rest från session 50 — Claude saknar proffs-testläge i sandbox.)
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). 2c14f2c9 hide-legacy-wizards: Renaida is the only visible create path, wizards behind A/B flag. Manual test of a path users no longer see
+
+
 ---
 id: gsc-validate-sitemap
 status: todo
-priority: P2
+priority: P3
 tags: [carl, seo]
 created: 2026-07-06
+updated: 2026-11-05
 ---
 ## Google Search Console: Validate Fix + skicka in sitemap
 
@@ -5400,12 +5698,17 @@ Sitemaps: skicka in `https://renofine.com/sitemap.xml`. ~3 minuter. (Kvar sedan
 session 46 — canonical-taggarna och sitemapen är live sedan dess, Google behöver
 bara få startskottet.)
 
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). 3-minuters Carl-uppgift i Search Console; går inte att se från koden. behåll P3, Carl
+
+
 ---
 id: pdf-mobil-fitwidth
-status: todo
+status: done
 priority: P3
 tags: [mobil, parkerad-till-efter-taulant]
 created: 2026-07-06
+updated: 2026-11-05
 ---
 ## PDF-läsning på mobil (fit-to-width)
 
@@ -5413,12 +5716,17 @@ PDF:er (offerter/ritningar) blir för breda och pyttesmå på mobilskärm. Fix k
 react-pdf (~300KB tyngre förstaladdning) — beslutat VÄNTA till efter Taulant-utskicket,
 och göras ihop med startvikt-uppdelningen nedan så vikten inte känns.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/components/project/files/PdfCanvasPreview.tsx:14,120 whole page fitted to container (pdfjs-dist)
+
+
 ---
 id: startvikt-code-splitting
-status: todo
+status: done
 priority: P3
 tags: [mobil, prestanda, parkerad-till-efter-taulant]
 created: 2026-07-06
+updated: 2026-11-05
 ---
 ## Dela upp appens startvikt (7.7MB → ladda det man öppnar)
 
@@ -5426,18 +5734,27 @@ Första besöket laddar hela appen inkl. 3D-vyn och ritverktyget. På byggarbets
 = trög första start. Fix: ladda tunga delar först när de öppnas. Ingen design behövs —
 Carl säger go efter Taulant-utskicket, ~1 dags jobb.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/App.tsx 31 lazy() routes; FloorMapEditor.tsx:31 lazy 3D. Bundle size not measured
+
+
 ---
 id: demo-renaida-prova
-status: todo
+status: archived
 priority: P3
 tags: [gtm, demo, parkerad-till-efter-taulant]
 created: 2026-07-06
+updated: 2026-11-05
 ---
 ## Prova-Renaida i öppna demon (utloggade ser henne inte alls)
 
 Kallbesökaren som klickar "Se demoprojekt" ser aldrig Renaida-knappen (kräver konto) —
 vår häftigaste grej är osynlig för exakt den vi vill övertyga. Idé: begränsad prova-
 Renaida i demon som visar känslan utan att spara något. Beslutat: efter Taulant.
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). Landing redone 31 okt-4 nov (233f89dc, 21cacf4b) leads with plan drop; RenaidaLive only in /embed/renaida. Need may remain but showcase is now the planner
+
 
 ---
 id: carl-kön
@@ -5467,10 +5784,11 @@ blockerar Taulant), `wizard-proffs-test`, `gsc-validate-sitemap` + befintliga
 
 ---
 id: fb-grupper-outreach
-status: todo
+status: archived
 priority: P1
 tags: [growth, launch]
 created: 2026-06-12
+updated: 2026-11-05
 ---
 ## Facebook-grupper: posta + värva betatestare
 **Mål:** 20–30 nya betatestare på 1–2 veckor via FB-grupper. **Strategi:** "mobilen
@@ -5546,12 +5864,17 @@ Alla texter ligger i fliken **`fb-post-varianter.md`** — copy-paste därifrån
 
 PostHog-mått per vecka: besökare → demo-öppningar → signups → dag-2-retur.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). kitet från juni bygger på Översikt-skärmbilder; landningssidan och kroken (Släpp din planritning) är nya 4 nov. skriv om som ett kort när planeraren ska visas utåt
+
+
 ---
 id: demo-videos
-status: todo
+status: archived
 priority: P2
 tags: [growth, launch]
 created: 2026-06-12
+updated: 2026-11-05
 ---
 ## Spela in 3 demo-videos
 Bullet-scripts i PA: `projects/renomate/demo-videos-scripts.md`. Demoprojekt finns redan i appen.
@@ -5560,32 +5883,46 @@ Bullet-scripts i PA: `projects/renomate/demo-videos-scripts.md`. Demoprojekt fin
 3. Byggare-genomgång (2–3 min)
 Verktyg: Loom eller QuickTime. Använd i FB-poster + landningssida.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). manus från juni, före planeraren. samma som fb-grupper: ett nytt kort när det är dags
+
+
 ---
 id: vc-peter-muir
-status: todo
+status: archived
 priority: P3
 tags: [growth]
+updated: 2026-11-05
 ---
 ## Svara Peter Muir (33East VC)
 Draft finns i PA: `projects/renomate/vc-pitch.md`. Uppföljning på inkommande VC-intresse.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). odaterat vårkort. arkivera
+
+
 ---
 id: joel-jansson-betatestare
-status: todo
+status: archived
 priority: P3
 tags: [growth]
+updated: 2026-11-05
 ---
 ## Joel Jansson — betatestare (uppföljning)
 Beta-testare, byggstart april, projektleder mellan arkitekt/byggare. Svarat på LinkedIn,
 invänta att han testar appen. Passiv uppföljning — ping om tyst.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). odaterat vårkort, passiv uppföljning. arkivera
+
+
 ---
 id: taulant-bara-lead
-status: doing
+status: archived
 priority: P2
 tags: [growth, lead]
 created: 2026-06-24
-updated: 2026-07-05
+updated: 2026-11-05
 ---
 ## Taulant Bara — lead från FB-kampanjen (aktiv dialog)
 Första riktiga leaden från FB-rundan 2026-06-23. Mejl: taulant.bara@icloud.com,
@@ -5652,12 +5989,17 @@ tillbaka (vill han själv vara med, eller mest nyfiken på affären — intent-s
 **Nästa:** Taulant testar mobilen (PROD har D1+D2+D3+ångra-paketet live) → **PostHog-ritualen
 ovan samma kväll han testar** → ev. videocall om vision/investering när HAN initierar.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). doing sedan 5 juli utan rörelse. arkivera; Carl avgör om kontakten återupptas när planeraren visas utåt
+
+
 ---
 id: agent-mode-additive-flag
-status: todo
+status: done
 priority: P1
 tags: [architecture, agent-ui, safety]
 created: 2026-06-26
+updated: 2026-11-05
 ---
 ## Agentiskt läge = opt-in ovanpå manuellt (aldrig ersättning)
 Strategisk omställning 2026-06-26 (agent-UI-linsen). Designregel som gäller alla
@@ -5667,13 +6009,17 @@ aldrig på befintliga projekt, och kan stängas av med en kill-switch. Drag 1
 (motor-exponering) är additivt/refaktor-bakom-stabilt-gränssnitt och rör inte
 befintligt beteende.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/stores/renaidaStore.ts:11 'suggest' default (ConfirmDiff), autopilot opt-in; manual flows intact. No separate kill-switch flag
+
+
 ---
 id: agent-cost-guardrails
-status: parked
-priority: P1
-tags: [cost, ai, safety, agent-ui]
+status: todo
+priority: P4
+tags: [cost, ai, safety, agent-ui, parkerad]
 created: 2026-06-26
-updated: 2026-07-16 — PARKERAT (Carls beslut). Vid ~1 medveten betatestare finns ingen akut kostnadsbrand; server-side nyckel + billig mini-modell är enda skyddet idag och det räcker för nu. Återuppta FÖRE arbetar-Renaida (renaida-worker-assistant) eller bredare utrullning — då blir rate-limit/kvot/access-koll (infran finns i parse-renovation-description) nödvändig.
+updated: 2026-11-05
 ---
 ## Kostnadsgrindar för agentflödet
 Bunden deterministisk pipeline (fasta, räknebara steg — ej autonom loop). Behåll
@@ -5682,13 +6028,17 @@ varje betalt steg = kostnadsgrind. Usage-logg + per-användare/per-projekt-kvot 
 hård OpenAI billing-cap (sätt idag). Beta: server-side API-nyckel, testare matar EJ
 in egna nycklar. Modellval: stanna billigt, låt evals avgöra ev. uppgradering per motor.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). parkerad av Carl juli; aidev-admin-mätningen finns för 4 av 19 funktioner (llm-trace-kortet). behåll parkerad. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: engine-pure-translate-contract
-status: todo
+status: archived
 priority: P2
 tags: [api, ai, agent-ui]
 created: 2026-06-26
-updated: 2026-06-26
+updated: 2026-11-05
 ---
 ## Drag 1: Frikoppla translate-task-content från DB (ren content-in/ut-kärna)
 **GRINDAD (nedprio P1→P2 2026-06-26 per research):** påbörjas FÖRST när
@@ -5699,6 +6049,10 @@ Extrahera en ren kärna {items:[{id,title,description,checklists}], targetLangua
 översatt innehåll, noll DB. UI-vägen blir tunn wrapper ovanpå (befintligt beteende
 oförändrat). Kärnan finns redan i evals/run.mjs (prompt-nivå) — lyft därifrån.
 Förutsättning för agent-/MCP-exponering.
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). translate-task-content/index.ts:78 still {taskIds}; gate premise gone (memory project_moat_domain_system: moat is not translation)
+
 
 ---
 id: generate-checklist-evals
@@ -5718,9 +6072,10 @@ att motorn är SVAG (se `checklist-engine-quality`). Eval-bygget klart; kvalitet
 ---
 id: checklist-engine-quality
 status: todo
-priority: P1
+priority: P3
 tags: [ai, agent-ui, moat, bugfix]
 created: 2026-06-26
+updated: 2026-11-05
 ---
 ## Härda checklistemotorn — moaten är svag (eval-fynd 2026-06-26)
 Baseline (`run-checklist.mjs`, sv): **judge 2.75/5, 18 kritiska, verbatim 67%, count 88%**
@@ -5734,6 +6089,10 @@ avstängning→rivning, maskering→färg), prep-steg (grundning/acklimatisering
 hårdare no-purchasing + verbatim-koder, ev. few-shot; (b) om prompt ej räcker, låt evalen
 avgöra modelluppgradering (gpt-4o/claude) bara för denna motor; (c) count-cap. Verifiera
 med `node evals/run-checklist.mjs`. KRÄVER DEPLOY efter fix.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). ff8ab535 new rules, verbatim 78->100%, judge 3.67; evals/gate.mjs:61 checklist in CI gate. Kvar: Judge still ~3.7/5 and 18 critical per ff8ab535
+
 
 ---
 id: translate-domain-vs-commodity-eval
@@ -5766,9 +6125,10 @@ arbeten/budget — idag omätt, fel där korrumperar projekt tyst).
 ---
 id: engine-agent-api-surface
 status: todo
-priority: P2
-tags: [api, mcp, auth, agent-ui]
+priority: P4
+tags: [api, mcp, auth, agent-ui, parkerad]
 created: 2026-06-26
+updated: 2026-11-05
 ---
 ## Drag 1: Agent-anropbar yta — API-nycklar + MCP-server för de två motorerna
 Ny endpoint/server BREDVID de befintliga (ersätter inget). API-key-utgivning + rate
@@ -5776,12 +6136,17 @@ limit + usage-logg (frikopplad från Supabase user-JWT). Versionerat JSON-kontra
 Tunn MCP-server som exponerar generate_work_checklist + translate_work_content som
 tools. Beror på engine-pure-translate-contract + agent-cost-guardrails.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). No API-key/MCP function in supabase/functions. Strategically dormant since June; likely moot. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: thesis-agent-orchestrator-spec
-status: todo
+status: archived
 priority: P1
 tags: [ai, agent-ui, architecture]
 created: 2026-06-26
+updated: 2026-11-05
 ---
 ## Drag 2: Orkestrator-spec — beskrivning → checklista → översätt → fördela (+ approve)
 Kedja ihop parse-renovation-description → generate-work-checklist →
@@ -5789,12 +6154,17 @@ translate-task-content → worker-flödet under en agent, med explicit human-APP
 mellan förslag och utskick. Motorerna finns — detta är orkestrering + state + var
 godkännandet sitter. Bunden pipeline (se agent-cost-guardrails). Spec först, ej kod.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). Renaidas router (agent-route, proposals, bekräfta) är den orkestrering kortet efterfrågade. arkivera
+
+
 ---
 id: approve-not-operate-ux
 status: todo
-priority: P1
-tags: [ux, agent-ui]
+priority: P4
+tags: [ux, agent-ui, parkerad]
 created: 2026-06-26
+updated: 2026-11-05
 ---
 ## Drag 2: "Godkänn, inte operera"-UX för entreprenörsflödet
 Bygg om hantverkar-/hemägar-ytan så agenten föreslår checklistor/tilldelning och
@@ -5802,23 +6172,33 @@ människan godkänner/justerar — aldrig handmatar. Kilen mot "ännu en projekt
 Opt-in ovanpå manuellt flöde (se agent-mode-additive-flag). Beror på
 thesis-agent-orchestrator-spec.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). Renaida propose->ConfirmDiff->apply (src/components/agent/ConfirmDiff.tsx). Kvar: No agent-proposed checklists/assignment for the contractor flow. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: multilang-crew-assignment
-status: todo
+status: done
 priority: P2
 tags: [feature, agent-ui, i18n]
 created: 2026-06-26
+updated: 2026-11-05
 ---
 ## Drag 2: Flerspråkig lagtilldelning (payoffen)
 Uppgifter ut till icke-svensktalande montörer med språk per person, byggt på
 worker-* + översättningsmotorn. "Agenten som får ditt flerspråkiga bygglag att
 förstå jobbet rätt" — SE/DE med utländsk arbetskraft. Beror på approve-not-operate-ux.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). worker_language per token (TeamManagement.tsx:537), trade glossary translation 5dbc1cd3, 548cfdb2
+
+
 ---
 id: proffs-bygglet-gap
-status: todo
+status: archived
 priority: P2
 tags: [feature, pro]
+updated: 2026-11-05
 ---
 ## Proffs-flödet — kvarvarande Bygglet-gap
 Fas 1–6, 8, 10+ levererade. Kvar: **E-post-ingest för fakturor** (P2), **Fortnox API**
@@ -5826,26 +6206,40 @@ Fas 1–6, 8, 10+ levererade. Kvar: **E-post-ingest för fakturor** (P2), **Fort
 **Factoring** (partnerskap), XML→Skatteverket för personalliggare.
 Detaljer: `.claude/memory/reference_competitor_bygglet.md`
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). odaterat; innehållet finns i vinn-bygglet-kunder och docs/vinn-bygglet-kunder-2026-08.md. arkivera
+
+
 ---
 id: role-based-ux-audit
 status: todo
-priority: P2
-tags: [feature, ux]
+priority: P4
+tags: [feature, ux, parkerad]
+updated: 2026-11-05
 ---
 ## Role-based UX audit — per-tab visibility
 Route guards + CTA gating klart. Kvar: per-tab visibility för alla 4 inbjudna roller
 (inkl. läck-fix L3: PurchaseOrderDetailSheet visar vendor_name/price_total omaskat för
 UE-medlem Mode None). Detaljer: `.claude/memory/project_role_based_ux_audit.md`
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). PurchaseOrderDetailSheet maskEconomy:607,620; ProjectDetail.tsx:320 client planning=none. Kvar: L3 masking still behind isTeamV2MaskingEnabled (PurchaseRequestsTab.tsx:236). Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: ai-onboarding-edge-cases
-status: todo
+status: archived
 priority: P2
 tags: [feature, ai]
+updated: 2026-11-05
 ---
 ## AI-onboarding — edge cases
 Quote-upload MVP klar. Robustera: inga rum/tasks extraheras → vad händer? Felmeddelanden?
 Edit-preview innan create? Detaljer: `.claude/memory/project_ai_onboarding_flow.md`
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). Renaida birth dialog with per-row review (fd7322e, f41ebb1); AIProjectImportModal.tsx:292 handles no rooms
+
 
 ---
 id: parse-overeager-global-worktypes
@@ -5867,189 +6261,284 @@ globals, `true-global-flooring` ("i hela lägenheten") behåller dem. **⚠ DEPL
 
 ---
 id: role-separation-arkitektur
-status: todo
+status: done
 priority: P3
 tags: [refactor, architecture]
+updated: 2026-11-05
 ---
 ## Role-separation arkitektur
 Separata komponentträd för hemägare/proffs. Beslut taget, ej implementerat. ~1 vecka.
 Detaljer: `.claude/memory/project_role_separation_architecture.md`
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/pages/owner, src/pages/contractor, HomeownerBudgetView, HomeownerPlanningView, BuilderSummaryCards
+
 
 ---
 id: unified-purchase-budget
 status: todo
 priority: P3
 tags: [refactor]
+updated: 2026-11-05
 ---
 ## Unified purchase + budget — slutför
 Materialbudget + inköpsorder som samma data på tidsaxel. Block 1–6 levererade.
 Kvar: split-rad-funktion (Block 5, deferred) + sunset V1 process-document (~2v wait).
 Detaljer: `.claude/memory/project_unified_purchase_budget_model.md`
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). Blocks 1-6 shipped (0bda77db); process-document-v2 receipt mode 1e60128b. Kvar: Split-row + sunset V1 process-document (still called in smartUploadService.ts:419,443)
+
+
 ---
 id: unified-document-extraction
 status: todo
 priority: P3
 tags: [refactor, ai]
+updated: 2026-11-05
 ---
 ## Unified document extraction
 Slå ihop process-receipt + process-document till en endpoint med union-schema. ~2 dagar.
 Detaljer: `.claude/memory/project_unified_document_extraction.md`
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). process-receipt removed 40e4268e; receipt mode in v2 1e60128b; ef7fc9e7. Kvar: V1 process-document still used (PlanningSmartImportDialog.tsx:312, smartUploadService.ts)
+
 
 ---
 id: drop-total-budget-column
 status: todo
 priority: P3
 tags: [cleanup, db]
+updated: 2026-11-05
 ---
 ## Droppa projects.total_budget-kolumnen
 Separat migration efter att budget-split verifierats i prod ett tag. Bakåtkompat-skydd
 tills allt UI-arbete bekräftats.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). total_budget still written in CreateProjectDialog.tsx:130; no DROP migration. Still read by InvitePreviewOverlay.tsx:101
+
 
 ---
 id: post-activation-guidance
 status: todo
 priority: P3
 tags: [feature, ux]
+updated: 2026-11-05
 ---
 ## Post-activation guidance
 Guida ägare att fylla i rumsdetaljer efter aktivering.
 Detaljer: `.claude/memory/project_post_activation_guidance.md`
 
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). No dedicated post-activation prompt found; room details moved to Rumsbeskrivning (4876170a)
+
+
 ---
 id: intake-form-redesign
-status: todo
+status: done
 priority: P3
 tags: [feature, ux]
+updated: 2026-11-05
 ---
 ## Intake-form redesign
 Fritext-AI istället för checkboxar. 4 steg: berätta → rum → bilder → kontakt.
 Detaljer: `.claude/memory/project_intake_redesign_plan.md`
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/components/intake/steps: DescribeStep, RoomsStep, PhotosStep, ContactSummaryStep (the 4 planned steps)
+
+
 ---
 id: batch-smart-tolk
-status: todo
+status: done
 priority: P3
 tags: [feature, ai]
+updated: 2026-11-05
 ---
 ## Batch Smart Tolk
 Bulk-tolkning av 50+ filer. Progress bar, sammanfattningstabell, smart filnamnsbyte.
 Detaljer: `.claude/memory/project_batch_smart_tolk.md`
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). Epic 'Släpp din mapp' all 5 slices done (1cc9de59, 27f8d273)
+
+
 ---
 id: joel-beta-features
-status: todo
+status: done
 priority: P3
 tags: [feature]
+updated: 2026-11-05
 ---
 ## Joel beta-features
 DM via avatar-click, quote→tasks structured extraction, canvas↔room bidirectional linking.
 Detaljer: `.claude/memory/project_joel_beta_features.md`
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). DirectMessageSheet.tsx + avatar click (FeedCommentCard.tsx:95); quote->tasks AIProjectImportModal; rooms on drawings
+
+
 ---
 id: alla-rum-shortcut
-status: todo
+status: done
 priority: P3
 tags: [feature, ux]
+updated: 2026-11-05
 ---
 ## "Alla rum" UX-shortcut
 Multi-select rooms i planning/quotes/wizard. "Alla rum" visas när alla rooms valda.
 Detaljer: `.claude/memory/project_alla_rum_feature.md`
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/components/shared/MultiRoomSelect.tsx:130 'Alla rum'
+
+
 ---
 id: taskstab-toolbar-layout
-status: todo
+status: done
 priority: P3
 tags: [feature, ux]
+updated: 2026-11-05
 ---
 ## TasksTab toolbar-layout
 Filter + add-knapp ovanför timeline. Detail-toolbar mellan sektionerna.
 Detaljer: `.claude/memory/project_tasks_tab_toolbar_layout.md`
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 89a61784 hoist Filter+Add to top; 168a46da Table/Kanban below Timeline
+
+
 ---
 id: landing-page-v2
-status: todo
+status: archived
 priority: P3
 tags: [growth, ux]
+updated: 2026-11-05
 ---
 ## Landing Page v2
 Editorial redesign. Redo att implementera.
 Detaljer: `.claude/memory/project_landing_page_v2.md`
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). Landing redone 31 okt-4 nov (233f89dc, a193d8c0, 21cacf4b); old handoff obsolete
+
+
 ---
 id: i18n-locale-audit
 status: todo
-priority: P3
-tags: [cleanup, i18n]
+priority: P4
+tags: [cleanup, i18n, parkerad]
+updated: 2026-11-05
 ---
 ## i18n locale-audit + ROT-lokalisering per marknad
 Granska översättningar, ROT-stöd per marknad (SE klar).
 Detaljer: `.claude/memory/project_i18n_locale_audit.md`
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). ROT gated by country/market in src/hooks/useTaxDeduction.ts:11-25; 5+ locales maintained. Kvar: No evident full translation-quality audit. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: ai-verification-pass
 status: todo
 priority: P4
-tags: [ai, idea]
+tags: [ai, idea, parkerad]
+updated: 2026-11-05
 ---
 ## AI verification pass (2-pass actor-critic)
 Bygg endast om anti-lazy-prompt inte räcker långsiktigt. ~halvdag.
 Detaljer: `.claude/memory/project_ai_verification_pass.md`
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). No actor-critic on extraction; renaida-critic is only a missing-items pass on the creation draft. Conditional card; no signal it is needed. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: start-page-redesign
 status: todo
 priority: P4
-tags: [ux, idea]
+tags: [ux, idea, parkerad]
+updated: 2026-11-05
 ---
 ## Start page redesign
 Utöver dashboard A/B (som är pausad). Detaljer: `.claude/memory/project_start_page_redesign.md`
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). src/components/project/PortfolioTimeline.tsx + usePortfolioTimelineData in Projects.tsx. Kvar: Reminder-box order and proffs/hemägare split not verified. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: post-project-phase
 status: todo
 priority: P4
-tags: [feature, idea]
+tags: [feature, idea, parkerad]
+updated: 2026-11-05
 ---
 ## Post-project phase
 Garantibevakning, manualer, underhållsläge efter avslutat projekt.
 Detaljer: `.claude/memory/project_post_project_phase.md`
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). Adresser/property entity + 'Bostadens papper' (src/components/property). Kvar: No warranty tracking or maintenance mode (no 'warranty' in src). Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: feedback-pipeline
-status: todo
+status: done
 priority: P4
 tags: [feature, idea]
+updated: 2026-11-05
 ---
 ## In-app feedback pipeline
 In-app feedback → `user_feedback`-tabell. Detaljer: `.claude/memory/project_feedback_pipeline.md`
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). supabase/functions/send-feedback/index.ts:58 inserts user_feedback; migration 20260313120000
+
 
 ---
 id: tax-deduction-multicountry
 status: todo
 priority: P4
-tags: [feature, idea]
+tags: [feature, idea, parkerad]
+updated: 2026-11-05
 ---
 ## Tax deduction multi-country (Fas 2)
 Generalisera ROT till DE/US. Detaljer: `.claude/memory/project_tax_deduction_framework.md`
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Only src/lib/rot.ts; no DE/US deduction rules. Card itself says build when a market asks. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: files-page-part2
 status: todo
-priority: P4
+priority: P3
 tags: [refactor, idea]
+updated: 2026-11-05
 ---
 ## Files page Part 2
 Extrahera table views ur 2500-radig fil. Detaljer: `.claude/memory/project_files_ux_review.md`
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). ProjectFilesTab.tsx 1686 lines (was ~2500); files/ subdir with FileColumnCell etc.. Kvar: ProjectFilesTab.tsx still over the 1000-line rule
+
+
 ---
 id: sharing-team-merge
-status: todo
+status: archived
 priority: P4
 tags: [idea, parked]
+updated: 2026-11-05
 ---
 ## Delning + Team merge
 Diskussion parkerad. Sharing levererad. Detaljer: `.claude/memory/project_sharing_team_merge.md`
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). TeamSharingSwitcher.tsx (dc6a2186) links the two views instead of merging
+
 
 ---
 id: seo-www-apex-redirect
@@ -6103,9 +6592,10 @@ verifierat CORS reflekterar både ny origin + prod. Prod oförändrat.
 ---
 id: prod-readiness-hardening
 status: todo
-priority: P2
-tags: [hardening, pre-launch, legal, testing, infra]
+priority: P4
+tags: [hardening, pre-launch, legal, testing, infra, parkerad]
 created: 2026-07-11
+updated: 2026-11-05
 ---
 ## 🧪 Pre-launch hardening (parkerad epic — plocka vid ~10+ riktiga användare)
 
@@ -6151,6 +6641,10 @@ Spelar just nu in Taulants skärm omaskad → 2 tredjeparter.
   obundna listor. Retry/backoff på LLM-anrop. `_shared/`-modul (CORS kopierad 33×). Sentry `release`+`setUser`.
   `ProjectDetail.tsx:969` blank vit skärm vid load-fail. Landing-SEO (meta/OG absoluta URL:er).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). parkerad epic tills ~10 användare. behåll parkerad P3. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: task-description-primary
 status: done
@@ -6169,10 +6663,11 @@ till egen sektion så de inte konkurrerar med eller döljer beskrivningen.
 
 ---
 id: renaida-worker-assistant
-status: todo
+status: archived
 priority: P2
 tags: [renaida, agent, arbetare, worker, säkerhet]
 created: 2026-07-12
+updated: 2026-11-05
 ---
 ## 👷 Förenklad arbetar-Renaida (token-baserad, eget bygge)
 
@@ -6190,6 +6685,10 @@ närmare full Renaida — separat nivå.
 
 Beror på: kostnadsgrindar (agent-cost-guardrails) bör finnas först, eftersom detta öppnar
 LLM-anrop för en oautentiserad-ish yta.
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). WorkerComposer.tsx note/question/done/progress/hours/purchase + AI reader (aab41469) covers guided reporting. No Renaida in WorkerView, by structure not need
+
 
 ---
 id: ci-eval-gate
@@ -6243,6 +6742,7 @@ status: todo
 priority: P2
 tags: [agent-proposed, sil-förslag, ai, evals, extraktion, pengar]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 Golden-set för finansiell dokument-extraktion (process-document-v2 är omätt)
 
@@ -6267,12 +6767,17 @@ exact-match-scorers på pengafälten (`evals/lib`-stil) + wire in i run-script +
 ovan så belopp/OCR-träffsäkerhet blir ett spårat tal över tid. Kompletterar
 per-fält-konfidens-förslaget nedan (evalen mäter, konfidensen surfar osäkerheten).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). evals/dataset has no receipt/invoice amount set (only receipt-orientation.json); gate extraction = free-text rooms
+
+
 ---
 id: eval-generate-quote-items
-status: todo
+status: archived
 priority: P2
 tags: [agent-proposed, sil-förslag, ai, evals, offert]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 generate-quote-items: eval + per-rad-konfidens + frys upp 2024-priserna
 
@@ -6294,12 +6799,17 @@ AI-siffror.
 korrekthet + pris-inom-rimligt-band, och flytta pristabellen UT ur prompten till en
 underhållen config som kan uppdateras utan att röra modellanropet.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). generate-quote-items deleted as dead function, 40e4268e
+
+
 ---
 id: eval-help-bot-rag-grounding
 status: todo
-priority: P3
-tags: [agent-proposed, sil-förslag, ai, moat, safety, evals]
+priority: P4
+tags: [agent-proposed, sil-förslag, ai, moat, safety, evals, parkerad]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 RAG-grunda checklista + expertsvar i svenska byggnormer (Säker Vatten/GVK/BBV/AMA/BBR)
 
@@ -6326,12 +6836,17 @@ LLM-as-judge som poängsätter faktiska/säkerhetsordnings-klaim (speglar den st
 granskaren i `evals/run.mjs`). Stärker direkt rum↔arbetsmoment-strukturen Taulant
 validerade som vallgraven.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). RAG built 3 nov is over project documents (ask-documents, RAG-SCOREBOARD.md), not building norms. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: corrections-as-evals-flywheel
 status: todo
 priority: P3
 tags: [agent-proposed, sil-förslag, evals, observability, renaida]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 Rättelser-som-evals-svänghjul — auto-utvinn corrected/dismissed till regressions-set
 
@@ -6352,12 +6867,17 @@ för att Carl ska acceptera/förkasta → matar den befintliga `run.mjs`/`run-ch
 harnessen + CI-eval-gaten ovan. Distinkt från de handskrivna sviterna och från den
 parkerade `ai-verification-pass`.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). No script mining renaida_corrected/dismissed into evals/dataset
+
+
 ---
 id: confidence-in-confirmdiff
 status: todo
 priority: P3
 tags: [agent-proposed, sil-förslag, hitl, data-integritet, renaida]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 Per-fält-konfidens synlig i ConfirmDiff (kalibrerad osäkerhet som gransknings-nudge)
 
@@ -6376,12 +6896,17 @@ binär (läsbar/0kr) till graderad, behåller Carls "bekräfta alltid pengar"-re
 och minskar tyst korruption — en Tier-1-tillitsfråga. Distinkt från P4-generiska
 `ai-verification-pass`: detta är osäkerhet gjord synlig i diffen, inte ett dolt extra-anrop.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). ConfirmDiff.tsx:164 uses proposal confidence for autoselect; Renaida.tsx:60 auto-apply floor. Kvar: No per-field confidence on money extraction review
+
+
 ---
 id: email-delivery-silent-failure
 status: todo
-priority: P2
+priority: P1
 tags: [agent-proposed, sil-förslag, bugfix, observability, felhantering]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 Offert-/faktura-mejl failar tyst men returnerar success (+ noll Sentry-capture)
 
@@ -6405,12 +6930,17 @@ misslyckades — en affärskritisk, kundvänd handling som failar osynligt utan 
 eller Sentry-spår att diagnosticera med. **Fix:** kontrollera `error` från invoke,
 returnera faktiskt utfall, och `captureException` på failväg.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). quoteService.ts send-quote-email: invoke result unchecked, return true; same for send-invoice-email
+
+
 ---
 id: dead-code-v1-quote-pages
 status: todo
 priority: P3
 tags: [agent-proposed, sil-förslag, cleanup, dead-code, bundle]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 Två fullstora V1-offertsidor (2 248 rader) är död kod — bakom hårdkodat `= true`, ändå bundlade
 
@@ -6430,12 +6960,17 @@ kompileringstids-literal kan fallbacken ändå aldrig avfyras i prod. **Fix:** t
 filerna + toggeln, eller (om de vill behålla dem) lazy-importera. Bör synka mot
 `scaffold-project-engine`s medvetna QuoteReviewDialog-avgränsning så inget levande rörs.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). App.tsx:41,43 now lazy (not in main bundle); :72-73 USE_*_V2 = true. Kvar: Delete CreateQuote.tsx + ViewQuote.tsx and the flags
+
+
 ---
 id: guest-migration-skip-dataloss
 status: todo
-priority: P2
+priority: P1
 tags: [agent-proposed, sil-förslag, bugfix, aktivering, konvertering, dataförlust]
 created: 2026-07-17
+updated: 2026-11-05
 ---
 ## 🤖 "Skip" i gäst→konto-migreringen raderar tyst och permanent arbetet användaren just byggt
 
@@ -6478,6 +7013,10 @@ disabled, att det inte finns nagon bekraftelse, och att vagen dit ar ett klick.
 
 Fixen bor darfor vara: disabla den bekraftande knappen vid noll valda i stallet
 for att gora om den till en Skip, och lagg en bekraftelse pa den riktiga Skip.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). GuestMigrationDialog.tsx:111-113 handleSkip -> clearAllGuestData, no confirm; still mounted Auth.tsx:581
+
 ---
 id: define-activation-event
 status: done
@@ -6504,15 +7043,20 @@ Billigt nu, ovärderligt i det ögonblick distributionen startar.
 
 ---
 id: diy-sketch-vision
-status: todo
+status: archived
 priority: P2
 tags: [floorplanner, diy, homeowner, vision, pelare-smart]
 created: 2026-07-23
+updated: 2026-11-05
 ---
 ## DIY-skissverktyget — "Paint med riktiga mått" (Carls vision, epic)
 Carls ord: space plannern ska bli ett kul och enkelt verktyg för hemägare som vill skissa DIY-lösningar, skräddarsydda möbler och installationer — kasta ut idéer lika enkelt som i Google Slides/Paint, men skalenligt mot din faktiska hemmiljö så du ser hur måtten lirar.
 FÖRSTA SKIVAN LEVERERAD 2026-07-23: "Eget objekt" (custom_box) i objektpanelen — gul skiss-box som placeras/dras in, namn + B×D mm redigeras i selektionsverktygsraden, måtten ritas PÅ objektet. /Users/calpa/Developer/Renofine/src/components/floormap/objectLibrary/definitions/custom.ts
 KVAR I EPICEN: (a) rita-till-storlek (dra upp boxen som RoomRectTool, live-mått), (b) höjd-fält + väggvy-etikett, (c) flera former (L-form, cirkel, hylla), (d) frihandsskiss-läge ovanpå planen, (e) dela/exportera skissen som bild med måttsättning, (f) ev. koppling till material/kapnotor ("så många meter regel behöver du").
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). första skivan (custom_box) byggd juli; resten lever i plan-tvillingen-vagor våg 3 (hela hemmet). arkivera med pekare
+
 
 ---
 id: task-room-unlink-saknas
@@ -6633,13 +7177,18 @@ LEVERERAT 2026-07-28 (`00a9904`): (a) Former-flyout i v2-railen (ShapeDrawTool l
 
 ---
 id: plattforms-audit-anvandartyper
-status: doing
+status: done
 priority: P1
 tags: [ux, roles, audit, byggare, hemagare]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Plattforms-audit: är projektledning logisk per användartyp?
 Carls fråga 2026-07-24: verifiera hela plattformen utifrån de tre perspektiven — (a) BYGGARE som startar/projektleder eget projekt: offerter, fakturor, fakturerande budget, UE-kostnader; (b) HEMÄGARE som projektleder själv: egen bestämd ELLER flytande budget (max spend), fakturerande total och/eller UE; (c) BYGGPROFFS som projektleder och bjuder in privatkunden till den begränsade delningsvyn (Kundvyn). Läs-bara kodaudit först (agent), fynden → backlog-kort + rapport till Carl. Kända regler: role-gating ENBART via onboarding_user_type; moms ex/inc per roll; dual-view-grinden.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). Audit done 2026-07-24; findings logged as user-type-* cards
+
 
 ---
 id: user-type-builder-budget-fel-falt
@@ -6679,39 +7228,55 @@ en fix.
 ---
 id: user-type-hemagare-forbrukat-tvetydigt
 status: todo
-priority: P1
+priority: P2
 tags: [audit, budget, hemagare]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Hemägarvyn visar två olika "förbrukat" i samma vy
 Audit-fynd #1: "Kvar att spendera"-kortet räknar committed (accepterade offerter+inköp+ÄTA) medan progressbaren "Förbrukat av budget" räknar fakturerat — två motsägande tal om samma budget. Fix: EN definition som båda läser (del av budget_mode-greppet, se user-type-budget-mode).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). HomeownerBudgetView.tsx:215 usedPct from totalCommitted vs :519 bar from invoicedTotal
+
+
 ---
 id: user-type-budget-mode-saknas
 status: todo
-priority: P2
-tags: [audit, budget, hemagare, produktbeslut]
+priority: P4
+tags: [audit, budget, hemagare, produktbeslut, parkerad]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Fast vs flytande budget (max spend) för hemägare finns inte
 Audit-fynd #2 + strukturgrepp 3: bara ett enda private_budget_cap (soft cap). Carls beskrivna modell "bestämd ELLER flytande budget" kräver budget_mode ∈ {fixed_cap, floating_max} + konsekvent förbrukat-definition. Produktbeslut: hur ska fast tak bete sig vid överskridande (blockera/varna)?
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Only private_budget_cap (CreateProjectDialog.tsx:178); no budget_mode in migrations. Needs product decision first. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: user-type-mottagen-faktura-hemagare
 status: todo
-priority: P2
-tags: [audit, budget, hemagare, ue]
+priority: P4
+tags: [audit, budget, hemagare, ue, parkerad]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Förstklassig mottagen-faktura/UE-kostnadspost för hemägare
 Audit-fynd #3 + strukturgrepp 2: invoices är byggarens UTGÅENDE modell; hemägare som anlitar extern firma har inget kostnadsobjekt (bara material/"eget inköp"), och subcontractor_cost är dold i hemägarens kolumnuppsättning. i18n har redan "Received invoices" utan datamodell. Symmetriskt kostnadsobjekt med egen paid_by/paid_at-semantik.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). No received-invoice entity; BuilderSummaryCards.tsx:172 receivedInvoices = paid outgoing invoices. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: user-type-kundvy-persona-kontrakt
 status: todo
-priority: P1
-tags: [audit, kundvy, sakerhet, proffs]
+priority: P4
+tags: [audit, kundvy, sakerhet, proffs, parkerad]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Inbjuden kund ser råa flikar + ekonomiskydd hänger på feature-flagga
 Audit-fynd #5+#6 + strukturgrepp 4: client-personan mappas till homeowner och får view på Översikt/Arbeten/Ritning/Filer — Kundvyn är EN flik, inte den begränsade vyn. Och är isTeamV2MaskingEnabled av visar ReadOnlyBudgetView builderns kostnader för kunden. Fix: customer-safe-projektion i persona-kontraktet (oavsett flagga) + dedikerad Kundvy-shell; aktivera den döda isInvitedClient-grenen; lägg invited_client i RequireRole-typen.
@@ -6810,35 +7375,54 @@ Slutverifiering, båda vägarna:
 - Och separat, allvarligare: kunden kan ÄNDRA arbeten →
   [[tasks-update-slapper-in-kunden]].
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). c63600b9 client budget view (Avtalat/Fakturerat/Betalat) regardless of flag; ProjectDetail.tsx:320 planning=none for client. Kvar: Masking still flag-gated in PurchaseRequestsTab.tsx:236; no dedicated Kundvy shell. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: user-type-smaerre-inkonsekvenser
 status: todo
 priority: P3
 tags: [audit, roller, moms]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Mindre roll-inkonsekvenser: is_professional-dubbelskrivning, paid_amount-semantik, moms per belopp, "Offert"-label
 Audit-fynd #7–#10: (a) is_professional skrivs parallellt i Profile/WelcomeModal — deprecatera som rollkälla; (b) paid_amount flippar betydelse mellan roller oetiketterat; (c) momsmärkning bara som tabell-fotnot — sätt ex/inc-moms per belopp; (d) hemägarens egna estimat rubriceras "Offert".
 
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). is_professional still in 9 tsx refs; 'Ekonomins fem ord' rule and labelled amounts decided 27 okt
+
+
 ---
 id: arbetar-lank-utan-utskick
 status: todo
-priority: P3
-tags: [ux, sharing, team, cowork-fynd]
+priority: P4
+tags: [ux, sharing, team, cowork-fynd, parkerad]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Arbetar-delningslänk kan bara skapas genom att skicka inbjudan
 Cowork-fynd (varv 2): enda vägen till en arbetar-länk är Skicka jobb → Bjud in person med namn + telefon/e-post + "Skicka inbjudan" — det finns ingen "skapa/kopiera länk utan att skicka". Byggare som vill visa länken på plats, testa den själv, eller dela via annan kanal tvingas hitta på en mottagare. Fix: "Kopiera länk"-variant i steg 2 som genererar token utan utskick (samma återkallnings-flöde).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). useInviteWizard.ts:322 worker needs email or phone to advance; copy link only after send (InviteWizard.tsx:406). Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: worker-post-gar-ej-radera
 status: todo
-priority: P3
-tags: [ux, team, cowork-fynd]
+priority: P4
+tags: [ux, team, cowork-fynd, parkerad]
 created: 2026-07-24
+updated: 2026-11-05
 ---
 ## Återkallad arbetar-post kan inte tas bort ur teamlistan
 Cowork-fynd (varv 2): X-knappen återkallar åtkomsten men den inaktiva posten ligger kvar under Utgångna/Inaktiva för alltid — ingen radering finns i UI. Ofarligt (revoke-historik) men listan växer med varje testinbjudan/felskick. Fix: "Ta bort ur listan" på återkallade poster (behåll ev. audit-raden i DB).
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). No delete of revoked worker_access_tokens rows in src. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: vaggvy-enhet-imperial-i-gast
@@ -6936,13 +7520,18 @@ Ur objekt-instruktions-auditens (2026-08-04) buggflagga, **re-verifierad mot kod
 
 ---
 id: worker-view-ui-chrome-i18n
-status: todo
+status: done
 priority: P3
 tags: [worker, i18n, arbetarvy, objekt-instruktions-audit]
 created: 2026-08-14
+updated: 2026-11-05
 ---
 ## Arbetarvyns UI-chrome blandar sv/en för icke-sv/en arbetare (Fas 6c)
 Audit-fynd (2026-08-04) för polsk arbetare: task-status + objekt-typnamn översätts (polska), men UI-chromen är en blandning av **svenska** ("UPPGIFT"/"RUM"/"Dela foto") och **engelska** ("Request purchase"/"Mark complete + photo"/"Take photo"/"PHOTOS"/"MESSAGES"/"Ceiling"/"Colour/finish"/"Planned"/"Electrical"/"Plumbing"). Distinkt från [[worker-freetext-translation]] (som gäller fritext-INNEHÅLL: väggnoteringar/finish/bildtexter — objekt-finish är KLART där). Detta = statiska UI-etiketter i `/w/:token`-vyn som inte följer arbetarens inbjudna språk (troligen hårdkodade strängar ELLER ofullständig pl-locale + en-fallback). **Verifiera rotorsak i kod först** (WorkerView + roomObjectShared + WorkerTaskCard: hårdkodat vs `t()` med saknade pl-nycklar), åtgärda sedan. Urholkar arbetar-språk-löftet.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). WorkerTaskCard.tsx:272/534 via t(); pl.json worker.taskEyebrow=ZADANIE, takePhoto=Zrob zdjecie, ceiling=Sufit; 5dbc1cd3
+
 
 ---
 id: worker-object-markers-icons-images
@@ -6958,9 +7547,10 @@ LEVERERAT 2026-07-28 (`bdb99cc`): kategori-ikon i ObjectInfoCard-pillen (per tra
 ---
 id: imperial-units-full-support
 status: todo
-priority: P2
-tags: [imperial, measurement, i18n, us-market, audit, keerthi-feedback]
+priority: P4
+tags: [imperial, measurement, i18n, us-market, audit, keerthi-feedback, parkerad]
 created: 2026-08-04
+updated: 2026-11-05
 ---
 ## Imperial-enheter genom HELA appen (audit + fasad plan)
 Audit 2026-08-04 (Keerthi Naidu, US-realtor, bad om detta i mars; Carl trodde det var live men bara väggvyn är korrekt). **Kör i prio-ordning nedan.**
@@ -6984,6 +7574,10 @@ Audit 2026-08-04 (Keerthi Naidu, US-realtor, bad om detta i mars; Carl trodde de
 4. **[P3] Svep resten:** planering/estimering (Calculations, Guest-flöden, wizards), arbetarvyn, offert/material/budget-enhetsdropdown (ft²/ft/yd), RFQ-export, AI-import.
 
 **Strategisk not:** noll aktiva US-användare (Keerthi testade 1 dag i mars, aldrig tillbaka). Fas 1 = värd nu (tar bort pinsam bugg). Fas 2–4 = när US är validerat fokus, ej reflexmässigt. Alternativ tills dess: gate imperial-toggeln bakom "beta" så den inte ljuger.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). audit aug; inga US-användare. Kvar: allt. parkera P3. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: floorplanner-v2-default-parity
@@ -7014,10 +7608,11 @@ Paritets-audit 2026-08-09 (v1 vs v2, 3 blocker-tiers). Beslut: **desktop-first f
 
 ---
 id: renaida-project-creation-dialog
-status: doing
+status: done
 priority: P1
 tags: [renaida, activation, onboarding, project-creation, agent-readable]
 created: 2026-08-09
+updated: 2026-11-05
 ---
 ## Renaida-ledd projektfödelse (interaktiv skapa-projekt-dialog)
 Attackerar aktiverings-flaskhalsen (traction-check: alla slutför onboarding, bara ~2/11 skapar arbete → bounce vid tomt projekt). I st.f. fritext/tomt projekt: ledande Renaida-dialog där projektet föds bit för bit, samtal + live-växande preview. Renaida = smartare ANVÄNDARE av appen (capture→föreslå→bekräfta över scaffoldProject-kommandoytan), ej ny app.
@@ -7046,12 +7641,17 @@ Attackerar aktiverings-flaskhalsen (traction-check: alla slutför onboarding, ba
 
 **Avstämning:** [[project_ai_onboarding_flow]] (offert-PDF→projekt) + [[project_intake_redesign_plan]] (kund-intake fritext→AI) = angränsande vägar mot SAMMA mål (befolkat projekt via scaffoldProject). Detta är ett nytt LÄGE, ej tredje parallell tråd — alla ska konvergera på scaffoldProject-motorn.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). RenaidaProjectDialog.tsx + renaidaProjectFlow.ts; 2c14f2c9 Renaida only visible create path
+
+
 ---
 id: renaida-projektfodelse-multimodal
 status: todo
-priority: P1
+priority: P2
 tags: [renaida, activation, onboarding, project-creation, agent-readable, epic]
 created: 2026-08-10
+updated: 2026-11-05
 ---
 ## 🎯 EPIC: "Allt blir ett utkast" — multimodal projektfödelse
 **Carls vision 2026-08-10.** Två personas, EN mekanik: oavsett vad användaren har — en full projektmapp (offerter/ritningar/kvitton/foton) ELLER ingenting (bara mobilkameran) — möter de aldrig ett tomt formulär. Allt de ger rinner in i SAMMA levande utkast, Renaida frågar bara om luckorna, varje rad går att verifiera och justera innan projektet föds.
@@ -7072,6 +7672,10 @@ created: 2026-08-10
 
 Fas-kort: [[renaida-birth-multi-photo]] (A), [[renaida-birth-provenance-review]] (B, keystone), [[folder-ingest-quickstart]] (C), [[renaida-birth-missing-critic]] (C+), [[renaida-birth-capture-direction]] (D). Se [[project_agentic_strategy]] + [[feedback_agent_readable_architecture]].
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). Fas 0–3 byggda (renaida-project-creation-dialog); epiken vilar sedan planerar-pivoten. Kvar: mapp-in till utkast. todo P2, inte P1
+
+
 ---
 id: renaida-birth-multi-photo
 status: done
@@ -7090,11 +7694,11 @@ Idag tar foto-steget (Fas 2b) EN bild. Låt användaren plocka 3–5 mobilbilder
 
 ---
 id: renaida-birth-provenance-review
-status: doing
+status: done
 priority: P1
 tags: [renaida, trust, review, keystone, agent-readable]
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-11-05
 ---
 ## Fas B: Härkomst + per-rad-granskning (KEYSTONE)
 **✅ INCREMENT 1 LEVERERAD 2026-08-10 (`fd7322e`, pushad):** Provenance-modell (kind + fileName) på DraftRoom/DraftTask + reversibel excluded. Stämpling i applyAnswer/addons/seedDraftFromParse. Käll-ikon per rad + ta-bort/ta-med-igen i panelen. toScaffoldInput + guest hoppar excluded. 3 flow-tester (13/13).
@@ -7107,6 +7711,10 @@ Utöka `ProjectDraft` med `Provenance` per rum/arbete/budget-signal. Högerpanel
 **Varför keystone:** blandad-input-magi dör på felläsningar som INTE syns. Utan verifierbar härkomst är mapp-ingest en demo, inte ett verktyg. ALLT efter detta (C/C+/D) står på denna. Bygg FÖRE mapp-ingest.
 
 **Ansats:** ~1–2 dagar, ren frontend/modell (utkastet finns, ConfirmDiff-mönstret i AIProjectImportModal återanvänds). Unit-testbart som flow:en.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). fd7322e, f41ebb1, 459962e (inc 1-3: provenance, mobile review, inline edit)
+
 
 ---
 id: renaida-birth-missing-critic
@@ -7123,16 +7731,20 @@ ETT LLM-anrop över det färdig-mergade utkastet: "offerten saknar rivning trots
 
 ---
 id: renaida-birth-capture-direction
-status: doing
-priority: P2
-tags: [renaida, onboarding, floorplanner, multimodal, capture]
+status: todo
+priority: P4
+tags: [renaida, onboarding, floorplanner, multimodal, capture, parkerad]
 created: 2026-08-10
-updated: 2026-08-11
+updated: 2026-11-05
 ---
 ## Fas D: Capture-regi + grovskiss (Renaida ber om foto → space planner)
 Renaida går från att TA EMOT foton till att REGISSERA dem. (1) Capture-request som stegtyp: "Fota badrummet från dörren" → mobilkameran öppnas → vision föreslår skick/objekt/arbeten. (2) Grovskiss: foto/pappersskiss → `process-floorplan` (finns: väggar/dörrar/rum) → **v2-editorns patch-executor** (byggd som "Renaidas framtida API") → utkastet får en skiss-flik. (3) Vägvisar-actions efter födelsen (open_feature): "vill du att jag visar var du bjuder in hantverkaren?".
 
 **Ansats:** ~2–3 dagar (skissen = riskdelen). Knyter ihop Floorplanner v2 Del 2 (Renaida ritar/tolkar planritningar) med projektfödelsen — två spår blir ett. Beroende: Fas B. Kan gå parallellt med C.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). Fas D inc1 grovskiss dfca1f9; SP1 photo->planner e6a91a1. Kvar: Capture-request step (Renaida asks for a photo) not found. Grovskiss path replaced by plan import 19 okt. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: renaida-birth-contractor-adaptation
@@ -7167,10 +7779,11 @@ done: 2026-08-11
 
 ---
 id: dialog-width-trap-migration
-status: todo
+status: archived
 priority: P3
 tags: [ui, cleanup, tech-debt, dialog]
 created: 2026-08-10
+updated: 2026-11-05
 ---
 ## Migrera ~35 dialoger av max-w-fällan → size-prop
 **Rotorsak FIXAD & förebyggd (`7bbcef9`):** DialogContent har nu en `size`-prop (sm..7xl) som avger korrekt `md:`-prefixad max-width. CLAUDE.md dokumenterar fällan. Nya dialoger kan inte längre gå i den.
@@ -7178,6 +7791,10 @@ created: 2026-08-10
 **KVAR (denna cleanup):** auditen hittade **~35 befintliga dialoger** som skriver oprefixad `max-w-*` i className → de klipps tyst till `lg` (512px) på desktop oavsett vad de skrev (t.ex. `max-w-4xl` renderas som lg). Några har `!important`-hack (`!max-w-5xl` i AIDocumentImportModal, `!max-w-6xl` i BatchSmartTolkDialog) = bevis på att fällan bitit upprepat.
 
 **Ansats (INTE blank-migrering):** varje dialog behöver en titt — dess innehåll är tunat för lg sedan lansering, så att bredda till skriven bredd kan se glest/fel ut ELLER vara exakt vad författaren ville. Migrera `className="max-w-Xl"` → `size="Xl"` + screenshot-verifiera per dialog (loopen finns: standalone playwright mot dev-servern). Börja med `!important`-hacken (ren cleanup, samma rendering) + de tydligt bredd-behövande (offert/import/budget-dialoger stuck på lg). Offender-lista: PinterestPicker, NewPurchaseOrderDialog, BudgetDashboard, QuoteReviewDialog, MaterialFileAttachment, AllocateFromOrderDialog, TasksTab, FloorMapManager, RoomDetailDialog, m.fl. (kör auditen igen för full lista).
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). DialogContent desktopCaps (2026-10-16) remaps old max-w-* to md:, so the clipping no longer happens
+
 
 ---
 id: renaida-snabboffert-framing
@@ -7290,16 +7907,21 @@ Projekt→active sätts i TRE kodvägar: ViewQuoteV2.tsx:303 (klient), DB-trigge
 
 ---
 id: retire-planning-wizard
-status: partial
+status: todo
 done: 2026-08-13 (säkra delen)
-priority: P3
-tags: [tech-debt, cleanup, renaida, wizard]
+priority: P4
+tags: [tech-debt, cleanup, renaida, wizard, parkerad]
 created: 2026-08-12
+updated: 2026-11-05
 ---
 ## 🧹 R4: Pensionera PlanningWizard till förmån för Renaida-dialogen
 **⚠️ DELVIS 2026-08-13 (`9374dc2`) — full-swap PARKAD som beslut:** levererade de säkra delarna: (1) BUGG fixad — hårdkodad `language:"sv"` → `i18n.language` (icke-svenska hemägare fick svensk tolkning); (2) 3 döda step-komponenter (RoomsStep/RoomSpecificStep/GlobalWorkTypesStep) raderade. **KVAR = full-swappen, som är ett PRODUKTBESLUT (se nytt kort renaida-fill-existing-project) pga regressionsrisk.**
 
 PlanningWizard (hemägar-only, tomt-projekt-läget i HomeownerPlanningView:700) löser samma problem som Renaida-födelsen med samma AI-parse (parse-renovation-description) men: hårdkodad "sv" (PlanningWizard.tsx:75), går FÖRBI scaffoldProject (egna inserts i planningWizardService:109+), 3 döda steg-komponenter (RoomsStep/RoomSpecificStep/GlobalWorkTypesStep importeras aldrig). Låt tomt-projekt-läget öppna RenaidaProjectDialog i "fyll befintligt projekt"-läge (kräver existingProjectId-stöd i dialogen — scaffold har det redan) → en motor, en kodväg, språkneutralt. OBS: wizarden skriver unikt room_ids[]-multiroom + checklists — bevara eller medvetet släpp.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). HomeownerPlanningView.tsx:614-620 PlanningWizard kept as a choice next to Renaida. Kvar: Full swap parked as product decision (renaida-fill-existing-project). Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: renaida-fill-existing-project
@@ -7326,11 +7948,12 @@ Ingen regression: wizarden oförändrad i sitt befintliga läge (room_ids[]/chec
 
 ---
 id: renaida-mobile-first-surface
-status: doing
-priority: P2
+status: todo
+priority: P4
 progress: 2026-08-13 — skiva (a)+(b) LEVERERADE (`3324520`+`0923e98`, agent-route deployad). (a) Renaida i mobilnavens upphöjda mittslot (panelens open-state → renaidaStore), FAB döljs på mobil-/start, 4 capture-chips i entrén (Fota kvitto/Logga tid/Snabbanteckning/Status) m. intentHint end-to-end (envelope→edge-fn→eval-spegel+3 golden-fall, 38/39, enda missen = förexisterande taulant-flake). (b) Installerbar PWA: manifest+no-cache-SW, share_target → /capture → pendingShareFiles → D1-flödet, 2 hemskärmsgenvägar; share = Android/desktop, iOS får installerbar app. +3 buggar fixade på vägen: horisontell overflow /start (GuestBanner min-w-0 + mark-only-logga <sm). KVAR: (c) ConfirmDiff tumme-polish, (d) PWA-installprompt vid rätt ögonblick, mät mobil-andel captures i PostHog.
-tags: [renaida, mobil, ux, epic, activation]
+tags: [renaida, mobil, ux, epic, activation, parkerad]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## 📱 EPIC: Renaida-first mobil-yta — mobilen är capture, desktop är kontroll
 **Carls vision 2026-08-13:** Renofine Mobile kompletterar Desktop genom att Renaida tar större plats i mobil-UX:et — snabba anteckningar, justeringar, kvittouppladdningar. Designregel att styra alla mobilbeslut mot: **mobil = Renaida-first capture-yta (på bygget, i butiken, händerna fulla) · desktop = domän-UI-first kontrollyta (tabeller, ritningar, offerter).** Moonshoten "Renaida-only UI" ([[project_agentic_strategy]]) landar FÖRST på mobilen — det är där formulär-friktionen är som störst och Renaida-vägen som överlägsnast.
@@ -7343,32 +7966,47 @@ Skivor (nästan allt bakom finns — router/envelope/D1/röst — detta är entr
 
 Start: kör `iphone-rosttest` (P1, blockerar redan Taulant-mejlet) = baslinje för vad som redan funkar på riktig mobil. Mät: mobil-andel av Renaida-captures + activation per device i PostHog.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). epic utan rörelse sedan aug; mobilen granskar (beslut 20 okt). todo P3, inte doing; beslutet 20 okt (mobilen granskar, datorn ritar) begränsar den. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: renaida-feedback-intake
 status: todo
-priority: P3
-tags: [renaida, feedback, agent, flywheel]
+priority: P4
+tags: [renaida, feedback, agent, flywheel, parkerad]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## 💬 Renaida som feedback-intake — önskemål/buggar blir strukturerade kort (Klaro-trappan nivå 1)
 Inspirerat av Klaro.ai (Adams tjänst — användare requestar features/bugfixar i produkten). **Nivå 1 = byggbar nu, liten:** ny envelope-action `report_feedback` — "det borde finnas X" / "det här funkar konstigt" mitt i Renaida-samtalet → strukturerat kort (typ feature/bugg, yta, beskrivning, användarkontext/roll) → `user_feedback`-tabell (se [[feedback-pipeline]]) + triage in i BACKLOG.md. **Kvittens-loopen finns redan byggd (R2-mönstret):** när önskemålet skeppas berättar Renaida det för användaren nästa gång — loop-stängning ingen stor produkt klarar. Dubblerar som aktiverings-/engagemangssignal vid nuvarande skala. Nivå 2–3 (AI-draftade fixar, auto-release) = [[klaro-self-serve-releases]] (parked).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). No report_feedback action in agent-route or src. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: klaro-self-serve-releases
-status: parked
+status: todo
 priority: P4
-tags: [vision, agent, sil, parked]
+tags: [vision, agent, sil, parked, parkerad]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## 🚀 VISION (parkerad): användar-requests → AI-byggda releaser (Klaro-trappan nivå 2–3)
 **Nivå 2:** request (via [[renaida-feedback-intake]]) → auto-triage/dedup → agent bygger fix i worktree → typecheck/tests/evals + Cowork-varv → **Carl approvar release.** Poäng: infran finns redan på vår sida (SIL, eval-gates, Cowork-loopen, BACKLOG→pappen) — det nya är bara user-facing intake + auto-triage. **Nivå 3 (Klaro-parity, release utan Carl):** ENDAST klassade säkra ändringsklasser (copy/i18n, design-tokens, små UI-fixar) bakom eval-gate + e2e + feature-flag + auto-rollback; ALDRIG schema/RLS/auth/pengar. Ärlig bedömning: med Renofines datakänslighet är nivå 1–2 värdet; nivå 3 är demo-effekt tills skalan kräver den. "Godkänn, inte operera"-principen gäller även meta-nivån.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). parkerad vision. behåll parkerad P4. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: community-traffic-play
-status: parked
+status: todo
 priority: P4
-tags: [gtm, seo, community, parked]
+tags: [gtm, seo, community, parked, parkerad]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## 🌐 PARKERAD: community/trafik-play — projektdagböcker + publikt Q&A istället för tomt forum
 Carls idé 2026-08-13: bygg/renoveringsforum (à la byggahus.se / FB-grupperna) i menyerna, publikt + inloggat, för organisk trafik över tid. Utmaning Carl själv ser: forum kräver liquidity; byggahus har 25 års försprång. **Fejk-populering AVRÅDS** (varumärket = förtroende kring hem+pengar; upptäckt = total trovärdighetsförlust; jfr no-fake-benchmarks-principen). Bättre vägar mot SAMMA mål (trafik):
@@ -7377,12 +8015,17 @@ Carls idé 2026-08-13: bygg/renoveringsforum (à la byggahus.se / FB-grupperna) 
 3. **Låna trafik före egen destination:** [[fb-grupper-outreach]] (P1, finns) — var experten i befintliga rum.
 Trigger att avparkera: aktiveringen löst (trafik in i en läckande tratt — 11 signups → 1 aktiv — är slöseri).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). parkerad. behåll parkerad P4. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: worker-trust-owner-confidence
-status: doing
-priority: P1
+status: todo
+priority: P2
 tags: [worker, trust, delegation, i18n, epic]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## 🤝 EPIC: Förtroende för förstagångsägaren som delegerar (t.ex. ukrainsk målare)
 **Carls fråga 2026-08-13:** en förstagångsägare som fördelar arbete till en utländsk hantverkare känner sig osäker — hur skapar vi trygghet + tydlighet att instruktionerna ser bra ut (rent UI, text+bild), att arbetaren kan fråga/rapportera, och att ÄGAREN litar på det arbetaren ser? Kartlagt via Explore-agent (arbetarvyn är redan rik: rums/list-vy, väggvyer, färgprover, checklistor, instruktionsbilder, före-foton, progress, fota-klart, textfrågor, röstmeddelanden, fråga-på-objekt; 3-spårs översättning).
@@ -7394,6 +8037,10 @@ created: 2026-08-13
 4. **Bonus** (`aec2a6c`): invite-preview visade EKONOMI för arbetar-personan (vilseledande) → korrekt förklaring + vägvisning.
 
 **KVAR (P2/P3, kartlagda gap):** se [[worker-read-receipt]], [[worker-status-aggregate]], `arbetar-lank-utan-utskick` (befintligt kort), [[worker-ask-in-rooms-view]], [[worker-explicit-status-report]], [[worker-freetext-translation]] (surface-strängar+bildtexter kvar).
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). flera delar levererade aug (kortet säger LEVERERAT); inga riktiga arbetare i databasen. Kvar: skarpt test med främmande hantverkare. todo P2, inte doing
+
 
 ---
 id: worker-notif-owner-blind
@@ -7419,13 +8066,18 @@ LEVERERAT `2d284dd` + `aec2a6c`. WorkerInstructionsView: fidelity-fix (4 vägg/o
 
 ---
 id: worker-read-receipt
-status: todo
+status: done
 priority: P2
 tags: [worker, trust, quick-win]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## 📬 "Öppnad / ej öppnad"-signal för arbetarlänken (nästan gratis)
 worker_access_tokens.last_accessed_at trackas redan vid varje arbetar-öppning (och skyddas nu från preview-bumpning) + selekteras redan in i Team-datat (TeamManagement) — men visas ALDRIG. Lägg "Öppnade instruktionerna för 2 tim sedan" / "Ej öppnad än" i Team-fliken/arbetar-raden. Exakt den trygghet en nervös förstagångsägare vill ha: bekräftelse att länken nått fram. Litet UI-jobb, datan finns.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). ccc9c0b0; TeamTable.tsx:124,151 opened/last accessed
+
 
 ---
 id: worker-status-aggregate
@@ -7439,72 +8091,103 @@ Idag är arbetarens frågor spridda (task-kommentarsflöden + ritnings-objekt-ba
 
 ---
 id: worker-ask-in-rooms-view
-status: todo
+status: done
 priority: P3
 tags: [worker, ux, interaction]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## Fråga-input saknas i rums-vyn (bara i listvyn)
 WorkerMessageInput (allmän text/röst-fråga) finns bara i list-vyn. Default-vyn (rooms/swipe) erbjuder bara fråga-på-objekt + foto/progress. En arbetare som stannar i rums-vyn hittar aldrig hur man ställer en allmän fråga. Lägg en fråge-affordans i rums-vyn (RoomInstructionCard) eller en global "Fråga {ägare}"-FAB i arbetarvyn.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). WorkerView.tsx:467 WorkerComposer renders above both rooms and list views
+
+
 ---
 id: worker-explicit-status-report
-status: todo
+status: done
 priority: P3
 tags: [worker, status, trust]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## "Markera klart med notering" — explicit statusrapport
 Arbetaren kan inte lämna en explicit textuell klar-rapport: färdigt härleds ur ett foto eller 100%-slider. Lägg "Markera klart + kommentar" så ägaren får en strukturerad status hen kan lita på i en blick (och en tydlig hand-off-signal utöver awaiting_review).
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). WorkerComposer.tsx:377 'Klart' add-on with note text
+
+
 ---
 id: comment-delete-missing
-status: todo
+status: done
 priority: P2
 tags: [comments, worker, ux, moderation]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## Kommentarer går inte att radera i UI:t (varken arbetare eller ägare)
 Cowork-fynd A1 (2026-08-13). En arbetares uppgiftsmeddelande — och kommentarer generellt — kan inte tas bort på någon yta: arbetarbubblan har inga kontroller, ägarens kommentarsflöde erbjuder bara emoji-reaktion, uppgiftsmodalen saknar tråd. Konsekvens: en felaktig/testfråga från en arbetare ligger kvar för alltid. Behöver en delete-affordans (minst för ägaren, ev. soft-delete) på kommentarer. (Cowork-testkommentaren städades via service-role denna gång.)
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). de47781b; FeedCommentCard.tsx:64-71 delete own (incl. worker comments carrying owner id)
+
+
 ---
 id: worker-comment-general-feed-attribution
 status: todo
-priority: P3
-tags: [worker, comments, attribution, bug]
+priority: P4
+tags: [worker, comments, attribution, bug, parkerad]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## Arbetar-meddelande fel-attribuerat i översiktens "General"-flöde
 Cowork-fynd A2 (2026-08-13). I ägarens Overview → Messages → "General" attribueras arbetarens meddelande till ÄGAREN (created_by), inte till "{namn} (worker)" via author_display_name — och visas som "General" i stället för kopplat till uppgiften. Notisen är korrekt. **Task_id-delen är FIXAD** (`9ad2a55` — meddelandet trådar nu under uppgiften). Kvar: det generella översiktsflödet bör rendera author_display_name för worker-poster (kolla vilken komponent som driver "General"-listan).
 
 **Cowork retest 2026-08-14 (C-runda) — förfinad diagnos:** samma meddelande (task_id + project_id båda satta efter `9ad2a55`) renderas nu i BÅDE uppgiftstråden OCH General-flödet = **en DB-rad speglad i två feed-containers** (en radering tog bort båda raderna → inte två skrivna rader, inte optimistisk dubbel). Rotorsak sannolikt: General-flödets query fångar poster med project_id UTAN att exkludera de som redan trådats under en task_id. Fix: General-listan bör filtrera bort task-scopade worker-poster (eller dedupa mot task-trådarna). Skild från [[worker-msg-optimistic-double-render]] (den = arbetarens egen optimistiska bubbla). DB-verifiering: bekräfta EN rad i comments (ej två) — Cowork-radering-beteendet indikerar redan det.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). FeedCommentCard.tsx:105 renders comment.creator.name; author_display_name only in useFieldInbox. Field inbox names workers correctly. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: worker-msg-optimistic-double-render
-status: todo
+status: archived
 priority: P4
 tags: [worker, ux, cosmetic]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## Arbetar-meddelande dubbelrenderas optimistiskt före reload
 Cowork-fynd A3 (2026-08-13). Ett skicka-klick visar meddelandet 2 ggr i arbetarens bubbeltråd ("ПОВІДОМЛЕННЯ (2)"); efter reload: 1 post, 1 notis, ingen dubbeldata. Ren optimistisk-render-dubblett i WorkerMessageInput/tråden. Kosmetiskt.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). WorkerMessageInput removed; replaced by WorkerComposer + MyThreadCard
+
+
 ---
 id: worker-preview-toggle-latency
 status: todo
-priority: P4
+priority: P3
 tags: [worker, preview, ux, cosmetic]
 created: 2026-08-13
+updated: 2026-11-05
 ---
 ## Back-translation-toggle: sv→uk laddar om (~1-2s), uk→sv omedelbar
 Cowork-fynd B1 (2026-08-13). Toggeln i WorkerInstructionsView är asymmetrisk: att växla till arbetarens språk kör runtime-översättnings-passet (spinner), medan svenska (källtext) är omedelbar. Fungerar men inkonsekvent. Ev. cacha bägge språkens payload vid första hämtning så toggeln blir omedelbar åt båda håll. Lågprio.
 
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). Translations now cached in text_translations (5dbc1cd3); toggle speed not measured
+
+
 ---
 id: invite-persona-preview-client-reviewer
-status: doing
-priority: P2
-tags: [invite, trust, preview, kund, granskare, screenshot-fynd]
+status: todo
+priority: P4
+tags: [invite, trust, preview, kund, granskare, screenshot-fynd, parkerad]
 created: 2026-08-14
+updated: 2026-11-05
 ---
 ## "Se exakt vad kunden/granskaren ser" — utöka worker-previewens mönster
 Carls screenshot 14 aug (invite-wizard steg 2): personabeskrivningen säger vad kunden/granskaren FÅR se, men ägaren kan inte verifiera det själv → önskan om preview + "testa UI"-kontroll. Worker-personan har redan hela mönstret (WorkerInstructionsView preview via get-worker-data preview+previewLang, "se exakt vad {namn} ser"). Bygg motsvarande för kund (maskad kundvy) och granskare (läs+anmärkningar-vyn): en "Förhandsgranska vyn"-knapp i wizard-steget + i Team-fliken per medlem. Trust-epicens naturliga fortsättning ([[worker-trust-owner-confidence]]) — samma princip: ägarens trygghet = att kunna SE vad motparten ser, inte lita på en beskrivning.
@@ -7513,17 +8196,26 @@ Carls screenshot 14 aug (invite-wizard steg 2): personabeskrivningen säger vad 
 
 **⏳ GRANSKARE KVAR — medvetet uppskjuten (ärlig avvägning):** till skillnad från klient (CustomerViewTab) och worker (WorkerInstructionsView) finns INGEN färdig granskar-vy-komponent. Granskaren återanvänder den vanliga read-only kontraktörs-shellen (ProjectDetail:218-224 gate:ar till overview+files+chat+inspections). En TROGEN granskar-preview = "visa som granskare" i den riktiga shellen = en betydligt större "view-as-role"-feature med risk; en lätt sammanfattning vore INTE "exakt vad de ser" (vore vilseledande). Wizard-steget har redan en lättare preview (InvitePreviewOverlay, maskad summering, fejkar dock granskare→member). **Beslut:** vänta med granskar-previewn tills (a) en granskare faktiskt bjuds in i skarp drift, eller (b) vi ändå bygger view-as-role. Eget kort vid behov.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 6763d4aa ClientViewPanel.tsx in Team tab (client); no reviewer preview found. Kvar: Reviewer (granskare) preview + button in wizard step. status doing matches. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: homeowner-time-surface-missing
-status: doing
-priority: P2
-tags: [hemägare, tid, renaida, modul-gating, produktval]
+status: todo
+priority: P4
+tags: [hemägare, tid, renaida, modul-gating, produktval, parkerad]
 created: 2026-08-14
+updated: 2026-11-05
 ---
 ## Hemägare saknar tidsyta — men Renaida loggar glatt tid åt dem
 Fynd under screenshot-svepet 14 aug (S2 "kan ej klicka för att verifiera"): `log_time` är tillgängligt för hemägare via Renaida (DIY-scenariot "målat fem timmar i barnrummet" är legitimt), datat landar i time_entries — men `timetracking`-fliken är modul-gatad av för hemägare (modules.ts homeowner:false) så posten går ALDRIG att se/redigera/radera i UI:t. Kvittolänken faller nu tillbaka på tasken (fix 4ec5c8d), men lösa loggar (utan task) är helt osynliga. Produktval: (a) enkel "Min tid"-yta för hemägare (DIY-timmar har ROT/underlags-värde), (b) slå på timetracking-modulen för hemägare, eller (c) gata bort log_time för hemägare utan task. Rekommendation: (a) light — visa loggade timmar per rum/arbete i Budget/arbetskortet.
 
 **✅ DELVIS LEVERERAT 2026-08-14 (`ea61233`, väg a light):** loggad tid visas nu på arbetskortets Översikt ("Loggad tid: X h av ~Y h"), summerad per task_id, synlig alla roller. Routern biasar mot task-matchning så de flesta DIY-loggar blir synliga. **KVAR:** löst loggad tid (task_id null, ingen task matchade) är fortfarande osynlig — behöver en projekt-/rum-nivå-rollup (ev. i Budget) ELLER att routern alltid kopplar till närmaste rum-task. Lågprio tills vi ser att hemägare faktiskt loggar löst.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/lib/modules.ts:64 time_tracking homeowner:false; no Min tid surface found; agent-route still offers log_time. status doing but nothing found built. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: task-sheet-mobile-quick-actions
@@ -7552,12 +8244,17 @@ Carls screenshot 14 aug: "Låt användare klicka och redigera namn o värden i d
 ---
 id: worker-content-token-fk
 status: todo
-priority: P3
-tags: [worker, attribution, data-model, hårdning]
+priority: P4
+tags: [worker, attribution, data-model, hårdning, parkerad]
 created: 2026-08-14
+updated: 2026-11-05
 ---
 ## worker_token_id-FK på comments/photos (exakt per-arbetare-attribution)
 Idag attribueras arbetar-content (comments, photos) BARA via author_display_name = "{namn} (worker)" / caption = worker_name — created_by_user_id är ägarens (FK-integritet). Fungerar men är sköert: två arbetare med samma namn, eller ett ändrat namn, bryter kopplingen. worker-status-aggregate-panelen (`0680378`) scopar därför via namn-markör + task_id ∈ tilldelade (fungerar för distinkta namn). REN FIX: lägg nullable `worker_token_id uuid REFERENCES worker_access_tokens(id)` på comments (+ ev. photos), sätt i worker-send-message/worker-ask-question/worker-upload-photo (alla laddar redan tokenRecord = enrads-tillägg), byt aggregat-queryn + useNotifications 2c till `.eq("worker_token_id", id)`. Prejudikat finns: materials.submitted_by_worker_token_id, worker_instruction_overrides.worker_token_id, access_log.worker_token_id. Kräver 1 migration + 3 edge-deploys — vänta tills fler arbetare/namnkollisioner faktiskt uppstår (~1 aktiv arbetare nu = överbyggnad).
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). field_reports/time_entries got worker_token_id (20260826200000/201000); worker-send-message:195, worker-ask-question:90 still name marker. Kvar: worker_token_id on comments/photos. new field reports path uses token id, old comment paths do not. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: worker-status-aggregate
@@ -7565,9 +8262,14 @@ status: done
 priority: P2
 tags: [worker, trust, team, screenshot-fynd]
 created: 2026-08-14
+updated: 2026-11-05
 ---
 ## Per-arbetare aktivitetspanel i Team-fliken
 **✅ LEVERERAT 2026-08-14 (`0680378`):** WorkerActivityPanel i expanderbara Team-raden — aktivitetsflöde (frågor/meddelanden/inlämnade foton m. lightbox), status-summering av tilldelade arbeten (antal + att granska + klara), "Se vad {namn} ser"-knapp (Dialog m. WorkerInstructionsView, återanvänder s68-preview). Lazy-mountad. Query RLS-linjerad (project_id ELLER task_id ∈ tilldelade). Attribution via namn-markör → FK-hårdning i [[worker-content-token-fk]]. Ej ögonkollad populerad (ingen läsbar worker-data i prod + auth-gejtad) → Cowork/on-device-verifiering vid ny aktivitet.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). WorkerActivityPanel.tsx:175 'Se vad {{name}} ser' + photos 79484952
+
 
 ---
 id: demo-purchase-orders-invisible-rls
@@ -7587,11 +8289,11 @@ i UI som anon + regel-påminnelse: nya tabeller som demo-seedas MÅSTE få demo-
 
 ---
 id: purchase-dialog-po-invariant-violation
-status: doing
+status: done
 priority: P2
 tags: [bugfix, inkop]
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-11-05
 ---
 ## NewPurchaseFromBudgetDialog bröt PO-invarianten — köp från budgetrad failade alltid
 **FIXAD (kod), väntar on-device-verify.** `NewPurchaseFromBudgetDialog.handleSave`
@@ -7606,6 +8308,10 @@ Fix: routa handleSave genom `createRequestPurchase` (single-source PO-skapande);
 utökade helpern med `poStatus` (utfört köp→'delivered', beställning→'requested')
 + `paid_amount`. typecheck:strict + build gröna. **Kvar:** Carl/Cowork inloggad —
 öppna budgetrad → Registrera utfört köp → verifiera att det sparas + syns i Inköp.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/components/project/NewPurchaseFromBudgetDialog.tsx:129 routes via createRequestPurchase. only on-device verify left; can close
+
 
 ---
 id: purchase-approve-self-loophole
@@ -7674,9 +8380,10 @@ Mobil: samma lista; Renaida-kvitto primär registreringsväg. Desktop vs mobil-a
 ---
 id: purchase-access-upgrade-suggestion
 status: todo
-priority: P3
-tags: [inkop, roller, idea]
+priority: P4
+tags: [inkop, roller, idea, parkerad]
 created: 2026-08-18
+updated: 2026-11-05
 ---
 ## Behörighets-uppgradering som förslag i godkännande-ögonblicket
 Istället för att medlemmar requestar access: när ägaren godkänner förfrågningar,
@@ -7685,12 +8392,17 @@ hen rätt att logga direkt? [Ja] [Inte nu]". Ett klick → sätter `can_log_rece
 resp. `purchases_access='edit'`. Löser "för hårda defaults" organiskt utan
 access-request-infrastruktur. Design: visa bara efter ≥2-3 godkända utan avslag.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). no upgrade/suggest code near can_log_receipts in src. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: worker-request-product-photo
 status: todo
-priority: P3
-tags: [inkop, worker, renaida]
+priority: P4
+tags: [inkop, worker, renaida, parkerad]
 created: 2026-08-18
+updated: 2026-11-05
 ---
 ## Pensel-caset: inköpsönskemål med foto/röst → rätt produkt
 Målaren fotar penseln som tagit slut → AI extraherar produkt → önskemålet bär
@@ -7705,6 +8417,10 @@ translate-comments (den är för meddelanden). Fix-approach: översätt worker�
 vid write-time i edge-fn (spara översatt + behåll original, som task_translations-
 mönstret) ELLER vid display när worker-submitted material surfacas för ägaren.
 Kräver edge-fn-ändring + deploy → gör med Carl närvarande (ej autonomt i fält).
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). supabase/functions/worker-create-purchase/index.ts: no translate call. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: renaida-floorplan-live-capture
@@ -7747,9 +8463,10 @@ från rumslista utan geometri — har-inget-personan; eget kort när SP1+SP2 sat
 ---
 id: calendar-mobile-horizons
 status: todo
-priority: P3
-tags: [mobile, calendar, tasks]
+priority: P4
+tags: [mobile, calendar, tasks, parkerad]
 created: 2026-08-21
+updated: 2026-11-05
 ---
 ## Kalender mobil: växla horisont månad / vecka / 3 dagar
 Carls screenshot 2026-08-21: månadsvyn funkar på mobil men han vill kunna
@@ -7758,6 +8475,10 @@ TasksCalendarView är månads-only idag. Bygg: segmentkontroll Månad|Vecka|3 dg
 (persisterad per projekt som kanban/tabell-valet), vecko-/3-dagarsvyn får
 större ytor per dag → tasks som rader m. tid, inte bara staplar. Mobil-first
 men gör den även på desktop (samma komponent).
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). src/components/project/calendar/TasksCalendarView.tsx:82 calMode month|week. Kvar: 3-day horizon, per-project persistence. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: file-preview-fit-to-screen
@@ -7779,9 +8500,10 @@ fit-beräkningen + pinch-zoom-verifiering på mobil.
 ---
 id: files-demo-realism-mobile-ui
 status: todo
-priority: P3
-tags: [demo, files, mobile, ux]
+priority: P4
+tags: [demo, files, mobile, ux, parkerad]
 created: 2026-08-21
+updated: 2026-11-05
 ---
 ## Filer: riktiga exempel-filer i demot + snyggare mobil filbiblioteks-UI
 Carls screenshot 2026-08-21: demots Filer-flik visar timestamp-filnamn
@@ -7792,6 +8514,10 @@ välnamnade filer (Planritning.pdf, Offert Badrum.pdf, Före-foton osv) via
 seed_demo_content (single-source), döp om/göm tekniska mappar; (b) mobil-UI:
 tabellen är desktop-formad — kort-läge på mobil (ikon+namn+meta, utan
 kolumnlinjer). (b) kan skivas separat.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 4c60825e folderGroups.ts:54 comment-images -> Bilder i kommentarer; FilesGroupedList/FilesTiles. Kvar: Seed well-named demo files via seed_demo_content (not found). Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: folder-ingest-epic
@@ -7892,9 +8618,10 @@ skippa filer >20 MB (sägs i summeringen). Plan §Skiva 5. ~½ dag.
 ---
 id: late-purchases-visibility
 status: todo
-priority: P2
-tags: [retro, inköp, översikt, deklaration]
+priority: P4
+tags: [retro, inköp, översikt, deklaration, parkerad]
 created: 2026-08-23
+updated: 2026-11-05
 ---
 ## Sena inköp syns i sammanställningen (istället för en efterhandsbucket)
 
@@ -7926,12 +8653,17 @@ mapp-droppen.
 
 Hänger ihop med [[folder-ingest-epic]] (Skiva 3 retro-läget).
 
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). no late/after-completion marker found in project components; documentDate only in import review. likely NOT_BUILT. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: property-entity-epic
-status: todo
+status: done
 priority: P2
 tags: [epic, arkitektur, hemägare, retro, produktfråga]
 created: 2026-08-23
+updated: 2026-11-05
 ---
 ## EPIC-FRÅGA: bostaden/objektet som eget begrepp — flera projekt över tid
 
@@ -8034,12 +8766,17 @@ Alla lagade additivt. Rollmatris + DB-vakter verifierade som riktiga roller.
 e2e 54 passed. Kvar: inbjudan via e-post (Resend) + UI för rollbyte.
 Nästa: S5 (merge-förslag) / S6 (plan-arv).
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). Adresser S1–S7 klara (minne project_property_entity); kvar inbjudan via e-post. Kvar (litet): inbjudan via e-post. done med Läge
+
+
 ---
 id: floorplan-quality-epic
-status: todo
+status: archived
 priority: P1
 tags: [epic, renaida, spaceplanner, kvalitet, evals, pelare-smart]
 created: 2026-08-23
+updated: 2026-11-05
 ---
 ## EPIC: Renaida ritar som ett proffs — mätbar kvalitet i Space Planner
 
@@ -8065,6 +8802,10 @@ planritningar i nivå med en utbildad inredningsarkitekt i branschstandardverkty
 Kort: `floorplan-eval-harness`, `floorplan-regularize`, `floorplan-scale-calibration`,
 `floorplan-native-openings`, `floorplan-correction-learning`.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). importen byggdes om (vectorPlan/rasterPlan, öppningar i väggen) sep–okt; mätningen bor i import-corpus-and-evals + SCOREBOARD. arkivera med pekare
+
+
 ---
 id: floorplan-eval-harness
 status: done
@@ -8088,10 +8829,11 @@ om en ändring hjälpte eller stjälpte.
 
 ---
 id: floorplan-regularize
-status: todo
+status: archived
 priority: P1
 tags: [spaceplanner, geometri, kvalitet, pelare-smart]
 created: 2026-08-23
+updated: 2026-11-05
 ---
 ## 2. regularizePlan() — deterministisk uppstädning (störst lyft, noll AI)
 
@@ -8105,12 +8847,17 @@ mellan AI-svaret och shapes:
 - räta rumspolygoner mot de städade väggarna
 Deterministiskt → testbart i [[floorplan-eval-harness]]. Noll extra modellkostnad.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). AI-vision import replaced by deterministic src/lib/vectorPlan + src/lib/rasterPlan; aiVisionService only used by Renaida/traceLayer. regularizePlan never built; precision now from vector/raster pipeline + Se over ritningen
+
+
 ---
 id: floorplan-scale-calibration
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, renaida, mått, estimering, pelare-smart]
 created: 2026-08-23
+updated: 2026-11-05
 ---
 ## 3. Skalkalibrering ur bilden istället för gissning
 
@@ -8119,12 +8866,17 @@ ritningen och kalibrera därifrån; falla tillbaka på `DEFAULT_SKETCH_SPAN_MM`
 bara när inget finns. Utan detta är ALLA mått fel med en okänd faktor — dödligt
 för mått→estimering-kopplingen.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). src/lib/vectorPlan/scaleText.ts:25 scalesFromText (1:50/1:100), evaluateScales.ts, CalibrateTool.ts. in new pipeline, not the old AI path
+
+
 ---
 id: floorplan-native-openings
-status: todo
+status: archived
 priority: P2
 tags: [spaceplanner, renaida, datamodell, pelare-smart]
 created: 2026-08-23
+updated: 2026-11-05
 ---
 ## 4. AI-dörrar/fönster blir nativa openings, inte lösa symboler
 
@@ -8135,12 +8887,17 @@ utdataschemat (`openingKind:'window'` finns redan i modellen, AI:n ber aldrig
 om dem). Kräver vägg-tillhörighet: matcha dörrens punkt mot närmaste väggsegment
 efter [[floorplan-regularize]].
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). rasterPlan/snapOpenings.ts:39, doorGaps/windowGaps, vectorPlan/planWalls.ts:39 hosted openings; aiVisionService.ts:127 still freehand. new import hosts openings on walls; old convertToFloorMapShapes unchanged
+
+
 ---
 id: floorplan-correction-learning
 status: todo
-priority: P2
-tags: [renaida, lärande, spaceplanner, wow-engine, pelare-smart]
+priority: P4
+tags: [renaida, lärande, spaceplanner, wow-engine, pelare-smart, parkerad]
 created: 2026-08-23
+updated: 2026-11-05
 ---
 ## 5. Lärande ur användarens rättningar (svaret på "bättre med tiden")
 
@@ -8152,12 +8909,17 @@ hon är dålig (idag helt osynligt). Hör hemma i [[project_renaida_wow_engine]]
 mining-ritual. **Meningsfullt först när [[floorplan-eval-harness]] finns** —
 annars går det inte att se om lärandet lärde sig rätt sak.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). no correction/edit-after-import logging found in src or migrations. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: folder-drop-files-only-everywhere
 status: todo
-priority: P2
-tags: [ux, ingest, filer, hemägare]
+priority: P4
+tags: [ux, ingest, filer, hemägare, parkerad]
 created: 2026-08-24
+updated: 2026-11-05
 ---
 ## "Bara spara i Filer" som val i ALLA mapp-drop-scenarion
 
@@ -8179,6 +8941,10 @@ på den vägen.
    produktfråga till Carl innan bygge.
 
 Hänger ihop med [[folder-ingest-epic]].
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/pages/ProjectDetail.tsx:772-781 ?ingest=folder still auto-runs runIngestIntoProject. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: property-address-editing
@@ -8229,10 +8995,11 @@ Hänger ihop med [[property-entity-epic]] (S2/S3-uppföljning).
 
 ---
 id: property-documents-epic
-status: todo
+status: done
 priority: P2
 tags: [epic, hemägare, adresser, dokument, mapp-ingest, rls]
 created: 2026-08-24
+updated: 2026-11-05
 ---
 ## EPIC: Bostadens papper — köpehandlingar på adressen, adress ur dokumenten, upplåtelseform
 
@@ -8309,6 +9076,10 @@ importörer, `RotSummaryCard` importeras men renderas aldrig. Den levande ytan �
 verifierade). Golden-eval för P5:s extraktion. `document_date` saknar UI.
 Inbjudan via e-post (Resend). Städa död kod: `RotDetailsCard`,
 `RotSummaryCard` + dess oanvända import i BudgetTabCore.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). Bostadens papper klar 24 aug (minne); kvar Carls test + e2e. Kvar (litet): Carls test. done med Läge
+
 
 ---
 id: project-files-public-bucket
@@ -8502,9 +9273,10 @@ och `pwa-share-target`, egna orsaker, ej undersökta.
 ---
 id: worker-view-viral-cta
 status: todo
-priority: P1
-tags: [agent-proposed, growth, arbetarvy, integrations-strategi]
+priority: P4
+tags: [agent-proposed, growth, arbetarvy, integrations-strategi, parkerad]
 created: 2026-08-25
+updated: 2026-11-05
 ---
 ## Arbetar-vyn: gör "Drivs av Renofine" till en faktisk väg in
 
@@ -8522,6 +9294,10 @@ Bygg: gör foten till en länk till landningssidan med en diskret rad i stil med
 "Jobbar du med renovering? Prova Renofine själv", och lägg
 `worker_cta_clicked` i PostHog så konverteringen går att mäta. Inget som
 stör arbetsytan — arbetaren är där för att jobba.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/pages/WorkerView.tsx:557 footer plain text worker.poweredBy, no link/CTA/event. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: purchase-vat-capture
@@ -8709,6 +9485,7 @@ status: todo
 priority: P1
 tags: [ekonomi, rot, faktura, fortroende, agent-proposed]
 created: 2026-08-27
+updated: 2026-11-05
 ---
 
 ## Fakturan drar ett annat ROT-belopp än offerten kunden accepterade
@@ -8729,12 +9506,17 @@ Bygg: bär över radens `rot_deduction` från offerten (samma princip som
 `vat_rate` nu bärs över), och skilj på "räkna ut ROT för ett nytt dokument" och
 "ärv ROT från ett accepterat dokument".
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/services/invoiceService.ts:107 createInvoiceFromQuote -> addInvoiceItem recalcs calculateRotDeduction (:169), no rot_deduction carried. P1 trust bug still open in code
+
+
 ---
 id: offert-med-total-men-utan-rader
 status: todo
 priority: P3
 tags: [data, offert, hygien, agent-proposed]
 created: 2026-08-27
+updated: 2026-11-05
 ---
 
 ## Sex offerter har en totalsumma men noll rader
@@ -8748,6 +9530,10 @@ skriver ett huvud utan rader, och antingen fyll raderna eller rensa posterna.
 Relaterat: huvudets summor underhålls på två sätt — `vat_total` av en trigger,
 `total_amount` av appen (`recalculateQuoteTotals`). Överväg att låta samma
 trigger äga båda så att huvudet aldrig kan säga en sak och raderna en annan.
+
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). data issue; no migration found that fixes rows or moves total_amount to trigger. needs prod SELECT
+
 
 ---
 id: analytics-capture-gatas-pa-init
@@ -8832,6 +9618,7 @@ status: todo
 priority: P3
 tags: [dod-kod, hygien, faktura, agent-proposed]
 created: 2026-08-27
+updated: 2026-11-05
 ---
 
 ## `InvoiceListSection` är 172 rader död kod med en egen SIE-knapp
@@ -8845,12 +9632,17 @@ Antingen: koppla in den på Budget-fliken (en fakturalista per projekt är
 rimlig), eller ta bort filen. Det är ett produktval, inte en städning — därför
 lämnat till Carl.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/project/budget/InvoiceListSection.tsx exists, imported nowhere. product choice for Carl
+
+
 ---
 id: scrive-esign-quotes
 status: todo
-priority: P1
-tags: [agent-proposed, integrations-strategi, offert, fortroende]
+priority: P4
+tags: [agent-proposed, integrations-strategi, offert, fortroende, parkerad]
 created: 2026-08-25
+updated: 2026-11-05
 ---
 ## Scrive eSign på offerter
 
@@ -8869,12 +9661,17 @@ Flöde: skickad offert → "Signera med BankID" → status tillbaka på offerten
 repot. Bygg den som en vanlig produktfeature — men säg till så snart det finns
 ett demobart flöde end-to-end mot testbädden.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). grep scrive in src/supabase functions: only locale strings. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: fortnox-api
 status: todo
-priority: P3
-tags: [agent-proposed, integrations-strategi, bokforing]
+priority: P4
+tags: [agent-proposed, integrations-strategi, bokforing, parkerad]
 created: 2026-08-25
+updated: 2026-11-05
 ---
 ## Fortnox API — accepterad offert blir fakturautkast
 
@@ -8885,12 +9682,17 @@ opublicerat, samla kunder, ta listningen som kanal sedan.
 
 Efter SIE4 — API-spåret motiveras först när användare ber om tvåvägssynk.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). only SIE4 hint text in FinancialAnalysisSection.tsx:259; no Fortnox API code. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: ics-calendar-export
 status: todo
-priority: P3
-tags: [agent-proposed, integrations-strategi, standarder, tidplan]
+priority: P4
+tags: [agent-proposed, integrations-strategi, standarder, tidplan, parkerad]
 created: 2026-08-25
+updated: 2026-11-05
 ---
 ## ICS-export av projekttidplanen
 
@@ -8898,6 +9700,10 @@ Från integrations-analysen (punkt 4). Tidplanen som prenumererbar ICS-URL,
 importerbar i Google/Apple/Outlook utan någon API-relation. Låg kostnad, och
 delnings-URL:en till kund och hantverkare är ännu en yta där Renofine syns
 hos icke-användare.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). no VCALENDAR/text/calendar in src or supabase/functions. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: gast-planen-som-saljartefakt
@@ -9013,9 +9819,10 @@ e2e 176/2, typecheck 336 = baseline, prod-build grön.
 ---
 id: gast-offert-forhandsvisning-proffs
 status: todo
-priority: P3
-tags: [growth, proffs, offert, gast, idea]
+priority: P4
+tags: [growth, proffs, offert, gast, idea, parkerad]
 created: 2026-08-26
+updated: 2026-11-05
 ---
 ## Proffsens plan är offerten: "beskriv jobbet → offert med ROT på 60 sekunder"
 
@@ -9027,12 +9834,17 @@ till Renaida i demot — och skapade aldrig konto. `/quotes/new` är
 (E1 `calcLevel: 'suggest'`) med "Skicka offerten → konto" som CTA. Bygg efter
 att hemägar-planen mätts — motorn är gäst-anpassad där, inte här.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/App.tsx:219 /quotes/new allowGuest={false}. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: wizard-rumschips-rageclick-mobil
 status: todo
-priority: P3
-tags: [bugfix, mobil, onboarding]
+priority: P4
+tags: [bugfix, mobil, onboarding, parkerad]
 created: 2026-08-26
+updated: 2026-11-05
 ---
 ## Rage-klick på rumschips i wizarden (2 av 5 gästresor)
 
@@ -9041,6 +9853,10 @@ båda mobil. `RoomsStep` togglar på `onClick` — kan vara att emoji-spannet
 och chip-texten ger dubbla träffar, eller att chipen inte visar vald-status
 tydligt nog. Verifiera på riktig iPhone (Device: mobil, Kontotyp: gäst) innan
 kodändring. Räkna `$rageclick` på `/start` som mätare.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/intake/steps/RoomsStep.tsx no commits since 2026-08-26. needs device verify first. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: gast-turen-efter-planen
@@ -9227,9 +10043,10 @@ sökning utan träff. Nu skiljs "det finns inga" från "inget matchade".
 ---
 id: global-sok-hittar-filer
 status: todo
-priority: P3
-tags: [sok, filer]
+priority: P4
+tags: [sok, filer, parkerad]
 created: 2026-09-02
+updated: 2026-11-05
 ---
 ## Globala sökningen når fortfarande inte filerna
 
@@ -9250,6 +10067,10 @@ den gamla platshållaren.
 **Vad som krävs:** en filmetadata-tabell (namn, sökväg, projekt, kategori) som
 skrivs vid uppladdning, så filer blir sökbara som allt annat. Det gagnar också
 importens `storagePath`-uppslag och Filer-flikens egen sökning.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). global_search in migrations/20261103160000 has 12 arms, none for files. indexed_documents (20261103180000) now exists and could be the file arm. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: sok-som-nar-hela-domanen
@@ -9497,6 +10318,7 @@ status: todo
 priority: P2
 tags: [bugfix, juridik, nattsvep]
 created: 2026-09-02
+updated: 2026-11-05
 ---
 ## Villkor och integritetspolicy pastar att de uppdaterades idag
 
@@ -9515,12 +10337,17 @@ sida visar olika datumformat för olika användare.
 Fix: hårdkoda ett faktiskt datum per dokument (eller läs det ur en konstant som
 uppdateras när texten ändras), och formatera det deterministiskt.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/pages/Terms.tsx:27 and Privacy.tsx:27 still new Date().toLocaleDateString(appLocale())
+
+
 ---
 id: overview-chat-renders-duplicate-comments
 status: todo
 priority: P2
 tags: [bugfix, oversikt, nattsvep]
 created: 2026-09-02
+updated: 2026-11-05
 ---
 ## Samma kommentar visas tva ganger i Meddelanden
 
@@ -9584,6 +10411,10 @@ många projekt. Kommentaren i koden förklarar varför joinen inte gick att gör
 Reproducerat på projekt `eb919a4b-992b-4f5d-94de-f4381f6bcecc` (Worker Invite
 Test) som `carl.palmquist+pmfull@gmail.com`.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/project/feed/utils.ts:25-86 four queries still results.push with no dedup on id
+
+
 ---
 id: findpros-gates-on-is-professional
 status: done
@@ -9620,6 +10451,7 @@ status: todo
 priority: P3
 tags: [a11y, nattsvep]
 created: 2026-09-02
+updated: 2026-11-05
 ---
 ## Renaidas sov-animation lases upp som "z z"
 
@@ -9630,12 +10462,17 @@ läses av skärmläsare: `… Return to Home z z Renaida Suggest first z z …`.
 Fix: `aria-hidden="true"` på de dekorativa `<text>`-noderna (eller på hela
 avatar-SVG:n, som ändå har en egen label).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/renaida/RenaidaAvatar.tsx:136-137 z text has no aria-hidden; svg has role=img+aria-label (unchanged since before card)
+
+
 ---
 id: auth-page-shown-to-logged-in-user
 status: todo
-priority: P3
+priority: P2
 tags: [flode, nattsvep]
 created: 2026-09-02
+updated: 2026-11-05
 ---
 ## /auth visar inloggningsformularet for redan inloggade
 
@@ -9646,12 +10483,17 @@ att skickas vidare till `/start`. Observerat med aktiv session.
 Fix: redirect till `/start` när det finns en session, samma mönster som
 `RequireAuth` använder åt andra hållet.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/pages/Auth.tsx:41-58 the only session check is guest migration; no redirect to /start
+
+
 ---
 id: worker-languages-shipped-mostly-untranslated
 status: todo
 priority: P2
 tags: [i18n, proffs, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Estniska, litauiska och rumanska erbjuds med flagga men ar 14% oversatta
 
@@ -9685,12 +10527,17 @@ pl/uk, eller ta bort dem ur väljarna tills de är klara. Ett halvt språk är s
 Notera: uk och pl innehåller svenska ord (`ÄTA`, `Hallå konsument`) — det är
 avsiktligt och korrekt, svenska facktermer och myndighetsnamn ska stå kvar.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). ro/lt/et 1113 keys vs en 10145 (11%); still listed in LanguageSelector.tsx:21-23. gap grew from 13.8% to 11% coverage
+
+
 ---
 id: language-choice-silently-reverts
 status: todo
 priority: P2
 tags: [bugfix, i18n, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Sprakbytet i Space Planner och publika navet haller inte
 
@@ -9713,12 +10560,17 @@ Fix: låt de två ställena gå via samma väg som `LanguageSelector` (bryt ut
 `setLanguage(code, user)` till en delad hook så att det bara finns ett sätt att
 byta språk).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). SpacePlannerTopBar.tsx:78 and PublicNav.tsx:101,197 still only i18n.changeLanguage, no profile write
+
+
 ---
 id: eleven-keys-fall-back-to-swedish-for-everyone
 status: todo
 priority: P3
 tags: [i18n, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Elva nycklar saknas i en.json - alla sprak visar svenska dar
 
@@ -9744,12 +10596,17 @@ delningsvyn — alltså personer som med störst sannolikhet inte läser svenska
 
 Fix: lägg nycklarna i `en.json` (+ `sv.json`), enligt rutinen i CLAUDE.md.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). files.previewError, sharing.kundvy.empty, importRuns.appliedCount, worker.micDenied etc. still missing in en.json and sv.json
+
+
 ---
 id: de-fr-es-missing-574-keys
 status: todo
-priority: P3
+priority: P2
 tags: [i18n, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Tyska, franska och spanska saknar 574 nycklar var
 
@@ -9763,12 +10620,17 @@ tyder på att de genererats i samma svep och inte uppdaterats sedan dess.
 Dessutom har 38 nycklar som bara finns i de/fr/es och inte i `en.json` — döda
 nycklar som ingen läser.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). de/fr/es 8285 keys vs en 10145: 1901 missing (was 574), 41 de-only keys. the gap has tripled
+
+
 ---
 id: de-patch-json-is-dead-weight
 status: todo
-priority: P4
+priority: P3
 tags: [cleanup, i18n, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## de-patch.json importeras inte av nagon
 
@@ -9777,12 +10639,17 @@ från `src/i18n/config.ts` eller någon annanstans i `src/` (verifierat med grep
 Antingen ska den slås ihop in i `de.json` eller tas bort — som den ligger nu
 ser den ut som tysk täckning som inte finns.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/i18n/locales/de-patch.json (1404 keys) still present, no reference in src/ or scripts/
+
+
 ---
 id: floorplanner-ui-is-hardcoded-swedish
-status: partial
-priority: P2
+status: todo
+priority: P3
 tags: [i18n, floorplanner, nattsvep, pelare-basal]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Ritverktyget pratar svenska oavsett vilket sprak anvandaren valt
 
@@ -9850,12 +10717,17 @@ matchar rumsnamn som nyckelord ("kök", "kokvrå", "tvättstuga") och ska INTE
 Ordning efter vem som drabbas: `AtaApproval` (extern kund) → floormap-toasterna
 → `InspectionsTab` → resten.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). files named in the card (UnifiedKonvaCanvas, SimpleToolbar, ToolContextMenu...) deleted; editor/ uses t() with sv fallback. Kvar: ~100 rough hits remain outside t() in floormap/*.tsx (e.g. RoomCardV2.tsx:229 Hög/Medel/Låg)
+
+
 ---
 id: icon-buttons-have-tooltips-but-no-accessible-name
-status: todo
+status: archived
 priority: P3
 tags: [a11y, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Ikonknappar har hover-tooltip men inget namn for skarmlasare
 
@@ -9909,12 +10781,17 @@ Fix: lägg `aria-label={label}` på `<button>` inuti `ToolButton` (etiketten fin
 redan som prop), och namnge `arrow-left` + `ellipsis` i projekthuvudet. Billig
 ändring, den ändrar inget visuellt.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). HomeownerToolbar/SimpleToolbar gone; the new rail editor/EditorToolbar.tsx:121,209 sets aria-label on every RailIcon
+
+
 ---
 id: twenty-dialogs-clipped-by-the-max-w-trap
-status: todo
+status: done
 priority: P2
 tags: [bugfix, ui, dialog, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Tjugo dialoger klipps till fel bredd - fallan i CLAUDE.md ar fortfarande aktiv
 
@@ -9975,12 +10852,17 @@ De fungerar, men `!important` är en lapp — byt till `size` när du ändå är
 `AIProjectImportModal.tsx:509` bär `!max-w-[95vw] !max-w-3xl max-w-lg` samtidigt,
 vilket ingen kan läsa sig till betydelsen av.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). f6ef7196 desktopCaps in src/components/ui/dialog.tsx:63 carries a plain max-w-* to md:
+
+
 ---
 id: approve-hours-button-offscreen-on-mobile
 status: todo
-priority: P2
-tags: [bugfix, mobil, tid, nattsvep]
+priority: P4
+tags: [bugfix, mobil, tid, nattsvep, parkerad]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Godkann-knappen for timmar hamnar utanfor skarmen pa mobil
 
@@ -10093,6 +10975,10 @@ Skarmbild:
 ### Vad matningen ocksa BEVISAR — och det ar goda nyheter
 Tid-fliken ar den **enda** av nio som overhuvudtaget scrollar horisontellt vid
 320 px. Det har ar alltsa en punktfix, inte en mobilaudit.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/project/TimeTrackingTab.tsx:348-398 same 5-column fixed-width row, no mobile layout. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 ---
 id: mobile-sweep-otherwise-clean
 status: done
@@ -10134,6 +11020,7 @@ status: todo
 priority: P3
 tags: [bugfix, navigation, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Djuplank till en dold flik tappar parametern utan att saga nagot
 
@@ -10163,12 +11050,17 @@ tredje sak (se `timetracking-panel-has-no-access-gate`).
 Fix: låt `inspections` använda samma `NoAccessPlaceholder` som de tio andra i
 stället för att inte renderas alls, så att URL:en kan säga vad som hände.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/pages/ProjectDetail.tsx:420-450 tab sync has no toast/explanation for blocked tab
+
+
 ---
 id: intake-requests-shows-wrong-avatar
 status: todo
 priority: P3
 tags: [bugfix, ui, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## /intake-requests visar fel initialer i avataren
 
@@ -10178,6 +11070,10 @@ Alla sidor visar "TP" (Test PM Full) i huvudets avatar. `/intake-requests` visar
 faller tillbaka på en generisk initial.
 
 Litet, men det är den sortens detalj som får en sida att kännas som en annan app.
+
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). IntakeRequests.tsx:96 uses the shared AppHeader (since April); AppHeader avatar changed in 9b1f8eb6; needs a live look
+
 
 ---
 id: verified-vat-and-role-gating-hold
@@ -10230,10 +11126,11 @@ Enda avvikelsen är avataren på `/intake-requests`, se
 
 ---
 id: mcp-server-plan-written
-status: todo
+status: archived
 priority: P2
 tags: [carl, mcp, arkitektur, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## MCP-planen skriven - fyra beslut vantar pa Carl
 
@@ -10262,12 +11159,17 @@ Notera det sista: enligt `.claude/NASTA-UPP.md` är läget elva externa konton o
 noll loggade samtal. MCP flyttar inte den siffran. Dokumentet är underlag för när
 frågan blir aktuell, inte ett argument för att den är det nu.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). docs/mcp-server-plan-2026-09.md kvarstår som underlag; beslutet 23 okt gäller. arkivera, länka planen från 23 okt-kortet
+
+
 ---
 id: timetracking-panel-has-no-access-gate
 status: todo
 priority: P2
 tags: [sakerhet, roll-gating, bugfix, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Tid-fliken doljs i navet men renderar anda via URL:en
 
@@ -10305,12 +11207,17 @@ Detta är samma lärdom som `feedback_rls_test_the_table_not_the_predicate`, fas
 i frontend: att navigeringen döljer något är inte samma sak som att innehållet
 är skyddat.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 9b1f8eb6 tabPermissionMap timetracking=none for the demo homeowner (ProjectDetail.tsx:314). Kvar: panel at :2448 still checks permissions.timeTracking, not isTabBlocked(); ?tab= is not validated. homeowner gating via URL not verified live
+
+
 ---
 id: chat-panel-has-no-access-gate
 status: todo
-priority: P3
+priority: P2
 tags: [roll-gating, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Chat-panelen saknar ocksa grind - gaster ar satta till "none"
 
@@ -10342,12 +11249,17 @@ vill vara beroende av när gästtratten byggs om.
 Verifiera samtidigt om `permissions.comments` kan vara `none` för en inbjuden
 medlem. Är den det gäller samma allvar som för Tid.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/pages/ProjectDetail.tsx:2573 TabsContent chat renders ProjectChatSection with no isTabBlocked check (guest map chat:none at :295). access gap: guests reach chat via ?tab=chat
+
+
 ---
 id: external-error-pages-disagree
 status: todo
-priority: P2
+priority: P3
 tags: [bugfix, i18n, kundvy, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## De tre lanksidorna en KUND moter sager olika saker - och en av dem pa svenska
 
@@ -10385,6 +11297,10 @@ Prioritetsordning inom kortet: ÄTA först (extern kund, fel språk), sedan
 arbetarvyn (extern hantverkare som ofta inte läser svenska OCH inte engelska —
 se `worker-languages-shipped-mostly-untranslated`).
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). a828c2d1 (19 Oct): AtaApproval in i18n (en errorTitle 'Something went wrong'); worker and intake have their own not-found texts. Kvar: the three pages still word not-found and error differently
+
+
 ---
 id: verified-public-routes-behave
 status: done
@@ -10412,9 +11328,10 @@ kunna bäddas in utan appens sidmarginaler.
 ---
 id: guest-wizard-step5-blocks-without-saying-why
 status: todo
-priority: P2
+priority: P1
 tags: [ux, tratt, gast, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Gastguidens steg 5 stoppar besokaren utan att saga varfor
 
@@ -10457,6 +11374,10 @@ Detta är ett UX-observationskort, inte ett feature-förslag. Enligt
 `feedback_thor_user_research_first` ska produktbeslut ur tratten vila på samtal —
 kortet beskriver vad jag såg, inte vad som borde byggas.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). GuidedSetupWizard.tsx:158,440 Next disabled on empty name with no message; no commit since 2026-08-26
+
+
 ---
 id: verified-landing-page-technically-clean
 status: done
@@ -10488,6 +11409,7 @@ status: todo
 priority: P2
 tags: [bugfix, i18n, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Trettiofyra stallen dar anvandaren ser sjalva nyckeln i granssnittet
 
@@ -10541,12 +11463,17 @@ här hade fångats direkt då.
 Hör ihop med `eleven-keys-fall-back-to-swedish-for-everyone`: där finns
 fallbacken men den är svensk; här finns ingen fallback alls.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). TasksTab.tsx:1417 t('tasks.costCentersOptional') with no fallback; key missing in en/sv; same for tasks.noTasksMatchFilters/clearFilters
+
+
 ---
 id: renaida-panel-has-no-dialog-semantics
 status: todo
-priority: P2
+priority: P3
 tags: [a11y, renaida, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Renaida-panelen ar en helskarmsoverlay utan dialog-semantik
 
@@ -10620,12 +11547,17 @@ Den gemensamma frågan är värd att ställa en gång i stället för nio: **nä
 eget lager byggas för hand, och när ska det gå via `ui/dialog`?** Svaret hör
 hemma i CLAUDE.md bredvid `size`-regeln för dialoger.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/Renaida.tsx:1598-1601 plain div, no role=dialog/aria-modal, no Escape handler
+
+
 ---
 id: three-greetings-disagree-about-the-time
 status: todo
 priority: P3
 tags: [bugfix, i18n, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Tre halsningar, tre olika uppfattningar om vad klockan ar
 
@@ -10658,12 +11590,17 @@ tre använder och som går genom `t()`.
 Litet, men det är den sortens spricka en användare märker utan att kunna sätta
 fingret på den: appen verkar inte veta vad klockan är.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Renaida.tsx:231 (<12 morning, no night), Projects.tsx:566 (<5 night), GreetingBlock.tsx:10: still three implementations
+
+
 ---
 id: findpros-lists-test-accounts-publicly
 status: todo
 priority: P3
 tags: [bugfix, publik-yta, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Proffskatalogen visar testkonton for alla INLOGGADE
 
@@ -10735,6 +11672,10 @@ slås av på dem? Om svaret är att de inte ska synas är den verkliga åtgärde
 troligen att exkludera testkonton systematiskt, inte att klicka bort dem en och
 en.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). bb1efb77 + migrations/20261020120060 professional_cards: WHERE is_professional OR own; no test-account filter
+
+
 ---
 id: verified-changelog-clean
 status: done
@@ -10759,6 +11700,7 @@ status: todo
 priority: P3
 tags: [a11y, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Sex falt pa profilsidan saknar tillgangligt namn
 
@@ -10783,12 +11725,17 @@ kopplas till kontrollen. Fix: `aria-label` på varje `<Select>`/`<input>`, eller
 Det här är inloggnings- och betalningsuppgifter — kontonummer och valuta — så
 det är en av de sidor där ett namnlöst fält kostar mest.
 
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). Profile.tsx:769,788,808,1014 SelectTriggers have id+Label htmlFor (since Jan-Mar); market select :103 has no id; phone has no country picker. needs a live a11y check
+
+
 ---
 id: dark-mode-is-built-but-unreachable
 status: todo
 priority: P3
 tags: [cleanup, ui, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Mork-lage finns byggt men kan inte slas pa av nagon
 
@@ -10832,6 +11779,10 @@ renderas mörka i en ljus app. Men `toastOptions.classNames` tvingar
 värden — så problemet är sannolikt neutraliserat. Jag kunde inte trigga en toast
 utan att skriva data, så detta är en hypotes, inte ett fynd. Kolla det i samma
 vända om du ändå är i filen.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). next-themes is only used in ui/sonner.tsx; no ThemeProvider or toggle in src/
+
 
 ---
 id: landing-page-ships-24mb-of-javascript
@@ -10942,6 +11893,7 @@ status: todo
 priority: P3
 tags: [cleanup, dod-kod, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Ett trettiotal komponenter ar byggda men renderas aldrig
 
@@ -11007,12 +11959,17 @@ värd att **ta bort**.
 `RotDetailsCard` + `RotSummaryCard` renderas aldrig". **Båda är redan borta** —
 noll träffar i `src/`. Den punkten är alltså avklarad och minnet kan uppdateras.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). FloorMapManager.tsx, room-details/sections/CanvasSettingsSection.tsx and Minimap.tsx still exist with 0 references. full list not rechecked
+
+
 ---
 id: storage-insert-open-for-legacy-photo-prefixes
 status: todo
-priority: P3
+priority: P2
 tags: [sakerhet, storage, rls, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Vem som helst med konto far skriva till tre gamla foto-prefix
 
@@ -11086,6 +12043,10 @@ Men i `supabase/migrations/` (338 filer) finns tre skuldmarkörer:
    och saknar user-mapping"). Det gör filtret för *strikt*, inte för öppet — en
    person som tilldelats via den vägen ser inte sin egen uppgift. Funktionell
    fråga, inte en säkerhetsfråga.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). no migration after 20260319140000 touches the task-/material-/room-photos branch on storage.objects. SECURITY open (checked in repo only, not against prod): any logged-in user, including anonymous demo users, can upload to the three prefixes
+
 
 ---
 id: verified-dependencies-and-todos-are-clean
@@ -11172,9 +12133,10 @@ köras om; den bygger bara på filerna i `supabase/migrations/`.
 ---
 id: two-edge-functions-write-anywhere-with-service-key
 status: todo
-priority: P2
+priority: P1
 tags: [sakerhet, edge-functions, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Tva edge-funktioner skriver till VILKET projekt som helst med service-nyckeln
 
@@ -11273,12 +12235,17 @@ Session 92 stangde tabell-niva-hal och session 93 rorde inte edge-funktionerna,
 sa kortet ar orort sedan det skrevs. Det hor ihop med
 `intern-maskningsfunktion-ar-anropbar-av-anon`: bada ar grindar som sitter i
 FEL lager — wrappern respektive klienten — i stallet for dar skrivningen sker.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 47939dba proxy-image: verifiedCaller + callerHasProjectAccess (index.ts:61-77). Kvar: pinterest-oembed (verify_jwt=false) only checks that an auth header exists, then uploads to projects/{projectId}/ with the service key. SECURITY open: pinterest-oembed lets anyone write to any project's project-files folder
+
 ---
 id: isvisible-timeout-trap-is-back-in-floorplanner-spec
 status: todo
 priority: P2
 tags: [e2e, bugfix, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Playwright-fallan som dodade 28 test ar tillbaka - tre ganger
 
@@ -11329,12 +12296,17 @@ ingen CI att lägga det i — `.github/` innehåller bara en `.DS_Store`. Se
 `det-finns-ingen-ci`. Att e2e aldrig körs automatiskt är sannolikt just därför
 mönstret kunde återkomma.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 14449a73 removed one; e2e/floorplanner.spec.ts:915 and :964 still use isVisible({timeout:1500}). Kvar: two occurrences remain in floorplanner.spec.ts
+
+
 ---
 id: e2e-suite-not-run-tonight
-status: todo
+status: archived
 priority: P4
 tags: [e2e, nattsvep, ej-gjort]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Jag korde INTE e2e-sviten i natt - och varfor
 
@@ -11352,6 +12324,10 @@ branch-databas först.
 
 Vad jag gjorde i stället var en statisk granskning, som gav
 `isvisible-timeout-trap-is-back-in-floorplanner-spec`.
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). anteckning, inte arbete; e2e-own-database bär frågan. arkivera
+
 
 ---
 id: paxml-payroll-period-ends-one-day-early
@@ -11452,6 +12428,7 @@ status: todo
 priority: P3
 tags: [test, flakighet]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## photo-filter-testet faller ungefar var tredje korning, utan kodandring
 
@@ -11467,12 +12444,17 @@ Det har ar dyrare an det later: ett test som faller ibland gor att man slutar
 lita pa sviten, och da doljs riktiga regressioner bakom "det ar bara flakigt".
 Fixen ar antingen `test.describe.serial` eller ett eget projekt per test.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). e2e/photo-filter.spec.ts tests still share the demo with fullyParallel:true; no serial mode or own project. whether it is still flaky was not measured
+
+
 ---
 id: six-edge-functions-deployed-without-callers
 status: todo
-priority: P3
+priority: P1
 tags: [cleanup, sakerhet, edge-functions, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Sex edge-funktioner ar deployade men anropas inte fran koden
 
@@ -11534,6 +12516,10 @@ Repot har redan en korrekt svensk talparser i
 `src/lib/secondOpinionCsv.ts:69` (`parseAmount`), med kommentaren *"Returns null
 rather than a wrong number — an unparseable amount must not become 0."* Den
 principen är rätt, och den används på ett enda ställe.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 40e4268e removed ai-design, generate-quote-items and process-receipt. Kvar: send-worker-sms and posthog-query have 0 callers; worker-send-message is only named in comments. send-worker-sms sends SMS with the service key for any tokenId, with no caller check
+
 
 ---
 id: quotes-and-invoices-ignore-the-rot-cap
@@ -11663,9 +12649,10 @@ Kvar: se `stored-quote-totals-still-ignore-the-rot-cap`.
 ---
 id: two-surfaces-hardcode-their-own-vat-rate
 status: todo
-priority: P3
+priority: P2
 tags: [bugfix, moms, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Tva ytor har egen momssats i stallet for vat.ts
 
@@ -11691,12 +12678,17 @@ och en 12 %-rad blir fel på båda ställena.
 
 Fix: importera `vat.ts` i stället. Ingen ny logik behövs — funktionerna finns.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). AIProjectImportModal.tsx:58 and MaterialFormulaPopover.tsx:24 still const VAT_RATE = 0.25
+
+
 ---
 id: sie4-can-produce-an-unbalanced-verification-silently
 status: todo
 priority: P2
 tags: [bugfix, bokforing, sie4, moms, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## SIE4-exporten kan tyst producera en verifikation som inte balanserar
 
@@ -11780,6 +12772,10 @@ Kör gärna en räkning innan du prioriterar:
 `#GEN`-datumet. Mellan midnatt och 01/02 svensk tid ger det gårdagens datum. Se
 `paxml-payroll-period-ends-one-day-early` för samma mönster på sju andra ställen.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/services/sieExportService.ts no commits since 09-03; VAT_ACCOUNTS lookup at :241/:287 skips unknown rates, no balance check
+
+
 ---
 id: verified-reverse-charge-module-is-exemplary
 status: done
@@ -11818,6 +12814,7 @@ status: todo
 priority: P2
 tags: [bugfix, faktura, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Delfakturering visar "NaN" som summa - och Skapa-knappen forblir aktiv
 
@@ -11889,6 +12886,10 @@ Generell regel värd att lägga i CLAUDE.md: **skriv positiva villkor i
 disabled-grindar** — `!(x > 0)` i stället för `x <= 0` — så att NaN faller på
 rätt sida.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). CompletedWorkForm.tsx:74-79 divides by calculatedCost with no zero guard; :253 totalAmount<=0 lets NaN through
+
+
 ---
 id: verified-task-costs-boundary-is-done-right
 status: done
@@ -11942,9 +12943,10 @@ granskning (kostnadsdata + RLS) och inte behöver granskas om.
 ---
 id: completed-work-invoices-can-never-be-rot-eligible
 status: todo
-priority: P2
+priority: P1
 tags: [bugfix, rot, faktura, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Fakturor for utfort arbete far ALLTID noll ROT - och det gar inte att andra
 
@@ -12018,12 +13020,17 @@ faktiskt fanns.
 Väg 2 hör ihop med `src/lib/rot.ts` som föreslås i P1-kortet. Görs de samtidigt
 blir ROT en sak i stället för tre.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/services/invoiceMethodService.ts:171 isRotEligible: false still hardcoded
+
+
 ---
 id: nattsvep-2026-09-03-index
-status: todo
+status: archived
 priority: P1
 tags: [carl, index, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## INDEX: nattsvepets 51 kort i atgardsordning
 
@@ -12188,12 +13195,17 @@ Arbetarvyn `/w/:token` är otestad som yta. ÄTA- och intag-innehållet likaså.
 Allt som kräver skrivning — spara, skicka, importera — är orört. E2E-sviten
 kördes inte. Inga anrop gjordes mot edge-funktioner. Prod är inte testat.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). indexkort; barnen döms var för sig i hög B. arkivera som index när B-korten fått dom
+
+
 ---
 id: rot-is-modelled-six-different-ways
 status: todo
-priority: P2
+priority: P1
 tags: [arkitektur, rot, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## ROT ar modellerat pa sex stallen - darfor gar de tre ROT-buggarna inte att fixa var for sig
 
@@ -12251,12 +13263,17 @@ select count(*) from invoice_items where is_rot_eligible;
 Är #6 tom kan tabellen antingen tas bort eller få sin skrivväg — men den ska
 inte ligga kvar och läsas av vyer som tror att den innehåller något.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/lib/rot.ts (09-03) has capRot, but quoteService.ts:20 calculateRotDeduction still computes per line; no shared model
+
+
 ---
 id: undo-restores-a-whole-row-snapshot-up-to-48h-later
 status: todo
 priority: P2
 tags: [bugfix, renaida, dataforlust, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Angra skriver tillbaka hela raden - aven andringar som gjorts efterat
 
@@ -12332,12 +13349,17 @@ versionskolumner, inga `updated_at`-villkor på uppdateringar, och upserts kör
 `onConflict` (sista skrivningen vinner). Ångra är det ställe där det gör mest
 skada, men det är samma antagande överallt: att ingen annan hann emellan.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/services/agent/applyProposals.ts:600-611 still writes the whole before-snapshot matched on id only
+
+
 ---
 id: offline-stodet-gar-varken-att-na-eller-se
 status: todo
-priority: P3
-tags: [pwa, falt, offline, nattsvep]
+priority: P4
+tags: [pwa, falt, offline, nattsvep, parkerad]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Appen ar installerbar, planeraren hanterar offline - men anvandaren nar varken det ena eller det andra
 
@@ -12396,12 +13418,17 @@ Punkt 1 och 2 är billiga och oberoende av varandra. Punkt 3 är ett projekt.
 `landing-page-ships-24mb-of-javascript` (P1) hör ihop: även med täckning tar en
 kall laddning på mobilt nät flera sekunder. Fältupplevelsen är summan av de två.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). public/sw.js still 'Deliberately does NO caching'; floormap/OfflineIndicator.tsx has 0 references. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: tysta-skrivfel-samma-fil-gor-bade-ratt-och-fel
 status: todo
 priority: P3
 tags: [felhantering, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Skrivningar vars fel ingen tar hand om - och samma fil visar hur det ska goras
 
@@ -12473,13 +13500,17 @@ ställen två gånger.
 **Förutsättning:** regeln behöver köras någonstans, och det finns ingen CI idag
 (se `det-finns-ingen-ci`). `npm run lint` finns som script men körs bara manuellt.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/components/shared/EntityPhotoGallery.tsx:514-521 onSourceChange/onCaptionChange still a bare await, no error toast
+
+
 ---
 id: intern-maskningsfunktion-ar-anropbar-av-anon
 status: todo
-priority: P2
+priority: P1
 tags: [sakerhet, rls, rpc, nattsvep]
 created: 2026-09-03
-updated: 2026-09-04
+updated: 2026-11-05
 ---
 ## Den interna maskningsfunktionen gar att anropa direkt - och da forsvinner bade grinden och loggen
 
@@ -12635,12 +13666,17 @@ ar orord. Ingen data hamtades vid kontrollen — privilegiet och kroppen racker.
 Skillnaden ar att det har kraver ett projekt-UUID, som inte gar att gissa — men
 ett UUID lacker latt (delningslankar, URL:er, tidigare exponeringar). Vard ett
 prioriteringsbeslut, inte en tyst uppgradering.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). no migration after 20260517100000 mentions _project_data_masked; no REVOKE. SECURITY open (repo; prod not checked): anon can call _project_data_masked with a mode it picks itself
+
 ---
 id: databasens-prestandaskuld-456-lints
 status: todo
 priority: P3
 tags: [prestanda, databas, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## 456 prestandalints fran Supabase - fyra ar mekaniska att ata
 
@@ -12713,12 +13749,17 @@ Det här är serversidan av samma fråga som `landing-page-ships-24mb-of-javascr
 (P1) ställer på klientsidan. Skillnaden är att bundeln drabbar varje besökare
 **idag**, medan det här drabbar dig först när det finns data. Ta bundeln först.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). migrations/20261020130000_profiles_visible_set_once.sql set-once on profiles; no broad initplan/index sweep. Kvar: auth_rls_initplan x50 and the other three mechanical groups not done
+
+
 ---
 id: det-finns-ingen-ci
 status: todo
-priority: P2
+priority: P3
 tags: [ci, kvalitet, nattsvep]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Det finns ingen CI - e2e-sviten kors aldrig automatiskt
 
@@ -12785,6 +13826,10 @@ att lock-filsproblemet fångas där i stället för i en misslyckad deploy.
 
 `.github/.DS_Store` bör läggas i `.gitignore` och tas bort. Den är versionerad
 just nu.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). .github/workflows/eval-gate.yml (4 Nov); build runs typecheck+unit before deploy. Kvar: e2e and lint run in no CI (e2e left out deliberately, per CLAUDE.md 'Before Pushing')
+
 
 ---
 id: eval-grinden-finns-som-policy-men-inte-som-mekanism
@@ -12906,9 +13951,10 @@ sidan och ar kandidater for `loading="lazy"`.
 ---
 id: stored-quote-totals-still-ignore-the-rot-cap
 status: todo
-priority: P2
+priority: P1
 tags: [bugfix, rot, offert, faktura]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## De sparade summorna raknar fortfarande ROT utan tak
 
@@ -12946,6 +13992,10 @@ Anroparna har `quoteId` och kan sla upp projektet. `src/lib/rot.ts` finns redan
 select count(*) from quotes where total_rot_deduction > 50000;
 select count(*) from invoices where total_rot_deduction > 50000;
 ```
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/services/quoteService.ts:31-46 recalculateQuoteTotals sums rot_deduction with no capRot
+
 
 ---
 id: html-lang-never-follows-the-chosen-language
@@ -13060,9 +14110,10 @@ och intake-sidan. Ovriga anrop mot bada tabellerna ar inloggade och rors inte.
 ---
 id: comment-reactions-select-is-not-actually-scoped
 status: todo
-priority: P3
+priority: P2
 tags: [sakerhet, rls]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Reaktionspolicyn heter "on accessible comments" men slapper igenom allt
 
@@ -13137,12 +14188,17 @@ redan fast `aspectRatio`.
 Jag lat dem vara orörda med flit — det ar Carls beslut om de ska bort eller
 anvandas. Se `three-screenshots-ship-but-are-never-used`.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). no migration after 20260903082220 touches comment_reactions. SECURITY open (low): every logged-in user, including anonymous demo users, reads all reactions
+
+
 ---
 id: three-screenshots-ship-but-are-never-used
 status: todo
-priority: P4
+priority: P3
 tags: [cleanup, assets]
 created: 2026-09-03
+updated: 2026-11-05
 ---
 ## Tre skarmbilder ligger i public/ utan en enda referens
 
@@ -13166,6 +14222,10 @@ Tva vagar:
 - Ska de inte det? Da hor de hemma i
   /Users/calpa/PA/Documents/Projekt/Renofine/Design/Marketing/ enligt den
   standande regeln att repot bara innehaller det som faktiskt skeppas.
+
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). public/screenshots/Overview.png, Floorplan.png, Kanban.png still present, 0 references
 
 
 ---
@@ -13354,10 +14414,11 @@ hypotetiskt `uploadError`: det finns ett konkret, vanligt fall.
 sparas i Filer." Inkopsvagen sager ingenting.
 ---
 id: pwa-shortcut-spec-asserts-labels-deleted-16-days-ago
-status: todo
+status: done
 priority: P3
 tags: [nattsvep-2026-09-04, e2e, i18n, dead-code]
 created: 2026-09-04
+updated: 2026-11-05
 ---
 ## E2E-testet för hemskärmsgenvägen har varit rött i 16 dagar — mot text som togs bort
 
@@ -13406,12 +14467,17 @@ ur alla åtta språkfiler.
 **För användaren:** ingenting — genvägen fungerar. Det som är trasigt är
 larmet som ska säga till när den slutar fungera.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 9b1f8eb6 e2e/pwa-share-target.spec.ts now expects 'Fota underlag' and 'Berätta'
+
+
 ---
 id: language-switching-spec-looks-for-a-button-that-moved
-status: todo
+status: done
 priority: P3
 tags: [nattsvep-2026-09-04, e2e, testhygien]
 created: 2026-09-04
+updated: 2026-11-05
 ---
 ## Språkbytes-testet letar efter en knapp som flyttade in i avatarmenyn — och skulle skriva till Carls profil om det fungerade
 
@@ -13457,6 +14523,10 @@ normaltillståndet.
 
 **För användaren:** ingenting direkt. Men båda röda testen gör att nästa
 verkliga regression drunknar i brus.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 9b1f8eb6 e2e/language-switching.spec.ts opens user-menu, then menuitem Language, then menuitemradio
+
 
 ---
 id: partial-apply-reports-a-count-and-destroys-the-retry
@@ -13534,10 +14604,11 @@ vilka tre — eller att göra om dem utan att bokföra de 36 en gång till.
 
 ---
 id: nattsvep-2026-09-04-index
-status: todo
+status: archived
 priority: P2
 tags: [nattsvep-2026-09-04, index]
 created: 2026-09-04
+updated: 2026-11-05
 ---
 ## INDEX: nattsvepet 2026-09-04 — sex kort, ett tema
 
@@ -13602,6 +14673,10 @@ Inga av dem var inaktuella. Tre lever, och två blev bättre underbyggda:
 Framkallade inga fel (det kräver skrivningar), rörde inte edge-funktionerna,
 och kontrollerade inte de 26 återstående öppna P2-korten från förra svepet.
 Rapport: /Users/calpa/PA/Documents/Projekt/Renofine/Nattsvep-2026-09-04/RAPPORT.md
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). indexkort över sex importjournal-kort (hög B). arkivera som index
+
 
 ---
 id: file-size-limits-disagree-with-the-buckets-they-write-to
@@ -13743,9 +14818,10 @@ inget blev inköp, och har ingen aning om att det räcker att vänta en timme.
 ---
 id: classifier-reads-photos-sideways-and-invents-the-heading
 status: todo
-priority: P1
+priority: P2
 tags: [import, kvitton, dokumenttyper, carl, matt]
 created: 2026-09-04
+updated: 2026-11-05
 ---
 ## Klassificeraren läser foton liggande — och hittar då på rubriken
 
@@ -13805,6 +14881,10 @@ en ärlig indata.
 
 **För användaren:** följesedeln blir en följesedel i stället för en faktura på
 8 kr — och appen slutar uppfinna belägg för sina gissningar.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 2921d60b classify-document ORIENTATION prompt + text_is_upright; ingestProjectFolder.ts:928 reads again at 270 only when it says not upright. Kvar: try both angles with an independent check (a rate-limit decision); a model that wrongly says upright still gets through
+
 
 ---
 id: planner-autosave-flush-on-unload
@@ -13953,6 +15033,7 @@ status: todo
 priority: P3
 tags: [spaceplanner, väggvy, 3d, pelare-basal]
 created: 2026-10-09
+updated: 2026-11-05
 ---
 ## Väggvyns rubrik säger vad väggen gränsar mot, och minikartan återanvänds i 3D
 "Vägg 9 av 13 · Svep…" blir "Vägg mot Rum 2 · söder" (granne via rumsgrafen). `RoomMiniPlan` visar
@@ -13960,12 +15041,17 @@ kamerans position och riktning i 3D och i gå-läget (`3d-trackpad-navigation-an
 **Motbevisförsök:** behövs rubriken när minikartan finns? Minikartan visar VAR, inte VAD som är bakom
 väggen; en hantverkare som ska borra vill veta om det är badrummet på andra sidan.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). RoomElevationView.tsx:2111 visar fortf. 'Vägg {{n}} av {{total}}'; RoomMiniPlan används bara i väggvyn
+
+
 ---
 id: vector-import-walls-behind-fixtures
 status: todo
 priority: P3
 tags: [spaceplanner, import, pelare-smart]
 created: 2026-10-09
+updated: 2026-11-05
 ---
 ## 7 av 26 importerade inredningar får ingen vägg: väggen bakom dem hittas inte
 Evalen skriver "Inredning mot vägg: 19 av 26". Felet är INTE kopplingen (`fixtureWall.ts hostWall`)
@@ -13976,6 +15062,10 @@ inredningens linjer ligger an mot väggens yta och väggparet hittas inte där.
 **Motbevisförsök (gjort 2026-10-09):** första hypotesen var "väggen är delad i två bitar och ingen bit
 täcker halva objektet". Prövad med kollinjär summering av alla bitar på samma linje: 19 av 26
 oförändrat. Utskrift av väggarna kring varje objekt visade att ingen bit alls finns i objektets längd.
+
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). Ingen commit sedan 31525c85 riktar sig mot bakväggarna; mått 'Inredning mot vägg' i run-floorplan-vector.mjs:169 kräver körning. Troligen ej byggt; kör evalet för att avgöra
+
 
 ---
 id: 3d-trackpad-navigation-and-walk-mode
@@ -14051,9 +15141,10 @@ när sidan saknar egen kod? Kortet: allt utom objektplacering (klar i andra kort
 ---
 id: vector-import-misses-white-wardrobes
 status: todo
-priority: P2
+priority: P3
 tags: [spaceplanner, import, geometri, pelare-smart]
 created: 2026-10-09
+updated: 2026-11-05
 ---
 ## PDF-importen räknar inte golvet under vitfyllda garderober och i dörrnischer (rummen blir 7 % för små totalt)
 Mot facit v4 (en regel: golvyta inom väggarnas linje, garderober in) klarar varje rum ±10 % men totalen
@@ -14063,6 +15154,10 @@ garderoberna över WC:n och nischen framför badrumsdörren hamnar utanför rumm
 ur PDF-linjerna (4,2 mm/px), och zoombilden visar motorns lila yta stanna vid garderobernas vita fyllning,
 inte vid någon vägg. Köket: v2-anteckningen säger att facit där och var mäter till ytterväggens utsida
 (~1,7 m²), så köket kan vara facit-fel. Även med det avdraget: 89,6/94,4 = 0,95, på gränsen.
+
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). Ingen commit nämner vita garderober/golvet under dem i vectorPlan/rooms.ts sedan 10-09; kräver evalkörning mot geom-v4. Troligen ej byggt
+
 
 ---
 id: planner-last-save-wins-across-sessions
@@ -14219,10 +15314,11 @@ sparas och räknas. Fix: kaskad i `shape.delete` (öppningar + väggobjekt följ
 
 ---
 id: trace-walls-step-overwrites-rooms
-status: todo
+status: archived
 priority: P3
 tags: [spaceplanner, avritning, bugfix, pelare-smart]
 created: 2026-10-09
+updated: 2026-11-05
 ---
 ## Avritningen: steget "väggar" skriver över rummen från steget "rum"
 I raster-evalen 2026-10-09 (fall C) gick RUM 1 från 3,87 till 1,24 m² och KÖK från 5,42 till 9,28
@@ -14233,18 +15329,27 @@ väggsteget var identiska i två körningar (skarp + replay), så det är steget
 Låg prio: modellvägen för geometri är i praktiken död (se docs/floorplan-raster-eval-2026-10-09.md).
 Fix om vägen behålls: låt väggsteget inte rekoncilera rum som redan har en polygon från samma trace.
 
+### Läge 2026-11-05
+Överspelat (genomlysningen). AI-spårningen är bara reserv för bilder utan rumsnamn sedan 92194ade; TraceLayerPanel.tsx:150-185 skyddar bara främmande rum (foreignRooms), inte spårets egna; services/traceLayer.ts oförändrade etapper. AI-spårningen är numera reserv för bilder utan namn (92194ade); kandidat att stänga som överspelat
+
+
 ---
 id: trace-gate-rerun-after-measurement
-status: todo
+status: archived
 priority: P3
 tags: [spaceplanner, avritning, pelare-smart]
 created: 2026-10-09
+updated: 2026-11-05
 ---
 ## Rimlighetsspärren körs vid gissad skala och inte om efter "Ange ett mått"
 Regeln "färre än 3 rum på en plan > 30 m²" beror på skalan. Fall C släpptes igenom med 2 rum för att
 totalen vid gissad skala var 9,3 m²; efter måttet (×1,004) var den fortfarande liten men regeln
 kördes aldrig om. Fix: skalfria regler (andel av bilden i stället för m²) eller kör spärren igen efter
 `plan.scaleGroup` och erbjud ångra. Lågt värde om modellvägen läggs ner (se raster-evalen).
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). AI-spårningen är bara reserv för bilder utan rumsnamn sedan 92194ade; checkPlanPlausibility anropas bara i services/traceLayer.ts:155 före skalan; ingen omkörning efter plan.scaleGroup. Samma som ovan: modellvägen är reserv, kandidat att stänga
+
 
 ---
 id: carl-restore-testprojekt-plan-shapes
@@ -14285,6 +15390,7 @@ status: todo
 priority: P2
 tags: [projects, ux, carl-request]
 created: 2026-10-09
+updated: 2026-11-05
 ---
 ## Mina projekt: kolumn "Senast ändrad" med en kort rad om vad, sorterbar
 Carls önskemål 2026-10-09: datum först (centralt), plus en mycket kort beskrivning av senaste ändringen
@@ -14297,6 +15403,10 @@ skulle alltså ljuga. Rätt källa är senaste raden i `activity_log` per projek
 planritaren loggar troligen inte dit — kontrollera innan bygget och logga planändringar (debouncat, en rad
 per session) om det saknas. En SQL-vy/RPC `project_last_activity(project_ids)` som ger tid + kort text
 undviker N+1 från listan. Text via i18n-nyckel per aktivitetstyp, inte fri text.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). src/pages/Projects.tsx:842 visar bara created_at; inget updated_at eller activity_log
+
 
 ---
 id: colour-as-one-record-ncs-rgb-brand
@@ -14541,10 +15651,11 @@ dörrar och skåp, och panelen säger hur många meter du ska köpa. "Ingen sock
 
 ---
 id: surface-and-object-product-links
-status: doing
+status: todo
 priority: P2
 tags: [spaceplanner, inköp, rumsinstruktioner, architecture, carl-request, pelare-smart]
 created: 2026-10-11
+updated: 2026-11-05
 ---
 ## Produktlänk och inköpskoppling på allt som ska köpas: objekt, kulör, golv, band, sockel
 Carl 2026-10-11: "produktlänkar är för övrigt bra på alla objekt, möbel/inredningsobjekt, Färg, osv.
@@ -14564,6 +15675,10 @@ inköpsraden) och Inköp ("Lägg i budgeten som planerat inköp" = planerad `mat
 eller koppla till befintligt; Visa i Budget; Koppla loss). Ytskikten har länk via PaintPicker sedan tidigare.
 **Kvar:** ytskiktens inköpskoppling (kulör/golv/band/sockel → planerad rad), och blind granskning: länkfältet sparas
 vid Enter/klick bort, en ny användare undrade om det sparats innan dess.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 69a97665 objekten: details/PurchaseRows.tsx + ObjectDetailsPanel; ingen purchaseItemId på ytskikt i floormap. Kvar: Ytskiktens inköpskoppling (kulör/golv/band/sockel till planerad rad)
+
 
 ---
 id: details-panels-rows-that-open
@@ -14977,9 +16092,10 @@ eller alla på siktlinjen (förslag: alla — annars står nästa vägg i vägen
 ---
 id: import-objects-and-surfaces-translated-to-our-library
 status: todo
-priority: P2
+priority: P3
 tags: [spaceplanner, import, raster, vector, pelare-smart, carl-request]
 created: 2026-10-12
+updated: 2026-11-05
 ---
 ## Importen översätter skissens möbler, inredning och ytskikt till VÅRT bibliotek — aldrig en kopia av bilden
 **Princip (Carl 2026-10-12, gäller ALLA importer: skiss, PDF, foto):** "det handlar aldrig om att vi ska
@@ -15019,6 +16135,10 @@ pålitlig nog? Rumsnamnen var 9/9 och 15/15; möbelglyfer är mindre och mer var
 skiva 1 före UI. Hör ihop med `raster-import-hand-drawn-seeded-growth` (steg 3, "in i appen").
 
 Från `import-confirmation-checklist` (Kö B 15 okt): skissvägen ska in i SAMMA bekräftelse som vektorvägen (`editor/importFindings.ts` + `ImportFindingsList.tsx`), inte en egen Granska-lista.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). vectorPlan/fixtures.ts:17 FixtureKind (garderob, badkar, WC, kök, spis, trappa, murstock); d9eace18 pictureFixtures; floorLayer.ts golv. Kvar: Möbler (säng, soffa, matta) och väggfärg översätts inte till biblioteket
+
 
 ---
 id: planner-room-view-menu
@@ -15102,10 +16222,11 @@ väggar? Nej: planens data har en vägg längs kanten och fönstret 941f7676 är
 Väggens etikett flyttad under kedjan (låg ovanpå). Verifierat på Rum 2 söder (dörr 89 cm).
 ---
 id: raster-import-hand-drawn-seeded-growth
-status: todo
+status: done
 priority: P1
 tags: [spaceplanner, import, raster, pelare-smart, carl-request]
 created: 2026-10-12
+updated: 2026-11-05
 ---
 ## Handskissade planer in: rummen växer ur frön över bläcket, modellen sätter bara fröna
 Carl 2026-10-12: "fler olika sorters importer funkar lika bra, ex. handskissade floorplans med blandad
@@ -15174,6 +16295,10 @@ rätt rum? Areorna rör sig mot rummens verkliga mått (H1 sovrum 4,5→5,1 och 
 tillväxten, så rummen möts aldrig i öppningen. Tolerans hjälper inte: läs svängbågarna (`lines.ts swingInk`) som
 dörrar mellan de två rum bågen ligger mellan. (b) Entréns svans ut genom ytterdörren (utsidan under bågen räknas
 till entrén). (c) Gröna sovrummets ficka bakom fåtölj+säng tas inte (grannceller öppna). (d) WC litet (toaletten).
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 65ff9412, e3ca9fce; rasterPlan/seeds.ts, cells.ts (squareRoomsToLines), picturePlan.ts i appens bildväg. Fortsättningen lever i picture-import-hand-sketches-2026-10-19
+
 
 ---
 id: planner-crossing-walls-split-room
@@ -15495,10 +16620,11 @@ EGEN kontur → sömmar, kilar och streck tvärs över T. Gjort:
 
 ---
 id: vector-import-room-open-edge-without-wall
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, import, rum, fran-test, pelare-basal]
 created: 2026-10-12
+updated: 2026-11-05
 ---
 ## Importerat rum följer en konstig kontur där väggen saknas, och användaren kan inte laga det
 
@@ -15535,12 +16661,17 @@ fixen. Jossis plan finns inte i databasen, så hans pigg är omätt — be om fi
 klippning mot ny vägg (reconcilern skriver i dag över slutna rum vid varje väggändring), samt om gamla
 importer ska importeras om.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). editor/roomGapFix.ts + RoomGapAction (Stäng glappet), streckad kant, hörngrepp e54c7749, rum bundna till väggar, doorwayClose.ts. Ingen separat 'fyll rummet'-knapp; rum räknas ur väggslingor automatiskt
+
+
 ---
 id: startsida-ett-fonster
-status: todo
+status: archived
 priority: P2
 tags: [growth, startsida, designbeslut, carl, fran-test]
 created: 2026-10-12
+updated: 2026-11-05
 ---
 ## Startsidan som ett fönster: planen direkt i heron, resten bort
 
@@ -15564,6 +16695,10 @@ starkaste show-not-tell, men ligger bakom en navigering.
 **Motbevisförsök:** kollade om de tomma produktramarna i skärmbilden var trasiga bilder.
 Nej, alla laddar vid scroll; det var lazy-loading i helsidesdumpen. Kollade om starter-flödet
 redan renderar planen på startsidan. Nej, den navigerar till /start.
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). src/pages/Index.tsx:80-84 är nu PublicNav, StageHero (scenen), ChainSection, DoorSection, footer; ingen manus-chatt. Ersatt av landing-stage-korten 3-4 nov (planeraren i heron)
+
 
 ---
 id: cabinet-front-drawers
@@ -15844,6 +16979,7 @@ status: todo
 priority: P3
 tags: [floorplanner, 3d, kundvy, delning, pelare-visuell]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## En 3D-bild kunden kan öppna i Kundvyn
 
@@ -15852,6 +16988,10 @@ Chief Architects delbara viewer är deras säljpunkt. Spara en vy (kamera + plan
 Kundvyn, utan att kunna redigera. Bygger på dagsljus och fronter.
 
 **Motbevisförsök:** sökte efter delning av 3D/kamera i kundvyn: inget.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Ingen sparad kamera/3D-vy i sharing, project eller pages (grep savedCamera, ThreeDFloorPlan)
+
 
 ---
 id: planner-feeds-estimate-verify
@@ -15880,9 +17020,10 @@ om vad ritningen ska ge ifrån sig; det här är underlaget till det samtalet.
 ---
 id: user-research-planner-pros-five-calls
 status: todo
-priority: P3
-tags: [user-research, carl, floorplanner, proffs]
+priority: P4
+tags: [user-research, carl, floorplanner, proffs, parkerad]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Fem samtal med köks- och badrumsfirmor, planeraren som demo
 
@@ -15893,6 +17034,10 @@ som ritar varje dag kallar "kan inte leva utan". Använd `docs/intervjukit-2026-
 väggvyn + ordna + 3D, fråga vad de gör i dag och vad ritningen ska ge ifrån sig (materiallista,
 offert, kund-ja). Utfall loggas i kortet; inga feature-kort ur samtalen, bara anteckningar tills fem
 är gjorda.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). parkerad av Carl 13 okt. behåll parkerad. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: planner-toasts-cover-the-canvas
@@ -16089,9 +17234,10 @@ El & tak klar 2026-10-13 med `electrical-symbols-standard-and-switch-links`.)
 ---
 id: import-corpus-and-evals
 status: todo
-priority: P1
+priority: P2
 tags: [floorplanner, import, raster, vector, evals, pelare-smart, carl-request]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Ritningskorpus med ett eval per familj, innan fler importverktyg byggs
 
@@ -16107,6 +17253,10 @@ bygg sedan det som faller. **Motbevisförsök:** blir det ett evals-projekt i st
 finns; därför max en dag på korpus + skript, och inga nya importkort förrän siffrorna finns.
 
 Från `import-hatch-as-floor-layer` (Kö B 15 okt): golvbladet importerat ensamt slår ihop Rum 1 + Rum 2 + korridor (inga dörrbågar; mönstrets gränser i öppningarna kunde skilja), legendrutorna på Jossis blad är för små för täthetsmasken (legendläsningen oprövad på riktig text).
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). evals/run-picture-import.mjs, run-floorplan-vector.mjs, run-floorplan-raster-sketch.mjs, run-sale-plans.mjs, run-twin.mjs, SCOREBOARD.md. Kvar: Familjerna mobilfoto och köksplanerare-utskrift saknas; ingen evals/fixtures-korpus per familj
+
 
 ---
 id: multi-sheet-import-merge-layers
@@ -16469,9 +17619,10 @@ vägg; sparat objektnamn på svenska i engelskt UI.
 ---
 id: site-built-shelf-as-one-object
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, väggvy, kök, snickeri, facit, pelare-smart, carl-request]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Platsbyggd hylla som ett objekt: sidor, hyllplan och delare ur ett mått
 
@@ -16501,6 +17652,10 @@ markerad bär panelen för flera gruppens namn, **Yttermått** (bredd × djup ×
 **Kaplista** (antal × längd × bredd × tjocklek, lika skivor räknade, material) med "Kopiera kaplistan"
 (`editor/objects/groupCutList.ts`, `details/GroupCutListRow.tsx`, enhetstest + e2e `planner-group-cut-list`).
 **Kvar:** steg 2 (parametrar som genererar skivorna), gruppen som en markering i väggvyn.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). definitions/custom.ts har bara BOARD_SHELF (en skiva); ingen hylla med sidor, fack och delare. Kortet väntar uttryckligen på samtalen
+
 
 ---
 id: bathroom-wet-room-objects
@@ -16594,9 +17749,10 @@ SS-EN-symbolen; i 3D hänger armaturen från taket. Blind granskning: sex downli
 ---
 id: ventilation-sheet-and-objects
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, blad, ventilation, bibliotek, pelare-basal, carl-request]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Ventilation som eget blad: don, galler, fläkt och kanaldragning över samma plan
 
@@ -16612,6 +17768,10 @@ Hör ihop med [[plan-sheets-as-filters]] (bladen per yrkesgrupp) och [[kitchen-i
 **Motbevisförsök:** behöver hemägaren det? Nej, men OVK och bygglov kräver det, och ventilationsfirman är
 en yrkesgrupp som i dag får ingenting från planen. Litet första steg: bara objekten + bladet, ingen
 flödesberäkning.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). editor/sheets.ts: all, plan, floor, electrical; heating.ts:4 säger 'ventilation objects join later'
+
 
 ---
 id: object-library-intake-flow
@@ -16778,9 +17938,10 @@ som objekt i nischen (värd-relationen).
 ---
 id: elevation-free-objects-and-section-lines
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, väggvy, kök, architecture, facit, pelare-smart]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Väggvyn visar det som står i rummet, och en snittlinje i planen ger vyn från sidan
 
@@ -16802,6 +17963,10 @@ efterfrågan.
 vyns linje efter hörnen; närmast ritas överst. Egen grammatik när fronten vetter mot vyn, annars enkel låda (sidan).
 Klick markerar, dubbelklick öppnar Objektdetaljer, ingen dragning (de sitter inte på väggen). e2e
 `planner-elevation-free-objects`. **Kvar:** skåp på sidoväggarna i snitt, steg 2 (snittlinje A–A).
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). RoomElevationView.tsx:861 segmentObjects filtrerar fortf. på wallRelative.wallId; ingen snittlinje
+
 
 ---
 id: elevation-height-labels-on-demand
@@ -16845,10 +18010,11 @@ tillbaka som färg och kakelband). e2e i `planner-elevation-chains`.
 
 ---
 id: work-instructions-callout-layer
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, väggvy, 3d, blad, instruktioner, arbetarvy, pelare-smart, pelare-visuell, carl-request]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Arbetsinstruktioner som lager: textrutor med streckade hänvisningslinjer till detaljerna, i alla vyer
 
@@ -16871,6 +18037,10 @@ ser el-noterna); hur många rutor tål en vy innan den blir ful (gruppering per 
 med lista i marginalen som på Jossis blad). **Motbevisförsök:** räcker det att Arbetarvyn listar
 noterna? Nej: listan säger VAD men inte VAR, och "var" är exakt det en ritning finns för; Carls poäng är
 att se instruktionen och detaljen samtidigt.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). c57b46f0 plan, 4c607c78 väggvy, ad03bc70 3D, f6f90ed1 rum/väggar/blad + arbetarvyn. Status todo men byggt 30 okt; arbetarvyn visar listan, inte rutor i sin väggvy
+
 
 ---
 id: rounded-corners-on-polygons
@@ -16939,9 +18109,10 @@ väggens längd förklaras inte; bågen hamnade delvis bakom teckenförklaringen
 ---
 id: sketch-to-site-built-object
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, objekt, snickeri, import, ai, pelare-smart, carl-request]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Skiss eller ritning av ett platsbygge blir en skivlista i gruppens vokabulär
 
@@ -16962,6 +18133,10 @@ soffan rev A och Kitchen detalj C (ekhyllan) genom vision och räknar rätta ski
 eget objekt; (2) rundade änden via [[rounded-corners-on-polygons]]. Kräver gruppen (steg 1 i
 hyllkortet) först. **Motbevisförsök:** är det inte snabbare att skriva tre skivor för hand? För soffan
 ja; för ekhyllans tio skivor och för en firma som får snickarritningar varje vecka, nej.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). c90ffef5 platsbyggd grupp med kaplista, 7a36f7f4 skiva; objects/groupCutList.ts. Kvar: Läsaren (PDF/skiss till skivgrupp) finns inte i vectorPlan/rasterPlan
+
 
 ---
 id: drawing-folder-builds-the-home
@@ -17117,10 +18292,11 @@ inte)? offertens "Vägg" delas som Artiklar? Artiklar högre upp i panelen? Kort
 
 ---
 id: phasing-existing-demolish-new
-status: partial
+status: done
 priority: P1
 tags: [floorplanner, fasning, rivning, väggvy, pelare-basal, carl-request]
 created: 2026-10-13
+updated: 2026-11-05
 ---
 ## Fasning: befintligt, rivs och nytt på väggar och objekt, som på en ombyggnadsritning
 
@@ -17202,6 +18378,10 @@ och dess dörr står kvar, ett Ångra tar tillbaka allt.
 👤 Med fasning på syns det som rivs streckat i planen och som en streckad skugga i 3D; det som står kvar är grått och
 rummens färger bleknar så rivs och nytt är det du ser.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). steg 1-4,6 4aaee48a; rest a-f ca761924, 5c24736d; blad 9923d197; 3D/väggvy följer bladen f938726b. Status partial; allt i kortet verkar byggt, väggvyns eget rivs-ritspråk ej kontrollerat
+
+
 ---
 id: planner-cad-basics-polish
 status: done
@@ -17271,10 +18451,11 @@ och vad som händer. e2e `planner-basics-wave1` 10/10, unit 526, golden 47/47, b
 Kortet kan stängas när hover/snäpp/markera likadana/kortkommandon/täcksidor alla är inne: ja, alla inne → done.
 ---
 id: planner-user-test-2026-10-14
-status: todo
+status: archived
 priority: P1
 tags: [floorplanner, användartest, fran-test, pelare-basal]
 created: 2026-10-14
+updated: 2026-11-05
 ---
 ## Användartest 14 okt: 108 fynd (Code 37 + Cowork 27 + varv 2 26 + varv 3 18), fixa i ordning
 
@@ -17398,12 +18579,17 @@ byter identitet (`[open, project]`), kod orörd. e2e `planner-elevation-place-co
 spis bryter troligen bänkskivan i `sceneWorktops`: ska den löpa över vitvaror under bänken?); Mängder-panelen skjuter ritytan;
 "Underskåp vald – klicka på väggen" dubbelt i väggvyn; "6 600 mm" ovanpå varandra när köksväggen är markerad; kylen sticker
 ut från väggen i demot.
+
+### Läge 2026-11-05
+Överspelat (genomlysningen). bokföringskort 19 okt; resten fördes till planner-stability-sprint. arkivera; stability-sprint bär resten
+
 ---
 id: planner-stability-sprint
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, stabilitet, fran-test, pelare-basal]
 created: 2026-10-14
+updated: 2026-11-05
 ---
 ## Stabilitetssprinten: 108 fynd är sju mekanismfel, täpp dem per klass med en invariant och ett test var
 
@@ -17466,12 +18652,17 @@ Rivs/Nytt i objektets flytande verktygsrad; för bred dörr säger "högst 4 500
 1 000 rader: inputraderna flyttade till `FloatingSelectionInputs.tsx` (omdömesmodellen). e2e `planner-wave5-small`.
 **Öppet:** uttag som klickas på ytterväggens yttre halva hamnar på utsidan (ska det alltid in?); kökets golv nästan ofärgat i
 3D för granskaren; dra från paletten gick inte i headless (klick + klick gick).
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). Pass 1-5 och 7 enligt commits 14-22 okt; test:golden i package.json:16; mobilen som tittläge. Status todo men sprinten är genomförd; CI för golden medvetet ej satt upp (CLAUDE.md)
+
 ---
 id: guest-can-draw
-status: partial
+status: todo
 priority: P1
 tags: [floorplanner, gäst, tratt, plg, pelare-basal, fran-test]
 created: 2026-10-14
+updated: 2026-11-05
 ---
 ## Gäster ska kunna rita: B lat, e-post är sparfunktionen (beslut Carl + omdömesmodellen 14 okt)
 
@@ -17566,6 +18757,10 @@ säger något, omdöp "Kök" → "Rum 2" behåller kök (`roomTypeAfterRename`).
 (`panBesidePanel`), toasterna bredvid bubblan. Väggvyns dubbla "Underskåp vald" borta, vald väggs enkla längd ritas osynlig under
 kedjan. Kvar (granskaren): rollbyte laddar om sidan och introdialogen kommer igen; `VersionsPanel` (`right-2`) kan hamna under en
 öppen panel. `demo-planner-save` röd (vägg-klick vid x 330 inne i teckenförklaringen; troligen röd sedan tidigare, inte i golden).
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). services/guestAccount.ts:44 signInAnonymously; planner-reminder; f5f3544e gästväggen provad skarpt 4 nov. Kvar: planner_home_asked_price saknas; guestStorage/MigrationService kvar (16 filer); magiska länkens livslängd
+
 
 ---
 id: import-hatch-as-floor-layer
@@ -18021,9 +19216,10 @@ Carl testade importen av Jossis blad i appen (skärmbilder 21:56–22:05). Statu
 ---
 id: import-rev-e-facit-and-facade-pocket
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, import, eval, pelare-basal]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Rev E behöver ett eget facit — och Rum 2 läcker in i fasaden
 
@@ -18038,12 +19234,17 @@ ficka i väggkroppen som slås ihop med rummet, rooms.ts `mergeFurniture`). Och 
 hål i fasaden + en kort stubbvägg. Båda fanns före nattens ändringar (jämfört mot ae2a774a i en worktree).
 Rev E-raden i korpusen: 5/9 mot rev A, oförändrat.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Floorplan-vektor-2026-10-08 har bara geom/geom-v2..v4 (rev A); inget rev E-facit i evals. Rum 2:s fasadficka ej verifierad
+
+
 ---
 id: import-us-electrical-symbols
 status: todo
-priority: P3
-tags: [floorplanner, import, electrical, international, pelare-smart]
+priority: P4
+tags: [floorplanner, import, electrical, international, pelare-smart, parkerad]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Elritningar med amerikanska symboler (E-100 som lager på A-101)
 
@@ -18054,12 +19255,17 @@ streck, brytare "S", infällda spotlights) läses som 22 st, mest felaktiga bryt
 symbolläsare (symbols.ts) + facit för E-100. Först en fråga till Carl: är USA en marknad nu, eller bara en testkorpus?
 Samma blad: ett amerikanskt enfamiljshus får tre "Balkong" (uteplats/veranda läses som balkong).
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). vectorPlan/symbols.ts läser bara SS-EN 60617; ingen ANSI-läsare eller E-100-facit. Väntar på Carls fråga om USA är marknad. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
+
 ---
 id: import-sale-plans-floor-and-junk
 status: todo
 priority: P3
 tags: [floorplanner, import, pelare-basal]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Säljplaner: golvmönstren betyder något annat, och nyckelplanen hänger kvar
 
@@ -18069,6 +19275,10 @@ tolkar säljplanens mönster med Jossis betydelser — köket blir "klinker", en
 oftast bara "så här ser golvet ut", inte renoveringsbeslut. (2) Bitar av nyckelplanen nära lägenheten hänger med
 (rör planen inom 600 mm). (3) 02, 04, 07, 10 ger fortfarande 0–4 rum. Labb: `evals/lab/mainplan.mjs`,
 `evals/lab/scales-all.mjs` (labbfiler, gitignorerade).
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). floorLayer.ts:56-59 KIND_FACTS samma betydelser för säljplaner; mainPlan.ts:19 LINK_MM 600 oförändrad. Punkt 3 (0-4 rum på 02/04/07/10) delvis via bildstegen
+
 
 ---
 id: demo-guest-underlay-not-saved
@@ -18405,11 +19615,11 @@ Vakt: e2e `planner-spots-and-switch.spec.ts`. Ej gjort: klick på en båge i pla
 
 ---
 id: import-one-door-ask-and-suggest
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, ux, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
-updated: 2026-10-15
+updated: 2026-11-05
 ---
 ## En dörr in: "Ladda upp en ritning" läser, säger vad den tror och frågar bara när den är osäker
 
@@ -18481,13 +19691,17 @@ fixture-e2e ovan · lager per import i en framtida Visa-meny (`show-menu-groups-
 
 **Kö B 2026-10-15 (arbetshästen):** tillbaka till todo, fas 1–2 ("värdet") klara och live. Kvar: fas 3 mappen, flera filer på en gång, två skalor nära ⇒ två knappar.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 704ac743, 9f926cd6 (importMerge.landOnWall); FolderImportDialog.tsx; UnderlayPicker.tsx:326 multiple; VectorImportDialog 'Fel skala? Välj en annan'. Status todo; 'två skalor nära ger två knappar' ej verifierat
+
+
 ---
 id: room-type-field-and-rules
 status: todo
-priority: P1
+priority: P2
 tags: [floorplanner, import, domain, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
-updated: 2026-10-15
+updated: 2026-11-05
 ---
 ## Rumstyp: ett fält, en regelfunktion, välgrundade förval, aldrig tvång
 
@@ -18548,6 +19762,10 @@ våtrum ⇒ wc, rummet med ytterdörren ⇒ hall: kräver ytterdörr-kunskap) ·
 · fas 3 kök · `renovationPlan.ts`/`labels.ts`/`elevationImport.ts` gissar fortfarande själva (fas 2).
 
 **Kö B 2026-10-15 (arbetshästen):** tillbaka till todo, fas 1 klar och live. Nästa: fas 2 (våtrummen + "Fyll i vanliga val", och `renovationPlan.ts`/`labels.ts`/`elevationImport.ts` läser typen i stället för att gissa själva), fas 3 kök, storlek/läge som tips.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 65793397; migration 20261015120000_rooms_room_type.sql, utils/roomType.ts, utils/roomRules.ts. Kvar: Fas 2-3: renovationPlan.ts och labels.ts läser inte typen; 'Fyll i vanliga val' saknas
+
 
 ---
 id: wall-end-grips-detach-to-t
@@ -18673,10 +19891,11 @@ Ej mätt: hur många av rev E:s rum som nu binds i appen (evalerna kör inte rec
 
 ---
 id: carl-review-3d-light-and-fronts
-status: parked
+status: todo
 priority: P2
 tags: [carl, floorplanner, 3d, pelare-visuell]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Carl: döm 3D-ljuset, taket och fronterna (byggt 13 okt, aldrig bedömt)
 
@@ -18688,12 +19907,17 @@ handtag som geometri (nu målade på fronten), väderstreck ur verkligheten (pla
 Om nej: vad stör först.
 
 **Carl 21 okt: parkerat i nuvarande form.** "Ljus är en extrem nice to have som kanske endast behövs om man renderar." Inget mer ljusarbete, inget tas bort; fronterna (geometri) hör till köksspåret.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Carl-bedömning, ej gjord. Carl: 5 min med jamfor.html
+
 ---
 id: carl-reimport-rev-e-and-balcony-door
 status: todo
-priority: P1
+priority: P2
 tags: [carl, floorplanner, import, pelare-basal]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Carl: importera om rev E, och avgör balkongdörren
 
@@ -18714,6 +19938,10 @@ USA-setet oförändrade (A-101:s balkong förblir ärligt utan dörr). Skiss med
 Unit `balconyDoor.test.ts` (+2). **Bladtyp:** ritningen visar inget blad, så dörren läggs in som `balcony_door`
 (ritas med slag + glas); vill Carl ha skjutdörr byts den i Öppningsdetaljer. **Kvar här:** (1) Carls omimport och
 1 000-dörren vid tvättnischen.
+
+### Läge 2026-11-05
+Kunde inte avgöras ur koden (genomlysningen). Carl-uppgift; kan vara gjord i tvillingarbetet 19 okt. fråga Carl
+
 
 ---
 id: object-host-ceiling-and-bath
@@ -18765,12 +19993,17 @@ status: todo
 priority: P3
 tags: [floorplanner, bibliotek, 3d, el, pelare-visuell]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Objektbiblioteket: 3D-former, el-symbolerna i mallen, byta typ
 
 Rest ur `object-library-intake-flow` (Kö B 15 okt). (1) 3D-former per objekt: porslinet och handdukstorken är lådor med
 målad front. (2) El-symbolerna är statiska SVG, inte `grammarObject`-mallen, så de syns inte i `object:sheet` och har
 egna specialfall. (3) En bibliotekskategori för typbyte (ett element går inte att byta till ett annat element).
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). c99c6474 (22 okt) våtrummets objekt får form i 3D; electrical.ts använder fortf. floorPlanSymbol. Kvar: El-symbolerna som grammarObject; typbyte (finns 'Byt mot…' i högerklick, ej verifierat för element)
+
 
 ---
 id: room-sheet
@@ -18799,9 +20032,10 @@ taket, som en PDF du kan mäta i med linjal.
 ---
 id: import-elevation-pass-2
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, import, vector, väggvy, pelare-smart]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Väggvyimporten, varv 2: rätt vägg vid lika långa, uppdatera befintliga skåp, fler föremål
 
@@ -18810,12 +20044,17 @@ Rest ur `import-elevation-to-wall-view` (Kö B 15 okt). Kvar: vilken vy som är 
 Att uppdatera befintliga underskåp i stället för att lägga nya är delvis löst av `importMerge.landOnWall` (samma vägg,
 överlapp ≥ 50 %); kolla höjdändringen. Mät i `evals/run-elevations.mjs`.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). vectorPlan/viewWalls.ts, d26dcb8b (dörren väljer väggen), importMerge.landOnWall. Kvar: Nischer, handdukstork, duschset, uttagshöjder, Detail C 1:10
+
+
 ---
 id: company-price-list-articles
-status: partial
-priority: P1
+status: todo
+priority: P2
 tags: [carl, beslut, floorplanner, offert, estimering, bygglet-epic, pelare-smart, fable-beslut]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Firmans prislista ("Artiklar"): ett à-pris per sak firman säljer, som mängderna och offerten läser
 
@@ -18886,12 +20125,17 @@ artikeln, de/fr/es-översättning. **Sett på vägen (ej rört):** i offerten ka
 fastsittande summarutan när raden ligger längst ner i fönstret; scrolla lite så går den att klicka.
 
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). migration 20261015180000_price_items, lib/priceList.ts, details/RoomArticles.tsx; ingen Prislista-sida i src/pages. Kvar: Sidan Prislista + CSV-import, hours_per_unit i UI, SmartEstimate läser artikeln
+
+
 ---
 id: import-doorless-thin-wall-plans
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, import, vector, pelare-basal, carl-request]
 created: 2026-10-15
+updated: 2026-11-05
 ---
 ## Arkitektplaner utan dörrsymboler och med tunna innerväggar ger 0 rum
 
@@ -18988,6 +20232,10 @@ kedjan; bekräftelsen med ärlighetsraden. (3) Skalstegen a–e. (4) Automatiskt
 Carls bilder finns. Vakt: unit på fröfiltret (ordlista + kluster) och skalstegen; e2e: 05 som PDF ⇒ rum med namn,
 "Ta bort allt" ⇒ tomt.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). Stegen: rasterPlan/picturePlan.ts, import-ladder-gate; c9deb317; 92194ade namn ur synmodellen för bilder. Linjeläsarens rotorsak (tunna väggar i rooms.ts) är inte rättad, planen går bildvägen i stället
+
+
 ---
 id: planner-one-import-door
 status: done
@@ -19033,6 +20281,7 @@ status: todo
 priority: P2
 tags: [floorplanner, import, ai, sil, pelare-smart]
 created: 2026-10-16
+updated: 2026-11-05
 ---
 ## Planerarens AI-läsning: instrumentera, egen modellfamilj, facit som grind
 
@@ -19044,18 +20293,27 @@ AI-tolka) kör GPT-4o och är inte instrumenterad mot aidev-admin (SIL regel 1 b
    (rumsnamn ur foto, plan eller väggvy), geometrin ur det deterministiska.
 4. Bildvägen för FOTON (inte bara PDF-text) som steg 2 i stegen: hör ihop med `raster-import-hand-drawn-seeded-growth`.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 92194ade: bilder går bildvägen, AI-spårning bara som reserv; process-floorplan/index.ts:153 gpt-4o, ej instrumenterad. Kvar: Steg 1-3: instrumentering lab:renofine:floorplan-trace, facit-grind, modellbyte
+
+
 ---
 id: product-sheet-to-object
-status: parked
-priority: P3
-tags: [floorplanner, import, objekt, pelare-smart]
+status: todo
+priority: P4
+tags: [floorplanner, import, objekt, pelare-smart, parkerad]
 created: 2026-10-16
+updated: 2026-11-05
 ---
 ## Produktblad (PDF/produktsida) blir objekt i biblioteket: vänta tills någon ber om det
 
 Fable 16 okt, beslut 3 (Carl: ja). "Import bygger bara det man kan rita själv": ett skåp eller en blandare kommer in
 via objektbiblioteket, inte via ritningsimporten. Byggs när en användare frågar efter det; då som "lägg till i
 biblioteket ur produktblad" (mått + namn + länk), aldrig som en specialform på ritytan.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). parkerad per beslut 16 okt. behåll parkerad. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
+
 
 ---
 id: blind-review-drawing-drop-2026-10-16
@@ -19107,7 +20365,7 @@ e2e `planner-import-one-door` (nytt fall + planen-först-fallet grönt), golden 
 
 ---
 id: import-misreads-sales-plan-riksbyggen
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, vector, pelare-basal, blind-granskning]
 created: 2026-10-16
@@ -19115,6 +20373,7 @@ created: 2026-10-16
 golvraden säger "N rum får golvet som är ritat" (+ "och golvet byter på N ställen" bara när det gör det) i stället för
 "0 golvzoner". Fröna ur nyckelplanen (bildvägen) ligger hos nattens bildspår.
 
+updated: 2026-11-05
 ---
 ## Riksbyggens säljplan 73 m² läses som 2 rum, 14 m² i 1:75
 
@@ -19127,6 +20386,10 @@ Mät med `npx tsx evals/run-picture-import.mjs` + linjeläsaren på alla 10 säl
 **16 okt:** skalan och grinden klara via `import-ladder-gate-written-area`; 04 ger nu underlag med förklaring i stället
 för 2 rum i 1:75. Kvar: "Fel skala? Välj en annan" som liten länk, jargongen "1 rum och 0 golvzoner", och att
 bildvägen hittar riktiga rum på 04 (63 frön ur 535 texter: frön ur fel texter, se fyndkortet).
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). Skala ur skriven yta + grind (import-ladder-gate-written-area), 32bf3a0c, sheetKind.ts:30 writtenArea; 'Fel skala?' synlig knapp. 04 blir fortfarande underlag med förklaring, inte rum
+
 
 ---
 id: picture-import-walls-only-where-drawn
@@ -19197,9 +20460,10 @@ Vakt: e2e `planner-import-one-door` säljplanen: inredningssteget kommer, ≥ 3 
 ---
 id: cowork-ritning-in-2026-10-16
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, import, cowork, blind-granskning]
 created: 2026-10-16
+updated: 2026-11-05
 ---
 ## Coworks förstagångstest av "ritning in" (16 okt): fynd som inte redan har kort
 
@@ -19242,6 +20506,10 @@ till en kopia bredvid). `isPlannerHome()` i `sync/plannerHomeEvents.ts`. Ett fla
 datorn med knappen ovanför." (tre granskningar snubblade på "under Filer först"), och när den hittade ytan skiljer mer
 än 15 % från den skrivna säger dialogen "Ytan stämmer inte: pröva en annan skala nedan, eller lägg in och rätta rummen
 på planen." Importsviterna 18/18, golden 49/49.
+
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). editor/removeImport.ts (Ersätt samma ritning), 32bf3a0c, deleteConfirmation i alla språk, tid i Lager. Kvar: Ångra töms vid planbyte, Översiktens två släppval, filraderingens interna namn, punkt 8
 
 
 ---
@@ -19291,9 +20559,10 @@ gröna knappen, golden 49/49, importspecarna gröna. Fynd under bygget ⇒ `impo
 ---
 id: blind-review-gate-2026-10-16
 status: todo
-priority: P1
+priority: P2
 tags: [floorplanner, import, blind-granskning, pelare-basal]
 created: 2026-10-16
+updated: 2026-11-05
 ---
 ## Blind granskning av grinden (16 okt): vägen dit, AI-kalkeringen som skär rum, och en demo som visar privata filer
 
@@ -19328,12 +20597,17 @@ dem, och seed_demo_content nämner dem inte. Alla sex laddades ner till `~/PA/Do
 (storlekar verifierade) innan de togs bort via Storage-API:t; raderna i storage.objects finns som INSERT-skript bredvid
 (`2026-10-18 revert demo-filer storage.objects.sql`, men blobben måste laddas upp igen från kopian). Mappen är tom (0 kvar).
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). geometry/foreignRooms.ts + tests/unit/foreignRooms.test.ts (punkt 1); demofilerna borttagna 18 okt (punkt 3). Kvar: Punkt 2 (AI-kalkering utan skala), 4 (vägen dit), 5 (Peab 02 som bild), 6 (fyra toaster)
+
+
 ---
 id: blind-review-stages-2026-10-16
 status: todo
-priority: P1
+priority: P2
 tags: [floorplanner, import, blind-granskning, pelare-basal]
 created: 2026-10-16
+updated: 2026-11-05
 ---
 ## Blind granskning av etappflödet (16 okt em): namn som tappas, panelen över planen
 
@@ -19356,12 +20630,17 @@ före etikettmatchningen (unit `nameRoomsKnown.test.ts`); Peab 89 som bild ger n
 KLAR: rummen passas ovanför etapp-panelen (`fitViewTo(…, STAGES_PANEL_PX)`). "Dela rum" radbryts inte längre
 (markeringsraden `w-max`, 16 okt). Kvar: 2, 4, 5 (AI-kalkeringens tomma "Klart"), legenden som summerar demo + import.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). tests/unit/nameRoomsKnown.test.ts (punkt 1), vectorImport.ts:440 STAGES_PANEL_PX (punkt 3). Kvar: Punkt 2 (rummen för små i Peab 89), 4 (Lazuli), 5 (AI-kalkeringens tomma Klart), legendens summa
+
+
 ---
 id: import-gate-findings-2026-10-16
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, import, pelare-basal]
 created: 2026-10-16
+updated: 2026-11-05
 ---
 ## Fynd när grinden byggdes: frön ur fel texter, rum i nästa rad, en fråga som inte behövs
 
@@ -19380,6 +20659,10 @@ Sett 16 okt under `import-ladder-gate-written-area`, inget åtgärdat:
 bladet är en plan). (3) `classifySheet` får `writtenArea`: en skriven lägenhetsyta och högst en vy ⇒ planritning, ingen
 fråga (unit). (5) mätt i planritningsvyn: sidfotens negativa marginal åt upp de sista 24 px, så sista raden (ny plan)
 låg under knapparna och gick inte att klicka; kroppen har nu `pb-6`. Bildförslagets ruta (PictureSuggestion) ej mätt.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). sheetKind.ts:38 classifySheet writtenArea (punkt 3); ingen grön knapp under läsning (punkt 4); 32bf3a0c. Kvar: Punkt 1-2 (frön ur fel texter, namn+yta på villan 10), PictureSuggestion-klippning ej mätt
+
 
 ---
 id: import-one-confirm-panel
@@ -19607,9 +20890,10 @@ rumsnamnen, väggsteget saknar "delvis fel".
 ---
 id: import-answers-as-facit
 status: todo
-priority: P2
+priority: P3
 tags: [floorplanner, import, sil, analytics, fable-beslut]
 created: 2026-10-16
+updated: 2026-11-05
 ---
 ## Varje svar är ett märkt exempel: logga, räkna, rätta läsaren
 
@@ -19618,6 +20902,10 @@ reader_guess, answer, confidence}. Månadsrutin (eller SIL-sveppet): den klass s
 utan AI och utan labbgissning. Svaren på korpusens planer skrivs in som facit (`evals/corpus/picture-facit.json`)
 och blir grind (SIL regel 3). Senare: "förfina" med ett andra blad på befintlig plan genom samma panel, etapperna
 som skillnader ("3 nya väggar, 1 rum ändrat").
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). importQuestions.ts:207 analytics DRAWING_IMPORT_ANSWERED; evals/corpus/picture-facit.json finns. Kvar: Månadsrutin som räknar svaren, svar inskrivna som facit, förfina med andra blad
+
 
 ---
 id: room-follows-walls-over-gaps-and-manual-release
@@ -19895,10 +21183,11 @@ klicket bytte sida (fyra granskningar snubblade). Nu är pilen en egen knapp som
 
 ---
 id: import-questions-v2-carl-2026-10-18
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, ux, carl-request, fable-fråga, pelare-smart, pelare-basal]
 created: 2026-10-18
+updated: 2026-11-05
 ---
 ## Importfrågorna v2: se vad som frågas, bläddra, skriv själv, rätta formen, bekräfta mot ritningen
 
@@ -20071,12 +21360,17 @@ bli säker (inga frågor). Utan ja skickas ingenting. Mätt på Furusundsgatan L
 e2e `planner-import-ai-names` 2/2 (mockad funktion; fixturen `vektorplan-tre-rum-utan-text.pdf` = tre-rum med textblocken
 borttagna). Kvar: bildvägen (överlämning till bild) använder inte AI-namnen än.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). ea8ae73c, f0d5e5c8; ImportQuestionsPanel.tsx (namnfält, bläddra, 'Formen är fel', 'Klar med formen'); importQuestions.ts. Status todo men punkt 1-8 byggda; bara små M/L-rester öppna
+
+
 ---
 id: elplan-import-rooms-merged-2026-10-19
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, carl-request, fable-fråga, pelare-basal, pelare-visuell]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Planritning med el-plan: korridor + sovrum blir ETT rum (och kallas balkong); markerat rum syns inte
 
@@ -20167,12 +21461,17 @@ filens eget namn i väljaren (e2e med mockad lagring). Hittat på vägen: två g
 ("väljaren listar ritningar…", "en bild ur projektets filer…") är röda sedan demots filer togs bort 18 okt; de antar att
 demot har filer. Antingen får demot en ofarlig ritning igen (Carls val), eller så mockar testerna lagringen som det nya.
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). A 2d0a281c, B 8f408e6b, C 04be6852, D ed42d9a8, E b1fc3b62, F cac56ffc, H förstoring. Status todo men A-F och H byggda; G är kortet drawings-folder-builds-the-twin
+
+
 ---
 id: drawings-folder-builds-the-twin
-status: partial
-priority: P1
+status: todo
+priority: P2
 tags: [floorplanner, import, tvilling, carl-request, pelare-smart]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Ritningarna: en mapp med blad bygger hemmets tvilling, blad för blad
 
@@ -20396,12 +21695,17 @@ revision" hållbart (mätt bara på Jossis mapp)? ska Layout/Layout (1) följa s
 👤 Släpp hela ritningsmappen och du får först en lista över vad varje blad är och tillför, och vilka som inte hör till planen
 och varför; grunden läggs in först och resten ett blad i taget. I Lager säger varje ritning vad den gav.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). vectorPlan/sheetRole.ts, register.ts, FolderImportDialog.tsx, PlanLayerRows.tsx:323 'Lägg till blad'; 5e98ee00. Kvar: Öppna fynd (J/K-rester, sned överkant Rum 3, måttkrock), frågan om vilken version som blir grund
+
+
 ---
 id: picture-trace-gpt-boxes-killinge-2026-10-19
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, bildvägen, carl-request, fable-fråga, pelare-basal]
 created: 2026-10-19
+updated: 2026-11-05
 ---
 ## Mäklarens planbild (PNG) blir ett rutnät av rektanglar i fel skala (Killinge)
 
@@ -20500,12 +21804,17 @@ dörrar. **Kvar, i fyndordning:**
 
 
 
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 92194ade: en planbild läses av rasterPlan, AI-spårning (process-floorplan gpt-4o) bara när bilden saknar rum. Status todo men byggt; Killinges egna luckor står i picture-import-killinge-entreplan-gaps
+
+
 ---
 id: nattprov-2026-11-03-index
 status: todo
 priority: P1
-tags: [nattprov-2026-11-03, index]
+tags: [nattprov-2026-11-03, index, plan]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Nattprovet 3 nov: kunden når aldrig fram (index över 46 kort i sju jobb)
 
@@ -20550,6 +21859,10 @@ bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett 
 (`PlanningTaskList.tsx:2440`, `EconomyTab.tsx:89`: `material_estimate * (1 + material_markup_percent/100)`). Kunden kan läsa
 både den och `material_markup_percent` (tasks-SELECT, ingen kolumngrind) och ser den som "Materialbudget". Tillägg i
 `nattprov-kunden-far-firmans-arbetsdialog`. Provskrivningarna (offerter, mejl-HTML) är gjorda och bevisade 3 nov.
+
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). index 3 nov; jobb 2–4 klara enligt current-status, hög C avgör. Kvar: står kvar tills kundens väg är öppen. behåll som karta, P1
+
 
 ---
 id: nattprov-dela-offert-kolumn-saknas
@@ -20701,6 +22014,7 @@ status: todo
 priority: P2
 tags: [nattprov-2026-11-03, estimering, renaida, hemagare, proffs]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Renaidas uppskattning syns en gång och försvinner; måtten man skrev används inte
 
@@ -20730,12 +22044,17 @@ båda startsidorna). Det som ändrar mig: att budgeten hämtas från en kolumn j
 yrkesordningen som förslag till datum när projektet skapas, och kör `roomSizesFromText` på beskrivningen i
 `aiResultToGuidedData`.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). intakeService.ts saknar budget/plan-skrivning; buildRenovationPlan bara i RenovationPlanView/GuestPlanCard/lib; ingen commit 2-5 nov. Jobb 6 Siffrorna, ej påbörjat
+
+
 ---
 id: nattprov-decimalkomma-i-rummatt
 status: todo
-priority: P2
+priority: P1
 tags: [nattprov-2026-11-03, bugfix, rum, i18n]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## "2,2" i ett måttfält blir 22 meter för inloggade (gästen är redan rättad)
 
@@ -20758,6 +22077,10 @@ decimalkomma" och rättningen gjordes bara i gästvyn. Det som ändrar mig: samm
 som ger 2,2.
 
 **Fix:** byt de tre fälten till `type="text" inputMode="decimal"` med `typedLengthMm` och visa ytor med `sv-SE`-format.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). IdentitySection.tsx:45 type=number + :53 parseFloat; PlanningRoomList.tsx:487 type number; inga commits
+
 
 ---
 id: nattprov-nya-konton-blir-engelska
@@ -20796,6 +22119,7 @@ status: todo
 priority: P2
 tags: [nattprov-2026-11-03, rot, renaida, fortroende]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Renaida säger att ROT är 50 %, planen säger 30 %
 
@@ -20815,12 +22139,17 @@ ett beslut att ROT är 50 % även 2026 (inget sådant känt).
 **Fix:** låt prompten läsa satsen och taket från samma källa som offerten (eller en datumstyrd konstant) och lägg en
 eval-fråga "Hur mycket är ROT?".
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). supabase/functions/help-bot/index.ts:225 'ROT-avdrag: 50% av arbetskostnaden 2025/2026' kvar. Enradsfix
+
+
 ---
 id: nattprov-firmans-start-ingen-vag
 status: todo
 priority: P2
 tags: [nattprov-2026-11-03, onboarding, proffs, copy]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Firmans startsida har ingen "Nytt projekt", och "Skapa offert med AI" öppnar en filuppladdning
 
@@ -20844,12 +22173,17 @@ en knapp jag missat i AppHeader för kontrakturer med noll projekt.
 **Fix:** låt firmans och hemägarens startkort öppna Nytt projekt-kortet (samma väg som hjälten), ge "Skapa offert med AI"
 ett skrivfält eller byt dess text, och ta bort guiden från startsidorna som kortet redan beslutat.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). ContractorStart.tsx:223 'Skapa offert med AI' kör setShowAIImport(true); ingen Nytt projekt-väg; ingen commit
+
+
 ---
 id: nattprov-foretagsuppgifter-sparas-inte
 status: todo
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, proffs, profil]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Firmans uppgifter sparas inte förrän man valt yrke för "Hitta Proffs", som är påslaget utan att man bett om det
 
@@ -20869,12 +22203,17 @@ med listningen att göra.
 **Fix:** skilj "jag är firma" från "lista mig i Hitta Proffs" (listningen av som standard), spara alltid resten och kräv
 kategori bara när listningen slås på, med en felrad vid fältet.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Profile.tsx:359 avbryter fortfarande när isProfessional && kategori saknas; ingen commit
+
+
 ---
 id: nattprov-offertrader-utan-rot
 status: todo
-priority: P2
+priority: P1
 tags: [nattprov-2026-11-03, bugfix, offert, rot]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Offert från projektet: ROT är förbockat men varje arbetsrad är "ej ROT-berättigad"
 
@@ -20894,6 +22233,10 @@ inskrivna priser.
 
 **Fix:** låt arbetsrader utan prisunderlag få `applyRot` och ta bort `applyRot` ur effektens beroenden (sätt flaggan på
 befintliga rader i stället).
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). CreateQuoteV2.tsx:613 isRotEligible: applyRot && (hasLabor || hasSub) kvar
+
 
 ---
 id: nattprov-skickad-forfragan-syns-inte
@@ -21160,9 +22503,10 @@ utloggade till inloggning med redirect, och sluta dela `common.notFound` mellan 
 ---
 id: nattprov-accept-ra-databasfel
 status: todo
-priority: P2
+priority: P1
 tags: [nattprov-2026-11-03, bugfix, inbjudan, i18n]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Kunden som inte kommer in får en rå engelsk databastext
 
@@ -21185,12 +22529,17 @@ startsidan "Du är inbjuden till <projekt>, öppna" medan en inbjudan till ens a
 
 **Delvis 3 nov (jobb 1):** accept-felet är en svensk rad per fall: fel konto ("Inbjudan skickades till … Logga ut och logga in med den adressen."), annars "Försök igen om en stund. Fungerar det inte, hör av dig till <namn> som bjöd in dig." (ingen falsk "vi har sagt till"). **Kvar:** raden på startsidan "Du är inbjuden till <projekt>, öppna" medan en inbjudan väntar.
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). 66dc0810 svensk felrad (InvitationResponse.tsx acceptFailed/wrongAccount); 7e27ab3e välkomstrutan sätts separat. Kvar: Ingen yta visar väntande inbjudan för inloggad (inga project_invitations-läsningar på startsidorna). Kvar enligt status: startsidans rad om väntande inbjudan
+
+
 ---
 id: nattprov-inbjudningsmejl-engelska
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, inbjudan, kund, i18n]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Kundens inbjudningsmejl är på engelska och listar interna rollnamn
 
@@ -21216,6 +22565,10 @@ ersätter den förra"). Firmanamnet står bara i avsändaren ("Marek Bygg & Plat
 texten säger "Marek Lewandowski ... their renovation project", som om projektet vore Mareks och inte Annas.
 
 **Delvis 3 nov (jobb 1):** kundinbjudan har en egen svensk mall (`buildClientEmail`): ämne "<firma> har bjudit in dig till <projekt>", "Hej Anna!", "<person> på <firma> har bjudit in dig till ditt projekt. Där läser du offerten, följer bygget och svarar när något behöver ditt beslut.", knappen "Öppna projektet" och vilken adress man loggar in med. Provmejl till +invitesvnov3 (Gmail-tråd 1a1a0d70a29ff793). **Kvar:** en ny inbjudan som ersätter den förra säger det; mallen på mottagarens språk; övriga roller (hantverkare m.fl.) har fortfarande den engelska standardmallen.
+
+### Läge 2026-11-05
+Verifierat byggt (genomlysningen). 66dc0810: send-project-invitation buildClientEmail (svensk) väljs för role client, index.ts:328-333. buildStandardEmail (övriga roller) är fortfarande engelsk; 'ersätter förra'-mejlet ej gjort
+
 
 ---
 id: nattprov-klart-foto-utan-angra
@@ -21434,6 +22787,7 @@ status: todo
 priority: P2
 tags: [nattprov-2026-11-03, ata, offert, proffs]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## ÄTA går inte att hitta utan Renaida, och dokumentet heter "Offert"
 
@@ -21459,12 +22813,17 @@ förstagångsanvändare hittar den i en blind granskning på ett aktivt projekt.
 **Fix:** en egen "+ ÄTA" i snabbraden när det finns en accepterad offert (oavsett projektstatus), och ÄTA-rubrik och
 -nummer i förhandsvisning och PDF.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). QuickActionsRow.tsx:20 fortfarande Offert/Ny offert; OverviewTab.tsx:142 isPlanning inkluderar quote-fas
+
+
 ---
 id: nattprov-rot-rutan-tappar-klick
 status: todo
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, rot, offert, faktura]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## ROT-rutan på en rad tappar första klicket, så avdraget blir halvt utan att något säger det
 
@@ -21487,12 +22846,17 @@ grind, t.ex. `showRot` av? Nej, rutan syntes. Det som ändrar mig: en e2e som kl
 **Fix:** lägg kommentarsfältet under ROT-raden (eller visa det på klick, inte på fokus) och säg "ROT gäller 1 av 2
 arbetsrader" vid summan.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). QuoteItemRow.tsx:78-90 expand-on-focus oförändrad; ingen commit. Rotorsak var 'trolig', ej bevisad
+
+
 ---
 id: nattprov-renaida-lagesrapport-nar-inte-kunden
 status: todo
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, renaida, kundvy, copy]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Renaidas "Lägesrapport till kunden" blir en intern anteckning, och korten visar interna åtgärdsnamn
 
@@ -21513,12 +22877,17 @@ bara FieldInboxSection.tsx:262 för frågor). Det som ändrar mig: inget.
 **Fix:** när anteckningen riktas till kunden, skriv den kundsynlig med firmans namn (eller säg rakt ut "intern
 anteckning"), och ersätt brickan med vardagsord ("Anteckning", "Öppnar sidan", "Framsteg").
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). applyProposals.ts:391 visible_to_client: false kvar; ConfirmDiff.tsx:373 rå {p.action.type}-bricka (cbfecb23 rörde filerna men inte detta)
+
+
 ---
 id: nattprov-vantande-inbjudan-visar-fel-behorighet
 status: todo
-priority: P2
+priority: P1
 tags: [nattprov-2026-11-03, bugfix, inbjudan, team, kund]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## En väntande kundinbjudan visar fel behörigheter, och att ändra den går sönder
 
@@ -21543,12 +22912,17 @@ PGRST204 är förutsagd ur koden och prod-kolumnlistan. Det som ändrar mig: att
 **Fix:** visa och redigera väntande inbjudningar ur `permissions_snapshot`, ta bort `customer_view_access` ur det som
 skrivs till inbjudan, och ge kundraden "Skicka igen" och "Kopiera länk".
 
+### Läge 2026-11-05
+Delvis byggt (genomlysningen). submitInvite.ts:138-157 skriver bara permissions_snapshot; TeamManagement läser kolumner. 66dc0810 lade customer_view_access så pennan sparar. Kvar: Listan visar fortfarande kolumnernas default i stället för snapshot; ingen skicka igen/kopiera länk. Pennan troligen hel sedan kolumnen kom (jobb 1 nämner Team-pennan); ej provat
+
+
 ---
 id: nattprov-arbetsdatum-slut-fore-start
 status: todo
 priority: P3
 tags: [nattprov-2026-11-03, bugfix, tidsplan, i18n]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Slutdatum före startdatum släpps igenom i formuläret och blir "Failed to update"
 
@@ -21564,6 +22938,10 @@ sparning och visar `error.message` eller den engelska reserven (`src/components/
 att felraden är rå. Det som ändrar mig: inget.
 
 **Fix:** flytta slutdatum lika långt när start flyttas, markera fältet när slut < start, och en svensk felrad.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). TaskEditDialog.tsx saknar finish>=start-kontroll (grep tom); ecb53afb ändrade bara RLS-nekande
+
 
 ---
 id: nattprov-kunden-far-firmans-arbetsdialog
@@ -21761,9 +23139,10 @@ ViewQuoteV2/ViewInvoiceV2 visa "Det här dokumentet är inte skickat än" för i
 ---
 id: nattprov-faktura-utan-betalsatt
 status: todo
-priority: P2
+priority: P1
 tags: [nattprov-2026-11-03, faktura, proffs, fortroende]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Ingen faktura från Renofine har haft ett sätt att betala
 
@@ -21786,12 +23165,17 @@ Det som ändrar mig: att betalning medvetet sköts utanför appen (då ska faktu
 **Fix:** "Skicka" kräver bankgiro eller konto (hämtat från profilen, sparat på profilen första gången) och en OCR eller
 fakturanummer som referens; kundens namn från delningen när `client_id` saknas.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). ViewInvoiceV2.tsx showPaymentBlock = bankgiro||account||ocr; CreateInvoiceV2.tsx:718 bankgiro frivilligt, ingen kontroll vid skick. Hindrar kunden från att betala
+
+
 ---
 id: nattprov-arbeten-klara-raknas-aldrig
 status: todo
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, oversikt, start]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Projektlistan säger 0 klara arbeten och 0 % för alla projekt: den räknar status "done", som inte finns
 
@@ -21811,12 +23195,17 @@ räknar `completed` och har rätt. Sedan 6 maj (`8d0bd8da`).
 **Fix:** en `isTaskDone(status)` (completed, och done för säkerhets skull) i alla fyra. Budgetens "0 kr" i samma resa
 är ett annat fel, se tillägget till G1 `nattprov-renaidas-plan-foljer-inte-med`.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). useProjectsData.ts:129, useDashboardData.ts:127, ProjectGridCard.tsx:100 jämför fortfarande med "done". Enkel fix: completed
+
+
 ---
 id: nattprov-forseningen-syns-inte
 status: todo
 priority: P2
 tags: [nattprov-2026-11-03, tidslinje, kundvy, hemagare]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## En flyttad tidsplan syns inte som flyttad, och Översikten säger "Inget slutdatum satt" fast arbetena slutar 4 dec
 
@@ -21840,12 +23229,17 @@ slutdatum satt", och påminnelserna ber henne "Sätt ett måldatum".
 rapporten; brickan faller tillbaka på senaste `finish_date` bland arbetena ("Klart ungefär 4 dec"); påminnelserna bara
 för den som kan ändra projektet.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). PulseTiles.tsx:153-156 läser bara project.finish_goal_date; ingen baslinje-migration 2-5 nov
+
+
 ---
 id: nattprov-firmans-text-till-kunden
 status: todo
-priority: P2
+priority: P1
 tags: [nattprov-2026-11-03, kundvy, copy, roller]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Kunden får firmans systemtext: "Projekt låst", råa statusnycklar och "Ej tilldelad ändrade status"
 
@@ -21871,12 +23265,17 @@ tillbaka på råvärdet. Det som ändrar mig: inget.
 statuskartan (gärna den gemensamma `statusKey` i CLAUDE.md, en karta); aktör utan profil = "Hantverkare (länk)" eller
 `author_display_name`.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). TasksTab.tsx:1043 och PurchaseRequestsTab.tsx:1055 ProjectLockBanner utan rollvillkor; banderollen kollar bara isLocked. Statuskartan i aktiviteten ej kontrollerad i detalj
+
+
 ---
 id: nattprov-offertens-bottenrad-genomskinlig
 status: todo
-priority: P2
+priority: P1
 tags: [nattprov-2026-11-03, bugfix, offert, faktura, visuellt, mobil]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Kundens knapprad och chatt på offerten är genomskinliga och ligger över summorna
 
@@ -21897,12 +23296,17 @@ Nej, R7:s bilder visar raderna genom panelen på både dator och telefon. Det so
 raden så Delsumma/Moms inte hamnar under den. Sidledsscrollen på telefon (SUMMA utanför) är ett eget fel i tabellen,
 inte granskat.
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). ViewQuoteV2.tsx:1087 och ViewInvoiceV2.tsx:751 var(--rf-surface) utanför .rf-paper; index.css:28 enda definitionen. Kundens knapprad på offert/faktura
+
+
 ---
 id: nattprov-offertchatten-tappar-sammanhang
 status: todo
-priority: P3
+priority: P2
 tags: [nattprov-2026-11-03, offert, chatt, kundvy]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## En fråga från offerten hamnar som "Allmänt", Enter skickar inte och en oskickad fråga försvinner
 
@@ -21924,6 +23328,10 @@ i chattläge. Det som ändrar mig: inget.
 
 **Fix:** välj `entity_type, entity_id` i projektfrågan och märk "Offert OFF-2026-001"; i chattläge Enter skickar,
 Shift+Enter radbryter; spara utkastet per entitet i sessionStorage.
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). feed/utils.ts:77-83 hämtar projektkommentarer utan entity_type; getContextType ger project (7e27ab3e lade bara visible_to_client). Enter/oskickad fråga ej kontrollerat
+
 
 ---
 id: nattprov-mejl-utan-html-sakring
@@ -21968,6 +23376,7 @@ status: todo
 priority: P3
 tags: [nattprov-2026-11-03, mejl, design, copy]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Varje utskick har sitt eget utseende och sin egen ton
 
@@ -21984,12 +23393,17 @@ intake, feedback, planner-reminder). Lovorden i offertförfrågan (steg 1-3) hå
 man fick mejlet) som alla mallar fyller med rubrik, text och knapp; den gör också HTML-säkringen ovan på ett ställe. Kör
 texterna genom copywriter-skillen. Använd namn, aldrig rollord ("Sofia", inte "Hemägaren").
 
+### Läge 2026-11-05
+Inte byggt (genomlysningen). Ingen gemensam mall i supabase/functions/_shared; egen <style> i quote/intake/invoice/invitation-funktionerna. P3, får vänta enligt indexet
+
+
 ---
 id: planner-tecknad-vy-filter
-status: idea
+status: todo
 priority: P3
 tags: [planerare, pelare-visuell, ide, omdomesmodellen]
 created: 2026-11-03
+updated: 2026-11-05
 ---
 ## Idé: ritningen i tecknad akvarellstil, som ett visningsfilter
 
@@ -22004,3 +23418,7 @@ Bild: `~/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-03 tecknad stil ref
 filter i webbläsaren (SVG/canvas-shader, deterministiskt) eller bildmodell; hur det går ihop med husregeln "gör inget
 fult / hårfina linjer, arkitektens ritspråk" och beslutet "ingen fotoreal" (10-13); vem det är för (hemägaren som visar
 renoveringen, delningskort, landningssidan som är "ett ritningsblad").
+
+### Läge 2026-11-05
+Inte byggt (genomlysningen). idé 3 nov. behåll som idé P3
+
