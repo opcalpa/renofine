@@ -6,12 +6,19 @@
  * WHICH task they hit; when the match is uncertain (matchConfidence below
  * threshold) the row is unchecked and offers a manual re-pick among candidates.
  * `unknown` proposals are shown as questions and offer "create a task instead".
+ * The user can always steer by hand: any task-targeting row can be moved to
+ * any task in the project ("Annat arbete…"), and plain values (%, hours,
+ * amount, names, note text) can be changed before confirming.
  *
  * See .claude/briefs/voice-capture-plan.md.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, HelpCircle, Plus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useRenaidaStore } from "@/stores/renaidaStore";
+import { ProposalValueEditor } from "./ProposalValueEditor";
+import { applyValueEdit, isValueEditable, type ValueEdit } from "@/services/agent/valueEdit";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +34,8 @@ import { MATCH_STRONG } from "@/services/agent/matchPlannedMaterials";
 interface ConfirmDiffProps {
   proposals: AgentProposal[];
   applying?: boolean;
+  /** The project the proposals belong to; needed to list all its tasks. */
+  projectId?: string;
   onConfirm: (accepted: AgentProposal[]) => void;
   onDismiss: () => void;
 }
@@ -150,7 +159,9 @@ export function actionDetails(
   return details;
 }
 
-export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss }: ConfirmDiffProps) {
+const OTHER_TASK = "__other_task__";
+
+export function ConfirmDiff({ proposals, applying = false, projectId, onConfirm, onDismiss }: ConfirmDiffProps) {
   const { t, i18n } = useTranslation();
 
   const lowMatch = (p: AgentProposal) =>
@@ -167,6 +178,13 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
   );
   // Per-proposal re-picked task id (manual override of the router's choice)
   const [taskOverride, setTaskOverride] = useState<Record<string, string>>({});
+  // Values the user changed by hand, and which rows have their fields open.
+  const [valueEdits, setValueEdits] = useState<Record<string, ValueEdit>>({});
+  const [editing, setEditing] = useState<Set<string>>(new Set());
+  // Rows whose task picker lists every task in the project, not only
+  // Renaida's candidates. The list is fetched the first time someone asks.
+  const [fullPicker, setFullPicker] = useState<Set<string>>(new Set());
+  const [allTasks, setAllTasks] = useState<{ id: string; title: string }[] | null>(null);
   // Unknown proposals the user chose to turn into a new task
   const [asNewTask, setAsNewTask] = useState<Set<string>>(new Set());
   // Unknown proposals where the router named the missing task: which of its two
@@ -240,7 +258,36 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
       return next;
     });
 
+  const openFullPicker = async (id: string) => {
+    setFullPicker((prev) => new Set(prev).add(id));
+    if (allTasks) return;
+    const pid = projectId ?? useRenaidaStore.getState().projectId;
+    if (!pid) return setAllTasks([]);
+    const { data, error } = await supabase.from("tasks").select("id, title").eq("project_id", pid).order("title");
+    if (error) console.error("Failed to load tasks for the picker:", error);
+    setAllTasks((data ?? []).map((r) => ({ id: r.id, title: r.title ?? "" })));
+  };
+
+  const taskTitleOf = (p: AgentProposal, taskId: string) =>
+    p.candidates?.find((c) => c.id === taskId)?.title ?? allTasks?.find((c) => c.id === taskId)?.title;
+
+  const editValues = (id: string, edit: ValueEdit) => {
+    setValueEdits((prev) => ({ ...prev, [id]: edit }));
+    setSelected((prev) => new Set(prev).add(id)); // changing a value implies intent to apply
+  };
+
+  const toggleEditing = (id: string) =>
+    setEditing((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
   const pickTask = (id: string, taskId: string) => {
+    if (taskId === OTHER_TASK) {
+      void openFullPicker(id);
+      return;
+    }
     setTaskOverride((prev) => ({ ...prev, [id]: taskId }));
     setSelected((prev) => new Set(prev).add(id)); // re-picking implies intent to apply
   };
@@ -301,8 +348,11 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
           : { ...p, summary: labels.note, action: { type: "add_note", target: roomId ? "room" : "project", targetId: roomId ?? "project", text: rawText || p.summary } });
         continue;
       }
-      let action = p.action;
+      let action = applyValueEdit(p.action, valueEdits[p.id]);
       let summary = p.summary;
+      if (action !== p.action && JSON.stringify(action) !== JSON.stringify(p.action)) {
+        summary = `${summary} (${t("helpBot.agent.editedByYou", "ändrat av dig")})`;
+      }
       if (action.type === "import_purchase") {
         // Strip the match off any line the user did NOT accept, and carry the
         // ÄTA choice for the unmatched remainder.
@@ -327,7 +377,7 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
         // The summary sentence embeds the router's original task pick — carry
         // the re-picked target into it so the applied receipt doesn't lie.
         const prevId = "taskId" in action ? action.taskId : undefined;
-        const newTitle = p.candidates?.find((c) => c.id === override)?.title;
+        const newTitle = taskTitleOf(p, override);
         if (newTitle && override !== prevId) summary = `${summary} → ${newTitle}`;
         action = { ...action, taskId: override } as ProposalAction;
       }
@@ -356,8 +406,15 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
           // user re-picks in the dropdown, show the new target or the text lies
           const originalTaskId = taskAction && "taskId" in p.action ? p.action.taskId : undefined;
           const overriddenTitle = taskOverride[p.id] && taskOverride[p.id] !== originalTaskId
-            ? p.candidates?.find((c) => c.id === taskOverride[p.id])?.title
+            ? taskTitleOf(p, taskOverride[p.id])
             : undefined;
+          const full = fullPicker.has(p.id);
+          const candidates = p.candidates ?? [];
+          const others = (allTasks ?? []).filter((x) => !candidates.some((c) => c.id === x.id));
+          const shownAction = applyValueEdit(p.action, valueEdits[p.id]);
+          const canEdit = isValueEditable(p.action);
+          const isEditing = editing.has(p.id);
+          const edited = JSON.stringify(shownAction) !== JSON.stringify(p.action);
           return (
             <li key={p.id} className="flex items-start gap-2">
               <Checkbox
@@ -374,12 +431,16 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
                   {overriddenTitle && (
                     <span className="ml-1 text-xs font-medium text-primary">→ {overriddenTitle}</span>
                   )}
+                  {edited && (
+                    <span className="ml-1 text-xs font-medium text-primary">· {t("helpBot.agent.editedByYou", "ändrat av dig")}</span>
+                  )}
                   {lowMatch(p) && !overriddenTitle && (
                     <span className="ml-1 text-[10px] text-amber-600">{t("helpBot.agent.uncertainMatch")}</span>
                   )}
                 </label>
                 {(() => {
-                  const details = actionDetails(p.action, t, i18n.language);
+                  if (isEditing) return null;
+                  const details = actionDetails(shownAction, t, i18n.language);
                   return details.length > 0 ? (
                     <p className="mt-0.5 text-xs text-muted-foreground">{details.join("  ·  ")}</p>
                   ) : null;
@@ -426,17 +487,56 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
                     )}
                   </div>
                 )}
-                {showPicker && (
+                {isEditing && (
+                  <ProposalValueEditor action={p.action} edit={valueEdits[p.id]} disabled={applying} onChange={(e) => editValues(p.id, e)} />
+                )}
+                {(showPicker || (taskAction && full)) && (
                   <select
                     value={currentTaskId(p) ?? ""}
                     onChange={(e) => pickTask(p.id, e.target.value)}
                     disabled={applying}
+                    data-testid="proposal-task-picker"
                     className="mt-1 block w-full rounded border border-border bg-background px-2 py-2 text-sm md:py-1 md:text-xs"
                   >
-                    {p.candidates!.map((c) => (
-                      <option key={c.id} value={c.id}>{c.title}</option>
-                    ))}
+                    {full && allTasks ? (
+                      <>
+                        {candidates.length > 0 && (
+                          <optgroup label={t("helpBot.agent.suggestedTasks", "Renaida föreslår")}>
+                            {candidates.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                          </optgroup>
+                        )}
+                        <optgroup label={t("helpBot.agent.allTasks", "Alla arbeten i projektet")}>
+                          {others.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                        </optgroup>
+                      </>
+                    ) : (
+                      <>
+                        {candidates.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                        {currentTaskId(p) && !candidates.some((c) => c.id === currentTaskId(p)) && (
+                          <option value={currentTaskId(p)}>{taskTitleOf(p, currentTaskId(p)!) ?? "…"}</option>
+                        )}
+                        <option value={OTHER_TASK}>
+                          {full ? t("helpBot.agent.loadingTasks", "Hämtar arbeten…") : t("helpBot.agent.otherTask", "Annat arbete…")}
+                        </option>
+                      </>
+                    )}
                   </select>
+                )}
+                {((taskAction && !showPicker && !full) || canEdit) && (
+                  <div className="mt-0.5 flex gap-3 text-[11px]">
+                    {taskAction && !showPicker && !full && (
+                      <button type="button" onClick={() => void openFullPicker(p.id)} disabled={applying}
+                        className="text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                        {t("helpBot.agent.wrongTask", "Fel arbete? Välj ett annat")}
+                      </button>
+                    )}
+                    {canEdit && (
+                      <button type="button" onClick={() => toggleEditing(p.id)} disabled={applying} aria-expanded={isEditing}
+                        className="text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                        {isEditing ? t("helpBot.agent.editValuesDone", "Klar") : t("helpBot.agent.editValues", "Ändra")}
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             </li>

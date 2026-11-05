@@ -1688,6 +1688,7 @@ export function Renaida() {
                       <ConfirmDiff
                         proposals={msg.proposals}
                         applying={applying}
+                        projectId={msg.projectId}
                         onConfirm={(accepted) => handleApplyProposals(i, accepted, msg.proposals ?? [], msg.sourcePhrase ?? messages[i - 1]?.content ?? "", msg.projectId)}
                         onDismiss={() => handleDismissProposals(i)}
                       />
