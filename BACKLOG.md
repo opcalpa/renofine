@@ -925,6 +925,10 @@ Kort 7 byggt 5 nov (1809ce34, arbetshästen, Carls val A: hela planen, hans rum 
 Cowork-granskning kort 7 (b80fbc02, testprojekt 'Cowork-test – varv 6 badrum', hantverkare +kort7): hantverkaren hittar badrummet på telefonbredd på både minikartan och ritningen. Fynd: 1) 'Visa som' saknar 'Öppna ritningen' (WorkerInstructionsView hämtar planRows men lägger dem aldrig i useWorkerPlan och monterar inte WorkerPlanSheet; WorkerPlanCanvas skriver i ägarens useFloorMapStore, så förhandsvisningen måste spara och återställa storen); 2) Rivning fälls ut tomt i 'Visa som'; 3) väggtexten skiljer: inbjudan 'Vägg mot Korridor', vyn 'Vägg 2,9 m utan rum bakom'; 4) tryck i ritningen ger bara rumsetiketten, ingen fråga därifrån (frågan gick via uppgiftskortet, kom fram märkt 'Fråga'); 5) 'vad ska jag göra' = bara titeln när arbetet saknar beskrivning; 6) markeringen svag, toalettsymbolen skymmer; 7) inbjudan säger telefon obligatorisk, e-post räckte. Deploy gjord, punkt 1–2 i förra Läge klara.
 
 
+### Läge 2026-11-05
+Coworks fynd 1 och 3 rättade och live 5 nov (f29428a9, get-worker-data deployad). Kvar: 2) rivningen fälls ut tom i Visa som (trolig orsak: arbetet saknar beskrivning, förhandsvisningen döljer fotoknappen; verifiera); tryck-på-objekt och fråga från ritningen, sen ta bort minikartan; svag markering, toalettsymbolen skymmer; inbjudan säger telefon obligatorisk; förhandsbilden i importen.
+
+
 ---
 id: project-open-empty-page-2026-11-01
 status: done
