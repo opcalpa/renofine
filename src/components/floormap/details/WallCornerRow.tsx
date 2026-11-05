@@ -66,7 +66,7 @@ export function WallCornerRow({ wall, disabled, open, onToggle }: { wall: FloorM
   };
 
   return (
-    <Row id="wall-corner" label={t('wallCorner.row', 'Rundat hörn')} value={value} unset={!rounded.length} open={open} onToggle={onToggle}>
+    <Row id="wall-corner" label={t('wallCorner.row', 'Rundade hörn')} value={value} unset={!rounded.length} open={open} onToggle={onToggle}>
       <svg width={width} height={height} className="mb-2 block" data-testid="wall-corner-preview">
         {outlines.map((o) => (
           <polygon

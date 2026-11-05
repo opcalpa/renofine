@@ -92,6 +92,16 @@ export function SkirtingRow({
       swatch={skirting.on ? skirtingColor(skirting) : null}
       open={open}
       onToggle={onToggle}
+      hint={
+        <>
+          <span className="block" data-testid="skirting-what">
+            {t('skirtingDetails.what', 'Golvlisten ritas runt hela rummet utom vid dörrar, framför skåp med egen sockel och där du valt bort den.')}
+          </span>
+          <span className="mt-1.5 block">
+            {t('skirtingDetails.exceptHint', 'Ingen golvlist på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen på planen (eller Ange ytskikt för väggen i väggvyn) och välj "Ingen golvlist här".')}
+          </span>
+        </>
+      }
     >
       <Choice
         label={t('skirtingDetails.onLabel', 'Golvlist i rummet')}
@@ -104,9 +114,6 @@ export function SkirtingRow({
         disabled={disabled}
         testPrefix="skirting"
       />
-      <p className="mt-2 text-[11px] text-gray-500" data-testid="skirting-what">
-        {t('skirtingDetails.what', 'Golvlisten ritas runt hela rummet utom vid dörrar, framför skåp med egen sockel och där du valt bort den.')}
-      </p>
       {skirting.on && (
         <>
           <div className="mt-3">
@@ -205,9 +212,6 @@ export function SkirtingRow({
               </div>
             )}
           </dl>
-          <p className="mt-2 text-[11px] text-gray-500">
-            {t('skirtingDetails.exceptHint', 'Ingen golvlist på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen på planen (eller Ange ytskikt för väggen i väggvyn) och välj "Ingen golvlist här".')}
-          </p>
         </>
       )}
     </Row>

@@ -28,6 +28,11 @@ export function SpotsRow({ shape, lengthMM, disabled, open, onToggle }: { shape:
       value={t('spots.value', '{{count}} · en per {{mm}} mm', { count: n, mm: spacing })}
       open={open}
       onToggle={onToggle}
+      hint={
+        set !== undefined
+          ? t('spots.setHint', 'Antalet står kvar när skenan blir längre eller kortare; avståndet räknas om.')
+          : t('spots.autoHint', 'Följer längden: en spot per 400 mm. Ändra antalet så står det kvar.')
+      }
     >
       <div className="flex items-center gap-2">
         <button type="button" className={step} disabled={disabled || n <= 1} onClick={() => write(n - 1)} aria-label={t('spots.fewer', 'En spot färre')} data-testid="spots-fewer">
@@ -43,11 +48,6 @@ export function SpotsRow({ shape, lengthMM, disabled, open, onToggle }: { shape:
           </button>
         )}
       </div>
-      <p className="mt-2 text-[11px] text-gray-500">
-        {set !== undefined
-          ? t('spots.setHint', 'Antalet står kvar när skenan blir längre eller kortare; avståndet räknas om.')
-          : t('spots.autoHint', 'Följer längden: en spot per 400 mm. Ändra antalet så står det kvar.')}
-      </p>
     </Row>
   );
 }

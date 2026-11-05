@@ -22,7 +22,7 @@ import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { wallLengthReadout, wallLengthText } from '../editor/geometry/wallLengthReadout';
 import { MmField } from './ObjectDetailsPanel';
-import { Chips, Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { Chips, Choice, Hint, Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { InstructionRow } from './InstructionRow';
 import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 import { PaintPicker } from './PaintPicker';
@@ -250,7 +250,6 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             {offer?.anchor === 'height' && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           </Row>
           <WallCornerRow wall={wall} disabled={disabled} open={openId === 'wall-corner'} onToggle={toggle} />
-          <PhaseRow shapes={[wall]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         </div>
 
         {/* A railing has no surfaces to paint or tile. */}
@@ -311,8 +310,12 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             >
               {outsideClosed ? (
                 <div className="px-4 py-2.5" data-testid={`wall-side-${key}-outside`}>
-                  <p className="text-xs text-gray-500">
-                    {t('wallDetails.outsideHint', 'Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.')}
+                  <p className="flex items-center gap-1 text-xs text-gray-400">
+                    {t('wallDetails.outsideShort', 'Hör inte till något rum')}
+                    <Hint
+                      text={t('wallDetails.outsideHint', 'Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.')}
+                      testId={`wall-side-${key}-outside-hint`}
+                    />
                   </p>
                   {!disabled && (
                     <button
@@ -439,22 +442,16 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
               onPick={(v) => update(wallKindUpdates(wall, v))}
               disabled={disabled}
               testPrefix="wall-kind"
+              hint={
+                wallKindOf(wall) === 'boundary'
+                  ? t('wallDetails.boundaryHint', 'Ingen vägg, bara var två rum möts: den skiljer ytorna åt men har ingen tjocklek, höjd eller yta.')
+                  : wallKindOf(wall) === 'partition'
+                    ? t('wallDetails.partitionHint', 'En duschvägg eller halvvägg: den står i rummet men delar det inte, så rummet förblir ett.')
+                    : wallKindOf(wall) === 'railing'
+                      ? t('wallDetails.railingHint', 'Ett räcke på 1,1 m. Räknas i meter, inte som väggyta, och får inga fönster eller dörrar.')
+                      : undefined
+              }
             />
-            {wallKindOf(wall) === 'boundary' && (
-              <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-boundary-hint">
-                {t('wallDetails.boundaryHint', 'Ingen vägg, bara var två rum möts: den skiljer ytorna åt men har ingen tjocklek, höjd eller yta.')}
-              </p>
-            )}
-            {wallKindOf(wall) === 'partition' && (
-              <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-partition-hint">
-                {t('wallDetails.partitionHint', 'En duschvägg eller halvvägg: den står i rummet men delar det inte, så rummet förblir ett.')}
-              </p>
-            )}
-            {wallKindOf(wall) === 'railing' && (
-              <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-railing-hint">
-                {t('wallDetails.railingHint', 'Ett räcke på 1,1 m. Räknas i meter, inte som väggyta, och får inga fönster eller dörrar.')}
-              </p>
-            )}
             <div className="mt-3 space-y-2">
               <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder={t('elevation.wallMaterialPlaceholder', 'Gips, betong…')} disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
               <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder={t('elevation.wallTreatmentPlaceholder', 'Målad, tapetserad…')} disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
@@ -471,6 +468,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             onToggle={toggle}
             placeholder={t('objectDetails.instructionPlaceholderWall', 'Till den som bygger, t.ex. "Rivs först när elen är flyttad"')}
           />
+          <PhaseRow shapes={[wall]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         </RowGroup>
       </div>
 

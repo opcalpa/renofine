@@ -83,6 +83,11 @@ export function StairRow({ shape, spec, size, disabled, open, onToggle }: { shap
       value={throughWall ? `${value} · ${t('stair.throughWallShort', 'går genom en vägg')}` : value}
       open={open}
       onToggle={onToggle}
+      hint={
+        spec.form !== 'spiral'
+          ? t('stair.cutHint', 'Det brutna strecket är snittet: planen skär trappan 1,1 m över golvet, och delen ovanför ritas streckad, som på en arkitektritning.')
+          : undefined
+      }
     >
       {throughWall && (
         <p className="mb-2 text-[11px] text-amber-800" data-testid="object-stair-through-wall">
@@ -107,11 +112,6 @@ export function StairRow({ shape, spec, size, disabled, open, onToggle }: { shap
         >
           {t('stair.fitRun', 'Gör trappan {{run}} mm lång: bekväma steg för våningshöjden', { run: fitRun!.toLocaleString('sv-SE') })}
         </button>
-      )}
-      {spec.form !== 'spiral' && (
-        <p className="mt-1.5 text-[11px] text-gray-500" data-testid="object-stair-cut-hint">
-          {t('stair.cutHint', 'Det brutna strecket är snittet: planen skär trappan 1,1 m över golvet, och delen ovanför ritas streckad, som på en arkitektritning.')}
-        </p>
       )}
       <div className="mt-2.5">
         <Choice

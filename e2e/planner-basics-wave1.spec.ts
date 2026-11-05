@@ -140,14 +140,14 @@ test('a switch dropped 40 cm from the hall wall lands on the wall', async ({ pag
   expect(sw[0].wallRelative?.wallId).toBeTruthy();
 });
 
-test('a selected wall has Väggdetaljer in its row, and it opens the panel', async ({ page }) => {
+test('a selected wall has Detaljer in its row, and it opens the panel', async ({ page }) => {
   await openDemoPlanner(page);
   const w = outerWall(await shapes(page));
   const m = await toScreen(page, wallMid(w));
   await page.mouse.click(m.x, m.y);
   const button = page.getByTestId('open-wall-details');
   await expect(button).toBeVisible();
-  await expect(button).toContainText('Väggdetaljer');
+  await expect(button).toContainText('Detaljer');
   await button.click();
   await expect.poll(async () => (await ui(page)).wallDetailsId).toBe(w.id);
 });

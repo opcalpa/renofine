@@ -31,7 +31,7 @@ export const FEATURES: FeatureEntry[] = [
   { id: 'door', words: ['dörr', 'door', 'innerdörr', 'ytterdörr'], labelKey: 'featureSearch.door', label: 'Dörr (D)', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },
   { id: 'window', words: ['fönster', 'window'], labelKey: 'featureSearch.window', label: 'Fönster', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },
   { id: 'sliding', words: ['skjutdörr', 'sliding', 'sliding door'], labelKey: 'featureSearch.sliding', label: 'Skjutdörr', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },
-  { id: 'passage', words: ['passage', 'öppning', 'valv', 'opening', 'doorway'], labelKey: 'featureSearch.passage', label: 'Passage', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },
+  { id: 'passage', words: ['passage', 'öppning', 'valv', 'opening', 'doorway'], labelKey: 'featureSearch.passage', label: 'Öppning', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },
   { id: 'niche', words: ['nisch', 'niche', 'hylla i vägg'], labelKey: 'featureSearch.niche', label: 'Nisch', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },
   { id: 'wall', words: ['vägg', 'väggar', 'wall', 'walls', 'mellanvägg'], labelKey: 'featureSearch.wall', label: 'Rita väggar (W)', hintKey: 'featureSearch.wallHint', hint: 'Klicka punkt för punkt.' },
   { id: 'room', words: ['rum', 'room', 'rektangel'], labelKey: 'featureSearch.room', label: 'Rita ett rum (R)', hintKey: 'featureSearch.roomHint', hint: 'Dra upp det, eller skriv måtten: de blir rummets insida.' },

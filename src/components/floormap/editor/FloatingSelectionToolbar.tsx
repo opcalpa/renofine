@@ -57,6 +57,7 @@ import {
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute } from './core/commands';
+import { deleteWithUndo } from './core/deleteWithUndo';
 import { beginGesture, endGesture } from './core/executor';
 import { worldToMm } from './core/units';
 import { unionBounds } from './geometry/bounds';
@@ -261,7 +262,7 @@ export const FloatingSelectionToolbar = () => {
     </button>
   );
   const deleteBtn = (
-    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={t('floormap.selection.delete', 'Radera (Delete)')} onClick={() => execute('shape.delete', { ids })}>
+    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={t('floormap.selection.delete', 'Radera (Delete)')} data-testid="selection-delete" onClick={() => deleteWithUndo(ids)}>
       <Trash2 className="h-4 w-4" />
     </button>
   );

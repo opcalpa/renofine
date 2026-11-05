@@ -75,6 +75,8 @@ test('fönster: höjd och bröstning från panelen och genom att dra i väggvyn,
   const panel = page.getByTestId('opening-details-panel');
   await expect(panel).toBeVisible();
   await expect(page.getByTestId('opening-details-title')).toHaveText('Fönster');
+  // Rows closed on opening; Mått opens on a click.
+  await page.getByTestId('row-opening-size-toggle').click();
   await expect(page.getByTestId('opening-height')).toHaveValue('1200');
   await expect(page.getByTestId('opening-sill')).toHaveValue('900');
 
@@ -149,5 +151,6 @@ test('fönster: höjd och bröstning från panelen och genom att dra i väggvyn,
   // 4. The wall view opens the same panel on a double-click.
   await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2 + 20);
   await expect(panel).toBeVisible();
+  await page.getByTestId('row-opening-size-toggle').click();
   await expect(page.getByTestId('opening-height')).toHaveValue('1500');
 });

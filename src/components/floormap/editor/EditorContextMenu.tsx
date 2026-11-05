@@ -58,6 +58,7 @@ import { getUnifiedObjectById } from '../objectLibrary';
 import { getObjectDef } from './objects/objectModel';
 import { shownObjectName } from './objects/objectName';
 import { findRoomForWall } from './FloatingSelectionToolbar';
+import { deleteWithUndo } from './core/deleteWithUndo';
 import { ArrangeMenuItems } from './ArrangeMenu';
 import { transaction } from './core/executor';
 import { OPENING_KINDS } from './geometry/openingGeometry';
@@ -489,7 +490,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
           <button
             className={`${ITEM_CLASS} text-red-600 hover:bg-red-50`}
             onClick={run(() => {
-              execute('shape.delete', { ids });
+              deleteWithUndo(ids);
               store().clearSelection();
             })}
           >

@@ -54,10 +54,11 @@ test('fasning: Rivs i väggens detaljer slår på fasning, ritat sedan blir nytt
   await page.mouse.dblclick(mid.x, mid.y);
   const panel = page.getByTestId('wall-details-panel');
   await expect(panel).toBeVisible();
-  // Without fasning nothing has a phase yet: the row says so instead of "Befintligt".
-  await expect(page.getByTestId('row-phase-value')).toHaveText('inte valt');
+  // Without fasning nothing has a phase yet: the row says "befintligt", greyed, and no chip is lit.
+  await expect(page.getByTestId('row-phase-value')).toHaveText('befintligt');
   await page.getByTestId('row-phase-toggle').click();
-  await expect(page.getByTestId('phase-hints')).toContainText('Rivs: ritas streckad');
+  await expect(page.getByTestId('phase-demolish-note')).toHaveText('räknas som rivning');
+  await expect(page.getByTestId('phase-existing')).toHaveAttribute('aria-checked', 'false');
   await page.getByTestId('phase-demolish').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'existing', 'existing']);
   await expect(page.getByTestId('row-phase-value')).toHaveText('Rivs');

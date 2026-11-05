@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { FrontRow } from '../objectLibrary/grammar/types';
+import { Hint } from './panelParts';
 
 export function FrontRowsEditor({ rows, onChange, disabled }: { rows: FrontRow[]; onChange: (rows: FrontRow[]) => void; disabled?: boolean }) {
   const { t } = useTranslation();
@@ -57,9 +58,7 @@ export function FrontRowsEditor({ rows, onChange, disabled }: { rows: FrontRow[]
           {t('objectDetails.frontAddRow', 'Lägg till en rad')}
         </button>
       )}
-      <p className="text-[11px] text-gray-500">
-        {t('objectDetails.frontRowsHint', 'Höjden på en rad ändrar du i väggvyn: dra linjen mellan två rader.')}
-      </p>
+      <Hint text={t('objectDetails.frontRowsHint', 'Höjden på en rad ändrar du i väggvyn: dra linjen mellan två rader.')} testId="object-front-rows-hint" />
     </div>
   );
 }

@@ -51,7 +51,7 @@ const OPENING_TOOLS: Array<{ tool: Tool; labelKey: string; fallback: string }> =
   { tool: 'door_line', labelKey: 'floormap.tools.door', fallback: 'Dörr' },
   { tool: 'window_line', labelKey: 'floormap.tools.window', fallback: 'Fönster' },
   { tool: 'sliding_door_line', labelKey: 'floormap.tools.slidingDoor', fallback: 'Skjutdörr' },
-  { tool: 'opening_line', labelKey: 'floormap.tools.passage', fallback: 'Passage' },
+  { tool: 'opening_line', labelKey: 'floormap.tools.passage', fallback: 'Öppning' },
   { tool: 'niche_line', labelKey: 'floormap.tools.niche', fallback: 'Nisch' },
 ];
 

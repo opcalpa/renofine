@@ -4,10 +4,11 @@
  * wherever they appear.
  */
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { WALL_PAINT_CHIPS } from '../utils/roomFinish';
 
 /**
@@ -31,6 +32,33 @@ export const Section = ({ title, children, testId }: { title: React.ReactNode; c
 );
 
 /**
+ * How something works, behind an ⓘ beside its label: read once, not furniture under every open row
+ * (avskalningen 31 okt, kort 3). A line that says a consequence ("Hantverkaren ser den") stays as text.
+ */
+export const Hint = ({ text, testId, className, style }: { text: React.ReactNode; testId?: string; className?: string; style?: React.CSSProperties }) => {
+  const { t } = useTranslation();
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={t('panelHint.how', 'Hur det fungerar')}
+          data-testid={testId ?? 'panel-hint'}
+          onClick={(e) => e.stopPropagation()}
+          style={style}
+          className={cn('inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700', className)}
+        >
+          <Info className="h-3.5 w-3.5" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="z-[300] w-64 p-3 text-xs leading-relaxed text-gray-700" data-testid={`${testId ?? 'panel-hint'}-text`}>
+        {text}
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+/**
  * A panel reads as a list of rows: each shows its state in one line and opens
  * its controls on a click. One row open at a time per panel.
  */
@@ -47,7 +75,8 @@ export function useOpenRow(resetKey: unknown, initial: string | null = null) {
 /** A heading over a few rows ("Mot Kök", "Golvet"); no frame of its own. */
 export const RowGroup = ({ title, children, testId }: { title: React.ReactNode; children: React.ReactNode; testId?: string }) => (
   <section data-testid={testId}>
-    <h4 className="px-4 pb-1 pt-3.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h4>
+    {/* Thin: the rows carry the panel, the heading only groups them (avskalningen 31 okt, kort 3). */}
+    <h4 className="px-4 pb-1 pt-3.5 text-[11px] text-gray-400">{title}</h4>
     <div className="divide-y divide-gray-100">{children}</div>
   </section>
 );
@@ -66,6 +95,7 @@ export const Row = ({
   open,
   onToggle,
   info,
+  hint,
   children,
 }: {
   id: string;
@@ -77,6 +107,8 @@ export const Row = ({
   onToggle: (id: string) => void;
   /** Only states facts, so it opens in read mode too. */
   info?: boolean;
+  /** How the row works: an ⓘ beside the label while the row is open. */
+  hint?: React.ReactNode;
   children: React.ReactNode;
 }) => {
   const fixed = usePanelReadOnly() && !info;
@@ -98,8 +130,16 @@ export const Row = ({
     setCut(!!el && el.scrollWidth > el.clientWidth + 1);
   });
   const reads = fixed && (cut || open);
+  // The ⓘ sits right after the label, outside the row's button (no button in a button).
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [hintLeft, setHintLeft] = useState<number | null>(null);
+  const showHint = !!hint && open && !fixed;
+  useLayoutEffect(() => {
+    const el = labelRef.current;
+    setHintLeft(showHint && el ? el.offsetLeft + el.offsetWidth + 4 : null);
+  }, [showHint, label]);
   return (
-  <div data-testid={`row-${id}`} data-open={(open && (!fixed || reads)) || undefined}>
+  <div data-testid={`row-${id}`} data-open={(open && (!fixed || reads)) || undefined} className={showHint ? 'relative' : undefined}>
     <button
       type="button"
       aria-expanded={fixed && !reads ? undefined : open}
@@ -119,7 +159,7 @@ export const Row = ({
         )}
         style={swatch ? { background: swatch } : undefined}
       />
-      <span className={cn('shrink-0 text-[13px]', open ? 'font-medium text-gray-900' : 'text-gray-500')}>{label}</span>
+      <span ref={labelRef} className={cn('shrink-0 text-[13px]', open ? 'font-medium text-gray-900' : 'text-gray-500', showHint && 'mr-6')}>{label}</span>
       <span
         ref={valueRef}
         className={cn('ml-auto min-w-0 truncate text-right text-[13px]', unset ? 'text-gray-400' : 'text-gray-900')}
@@ -129,6 +169,9 @@ export const Row = ({
       </span>
       {(!fixed || reads) && <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', open && 'rotate-90')} />}
     </button>
+    {showHint && hintLeft !== null && (
+      <Hint text={hint} testId={`row-${id}-hint`} className="absolute top-[11px]" style={{ left: hintLeft }} />
+    )}
     {open && !fixed && <div ref={body} className="pb-4 pl-[46px] pr-4">{children}</div>}
     {open && reads && (
       <div ref={body} className="whitespace-pre-wrap pb-3 pl-[46px] pr-4 text-[13px] text-gray-900" data-testid={`row-${id}-full`}>
@@ -229,9 +272,15 @@ export const Choice = <T extends string>({
   onPick,
   disabled,
   testPrefix,
+  hint,
+  notes,
 }: {
   label: string;
   options: { value: T; label: string }[];
+  /** How the choice works, behind an ⓘ beside the label. */
+  hint?: React.ReactNode;
+  /** A few words under each chip: what picking it does. */
+  notes?: Partial<Record<T, string>>;
   /** null = several objects that differ: no chip lit. */
   value: T | null;
   onPick: (v: T) => void;
@@ -242,9 +291,13 @@ export const Choice = <T extends string>({
   const off = disabled || readOnly;
   return (
   <div className="mt-3">
-    <p className="mb-1.5 text-[11px] text-gray-500">{label}</p>
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
-      {options.map((o) => (
+    <p className="mb-1.5 flex items-center gap-1 text-[11px] text-gray-500">
+      {label}
+      {hint && <Hint text={hint} testId={`${testPrefix}-hint`} className="-my-1" />}
+    </p>
+    <div className={cn(notes ? 'grid grid-cols-3 gap-1.5' : 'flex flex-wrap gap-1.5')} role="radiogroup" aria-label={label}>
+      {options.map((o) => {
+        const chip = (
         <button
           key={o.value}
           type="button"
@@ -262,7 +315,17 @@ export const Choice = <T extends string>({
         >
           {o.label}
         </button>
-      ))}
+        );
+        if (!notes) return chip;
+        return (
+          <span key={o.value} className="flex min-w-0 flex-col items-start gap-1">
+            {chip}
+            <span className={cn('px-1 text-[11px] leading-tight', value === o.value ? 'text-gray-800' : 'text-gray-500')} data-testid={`${testPrefix}-${o.value}-note`}>
+              {notes[o.value]}
+            </span>
+          </span>
+        );
+      })}
     </div>
   </div>
   );

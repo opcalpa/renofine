@@ -18,10 +18,11 @@ const LABEL: Record<Phase, { key: string; fallback: string }> = {
   new: { key: 'phase.new', fallback: 'Nytt' },
 };
 
-const HINT: Record<Phase, { key: string; fallback: string }> = {
-  existing: { key: 'phase.existingHint', fallback: 'Befintligt: står kvar, ritas som vanligt.' },
-  demolish: { key: 'phase.demolishHint', fallback: 'Rivs: ritas streckad, räknas som rivning.' },
-  new: { key: 'phase.newHint', fallback: 'Nytt: byggs nu, ritas med kraftigare linje.' },
+/** Two words under each choice: what picking it does (avskalningen 31 okt, kort 3). */
+const NOTE: Record<Phase, { key: string; fallback: string }> = {
+  existing: { key: 'phase.existingNote', fallback: 'står kvar' },
+  demolish: { key: 'phase.demolishNote', fallback: 'räknas som rivning' },
+  new: { key: 'phase.newNote', fallback: 'byggs nu' },
 };
 
 /** A small picture of the line itself, in the row's swatch spot. */
@@ -50,8 +51,9 @@ export function PhaseRow({
   const phaseable = shapes.filter(isPhaseable);
   if (phaseable.length === 0) return null;
   const current = commonPhase(phaseable);
-  // Without fasning nothing has a phase yet: a shelf just drawn is not "Befintligt" (two reviewers,
-  // våg 4). Only a phase someone set is shown; picking one switches fasning on.
+  // Without fasning nothing has a phase yet. The drawing treats it as standing, so the row says
+  // "befintligt", greyed: 22 rows saying "inte valt" read as 22 faults (avskalningen 31 okt). No chip
+  // is lit until someone picks one; picking switches fasning on.
   const unchosen = !phasing && current === 'existing' && !hostDemolished;
 
   const pick = (phase: Phase) => applyPhase(phaseable, phase);
@@ -62,7 +64,7 @@ export function PhaseRow({
       label={t('phase.row', 'Befintligt, rivs eller nytt')}
       value={
         unchosen
-          ? t('phase.notChosen', 'inte valt')
+          ? t('phase.existing', 'Befintligt').toLowerCase()
           : current === 'existing' && hostDemolished
           ? t('phase.withWall', 'Rivs med väggen')
           : current
@@ -70,7 +72,7 @@ export function PhaseRow({
             : t('multiDetails.mixed', 'blandat')
       }
       unset={current === null || unchosen}
-      swatch={current && !unchosen ? SWATCH[current] : null}
+      swatch={current && !unchosen ? SWATCH[current] : undefined}
       open={open}
       onToggle={onToggle}
     >
@@ -81,14 +83,13 @@ export function PhaseRow({
         onPick={pick}
         disabled={disabled}
         testPrefix="phase"
+        notes={{
+          existing: t(NOTE.existing.key, NOTE.existing.fallback),
+          demolish: t(NOTE.demolish.key, NOTE.demolish.fallback),
+          new: t(NOTE.new.key, NOTE.new.fallback),
+        }}
+        hint={t('phase.how', 'Befintligt ritas som vanligt, det som rivs streckat och det nya med kraftigare linje. Rivs och Nytt slår på fasningen i Visa, så planen visar före och efter.')}
       />
-      <ul className="mt-2 space-y-0.5 text-[11px] text-gray-500" data-testid="phase-hints">
-        {(['existing', 'demolish', 'new'] as const).map((p) => (
-          <li key={p} className={p === current ? 'text-gray-800' : undefined}>
-            {t(HINT[p].key, HINT[p].fallback)}
-          </li>
-        ))}
-      </ul>
     </Row>
   );
 }

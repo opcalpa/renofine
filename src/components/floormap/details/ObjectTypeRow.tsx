@@ -60,10 +60,9 @@ export function ObjectTypeRow({ shapes, disabled, open, onToggle }: Props) {
   };
 
   return (
-    <Row id="object-type" label={t('objectDetails.type', 'Typ')} value={value} unset={!current} open={open} onToggle={onToggle}>
-      <p className="text-[11px] text-gray-500">
-        {t('objectDetails.typeHint', 'Det här är en … Storlek och plats behålls, höjden blir typens.')}
-      </p>
+    <Row id="object-type" label={t('objectDetails.type', 'Typ')} value={value} unset={!current} open={open} onToggle={onToggle}
+      hint={t('objectDetails.typeHint', 'Det här är en … Storlek och plats behålls, höjden blir typens.')}
+    >
       {groups.map((g) => (
         <Choice
           key={g.group}

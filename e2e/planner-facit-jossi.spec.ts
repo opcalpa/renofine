@@ -111,6 +111,7 @@ test('facit Jossi: Avstånd, tunna skivor, hörnsläpp, hängd kommod, Golvdetal
   const placed = await shape(page, board);
   expect(placed.wallRelative?.wallId).toBe(topWall);
   await openDetails(page, board);
+  await openRow(page, 'object-size');
   await type(page, 'object-details-width', 20);
   await expect.poll(async () => (await shape(page, board)).wallRelative!.width).toBe(20);
 

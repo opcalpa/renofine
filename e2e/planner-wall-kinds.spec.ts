@@ -74,7 +74,11 @@ test('räcke: balkongen får räcke med ett klick, Mängder räknar meter, vägg
   await expect(page.getByTestId('wall-details-panel')).toBeVisible();
   await page.getByTestId('row-wall-construction-toggle').click();
   await expect(page.getByTestId('wall-kind-railing')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('wall-kind-railing-hint')).toBeVisible();
+  // What a railing is sits behind the ⓘ beside "Sort".
+  await page.getByTestId('wall-kind-hint').click();
+  await expect(page.getByTestId('wall-kind-hint-text')).toContainText('Räknas i meter');
+  await page.getByTestId('wall-kind-hint').click();
+  await expect(page.getByTestId('wall-kind-hint-text')).toBeHidden();
   await page.getByTestId('wall-kind-wall').click();
   await expect.poll(kinds).toEqual(['railing 40 1100', 'railing 40 1100', 'railing 40 1100', 'wall 120 2400']);
 

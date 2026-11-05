@@ -66,7 +66,7 @@ export function PlinthRow({ ids, disabled, testPrefix }: { ids: string[]; disabl
   return (
     <>
       <Choice
-        label={t('objectDetails.plinth', 'Sockel')}
+        label={t('objectDetails.plinth', 'Sockel under skåpen')}
         options={PLINTH_CHOICES.map((mm) => ({ value: String(mm), label: mm ? `${mm / 10} cm` : t('objectDetails.plinthLegs', 'Ben') }))}
         value={value}
         onPick={pick}

@@ -37,14 +37,14 @@ export function SelectionDetailsButton({ selected }: { selected: FloorMapShape[]
       };
     } else if (shape.type === 'wall' && wallId !== shape.id) {
       target = {
-        label: t('floormap.selection.wallDetails', 'Väggdetaljer'),
+        label: t('objectDetails.openShort', 'Detaljer'),
         title: t('floormap.selection.wallDetailsTitle', 'Tjocklek, sort (t.ex. glasvägg) och ytan på varje sida. Dubbelklick på väggen öppnar samma.'),
         open: () => ui().setWallDetailsId(shape.id),
         testId: 'open-wall-details',
       };
     } else if (shape.type === 'room' && roomId !== shape.id) {
       target = {
-        label: t('floormap.selection.roomDetails', 'Golvdetaljer'),
+        label: t('objectDetails.openShort', 'Detaljer'),
         title: t('floormap.selection.roomDetailsTitle', 'Golvet, golvlist och zoner i rummet. Dubbelklick på golvet öppnar samma.'),
         open: () => ui().setRoomPanelId(shape.id),
         testId: 'open-room-details',

@@ -184,7 +184,7 @@
       "purchases": "Einkauf",
       "customer": "Kundenansicht"
     },
-    "invite": "Probier es aus: zieh an einer Wand oder klick auf einen Raum und wähle Bodendetails.",
+    "invite": "Probier es aus: zieh an einer Wand oder klick auf einen Raum und wähle Details.",
     "chainLabel": "Aus der Zeichnung gerechnet",
     "chainFloor": "Boden",
     "chainWall": "Wand",
@@ -8907,7 +8907,7 @@
       "drawers": "Schubladen",
       "drawerDoors": "Schublade über Türen"
     },
-    "plinth": "Sockel",
+    "plinth": "Sockel unter den Schränken",
     "plinthLegs": "Füße",
     "gapsTitle": "Abstände",
     "gaps": {
@@ -8981,7 +8981,8 @@
     "kindRailing": "Geländer",
     "railingHint": "Ein Geländer von 1,1 m. Wird in Metern gezählt, nicht als Wandfläche, und bekommt keine Fenster oder Türen.",
     "kindBoundary": "Raumgrenze",
-    "boundaryHint": "Keine Wand, nur wo zwei Räume sich treffen: trennt die Flächen, ohne Stärke, Höhe oder Oberfläche."
+    "boundaryHint": "Keine Wand, nur wo zwei Räume sich treffen: trennt die Flächen, ohne Stärke, Höhe oder Oberfläche.",
+    "outsideShort": "Gehört zu keinem Raum"
   },
   "worktopDetails": {
     "title": "Arbeitsplatte",
@@ -9095,7 +9096,9 @@
   },
   "paint": {
     "url": "Produktlink",
-    "openUrl": "Link öffnen"
+    "openUrl": "Link öffnen",
+    "makeProductLink": "Hersteller, Produkt, Link",
+    "makeProduct": "Hersteller, Produkt"
   },
   "sheets": {
     "triggerPlain": "Anzeigen",
@@ -9272,7 +9275,8 @@
     "railingDone": "{{count}} Kanten sind jetzt Geländer",
     "railingOffer": "Die {{count}} Außenkanten des Balkons sind als Wände gezeichnet.",
     "railingApply": "Zu einem 1,1 m hohen Geländer machen",
-    "unknown": "Anderes oder unbekannt"
+    "unknown": "Anderes oder unbekannt",
+    "reguess": "Neu schätzen lassen"
   },
   "boards": {
     "mount": {
@@ -9416,7 +9420,10 @@
     "stageAfter": "Fertig",
     "stageBeforeHint": "Der Abrissplan: was heute steht, das Abzureißende gestrichelt. Das Neue wird nicht gezeigt.",
     "stageAfterHint": "So wird es: was bleibt und was neu ist. Das Abgerissene wird nicht gezeigt.",
-    "stageAllHint": "Bestand, Abriss und Neubau auf einer Zeichnung."
+    "stageAllHint": "Bestand, Abriss und Neubau auf einer Zeichnung.",
+    "existingNote": "bleibt",
+    "demolishNote": "zählt als Abriss",
+    "newNote": "wird gebaut"
   },
   "phoneSheet": {
     "raise": "Ganzes Panel zeigen",
@@ -9430,5 +9437,8 @@
     "invoiceTitle": "Die Rechnung lässt sich hier nicht öffnen",
     "invoiceBodySignedIn": "Sie wurde nicht an das Konto gesendet, mit dem du angemeldet bist, oder noch gar nicht. Bitte die Firma, sie an deine E-Mail-Adresse zu senden, oder melde dich mit der Adresse an, an die die E-Mail ging.",
     "invoiceBodyGuest": "Melde dich mit der Adresse an, an die die E-Mail ging, dann öffnet sich die Rechnung."
+  },
+  "panelHint": {
+    "how": "So funktioniert es"
   }
 }

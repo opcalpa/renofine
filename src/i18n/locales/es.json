@@ -184,7 +184,7 @@
       "purchases": "Compras",
       "customer": "Vista del cliente"
     },
-    "invite": "Pruébalo: arrastra una pared o haz clic en una habitación y elige Detalles del suelo.",
+    "invite": "Pruébalo: arrastra una pared o haz clic en una habitación y elige Detalles.",
     "chainLabel": "Calculado a partir del plano",
     "chainFloor": "Suelo",
     "chainWall": "Pared",
@@ -8907,7 +8907,7 @@
       "drawers": "Cajones",
       "drawerDoors": "Cajón sobre puertas"
     },
-    "plinth": "Zócalo",
+    "plinth": "Zócalo bajo los muebles",
     "plinthLegs": "Patas",
     "gapsTitle": "Distancias",
     "gaps": {
@@ -8981,7 +8981,8 @@
     "kindRailing": "Barandilla",
     "railingHint": "Una barandilla de 1,1 m. Se cuenta en metros, no como superficie de pared, y no lleva ventanas ni puertas.",
     "kindBoundary": "Límite de estancia",
-    "boundaryHint": "No es una pared, solo donde se juntan dos estancias: separa las superficies sin grosor, altura ni acabado."
+    "boundaryHint": "No es una pared, solo donde se juntan dos estancias: separa las superficies sin grosor, altura ni acabado.",
+    "outsideShort": "No pertenece a ninguna habitación"
   },
   "worktopDetails": {
     "title": "Encimera",
@@ -9095,7 +9096,9 @@
   },
   "paint": {
     "url": "Enlace al producto",
-    "openUrl": "Abrir el enlace"
+    "openUrl": "Abrir el enlace",
+    "makeProductLink": "Marca, producto, enlace",
+    "makeProduct": "Marca, producto"
   },
   "sheets": {
     "triggerPlain": "Mostrar",
@@ -9272,7 +9275,8 @@
     "railingDone": "{{count}} bordes son ahora barandilla",
     "railingOffer": "Los {{count}} bordes exteriores del balcón están dibujados como paredes.",
     "railingApply": "Convertirlos en barandilla de 1,1 m",
-    "unknown": "Otro o desconocido"
+    "unknown": "Otro o desconocido",
+    "reguess": "Dejar que la app adivine de nuevo"
   },
   "boards": {
     "mount": {
@@ -9416,7 +9420,10 @@
     "stageAfter": "Terminado",
     "stageBeforeHint": "El plano de demolición: lo que hay hoy, con lo que se derriba en discontinuo. Lo nuevo no se muestra.",
     "stageAfterHint": "Cómo quedará: lo que se mantiene y lo nuevo. Lo que se derriba no se muestra.",
-    "stageAllHint": "Existente, derribo y nuevo en un mismo plano."
+    "stageAllHint": "Existente, derribo y nuevo en un mismo plano.",
+    "existingNote": "se queda",
+    "demolishNote": "cuenta como demolición",
+    "newNote": "se construye ahora"
   },
   "phoneSheet": {
     "raise": "Mostrar todo el panel",
@@ -9430,5 +9437,8 @@
     "invoiceTitle": "Esta factura no se puede abrir aquí",
     "invoiceBodySignedIn": "No se ha enviado a la cuenta con la que has iniciado sesión, o aún no se ha enviado. Pide a la empresa que la envíe a tu correo, o inicia sesión con la dirección a la que llegó el correo.",
     "invoiceBodyGuest": "Inicia sesión con la dirección a la que llegó el correo y se abrirá la factura."
+  },
+  "panelHint": {
+    "how": "Cómo funciona"
   }
 }

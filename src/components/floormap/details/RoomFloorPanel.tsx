@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BelongsToRow } from './BelongsToRow';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Json } from '@/integrations/supabase/types';
@@ -508,38 +508,6 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
             <CeilingDetails room={room} shapes={shapes} disabled={disabled} openId={openId} onToggle={toggle} />
 
             <RowGroup title={t('floorDetails.roomGroup', 'Rummet')}>
-              <div data-testid="room-type-row">
-                <Row
-                  id="room-type"
-                  label={t('roomTypes.row', 'Rumstyp')}
-                  value={
-                    roomType.from === 'none'
-                      ? t('roomTypes.unknown', 'Annat eller okänt')
-                      : [t(`roomTypes.${roomType.type}`), roomTypeSource].filter(Boolean).join(' · ')
-                  }
-                  unset={roomType.type === 'other'}
-                  open={openId === 'room-type'}
-                  onToggle={toggle}
-                >
-                  <p className="text-xs text-gray-700" data-testid="room-type-counts-as">
-                    {t(`roomTypes.countsAs.${roomRules(roomType.type).area}`)}
-                  </p>
-                  <Choice
-                    label={t('roomTypes.pick', 'Vad är det för rum?')}
-                    options={ROOM_TYPES.map((v) => ({ value: v, label: t(`roomTypes.${v}`) }))}
-                    value={roomType.type}
-                    onPick={setRoomType}
-                    disabled={disabled}
-                    testPrefix="room-type"
-                  />
-                  {roomType.from !== 'chosen' && (
-                    <p className="mt-2 text-[11px] text-gray-500">{t('roomTypes.pickHint')}</p>
-                  )}
-                </Row>
-              </div>
-              {roomType.type === 'balcony' && (
-                <BalconyRailingOffer room={room} shapes={shapes} planId={useFloorMapStore.getState().currentPlanId} disabled={disabled} />
-              )}
               <Row
                 id="room-wall-paint"
                 label={t('floorDetails.wallColorRow', 'Väggfärg')}
@@ -560,14 +528,54 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
                   expanded
                 />
               </Row>
-              <RoomTakeoffRow room={room} shapes={shapes} projectId={projectId} open={openId === 'room-takeoff'} onToggle={toggle} />
-              <RoomJobsRow projectId={jobsProjectId === undefined ? projectId : jobsProjectId} roomId={room.roomId} open={openId === 'room-jobs'} onToggle={toggle} />
               <InstructionRow
                 shape={room}
                 open={openId === 'object-instruction'}
                 onToggle={toggle}
                 placeholder={t('objectDetails.instructionPlaceholderRoom', 'Till den som bygger, t.ex. "Skydda parketten under rivningen"')}
               />
+              <RoomTakeoffRow room={room} shapes={shapes} projectId={projectId} open={openId === 'room-takeoff'} onToggle={toggle} />
+              <RoomJobsRow projectId={jobsProjectId === undefined ? projectId : jobsProjectId} roomId={room.roomId} open={openId === 'room-jobs'} onToggle={toggle} />
+              <div data-testid="room-type-row">
+                <Row
+                  id="room-type"
+                  label={t('roomTypes.row', 'Rumstyp')}
+                  value={
+                    roomType.from === 'none'
+                      ? t('roomTypes.unknown', 'Annat eller okänt')
+                      : [`${roomTypeSource ? '✦ ' : ''}${t(`roomTypes.${roomType.type}`)}`, roomTypeSource].filter(Boolean).join(' · ')
+                  }
+                  unset={roomType.type === 'other'}
+                  open={openId === 'room-type'}
+                  onToggle={toggle}
+                >
+                  <p className="text-xs text-gray-700" data-testid="room-type-counts-as">
+                    {t(`roomTypes.countsAs.${roomRules(roomType.type).area}`)}
+                  </p>
+                  <Choice
+                    label={t('roomTypes.pick', 'Vad är det för rum?')}
+                    options={ROOM_TYPES.map((v) => ({ value: v, label: t(`roomTypes.${v}`) }))}
+                    value={roomType.type}
+                    onPick={setRoomType}
+                    disabled={disabled}
+                    testPrefix="room-type"
+                    hint={t('roomTypes.pickHint')}
+                  />
+                  {roomType.from === 'chosen' && room.metadata?.roomType && !disabled && (
+                    <button
+                      type="button"
+                      onClick={() => update({ metadata: { ...room.metadata, roomType: undefined, outdoor: undefined } })}
+                      data-testid="room-type-reguess"
+                      className="mt-2 text-[11px] text-gray-500 underline-offset-2 hover:text-gray-800 hover:underline"
+                    >
+                      ↺ {t('roomTypes.reguess', 'Låt appen gissa igen')}
+                    </button>
+                  )}
+                </Row>
+              </div>
+              {roomType.type === 'balcony' && (
+                <BalconyRailingOffer room={room} shapes={shapes} planId={useFloorMapStore.getState().currentPlanId} disabled={disabled} />
+              )}
             </RowGroup>
           </>
         )}
@@ -589,17 +597,6 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
           )
         ) : (
           <>
-            {!disabled && (
-              <button
-                type="button"
-                data-testid="room-floor-rename"
-                onClick={() => useEditorUiStore.getState().setNamingShapeId(room.id)}
-                className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border text-sm text-gray-700 hover:bg-gray-50"
-              >
-                <Pencil className="h-4 w-4" />
-                {roomName ? t('floorDetails.rename', 'Byt namn') : t('floorDetails.name', 'Namnge')}
-              </button>
-            )}
             {room.roomId && !standalone && (
               <button
                 type="button"

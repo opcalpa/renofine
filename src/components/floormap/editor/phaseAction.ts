@@ -26,7 +26,7 @@ export function applyPhase(shapes: FloorMapShape[], phase: Phase): void {
   if (phase !== 'existing' && !isPhasingOn()) {
     setPlanPhasing(true);
     toast.success(i18n.t('phase.switchedOn', 'Ritningen visar nu vad som rivs och vad som är nytt'), {
-      description: i18n.t('phase.switchedOnHint', 'Stäng av under Visning för att se allt som vanligt.'),
+      description: i18n.t('phase.switchedOnHint', 'Stäng av under Visa överst för att se allt som vanligt.'),
     });
   }
 }

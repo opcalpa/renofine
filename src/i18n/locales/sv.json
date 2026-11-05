@@ -770,7 +770,7 @@
       "purchases": "Inköp",
       "customer": "Kundvy"
     },
-    "invite": "Prova själv: dra i en vägg, eller klicka på ett rum och välj Golvdetaljer.",
+    "invite": "Prova själv: dra i en vägg, eller klicka på ett rum och välj Detaljer.",
     "chainLabel": "Räknat ur ritningen",
     "chainFloor": "Golv",
     "chainWall": "Vägg",
@@ -2457,7 +2457,7 @@
       "opening": "Öppning",
       "door": "Dörr",
       "window": "Fönster",
-      "passage": "Passage",
+      "passage": "Öppning",
       "objects": "Objekt",
       "connector": "Koppling",
       "stickyNote": "Post-it-lapp",
@@ -2468,7 +2468,7 @@
       "selectHint": "Klicka på något för att markera det, dra för att flytta det.",
       "wallHint": "Klicka punkt för punkt. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.",
       "roomHint": "Klicka två hörn eller dra upp ett rum. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.",
-      "openingHint": "Dörr, fönster, skjutdörr, passage eller nisch. Välj sort, klicka sedan på en vägg.",
+      "openingHint": "Dörr, fönster, skjutdörr, öppning utan dörr eller nisch. Välj sort, klicka sedan på en vägg.",
       "objectsHint": "Skåp, vitvaror, el, VVS och möbler. Sök, klicka och klicka sedan i planen, eller dra in.",
       "measureHint": "Klicka två punkter så visas avståndet. Ritar inget.",
       "textHint": "Klicka där texten ska stå och skriv.",
@@ -2628,7 +2628,7 @@
       "door": "Dörr",
       "window": "Fönster",
       "sliding": "Skjutdörr",
-      "passage": "Passage",
+      "passage": "Öppning",
       "niche": "Nisch"
     },
     "measureDistance": "Mät avstånd",
@@ -10160,7 +10160,7 @@
       "drawers": "Lådor",
       "drawerDoors": "Låda över dörrar"
     },
-    "plinth": "Sockel",
+    "plinth": "Sockel under skåpen",
     "plinthLegs": "Ben",
     "plinthOnPlinth": "Skåpet står på sockeln och är {{unit}} cm högt med sockeln.",
     "plinthOnLegs": "Skåpet står på ben och är {{unit}} cm högt.",
@@ -10263,7 +10263,8 @@
     "kindPartition": "Skiljevägg",
     "partitionHint": "En duschvägg eller halvvägg: den står i rummet men delar det inte, så rummet förblir ett.",
     "sideOne": "Ena sidan",
-    "sideTwo": "Andra sidan"
+    "sideTwo": "Andra sidan",
+    "outsideShort": "Hör inte till något rum"
   },
   "worktopDetails": {
     "title": "Bänkskivedetaljer",
@@ -10511,7 +10512,9 @@
       "common": "Vanliga kulörer"
     },
     "url": "Länk till produkten",
-    "openUrl": "Öppna länken"
+    "openUrl": "Öppna länken",
+    "makeProductLink": "Fabrikat, produkt, länk",
+    "makeProduct": "Fabrikat, produkt"
   },
   "snap": {
     "title": "Snäpp",
@@ -10615,7 +10618,7 @@
     "dimensionChainsHint": "Avstånd till hörn, dörrar och fönster på väggen du klickat på",
     "grid": "Rutnät",
     "gridHint": "Rutorna bakom ritningen",
-    "noPatterns": "Inget rum har ett golvmönster än. Klicka på ett rum och välj golv i Golvdetaljer, så ritas mönstret här."
+    "noPatterns": "Inget rum har ett golvmönster än. Klicka på ett rum och välj golv i Detaljer, så ritas mönstret här."
   },
   "planVersions": {
     "planMenu": "Versioner och ändringar",
@@ -10965,7 +10968,8 @@
     "railingDone": "{{count}} kanter är nu räcke",
     "railingOffer": "Balkongens {{count}} ytterkanter är ritade som väggar.",
     "railingApply": "Gör dem till räcke, 1,1 m högt",
-    "unknown": "Annat eller okänt"
+    "unknown": "Annat eller okänt",
+    "reguess": "Låt appen gissa igen"
   },
   "boards": {
     "mount": {
@@ -11130,7 +11134,7 @@
     "plinth": "Sockel under skåpen",
     "plinthHint": "Finns som rad på skåpen. Klicka = markera skåpen och öppna deras detaljer.",
     "glassWall": "Glasvägg",
-    "glassWallHint": "En vägg vars sort är glas. Klicka = Väggdetaljer för markerad vägg, annars rita väggen först.",
+    "glassWallHint": "En vägg vars sort är glas. Klicka = Detaljer för markerad vägg, annars rita väggen först.",
     "dimensionChain": "Måttkedja",
     "dimensionChainHint": "Syns när en vägg är markerad: hörn, dörrar och fönster. Klicka = markera den längsta väggen.",
     "measure": "Mät en sträcka (T)",
@@ -11139,7 +11143,7 @@
     "openingHint": "Klicka sedan på en vägg.",
     "window": "Fönster",
     "sliding": "Skjutdörr",
-    "passage": "Passage",
+    "passage": "Öppning",
     "niche": "Nisch",
     "wall": "Rita väggar (W)",
     "wallHint": "Klicka punkt för punkt.",
@@ -11156,13 +11160,13 @@
     "calibrate": "Sätt skalan (K)",
     "calibrateHint": "Klicka två punkter (på en ritning eller två hörn du ritat) och skriv det riktiga måttet. Även när hela planen blev ritad i fel skala.",
     "floor": "Golv och golvlist",
-    "floorHint": "Per rum. Klicka = Golvdetaljer för markerat rum.",
+    "floorHint": "Per rum. Klicka = Detaljer för markerat rum.",
     "title": "Funktioner",
     "noBaseUnits": "Lägg ut underskåp först: bänkskivan och sockeln kommer av sig själva över raden.",
-    "glassWallHow": "Rita väggen, markera den och välj Väggdetaljer → Sort: Glasvägg.",
+    "glassWallHow": "Rita väggen, markera den och välj Detaljer → Sort: Glasvägg.",
     "dimensionChainHow": "Måttkedjan visas för den vägg som är markerad.",
     "wallViewHow": "Markera en vägg eller ett rum först, så öppnas väggvyn därifrån.",
-    "floorHow": "Markera ett rum, så öppnas dess Golvdetaljer med golv och golvlist."
+    "floorHow": "Markera ett rum, så öppnas dess Detaljer med golv och golvlist."
   },
   "phase": {
     "toolbarDemolish": "Rivs",
@@ -11196,7 +11200,7 @@
     "notChosen": "inte valt",
     "undo": "Ändra fas",
     "switchedOn": "Ritningen visar nu vad som rivs och vad som är nytt",
-    "switchedOnHint": "Stäng av under Visning för att se allt som vanligt.",
+    "switchedOnHint": "Stäng av under Visa överst för att se allt som vanligt.",
     "showSwitch": "Visa befintligt, rivs och nytt",
     "switchOnHint": "Det som står kvar ritas grått, det som rivs streckat, det nya svart. Det du ritar nu blir nytt. Högerklicka en vägg eller ett objekt för att välja.",
     "switchOffHint": "För en ombyggnad: visar på ritningen vad som rivs och vad som byggs nytt.",
@@ -11209,10 +11213,14 @@
     "stageAfter": "Färdigt",
     "stageBeforeHint": "Rivningsplanen: det som står i dag, med det som rivs streckat. Det nya syns inte.",
     "stageAfterHint": "Så blir det: det som står kvar och det nya. Det som rivs syns inte.",
-    "stageAllHint": "Befintligt, rivs och nytt på samma ritning."
+    "stageAllHint": "Befintligt, rivs och nytt på samma ritning.",
+    "existingNote": "står kvar",
+    "demolishNote": "räknas som rivning",
+    "newNote": "byggs nu",
+    "how": "Befintligt ritas som vanligt, det som rivs streckat och det nya med kraftigare linje. Rivs och Nytt slår på fasningen i Visa, så planen visar före och efter."
   },
   "wallCorner": {
-    "row": "Rundat hörn",
+    "row": "Rundade hörn",
     "value": "{{mm}} mm",
     "none": "skarpt",
     "corner": "Hörnet vid väggens {{which}}",
@@ -11502,5 +11510,8 @@
     "keepTakenLink": "Den adressen har redan ett konto. Vi har mejlat en inloggningslänk, öppna den och släpp filerna igen.",
     "keepTaken": "Den adressen har redan ett konto. Logga in med den och släpp filerna igen.",
     "keepFailed": "Det gick inte att spara just nu. Projektet går ändå att skapa, utan filerna."
+  },
+  "panelHint": {
+    "how": "Hur det fungerar"
   }
 }

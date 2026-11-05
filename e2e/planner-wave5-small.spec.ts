@@ -82,6 +82,7 @@ test('Rivs/Nytt på skåpets rad, "mot Sovrum" på den delade väggen, dörren s
     d.select([door.id]);
     d.getUi().setOpeningDetailsId(door.id);
   });
+  await page.getByTestId('row-opening-size-toggle').click();
   const width = page.getByTestId('opening-width');
   await width.fill('20000');
   await width.press('Enter');

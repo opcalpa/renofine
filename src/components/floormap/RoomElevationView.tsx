@@ -2283,7 +2283,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   ['door', t('floormap.tools.door', 'Dörr')],
                   ['window', t('floormap.tools.window', 'Fönster')],
                   ['sliding', t('floormap.tools.slidingDoor', 'Skjutdörr')],
-                  ['passage', t('floormap.tools.passage', 'Passage')],
+                  ['passage', t('floormap.tools.passage', 'Öppning')],
                 ] as Array<[OpeningKind, string]>).map(([kind, label]) => (
                   <button
                     key={kind}

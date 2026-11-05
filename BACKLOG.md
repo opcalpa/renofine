@@ -13,6 +13,32 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: panels-blind-review-2026-11-05
+status: todo
+priority: P2
+tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
+created: 2026-11-05
+---
+## Kvar efter blind granskning av panelerna (kort 3, 5 nov)
+
+Granskaren fick tre önskemål (kulör + fabrikat på köksskåpen, en vägg ska rivas, kylen 700 bred) och klarade alla tre.
+Rättat samma pass: "Ingen färg vald" bredvid en satt kulörkod, den streckade rutan framför fasraden (lästes som en
+kryssruta), toasten "Stäng av under Visning" (menyn heter Visa sedan kort 2). Kvar:
+1. **Rivs ligger bakom ⋯ på väggens rad, soptunnan syns direkt.** "Väggen ska bort" tar soptunnan och raderar väggen.
+   Rivs/Nytt syns redan på skåpets rad; väggens rad borde ha dem synliga, eller soptunnan fråga "ta bort eller rivs?".
+   Samma ⋯-meny börjar med en grå kedjetext ("Ingen kedja: …") som inte säger något till den som vill riva.
+2. **Kylen 600 → 700 krockar tyst med underskåpet bredvid:** raden flyttar sig inte, ingen varning, syns bara i
+   väggvyn (handtaget över lådorna). Antingen skjuts raden eller panelen säger "går in i Underskåp 100 mm".
+3. **Kulörtexterna på planen överlappar** till gröt när fyra skåp i rad får samma NCS ("NCS S 050NCS S 0502-Y · Alcro…").
+   En text per rad med samma kulör, eller ingen kulörtext på planen när den står i legenden.
+4. **Två "Samma kulör på 3 till?"** när man sätter kod och sedan fabrikat; det andra känns som att första Ja inte räknades.
+   Efter Ja, alla bör fabrikatet följa med utan ny fråga. Sockelraden säger "alla 5 skåp", kulörfrågan "3 till" (4): talen går inte ihop.
+5. **"Redan i projektet" visar samma kulör två gånger** ("NCS S 0502-Y" och "NCS S 0502-Y · Alcro") under tiden man skriver.
+6. **Standardbredder i cm (30 … 90) när allt annat är mm**, och 70 saknas.
+7. Färgen heter "Utseende" i objektpanelen; hemägaren letar efter "färg". Raden kunde heta "Färg och utseende".
+👤 Den som vill riva en vägg hittar Rivs utan att råka radera den, och en bredare kyl säger till när den tar plats av skåpet bredvid.
+
+---
 id: blind-review-view-menu-2026-11-04
 status: partial
 priority: P2
@@ -733,6 +759,20 @@ instruktioner finns, instruktionsfältets hjälptext pekade på "Visning → Ins
 bredvid PDF:en (granskaren letade där först), rumsraden heter "Alla rum (öppnar rumssidan)" (den lämnar ritningen),
 väggvyn har Ångra/Gör om i sin rad och säger "Sparat" (eller demots "Finns bara i den här webbläsaren") bredvid zoomen.
 Kvar, eget kort `blind-review-view-menu-2026-11-04`.
+**5 nov (arbetshästen): kort 3 byggt (panelerna).** Panelerna öppnar med alla rader stängda (objekt och öppning öppnade Mått;
+Mått lägger fortfarande bredden redo att skriva när den öppnas). Mekanik bakom ⓘ vid etiketten (`Hint`, `Row hint`, `Choice
+hint` i panelParts): vitvarans utförande och gångjärn, täcksidan, Sitter i, Typ, trappans snitt, spottarna, golvlisten, fronternas
+rader, väggsorterna, takobjekt, NCS. Fasraden: tre knappar med två ord under (står kvar · räknas som rivning · byggs nu), stycket
+bakom ⓘ, "inte valt" → "befintligt" dämpat utan ruta. Kulörväljaren i två nivåer: färg + Kulörkod synliga, "Fabrikat, produkt,
+länk ▾" minns öppet läge (localStorage) och står öppen när något är ifyllt. Radordning efter beslut: objekt Mått, Avstånd, de
+egna raderna, Utseende, Instruktion, Produktlänk, Inköp, Status, fas, Typ, Kommentarer; vägg Mått, sidorna, Konstruktion,
+Instruktion, fas; öppning Mått, Nisch, Gångjärn, Instruktion, fas, Typ; rum Golvet, Taket, sedan Väggfärg, Instruktion, Mängder,
+Arbeten, Rumstyp (✦ när gissad, ↺ "Låt appen gissa igen" när vald). Objektets fot (Duplicera, Ta bort) borta: markeringsradens
+och högerklickets Ta bort ger nu samma notis med Ångra. Byt namn ur rummets fot (rubriken byter namn). Utsida dämpad + ⓘ.
+Gruppnamnen tunna, inte versaler. Ord: Detaljer (inte Vägg-/Golvdetaljer) på raden, Öppning (inte Passage), Rundade hörn,
+Sockel under skåpen. Inte gjort: öppningens fot (Ta bort) står kvar; rumsdetaljernas Mängder/takhöjd är kort 6. Golden 51/51,
+unit 1041. e2e röda även på HEAD (5 nov, worktree): room-type 25 och 61 (plan-areas), wall-details 19 (bandets drag 1250),
+wave5-small 30 (Rivs på skåpets rad), phasing 34 (phase-legend). Blind granskning: kort `panels-blind-review-2026-11-05`.
 **e2e röda redan före kort 2 (samma fel mot HEAD i en worktree 4 nov):** planner-el-sheet:49 (el-legend), planner-phasing:34
 (phase-legend), planner-sheets:17 (floor-legend), planner-instructions:14 och :58, planner-kitchen-facit:184. Tre av dem
 väntar på en teckenförklaring; troligen openDemoPlanner som fäller ihop förklaringen (4 nov). Eget kort vid tillfälle.

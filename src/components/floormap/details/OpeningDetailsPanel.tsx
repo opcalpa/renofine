@@ -93,7 +93,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
 
   useSidePanel(!!opening);
   // Height and sill are what this panel was made for (Carl 2026-10-11): sizes open first.
-  const { openId, toggle } = useOpenRow(id, 'opening-size');
+  const { openId, toggle } = useOpenRow(id);
   /** The wall's length when a typed width was cut to it, so the panel can say why. */
   const [capped, setCapped] = useState<number | null>(null);
   useEffect(() => setCapped(null), [id]);
@@ -168,41 +168,6 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
-        <Row
-          id="opening-kind"
-          label={t('openingDetails.kind', 'Typ')}
-          value={kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind}
-          open={openId === 'opening-kind'}
-          onToggle={toggle}
-        >
-          <div className="flex flex-wrap gap-1">
-            {OPENING_KINDS.map((k) => (
-              <button
-                key={k.kind}
-                type="button"
-                disabled={disabled}
-                aria-pressed={kind === k.kind}
-                data-testid={`opening-kind-${k.kind}`}
-                onClick={() => kind !== k.kind && execute('opening.setKind', { id: opening.id, kind: k.kind })}
-                className={cn(
-                  'h-8 rounded-md border px-2.5 text-sm text-gray-800 hover:bg-gray-50',
-                  kind === k.kind && 'border-primary bg-primary/5 ring-1 ring-primary'
-                )}
-              >
-                {t(k.labelKey, k.fallback)}
-              </button>
-            ))}
-          </div>
-        </Row>
-
-        <PhaseRow
-          shapes={[opening]}
-          disabled={disabled}
-          open={openId === 'phase'}
-          onToggle={toggle}
-          hostDemolished={phaseOf(shapes.find((s) => s.id === opening.parentWallId)) === 'demolish'}
-        />
-
         <Row
           id="opening-size"
           label={t('objectDetails.size', 'Mått')}
@@ -316,6 +281,41 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
         )}
 
         <InstructionRow shape={opening} open={openId === 'object-instruction'} onToggle={toggle} />
+
+        <PhaseRow
+          shapes={[opening]}
+          disabled={disabled}
+          open={openId === 'phase'}
+          onToggle={toggle}
+          hostDemolished={phaseOf(shapes.find((s) => s.id === opening.parentWallId)) === 'demolish'}
+        />
+
+        <Row
+          id="opening-kind"
+          label={t('openingDetails.kind', 'Typ')}
+          value={kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind}
+          open={openId === 'opening-kind'}
+          onToggle={toggle}
+        >
+          <div className="flex flex-wrap gap-1">
+            {OPENING_KINDS.map((k) => (
+              <button
+                key={k.kind}
+                type="button"
+                disabled={disabled}
+                aria-pressed={kind === k.kind}
+                data-testid={`opening-kind-${k.kind}`}
+                onClick={() => kind !== k.kind && execute('opening.setKind', { id: opening.id, kind: k.kind })}
+                className={cn(
+                  'h-8 rounded-md border px-2.5 text-sm text-gray-800 hover:bg-gray-50',
+                  kind === k.kind && 'border-primary bg-primary/5 ring-1 ring-primary'
+                )}
+              >
+                {t(k.labelKey, k.fallback)}
+              </button>
+            ))}
+          </div>
+        </Row>
         </div>
       </div>
 

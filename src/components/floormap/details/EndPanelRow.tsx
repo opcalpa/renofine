@@ -49,11 +49,10 @@ export function EndPanelRow({ shape, disabled, open, onToggle }: Props) {
   const value = on.length ? on.map((s) => sideLabel(s).toLowerCase()).join(' · ') : t('endPanels.none', 'ingen');
 
   return (
-    <Row id="object-end-panels" label={t('endPanels.row', 'Täcksida')} value={value} unset={!on.length} open={open} onToggle={onToggle}>
-      <p className="text-[11px] text-gray-500">
-        {t('endPanels.hint', 'Skivan på sidan av sista skåpet i raden, 19 mm, lika hög som skåpet. Föreslås där raden slutar fritt; där skåpets sida syns bredvid ett lägre skåp eller en fristående kyl, klicka för att lägga till den. Klicka igen för att ta bort.')}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+    <Row id="object-end-panels" label={t('endPanels.row', 'Täcksida')} value={value} unset={!on.length} open={open} onToggle={onToggle}
+      hint={t('endPanels.hint', 'Skivan på sidan av sista skåpet i raden, 19 mm, lika hög som skåpet. Föreslås där raden slutar fritt; där skåpets sida syns bredvid ett lägre skåp eller en fristående kyl, klicka för att lägga till den. Klicka igen för att ta bort.')}
+    >
+      <div className="flex flex-wrap gap-1.5">
         {offered.map((side) => (
           <button
             key={side}

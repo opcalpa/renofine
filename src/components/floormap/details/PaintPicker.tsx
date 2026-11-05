@@ -19,7 +19,24 @@ import { PAINT_PALETTES, paletteChip } from '../utils/paintPalettes';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useFloorMapStore } from '../store';
 import { projectPaints } from '../utils/projectPaints';
-import { TextField } from './panelParts';
+import { Hint, TextField } from './panelParts';
+
+/** "Fabrikat, produkt, länk" open or folded: remembered across panels and visits (avskalningen 31 okt, kort 3). */
+const MORE_KEY = 'rf.paint.moreOpen';
+const readMore = () => {
+  try {
+    return localStorage.getItem(MORE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const writeMore = (open: boolean) => {
+  try {
+    localStorage.setItem(MORE_KEY, open ? '1' : '0');
+  } catch {
+    /* private window: the fold just isn't remembered */
+  }
+};
 
 const specOf = paintSpecOf;
 
@@ -50,6 +67,10 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
   const [folded, setOpen] = useState(!!label);
   const open = expanded || folded;
   const [presetsOpen, setPresetsOpen] = useState(false);
+  // Two levels: a colour and its code for everyone; make, product and link one click further for the pro.
+  const [moreOpen, setMoreOpen] = useState(readMore);
+  const hasMore = !!(spec?.brand || spec?.product || (withLink && spec?.url));
+  const showMore = !expanded || moreOpen || hasMore;
   // Bumped when a hex typed in the code field became the colour: the field shows the code again.
   const [codeFieldKey, setCodeFieldKey] = useState(0);
   const [paletteId, setPaletteId] = useState(PAINT_PALETTES[0].id);
@@ -175,7 +196,7 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
           </PopoverContent>
         </Popover>
         <span className="min-w-0 flex-1 truncate text-xs text-gray-600" data-testid={`${testPrefix}-name`}>
-          {current ? chipName(current) : shown ? t('paint.inherited', 'Ärver {{name}}', { name: chipName(shown) }) : t('paint.noColour', 'Ingen färg vald')}
+          {current ? chipName(current) : shown ? t('paint.inherited', 'Ärver {{name}}', { name: chipName(shown) }) : label ?? t('paint.noColour', 'Ingen färg vald')}
         </span>
       </div>
 
@@ -229,7 +250,14 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
 
       {open && (
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <div className="col-span-2">
+          <div className="relative col-span-2">
+            {spec?.code?.startsWith('NCS') && (
+              <Hint
+                text={t('paint.ncsHint', 'NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller.')}
+                testId={`${testPrefix}-ncs-hint`}
+                className="absolute -top-0.5 left-14"
+              />
+            )}
             <TextField
               key={codeFieldKey}
               label={t('paint.code', 'Kulörkod')}
@@ -248,6 +276,23 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
               <p className="mt-0.5 text-[11px] text-gray-500">{t('paint.ownCode', 'Sparas som skrivet (inte NCS eller RAL)')}</p>
             )}
           </div>
+          {expanded && !hasMore && (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(!moreOpen);
+                writeMore(!moreOpen);
+              }}
+              aria-expanded={moreOpen}
+              data-testid={`${testPrefix}-make`}
+              className="col-span-2 flex items-center gap-1 text-left text-[11px] text-gray-500 hover:text-gray-800"
+            >
+              {withLink ? t('paint.makeProductLink', 'Fabrikat, produkt, länk') : t('paint.makeProduct', 'Fabrikat, produkt')}
+              {moreOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </button>
+          )}
+          {showMore && (
+            <>
           <TextField label={t('paint.brand', 'Fabrikat')} value={spec?.brand ?? ''} placeholder="Alcro, Beckers…" disabled={disabled} onCommit={(v) => setField('brand', v)} />
           <TextField label={t('paint.product', 'Produkt')} value={spec?.product ?? ''} placeholder={t('paint.productPlaceholder', 'Bestå matt…')} disabled={disabled} onCommit={(v) => setField('product', v)} />
           {withLink && <div className="col-span-2 flex items-end gap-1.5">
@@ -267,11 +312,8 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
               </a>
             )}
           </div>}
-          <div className="col-span-2">
-            {spec?.code?.startsWith('NCS') && (
-              <p className="mt-0.5 text-[11px] text-gray-500">{t('paint.ncsHint', 'NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller.')}</p>
-            )}
-          </div>
+            </>
+          )}
         </div>
       )}
     </div>

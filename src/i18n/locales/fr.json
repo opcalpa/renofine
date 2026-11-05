@@ -184,7 +184,7 @@
       "purchases": "Achats",
       "customer": "Vue client"
     },
-    "invite": "Essayez : tirez un mur, ou cliquez sur une pièce et choisissez Détails du sol.",
+    "invite": "Essayez : tirez un mur, ou cliquez sur une pièce et choisissez Détails.",
     "chainLabel": "Calculé à partir du plan",
     "chainFloor": "Sol",
     "chainWall": "Mur",
@@ -8907,7 +8907,7 @@
       "drawers": "Tiroirs",
       "drawerDoors": "Tiroir au-dessus des portes"
     },
-    "plinth": "Plinthe",
+    "plinth": "Plinthe sous les meubles",
     "plinthLegs": "Pieds",
     "gapsTitle": "Distances",
     "gaps": {
@@ -8981,7 +8981,8 @@
     "kindRailing": "Garde-corps",
     "railingHint": "Un garde-corps de 1,1 m. Compté en mètres, pas en surface de mur, sans fenêtres ni portes.",
     "kindBoundary": "Limite de pièce",
-    "boundaryHint": "Pas un mur, seulement là où deux pièces se rejoignent : sépare les surfaces sans épaisseur, hauteur ni revêtement."
+    "boundaryHint": "Pas un mur, seulement là où deux pièces se rejoignent : sépare les surfaces sans épaisseur, hauteur ni revêtement.",
+    "outsideShort": "N'appartient à aucune pièce"
   },
   "worktopDetails": {
     "title": "Plan de travail",
@@ -9095,7 +9096,9 @@
   },
   "paint": {
     "url": "Lien vers le produit",
-    "openUrl": "Ouvrir le lien"
+    "openUrl": "Ouvrir le lien",
+    "makeProductLink": "Marque, produit, lien",
+    "makeProduct": "Marque, produit"
   },
   "sheets": {
     "triggerPlain": "Afficher",
@@ -9272,7 +9275,8 @@
     "railingDone": "{{count}} bords sont maintenant un garde-corps",
     "railingOffer": "Les {{count}} bords extérieurs du balcon sont dessinés comme des murs.",
     "railingApply": "En faire un garde-corps de 1,1 m",
-    "unknown": "Autre ou inconnu"
+    "unknown": "Autre ou inconnu",
+    "reguess": "Laisser l'app deviner à nouveau"
   },
   "boards": {
     "mount": {
@@ -9416,7 +9420,10 @@
     "stageAfter": "Terminé",
     "stageBeforeHint": "Le plan de démolition : l’existant, avec ce qui est démoli en pointillés. Le neuf n’apparaît pas.",
     "stageAfterHint": "Le résultat : ce qui reste et le neuf. Ce qui est démoli n’apparaît pas.",
-    "stageAllHint": "Existant, démoli et neuf sur un même plan."
+    "stageAllHint": "Existant, démoli et neuf sur un même plan.",
+    "existingNote": "reste",
+    "demolishNote": "compté en démolition",
+    "newNote": "construit maintenant"
   },
   "phoneSheet": {
     "raise": "Afficher tout le panneau",
@@ -9430,5 +9437,8 @@
     "invoiceTitle": "Cette facture ne peut pas être ouverte ici",
     "invoiceBodySignedIn": "Elle n'a pas été envoyée au compte avec lequel vous êtes connecté, ou pas encore envoyée. Demandez à l'entreprise de l'envoyer à votre adresse e-mail, ou connectez-vous avec l'adresse qui a reçu l'e-mail.",
     "invoiceBodyGuest": "Connectez-vous avec l'adresse qui a reçu l'e-mail et la facture s'ouvre."
+  },
+  "panelHint": {
+    "how": "Comment ça marche"
   }
 }

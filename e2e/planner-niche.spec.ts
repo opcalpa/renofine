@@ -79,6 +79,7 @@ test('nisch: placeras mot rummet, djup och sida i panelen, väggvyn ritar urtage
   const panel = page.getByTestId('opening-details-panel');
   await expect(panel).toBeVisible();
   await expect(page.getByTestId('opening-details-title')).toHaveText('Nisch');
+  await page.getByTestId('row-opening-size-toggle').click();
   await expect(page.getByTestId('opening-sill')).toHaveValue('1100');
   await page.getByTestId('row-opening-niche-toggle').click();
   await page.getByTestId('opening-niche-depth-chip-60').click();

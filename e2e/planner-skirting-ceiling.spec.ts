@@ -81,7 +81,10 @@ test('sockel: 70 mm slät runt rummet, bortvald på en vägg, ritad i väggvyn; 
 
   await openRoomPanel(page, c);
   await skirtingOn70(page);
+  // What the skirting covers sits behind the ⓘ beside Golvlist.
+  await page.getByTestId('row-room-skirting-hint').click();
   await expect(page.getByTestId('skirting-what')).toContainText('utom vid dörrar');
+  await page.getByTestId('row-room-skirting-hint').click();
   const metres = async () => Number((await page.getByTestId('row-room-skirting-value').textContent())!.match(/([\d,]+) m$/)![1].replace(',', '.'));
   const all = await metres();
   expect(all).toBeGreaterThan(10);

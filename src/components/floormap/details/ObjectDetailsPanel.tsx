@@ -15,14 +15,13 @@ import { StairRow } from './StairRow';
 import { isStairSpec } from '../objectLibrary/grammar/stairRules';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Circle, Copy, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Circle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommentsSection } from '@/components/comments/CommentsSection';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { toast } from 'sonner';
 import { execute } from '../editor/core/commands';
-import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
@@ -350,12 +349,13 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     prevId.current = id;
   }, [id]);
 
-  // Opening the panel is a request to size the object (the width is ready to
-  // type); following the selection to the next one opens nothing.
+  // The panel opens with every row closed: each row already says its value ("600 × 600 × 870 mm"),
+  // so the closed panel is a list read in five seconds (avskalningen 31 okt, kort 3). Opening Mått
+  // still puts the width ready to type.
   // Read only (a phone, a shared view), what someone came to read is the instruction: it stands first and open
   // (blind review 1 nov: the carpenter swiped past six rows to find it).
   const readsInstruction = !!isReadOnly && !!shape?.notes?.trim();
-  const { openId, toggle } = useOpenRow(id, readsInstruction ? 'object-instruction' : id && !prevId.current ? 'object-size' : null);
+  const { openId, toggle } = useOpenRow(id, readsInstruction ? 'object-instruction' : null);
   const commentCount = useQuery({
     queryKey: ['drawing-object-comment-count', id],
     enabled: !!id && !isDemo,
@@ -579,14 +579,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
         {readsInstruction && <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />}
-        <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
-        <PhaseRow shapes={[shape]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
-        <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
-        <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
-        <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
-        <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
-        <EndPanelRow shape={shape} disabled={disabled} open={openId === 'object-end-panels'} onToggle={toggle} />
-        {def?.id === 'spot_track' && <SpotsRow shape={shape} lengthMM={size.width} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
         {isBoard ? (
           <BoardRows shape={shape} size={size} disabled={disabled} openId={openId} toggle={toggle} autoFocus={!disabled && focusWidthFor === shape.id} />
         ) : (
@@ -602,6 +594,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           }`}
           open={openId === 'object-size'}
           onToggle={toggle}
+          hint={onCeiling ? t('objectDetails.ceilingHint', 'Sitter i taket och hänger från taklinjen i väggvyn, hur högt taket än är.') : undefined}
         >
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
             {/* A stair is measured along its flight, not along the object's axes (våg 4: "Djup" widened a turned stair). */}
@@ -622,11 +615,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               />
             ) : null}
           </div>
-          {onCeiling && (
-            <p className="mt-2 text-[11px] text-gray-500" data-testid="object-details-ceiling">
-              {t('objectDetails.ceilingHint', 'Sitter i taket och hänger från taklinjen i väggvyn, hur högt taket än är.')}
-            </p>
-          )}
           {isModule && !disabled && (
             <div className="mt-3">
               <p className="mb-1.5 text-[11px] text-gray-500">{t('objectDetails.moduleWidths', 'Standardbredder')}</p>
@@ -660,6 +648,12 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
         {def?.category === 'custom' && <CornerRadiiRow key={shape.id} shape={shape} disabled={disabled} open={openId === 'object-corners'} onToggle={toggle} />}
         <SwitchLinksRow shape={shape} disabled={disabled} open={openId === 'object-lights' || openId === 'object-switches'} onToggle={toggle} />
+        <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
+        <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
+        <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
+        <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
+        <EndPanelRow shape={shape} disabled={disabled} open={openId === 'object-end-panels'} onToggle={toggle} />
+        {def?.id === 'spot_track' && <SpotsRow shape={shape} lengthMM={size.width} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
 
         <Row
           id="object-look"
@@ -730,6 +724,19 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         </Row>
 
 
+        {!readsInstruction && <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />}
+        <ProductLinkRow shape={shape} item={item} fallback={paint?.url} open={openId === 'object-product-link'} onToggle={toggle} disabled={disabled} />
+        {item && !isDemo && (
+          <PurchaseRow
+            projectId={projectId}
+            item={item}
+            name={shownObjectName(shape.name, def, t)}
+            productLink={shape.productLink ?? item.detail?.product_link ?? null}
+            open={openId === 'object-purchase'}
+            onToggle={toggle}
+            disabled={disabled}
+          />
+        )}
         {(isElectrical || item) && (
           <Row
             id="object-status"
@@ -763,20 +770,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           </Row>
         )}
 
-        <ProductLinkRow shape={shape} item={item} fallback={paint?.url} open={openId === 'object-product-link'} onToggle={toggle} disabled={disabled} />
-        {item && !isDemo && (
-          <PurchaseRow
-            projectId={projectId}
-            item={item}
-            name={shownObjectName(shape.name, def, t)}
-            productLink={shape.productLink ?? item.detail?.product_link ?? null}
-            open={openId === 'object-purchase'}
-            onToggle={toggle}
-            disabled={disabled}
-          />
-        )}
-
-        {!readsInstruction && <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />}
+        <PhaseRow shapes={[shape]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
+        <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
 
         <Row
           id="object-comments"
@@ -807,28 +802,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       </div>
 
       <BelongsToRow shape={shape} />
-      {!disabled && (
-        <footer className="flex gap-2 border-t px-4 py-3">
-          <button
-            type="button"
-            onClick={() => execute('selection.duplicate', { ids: [shape.id] })}
-            data-testid="object-details-duplicate"
-            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Copy className="h-4 w-4" />
-            {t('objectDetails.duplicate', 'Duplicera')}
-          </button>
-          <button
-            type="button"
-            onClick={() => deleteWithUndo([shape.id])}
-            data-testid="object-details-delete"
-            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-red-200 text-sm text-red-600 hover:bg-red-50"
-          >
-            <Trash2 className="h-4 w-4" />
-            {t('common.delete', 'Ta bort')}
-          </button>
-        </footer>
-      )}
     </aside>
   );
 }

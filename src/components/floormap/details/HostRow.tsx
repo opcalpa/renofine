@@ -54,11 +54,15 @@ export const HostRow = ({ shape, open, onToggle }: { shape: FloorMapShape; open:
 
   if (host) {
     return (
-      <Row id="object-host" label={t('objectDetails.host.in', 'Sitter i')} value={nameOf(host)} open={open} onToggle={onToggle}>
+      <Row
+        id="object-host"
+        label={t('objectDetails.host.in', 'Sitter i')}
+        value={nameOf(host)}
+        open={open}
+        onToggle={onToggle}
+        hint={t('objectDetails.host.hint', 'Följer med när {{host}} flyttas, kopieras eller tas bort. Flytta ut det för att lossa det.', { host: nameOf(host) })}
+      >
         {link(host)}
-        <p className="mt-1.5 text-[11px] text-gray-500">
-          {t('objectDetails.host.hint', 'Följer med när {{host}} flyttas, kopieras eller tas bort. Flytta ut det för att lossa det.', { host: nameOf(host) })}
-        </p>
       </Row>
     );
   }
@@ -83,7 +87,14 @@ function CeilingRow({ room, shapes, open, onToggle }: { room: FloorMapShape; sha
   const name = room.name?.trim() || t('objectDetails.host.room', 'rummet');
   const value = t('objectDetails.host.ceilingOf', 'Taket i {{room}} · {{mm}}', { room: name, mm: Math.round(heightMM).toLocaleString('sv-SE') });
   return (
-    <Row id="object-host" label={t('objectDetails.host.in', 'Sitter i')} value={value} open={open} onToggle={onToggle}>
+    <Row
+      id="object-host"
+      label={t('objectDetails.host.in', 'Sitter i')}
+      value={value}
+      open={open}
+      onToggle={onToggle}
+      hint={t('objectDetails.host.ceilingHint', 'Hänger i taket. Ändras takhöjden eller flyttas rummet följer den med. I ett sänkt tak hänger den från det sänkta taket.')}
+    >
       <button
         type="button"
         onClick={() => {
@@ -95,9 +106,6 @@ function CeilingRow({ room, shapes, open, onToggle }: { room: FloorMapShape; sha
       >
         {t('objectDetails.host.openRoom', 'Visa {{room}} (där takhöjden ändras) →', { room: name })}
       </button>
-      <p className="mt-1.5 text-[11px] text-gray-500" data-testid="object-host-ceiling-hint">
-        {t('objectDetails.host.ceilingHint', 'Hänger i taket. Ändras takhöjden eller flyttas rummet följer den med. I ett sänkt tak hänger den från det sänkta taket.')}
-      </p>
     </Row>
   );
 }

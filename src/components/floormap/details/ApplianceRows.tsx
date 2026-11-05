@@ -77,10 +77,8 @@ export function ColdMakeRow({ shape, disabled, open, onToggle }: RowProps) {
       value={`${heightLabel(height)} · ${mountLabel(mount).toLowerCase()}`}
       open={open}
       onToggle={onToggle}
+      hint={t('appliance.makeHint', 'Standardmåtten. Egna mått skriver du under Mått.')}
     >
-      <p className="text-[11px] text-gray-500">
-        {t('appliance.makeHint', 'Standardmåtten. Egna mått skriver du under Mått.')}
-      </p>
       <Choice
         label={t('appliance.height', 'Höjd')}
         options={(['half', 'full', 'tall'] as ColdHeight[]).map((k) => ({ value: k, label: heightLabel(k) }))}
@@ -130,10 +128,8 @@ export function HingeRow({ shape, disabled, open, onToggle }: RowProps) {
       unset={!set}
       open={open}
       onToggle={onToggle}
+      hint={t('appliance.hingeHint', 'Sidan dörren hänger på, sett framifrån. Svängen ritas streckad i planen och sidan står i rummets lista, så dörren monteras rätt.')}
     >
-      <p className="text-[11px] text-gray-500">
-        {t('appliance.hingeHint', 'Sidan dörren hänger på, sett framifrån. Svängen ritas streckad i planen och sidan står i rummets lista, så dörren monteras rätt.')}
-      </p>
       <Choice
         label={t('appliance.hingeSide', 'Dörren hänger på')}
         options={HINGES.map((h) => ({ value: h, label: label(h) }))}

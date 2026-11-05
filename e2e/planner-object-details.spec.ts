@@ -54,8 +54,11 @@ test('dubbelklick öppnar Objektdetaljer; mått är ett Ångra-steg och panelen 
   await page.mouse.dblclick(first.x, first.y);
   const panel = page.getByTestId('object-details-panel');
   await expect(panel).toBeVisible();
+  // The panel opens with its rows closed; Mått says the size, and opening it puts the width ready to type.
+  await expect(page.getByTestId('row-object-size-value')).toContainText('600 ×');
+  await expect(page.getByTestId('object-details-width')).toHaveCount(0);
+  await page.getByTestId('row-object-size-toggle').click();
   await expect(page.getByTestId('object-details-width')).toHaveValue('600');
-  // Opened with a mouse, the width is ready to type over.
   await expect(page.getByTestId('object-details-width')).toBeFocused();
 
   // Escape in a field throws the typing away instead of saving it.
@@ -90,6 +93,7 @@ test('dubbelklick öppnar Objektdetaljer; mått är ett Ångra-steg och panelen 
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), firstId);
   await page.getByTestId('open-object-details').click();
   await expect(page.getByTestId('object-details-name')).toHaveValue('Bänkskåp');
+  await page.getByTestId('row-object-size-toggle').click();
   await expect(page.getByTestId('object-details-width')).toBeFocused();
   // The first Escape leaves the focused width field, the second closes.
   await page.keyboard.press('Escape');
@@ -100,14 +104,14 @@ test('dubbelklick öppnar Objektdetaljer; mått är ett Ångra-steg och panelen 
   // A click on empty floor deselects, and the panel goes with the selection.
   await page.mouse.dblclick(first.x, first.y);
   await expect(panel).toBeVisible();
-  await page.getByTestId('object-details-width').blur();
   const canvas = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
   await page.mouse.click(canvas.x + 200, canvas.y + 150);
   await expect(panel).toBeHidden();
 
-  // Ta bort says what went, and its Ångra brings it back.
+  // Ta bort lives in the selection row (not twice, in the panel's foot): it says what went, and its Ångra brings it back.
   await page.mouse.dblclick(first.x, first.y);
-  await page.getByTestId('object-details-delete').click();
+  await expect(page.getByTestId('object-details-delete')).toHaveCount(0);
+  await page.getByTestId('selection-delete').click();
   await expect(panel).toBeHidden();
   const toast = page.locator('[data-sonner-toast]', { hasText: 'Bänkskåp borttaget' });
   await expect(toast).toBeVisible();

@@ -147,7 +147,6 @@ test.describe('Läs väggar ur PDF', () => {
     await expect(page.getByTestId('object-details-panel')).toBeVisible();
     await expect(page.getByTestId('object-details-name')).toHaveValue('Badkar');
     // Escape closes the panel, not the wall view behind it.
-    await page.getByTestId('object-details-width').blur();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('object-details-panel')).toBeHidden();
     await expect(elevation).toBeVisible();

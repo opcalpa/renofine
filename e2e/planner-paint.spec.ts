@@ -69,6 +69,8 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   const code = front.getByLabel('Kulörkod');
   await code.fill('s 0502-y');
   await code.press('Enter');
+  // Make and product sit one click further: the colour and its code are what most people set.
+  await page.getByTestId('wall-front-paint-make').click();
   const brand = front.getByLabel('Fabrikat');
   await brand.fill('Alcro');
   await brand.press('Enter');

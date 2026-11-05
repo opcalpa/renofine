@@ -23,6 +23,7 @@ test('skivan: material ger tjocklek, 7 mm går att skriva, hål i kaplistan, på
   const meta = () => page.evaluate((id) => window.__rfEditorDebug!.getShapes().find((s) => s.id === id)!.metadata as Record<string, unknown>, id);
 
   // The measures speak of a board.
+  await page.getByTestId('row-object-size-toggle').click();
   await expect(page.getByTestId('board-mount-lying')).toBeVisible();
   await expect(page.getByTestId('object-details-width')).toBeVisible();
   await expect(page.getByTestId('board-thickness')).toBeVisible();
@@ -96,6 +97,7 @@ test('hålet ritas: en skiva på kant mot väggen visar sitt runda hål med måt
   const id = await page.evaluate((c) => (window.__rfEditorDebug!.execute('object.place', { definitionId: 'custom_box', center: { x: c.x, y: c.y - 190 } }) as { id: string }).id, c);
   await page.keyboard.press('Escape');
   await page.evaluate((id) => window.__rfEditorDebug!.getUi().setObjectDetailsId(id), id);
+  await page.getByTestId('row-object-size-toggle').click();
   await page.getByTestId('board-mount-edge').click();
   await page.getByTestId('row-board-holes-toggle').click();
   await page.getByTestId('board-hole-add-circle').click();
