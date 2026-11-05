@@ -585,15 +585,22 @@ kompetenskartan uppdaterad.
 
 ---
 id: router-tool-calling-strict-schema-2026-11-04
-status: doing
+status: done
 priority: P2
 tags: [ai, renaida, agent, evals, kvalitet, karriar, carl-request]
 created: 2026-11-04
-owner: renofine-3e [19184a]
-claimed: 2026-11-05 09:59
 ---
 ## Renaida väljer bara det som finns: routern på verktygsanrop med strikt schema
-Rör: supabase/functions/agent-route, supabase/functions/_shared/routerTool.ts, evals/lib/router-prompt.mjs, evals/dataset/agent-route.json, src/components/agent/ConfirmDiff.tsx
+
+**5 nov, grinden fångade tre saker före deploy (alla live, agent-route v36):** gpt-4o-mini gav plötsligt samma
+förslag två gånger utan kodändring (`dropIdenticalProposals`, även när tvillingen säger mindre: köp utan rum);
+gårdagens förslagsfält gjorde "vi behöver byta X" till "förstår inte" i 4 av 8 (förslaget gäller nu bara
+RAPPORTERAT arbete; proppskåpsfallet kräver create_task); och "klar med spacklingen i ett av rummen" blev
+"förstår inte" fast modellen själv angav kandidaterna (`unknownWithCandidatesToPick` gör det till väljaren).
+**Användaren styr alltid själv (Carl 5 nov, ab5a1835):** "Fel arbete? Välj ett annat" / "Annat arbete…" listar alla
+projektets arbeten, och "Ändra" gör procent, timmar, köp, namn och anteckningstext redigerbara före Genomför.
+Kvar som eget beslut: Renaida flaggar inte att 230 V ska kopplas av behörig elektriker i checklistan (eval-fallet
+spotlights-electrical-scope är rött med båda prompterna).
 
 **Varför (Carl 4 nov, omdömesmodellen):** routern (`supabase/functions/agent-route/index.ts`, gpt-4o-mini) kör
 JSON-mode, och prompten är 740 rader där en stor del är regler som ersätter ett schema: "NEVER invent an id", "NEVER
