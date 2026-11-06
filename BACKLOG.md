@@ -12198,11 +12198,11 @@ köras om; den bygger bara på filerna i `supabase/migrations/`.
 
 ---
 id: two-edge-functions-write-anywhere-with-service-key
-status: todo
+status: done
 priority: P1
 tags: [sakerhet, edge-functions, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Tva edge-funktioner skriver till VILKET projekt som helst med service-nyckeln
 
@@ -12304,6 +12304,11 @@ FEL lager — wrappern respektive klienten — i stallet for dar skrivningen ske
 
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 47939dba proxy-image: verifiedCaller + callerHasProjectAccess (index.ts:61-77). Kvar: pinterest-oembed (verify_jwt=false) only checks that an auth header exists, then uploads to projects/{projectId}/ with the service key. SECURITY open: pinterest-oembed lets anyone write to any project's project-files folder
+
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART, i drift
+- `proxy-image` var redan lagad 20 okt (SEC-03: verifiedCaller, projektåtkomst, bara pinimg.com även efter omdirigering, storlek, filnamn).
+- `pinterest-oembed` lagad nu: verifiedCaller i stället för headerns existens, adressen måste vara https på pinterest.* eller pin.it (inte `includes("pinterest")`), lagringen bara i projekt anroparen äger eller är delad på, inte för anonyma, bara bilder från pinimg.com (även slutadressen), max 10 MB, pin-id saneras. Driftsatt.
+- Provat i drift: anon-nyckeln → 401; inloggad med riktig pin → metadata; `evil.example/?x=pinterest` → "Invalid Pinterest URL"; demoprojektets id → 403.
 
 ---
 id: isvisible-timeout-trap-is-back-in-floorplanner-spec
@@ -12520,7 +12525,7 @@ status: todo
 priority: P1
 tags: [cleanup, sakerhet, edge-functions, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Sex edge-funktioner ar deployade men anropas inte fran koden
 
@@ -12586,6 +12591,9 @@ principen är rätt, och den används på ett enda ställe.
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 40e4268e removed ai-design, generate-quote-items and process-receipt. Kvar: send-worker-sms and posthog-query have 0 callers; worker-send-message is only named in comments. send-worker-sms sends SMS with the service key for any tokenId, with no caller check
 
+### Läge 2026-11-06 (renofine-97, arbetshästen)
+- `send-worker-sms` har nu en grind (driftsatt): inloggad, inte anonym, och ägare till tokenens projekt; annars 401/404. Före det gav den vem som helst med ett token-id hantverkarens telefonnummer och länk. Inga ELKS-nycklar finns i projektets secrets, så inget SMS har kunnat skickas.
+- Kvar: Carls beslut om de sex ska tas bort eller kopplas in (posthog-query kan ha en extern anropare). `process-receipt`s belopptolkning gäller bara om den återanvänds.
 
 ---
 id: quotes-and-invoices-ignore-the-rot-cap
@@ -13572,11 +13580,11 @@ Inte byggt (genomlysningen). src/components/shared/EntityPhotoGallery.tsx:514-52
 
 ---
 id: intern-maskningsfunktion-ar-anropbar-av-anon
-status: todo
+status: done
 priority: P1
 tags: [sakerhet, rls, rpc, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Den interna maskningsfunktionen gar att anropa direkt - och da forsvinner bade grinden och loggen
 
@@ -13735,6 +13743,11 @@ prioriteringsbeslut, inte en tyst uppgradering.
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). no migration after 20260517100000 mentions _project_data_masked; no REVOKE. SECURITY open (repo; prod not checked): anon can call _project_data_masked with a mode it picks itself
+
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART, i drift
+- Migration `20261106090000_revoke_internal_masking_function.sql` (I PROD): `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`. Wrapparna är SECURITY DEFINER och anropar den vidare som ägare.
+- Provat i drift: direktanrop som anon och som inloggad → `42501 permission denied`; `get_project_overview` som inloggad hemägare på eget projekt → project/tasks/materials/viewer_mode som förut.
+- Backa: `GRANT EXECUTE ON FUNCTION public._project_data_masked(uuid, text, uuid) TO anon, authenticated;`
 
 ---
 id: databasens-prestandaskuld-456-lints
