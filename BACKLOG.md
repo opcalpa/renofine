@@ -11401,11 +11401,11 @@ kunna bäddas in utan appens sidmarginaler.
 
 ---
 id: guest-wizard-step5-blocks-without-saying-why
-status: todo
+status: done
 priority: P1
 tags: [ux, tratt, gast, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Gastguidens steg 5 stoppar besokaren utan att saga varfor
 
@@ -11451,6 +11451,9 @@ kortet beskriver vad jag såg, inte vad som borde byggas.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). GuidedSetupWizard.tsx:158,440 Next disabled on empty name with no message; no commit since 2026-08-26
 
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART
+- Båda åtgärderna: namnfältet startar med förslaget ("Badrum renovering", PropertyStep `usingSuggestion` från början när namnet är tomt), och tömmer man det står "Ge projektet ett namn för att gå vidare." under fältet. Skärmbild telefon båda lägena.
+- e2e `guest-guide-draws-room` uppdaterad (kollar förifyllt namn i stället för att klicka Använd detta; måtten skrivs nu med komma, 2,4 × 1,8) och grön.
 
 ---
 id: verified-landing-page-technically-clean
@@ -22151,11 +22154,11 @@ Inte byggt (genomlysningen). intakeService.ts saknar budget/plan-skrivning; buil
 
 ---
 id: nattprov-decimalkomma-i-rummatt
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, rum, i18n]
 created: 2026-11-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## "2,2" i ett måttfält blir 22 meter för inloggade (gästen är redan rättad)
 
@@ -22182,6 +22185,10 @@ som ger 2,2.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). IdentitySection.tsx:45 type=number + :53 parseFloat; PlanningRoomList.tsx:487 type number; inga commits
 
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART
+- Nytt `src/components/ui/decimal-input.tsx` (`DecimalInput` + `parseDecimal`): text + `inputMode="decimal"`, tar komma och punkt, visar appens talformat, utkastet står kvar medan man skriver.
+- Rumsdetaljer > Mått (`IdentitySection` DimRow), Planeringens rumstabell (`PlanningRoomList`: text-fält, ytor och längder med komma, längder med upp till 3 decimaler så att öppna-och-spara inte avrundar bort millimetrar, skräp tömmer aldrig cellen), guidens rum (`guided-setup/RoomsStep`) och kundens förfrågan (`intake/steps/RoomsStep`).
+- e2e `room-measures-decimal-comma.spec.ts` grön (testhemägaren, Hall 2,0 → 2,2 → 2,0; databasen tillbaka på 2000 mm).
 
 ---
 id: nattprov-nya-konton-blir-engelska
