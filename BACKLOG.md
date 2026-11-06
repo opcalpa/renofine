@@ -819,7 +819,7 @@ Inte byggt (genomlysningen). supabase/functions/_shared/trace.ts saknas; lab:ren
 
 ---
 id: renaida-project-race-2026-11-04
-status: todo
+status: done
 priority: P3
 tags: [renaida, bugfix, ai]
 created: 2026-11-04
@@ -838,6 +838,9 @@ utanför ett projekt. e2e: skriv direkt efter goto och påstå att ingen "Jag ut
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/Renaida.tsx:868-873 tar fortf. resolveFallbackProject när store saknar projectId, läser inte /projects/:id
+
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART
+Renaida läser projektet ur adressen (`projectIdInPath`) före lagret, i både text- och filvägen; fallbacken bara utanför /projects/:id. e2e `renaida-project-before-load` håller tillbaka projektets laddning: röd på gamla koden (routern fick ett annat projekt), grön nu.
 
 
 ---
