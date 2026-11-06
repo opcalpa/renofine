@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { callerOwnsProject, verifiedCaller } from "../_shared/auth.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -53,6 +54,14 @@ serve(async (req) => {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
+  // Took any tokenId from anyone and answered with the worker's phone number and
+  // link, or texted it at Renofine's cost. Now only the project's owner may.
+  // Card six-edge-functions-deployed-without-callers.
+  const caller = await verifiedCaller(req);
+  if (!caller || caller.isAnonymous) {
+    return jsonResponse({ error: "Unauthorized" }, 401, req);
+  }
+
   try {
     const { tokenId } = await req.json();
     if (!tokenId) {
@@ -69,6 +78,10 @@ serve(async (req) => {
       .single();
 
     if (tokenError || !tokenRecord) {
+      return jsonResponse({ error: "Token not found" }, 404, req);
+    }
+
+    if (!(await callerOwnsProject(caller, tokenRecord.project_id))) {
       return jsonResponse({ error: "Token not found" }, 404, req);
     }
 

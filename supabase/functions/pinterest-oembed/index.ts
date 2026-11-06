@@ -1,5 +1,34 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callerHasProjectAccess, verifiedCaller } from "../_shared/auth.ts";
+
+// Checked only that an Authorization header existed, then wrote with the
+// service role into whatever projectId it was given (card
+// two-edge-functions-write-anywhere-with-service-key). Now: a verified caller,
+// a real Pinterest address, and a storage write only into a project the caller
+// owns or is shared on, from Pinterest's image hosts, images only, bounded size.
+const PIN_HOST = /(^|\.)(pinterest\.[a-z]{2,3}(\.[a-z]{2})?|pin\.it)$/i;
+const IMAGE_HOST = /(^|\.)pinimg\.com$/i;
+const MAX_BYTES = 10 * 1024 * 1024;
+
+function isPinterestUrl(raw: unknown): raw is string {
+  if (typeof raw !== "string") return false;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && PIN_HOST.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function isPinterestImage(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && IMAGE_HOST.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
 
 const ALLOWED_ORIGINS = [
   'http://localhost:5173',
@@ -25,9 +54,8 @@ serve(async (req) => {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
-  // Auth check
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader) {
+  const caller = await verifiedCaller(req);
+  if (!caller) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
@@ -44,11 +72,17 @@ serve(async (req) => {
       );
     }
 
-    // Validate it's a Pinterest URL
-    if (!pinUrl.includes("pinterest")) {
+    if (!isPinterestUrl(pinUrl)) {
       return new Response(
         JSON.stringify({ error: "Invalid Pinterest URL" }),
         { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
+
+    if (projectId && !(await callerHasProjectAccess(caller, projectId))) {
+      return new Response(
+        JSON.stringify({ error: "Forbidden" }),
+        { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
       );
     }
 
@@ -86,19 +120,21 @@ serve(async (req) => {
 
     // Extract pin ID from URL
     const pinIdMatch = pinUrl.match(/\/pin\/(\d+)/);
-    const pinId = pinIdMatch ? pinIdMatch[1] : data.pin_id || "";
+    const pinId = String(pinIdMatch ? pinIdMatch[1] : data.pin_id || "").replace(/[^0-9a-zA-Z_-]/g, "").slice(0, 40);
 
     // Download image server-side and upload to Supabase Storage to avoid CORS
     let storageUrl: string | null = null;
-    if (imageUrl && projectId) {
+    if (imageUrl && projectId && !caller.isAnonymous && isPinterestImage(imageUrl)) {
       try {
         const imgResponse = await fetch(imageUrl, {
           headers: { "User-Agent": "Mozilla/5.0 (compatible; Renofine/1.0)" },
         });
-        if (imgResponse.ok) {
-          const contentType = imgResponse.headers.get("content-type") || "image/jpeg";
-          const ext = contentType.includes("png") ? "png" : "jpg";
-          const arrayBuffer = await imgResponse.arrayBuffer();
+        const contentType = imgResponse.headers.get("content-type") || "";
+        const arrayBuffer = imgResponse.ok && isPinterestImage(imgResponse.url) && contentType.startsWith("image/")
+          ? await imgResponse.arrayBuffer()
+          : null;
+        if (arrayBuffer && arrayBuffer.byteLength <= MAX_BYTES) {
+          const ext = contentType.includes("png") ? "png" : contentType.includes("webp") ? "webp" : "jpg";
 
           const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
           const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
