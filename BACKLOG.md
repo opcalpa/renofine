@@ -112,6 +112,14 @@ Inte byggt (genomlysningen). Ingen commit efter 0972de33 (panelerna, 5 nov) rör
 - Kvar, designbeslut: **1** Rivs synligt på väggens rad bryter "5 + ⋯" i markeringsraden; alternativet är att soptunnan frågar "ta bort eller rivs?". **2** kylen som krockar med grannen (skjuta raden eller säga till). **4** dubbla "Samma kulör på 3 till?" + talen 4/5. **3** kulörtexterna på planen: hittade inte var planen skriver dem, behöver en skärmbild av läget.
 - Sidofynd: e2e `planner-plinth-under-cabinet.spec.ts:24` röd även utan dagens ändringar (dubbelklick på skåpet öppnar inte object-details-panel).
 
+### Läge 2026-11-06 kväll (renofine-97, arbetshästen, Carls "kör enligt dina rekommendationer"): 6 av 7
+- **1** ⋯ på markeringsraden börjar nu med Rivs/Nytt (före kedjetexten), och soptunnans text på en vägg säger "Ta bort från ritningen (Delete). Ska väggen rivas: ⋯ → Rivs". Raden behåller 5 + ⋯.
+- **2** panelen säger "Går in i Underskåp 500 mm" under måtten så länge ett objekt krockar med en granne på samma vägg, sida och höjd (`wallOverlaps` i objectSnap). Raden flyttas inte av sig själv.
+- **4** fylls samma kulörkod på med fabrikat följer skåpen som redan hade kulören med, med kvittot "Samma kulör på 1 till i rummet" i stället för en ny fråga; en ny kod frågar som förut (`paintFollowers`, ett ångra-steg). Talen 3/5 är olika mängder (samma sorts skåp i rummet mot alla skåp längs väggen); inte ändrat.
+- e2e `planner-siblings` utbyggd (kod → Ja → fabrikat utan ny fråga; bredd 3000 → krockraden) och grön. Skärmbild av krockraden granskad.
+- Kvar: **3** kulörtexterna på planen (hittar inte var planen skriver dem; behöver en skärmbild av läget).
+- Sidofynd: `planner-phasing.spec.ts:34` och `planner-wave5-small.spec.ts:30` röda även utan kvällens ändringar.
+
 
 ---
 id: blind-review-view-menu-2026-11-04
