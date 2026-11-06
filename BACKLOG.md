@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: plan-shows-the-work-conversation-2026-11-06
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, worker, field, pelare-basal, beslut]
 created: 2026-11-06
@@ -46,6 +46,15 @@ Bygget i ordning (arbetshästen):
 Inte i kortet: lässtatus, nya tabeller, hemägarens brickor, hantverkarens plan (§ 4 i beslutet).
 👤 Byggaren som står i ritningen ser var Jonas väntar på svar och svarar där, och svaret hamnar på arbetet så att det syns
 på arbetskortet och i Från fältet också. Ingen letar efter samma fråga på tre ställen.
+
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART, steg 1–5 (0ee1aedb + trådens höjd)
+- Byggt: `TaskConversationPanel` (Från fältets kort för arbetet, `variant="panel"`, + `CommentsSection(taskId)`), dörrar från Arbeten i rummet (‹ tillbaka) och "Skriv till arbetet" på objekt med `room_items.task_id`; notes via `waitingOf` i samma `layoutCallouts` som instruktionerna, ringad prick på telefon; en delad `useFieldInbox` i planeraren (`PlanFieldInboxContext`) så ett svar släcker noten direkt. Borttaget: objektets Kommentarer, väggvyns InlineCommentPopover (filen raderad), rummets flik Kommentarer (v1 + v2).
+- "Väntar" = det Från fältet redan räknar (fråga, inköp, timmar, klart att granska). En rapport utan fråga ("info") är inte väntande, som i Översikt.
+- Svaret i Från fältet bär nu `task_id`, så det syns i arbetets tråd (förut bara `parent_comment_id`).
+- Grind: `answersField = !isReadOnly && !isDemo` (telefon med). Demot och läsvyer får varken noter eller klickbara rader.
+- **Fynd, inte rättat:** meddelanden skrivna på arbetskortet (`CommentsSection taskId` skriver bara `task_id`) når inte hantverkaren: `get-worker-data` läser `entity_type='task'` + `entity_id`. Gäller också tråden i panelen. Eget kort behövs (vem ska läsa vad).
+- e2e plan-shows-the-work-conversation 2/2 + plan-conversation-phone 1/1 (eget slängprojekt på Pro-kontot), unit 1056, golden 51/51, planner-instructions + planner-siblings gröna.
+- **Blind granskning** ("Jonas skrev att kaklet bakom WC:n är sprucket. Svara honom från ritningen."): målet nått på 4 klick, noten hittad direkt. Rättat samma pass: trådens lista i panelen var 200 px och klippte svaret (`CommentsSection grow`). Kvar, små: noten flyttar sig när panelen öppnas och kan lägga sig över grannrummets namn (layoutCallouts mot panelens kant); Ja/Nej är otydligt när frågan är antingen-eller ("byta eller låta vara?"); två skrivfält i panelen (Svara på frågan + Skriv en kommentar); "3 min" på kortet mot "1 minute ago" i tråden; noten visar originalspråket medan panelen översätter.
 
 ---
 id: router-findings-ai-doc-2026-11-05
