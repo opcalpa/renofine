@@ -137,7 +137,7 @@ export function TaskConversationPanel() {
           <p className="text-[11px] text-gray-500">
             {t('floormap.taskPanel.threadHint', 'Samma meddelanden som på arbetskortet.')}
           </p>
-          <CommentsSection taskId={taskId!} projectId={field.projectId} compact />
+          <CommentsSection taskId={taskId!} projectId={field.projectId} compact grow />
         </section>
       </div>
 

@@ -57,13 +57,15 @@ interface CommentsSectionProps {
   chatMode?: boolean;
   /** Compact mode: minimal header, inline input, no empty state text. Used in lightboxes. */
   compact?: boolean;
+  /** The surrounding panel scrolls: the list takes the height it needs instead of its own small scroll box. */
+  grow?: boolean;
 }
 
 const COLLAPSED_REPLY_THRESHOLD = 2;
 
 // compressImage imported from @/lib/compressImage
 
-export const CommentsSection = ({ taskId, materialId, entityId, entityType, drawingObjectId, projectId, chatMode = false, compact = false }: CommentsSectionProps) => {
+export const CommentsSection = ({ taskId, materialId, entityId, entityType, drawingObjectId, projectId, chatMode = false, compact = false, grow = false }: CommentsSectionProps) => {
   const { t, i18n } = useTranslation();
   const lightbox = useLightbox();
   const [comments, setComments] = useState<Comment[]>([]);
@@ -935,7 +937,7 @@ export const CommentsSection = ({ taskId, materialId, entityId, entityType, draw
 
         {/* Comments list — only rendered when there are comments */}
         {comments.length > 0 && (
-          <div className="space-y-3 max-h-48 overflow-y-auto pr-1">
+          <div className={grow ? "space-y-3" : "space-y-3 max-h-48 overflow-y-auto pr-1"}>
             {topLevelComments.map((comment) => renderComment(comment))}
           </div>
         )}
