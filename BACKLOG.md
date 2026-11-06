@@ -12543,7 +12543,7 @@ Inte byggt (genomlysningen). e2e/photo-filter.spec.ts tests still share the demo
 
 ---
 id: six-edge-functions-deployed-without-callers
-status: todo
+status: done
 priority: P1
 tags: [cleanup, sakerhet, edge-functions, nattsvep]
 created: 2026-09-03
@@ -12616,6 +12616,13 @@ Delvis byggt (genomlysningen). 40e4268e removed ai-design, generate-quote-items 
 ### Läge 2026-11-06 (renofine-97, arbetshästen)
 - `send-worker-sms` har nu en grind (driftsatt): inloggad, inte anonym, och ägare till tokenens projekt; annars 401/404. Före det gav den vem som helst med ett token-id hantverkarens telefonnummer och länk. Inga ELKS-nycklar finns i projektets secrets, så inget SMS har kunnat skickas.
 - Kvar: Carls beslut om de sex ska tas bort eller kopplas in (posthog-query kan ha en extern anropare). `process-receipt`s belopptolkning gäller bara om den återanvänds.
+
+### Läge 2026-11-06 sen (renofine-97): KLART, inget behöver tas bort
+- Kontrollerat mot driftlistan (Management API /functions): `process-receipt`, `ai-design`, `generate-quote-items` finns varken i repot eller i drift längre.
+- `posthog-query` (v4, verify_jwt) kräver dessutom `x-proxy-secret`, och `POSTHOG_PROXY_SECRET` är satt: grindad, behålls (extern anropare, SIL).
+- `worker-send-message` (v14) validerar länk-token (ej återkallad, ej utgången) som resten av worker-familjen; anropas av worker-ask-question/worker-upload-photo-flödet. Behålls.
+- `send-worker-sms` grindad i dag (bara projektägaren). Behålls tills SMS kopplas in (46elks-nycklar saknas).
+- Invokationsloggarna gick inte att läsa: Management API:ts logs-endpoint har bytt till ClickHouse-format och de gamla tabellnamnen finns inte.
 
 ---
 id: quotes-and-invoices-ignore-the-rot-cap
