@@ -2046,7 +2046,8 @@
       "opacity": "Przezroczystość",
       "fontSize": "Rozmiar tekstu",
       "bold": "Pogrubienie",
-      "italic": "Kursywa"
+      "italic": "Kursywa",
+      "deleteWall": "Usuń z rysunku (Delete). Ściana do wyburzenia: ⋯ → Do rozbiórki"
     },
     "view2d": "2D",
     "viewSettings": "Widok",
@@ -7895,6 +7896,11 @@
     "doneConfirmed": "Zgłoszono jako gotowe"
   },
   "objectDetails": {
-    "look": "Kolor i wygląd"
+    "look": "Kolor i wygląd",
+    "runsInto": "Nachodzi na {{name}} o {{mm}} mm"
+  },
+  "siblings": {
+    "paintLabel": "Kolor",
+    "paintFollowed": "Ten sam kolor na {{count}} kolejnych w pomieszczeniu"
   }
 }

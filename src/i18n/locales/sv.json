@@ -2617,7 +2617,8 @@
       "more": "Mer för det markerade",
       "wallRunMore": "Markera hela väggen ({{n}} delar)",
       "hideShort": "Dölj på planen (räknas ändå i mängder)",
-      "partitionShort": "Skiljevägg"
+      "partitionShort": "Skiljevägg",
+      "deleteWall": "Ta bort från ritningen (Delete). Ska väggen rivas: ⋯ → Rivs"
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -10238,7 +10239,8 @@
     "purchaseHint": "Det står då i Budget som planerat. Därifrån beställs det, och man ser när det är beställt och betalt.",
     "purchaseAdded": "Lagt i budgeten som planerat inköp",
     "purchaseLinked": "Kopplad till inköpet",
-    "purchaseFailed": "Kunde inte lägga till inköpet"
+    "purchaseFailed": "Kunde inte lägga till inköpet",
+    "runsInto": "Går in i {{name}} {{mm}} mm"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",
@@ -10597,7 +10599,9 @@
     "wallBandOff_one": "Ta bort nedre delen på 1 till vägg i {{room}}?",
     "wallBandOff_other": "Ta bort nedre delen på {{count}} till väggar i {{room}}?",
     "wallHeight_one": "Samma höjd på 1 till vägg i {{room}}?",
-    "wallHeight_other": "Samma höjd på {{count}} till väggar i {{room}}?"
+    "wallHeight_other": "Samma höjd på {{count}} till väggar i {{room}}?",
+    "paintLabel": "Kulör",
+    "paintFollowed": "Samma kulör på {{count}} till i rummet"
   },
   "arrange": {
     "alignLeft": "Samma vänsterkant",

@@ -1966,7 +1966,8 @@
       "opacity": "Прозорість",
       "fontSize": "Розмір тексту",
       "bold": "Жирний",
-      "italic": "Курсив"
+      "italic": "Курсив",
+      "deleteWall": "Прибрати з креслення (Delete). Стіну зносять: ⋯ → Демонтаж"
     },
     "view2d": "2D",
     "viewSettings": "Вигляд",
@@ -7863,6 +7864,11 @@
     "doneConfirmed": "Позначено як готово"
   },
   "objectDetails": {
-    "look": "Колір і вигляд"
+    "look": "Колір і вигляд",
+    "runsInto": "Заходить на {{name}} на {{mm}} мм"
+  },
+  "siblings": {
+    "paintLabel": "Колір",
+    "paintFollowed": "Той самий колір ще на {{count}} у кімнаті"
   }
 }

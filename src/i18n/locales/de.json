@@ -1893,7 +1893,8 @@
       "imageUnlock": "Entsperren",
       "imageLock": "Fixieren",
       "imageUnlockHint": "Entsperren, um das Bild zu verschieben und die Größe zu ändern",
-      "imageLockHint": "Bild fixieren, damit du darauf zeichnen kannst, ohne es zu verschieben"
+      "imageLockHint": "Bild fixieren, damit du darauf zeichnen kannst, ohne es zu verschieben",
+      "deleteWall": "Aus der Zeichnung entfernen (Entf). Wand wird abgerissen: ⋯ → Abriss"
     },
     "view2d": "2D",
     "viewSettings": "Ansicht",
@@ -8970,7 +8971,8 @@
     "purchaseHint": "Dann steht es im Budget als geplant. Von dort wird es bestellt, und man sieht, wann es bestellt und bezahlt ist.",
     "purchaseAdded": "Als geplanter Einkauf ins Budget gelegt",
     "purchaseLinked": "Mit dem Einkauf verknüpft",
-    "purchaseFailed": "Einkauf konnte nicht hinzugefügt werden"
+    "purchaseFailed": "Einkauf konnte nicht hinzugefügt werden",
+    "runsInto": "Ragt {{mm}} mm in {{name}}"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in diesem Raum",
@@ -9478,5 +9480,9 @@
   "ceilingDetails": {
     "heightSets": "Ändert die Höhe der {{count}} Wände des Raums. Halbwände und Geländer bleiben.",
     "heightNoWalls": "Zeichne Wände um den Raum, dann bekommt er eine Deckenhöhe."
+  },
+  "siblings": {
+    "paintLabel": "Farbe",
+    "paintFollowed": "Gleiche Farbe auf {{count}} weiteren im Raum"
   }
 }

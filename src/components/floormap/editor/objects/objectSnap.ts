@@ -135,6 +135,32 @@ export function wallGapAround(selfId: string, rel: WallRel, shapes: FloorMapShap
   return { lo: left, hi: right };
 }
 
+/**
+ * The units on the same wall face and height band this object runs into, and by
+ * how many mm. A width typed in the panel is not stopped by the neighbour the way
+ * a drag is, so the panel says it (blind review 5 nov, panels, fynd 2: a fridge
+ * widened to 700 went into the base cabinet without a word).
+ */
+export function wallOverlaps(selfId: string, rel: WallRel, shapes: FloorMapShape[]): { shape: FloorMapShape; mm: number }[] {
+  const start = rel.distanceFromWallStart;
+  const end = start + rel.width;
+  const side = (r: WallRel) => (r.perpendicularOffset ?? 0) >= 0;
+  const lo = rel.elevationBottom ?? 0;
+  const hi = lo + (rel.height || Infinity);
+  return shapes
+    .filter((s) => s.id !== selfId && s.type !== 'opening' && s.wallRelative?.wallId === rel.wallId)
+    .filter((s) => side(s.wallRelative!) === side(rel))
+    .filter((s) => {
+      const b = s.wallRelative!.elevationBottom ?? 0;
+      return b < hi && b + (s.wallRelative!.height || Infinity) > lo;
+    })
+    .map((s) => {
+      const r = s.wallRelative!;
+      return { shape: s, mm: Math.round(Math.min(end, r.distanceFromWallStart + r.width) - Math.max(start, r.distanceFromWallStart)) };
+    })
+    .filter((o) => o.mm >= 5);
+}
+
 /** What a gap along the wall is measured to: the corner, an opening, or another unit. */
 export type GapTarget = { kind: 'corner' } | { kind: 'opening' } | { kind: 'object'; shape: FloorMapShape };
 

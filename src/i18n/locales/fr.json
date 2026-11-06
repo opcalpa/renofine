@@ -1893,7 +1893,8 @@
       "imageUnlock": "Déverrouiller",
       "imageLock": "Verrouiller",
       "imageUnlockHint": "Déverrouille pour déplacer l'image et changer sa taille",
-      "imageLockHint": "Verrouille l'image pour dessiner dessus sans la déplacer"
+      "imageLockHint": "Verrouille l'image pour dessiner dessus sans la déplacer",
+      "deleteWall": "Retirer du plan (Suppr). Mur à démolir : ⋯ → Démolir"
     },
     "view2d": "2D",
     "viewSettings": "Affichage",
@@ -8970,7 +8971,8 @@
     "purchaseHint": "Il figure alors dans Budget comme prévu. On le commande de là, et on voit quand il est commandé et payé.",
     "purchaseAdded": "Ajouté au budget comme achat prévu",
     "purchaseLinked": "Lié à l'achat",
-    "purchaseFailed": "Impossible d'ajouter l'achat"
+    "purchaseFailed": "Impossible d'ajouter l'achat",
+    "runsInto": "Empiète de {{mm}} mm sur {{name}}"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm dans cette pièce",
@@ -9478,5 +9480,9 @@
   "ceilingDetails": {
     "heightSets": "Modifie la hauteur des {{count}} murs de la pièce. Les murets et garde-corps restent tels quels.",
     "heightNoWalls": "Dessinez des murs autour de la pièce pour lui donner une hauteur sous plafond."
+  },
+  "siblings": {
+    "paintLabel": "Couleur",
+    "paintFollowed": "Même couleur sur {{count}} autre(s) dans la pièce"
   }
 }

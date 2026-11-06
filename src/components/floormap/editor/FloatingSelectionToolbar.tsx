@@ -262,7 +262,7 @@ export const FloatingSelectionToolbar = () => {
     </button>
   );
   const deleteBtn = (
-    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={t('floormap.selection.delete', 'Radera (Delete)')} data-testid="selection-delete" onClick={() => deleteWithUndo(ids)}>
+    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={kind === 'wall' ? t('floormap.selection.deleteWall', 'Ta bort från ritningen (Delete). Ska väggen rivas: ⋯ → Rivs') : t('floormap.selection.delete', 'Radera (Delete)')} data-testid="selection-delete" onClick={() => deleteWithUndo(ids)}>
       <Trash2 className="h-4 w-4" />
     </button>
   );
@@ -465,6 +465,13 @@ export const FloatingSelectionToolbar = () => {
       {divider}
       {deleteBtn}
       <SelectionMore>
+        {/* Rivs/Nytt first: also the panel's row and the right-click; here because the bar is where it was looked for
+            (blind review 21 okt), and first because "väggen ska bort" otherwise took the bin beside ⋯ (5 nov, fynd 1). */}
+        {phased && (
+          <MoreRow>
+            <PhaseToggles shapes={selected} />
+          </MoreRow>
+        )}
         {kind === 'wall' && (
           <>
             {singleWall && <SelectChainAction wall={selected[0]} />}
@@ -496,12 +503,6 @@ export const FloatingSelectionToolbar = () => {
           <MoreRow>
             <ObjectInputs shape={selected[0]} part="more" />
             <BuiltInHeightField shape={selected[0]} testId="selection-builtin-height" />
-          </MoreRow>
-        )}
-        {/* Rivs/Nytt: also the panel's row and the right-click; here because the bar is where it was looked for (blind review 21 okt). */}
-        {phased && (
-          <MoreRow>
-            <PhaseToggles shapes={selected} />
           </MoreRow>
         )}
         {moreRotate}

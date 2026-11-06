@@ -219,6 +219,33 @@ interface ObjectOfferInput {
 
 const objectHex = (s: FloorMapShape) => (/^#[0-9a-f]{6}$/i.test(s.color ?? '') ? (s.color as string) : null);
 
+/**
+ * The room's objects of the same kind that wore the colour this object just
+ * refined: the same code, now with a make (or a corrected make). They follow
+ * without a second "Samma kulör på 3 till?" — the first answer already made
+ * them one colour (blind review 5 nov, panels, fynd 4). A new code still asks.
+ */
+export function paintFollowers(
+  shape: FloorMapShape,
+  shapes: FloorMapShape[],
+  before: { hex: string | null; paint: PaintSpec | null },
+  after: PaintSpec | null,
+): FloorMapShape[] {
+  const code = before.paint?.code?.trim();
+  if (!code || after?.code?.trim() !== code) return [];
+  const def = getObjectDef(shape);
+  const room = roomOf(shape, shapes);
+  if (!def || !room) return [];
+  return shapes.filter(
+    (s) =>
+      s.id !== shape.id &&
+      getObjectDef(s)?.id === def.id &&
+      objectHex(s) === before.hex &&
+      samePaint(s.metadata?.paint as PaintSpec | undefined, before.paint) &&
+      roomOf(s, shapes)?.id === room.id,
+  );
+}
+
 /** After an object's colour changed: the room's other objects of the same kind with another colour. */
 export function objectPaintOffer({ shape, shapes, colourName, kindName }: ObjectOfferInput): SiblingOffer | null {
   const def = getObjectDef(shape);

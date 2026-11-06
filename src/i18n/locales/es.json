@@ -1893,7 +1893,8 @@
       "imageUnlock": "Desbloquear",
       "imageLock": "Fijar",
       "imageUnlockHint": "Desbloquea para mover la imagen y cambiar su tamaño",
-      "imageLockHint": "Fija la imagen para dibujar encima sin moverla"
+      "imageLockHint": "Fija la imagen para dibujar encima sin moverla",
+      "deleteWall": "Quitar del plano (Supr). Muro a derribar: ⋯ → Derribo"
     },
     "view2d": "2D",
     "viewSettings": "Vista",
@@ -8970,7 +8971,8 @@
     "purchaseHint": "Así figura en Presupuesto como planificado. Se pide desde ahí, y se ve cuándo está pedido y pagado.",
     "purchaseAdded": "Añadido al presupuesto como compra planificada",
     "purchaseLinked": "Vinculado a la compra",
-    "purchaseFailed": "No se pudo añadir la compra"
+    "purchaseFailed": "No se pudo añadir la compra",
+    "runsInto": "Se mete {{mm}} mm en {{name}}"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm en esta estancia",
@@ -9478,5 +9480,9 @@
   "ceilingDetails": {
     "heightSets": "Cambia la altura de las {{count}} paredes de la habitación. Los muretes y barandillas se mantienen.",
     "heightNoWalls": "Dibuja paredes alrededor de la habitación y tendrá una altura de techo."
+  },
+  "siblings": {
+    "paintLabel": "Color",
+    "paintFollowed": "Mismo color en {{count}} más en la habitación"
   }
 }

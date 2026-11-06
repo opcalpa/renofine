@@ -123,4 +123,27 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
   if (process.env.SHOT) await page.getByTestId('object-details-panel').screenshot({ path: process.env.SHOT });
   await page.getByTestId('sibling-offer-yes').click();
   await expect.poll(async () => new Set(await cabinets()).size).toBe(1);
+
+  // 4. A code asks once; adding the make to that code does not ask again, both cabinets get it (panels, fynd 4).
+  const brands = () =>
+    page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => (s as { name?: string }).name === 'Underskåp').map((s) => ((s as { metadata?: { paint?: { brand?: string } } }).metadata?.paint?.brand ?? null)));
+  const code = page.getByPlaceholder('NCS S 0502-Y, RAL 9010, #e8e4da');
+  await code.fill('NCS S 0502-Y');
+  await code.press('Enter');
+  await expect(offer).toContainText('Samma kulör på 1 till underskåp i Kök?');
+  await page.getByTestId('sibling-offer-yes').click();
+  await page.getByText('Fabrikat, produkt').click();
+  const brand = page.getByPlaceholder('Alcro, Beckers…');
+  await brand.fill('Alcro');
+  await brand.press('Enter');
+  await expect(page.getByText('Samma kulör på 1 till i rummet')).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  await expect.poll(brands).toEqual(['Alcro', 'Alcro']);
+
+  // 5. A width typed into the neighbour says so under the measures (panels, fynd 2).
+  await expect(page.getByTestId('object-details-overlap')).toHaveCount(0);
+  await page.getByTestId('row-object-size-toggle').click();
+  await page.getByTestId('object-details-width').fill('3000');
+  await page.getByTestId('object-details-width').press('Enter');
+  await expect(page.getByTestId('object-details-overlap')).toContainText(/Går in i Underskåp [\d\s\u00a0]+ mm/);
 });

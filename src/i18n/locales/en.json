@@ -3262,7 +3262,8 @@
       "more": "More for the selection",
       "wallRunMore": "Select the whole wall ({{n}} pieces)",
       "hideShort": "Hide on the plan (still counted in quantities)",
-      "partitionShort": "Partition"
+      "partitionShort": "Partition",
+      "deleteWall": "Remove from the drawing (Delete). To demolish the wall: ⋯ → Demolish"
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -10238,7 +10239,8 @@
     "purchaseHint": "It then stands in Budget as planned. It is ordered from there, and you can see when it has been ordered and paid.",
     "purchaseAdded": "Added to the budget as a planned purchase",
     "purchaseLinked": "Linked to the purchase",
-    "purchaseFailed": "Could not add the purchase"
+    "purchaseFailed": "Could not add the purchase",
+    "runsInto": "Runs into {{name}} by {{mm}} mm"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",
@@ -10597,7 +10599,9 @@
     "wallBandOff_one": "Remove the lower part on 1 more wall in {{room}}?",
     "wallBandOff_other": "Remove the lower part on {{count}} more walls in {{room}}?",
     "wallHeight_one": "Same height on 1 more wall in {{room}}?",
-    "wallHeight_other": "Same height on {{count}} more walls in {{room}}?"
+    "wallHeight_other": "Same height on {{count}} more walls in {{room}}?",
+    "paintLabel": "Colour",
+    "paintFollowed": "Same colour on {{count}} more in the room"
   },
   "arrange": {
     "alignLeft": "Same left edge",

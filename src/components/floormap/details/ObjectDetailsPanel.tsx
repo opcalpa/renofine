@@ -26,6 +26,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
 import { shownObjectName } from '../editor/objects/objectName';
+import { wallOverlaps } from '../editor/objects/objectSnap';
 import { cabinetFront, frontHeightOf, frontIsChoice, frontRowsOf, hasDoors, plinthIsChoice } from '../objectLibrary/grammar/rules';
 import { macroOf } from '../objectLibrary/grammar/frontRows';
 import { FrontRowsEditor } from './FrontRowsEditor';
@@ -44,7 +45,8 @@ import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
 import { isShapeInstalled } from '../utils/installStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { SiblingOfferBar } from './SiblingOfferBar';
-import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
+import { objectPaintOffer, paintFollowers, type SiblingOffer } from '../utils/siblings';
+import { transaction } from '../editor/core/executor';
 import { paletteChip } from '../utils/paintPalettes';
 import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
@@ -447,6 +449,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   };
   const onCeiling = def?.wallBehavior.mount === 'ceiling';
   const pendantMM = typeof shape.metadata?.pendantMM === 'number' ? (shape.metadata.pendantMM as number) : 0;
+  const overlaps = shape.wallRelative ? wallOverlaps(shape.id, shape.wallRelative, allShapes) : [];
   const commitSize = (next: Partial<ObjectSize>) => {
     const updates = objectSizeUpdates(shape, next, useFloorMapStore.getState().shapes);
     if (updates) execute('shape.update', { id: shape.id, updates });
@@ -461,12 +464,21 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     // finishColor stays the one-line instruction the wall view, labels and
     // room_items read; it is now written from the record.
     const finishColor = paintLabel(spec) ?? undefined;
-    execute('shape.update', {
-      id: shape.id,
-      updates: { color: hex ?? 'transparent', metadata: { ...shape.metadata, paint: spec ?? undefined, finishColor } },
+    const ownHex = /^#[0-9a-f]{6}$/i.test(shape.color ?? '') ? (shape.color as string) : null;
+    const followers = paintFollowers(shape, useFloorMapStore.getState().shapes, { hex: ownHex, paint }, spec);
+    transaction(t('siblings.paintLabel', 'Kulör'), () => {
+      for (const s of [shape, ...followers]) {
+        execute('shape.update', {
+          id: s.id,
+          updates: { color: hex ?? 'transparent', metadata: { ...s.metadata, paint: spec ?? undefined, finishColor } },
+        });
+        if ((s.metadata?.finishColor ?? undefined) !== finishColor) {
+          void updateRoomItemFinishForShape(s.id, finishColor ?? '').catch(() => undefined);
+        }
+      }
     });
-    if ((shape.metadata?.finishColor ?? undefined) !== finishColor) {
-      void updateRoomItemFinishForShape(shape.id, finishColor ?? '').catch(() => undefined);
+    if (followers.length > 0) {
+      toast.success(t('siblings.paintFollowed', 'Samma kulör på {{count}} till i rummet', { count: followers.length }));
     }
     const shapesNow = useFloorMapStore.getState().shapes;
     const fresh = shapesNow.find((x) => x.id === shape.id);
@@ -615,6 +627,18 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               />
             ) : null}
           </div>
+          {overlaps.length > 0 && (
+            <p className="mt-2 text-[11px] text-amber-700" data-testid="object-details-overlap">
+              {overlaps
+                .map((o) =>
+                  t('objectDetails.runsInto', 'Går in i {{name}} {{mm}} mm', {
+                    name: shownObjectName(o.shape.name, getObjectDef(o.shape), t),
+                    mm: mmText(o.mm),
+                  }),
+                )
+                .join(' · ')}
+            </p>
+          )}
           {isModule && !disabled && (
             <div className="mt-3">
               <p className="mb-1.5 text-[11px] text-gray-500">{t('objectDetails.moduleWidths', 'Standardbredder')}</p>
