@@ -133,6 +133,9 @@ supabase/
   arbetskortet, Från fältet och ritningen; inga trådar på objekt eller rum (0 använda). Planen markerar det som väntar på dig
   (rapport, fråga, klart utan svar) i instruktionernas ritspråk och släpper det när saken är avgjord, aldrig "nytt" (ingen
   lässtatus). Att svara är att granska, så telefonen får samma kort. Underlag: `docs/beslut-fable-2026-11-06.md`.
+- **Arbetets tråd har en adress och tre läsare (omdömesmodellen 2026-11-06).** Adressen är `comments.task_id`; firman läser
+  allt, kunden det som inte är dolt för kund, hantverkaren allt om jobbet utom firmans interna. "Intern" betyder bara firman,
+  varken kunden eller hantverkaren; till hantverkaren ensam = svara på hans rad. Underlag: `docs/beslut-fable-2026-11-06-trad.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

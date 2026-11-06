@@ -13,6 +13,40 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: task-thread-one-address-2026-11-06
+status: todo
+priority: P1
+tags: [worker, field, comments, security, beslut]
+created: 2026-11-06
+updated: 2026-11-06
+resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-06-trad.md]
+---
+## Arbetets tråd: en adress (task_id) och tre läsare; "Intern" betyder bara firman
+
+**Beslut (omdömesmodellen 6 nov, docs/beslut-fable-2026-11-06-trad.md):** tråden har i dag två adresser. Byggarens
+kort skriver `task_id` (`CommentsSection.tsx:465`), kundens blad skriver `entity_type/entity_id` (`ClientTaskSheet.tsx:246`),
+hantverkaren läser bara den andra (`get-worker-data/index.ts:628`). Följd: det byggaren skriver på arbetskortet når aldrig
+hantverkaren, och det kunden skriver syns aldrig på byggarens kort. Drift 6 nov: 3 rader bara task_id, 4 bara entity, 11 båda.
+
+Beslutet: **en adress, `task_id`** (skrivare fyller tvillingen under övergången, läsare läser task_id); **tre läsare**: firman
+allt, kunden `visible_to_client` (RLS, orörd), hantverkaren allt om jobbet utom firmans interna; **ny kolumn `comments.internal`**
+eftersom `visible_to_client=false` i dag betyder både "firmans interna" och "hantverkarens, inte kundens". Låset sätter båda.
+Hint: "Intern: bara firman ser den, varken kunden eller hantverkaren." Ingen tredje publik; till hantverkaren ensam = svara på hans rad.
+
+Bygget i ordning (arbetshästen):
+1. Migration, idempotent: `internal boolean not null default false`; backfyll task_id ↔ tvillingen; `internal=true` där
+   `visible_to_client=false and parent_comment_id is null and report_id is null and intent is null and author_display_name not like '%(worker)%'`.
+2. `CommentsSection`: `entityType="task"` → taskId; insert sätter task_id + entity-tvillingen; låset sätter internal + visible_to_client=false;
+   hinten. `ClientTaskSheet` skickar taskId.
+3. `get-worker-data`: uppdragens meddelanden och svar på `task_id in (…)` med `internal=false`; egna rader via report_id som i dag.
+   `npm run deploy:fn -- get-worker-data`.
+4. e2e på slängprojekt med arbetarlänk: byggarens rad når hantverkaren; Intern når varken hantverkare eller kund; kundens rad
+   syns på byggarens kort och i planerarens panel. Kolla kortet "Samma kommentar visas två gånger i Meddelanden" mot de två adresserna.
+5. Blind granskning: "Skriv till Jonas från arbetskortet att han ska komma 07 i morgon, och se att han får det."
+👤 Det byggaren skriver på ett arbete når hantverkaren och kunden som får se arbetet, utom det som är markerat Intern. Samma tråd
+oavsett om man läser från arbetskortet, ritningen, kundens blad eller hantverkarens sida.
+
+---
 id: plan-shows-the-work-conversation-2026-11-06
 status: done
 priority: P1
