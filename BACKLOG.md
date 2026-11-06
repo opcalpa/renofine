@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: task-thread-one-address-2026-11-06
-status: todo
+status: done
 priority: P1
 tags: [worker, field, comments, security, beslut]
 created: 2026-11-06
@@ -45,6 +45,19 @@ Bygget i ordning (arbetshästen):
 5. Blind granskning: "Skriv till Jonas från arbetskortet att han ska komma 07 i morgon, och se att han får det."
 👤 Det byggaren skriver på ett arbete når hantverkaren och kunden som får se arbetet, utom det som är markerat Intern. Samma tråd
 oavsett om man läser från arbetskortet, ritningen, kundens blad eller hantverkarens sida.
+
+### Läge 2026-11-06 (klart, arbetshästen, 88f0850e)
+Migration 20261106200000 i drift (4 rader fick task_id, 3 tvillingen, 1 firmarad intern); get-worker-data driftsatt (grinden grön).
+e2e task-thread-one-address 1/1, worker-thread-round-trip 3/3, plan-shows-the-work-conversation 2/2, plan-conversation-phone 1/1.
+"Samma kommentar två gånger": inte de två adresserna. Rapporten (_loop/done/rapport-worker-trust-verifiering.md) säger 1 rad efter
+omladdning, alltså en optimistisk dubblett i hantverkarens UI.
+**Blind granskning nådde målet:** Jonas fick texten ordagrant. Fynd, i ordning efter vikt:
+1. **Hos Jonas syns meddelandet bara i listvyn** (omärkt ikon uppe till höger). I rumsvyn, där han landar, syns det inte ens när
+   arbetet fälls ut; granskaren trodde först att det inte kommit fram. Eget kort/beslut: var hantverkaren ser byggarens rad.
+2. Kommentarsfältet säger inte vem som läser (beskrivningen gör det); "Mark internal" utan förklaring förrän man klickar.
+3. Byggarens egen kommentar visas översatt till engelska som standard ("kaklet" → "wall tiles").
+4. "Assign to" listar inte länk-hantverkaren Jonas. Avsändaren heter "Test PM Full" hos Jonas, utan firma.
+5. Tiden på Jonas svenska sida är "11:49 PM". Toasten täcker "Update Task"; CATEGORY ~10 px lägre än ROOM.
 
 ---
 id: plan-shows-the-work-conversation-2026-11-06
