@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/appLocale";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { IdentitySectionProps } from "../types";
@@ -8,7 +10,6 @@ function DimRow({
   label,
   unit,
   value,
-  step = 0.01,
   min,
   max,
   tooltip,
@@ -25,7 +26,15 @@ function DimRow({
   readOnly?: boolean;
   onChange?: (v: number | null) => void;
 }) {
-  const displayValue = value != null ? Number(value.toFixed(2)) : "";
+  // A text field, not type="number": a number field drops "2,2" before the code
+  // sees it, so a Swedish 2,2 m became 22 m (card nattprov-decimalkomma-i-rummatt).
+  // While typing, the field shows what was typed; otherwise the value in the
+  // app's own number format.
+  const [draft, setDraft] = useState<string | null>(null);
+  const formatted =
+    value != null
+      ? value.toLocaleString(appLocale(), { maximumFractionDigits: 2, useGrouping: false })
+      : "";
 
   return (
     <div className="py-1.5">
@@ -38,21 +47,30 @@ function DimRow({
         </span>
         {readOnly ? (
           <span className="w-20 text-right text-sm tabular-nums text-muted-foreground pr-1">
-            {value != null ? value.toFixed(2) : "—"}
+            {value != null ? formatted : "—"}
           </span>
         ) : (
           <input
-            type="number"
-            step={step}
-            min={min}
-            max={max}
+            type="text"
+            inputMode="decimal"
             placeholder="—"
-            value={displayValue}
+            value={draft ?? formatted}
+            onFocus={() => setDraft(formatted)}
+            onBlur={() => setDraft(null)}
             onChange={(e) => {
-              const v = e.target.value;
-              onChange?.(v !== "" ? parseFloat(v) : null);
+              const raw = e.target.value;
+              setDraft(raw);
+              const cleaned = raw.trim().replace(/\s/g, "").replace(",", ".");
+              if (cleaned === "") {
+                onChange?.(null);
+                return;
+              }
+              const v = Number(cleaned);
+              if (!Number.isFinite(v)) return;
+              if ((min != null && v < min) || (max != null && v > max)) return;
+              onChange?.(v);
             }}
-            className="w-20 text-right text-sm tabular-nums bg-transparent border border-transparent hover:border-input focus:border-primary rounded px-1.5 py-0.5 outline-none transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="w-20 text-right text-sm tabular-nums bg-transparent border border-transparent hover:border-input focus:border-primary rounded px-1.5 py-0.5 outline-none transition-colors"
           />
         )}
         <span className="w-7 shrink-0 text-xs text-muted-foreground">{unit}</span>

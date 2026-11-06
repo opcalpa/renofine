@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -193,14 +194,11 @@ export function RoomsStep({ formData, updateFormData }: StepProps) {
                             <Label htmlFor={`width-${room.id}`} className="text-xs">
                               {t("rooms.width", "Längd (m)")}
                             </Label>
-                            <Input
+                            <DecimalInput
                               id={`width-${room.id}`}
-                              type="number"
-                              step="0.1"
                               min="0"
-                              value={room.width_m ?? ""}
-                              onChange={(e) => {
-                                const val = e.target.value ? parseFloat(e.target.value) : undefined;
+                              value={room.width_m}
+                              onValueChange={(val) => {
                                 const newArea = (val && room.depth_m) ? Math.round(val * room.depth_m * 100) / 100 : room.area_sqm;
                                 handleUpdateRoom(room.id, { width_m: val, area_sqm: newArea });
                               }}
@@ -212,14 +210,11 @@ export function RoomsStep({ formData, updateFormData }: StepProps) {
                             <Label htmlFor={`depth-${room.id}`} className="text-xs">
                               {t("rooms.depth", "Bredd (m)")}
                             </Label>
-                            <Input
+                            <DecimalInput
                               id={`depth-${room.id}`}
-                              type="number"
-                              step="0.1"
                               min="0"
-                              value={room.depth_m ?? ""}
-                              onChange={(e) => {
-                                const val = e.target.value ? parseFloat(e.target.value) : undefined;
+                              value={room.depth_m}
+                              onValueChange={(val) => {
                                 const newArea = (room.width_m && val) ? Math.round(room.width_m * val * 100) / 100 : room.area_sqm;
                                 handleUpdateRoom(room.id, { depth_m: val, area_sqm: newArea });
                               }}
@@ -231,17 +226,11 @@ export function RoomsStep({ formData, updateFormData }: StepProps) {
                             <Label htmlFor={`area-${room.id}`} className="text-xs">
                               {t("guidedSetup.areaSqm")}
                             </Label>
-                            <Input
+                            <DecimalInput
                               id={`area-${room.id}`}
-                              type="number"
-                              step="0.1"
                               min="0"
-                              value={room.area_sqm ?? ""}
-                              onChange={(e) =>
-                                handleUpdateRoom(room.id, {
-                                  area_sqm: e.target.value ? parseFloat(e.target.value) : undefined,
-                                })
-                              }
+                              value={room.area_sqm}
+                              onValueChange={(val) => handleUpdateRoom(room.id, { area_sqm: val })}
                               placeholder="12"
                               className="h-8 text-sm"
                             />

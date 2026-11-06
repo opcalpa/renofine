@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Home, Plus, Trash2, Columns3, Info, Paperclip } from "lucide-react";
 import { useMeasurement } from "@/contexts/MeasurementContext";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { appLocale } from "@/lib/appLocale";
 import type { Room } from "@/components/floormap/room-details/types";
 import {
   computeFloorAreaSqm,
@@ -79,17 +80,32 @@ function computePaintLiters(room: Room, settings: EstimationSettings): number | 
   return Math.ceil((paintable / settings.paint_coverage_sqm_per_liter) * settings.paint_coats);
 }
 
+// Shown in the app's number format ("2,25" in Swedish) and read back with either
+// comma or point. Lengths keep their millimetres: a cell opened for editing
+// starts from what it shows, so rounding the display would round the saved value.
+function formatDecimal(val: number, maxDigits: number): string {
+  return val.toLocaleString(appLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: maxDigits,
+    useGrouping: false,
+  });
+}
+
 function mmToM(val: number | null | undefined): string {
   if (val === null || val === undefined) return "";
-  return (val / 1000).toFixed(1);
+  return formatDecimal(val / 1000, 3);
+}
+
+function parseDecimal(val: string): number | null {
+  const trimmed = val.trim().replace(/\s/g, "");
+  if (trimmed === "") return null;
+  const num = Number(trimmed.replace(",", "."));
+  return Number.isFinite(num) ? num : null;
 }
 
 function mToMm(val: string): number | null {
-  const trimmed = val.trim();
-  if (trimmed === "") return null;
-  const num = Number(trimmed.replace(",", "."));
-  if (isNaN(num)) return null;
-  return Math.round(num * 1000);
+  const num = parseDecimal(val);
+  return num === null ? null : Math.round(num * 1000);
 }
 
 // ---------------------------------------------------------------------------
@@ -400,6 +416,9 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
     const room = rooms.find((r) => r.id === roomId);
     if (!room) return;
 
+    // Something that is not a number leaves the cell as it was, never empties it.
+    if (field !== "name" && rawValue.trim() !== "" && parseDecimal(rawValue) === null) return;
+
     let updatePayload: Record<string, unknown> = {};
 
     if (field === "name") {
@@ -427,11 +446,11 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
       }
       updatePayload = { dimensions: dims };
     } else if (field === "area") {
-      const numVal = rawValue.trim() === "" ? null : Number(rawValue.replace(",", "."));
+      const numVal = parseDecimal(rawValue);
       const dims = { ...(room.dimensions || {}), area_sqm: numVal };
       updatePayload = { dimensions: dims };
     } else if (field === "wallArea") {
-      const numVal = rawValue.trim() === "" ? null : Number(rawValue.replace(",", "."));
+      const numVal = parseDecimal(rawValue);
       const dims = { ...(room.dimensions || {}), wall_area_sqm: numVal };
       updatePayload = { dimensions: dims };
     }
@@ -484,7 +503,8 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
       return (
         <Input
           autoFocus
-          type={field === "name" ? "text" : "number"}
+          type="text"
+          inputMode={field === "name" ? "text" : "decimal"}
           className="h-7 w-full text-sm"
           value={editValue}
           onChange={(e) => setEditValue(e.target.value)}
@@ -564,7 +584,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
       ) : (
         <>
           <div className="rounded-lg border bg-card overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm" data-testid="planning-room-table">
               <thead>
                 <tr className="bg-muted border-b">
                   <th className="px-3 py-2.5 text-left kicker w-[140px] sticky left-0 z-20 bg-muted">{t("planningRooms.roomName", "Room")}</th>
@@ -631,7 +651,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
                         </td>
                       )}
                       <td className="px-3 py-2.5 text-right">
-                        {renderEditableCell(room, "area", area !== null ? area.toFixed(1) : "", "tabular-nums text-right")}
+                        {renderEditableCell(room, "area", area !== null ? formatDecimal(area, 2) : "", "tabular-nums text-right")}
                       </td>
                       {show.wallArea && (
                         <td className="px-3 py-2.5 text-right hidden sm:table-cell">
@@ -639,8 +659,8 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
                             room,
                             "wallArea",
                             room.dimensions?.wall_area_sqm != null
-                              ? (room.dimensions.wall_area_sqm as number).toFixed(1)
-                              : wallArea !== null ? wallArea.toFixed(1) : "",
+                              ? formatDecimal(room.dimensions.wall_area_sqm as number, 2)
+                              : wallArea !== null ? formatDecimal(wallArea, 2) : "",
                             "tabular-nums text-muted-foreground text-right"
                           )}
                         </td>

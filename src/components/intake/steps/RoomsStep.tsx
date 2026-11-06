@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DecimalInput } from "@/components/ui/decimal-input";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -78,12 +79,12 @@ export function RoomsStep({ formData, updateFormData }: RoomsStepProps) {
     setCustomRoomDialogOpen(false);
   };
 
-  const updateRoomDimension = (roomId: string, field: "widthM" | "depthM", value: string) => {
+  const updateRoomDimension = (roomId: string, field: "widthM" | "depthM", value: number | undefined) => {
     const newRooms = formData.rooms.map((r) => {
       if (r.id !== roomId) return r;
       return {
         ...r,
-        [field]: value ? parseFloat(value) : undefined,
+        [field]: value,
       };
     });
     updateFormData({ rooms: newRooms });
@@ -189,23 +190,19 @@ export function RoomsStep({ formData, updateFormData }: RoomsStepProps) {
 
                 {/* Dimensions: width x depth */}
                 <div className="flex items-center gap-2">
-                  <Input
-                    type="number"
+                  <DecimalInput
                     className="h-8 text-sm w-20 tabular-nums"
                     placeholder={t("intake.width", "Width")}
-                    value={room.widthM ?? ""}
-                    onChange={(e) => updateRoomDimension(room.id, "widthM", e.target.value)}
-                    step="0.1"
+                    value={room.widthM}
+                    onValueChange={(v) => updateRoomDimension(room.id, "widthM", v)}
                     min="0"
                   />
                   <span className="text-xs text-muted-foreground">×</span>
-                  <Input
-                    type="number"
+                  <DecimalInput
                     className="h-8 text-sm w-20 tabular-nums"
                     placeholder={t("intake.depth", "Depth")}
-                    value={room.depthM ?? ""}
-                    onChange={(e) => updateRoomDimension(room.id, "depthM", e.target.value)}
-                    step="0.1"
+                    value={room.depthM}
+                    onValueChange={(v) => updateRoomDimension(room.id, "depthM", v)}
                     min="0"
                   />
                   <span className="text-xs text-muted-foreground">m</span>
