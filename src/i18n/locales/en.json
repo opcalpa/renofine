@@ -447,7 +447,11 @@
     "teamFeatureDescription": "Sign in to invite team members and collaborate on your project.",
     "visitor": "Visitor",
     "bannerCreate": "Create account",
-    "bannerQuiet": "Saved in this browser."
+    "bannerQuiet": "Saved in this browser.",
+    "notNow": "Not now (they stay here)",
+    "deleteLocal": "Delete them from this browser instead",
+    "deleteLocalConfirm": "{{count}} project(s) will be deleted for good and cannot be brought back.",
+    "deleteLocalYes": "Delete them"
   },
   "guestEstimate": {
     "detectedType": "Detected work type",

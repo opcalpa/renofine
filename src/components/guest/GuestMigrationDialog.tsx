@@ -22,7 +22,7 @@ import {
   migrateGuestProjects,
   getGuestProjectsForMigration,
 } from "@/services/guestMigrationService";
-import { clearAllGuestData, exitGuestMode } from "@/services/guestStorageService";
+import { clearAllGuestData, exitGuestMode, snoozeGuestMigration } from "@/services/guestStorageService";
 import type { GuestProject } from "@/types/guest.types";
 import { appLocale } from '@/lib/appLocale';
 
@@ -49,6 +49,7 @@ export function GuestMigrationDialog({
   );
   const [migrating, setMigrating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const toggleProject = (projectId: string) => {
     setSelectedProjectIds((prev) =>
@@ -67,10 +68,7 @@ export function GuestMigrationDialog({
   };
 
   const handleMigrate = async () => {
-    if (selectedProjectIds.length === 0) {
-      handleSkip();
-      return;
-    }
+    if (selectedProjectIds.length === 0) return;
 
     setMigrating(true);
     setError(null);
@@ -108,8 +106,17 @@ export function GuestMigrationDialog({
     }
   };
 
-  const handleSkip = () => {
-    // Clear guest data without migrating
+  // "Skip" used to wipe every local project without asking (card
+  // guest-migration-skip-dataloss). Not now keeps them; deleting is its own,
+  // confirmed choice.
+  const handleNotNow = () => {
+    snoozeGuestMigration();
+    exitGuestMode();
+    onOpenChange(false);
+    onComplete();
+  };
+
+  const handleDelete = () => {
     clearAllGuestData();
     exitGuestMode();
     onOpenChange(false);
@@ -184,36 +191,62 @@ export function GuestMigrationDialog({
           )}
         </div>
 
-        <DialogFooter className="flex-col sm:flex-row gap-2">
-          <Button
-            variant="outline"
-            onClick={handleSkip}
-            disabled={migrating}
-            className="w-full sm:w-auto"
-          >
-            {t('guest.skip', 'Skip')}
-          </Button>
-          <Button
-            onClick={handleMigrate}
-            disabled={migrating}
-            className="w-full sm:w-auto"
-          >
-            {migrating ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                {t('guest.migrating', 'Migrating...')}
-              </>
-            ) : selectedProjectIds.length === projects.length ? (
-              t('guest.migrateAll', 'Migrate all')
-            ) : selectedProjectIds.length > 0 ? (
-              t('guest.migrateSelected', 'Migrate selected ({{count}})', {
-                count: selectedProjectIds.length,
-              })
-            ) : (
-              t('guest.skip', 'Skip')
-            )}
-          </Button>
-        </DialogFooter>
+        {confirmingDelete ? (
+          <div className="space-y-3 rounded-lg border border-destructive/40 p-3">
+            <p className="text-sm">
+              {t('guest.deleteLocalConfirm', '{{count}} project(s) will be deleted for good and cannot be brought back.', {
+                count: projects.length,
+              })}
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" onClick={() => setConfirmingDelete(false)} className="w-full sm:w-auto">
+                {t('common.cancel', 'Cancel')}
+              </Button>
+              <Button variant="destructive" onClick={handleDelete} className="w-full sm:w-auto">
+                {t('guest.deleteLocalYes', 'Delete them')}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <DialogFooter className="flex-col sm:flex-row gap-2">
+              <Button
+                variant="outline"
+                onClick={handleNotNow}
+                disabled={migrating}
+                className="w-full sm:w-auto"
+              >
+                {t('guest.notNow', 'Not now (they stay here)')}
+              </Button>
+              <Button
+                onClick={handleMigrate}
+                disabled={migrating || selectedProjectIds.length === 0}
+                className="w-full sm:w-auto"
+              >
+                {migrating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    {t('guest.migrating', 'Migrating...')}
+                  </>
+                ) : selectedProjectIds.length === projects.length ? (
+                  t('guest.migrateAll', 'Migrate all')
+                ) : (
+                  t('guest.migrateSelected', 'Migrate selected ({{count}})', {
+                    count: selectedProjectIds.length,
+                  })
+                )}
+              </Button>
+            </DialogFooter>
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              disabled={migrating}
+              className="justify-self-start text-left text-xs text-muted-foreground underline-offset-2 hover:underline"
+            >
+              {t('guest.deleteLocal', 'Delete them from this browser instead')}
+            </button>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -5116,7 +5116,11 @@
     "signIn": "J'ai déjà un compte",
     "skip": "Passer",
     "teamFeatureDescription": "Connectez-vous pour inviter des membres d'équipe et collaborer sur le projet.",
-    "visitor": "Visiteur"
+    "visitor": "Visiteur",
+    "notNow": "Pas maintenant (ils restent ici)",
+    "deleteLocal": "Les supprimer plutôt de ce navigateur",
+    "deleteLocalConfirm": "{{count}} projet(s) seront supprimés définitivement, sans retour possible.",
+    "deleteLocalYes": "Les supprimer"
   },
   "guidedSetup": {
     "describeStep": "Décrire",

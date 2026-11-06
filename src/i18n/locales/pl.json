@@ -167,7 +167,11 @@
     "autoMigrated": "Twój projekt przeniósł się z Tobą!",
     "autoMigratedDescription": "Wszystko, co utworzyłeś jako gość, jest teraz zapisane na Twoim koncie.",
     "signUpNudge": "Załóż darmowe konto, aby zapisać projekt, otrzymać wyceny i zaprosić współpracowników.",
-    "signUpLink": "Zarejestruj się"
+    "signUpLink": "Zarejestruj się",
+    "notNow": "Nie teraz (zostaną tutaj)",
+    "deleteLocal": "Zamiast tego usuń je z tej przeglądarki",
+    "deleteLocalConfirm": "Projekty ({{count}}) zostaną usunięte na zawsze i nie da się ich przywrócić.",
+    "deleteLocalYes": "Usuń je"
   },
   "nav": {
     "home": "Start",

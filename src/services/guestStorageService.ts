@@ -270,6 +270,27 @@ export function hasGuestProjectsToMigrate(): boolean {
   return getGuestProjects().length > 0;
 }
 
+// "Inte nu" in the migration dialog keeps the projects and stops asking for the
+// rest of this browser session; the safety net on the start page asks again
+// next visit. sessionStorage may throw (private mode), so both sides guard.
+const MIGRATION_SNOOZE_KEY = 'renofine_migration_not_now';
+
+export function snoozeGuestMigration(): void {
+  try {
+    sessionStorage.setItem(MIGRATION_SNOOZE_KEY, '1');
+  } catch {
+    // Without storage the dialog simply asks again; nothing is lost.
+  }
+}
+
+export function isGuestMigrationSnoozed(): boolean {
+  try {
+    return sessionStorage.getItem(MIGRATION_SNOOZE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function getAllGuestData() {
   const projects = getGuestProjects();
   const allRooms: Record<string, GuestRoom[]> = {};

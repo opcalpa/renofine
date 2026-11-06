@@ -54,6 +54,7 @@ import { ProjectGridCard } from "@/components/project/ProjectGridCard";
 import { AddressListSection } from "@/components/property/AddressListSection";
 import { GuestBanner, GuestMigrationDialog } from "@/components/guest";
 import { hasGuestProjectsToMigrate } from "@/services/guestMigrationService";
+import { isGuestMigrationSnoozed } from "@/services/guestStorageService";
 import { CreateIntakeDialog } from "@/components/intake/CreateIntakeDialog";
 import {
   getGuestProjects,
@@ -129,7 +130,7 @@ const Projects = () => {
   const [showGuestMigration, setShowGuestMigration] = useState(false);
   useEffect(() => {
     // Not over the new-project card: a guest who gives an e-mail there becomes a user mid-card.
-    if (!authLoading && !isGuest && profile?.id && !showWelcomeModal && !renaidaOpen && hasGuestProjectsToMigrate()) {
+    if (!authLoading && !isGuest && profile?.id && !showWelcomeModal && !renaidaOpen && hasGuestProjectsToMigrate() && !isGuestMigrationSnoozed()) {
       setShowGuestMigration(true);
     }
   }, [authLoading, isGuest, profile?.id, showWelcomeModal, renaidaOpen]);

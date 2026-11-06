@@ -447,7 +447,11 @@
     "teamFeatureDescription": "Logga in för att bjuda in teammedlemmar och samarbeta i projektet.",
     "visitor": "Besökare",
     "bannerCreate": "Skapa konto",
-    "bannerQuiet": "Sparas i den här webbläsaren."
+    "bannerQuiet": "Sparas i den här webbläsaren.",
+    "notNow": "Inte nu (de ligger kvar här)",
+    "deleteLocal": "Radera dem från den här webbläsaren i stället",
+    "deleteLocalConfirm": "{{count}} projekt raderas för gott och går inte att få tillbaka.",
+    "deleteLocalYes": "Radera dem"
   },
   "guestEstimate": {
     "detectedType": "Identifierad arbetstyp",
