@@ -7026,11 +7026,11 @@ Delvis byggt (genomlysningen). App.tsx:41,43 now lazy (not in main bundle); :72-
 
 ---
 id: guest-migration-skip-dataloss
-status: todo
+status: done
 priority: P1
 tags: [agent-proposed, sil-förslag, bugfix, aktivering, konvertering, dataförlust]
 created: 2026-07-17
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## 🤖 "Skip" i gäst→konto-migreringen raderar tyst och permanent arbetet användaren just byggt
 
@@ -7076,6 +7076,12 @@ for att gora om den till en Skip, och lagg en bekraftelse pa den riktiga Skip.
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). GuestMigrationDialog.tsx:111-113 handleSkip -> clearAllGuestData, no confirm; still mounted Auth.tsx:581
+
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART
+- "Hoppa över" heter nu "Inte nu (de ligger kvar här)": stänger, lämnar projekten i webbläsaren och frågar inte igen under sessionen (`snoozeGuestMigration`, sessionStorage); säkerhetsnätet på /start frågar vid nästa besök.
+- Radering är ett eget val: länken "Radera dem från den här webbläsaren i stället" → ruta "N projekt raderas för gott…" → Avbryt / Radera dem.
+- Noll valda ger inte längre en andra Skip: "Flytta valda (0)" är avstängd.
+- e2e `guest-migration-not-now.spec.ts` 2/2 (testhemägaren, inget flyttas till databasen). Skärmbild dator + telefon granskad. sv, en, pl, uk, de, fr, es.
 
 ---
 id: define-activation-event
@@ -11229,11 +11235,11 @@ frågan blir aktuell, inte ett argument för att den är det nu.
 
 ---
 id: timetracking-panel-has-no-access-gate
-status: todo
+status: done
 priority: P2
 tags: [sakerhet, roll-gating, bugfix, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Tid-fliken doljs i navet men renderar anda via URL:en
 
@@ -11274,14 +11280,16 @@ i frontend: att navigeringen döljer något är inte samma sak som att innehåll
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 9b1f8eb6 tabPermissionMap timetracking=none for the demo homeowner (ProjectDetail.tsx:314). Kvar: panel at :2448 still checks permissions.timeTracking, not isTabBlocked(); ?tab= is not validated. homeowner gating via URL not verified live
 
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART
+- Panelen frågar nu `isTabBlocked("timetracking")` som de andra flikarna (kartan + modulflaggan), inte bara `permissions.timeTracking`. ?tab=timetracking som demots hemägare ger Ingen behörighet.
 
 ---
 id: chat-panel-has-no-access-gate
-status: todo
+status: done
 priority: P2
 tags: [roll-gating, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Chat-panelen saknar ocksa grind - gaster ar satta till "none"
 
@@ -11316,6 +11324,8 @@ medlem. Är den det gäller samma allvar som för Tid.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/pages/ProjectDetail.tsx:2573 TabsContent chat renders ProjectChatSection with no isTabBlocked check (guest map chat:none at :295). access gap: guests reach chat via ?tab=chat
 
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART
+- `isTabBlocked("chat")` runt ProjectChatSection: gäst (chat: none) och granskare-kartan gäller även via ?tab=chat. Chatt är ingen modul, så för inloggade medlemmar ändras inget.
 
 ---
 id: external-error-pages-disagree
@@ -12031,11 +12041,11 @@ Inte byggt (genomlysningen). FloorMapManager.tsx, room-details/sections/CanvasSe
 
 ---
 id: storage-insert-open-for-legacy-photo-prefixes
-status: todo
+status: done
 priority: P2
 tags: [sakerhet, storage, rls, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Vem som helst med konto far skriva till tre gamla foto-prefix
 
@@ -12113,6 +12123,10 @@ Men i `supabase/migrations/` (338 filer) finns tre skuldmarkörer:
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). no migration after 20260319140000 touches the task-/material-/room-photos branch on storage.objects. SECURITY open (checked in repo only, not against prod): any logged-in user, including anonymous demo users, can upload to the three prefixes
 
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART, i drift
+- Migration `20261106100000_close_legacy_photo_prefixes_and_scope_reactions.sql` (I PROD): tredje grenen borta, uppladdning i project-files bara under `projects/<id>/` för ägare/delad. Ingen kod skriver till de tre prefixen. En fil ligger kvar under material-photos/ (17 feb), orörd.
+- Provat i drift i en återrullad transaktion: utomstående → task-photos/ nekas (RLS); ägare → projects/<eget>/ tillåts.
+- Noterat, inte ändrat: delad med `files_access = 'view'` får också ladda upp (samma som förut).
 
 ---
 id: verified-dependencies-and-todos-are-clean
@@ -14188,11 +14202,11 @@ och intake-sidan. Ovriga anrop mot bada tabellerna ar inloggade och rors inte.
 
 ---
 id: comment-reactions-select-is-not-actually-scoped
-status: todo
+status: done
 priority: P2
 tags: [sakerhet, rls]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-11-06
 ---
 ## Reaktionspolicyn heter "on accessible comments" men slapper igenom allt
 
@@ -14270,6 +14284,9 @@ anvandas. Se `three-screenshots-ship-but-are-never-used`.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). no migration after 20260903082220 touches comment_reactions. SECURITY open (low): every logged-in user, including anonymous demo users, reads all reactions
 
+### Läge 2026-11-06 (renofine-97, arbetshästen): KLART, i drift
+- Samma migration: SELECT = egen reaktion ELLER `EXISTS` mot comments under anroparens egen RLS (ingen cykel: comments-policyerna når aldrig comment_reactions). Tabellen var tom.
+- Provat i drift i återrullad transaktion med en reaktion på en riktig kommentar: ägaren ser 1, utomstående (utan åtkomst) ser 0.
 
 ---
 id: three-screenshots-ship-but-are-never-used
