@@ -869,7 +869,7 @@
     "placeholderWithMention": "Kommentar schreiben... (@ verwenden, um Teammitglieder zu erwähnen)",
     "internalToggle": "Als intern markieren",
     "internalOn": "Intern",
-    "internalHint": "Interne Kommentare sind für Kunden und geteilte Nutzer nicht sichtbar",
+    "internalHint": "Intern: nur die Firma sieht es, weder Kunde noch Handwerker",
     "send": "Senden",
     "thread": "Kommentare",
     "resolved": "Erledigt",

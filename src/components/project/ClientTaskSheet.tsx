@@ -243,11 +243,7 @@ export function ClientTaskSheet({ taskId, projectId, open, onOpenChange }: Clien
               {/* Comments */}
               <div className="space-y-2">
                 <p className="text-xs font-medium text-muted-foreground">{t("comments.title", "Comments")}</p>
-                <CommentsSection
-                  entityId={task.id}
-                  entityType="task"
-                  projectId={projectId}
-                />
+                <CommentsSection taskId={task.id} projectId={projectId} />
               </div>
             </div>
           </div>

@@ -5012,7 +5012,7 @@
     "cmdEnterToPost": "Cmd+Enter för att posta",
     "internalToggle": "Markera intern",
     "internalOn": "Intern",
-    "internalHint": "Interna kommentarer syns inte för kund eller delade användare",
+    "internalHint": "Intern: bara firman ser den, varken kunden eller hantverkaren",
     "postComment": "Posta kommentar",
     "send": "Skicka",
     "deleteButton": "Ta bort",

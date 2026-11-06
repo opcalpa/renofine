@@ -476,6 +476,7 @@ export type Database = {
           entity_type: string | null
           id: string
           images: Json | null
+          internal: boolean
           intent: string | null
           is_resolved: boolean | null
           material_id: string | null
@@ -496,6 +497,7 @@ export type Database = {
           entity_type?: string | null
           id?: string
           images?: Json | null
+          internal?: boolean
           intent?: string | null
           is_resolved?: boolean | null
           material_id?: string | null
@@ -516,6 +518,7 @@ export type Database = {
           entity_type?: string | null
           id?: string
           images?: Json | null
+          internal?: boolean
           intent?: string | null
           is_resolved?: boolean | null
           material_id?: string | null

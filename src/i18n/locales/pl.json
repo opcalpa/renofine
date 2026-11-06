@@ -1571,7 +1571,7 @@
     "noCommentsHint": "Komentarze i aktywność Twojego zespołu pojawią się tutaj",
     "internalToggle": "Oznacz jako wewnętrzny",
     "internalOn": "Wewnętrzny",
-    "internalHint": "Komentarze wewnętrzne są ukryte przed klientami i użytkownikami udostępnionymi",
+    "internalHint": "Wewnętrzny: widzi go tylko firma, ani klient, ani wykonawca",
     "reply": "Odpowiedz",
     "replyingTo": "Odpowiadasz {{name}}",
     "showReplies": "Pokaż {{count}} więcej odpowiedzi"

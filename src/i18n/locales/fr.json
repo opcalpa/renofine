@@ -869,7 +869,7 @@
     "placeholderWithMention": "Écrivez un commentaire... (utilisez @ pour mentionner des membres de l'équipe)",
     "internalToggle": "Marquer comme interne",
     "internalOn": "Interne",
-    "internalHint": "Les commentaires internes sont masqués aux clients et aux utilisateurs partagés",
+    "internalHint": "Interne : seule l'entreprise le voit, ni le client ni l'artisan",
     "send": "Envoyer",
     "thread": "Commentaires",
     "resolved": "Résolu",

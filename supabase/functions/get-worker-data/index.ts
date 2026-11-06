@@ -625,12 +625,14 @@ serve(async (req) => {
       photosByTask[tid].push({ id: photo.id, url: photo.url, caption: photo.caption, source: photo.source || "upload" });
     }
 
-    // 6b. Fetch comments (messages) for assigned tasks
+    // 6b. The assigned tasks' threads: one address, task_id; everything about the job except the
+    // firm's internal lines (beslut-fable-2026-11-06-trad § 2). Reading entity_id missed every line the
+    // builder wrote on the job card.
     const { data: comments } = await sb
       .from("comments")
-      .select("id, content, created_at, author_display_name, created_by_user_id, entity_id, images")
-      .eq("entity_type", "task")
-      .in("entity_id", taskIds)
+      .select("id, content, created_at, author_display_name, created_by_user_id, task_id, images")
+      .in("task_id", taskIds)
+      .eq("internal", false)
       .is("parent_comment_id", null)
       .order("created_at", { ascending: true })
       .limit(200);
@@ -682,6 +684,7 @@ serve(async (req) => {
         .from("comments")
         .select("id, content, created_at, author_display_name, created_by_user_id, parent_comment_id, images")
         .in("parent_comment_id", [...new Set(parentIds)])
+        .eq("internal", false)
         .order("created_at", { ascending: true })
       : { data: [] };
 
@@ -720,7 +723,7 @@ serve(async (req) => {
 
     const messagesByTask: Record<string, unknown[]> = {};
     for (const c of comments || []) {
-      const tid = c.entity_id;
+      const tid = c.task_id;
       if (!messagesByTask[tid]) messagesByTask[tid] = [];
       messagesByTask[tid].push({
         id: c.id,

@@ -65,7 +65,10 @@ const COLLAPSED_REPLY_THRESHOLD = 2;
 
 // compressImage imported from @/lib/compressImage
 
-export const CommentsSection = ({ taskId, materialId, entityId, entityType, drawingObjectId, projectId, chatMode = false, compact = false, grow = false }: CommentsSectionProps) => {
+export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: entityIdProp, entityType, drawingObjectId, projectId, chatMode = false, compact = false, grow = false }: CommentsSectionProps) => {
+  // A task's thread has one address, task_id, whoever opens it (beslut-fable-2026-11-06-trad § 1).
+  const taskId = taskIdProp ?? (entityType === "task" ? entityIdProp : undefined);
+  const entityId = entityType === "task" ? undefined : entityIdProp;
   const { t, i18n } = useTranslation();
   const lightbox = useLightbox();
   const [comments, setComments] = useState<Comment[]>([]);
@@ -458,7 +461,9 @@ export const CommentsSection = ({ taskId, materialId, entityId, entityType, draw
         content: newComment.trim(),
         created_by_user_id: profile.id,
         images: uploadedImages.length > 0 ? uploadedImages : null,
+        // Intern = only the firm: hidden from the customer (RLS) and from the worker (internal).
         visible_to_client: !internalComment,
+        internal: internalComment,
       };
 
       if (replyingTo) {
@@ -467,6 +472,9 @@ export const CommentsSection = ({ taskId, materialId, entityId, entityType, draw
 
       if (taskId) {
         commentData.task_id = taskId;
+        // The twin stays filled while older readers still look for it.
+        commentData.entity_type = "task";
+        commentData.entity_id = taskId;
       } else if (materialId) {
         commentData.material_id = materialId;
       } else if (drawingObjectId) {
@@ -1163,7 +1171,7 @@ export const CommentsSection = ({ taskId, materialId, entityId, entityType, draw
                 size="sm"
                 className="h-7 px-2 text-xs"
                 onClick={() => setInternalComment((v) => !v)}
-                title={t('comments.internalHint', 'Intern kommentar syns inte för kund eller delade användare')}
+                title={t('comments.internalHint', 'Intern: bara firman ser den, varken kunden eller hantverkaren')}
               >
                 <Lock className="h-3 w-3 mr-1" />
                 {internalComment
