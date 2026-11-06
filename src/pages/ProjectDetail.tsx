@@ -2445,7 +2445,7 @@ const ProjectDetail = () => {
 
         <TabsContent value="timetracking" className="m-0 pb-8">
           <ErrorBoundary>
-          {permissions.timeTracking === "none" ? (
+          {isTabBlocked("timetracking") ? (
             <NoAccessPlaceholder />
           ) : (
             <div className="container py-4 md:py-8">
@@ -2572,13 +2572,17 @@ const ProjectDetail = () => {
 
         <TabsContent value="chat" className="m-0 pb-8">
           <ErrorBoundary>
-          <div className="container py-4 md:py-8">
-            <ProjectChatSection
-              projectId={project.id}
-              userType={effectiveUserType}
-              onNavigateToEntity={handleFeedNavigate}
-            />
-          </div>
+          {isTabBlocked("chat") ? (
+            <NoAccessPlaceholder />
+          ) : (
+            <div className="container py-4 md:py-8">
+              <ProjectChatSection
+                projectId={project.id}
+                userType={effectiveUserType}
+                onNavigateToEntity={handleFeedNavigate}
+              />
+            </div>
+          )}
           </ErrorBoundary>
         </TabsContent>
 
