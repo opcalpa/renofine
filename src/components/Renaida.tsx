@@ -26,6 +26,7 @@ import {
   type RenaidaSuggestion,
 } from "@/services/agent/renaidaSuggestions";
 import { resolveFallbackProject } from "@/services/agent/defaultProject";
+import { projectIdInPath } from "@/services/agent/projectIdInPath";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { explainNeedsAccount } from "@/lib/needsAccount";
 import { QuoteReviewDialog } from "@/components/project/QuoteReviewDialog";
@@ -865,7 +866,7 @@ export function Renaida() {
       return;
     }
 
-    let projectId = useRenaidaStore.getState().projectId;
+    let projectId = projectIdInPath(window.location.pathname) ?? useRenaidaStore.getState().projectId;
     if (!projectId) {
       // Outside a project (e.g. the start page): act on the user's most
       // relevant project instead of silently dropping to chat (Carl 2026-07-07,
@@ -1056,7 +1057,7 @@ export function Renaida() {
       }]);
     }
 
-    let projectId = useRenaidaStore.getState().projectId;
+    let projectId = projectIdInPath(window.location.pathname) ?? useRenaidaStore.getState().projectId;
     if (!projectId) {
       const fallback = await resolveFallbackProject().catch(() => null);
       if (fallback) {
