@@ -13,6 +13,41 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: plan-shows-the-work-conversation-2026-11-06
+status: todo
+priority: P1
+tags: [floorplanner, worker, field, pelare-basal, beslut]
+created: 2026-11-06
+updated: 2026-11-06
+resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-06.md]
+---
+## Ritningen visar samtalet om arbetet: svara på fältet där du står, utan egna trådar på objekt och rum
+
+**Beslut (omdömesmodellen 6 nov, docs/beslut-fable-2026-11-06.md):** en tråd per arbete (`comments.task_id`), läst från
+arbetskortet, Från fältet och ritningen. Planen markerar det som **väntar på dig** (rapport utan svar, fråga utan svar, klart
+utan Godkänn) i instruktionernas ritspråk (prick + marginalnot via `layoutCallouts`), aldrig "nytt" (ingen lässtatus på servern).
+Objektets och rummets trådar tas bort: 0 kommentarer på objekt, 0 på rum i drift 6 nov. Hantverkarens ritning väntar på en riktig
+hantverkare.
+
+Nuläge: `RoomJobsRow.tsx` listar arbeten utan att gå att öppna; `TaskRoomOnPlan.tsx:74` är länken åt andra hållet;
+`worker-send-report/index.ts:656` skriver rapporten i `comments` med `report_id`, svaret är `parent_comment_id`
+(`FieldInboxSection.tsx:162`); `ObjectDetailsPanel.tsx:361` och `RoomElevationView.tsx:4120` bär den oanvända objekttråden,
+`RoomDetailFormV2.tsx:220` rummets.
+
+Bygget i ordning (arbetshästen):
+1. Arbetets kort i planerarens panel (Från fältets rad för arbetet + `CommentsSection(task)`); dörrar: raderna i Arbeten i rummet
+   och "Skriv till arbetet" på markerat objekt/rum med arbete (flera arbeten: välj; inget: raden finns inte).
+2. `waitingOf(tasks, comments)` bredvid `instructionsOf`, samma layout; klick = panelen; markeringen försvinner när saken är
+   avgjord, från vilken vy som helst.
+3. Samma panel i telefonens halvblad, inga ritverktyg.
+4. Bort: objektets Kommentera, väggvyns InlineCommentPopover, rummets flik Kommentarer. `drawing_object_id` lämnas i schemat.
+5. Blind granskning: "Jonas skrev att kaklet bakom WC:n är sprucket. Svara honom från ritningen." e2e: rapport utan svar ⇒
+   markering på rummet; svaret från panelen hamnar i arbetets tråd och markeringen försvinner; samma svar syns i Från fältet.
+Inte i kortet: lässtatus, nya tabeller, hemägarens brickor, hantverkarens plan (§ 4 i beslutet).
+👤 Byggaren som står i ritningen ser var Jonas väntar på svar och svarar där, och svaret hamnar på arbetet så att det syns
+på arbetskortet och i Från fältet också. Ingen letar efter samma fråga på tre ställen.
+
+---
 id: router-findings-ai-doc-2026-11-05
 status: todo
 priority: P2

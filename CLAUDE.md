@@ -129,6 +129,10 @@ supabase/
 - **En vägg längs flera rum (omdömesmodellen 2026-11-04).** Längden är hela insidan utan rumsnamn; varje rums avsnitt
   säger sin del ("2 000 mm i det här rummet"). Rummet vid en sida väljs ur hela sidan, aldrig ur stickprov. Underlag:
   samma dokument § 3.
+- **Ritningen visar samtalet om arbetet, den äger inget eget (omdömesmodellen 2026-11-06).** En tråd per arbete, läst från
+  arbetskortet, Från fältet och ritningen; inga trådar på objekt eller rum (0 använda). Planen markerar det som väntar på dig
+  (rapport, fråga, klart utan svar) i instruktionernas ritspråk och släpper det när saken är avgjord, aldrig "nytt" (ingen
+  lässtatus). Att svara är att granska, så telefonen får samma kort. Underlag: `docs/beslut-fable-2026-11-06.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
