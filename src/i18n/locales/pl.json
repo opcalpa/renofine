@@ -6531,7 +6531,8 @@
     "startBlank": "Zamiast tego zacznij od pustego projektu",
     "startBlankHint": "Pomiń planowanie na razie — remont możesz opisać głosowo wewnątrz projektu, a Renaida go skonfiguruje.",
     "createBlankProject": "Utwórz pusty projekt",
-    "startBlankLabel": "Pusty projekt"
+    "startBlankLabel": "Pusty projekt",
+    "nameRequiredHint": "Nadaj projektowi nazwę, aby przejść dalej."
   },
   "planningSmartImport": {
     "title": "Inteligentny import",

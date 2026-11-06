@@ -6462,7 +6462,8 @@
     "startBlank": "Start with an empty project instead",
     "startBlankHint": "Skip planning for now — you can describe the renovation by voice inside the project and Renaida sets it up.",
     "createBlankProject": "Create empty project",
-    "startBlankLabel": "Empty project"
+    "startBlankLabel": "Empty project",
+    "nameRequiredHint": "Give the project a name to continue."
   },
   "demoProject": {
     "badge": "Example Project",

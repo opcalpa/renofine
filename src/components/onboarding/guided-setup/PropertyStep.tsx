@@ -13,7 +13,9 @@ export function PropertyStep({ formData, updateFormData }: StepProps) {
   const [showAddress, setShowAddress] = useState(
     !!(formData.address || formData.postalCode || formData.city)
   );
-  const [usingSuggestion, setUsingSuggestion] = useState(false);
+  // The name starts as the suggestion: an empty field with a grey Nästa and no
+  // word about why stopped visitors on this step (card guest-wizard-step5-blocks-without-saying-why).
+  const [usingSuggestion, setUsingSuggestion] = useState(() => !formData.projectName.trim());
 
   // Auto-generate project name suggestion
   const suggestion = useMemo(() => {
@@ -162,7 +164,13 @@ export function PropertyStep({ formData, updateFormData }: StepProps) {
           </button>
         )}
 
-        {usingSuggestion && (
+        {!formData.projectName.trim() && (
+          <p className="text-xs text-muted-foreground">
+            {t("guidedSetup.nameRequiredHint", "Give the project a name to continue.")}
+          </p>
+        )}
+
+        {usingSuggestion && formData.projectName.trim() && (
           <div className="flex items-center gap-1.5 text-xs text-green-600">
             <Check className="h-3 w-3" />
             {t("guidedSetup.suggestionApplied")}

@@ -5178,7 +5178,8 @@
     "noMatrixSelections": "Aún no hay selecciones: marque al menos una casilla",
     "taskList": "Tareas a crear",
     "totalTasks": "Tareas totales",
-    "totalRooms": "Habitaciones totales"
+    "totalRooms": "Habitaciones totales",
+    "nameRequiredHint": "Ponle un nombre al proyecto para continuar."
   },
   "renaidaFlow": {
     "q": {

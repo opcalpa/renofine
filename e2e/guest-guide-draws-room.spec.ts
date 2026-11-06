@@ -47,15 +47,16 @@ test('the guide’s 2,4 × 1,8 m bathroom is the room the planner opens on, and 
   await page.getByRole('button', { name: '🛁 Badrum' }).click();
   // The room's measures: open its card and type 2,4 × 1,8 m.
   await page.locator('.rounded-lg.border.bg-card button').first().click();
-  await page.locator('input[id^="width-"]').fill('2.4');
-  await page.locator('input[id^="depth-"]').fill('1.8');
+  await page.locator('input[id^="width-"]').fill('2,4');
+  await page.locator('input[id^="depth-"]').fill('1,8');
   await page.getByRole('button', { name: 'Nästa' }).click();
   await page.getByRole('button', { name: '🧱 Kakel' }).click();
   await page.getByRole('button', { name: 'Nästa' }).click();
   const boxes = page.getByRole('checkbox');
   for (let i = 0; i < (await boxes.count()); i++) if (!(await boxes.nth(i).isChecked())) await boxes.nth(i).check();
   await page.getByRole('button', { name: 'Nästa' }).click();
-  await page.getByRole('button', { name: /Använd detta/ }).click();
+  // The name step starts filled with the suggestion, so Nästa is never grey without a word.
+  await expect(page.locator('#projectName')).not.toHaveValue('');
   await page.getByRole('button', { name: 'Nästa' }).click();
   await page.getByRole('button', { name: 'Skapa projekt' }).click();
   await page.getByRole('button', { name: 'Fortsätt utan konto' }).click();

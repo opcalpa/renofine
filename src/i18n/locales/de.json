@@ -5178,7 +5178,8 @@
     "noMatrixSelections": "Noch keine Auswahl – markieren Sie mindestens eine Zelle",
     "taskList": "Zu erstellende Aufgaben",
     "totalTasks": "Aufgaben gesamt",
-    "totalRooms": "Räume gesamt"
+    "totalRooms": "Räume gesamt",
+    "nameRequiredHint": "Gib dem Projekt einen Namen, um weiterzumachen."
   },
   "renaidaFlow": {
     "q": {

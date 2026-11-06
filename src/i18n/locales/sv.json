@@ -6462,7 +6462,8 @@
     "startBlank": "Starta tomt projekt istället",
     "startBlankHint": "Hoppa över planeringen — du kan beskriva renoveringen med rösten inne i projektet så bygger Renaida upp den.",
     "createBlankProject": "Skapa tomt projekt",
-    "startBlankLabel": "Tomt projekt"
+    "startBlankLabel": "Tomt projekt",
+    "nameRequiredHint": "Ge projektet ett namn för att gå vidare."
   },
   "demoProject": {
     "badge": "Exempelprojekt",
