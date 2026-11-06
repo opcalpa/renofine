@@ -107,6 +107,11 @@ kryssruta), toasten "Stäng av under Visning" (menyn heter Visa sedan kort 2). K
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). Ingen commit efter 0972de33 (panelerna, 5 nov) rör panelerna; arbetsträdets ändringar gäller importen. Kvar: 0 av 7 fynd rättade
 
+### Läge 2026-11-06 (renofine-97, arbetshästen): 3 av 7
+- Klart: **5** "Redan i projektet" visar en kulör en gång (koden halvskriven bredvid samma kod med fabrikat → den fullare; `projectPaints`, unit-test) · **6** standardbredder i mm (300 … 900) med 700 · **7** "Färg och utseende" i objekt- och flerpanelen (sv, en, de, fr, es, pl, uk).
+- Kvar, designbeslut: **1** Rivs synligt på väggens rad bryter "5 + ⋯" i markeringsraden; alternativet är att soptunnan frågar "ta bort eller rivs?". **2** kylen som krockar med grannen (skjuta raden eller säga till). **4** dubbla "Samma kulör på 3 till?" + talen 4/5. **3** kulörtexterna på planen: hittade inte var planen skriver dem, behöver en skärmbild av läget.
+- Sidofynd: e2e `planner-plinth-under-cabinet.spec.ts:24` röd även utan dagens ändringar (dubbelklick på skåpet öppnar inte object-details-panel).
+
 
 ---
 id: blind-review-view-menu-2026-11-04
