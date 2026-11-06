@@ -23,5 +23,18 @@ export function projectPaints(shapes: FloorMapShape[], max = 5): PaintColour[] {
     const meta = s.metadata as { paint?: PaintSpec } | undefined;
     if (meta?.paint) add(s.color, meta.paint);
   }
-  return found.slice(-max);
+  // "NCS S 0502-Y" and "NCS S 0502-Y · Alcro" are one colour met half-written:
+  // keep the fuller one (blind review 5 nov, fynd 5).
+  const fullest = found.filter(
+    (p) =>
+      !found.some(
+        (f) =>
+          f !== p &&
+          f.hex === p.hex &&
+          (f.code?.trim() ?? '') === (p.code?.trim() ?? '') &&
+          (paintLabel(f) ?? '').length > (paintLabel(p) ?? '').length &&
+          (paintLabel(f) ?? '').startsWith(paintLabel(p) ?? '\u0000'),
+      ),
+  );
+  return fullest.slice(-max);
 }

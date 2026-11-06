@@ -66,7 +66,7 @@ import { ProductLinkRow, PurchaseRow, type LinkedRoomItem } from './PurchaseRows
 import { PhoneSheetHandle } from './PhoneSheetHandle';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
-const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
+const MODULE_WIDTHS = [300, 400, 500, 600, 700, 800, 900];
 
 interface ObjectDetailsPanelProps {
   projectId: string;
@@ -633,10 +633,10 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
                         : 'border-gray-200 text-gray-700 hover:border-gray-400 hover:bg-gray-50',
                     )}
                   >
-                    {w / 10}
+                    {w}
                   </button>
                 ))}
-                <span className="self-center text-[11px] text-gray-400">cm</span>
+                <span className="self-center text-[11px] text-gray-400">mm</span>
               </div>
             </div>
           )}
@@ -657,7 +657,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
         <Row
           id="object-look"
-          label={t('objectDetails.look', 'Utseende')}
+          label={t('objectDetails.look', 'Färg och utseende')}
           value={lookValue}
           unset={!color && !paint && !look.material}
           swatch={lookSwatch}

@@ -256,7 +256,7 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
       </Row>
       <Row
         id="multi-look"
-        label={t('objectDetails.look', 'Utseende')}
+        label={t('objectDetails.look', 'Färg och utseende')}
         value={lookValue}
         unset={color === null}
         swatch={color ?? null}

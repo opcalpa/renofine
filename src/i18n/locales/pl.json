@@ -7893,5 +7893,8 @@
     "noneIsDone": "Żadna, tylko informacja",
     "purchaseConfirmed": "Zamówienie wysłane",
     "doneConfirmed": "Zgłoszono jako gotowe"
+  },
+  "objectDetails": {
+    "look": "Kolor i wygląd"
   }
 }

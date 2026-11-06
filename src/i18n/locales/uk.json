@@ -7861,5 +7861,8 @@
     "noneIsDone": "Жодна, лише інформація",
     "purchaseConfirmed": "Замовлення надіслано",
     "doneConfirmed": "Позначено як готово"
+  },
+  "objectDetails": {
+    "look": "Колір і вигляд"
   }
 }
