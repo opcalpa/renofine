@@ -3399,6 +3399,24 @@
       "wall": "Vägg",
       "height": "höjd {{value}}",
       "centerline": "{{value}} väggmitt"
+    },
+    "taskPanel": {
+      "title": "Arbetets samtal",
+      "kicker": "Arbete",
+      "backToRoom": "Tillbaka till rummet",
+      "waiting": "Väntar på dig",
+      "thread": "Meddelanden om arbetet",
+      "threadHint": "Samma meddelanden som på arbetskortet.",
+      "openTask": "Öppna hela arbetet (lämnar ritningen)"
+    },
+    "waiting": {
+      "label": "Väntar på dig",
+      "review": "Klart, väntar på att du tittar",
+      "purchase": "Inköp att godkänna: {{name}}",
+      "hours": "{{count}} tim att godkänna",
+      "question": "En fråga",
+      "more": "(+{{count}} till)",
+      "boxHint": "Klicka = se och svara"
     }
   },
   "canvas": {
@@ -10240,7 +10258,8 @@
     "purchaseAdded": "Lagt i budgeten som planerat inköp",
     "purchaseLinked": "Kopplad till inköpet",
     "purchaseFailed": "Kunde inte lägga till inköpet",
-    "runsInto": "Går in i {{name}} {{mm}} mm"
+    "runsInto": "Går in i {{name}} {{mm}} mm",
+    "writeToTask": "Skriv till arbetet"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",
@@ -10843,7 +10862,12 @@
     "row": "Arbeten i rummet",
     "count_one": "{{count}} arbete",
     "count_other": "{{count}} arbeten",
-    "help": "Priset per arbete enligt budgeten. Hela budgeten finns under Budget."
+    "help": "Priset per arbete enligt budgeten. Hela budgeten finns under Budget.",
+    "waiting_one": "1 sak väntar på dig",
+    "waiting_other": "{{count}} saker väntar på dig",
+    "waitingShort": "{{count}} väntar på dig",
+    "openHint": "Klicka = se och svara på det som sagts om arbetet",
+    "helpOpen": "Klicka på ett arbete för att se och svara på det som sagts om det. Priset enligt budgeten."
   },
   "takeoff": {
     "row": "Mängder",

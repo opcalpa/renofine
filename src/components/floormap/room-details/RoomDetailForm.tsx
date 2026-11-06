@@ -7,7 +7,6 @@ import {
   Link2,
   Calculator,
   BookOpen,
-  MessageSquare,
   ChevronDown,
   ListChecks,
   Plus,
@@ -40,7 +39,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { CommentsSection } from "@/components/comments/CommentsSection";
 import { VisionSection } from "./sections/VisionSection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { HorizontalSection } from "./sections/HorizontalSection";
@@ -476,24 +474,6 @@ export function RoomDetailForm({
           </AccordionItem>
         )}
 
-        {/* Kommentarer — only for existing rooms */}
-        {!isNewRoom && (
-          <AccordionItem value="comments">
-            <AccordionTrigger className="hover:no-underline py-3">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-gray-600" />
-                <span>{t("rooms.comments", "Kommentarer")}</span>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              <CommentsSection
-                entityId={room!.id}
-                entityType="room"
-                projectId={projectId}
-              />
-            </AccordionContent>
-          </AccordionItem>
-        )}
       </Accordion>
 
       {/* Created date — discrete metadata at the bottom */}

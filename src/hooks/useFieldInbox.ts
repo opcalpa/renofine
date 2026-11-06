@@ -61,6 +61,8 @@ export interface FieldInboxCard {
   createdAt: string;
   /** Room or task the report hangs on, resolved to a name. */
   context: string | null;
+  /** The task the report is about: the plan marks it on that task's room. */
+  taskId: string | null;
   image: FieldInboxImage | null;
   /** The worker's own words, in their language. */
   text: string;
@@ -359,6 +361,7 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
             (report?.worker_token_id ? workerNames.get(report.worker_token_id) ?? "" : ""),
           createdAt: report?.created_at ?? comment?.created_at ?? fallbackCreatedAt,
           context: report?.task_id ? taskNames.get(report.task_id) ?? null : null,
+          taskId: report?.task_id ?? comment?.task_id ?? null,
           image: firstImage(comment?.images),
           text: report?.raw_text ?? comment?.content ?? "",
           textId: comment?.id ?? null,
@@ -374,10 +377,12 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
               authorName: displayName(c.author_display_name),
               createdAt: c.created_at,
               context: c.task_id ? taskNames.get(c.task_id) ?? null : null,
+              taskId: c.task_id,
               image: firstImage(c.images),
               text: c.content,
               textId: c.id,
             }));
+        card.taskId ??= c.task_id;
         card.parts.push({ kind: "question", id: c.id, visibleToClient: c.visible_to_client });
       }
 
@@ -392,11 +397,13 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
                 : "",
               createdAt: m.created_at,
               context: m.task_id ? taskNames.get(m.task_id) ?? null : null,
+              taskId: m.task_id,
               image: productImages.get(m.id) ?? null,
               text: "",
               textId: null,
             }));
         if (!card.image) card.image = productImages.get(m.id) ?? null;
+        card.taskId ??= m.task_id;
         card.parts.push({
           kind: "purchase",
           id: m.id,
@@ -422,10 +429,12 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
               authorName: te.worker_token_id ? workerNames.get(te.worker_token_id) ?? "" : "",
               createdAt: created,
               context: te.task_id ? taskNames.get(te.task_id) ?? null : null,
+              taskId: te.task_id,
               image: null,
               text: "",
               textId: null,
             }));
+        card.taskId ??= te.task_id;
         card.parts.push({
           kind: "hours",
           id: te.id,
@@ -441,6 +450,7 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
           authorName: displayName(said?.author_display_name ?? null),
           createdAt: said?.created_at ?? task.updated_at ?? new Date().toISOString(),
           context: task.title,
+          taskId: task.id,
           image: reviewPhoto.get(task.id) ?? firstImage(said?.images),
           text: said?.content && !said.content.startsWith("📸") ? said.content : "",
           textId: said?.content ? said.id : null,
@@ -522,3 +532,4 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
 
   return { cards, settled, counts, loading, reload: load, removePart, markForwarded };
 }
+export type FieldInbox = ReturnType<typeof useFieldInbox>;

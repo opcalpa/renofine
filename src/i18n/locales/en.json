@@ -4044,6 +4044,24 @@
       "wall": "Wall",
       "height": "height {{value}}",
       "centerline": "{{value}} centreline"
+    },
+    "taskPanel": {
+      "title": "Conversation about the job",
+      "kicker": "Job",
+      "backToRoom": "Back to the room",
+      "waiting": "Waiting for you",
+      "thread": "Messages about the job",
+      "threadHint": "The same messages as on the job card.",
+      "openTask": "Open the whole job (leaves the drawing)"
+    },
+    "waiting": {
+      "label": "Waiting for you",
+      "review": "Done, waiting for you to look",
+      "purchase": "Purchase to approve: {{name}}",
+      "hours": "{{count}} h to approve",
+      "question": "A question",
+      "more": "(+{{count}} more)",
+      "boxHint": "Click = see and answer"
     }
   },
   "canvas": {
@@ -10240,7 +10258,8 @@
     "purchaseAdded": "Added to the budget as a planned purchase",
     "purchaseLinked": "Linked to the purchase",
     "purchaseFailed": "Could not add the purchase",
-    "runsInto": "Runs into {{name}} by {{mm}} mm"
+    "runsInto": "Runs into {{name}} by {{mm}} mm",
+    "writeToTask": "Write to the job"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",
@@ -10843,7 +10862,12 @@
     "row": "Jobs in the room",
     "count_one": "{{count}} job",
     "count_other": "{{count}} jobs",
-    "help": "The price per job from the budget. The whole budget is under Budget."
+    "help": "The price per job from the budget. The whole budget is under Budget.",
+    "waiting_one": "1 thing waiting for you",
+    "waiting_other": "{{count}} things waiting for you",
+    "waitingShort": "{{count}} waiting for you",
+    "openHint": "Click = see and answer what has been said about the job",
+    "helpOpen": "Click a job to see and answer what has been said about it. Price as in the budget."
   },
   "takeoff": {
     "row": "Quantities",

@@ -1,9 +1,12 @@
-import { useState, useEffect, useRef, Suspense, lazy } from "react";
+import { useState, useEffect, useMemo, useRef, Suspense, lazy } from "react";
 import { EditorCanvas } from "./editor/EditorCanvas";
 import { EditorToolbar } from "./editor/EditorToolbar";
 import { ObjectDetailsPanel } from "./details/ObjectDetailsPanel";
 import { WallDetailsPanel } from "./details/WallDetailsPanel";
 import { RoomFloorPanel } from "./details/RoomFloorPanel";
+import { TaskConversationPanel } from "./details/TaskConversationPanel";
+import { PlanFieldInboxContext } from "./details/planFieldInbox";
+import { useFieldInbox } from "@/hooks/useFieldInbox";
 import { OpeningDetailsPanel } from "./details/OpeningDetailsPanel";
 import { MultiDetailsPanel } from "./details/MultiDetailsPanel";
 import { WorktopDetailsPanel } from "./details/WorktopDetailsPanel";
@@ -54,6 +57,14 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   // no tools, every panel in read mode, the demo included.
   const isPhone = useIsMobile();
   const viewOnly = (!!isReadOnly && !isDemo) || isPhone;
+  // Who answers the field also answers it from the plan, on a phone too: answering is reviewing,
+  // never drawing (beslut-fable-2026-11-06). Not in the demo, not for a read-only member.
+  const answersField = !isReadOnly && !isDemo;
+  const fieldInbox = useFieldInbox(projectId, answersField);
+  const { cards: fieldCards, settled: fieldSettled } = fieldInbox;
+  // Keyed on the data, not the hook's fresh object, so the plan does not redraw on every editor render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const planField = useMemo(() => (answersField ? { projectId, inbox: fieldInbox } : null), [answersField, projectId, fieldCards, fieldSettled]);
   const {
     currentPlanId,
     shapes,
@@ -243,6 +254,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   return (
     // overflow-clip: a panel sliding in from the right made the page 30 px wider, and a row
     // scrolled into view in it then scrolled the whole planner sideways (blind review 22 okt).
+    <PlanFieldInboxContext.Provider value={planField}>
     <div className="flex flex-col h-full overflow-clip">
       {/* Top Bar with Plan Selector */}
       {/* The demo IS drawable, so it must not wear a "view only" badge next to a
@@ -377,6 +389,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
               <OpeningDetailsPanel isReadOnly={viewOnly} />
               <MultiDetailsPanel isReadOnly={viewOnly} />
               <WorktopDetailsPanel isReadOnly={viewOnly} />
+              <TaskConversationPanel />
             </div>
           </PanelReadOnlyProvider>
         )}
@@ -417,5 +430,6 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         </div>
       )}
     </div>
+    </PlanFieldInboxContext.Provider>
   );
 };

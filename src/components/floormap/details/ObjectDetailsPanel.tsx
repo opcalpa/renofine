@@ -17,7 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Circle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CommentsSection } from '@/components/comments/CommentsSection';
+import { usePlanFieldInbox } from './planFieldInbox';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { toast } from 'sonner';
@@ -330,6 +330,7 @@ const NameInput = ({ shape, shown, fallback, disabled }: { shape: FloorMapShape;
 export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDetailsPanelProps) {
   const { t } = useTranslation();
   const id = useEditorUiStore((s) => s.objectDetailsId);
+  const field = usePlanFieldInbox();
   const shape = useFloorMapStore((s) => (id ? s.shapes.find((x) => x.id === id) ?? null : null));
   const allShapes = useFloorMapStore((s) => s.shapes);
   const size = shape ? objectSize(shape) : null;
@@ -358,15 +359,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   // (blind review 1 nov: the carpenter swiped past six rows to find it).
   const readsInstruction = !!isReadOnly && !!shape?.notes?.trim();
   const { openId, toggle } = useOpenRow(id, readsInstruction ? 'object-instruction' : null);
-  const commentCount = useQuery({
-    queryKey: ['drawing-object-comment-count', id],
-    enabled: !!id && !isDemo,
-    queryFn: async () => {
-      const { count, error } = await supabase.from('comments').select('id', { count: 'exact', head: true }).eq('drawing_object_id', id!);
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
 
   const queryClient = useQueryClient();
   const linkedItem = useQuery({
@@ -531,6 +523,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
   const isElectrical = isElectricalShape(shape);
   const item = linkedItem.data;
+  const waitingOnTask = item?.task_id && field ? field.inbox.cards.filter((c) => c.taskId === item.task_id).length : 0;
   const installed = isShapeInstalled(shape, item);
   const toggleInstalled = async () => {
     if (!item) {
@@ -797,31 +790,25 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <PhaseRow shapes={[shape]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
 
-        <Row
-          id="object-comments"
-          label={t('objectDetails.commentsRow', 'Kommentarer')}
-          value={
-            isDemo
-              ? t('objectDetails.needsAccount', 'kräver konto')
-              : commentCount.data
-                ? t('objectDetails.commentCount', '{{count}} st', { count: commentCount.data })
-                : t('objectDetails.noComments', 'inga än')
-          }
-          unset={!commentCount.data}
-          open={openId === 'object-comments'}
-          onToggle={(rowId) => {
-            if (openId === rowId) void commentCount.refetch();
-            toggle(rowId);
-          }}
-        >
-          {isDemo ? (
-            <p className="text-xs text-gray-500">
-              {t('objectDetails.commentsNeedAccount', 'Med ett konto kan du skriva kommentarer och spara bilder på varje objekt, till exempel hur spisen ska se ut.')}
-            </p>
-          ) : (
-            <CommentsSection drawingObjectId={shape.id} projectId={projectId} compact />
-          )}
-        </Row>
+        {/* The conversation is the task's, not the object's (beslut-fable-2026-11-06): an object with a task opens its thread. */}
+        {item?.task_id && field && (
+          <button
+            type="button"
+            className="flex w-full items-center justify-between border-t px-4 py-3 text-left text-sm text-gray-800 hover:bg-gray-50"
+            onClick={() => useEditorUiStore.getState().setTaskPanelId(item.task_id!)}
+            data-testid="object-write-to-task"
+          >
+            <span>
+              {t('objectDetails.writeToTask', 'Skriv till arbetet')}
+              {waitingOnTask > 0 && (
+                <span className="block text-[11px] text-[var(--rf-warn,#b45309)]">
+                  ● {t('roomJobs.waiting', { count: waitingOnTask, defaultValue: waitingOnTask === 1 ? '1 sak väntar på dig' : '{{count}} saker väntar på dig' })}
+                </span>
+              )}
+            </span>
+            <span className="text-gray-400">›</span>
+          </button>
+        )}
         </div>
       </div>
 

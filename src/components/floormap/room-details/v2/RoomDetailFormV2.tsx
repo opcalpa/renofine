@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/ui/textarea";
-import { CommentsSection } from "@/components/comments/CommentsSection";
 import { PhotoSection } from "../PhotoSection";
 import { RoomHeroV2 } from "./RoomHeroV2";
 import { OverviewTab } from "./tabs/OverviewTab";
@@ -27,7 +26,7 @@ interface RoomDetailFormV2Props {
   onShowOnPlan?: () => void;
 }
 
-type TabKey = "overview" | "material" | "measurements" | "photos" | "checklists" | "comments" | "related";
+type TabKey = "overview" | "material" | "measurements" | "photos" | "checklists" | "related";
 
 interface TabDef {
   k: TabKey;
@@ -88,11 +87,6 @@ export function RoomDetailFormV2({
       k: "checklists",
       label: t("rooms.tabChecklists", "Checklistor"),
       count: (formData.checklists || []).length,
-      hideForNew: true,
-    },
-    {
-      k: "comments",
-      label: t("rooms.tabComments", "Kommentarer"),
       hideForNew: true,
     },
     {
@@ -214,11 +208,6 @@ export function RoomDetailFormV2({
         )}
         {tab === "checklists" && (
           <ChecklistsTab formData={formData} updateFormData={updateFormData} />
-        )}
-        {tab === "comments" && room && (
-          <div className="px-6 py-5">
-            <CommentsSection entityId={room.id} entityType="room" projectId={projectId} />
-          </div>
         )}
         {tab === "related" && room && (
           <RelatedTab roomId={room.id} projectId={projectId} />

@@ -21,6 +21,7 @@ import {
   type FieldInboxCard,
   type FieldInboxPart,
   type FieldInboxSettledItem,
+  type FieldInbox,
 } from "@/hooks/useFieldInbox";
 import { useCurrentProfileId } from "@/hooks/useCurrentProfileId";
 import { formatCurrency } from "@/lib/currency";
@@ -54,6 +55,11 @@ interface FieldInboxSectionProps {
   /** Project address — the eyebrow, so a builder with several sites knows where. */
   addressLabel?: string | null;
   onNavigateToPurchases?: (materialId?: string) => void;
+  /** The planner already holds the project's inbox, so an answer here also clears the mark on the plan. */
+  inbox?: FieldInbox;
+  /** Only this task's reports (the planner's task panel). */
+  taskId?: string;
+  variant?: "section" | "panel";
 }
 
 type Filter = "all" | "questions" | "purchases" | "hours";
@@ -109,12 +115,17 @@ export function FieldInboxSection({
   currency,
   addressLabel,
   onNavigateToPurchases,
+  inbox,
+  taskId,
+  variant = "section",
 }: FieldInboxSectionProps) {
   const { t } = useTranslation();
   const profileId = useCurrentProfileId();
-  const { cards, settled, counts, reload, removePart, markForwarded } = useFieldInbox(
-    projectId,
-    enabled
+  const own = useFieldInbox(projectId, enabled && !inbox);
+  const { cards: allCards, settled, counts, reload, removePart, markForwarded } = inbox ?? own;
+  const cards = useMemo(
+    () => (taskId ? allCards.filter((c) => c.taskId === taskId) : allCards),
+    [allCards, taskId]
   );
   const { ensureTranslations, getTranslatedContent } = useCommentTranslation();
   const waitLabel = useWaitLabel();
@@ -154,12 +165,14 @@ export function FieldInboxSection({
   }, []);
 
   const answerQuestion = useCallback(
-    async (part: FieldInboxPart, answer: string, createdAt: string) => {
+    async (part: FieldInboxPart, answer: string, createdAt: string, answerTaskId: string | null) => {
       if (!profileId) return;
       setBusy(part.id);
       const { error } = await supabase.from("comments").insert({
         content: answer,
         parent_comment_id: part.id,
+        // The answer is in the task's thread too: the job card and the plan's panel read task_id.
+        task_id: answerTaskId,
         project_id: projectId,
         created_by_user_id: profileId,
         is_resolved: true,
@@ -331,6 +344,317 @@ export function FieldInboxSection({
   const btnSecondary =
     "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] border border-[var(--rf-hairline)] bg-[var(--rf-surface)] px-4 text-sm font-medium disabled:opacity-50 md:min-h-[44px]";
 
+  const renderCard = (card: FieldInboxCard) => {
+      const wait = waitLabel(card.createdAt);
+      const original = card.text;
+      const translated = card.textId ? getTranslatedContent(card.textId, original) : original;
+      const isTranslated = !!card.textId && !!original.trim() && translated !== original;
+      const showingOriginal = showOriginal.has(card.id);
+      const body = showingOriginal ? original : translated;
+      const hasHeader = !!(card.context || body.trim() || card.authorName);
+      const waitInRow = (index: number) =>
+        !hasHeader && index === 0 ? (
+          <span
+            className={`rf-num shrink-0 text-xs ${
+              wait.urgent ? "font-medium text-[var(--rf-warn)]" : "text-[var(--rf-fg-subtle)]"
+            }`}
+          >
+            {wait.label}
+          </span>
+        ) : null;
+
+      return (
+        <article
+          key={card.id}
+          className={`flex flex-col overflow-hidden rounded-xl border border-[var(--rf-hairline)] bg-[var(--rf-surface)] ${variant === "panel" ? "" : "md:flex-row"}`}
+        >
+          <PhotoPanel card={card} className={variant === "panel" ? "h-[152px] w-full" : "h-[152px] w-full md:h-auto md:w-[168px] md:shrink-0"} />
+
+          <div className="flex min-w-0 flex-grow flex-col gap-3 p-4 md:p-5">
+            {/* Who, when, where — skipped when the report is only its parts */}
+            {hasHeader && (
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                {card.context && (
+                  <div className="mb-1 text-xs text-[var(--rf-fg-subtle)]">{card.context}</div>
+                )}
+                {body.trim() ? (
+                  <div className={variant === "panel" ? "text-sm leading-snug text-[var(--rf-ink)]" : "rf-display text-lg leading-snug md:text-[22px]"}>{body}</div>
+                ) : null}
+                {isTranslated && (
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <Languages className="h-3 w-3 text-[var(--rf-fg-subtle)]" />
+                    <span className="text-xs text-[var(--rf-fg-subtle)]">
+                      {showingOriginal
+                        ? t("fieldInbox.showingOriginal", "Originalet ·")
+                        : t("fieldInbox.translated", "Översatt ·")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowOriginal((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(card.id)) next.delete(card.id);
+                          else next.add(card.id);
+                          return next;
+                        })
+                      }
+                      className="border-b border-dotted border-[var(--rf-green)] text-xs text-[var(--rf-green)]"
+                    >
+                      {showingOriginal
+                        ? t("fieldInbox.showTranslation", "visa översättning")
+                        : t("fieldInbox.showOriginal", "visa original")}
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="shrink-0 text-right">
+                {card.authorName && (
+                  <div className="text-[13px] font-medium">{card.authorName}</div>
+                )}
+                <div
+                  className={`rf-num mt-0.5 text-xs ${
+                    wait.urgent ? "font-medium text-[var(--rf-warn)]" : "text-[var(--rf-fg-subtle)]"
+                  }`}
+                >
+                  {wait.label}
+                </div>
+              </div>
+            </div>
+            )}
+
+            {/* One action row per part — the report stays one thing said */}
+            {card.parts.map((part, index) => {
+              const disabled = busy === part.id;
+
+              if (part.kind === "review" && part.review) {
+                return (
+                  <div
+                    key={part.id}
+                    data-testid="field-inbox-review"
+                    className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
+                  >
+                    <div className="flex min-w-0 items-center gap-2 md:flex-grow">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--rf-green-soft-fg)]" />
+                      <span className="min-w-0 truncate font-medium">
+                        {t("fieldInbox.reviewLine", "{{title}} är anmält klart", { title: part.review.title })}
+                      </span>
+                      <span className="ml-auto">{waitInRow(index)}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => void decideReview(part, "approved", card.createdAt)}
+                        className={btnPrimary}
+                      >
+                        <Check className="h-4 w-4" />
+                        {t("fieldInbox.approveReview", "Godkänn, arbetet är klart")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => void decideReview(part, "not_yet", card.createdAt)}
+                        className={btnSecondary}
+                      >
+                        {t("fieldInbox.reviewNotYetButton", "Inte än")}
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (part.kind === "hours" && part.hours) {
+                return (
+                  <div
+                    key={part.id}
+                    className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
+                  >
+                    <div className="flex min-w-0 items-baseline gap-2 md:flex-grow">
+                      <Timer className="h-4 w-4 shrink-0 self-center text-[var(--rf-fg-muted)]" />
+                      <span className="rf-num text-lg font-medium">
+                        {t("fieldInbox.hoursValue", "{{count}} h", { count: part.hours.value })}
+                      </span>
+                      {part.hours.note && (
+                        <span className="min-w-0 truncate text-xs text-[var(--rf-fg-subtle)]">
+                          {part.hours.note}
+                        </span>
+                      )}
+                      <span className="ml-auto">{waitInRow(index)}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => void decideHours(part, "approved", card.createdAt)}
+                        className={btnPrimary}
+                      >
+                        <Check className="h-4 w-4" />
+                        {t("fieldInbox.approveHours", "Godkänn timmarna")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => void decideHours(part, "declined", card.createdAt)}
+                        className={btnSecondary}
+                      >
+                        {t("common.no", "Nej")}
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (part.kind === "purchase" && part.purchase) {
+                const p = part.purchase;
+                return (
+                  <div
+                    key={part.id}
+                    className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
+                  >
+                    <div className="flex min-w-0 items-center gap-2 md:flex-grow">
+                      <ShoppingCart className="h-4 w-4 shrink-0 text-[var(--rf-green-soft-fg)]" />
+                      <span className="min-w-0 truncate font-medium">
+                        {p.quantity ? `${p.quantity}${p.unit ? ` ${p.unit}` : ""} × ` : ""}
+                        {p.name}
+                      </span>
+                      {p.priceTotal ? (
+                        <span className="rf-num ml-auto shrink-0 text-sm text-[var(--rf-fg-muted)]">
+                          {formatCurrency(p.priceTotal, currency)}
+                        </span>
+                      ) : null}
+                      <span className={p.priceTotal ? "" : "ml-auto"}>{waitInRow(index)}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => void decidePurchase(part, "approved", card.createdAt)}
+                        className={`${btnPrimary} col-span-2 md:col-span-1`}
+                      >
+                        <Check className="h-4 w-4" />
+                        {t("fieldInbox.approvePurchase", "Godkänn inköpet")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => void decidePurchase(part, "declined", card.createdAt)}
+                        className={btnSecondary}
+                      >
+                        {t("common.no", "Nej")}
+                      </button>
+                      {onNavigateToPurchases && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigateToPurchases(p.materialId)}
+                          className={`${btnSecondary} text-[var(--rf-fg-muted)]`}
+                        >
+                          {t("fieldInbox.openInPurchases", "Öppna i Inköp")}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+
+              // question
+              if (replyingTo === part.id) {
+                return (
+                  <div key={part.id} className="flex flex-col gap-2">
+                    <textarea
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      rows={2}
+                      autoFocus
+                      placeholder={t("fieldInbox.replyPlaceholder", "Skriv ditt svar…")}
+                      className="w-full resize-none rounded-[10px] border border-[var(--rf-hairline)] bg-[var(--rf-paper-2)] p-3 text-sm outline-none focus:border-[var(--rf-green)]"
+                    />
+                    <div className="flex gap-2 md:justify-end">
+                      <button
+                        type="button"
+                        disabled={disabled || !replyText.trim()}
+                        onClick={() => void answerQuestion(part, replyText.trim(), card.createdAt, card.taskId)}
+                        className={`${btnPrimary} flex-grow md:flex-grow-0`}
+                      >
+                        <Send className="h-4 w-4" />
+                        {t("fieldInbox.send", "Skicka")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReplyingTo(null);
+                          setReplyText("");
+                        }}
+                        className={btnSecondary}
+                      >
+                        {t("common.cancel", "Avbryt")}
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div key={part.id} className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:justify-end">
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => void answerQuestion(part, t("common.yes", "Ja"), card.createdAt, card.taskId)}
+                    className={btnPrimary}
+                  >
+                    <Check className="h-4 w-4" />
+                    {t("common.yes", "Ja")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => void answerQuestion(part, t("common.no", "Nej"), card.createdAt, card.taskId)}
+                    className={btnSecondary}
+                  >
+                    <X className="h-4 w-4" />
+                    {t("common.no", "Nej")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReplyingTo(part.id)}
+                    className={`${btnSecondary} col-span-2 text-[var(--rf-fg-muted)] md:col-span-1`}
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                    {t("fieldInbox.answer", "Svara")}
+                  </button>
+                  {part.visibleToClient ? (
+                    <span className="col-span-2 inline-flex items-center gap-1 text-xs text-[var(--rf-fg-subtle)] md:col-span-1">
+                      <UserRound className="h-3 w-3" />
+                      {t("fieldInbox.forwardedBadge", "Skickad till kunden")}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => void askClient(part)}
+                      className={`${btnSecondary} col-span-2 text-[var(--rf-fg-muted)] md:col-span-1`}
+                    >
+                      <UserRound className="h-4 w-4" />
+                      {t("fieldInbox.askClient", "Fråga kunden")}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </article>
+      );
+  };
+
+  // In the planner's panel the task is the heading already: only its cards, stacked to the panel's width.
+  if (variant === "panel") {
+    return (
+      <div className="flex flex-col gap-3" data-testid="field-inbox-for-task">
+        {visible.map(renderCard)}
+      </div>
+    );
+  }
+
   return (
     <section className="rf-paper rounded-xl border border-[var(--rf-hairline)] bg-[var(--rf-paper)] p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -384,307 +708,7 @@ export function FieldInboxSection({
       )}
 
       <div className="mt-4 flex flex-col gap-3.5">
-        {visible.map((card) => {
-          const wait = waitLabel(card.createdAt);
-          const original = card.text;
-          const translated = card.textId ? getTranslatedContent(card.textId, original) : original;
-          const isTranslated = !!card.textId && !!original.trim() && translated !== original;
-          const showingOriginal = showOriginal.has(card.id);
-          const body = showingOriginal ? original : translated;
-          const hasHeader = !!(card.context || body.trim() || card.authorName);
-          const waitInRow = (index: number) =>
-            !hasHeader && index === 0 ? (
-              <span
-                className={`rf-num shrink-0 text-xs ${
-                  wait.urgent ? "font-medium text-[var(--rf-warn)]" : "text-[var(--rf-fg-subtle)]"
-                }`}
-              >
-                {wait.label}
-              </span>
-            ) : null;
-
-          return (
-            <article
-              key={card.id}
-              className="flex flex-col overflow-hidden rounded-xl border border-[var(--rf-hairline)] bg-[var(--rf-surface)] md:flex-row"
-            >
-              <PhotoPanel card={card} className="h-[152px] w-full md:h-auto md:w-[168px] md:shrink-0" />
-
-              <div className="flex min-w-0 flex-grow flex-col gap-3 p-4 md:p-5">
-                {/* Who, when, where — skipped when the report is only its parts */}
-                {hasHeader && (
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    {card.context && (
-                      <div className="mb-1 text-xs text-[var(--rf-fg-subtle)]">{card.context}</div>
-                    )}
-                    {body.trim() ? (
-                      <div className="rf-display text-lg leading-snug md:text-[22px]">{body}</div>
-                    ) : null}
-                    {isTranslated && (
-                      <div className="mt-1.5 flex items-center gap-1.5">
-                        <Languages className="h-3 w-3 text-[var(--rf-fg-subtle)]" />
-                        <span className="text-xs text-[var(--rf-fg-subtle)]">
-                          {showingOriginal
-                            ? t("fieldInbox.showingOriginal", "Originalet ·")
-                            : t("fieldInbox.translated", "Översatt ·")}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowOriginal((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(card.id)) next.delete(card.id);
-                              else next.add(card.id);
-                              return next;
-                            })
-                          }
-                          className="border-b border-dotted border-[var(--rf-green)] text-xs text-[var(--rf-green)]"
-                        >
-                          {showingOriginal
-                            ? t("fieldInbox.showTranslation", "visa översättning")
-                            : t("fieldInbox.showOriginal", "visa original")}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  <div className="shrink-0 text-right">
-                    {card.authorName && (
-                      <div className="text-[13px] font-medium">{card.authorName}</div>
-                    )}
-                    <div
-                      className={`rf-num mt-0.5 text-xs ${
-                        wait.urgent ? "font-medium text-[var(--rf-warn)]" : "text-[var(--rf-fg-subtle)]"
-                      }`}
-                    >
-                      {wait.label}
-                    </div>
-                  </div>
-                </div>
-                )}
-
-                {/* One action row per part — the report stays one thing said */}
-                {card.parts.map((part, index) => {
-                  const disabled = busy === part.id;
-
-                  if (part.kind === "review" && part.review) {
-                    return (
-                      <div
-                        key={part.id}
-                        data-testid="field-inbox-review"
-                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
-                      >
-                        <div className="flex min-w-0 items-center gap-2 md:flex-grow">
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--rf-green-soft-fg)]" />
-                          <span className="min-w-0 truncate font-medium">
-                            {t("fieldInbox.reviewLine", "{{title}} är anmält klart", { title: part.review.title })}
-                          </span>
-                          <span className="ml-auto">{waitInRow(index)}</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => void decideReview(part, "approved", card.createdAt)}
-                            className={btnPrimary}
-                          >
-                            <Check className="h-4 w-4" />
-                            {t("fieldInbox.approveReview", "Godkänn, arbetet är klart")}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => void decideReview(part, "not_yet", card.createdAt)}
-                            className={btnSecondary}
-                          >
-                            {t("fieldInbox.reviewNotYetButton", "Inte än")}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  if (part.kind === "hours" && part.hours) {
-                    return (
-                      <div
-                        key={part.id}
-                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
-                      >
-                        <div className="flex min-w-0 items-baseline gap-2 md:flex-grow">
-                          <Timer className="h-4 w-4 shrink-0 self-center text-[var(--rf-fg-muted)]" />
-                          <span className="rf-num text-lg font-medium">
-                            {t("fieldInbox.hoursValue", "{{count}} h", { count: part.hours.value })}
-                          </span>
-                          {part.hours.note && (
-                            <span className="min-w-0 truncate text-xs text-[var(--rf-fg-subtle)]">
-                              {part.hours.note}
-                            </span>
-                          )}
-                          <span className="ml-auto">{waitInRow(index)}</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => void decideHours(part, "approved", card.createdAt)}
-                            className={btnPrimary}
-                          >
-                            <Check className="h-4 w-4" />
-                            {t("fieldInbox.approveHours", "Godkänn timmarna")}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => void decideHours(part, "declined", card.createdAt)}
-                            className={btnSecondary}
-                          >
-                            {t("common.no", "Nej")}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  if (part.kind === "purchase" && part.purchase) {
-                    const p = part.purchase;
-                    return (
-                      <div
-                        key={part.id}
-                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
-                      >
-                        <div className="flex min-w-0 items-center gap-2 md:flex-grow">
-                          <ShoppingCart className="h-4 w-4 shrink-0 text-[var(--rf-green-soft-fg)]" />
-                          <span className="min-w-0 truncate font-medium">
-                            {p.quantity ? `${p.quantity}${p.unit ? ` ${p.unit}` : ""} × ` : ""}
-                            {p.name}
-                          </span>
-                          {p.priceTotal ? (
-                            <span className="rf-num ml-auto shrink-0 text-sm text-[var(--rf-fg-muted)]">
-                              {formatCurrency(p.priceTotal, currency)}
-                            </span>
-                          ) : null}
-                          <span className={p.priceTotal ? "" : "ml-auto"}>{waitInRow(index)}</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => void decidePurchase(part, "approved", card.createdAt)}
-                            className={`${btnPrimary} col-span-2 md:col-span-1`}
-                          >
-                            <Check className="h-4 w-4" />
-                            {t("fieldInbox.approvePurchase", "Godkänn inköpet")}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => void decidePurchase(part, "declined", card.createdAt)}
-                            className={btnSecondary}
-                          >
-                            {t("common.no", "Nej")}
-                          </button>
-                          {onNavigateToPurchases && (
-                            <button
-                              type="button"
-                              onClick={() => onNavigateToPurchases(p.materialId)}
-                              className={`${btnSecondary} text-[var(--rf-fg-muted)]`}
-                            >
-                              {t("fieldInbox.openInPurchases", "Öppna i Inköp")}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  // question
-                  if (replyingTo === part.id) {
-                    return (
-                      <div key={part.id} className="flex flex-col gap-2">
-                        <textarea
-                          value={replyText}
-                          onChange={(e) => setReplyText(e.target.value)}
-                          rows={2}
-                          autoFocus
-                          placeholder={t("fieldInbox.replyPlaceholder", "Skriv ditt svar…")}
-                          className="w-full resize-none rounded-[10px] border border-[var(--rf-hairline)] bg-[var(--rf-paper-2)] p-3 text-sm outline-none focus:border-[var(--rf-green)]"
-                        />
-                        <div className="flex gap-2 md:justify-end">
-                          <button
-                            type="button"
-                            disabled={disabled || !replyText.trim()}
-                            onClick={() => void answerQuestion(part, replyText.trim(), card.createdAt)}
-                            className={`${btnPrimary} flex-grow md:flex-grow-0`}
-                          >
-                            <Send className="h-4 w-4" />
-                            {t("fieldInbox.send", "Skicka")}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setReplyingTo(null);
-                              setReplyText("");
-                            }}
-                            className={btnSecondary}
-                          >
-                            {t("common.cancel", "Avbryt")}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div key={part.id} className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:justify-end">
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => void answerQuestion(part, t("common.yes", "Ja"), card.createdAt)}
-                        className={btnPrimary}
-                      >
-                        <Check className="h-4 w-4" />
-                        {t("common.yes", "Ja")}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => void answerQuestion(part, t("common.no", "Nej"), card.createdAt)}
-                        className={btnSecondary}
-                      >
-                        <X className="h-4 w-4" />
-                        {t("common.no", "Nej")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setReplyingTo(part.id)}
-                        className={`${btnSecondary} col-span-2 text-[var(--rf-fg-muted)] md:col-span-1`}
-                      >
-                        <MessageSquare className="h-4 w-4" />
-                        {t("fieldInbox.answer", "Svara")}
-                      </button>
-                      {part.visibleToClient ? (
-                        <span className="col-span-2 inline-flex items-center gap-1 text-xs text-[var(--rf-fg-subtle)] md:col-span-1">
-                          <UserRound className="h-3 w-3" />
-                          {t("fieldInbox.forwardedBadge", "Skickad till kunden")}
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => void askClient(part)}
-                          className={`${btnSecondary} col-span-2 text-[var(--rf-fg-muted)] md:col-span-1`}
-                        >
-                          <UserRound className="h-4 w-4" />
-                          {t("fieldInbox.askClient", "Fråga kunden")}
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
-          );
-        })}
+        {visible.map(renderCard)}
       </div>
 
       {settled.length > 0 && (

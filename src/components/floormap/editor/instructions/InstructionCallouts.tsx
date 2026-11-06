@@ -12,6 +12,8 @@ import { useEditorUiStore } from '../state/uiStore';
 import { useStageShapes } from '../phaseState';
 import { useLeftInset, usePanelInset } from '@/lib/sidePanel';
 import { instructionsOf, layoutCallouts, SIZES, type CalloutLayout } from './callouts';
+import { useWaitingNotes } from './useWaitingNotes';
+import { waitingTaskId } from './waiting';
 import type { FloorMapShape } from '../../types';
 import { getObjectDef } from '../objects/objectModel';
 import { shownObjectName } from '../objects/objectName';
@@ -57,24 +59,55 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
   const left = useLeftInset();
   const right = usePanelInset();
 
+  // What waits on you from site is on the plan whether or not instructions are shown; one layout places both.
+  const waiting = useWaitingNotes(shapes, planId);
   const items = useMemo(() => {
-    if (!shown) return [];
-    return instructionsOf(shapes, planId, (s) => instructionLabel(s, t), hiddenCategories ?? []);
-  }, [shown, shapes, planId, t, hiddenCategories]);
+    const notes = shown ? instructionsOf(shapes, planId, (s) => instructionLabel(s, t), hiddenCategories ?? []) : [];
+    return [...waiting, ...notes];
+  }, [shown, shapes, planId, t, hiddenCategories, waiting]);
   const layout = useMemo(() => {
     const frame = { x0: left + RAIL_PX, y0: EDGE_PX, x1: size.width - right - EDGE_PX, y1: size.height - BOTTOM_PX };
     return layoutCallouts(items, (p) => ({ x: p.x * view.zoom + view.panX, y: p.y * view.zoom + view.panY }), frame);
   }, [items, view, size, left, right]);
 
-  if (!shown || items.length === 0) return null;
+  if (items.length === 0) return null;
+  const select = (id: string) => {
+    const taskId = waitingTaskId(id);
+    if (taskId) useEditorUiStore.getState().setTaskPanelId(taskId);
+    else useFloorMapStore.getState().setSelectedShapeIds([id]);
+  };
+  // A phone has no margin for notes: what waits is a ringed dot on its room, a tap opens the task.
+  if (size.width < 2 * SIZES.boxW + 200) {
+    return (
+      <div className="pointer-events-none absolute inset-0 z-10" data-testid="waiting-dots">
+        {waiting.map((w) => {
+          const x = w.anchor.x * view.zoom + view.panX;
+          const y = w.anchor.y * view.zoom + view.panY;
+          return (
+            <button
+              key={w.shapeId}
+              type="button"
+              className="pointer-events-auto absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-white"
+              style={{ left: x, top: y - 34, borderColor: INK }}
+              aria-label={`${w.label}: ${w.text}`}
+              onClick={() => select(w.shapeId)}
+              data-testid="waiting-dot"
+            >
+              <span className="h-2 w-2 rounded-full bg-[var(--rf-warn,#b45309)]" />
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <CalloutSheet
       layout={layout}
       size={size}
       listX={size.width - right - EDGE_PX - SIZES.boxW}
       selected={selected}
-      onSelect={(id) => useFloorMapStore.getState().setSelectedShapeIds([id])}
-      onOpen={openDetails}
+      onSelect={select}
+      onOpen={(id) => (waitingTaskId(id) ? select(id) : openDetails(id))}
     />
   );
 }
@@ -139,10 +172,12 @@ export function CalloutSheet({ layout, size, listX, selected, onSelect, onOpen }
             type="button"
             className="pointer-events-auto absolute border bg-white px-2.5 py-1.5 text-left text-xs leading-[15px] text-[color:var(--rf-ink)] whitespace-pre-wrap"
             style={{ left: p.x, top: p.y, width: p.w, borderColor: selected.includes(p.shapeId) ? 'var(--rf-ink)' : INK }}
-            title={t('floormap.instructions.boxHint', 'Klicka = markera det noten gäller · dubbelklick = ändra')}
+            title={waitingTaskId(p.shapeId)
+              ? t('floormap.waiting.boxHint', 'Klicka = se och svara')
+              : t('floormap.instructions.boxHint', 'Klicka = markera det noten gäller · dubbelklick = ändra')}
             onClick={() => onSelect(p.shapeId)}
             onDoubleClick={() => onOpen(p.shapeId)}
-            data-testid="instruction-callout"
+            data-testid={waitingTaskId(p.shapeId) ? 'waiting-callout' : 'instruction-callout'}
           >
             {p.label && <span className="block text-[10px] uppercase tracking-wide text-gray-500" data-testid="instruction-callout-label">{p.label}</span>}
             <span data-testid="instruction-callout-text">{p.text}</span>

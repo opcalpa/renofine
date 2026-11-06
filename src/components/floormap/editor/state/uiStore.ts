@@ -102,6 +102,10 @@ interface EditorUiState {
   roomPanelId: string | null;
   /** Door or window whose Öppningsdetaljer panel is open (dblclick on an opening). */
   openingDetailsId: string | null;
+  /** The task whose conversation is open beside the plan (a mark on the plan, or a line in Arbeten i rummet). */
+  taskPanelId: string | null;
+  /** The room panel it was opened from, so "‹" goes back there. */
+  taskPanelFromRoomId: string | null;
   /** One details panel for the whole selection (2+ of one kind): a change goes to all. */
   multiDetailsOpen: boolean;
   /** Bänkskivedetaljer: the base units a clicked worktop rests on (wall view). */
@@ -198,6 +202,7 @@ interface EditorUiState {
   /** Väggdetaljer for `id` with "Rundat hörn" open on that end's corner. */
   openWallCorner: (id: string, end: 'start' | 'end') => void;
   setRoomPanelId: (id: string | null, zoneId?: string | null, row?: string | null) => void;
+  setTaskPanelId: (id: string | null, fromRoomId?: string | null) => void;
   setOpeningDetailsId: (id: string | null) => void;
   setMultiDetailsOpen: (open: boolean) => void;
   setWorktopDetailsIds: (ids: string[] | null) => void;
@@ -275,6 +280,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   wallDetailsSide: null, wallDetailsRoomId: null,
   wallDetailsCorner: null,
   roomPanelId: null,
+  taskPanelId: null,
+  taskPanelFromRoomId: null,
   openingDetailsId: null,
   multiDetailsOpen: false,
   worktopDetailsIds: null,
@@ -337,6 +344,12 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     ),
   openWallCorner: (id, end) =>
     set({ wallDetailsId: id, wallDetailsSide: null, wallDetailsRoomId: null, wallDetailsCorner: { end, at: Date.now() }, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }),
+  setTaskPanelId: (id, fromRoomId = null) =>
+    set(
+      id
+        ? { taskPanelId: id, taskPanelFromRoomId: fromRoomId, objectDetailsId: null, wallDetailsId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null, multiDetailsOpen: false }
+        : { taskPanelId: null, taskPanelFromRoomId: null }
+    ),
   setRoomPanelId: (id, zoneId = null, row = null) =>
     set(
       id

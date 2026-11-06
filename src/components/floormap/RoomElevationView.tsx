@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Stage, Layer, Rect, Line, Text as KonvaText, Group, Path, Circle as KonvaCircle } from 'react-konva';
 import Konva from 'konva';
-import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, MessageCircle, Ruler, Undo2, Redo2 } from 'lucide-react';
+import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, Ruler, Undo2, Redo2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,8 +41,6 @@ import { toast } from 'sonner';
 import { useFloorMapStore } from './store';
 import { useStageShapes } from './editor/phaseState';
 import { ElevationInstructions } from './editor/instructions/ElevationInstructions';
-import { InlineCommentPopover } from '@/components/comments/InlineCommentPopover';
-import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates, LineCoordinates, WallObjectCategory, WallRelativePosition } from './types';
 import { v2OpeningsAsLegacy } from './editor/geometry/openingSync';
 import { WallDirection, getDirectionLabel, getDirectionIcon } from './utils/roomWalls';
@@ -825,9 +823,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
 
   // Comments state - stores comment counts and resolved status per object
-  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
-  const [resolvedStatus, setResolvedStatus] = useState<Record<string, boolean>>({});
-  const [activeComment, setActiveComment] = useState<{ objectId: string; position: { x: number; y: number } } | null>(null);
   const [showContextMenu, setShowContextMenu] = useState<{ x: number; y: number; objectId: string } | null>(null);
 
   // Clipboard for copy/paste
@@ -1074,65 +1069,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  // Fetch comment counts for objects on the current segment
-  useEffect(() => {
-    const fetchCommentData = async () => {
-      if (segmentObjects.length === 0) return;
-
-      const objectIds = segmentObjects.map(obj => obj.id);
-
-      try {
-        // First try with is_resolved column, fallback to without it
-        let data;
-        let error;
-
-        // Try fetching with is_resolved (new schema)
-        const result = await supabase
-          .from('comments')
-          .select('drawing_object_id, is_resolved')
-          .in('drawing_object_id', objectIds);
-
-        if (result.error?.code === '42703') {
-          // Column doesn't exist yet, fetch without it
-          const fallbackResult = await supabase
-            .from('comments')
-            .select('drawing_object_id')
-            .in('drawing_object_id', objectIds);
-          data = fallbackResult.data;
-          error = fallbackResult.error;
-        } else {
-          data = result.data;
-          error = result.error;
-        }
-
-        if (error) {
-          console.error('Error fetching comment data:', error);
-          return;
-        }
-
-        // Count comments and track resolved status per object
-        const counts: Record<string, number> = {};
-        const resolved: Record<string, boolean> = {};
-
-        data?.forEach((row: { drawing_object_id: string | null; is_resolved?: boolean }) => {
-          if (row.drawing_object_id) {
-            counts[row.drawing_object_id] = (counts[row.drawing_object_id] || 0) + 1;
-            // Thread is resolved if any comment is marked resolved
-            if (row.is_resolved) {
-              resolved[row.drawing_object_id] = true;
-            }
-          }
-        });
-
-        setCommentCounts(counts);
-        setResolvedStatus(resolved);
-      } catch (err) {
-        console.error('Error fetching comment data:', err);
-      }
-    };
-
-    fetchCommentData();
-  }, [segmentObjects]);
 
   // A deletion says how to get it back, as on the plan (blind review 4 nov: "Objekt borttaget" with no way back).
   const undoAction = useCallback(() => ({ label: t('common.undo', 'Ångra'), onClick: () => historyUndo() }), [t]);
@@ -1171,7 +1107,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         if (elevSel.multiIds.length && !e.defaultPrevented) elevSel.clear();
         setSelectedObjectId(null);
         setShowContextMenu(null);
-        setActiveComment(null);
       }
 
       // Delete key - delete the selected objects, several in one undo step
@@ -2012,29 +1947,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     setShowContextMenu({ x: screenX, y: screenY, objectId });
   }, []);
 
-  // Open comments popover for an object
-  const handleOpenComments = useCallback((objectId: string, screenX?: number, screenY?: number) => {
-    // Use provided position or context menu position or default
-    const x = screenX ?? showContextMenu?.x ?? 200;
-    const y = screenY ?? showContextMenu?.y ?? 200;
-    setActiveComment({ objectId, position: { x, y } });
-    setShowContextMenu(null);
-  }, [showContextMenu]);
-
-  // Close comments popover
-  const handleCloseComments = useCallback(() => {
-    setActiveComment(null);
-  }, []);
-
-  // Handle comment count change from popover
-  const handleCommentCountChange = useCallback((objectId: string, count: number) => {
-    setCommentCounts(prev => ({ ...prev, [objectId]: count }));
-  }, []);
-
-  // Handle resolved state change from popover
-  const handleResolvedChange = useCallback((objectId: string, isResolved: boolean) => {
-    setResolvedStatus(prev => ({ ...prev, [objectId]: isResolved }));
-  }, []);
 
   // Close context menu when clicking elsewhere
   useEffect(() => {
@@ -3252,9 +3164,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   const displayY = isDragging && dragPosition ? dragPosition.y : pos.y;
 
                   // Check if object has comments
-                  const commentCount = commentCounts[obj.id] || 0;
-                  const hasComments = commentCount > 0;
-                  const isCommentResolved = resolvedStatus[obj.id] || false;
 
                   // Check if object is selected (for details panel)
                   const isSelected = selectedObjectId === obj.id || elevSel.multiIds.includes(obj.id);
@@ -3578,55 +3487,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           listening={false}
                           perfectDrawEnabled={false}
                         />
-                      )}
-
-                      {/* Comment indicator - shows when object has comments */}
-                      {hasComments && !isDragging && (
-                        <Group
-                          x={displayWidth - 8}
-                          y={-8}
-                          onClick={(e) => {
-                            e.cancelBubble = true;
-                            const stage = e.target.getStage();
-                            if (stage) {
-                              const containerRect = stage.container().getBoundingClientRect();
-                              const pointer = stage.getPointerPosition();
-                              if (pointer) {
-                                handleOpenComments(obj.id, containerRect.left + pointer.x, containerRect.top + pointer.y);
-                              }
-                            }
-                          }}
-                          onMouseEnter={(e) => {
-                            const container = e.target.getStage()?.container();
-                            if (container) container.style.cursor = 'pointer';
-                          }}
-                          onMouseLeave={(e) => {
-                            const container = e.target.getStage()?.container();
-                            if (container) container.style.cursor = 'default';
-                          }}
-                        >
-                          {/* Comment bubble background - green if resolved, blue if active */}
-                          <Rect
-                            x={0}
-                            y={0}
-                            width={16}
-                            height={16}
-                            fill={isCommentResolved ? '#22c55e' : '#3b82f6'}
-                            cornerRadius={8}
-                            shadowColor="#000"
-                            shadowBlur={3}
-                            shadowOpacity={0.2}
-                          />
-                          {/* Comment count or check mark */}
-                          <KonvaText
-                            x={isCommentResolved ? 3 : (commentCount > 9 ? 2 : 5)}
-                            y={isCommentResolved ? 2 : 3}
-                            text={isCommentResolved ? '✓' : (commentCount > 9 ? '9+' : String(commentCount))}
-                            fontSize={isCommentResolved ? 11 : 9}
-                            fontStyle="bold"
-                            fill="white"
-                          />
-                        </Group>
                       )}
 
                       {/* Install indicator - green check when an electrical fixture is marked installed */}
@@ -4084,14 +3944,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
               </div>
             )}
             <button
-              className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2"
-              onClick={() => handleOpenComments(showContextMenu.objectId, showContextMenu.x, showContextMenu.y)}
-            >
-              <MessageCircle className="h-4 w-4 text-blue-500" />
-              {t('quickComment.addComment', 'Lägg till kommentar')}
-            </button>
-            <div className="border-t my-1" />
-            <button
               className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2 text-gray-500"
               onClick={() => setShowContextMenu(null)}
             >
@@ -4114,19 +3966,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       </div>
 
       {/* No page dots: the arrows, the wall menu and the mini plan already say which wall this is (avskalning 31 okt). */}
-
-      {/* Inline Comments Popover */}
-      {activeComment && (
-        <InlineCommentPopover
-          objectId={activeComment.objectId}
-          projectId={projectId}
-          position={activeComment.position}
-          onClose={handleCloseComments}
-          onCommentCountChange={(count) => handleCommentCountChange(activeComment.objectId, count)}
-          onResolvedChange={(isResolved) => handleResolvedChange(activeComment.objectId, isResolved)}
-          isResolved={resolvedStatus[activeComment.objectId] || false}
-        />
-      )}
 
       {/* Hover info tooltip - shows object type and dimensions */}
       <HoverInfoTooltip
