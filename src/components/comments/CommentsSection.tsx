@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from "react";
+import { onCommentsChanged } from "@/lib/commentsChanged";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { getViewerMode, type ViewerMode } from "@/services/projectDataService";
@@ -243,9 +244,12 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
       )
       .subscribe();
 
+    const stopListening = taskId ? onCommentsChanged(taskId, () => fetchComments()) : undefined;
+
     return () => {
       abortController.abort();
       supabase.removeChannel(channel);
+      stopListening?.();
     };
   }, [taskId, materialId, drawingObjectId, entityId]);
 

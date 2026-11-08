@@ -719,11 +719,29 @@ export const TaskEditDialog = ({
   return (
     <TaskEditWrapper variant={variant} open={open} onOpenChange={onOpenChange} title={task?.title} onTitleChange={task && !readOnly ? (title: string) => patch({ title }) : undefined}
       subtitle={task && !readOnly && !permissions.isClient ? (
-        <OnTheJobLine
-          projectId={projectId}
-          taskId={task.id}
-          assigneeName={teamMembers.find((m) => m.id === task.assigned_to_stakeholder_id)?.name ?? null}
-        />
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <OnTheJobLine
+            projectId={projectId}
+            taskId={task.id}
+            assigneeName={teamMembers.find((m) => m.id === task.assigned_to_stakeholder_id)?.name ?? null}
+          />
+          {/* The composer is the card's last row; this reaches it without scrolling past the form (blind review 8 nov). */}
+          <button
+            type="button"
+            data-testid="jump-to-conversation"
+            className="text-xs font-medium text-primary underline-offset-2 hover:underline"
+            onClick={() => {
+              setTab("overview");
+              window.setTimeout(() => {
+                const box = document.querySelector<HTMLTextAreaElement>(`[data-task-conversation="${task.id}"] textarea`);
+                box?.scrollIntoView({ block: "center", behavior: "smooth" });
+                box?.focus({ preventScroll: true });
+              }, 50);
+            }}
+          >
+            {t("comments.onTheJob.writeMessage", "Write a message")} ↓
+          </button>
+        </div>
       ) : null}
       t={t}>
       {loading ? (

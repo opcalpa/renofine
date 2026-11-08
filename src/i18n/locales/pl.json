@@ -1584,7 +1584,8 @@
     },
     "onTheJob": {
       "label": "Przy pracy:",
-      "clientSees": "klient widzi zadanie"
+      "clientSees": "klient widzi zadanie",
+      "writeMessage": "Napisz wiadomość"
     }
   },
   "roomContextMenu": {

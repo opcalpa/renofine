@@ -5046,7 +5046,8 @@
     },
     "onTheJob": {
       "label": "På jobbet:",
-      "clientSees": "kunden ser arbetet"
+      "clientSees": "kunden ser arbetet",
+      "writeMessage": "Skriv ett meddelande"
     }
   },
   "roomContextMenu": {

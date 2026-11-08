@@ -2389,7 +2389,8 @@
     },
     "onTheJob": {
       "label": "On the job:",
-      "clientSees": "the client sees the job"
+      "clientSees": "the client sees the job",
+      "writeMessage": "Write a message"
     }
   },
   "roomContextMenu": {

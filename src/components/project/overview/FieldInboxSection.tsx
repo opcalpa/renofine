@@ -26,6 +26,7 @@ import {
 import { useCurrentProfileId } from "@/hooks/useCurrentProfileId";
 import { formatCurrency } from "@/lib/currency";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
+import { notifyCommentsChanged } from "@/lib/commentsChanged";
 
 /**
  * "Från fältet" — the builder's inbox for what has stopped somebody on site.
@@ -198,6 +199,7 @@ export function FieldInboxSection({
         return;
       }
       trackAnswered("question", createdAt, answer);
+      notifyCommentsChanged(answerTaskId);
       removePart(part.id);
       setReplyingTo(null);
       setReplyText("");

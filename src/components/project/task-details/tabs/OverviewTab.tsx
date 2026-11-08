@@ -200,7 +200,7 @@ export function OverviewTab({
   );
 
   const commentsSection = (
-    <div className="pt-3 border-t" style={{ borderColor: "var(--rf-hairline)" }}>
+    <div className="pt-3 border-t" style={{ borderColor: "var(--rf-hairline)" }} data-task-conversation={task.id}>
       <CommentsSection taskId={task.id} projectId={projectId} />
     </div>
   );

@@ -85,6 +85,11 @@ test.describe('The job card has three bands', () => {
     const composerBox = await composer.boundingBox();
     expect(descBox && composerBox && composerBox.y > descBox.y).toBeTruthy();
 
+    // Writing to him needs no scroll past the form: the link under the title lands in the composer.
+    await page.getByTestId('jump-to-conversation').click();
+    await expect(composer).toBeFocused();
+    await expect(composer).toBeInViewport();
+
     // Answer from the card.
     await band.getByRole('button', { name: /^(Svara|Answer|Reply)$/ }).click();
     await band.getByPlaceholder(/Skriv ditt svar|Write your answer|Write your reply/i).fill(ANSWER);
@@ -96,7 +101,7 @@ test.describe('The job card has three bands', () => {
       const { data } = await sb.from('comments').select('parent_comment_id, task_id').eq('content', ANSWER).maybeSingle();
       return data ? `${data.parent_comment_id}|${data.task_id}` : '';
     }, { timeout: 15_000 }).toBe(`${questionId}|${taskId}`);
-    // Realtime brings it into the thread; the first subscription can take a while.
+    // The thread reloads on the answer (commentsChanged), not only when realtime arrives.
     await expect(page.getByText(ANSWER).first()).toBeAttached({ timeout: 30_000 });
   });
 });

@@ -889,7 +889,8 @@
     },
     "onTheJob": {
       "label": "En el trabajo:",
-      "clientSees": "el cliente ve el trabajo"
+      "clientSees": "el cliente ve el trabajo",
+      "writeMessage": "Escribir un mensaje"
     }
   },
   "common": {

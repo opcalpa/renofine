@@ -1542,7 +1542,8 @@
     },
     "onTheJob": {
       "label": "На роботі:",
-      "clientSees": "клієнт бачить роботу"
+      "clientSees": "клієнт бачить роботу",
+      "writeMessage": "Написати повідомлення"
     }
   },
   "roomContextMenu": {

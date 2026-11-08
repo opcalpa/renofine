@@ -889,7 +889,8 @@
     },
     "onTheJob": {
       "label": "Am Auftrag:",
-      "clientSees": "der Kunde sieht den Auftrag"
+      "clientSees": "der Kunde sieht den Auftrag",
+      "writeMessage": "Nachricht schreiben"
     }
   },
   "common": {

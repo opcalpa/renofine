@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: job-card-three-bands-2026-11-08
-status: todo
+status: done
 priority: P1
 tags: [tasks, field, worker, pelare-basal, beslut, blind-granskning]
 created: 2026-11-08
@@ -22,7 +22,6 @@ updated: 2026-11-08
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-08-arbetskortet.md]
 ---
 ## Arbetskortet har tre band: det som väntar på dig, arbetet, samtalet; "På jobbet" under titeln; Interna anteckningar bort
-Rör: task-details/tabs/OverviewTab.tsx, task-details/tabs/RelatedTab.tsx, task-details/TaskEditDialog.tsx, task-details/types.ts, lib/taskCosts.ts, comments/taskReaders.ts, e2e/job-card-*
 
 **Beslut (omdömesmodellen 8 nov em, docs/beslut-fable-2026-11-08-arbetskortet.md),** på två blinda granskningar: byggaren
 scrollade förbi hela formuläret, Foton och Skapad/Uppdaterad för att hitta skrivrutan (`OverviewTab.tsx:413`, sist och gömd
@@ -41,22 +40,28 @@ Drift 8 nov: 486 arbeten, 10 med tråd, 18 med arbetarlänk, **0 av 485 med Inte
    försvinner; Meddelanden syns med 0 rader; "På jobbet" under titeln; inget fält Interna anteckningar. Blind granskning: "Jonas frågade
    om fogen. Svara honom från arbetskortet." och "Skriv till Jonas … 07 i morgon": nått när ingen kräver scroll förbi formuläret.
 Inte: Tilldela, autospar/foten "Uppdatera arbete", kundens blad, ny kolumn.
+### Läge 2026-11-08 kväll (klart, Opus)
+Byggt cbde3636 + uppföljning: tre band, "På jobbet" (useTaskReaders, samma fråga som "Läses av"), Interna anteckningar bort, Skapat/Uppdaterat i Relaterat;
+get-worker-data utan tomma `messages` (driftsatt). Blind granskning: önskan 1 rakt (frågan överst, Answer → Send, ingen scroll); önskan 2 krävde
+scroll förbi formuläret → länken **"Skriv ett meddelande ↓"** under titeln hoppar till skrivrutan med markören i (e2e). Svaret från Från fältet laddar
+nu om tråden direkt (`lib/commentsChanged`), realtiden kunde dröja >15 s. Golden 51/51, unit 1059.
+**Kvar, småfynd ur granskningen:** (1) "Assign to: Unassigned" mot "On the job: Jonas" läses fortfarande som en motsägelse: reflektion för
+omdömesmodellen (beslutet sa Tilldela rörs inte); (2) rubriken "Comments" lät som anteckningar, inte en kanal till Jonas ("Meddelanden"?);
+(3) foten "Update Task" får det att se osparat ut efter ett svar, toasterna täcker foten/skrivrutan, två toast-stilar för nästan samma sak;
+(4) glapp under Jonas fråga när Reply/Delete försvinner efter ett svar; (5) sidan bakom panelen scrollar med.
 👤 Öppnar du ett arbete ser du först det som väntar på dig från bygget, med knapparna, sedan arbetet, och sist samtalet med
 skrivrutan. Under titeln står vem som är på jobbet.
 
 ---
 id: worker-hears-where-he-speaks-2026-11-08
-status: doing
+status: done
 priority: P1
 tags: [worker, field, pelare-basal, beslut, blind-granskning]
 created: 2026-11-08
 updated: 2026-11-08
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-08-hantverkaren-hor.md]
-owner: renofine-97 [b81b16]
-claimed: 2026-11-08 15:04
 ---
 ## Hantverkaren hör där han talar: byggarens rad under hans skrivruta, "ny sedan sist", och kortet säger vem som läser
-Rör: småputs: CommentsSection, TaskReadersLine, room-instructions, WorkerLanguageSelector
 
 **Beslut (omdömesmodellen 8 nov, docs/beslut-fable-2026-11-08-hantverkaren-hor.md),** på blinda granskningen 6 nov: Jonas fick
 byggarens rad, men bara i listvyn bakom en ikon utan ord; i rumsvyn där han landar syntes inget (`RoomTask.messages` åker
