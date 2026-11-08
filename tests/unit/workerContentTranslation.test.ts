@@ -5,7 +5,7 @@ import { applyWorkerRuntimeTranslations, NT_PREFIX, PN_PREFIX, WSM_PREFIX } from
 
 test('translations land beside the originals: object notes, the room’s notes, the wall’s material', () => {
   const data = {
-    tasks: [{ messages: [], roomId: 'r', room: { planNotes: [{ text: 'Skydda parketten' }] } }],
+    tasks: [{ roomId: 'r', room: { planNotes: [{ text: 'Skydda parketten' }] } }],
     floorPlanObjects: [{ id: 'o', notes: 'Förbered el', finish: null }],
     wallSurfaces: [{ wallId: 'w', material: 'kakel', treatment: null }],
   };
@@ -16,4 +16,19 @@ test('translations land beside the originals: object notes, the room’s notes, 
   assert.equal(out.tasks[0].room?.planNotes?.[0].translatedText, 'Chroń parkiet');
   assert.equal(out.wallSurfaces[0].translatedMaterial, 'płytki');
   assert.equal(out.wallSurfaces[0].translatedTreatment, null);
+});
+
+test("the builder's line in the worker's thread gets its translation beside it; the worker's own line does not", () => {
+  const data = {
+    tasks: [],
+    thread: [
+      { id: 'b', content: 'Kom 07 i morgon', isMine: false, replies: [] },
+      { id: 'm', content: 'Fogen?', isMine: true, replies: [{ id: 'r', content: 'Grå', isWorker: false }] },
+    ],
+  };
+  const out = applyWorkerRuntimeTranslations(data, new Map([['b', 'Come at 07 tomorrow'], ['r', 'Grey']]));
+  assert.equal(out.thread[0].translatedContent, 'Come at 07 tomorrow');
+  assert.equal(out.thread[0].content, 'Kom 07 i morgon');
+  assert.equal(out.thread[1].translatedContent, null);
+  assert.equal(out.thread[1].replies[0].translatedContent, 'Grey');
 });

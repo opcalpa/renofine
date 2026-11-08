@@ -5010,8 +5010,8 @@
     "takePhoto": "Ta foto",
     "addImage": "Lägg till bild",
     "cmdEnterToPost": "Cmd+Enter för att posta",
-    "internalToggle": "Markera intern",
-    "internalOn": "Intern",
+    "internalToggle": "Bara firman",
+    "internalOn": "Bara firman",
     "internalHint": "Intern: bara firman ser den, varken kunden eller hantverkaren",
     "postComment": "Posta kommentar",
     "send": "Skicka",
@@ -5036,7 +5036,13 @@
     "reply": "Svara",
     "replyingTo": "Svarar {{name}}",
     "showReplies": "Visa {{count}} fler svar",
-    "chooseFiles": "Välj filer"
+    "chooseFiles": "Välj filer",
+    "readers": {
+      "readBy": "Läses av {{list}}",
+      "client": "kunden",
+      "nobody": "Ingen hantverkare eller kund på arbetet än: bara firman läser.",
+      "onlyFirm": "Bara firman läser den här."
+    }
   },
   "roomContextMenu": {
     "assignToRoom": "Tilldela till rum",
@@ -8343,7 +8349,9 @@
       "close": "Stäng",
       "loading": "Ritningen laddas",
       "open": "Öppna ritningen"
-    }
+    },
+    "viewRooms": "Rum",
+    "viewList": "Lista"
   },
   "teamWorker": {
     "workers": "Arbetare",
@@ -9955,7 +9963,13 @@
     "whichIsDone": "Vilket arbete är klart?",
     "noneIsDone": "Inget, bara info",
     "purchaseConfirmed": "Beställningen skickad",
-    "doneConfirmed": "Anmält klart"
+    "doneConfirmed": "Anmält klart",
+    "newMark": "ny",
+    "newCount_one": "{{count}} ny",
+    "newCount_other": "{{count}} nya",
+    "newSinceTime": "sedan {{time}}",
+    "newSinceYesterday": "sedan i går",
+    "newSinceDate": "sedan {{date}}"
   },
   "fieldInbox": {
     "title": "Från fältet",

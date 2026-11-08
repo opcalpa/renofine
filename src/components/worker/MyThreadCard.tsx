@@ -15,34 +15,48 @@ export interface ThreadReply {
 export interface ThreadEntry {
   id: string;
   content: string;
+  /** The builder's line in the worker's language; the worker's own lines are never translated. */
+  translatedContent?: string | null;
   createdAt: string;
   images: Array<{ id: string; url: string }>;
   taskTitle: string | null;
   isQuestion: boolean;
   answered: boolean;
   replies: ThreadReply[];
+  /** Sent from this link. False: the builder wrote it on the job card. */
+  isMine: boolean;
+  authorName: string;
 }
 
 interface Props {
   entries: ThreadEntry[];
+  /** When the link was opened before this visit: what others wrote after it is "ny". */
+  previousVisitAt?: string | null;
 }
 
 const VISIBLE = 4;
 
 /**
- * "Mina meddelanden" — what the worker sent, read back, with the builder's
- * answer under each.
+ * Meddelanden: everything said about the worker's job, in one place under his composer, newest first
+ * (beslut-fable-2026-11-08-hantverkaren-hor § 1). What he sent with the builder's answer under it, and
+ * what the builder wrote on the job card. The room and list views below are the instructions; they show
+ * no conversation, so where he looks never decides whether he hears.
  *
- * Without it a question left the phone and never came back: Piotr asked about
- * the grout, reloaded, and both his question and Marek's answer were gone
- * (nattprov 3 nov). A thread nobody can read back is a phone call.
+ * "Ny" is "since you were here last" (§ 2): the link is one person and the server knows the visit.
  */
-export function MyThreadCard({ entries }: Props) {
+export function MyThreadCard({ entries, previousVisitAt }: Props) {
   const { t, i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [showOriginal, setShowOriginal] = useState<Set<string>>(new Set());
 
   if (entries.length === 0) return null;
+
+  const isNew = (createdAt: string, fromWorker: boolean) =>
+    !!previousVisitAt && !fromWorker && createdAt > previousVisitAt;
+  const newCount = entries.reduce(
+    (n, e) => n + (isNew(e.createdAt, e.isMine) ? 1 : 0) + e.replies.filter((r) => isNew(r.createdAt, r.isWorker)).length,
+    0
+  );
 
   const shown = expanded ? entries : entries.slice(0, VISIBLE);
   const when = (iso: string) =>
@@ -53,8 +67,28 @@ export function MyThreadCard({ entries }: Props) {
       minute: "2-digit",
     });
 
+  const sinceLabel = () => {
+    if (!previousVisitAt) return "";
+    const prev = new Date(previousVisitAt);
+    const today = new Date();
+    const dayDiff = Math.round(
+      (new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() -
+        new Date(prev.getFullYear(), prev.getMonth(), prev.getDate()).getTime()) /
+        86_400_000
+    );
+    if (dayDiff === 0) {
+      return t("field.newSinceTime", "since {{time}}", {
+        time: prev.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" }),
+      });
+    }
+    if (dayDiff === 1) return t("field.newSinceYesterday", "since yesterday");
+    return t("field.newSinceDate", "since {{date}}", {
+      date: prev.toLocaleDateString(i18n.language, { day: "numeric", month: "short" }),
+    });
+  };
+
   const status = (e: ThreadEntry) => {
-    if (e.replies.length > 0) return null;
+    if (!e.isMine || e.replies.length > 0) return null;
     if (e.isQuestion && !e.answered) {
       return (
         <span className="flex items-center gap-1">
@@ -79,24 +113,56 @@ export function MyThreadCard({ entries }: Props) {
       return next;
     });
 
+  const newMark = (
+    <span className="shrink-0 text-[11px] font-medium text-[var(--rf-green)]" data-testid="worker-thread-new">
+      {t("field.newMark", "new")}
+    </span>
+  );
+
+  const translated = (id: string, content: string, translatedContent?: string | null) => (
+    <>
+      <p className="whitespace-pre-wrap">
+        {translatedContent && !showOriginal.has(id) ? translatedContent : content}
+      </p>
+      {translatedContent && (
+        <button
+          type="button"
+          onClick={() => toggle(id)}
+          className="text-[10px] text-muted-foreground underline-offset-2 hover:underline"
+        >
+          {showOriginal.has(id) ? t("worker.showTranslated", "Visa översatt") : t("worker.showOriginal", "Visa original")}
+        </button>
+      )}
+    </>
+  );
+
   return (
     <div className="rounded-xl border bg-card p-3" data-testid="worker-thread">
-      <h2 className="text-sm font-medium">{t("field.myMessages", "Mina meddelanden")}</h2>
+      <h2 className="text-sm font-medium">
+        {t("worker.messages", "Meddelanden")}
+        {newCount > 0 && (
+          <span className="font-normal text-muted-foreground">
+            {" · "}
+            {t("field.newCount", "{{count}} new", { count: newCount })} {sinceLabel()}
+          </span>
+        )}
+      </h2>
 
       <ul className="mt-2 divide-y">
         {shown.map((e) => (
-          <li key={e.id} className="space-y-1.5 py-2 text-sm">
+          <li key={e.id} className="space-y-1.5 py-2 text-sm" data-testid={e.isMine ? "worker-thread-mine" : "worker-thread-builder"}>
             <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
               <span className="min-w-0 truncate">
+                {!e.isMine && e.authorName && `${e.authorName} · `}
                 {when(e.createdAt)}
                 {e.taskTitle && ` · ${e.taskTitle}`}
               </span>
-              <span className="shrink-0">{status(e)}</span>
+              {isNew(e.createdAt, e.isMine) ? newMark : <span className="shrink-0">{status(e)}</span>}
             </div>
             {e.content.startsWith("🎤") ? (
               <audio controls src={e.content.replace("🎤 ", "")} className="h-8 max-w-full" />
             ) : (
-              e.content && <p className="whitespace-pre-wrap">{e.content}</p>
+              e.content && translated(e.id, e.content, e.isMine ? null : e.translatedContent)
             )}
             {e.images.length > 0 && (
               <div className="flex gap-1">
@@ -107,23 +173,13 @@ export function MyThreadCard({ entries }: Props) {
             )}
             {e.replies.map((r) => (
               <div key={r.id} className="ml-3 border-l-2 border-primary/40 pl-2" data-testid="worker-thread-reply">
-                <p className="text-xs text-muted-foreground">
-                  {r.authorName} · {when(r.createdAt)}
+                <p className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+                  <span className="min-w-0 truncate">
+                    {r.authorName} · {when(r.createdAt)}
+                  </span>
+                  {isNew(r.createdAt, r.isWorker) && newMark}
                 </p>
-                <p className="whitespace-pre-wrap">
-                  {r.translatedContent && !showOriginal.has(r.id) ? r.translatedContent : r.content}
-                </p>
-                {r.translatedContent && (
-                  <button
-                    type="button"
-                    onClick={() => toggle(r.id)}
-                    className="text-[10px] text-muted-foreground underline-offset-2 hover:underline"
-                  >
-                    {showOriginal.has(r.id)
-                      ? t("worker.showTranslated", "Visa översatt")
-                      : t("worker.showOriginal", "Visa original")}
-                  </button>
-                )}
+                {translated(r.id, r.content, r.translatedContent)}
               </div>
             ))}
           </li>

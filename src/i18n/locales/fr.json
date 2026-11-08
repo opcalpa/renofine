@@ -867,8 +867,8 @@
     "noCommentsHint": "Les commentaires et l'activité de votre équipe apparaîtront ici",
     "beFirst": "Soyez le premier à commenter !",
     "placeholderWithMention": "Écrivez un commentaire... (utilisez @ pour mentionner des membres de l'équipe)",
-    "internalToggle": "Marquer comme interne",
-    "internalOn": "Interne",
+    "internalToggle": "Seulement l'entreprise",
+    "internalOn": "Seulement l'entreprise",
     "internalHint": "Interne : seule l'entreprise le voit, ni le client ni l'artisan",
     "send": "Envoyer",
     "thread": "Commentaires",
@@ -879,7 +879,13 @@
     "reply": "Répondre",
     "replyingTo": "Réponse à {{name}}",
     "showReplies": "Afficher {{count}} réponses supplémentaires",
-    "chooseFiles": "Choisir des fichiers"
+    "chooseFiles": "Choisir des fichiers",
+    "readers": {
+      "readBy": "Lu par {{list}}",
+      "client": "le client",
+      "nobody": "Aucun artisan ni client sur ce travail pour l'instant : seule l'entreprise lit.",
+      "onlyFirm": "Seule l'entreprise lit celui-ci."
+    }
   },
   "common": {
     "showMenu": "Afficher le menu",
@@ -7994,7 +8000,9 @@
       "close": "Fermer",
       "loading": "Chargement du plan",
       "open": "Ouvrir le plan"
-    }
+    },
+    "viewRooms": "Pièces",
+    "viewList": "Liste"
   },
   "teamWorker": {
     "workers": "Ouvriers",
@@ -8825,7 +8833,13 @@
     "whichIsDone": "Quel travail est terminé ?",
     "noneIsDone": "Aucun, juste une info",
     "purchaseConfirmed": "Commande envoyée",
-    "doneConfirmed": "Signalé terminé"
+    "doneConfirmed": "Signalé terminé",
+    "newMark": "nouveau",
+    "newCount_one": "{{count}} nouveau",
+    "newCount_other": "{{count}} nouveaux",
+    "newSinceTime": "depuis {{time}}",
+    "newSinceYesterday": "depuis hier",
+    "newSinceDate": "depuis le {{date}}"
   },
   "budgetPayments": {
     "select": "Sélectionner",

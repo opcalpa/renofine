@@ -12,6 +12,7 @@ import {
   WELCOME_ID,
 } from "@/lib/workerContentTranslation";
 import { WorkerPlanSheet } from "@/components/worker/WorkerPlanSheet";
+import { MyThreadCard, type ThreadEntry } from "@/components/worker/MyThreadCard";
 import { useWorkerPlan } from "@/components/worker/workerPlanStore";
 import type { ShapeRow } from "@/components/floormap/utils/shapeRow";
 
@@ -51,6 +52,9 @@ interface WorkerViewData {
   wallFinishes?: WallFinish[];
   /** The whole plan behind the worker's rooms, for "Öppna ritningen". */
   planRows?: ShapeRow[] | null;
+  /** Meddelanden as the worker reads them, "ny" since his last visit. */
+  thread?: ThreadEntry[];
+  previousVisitAt?: string | null;
 }
 
 export function WorkerInstructionsView({
@@ -177,22 +181,23 @@ export function WorkerInstructionsView({
               : t("sharing.anyWorkerHint", "Alla {{count}} arbeten i projektet. Den du bjuder in ser bara de arbeten du väljer.", { count: data.tasks.length })}
           </p>
         </div>
-        {/* View toggle */}
+        {/* View toggle: how the instructions are laid out, as on the worker's page */}
         <div className="flex rounded-md border bg-muted/30 p-0.5">
-          <button
-            type="button"
-            onClick={() => setViewMode("rooms")}
-            className={`p-1.5 rounded transition-colors ${viewMode === "rooms" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-          >
-            <Layers className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("list")}
-            className={`p-1.5 rounded transition-colors ${viewMode === "list" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-          >
-            <List className="h-4 w-4" />
-          </button>
+          {([
+            ["rooms", Layers, t("worker.viewRooms", "Rooms")],
+            ["list", List, t("worker.viewList", "List")],
+          ] as const).map(([mode, Icon, label]) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setViewMode(mode)}
+              aria-pressed={viewMode === mode}
+              className={`flex flex-col items-center rounded px-1.5 py-0.5 transition-colors ${viewMode === mode ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+            >
+              <Icon className="h-4 w-4" />
+              <span className="text-[10px] leading-tight">{label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -219,6 +224,10 @@ export function WorkerInstructionsView({
               : t("sharing.previewSeeSwedish", "Visa på svenska")}
           </button>
         </div>
+      )}
+
+      {data.thread && data.thread.length > 0 && (
+        <MyThreadCard entries={data.thread} previousVisitAt={data.previousVisitAt} />
       )}
 
       {/* Content — identical to WorkerView */}

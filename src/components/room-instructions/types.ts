@@ -45,15 +45,6 @@ export interface JoinerySpec {
   trim_type?: string;
 }
 
-export interface TaskMessage {
-  id: string;
-  content: string;
-  createdAt: string;
-  authorName: string;
-  isWorker: boolean;
-  images: Array<{ id: string; url: string; filename?: string }>;
-}
-
 export interface RoomTask {
   id: string;
   title: string;
@@ -63,7 +54,6 @@ export interface RoomTask {
   checklists: Checklist[];
   photos: Photo[];
   instructionImages: Array<{ id: string; url: string; description: string; translatedDescription?: string | null }>;
-  messages: TaskMessage[];
   requiresCompletionPhoto?: boolean;
   startDate?: string | null;
   finishDate?: string | null;

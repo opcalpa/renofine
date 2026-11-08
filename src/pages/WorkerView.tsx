@@ -69,6 +69,8 @@ interface WorkerViewData {
   wallFinishes?: WallFinish[];
   myHours?: MyHoursEntry[];
   thread?: ThreadEntry[];
+  /** When the link was opened before this load; what others wrote after it is "ny". */
+  previousVisitAt?: string | null;
 }
 
 type ErrorState = "not_found" | "expired" | "error" | null;
@@ -177,69 +179,6 @@ export default function WorkerView() {
       setLoading(false);
     }
   };
-
-  // Real-time subscription for new messages on assigned tasks
-  useEffect(() => {
-    if (!data || data.tasks.length === 0) return;
-
-    const taskIds = data.tasks.map((t) => t.id);
-    const channel = supabase
-      .channel(`worker-messages-${token}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "comments",
-          filter: `entity_type=eq.task`,
-        },
-        (payload) => {
-          const newComment = payload.new as {
-            id: string;
-            content: string;
-            created_at: string;
-            author_display_name: string | null;
-            entity_id: string;
-            images: Array<{ id: string; url: string; filename?: string }> | null;
-          };
-
-          // Only add if it's for one of our assigned tasks
-          if (!taskIds.includes(newComment.entity_id)) return;
-
-          const isWorker = !!(newComment.author_display_name && newComment.author_display_name.includes("(worker)"));
-
-          setData((prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              tasks: prev.tasks.map((t) =>
-                t.id === newComment.entity_id
-                  ? {
-                      ...t,
-                      messages: [
-                        ...t.messages,
-                        {
-                          id: newComment.id,
-                          content: newComment.content,
-                          createdAt: newComment.created_at,
-                          authorName: newComment.author_display_name || "",
-                          isWorker,
-                          images: newComment.images || [],
-                        },
-                      ],
-                    }
-                  : t
-              ),
-            };
-          });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [data?.tasks.length, token]);
 
   const handleTaskUpdate = useCallback(
     (taskId: string, updates: Partial<WorkerTask>) => {
@@ -377,22 +316,23 @@ export default function WorkerView() {
           {token && (
             <WorkerLanguageSelector token={token} onChange={(code) => void loadWorkerData(code)} />
           )}
-          {/* View toggle */}
-          <div className="flex rounded-md border bg-muted/30 p-0.5">
-            <button
-              type="button"
-              onClick={() => setWorkerViewMode("rooms")}
-              className={`p-1.5 rounded transition-colors ${workerViewMode === "rooms" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-            >
-              <Layers className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setWorkerViewMode("list")}
-              className={`p-1.5 rounded transition-colors ${workerViewMode === "list" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-            >
-              <List className="h-4 w-4" />
-            </button>
+          {/* View toggle: how the instructions are laid out, never whether a message shows. */}
+          <div className="flex rounded-md border bg-muted/30 p-0.5" data-testid="worker-view-toggle">
+            {([
+              ["rooms", Layers, t("worker.viewRooms", "Rooms")],
+              ["list", List, t("worker.viewList", "List")],
+            ] as const).map(([mode, Icon, label]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setWorkerViewMode(mode)}
+                aria-pressed={workerViewMode === mode}
+                className={`flex flex-col items-center rounded px-1.5 py-0.5 transition-colors ${workerViewMode === mode ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="text-[10px] leading-tight">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </header>
@@ -482,10 +422,11 @@ export default function WorkerView() {
         </div>
       )}
 
-      {/* What the worker said and what the builder answered, newest first. */}
+      {/* Everything said about the job, both ways, newest first: the one place he hears, whatever view is
+          below (beslut-fable-2026-11-08-hantverkaren-hor § 1). */}
       {token && data.thread && data.thread.length > 0 && (
         <div className="max-w-lg mx-auto px-4 pt-2">
-          <MyThreadCard entries={data.thread} />
+          <MyThreadCard entries={data.thread} previousVisitAt={data.previousVisitAt} />
         </div>
       )}
 
@@ -554,9 +495,7 @@ export default function WorkerView() {
               wallSurfaces={data.wallSurfaces}
               wallNotes={data.wallNotes}
               wallFinishes={data.wallFinishes}
-              canCreatePurchases={data.canCreatePurchases !== false}
               onTaskUpdate={handleTaskUpdate}
-              onReload={() => void loadWorkerData()}
             />
           ))}
         </main>

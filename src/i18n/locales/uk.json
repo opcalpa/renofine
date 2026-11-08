@@ -1526,13 +1526,19 @@
     "reopen": "Відкрити знову",
     "resolvedHint": "Цю гілку позначено як вирішену. Натисніть \"Відкрити знову\", щоб продовжити обговорення.",
     "noCommentsHint": "Тут з'являться коментарі та активність вашої команди",
-    "internalToggle": "Позначити як внутрішній",
-    "internalOn": "Внутрішній",
+    "internalToggle": "Лише фірма",
+    "internalOn": "Лише фірма",
     "internalHint": "Внутрішній: бачить лише фірма, ні клієнт, ні виконавець",
     "reply": "Відповісти",
     "replyingTo": "Відповідь для {{name}}",
     "showReplies": "Показати ще {{count}} відповідей",
-    "chooseFiles": "Вибрати файли"
+    "chooseFiles": "Вибрати файли",
+    "readers": {
+      "readBy": "Читають: {{list}}",
+      "client": "клієнт",
+      "nobody": "На цій роботі ще немає ні майстра, ні клієнта: читає лише фірма.",
+      "onlyFirm": "Це читає лише фірма."
+    }
   },
   "roomContextMenu": {
     "assignToRoom": "Призначити до кімнати",
@@ -4819,7 +4825,9 @@
       "close": "Закрити",
       "loading": "Креслення завантажується",
       "open": "Відкрити креслення"
-    }
+    },
+    "viewRooms": "Кімнати",
+    "viewList": "Список"
   },
   "teamWorker": {
     "workers": "Працівники",
@@ -7861,7 +7869,15 @@
     "whichIsDone": "Яка робота готова?",
     "noneIsDone": "Жодна, лише інформація",
     "purchaseConfirmed": "Замовлення надіслано",
-    "doneConfirmed": "Позначено як готово"
+    "doneConfirmed": "Позначено як готово",
+    "newMark": "нове",
+    "newCount_one": "{{count}} нове",
+    "newCount_few": "{{count}} нові",
+    "newCount_many": "{{count}} нових",
+    "newCount_other": "{{count}} нових",
+    "newSinceTime": "з {{time}}",
+    "newSinceYesterday": "з учора",
+    "newSinceDate": "з {{date}}"
   },
   "objectDetails": {
     "look": "Колір і вигляд",

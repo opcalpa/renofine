@@ -2353,8 +2353,8 @@
     "takePhoto": "Take photo",
     "addImage": "Add image",
     "cmdEnterToPost": "Cmd+Enter to post",
-    "internalToggle": "Mark internal",
-    "internalOn": "Internal",
+    "internalToggle": "Only the firm",
+    "internalOn": "Only the firm",
     "internalHint": "Internal: only the firm sees it, neither the client nor the worker",
     "postComment": "Post Comment",
     "send": "Send",
@@ -2379,7 +2379,13 @@
     "reply": "Reply",
     "replyingTo": "Replying to {{name}}",
     "showReplies": "Show {{count}} more replies",
-    "chooseFiles": "Choose files"
+    "chooseFiles": "Choose files",
+    "readers": {
+      "readBy": "Read by {{list}}",
+      "client": "the client",
+      "nobody": "No worker or client on this job yet: only the firm reads.",
+      "onlyFirm": "Only the firm reads this one."
+    }
   },
   "roomContextMenu": {
     "assignToRoom": "Assign to Room",
@@ -8343,7 +8349,9 @@
       "close": "Close",
       "loading": "Loading the drawing",
       "open": "Open the drawing"
-    }
+    },
+    "viewRooms": "Rooms",
+    "viewList": "List"
   },
   "teamWorker": {
     "workers": "Workers",
@@ -9955,7 +9963,13 @@
     "whichIsDone": "Which job is done?",
     "noneIsDone": "None, just info",
     "purchaseConfirmed": "Order sent",
-    "doneConfirmed": "Reported done"
+    "doneConfirmed": "Reported done",
+    "newMark": "new",
+    "newCount_one": "{{count}} new",
+    "newCount_other": "{{count}} new",
+    "newSinceTime": "since {{time}}",
+    "newSinceYesterday": "since yesterday",
+    "newSinceDate": "since {{date}}"
   },
   "fieldInbox": {
     "title": "From the field",

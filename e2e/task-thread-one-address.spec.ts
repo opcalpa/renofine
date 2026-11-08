@@ -55,8 +55,9 @@ test.describe('One thread per task', () => {
 
     await expect(composer).toHaveValue('', { timeout: 10_000 });
     await composer.fill(`Kunden betalar sent ${stamp}`);
-    await page.getByRole('button', { name: /Mark internal|Markera intern/ }).last().click();
+    await page.getByRole('button', { name: /Only the firm|Bara firman/ }).last().click();
     await page.getByRole('button', { name: /Post comment|Posta kommentar/i }).last().click();
+    await expect(composer).toHaveValue('', { timeout: 10_000 });
     await expect(page.getByText(`Kunden betalar sent ${stamp}`)).toBeVisible({ timeout: 10_000 });
 
     const { data: rows } = await sb.from('comments').select('content, task_id, entity_type, entity_id, internal, visible_to_client').eq('project_id', projectId).order('created_at');

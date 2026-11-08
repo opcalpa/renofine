@@ -52,7 +52,6 @@ export function groupWorkerTasksByRoom(
       checklists: t.checklists,
       photos: t.photos,
       instructionImages: t.instructionImages || [],
-      messages: (t as unknown as { messages?: RoomTask["messages"] }).messages || [],
       requiresCompletionPhoto: t.requiresCompletionPhoto,
       startDate: t.startDate,
       finishDate: t.finishDate,

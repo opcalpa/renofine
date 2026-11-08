@@ -1220,7 +1220,14 @@
     "whichIsDone": "Care lucrare e gata?",
     "noneIsDone": "Niciuna, doar informație",
     "purchaseConfirmed": "Comanda trimisă",
-    "doneConfirmed": "Raportat ca gata"
+    "doneConfirmed": "Raportat ca gata",
+    "newMark": "nou",
+    "newCount_one": "{{count}} nou",
+    "newCount_few": "{{count}} noi",
+    "newCount_other": "{{count}} noi",
+    "newSinceTime": "de la {{time}}",
+    "newSinceYesterday": "de ieri",
+    "newSinceDate": "din {{date}}"
   },
   "worker": {
     "planNoteRoom": "Camera",
@@ -1235,6 +1242,8 @@
       "close": "Închide",
       "loading": "Se încarcă planul",
       "open": "Deschide planul"
-    }
+    },
+    "viewRooms": "Camere",
+    "viewList": "Listă"
   }
 }

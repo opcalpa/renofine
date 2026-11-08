@@ -721,22 +721,6 @@ serve(async (req) => {
       (repliesByParent[pid] ||= []).push(toMessage(r));
     }
 
-    const messagesByTask: Record<string, unknown[]> = {};
-    for (const c of comments || []) {
-      const tid = c.task_id;
-      if (!messagesByTask[tid]) messagesByTask[tid] = [];
-      messagesByTask[tid].push({
-        id: c.id,
-        content: c.content,
-        createdAt: c.created_at,
-        authorName: c.author_display_name || authorNames[c.created_by_user_id] || "",
-        isWorker: !!(c.author_display_name && c.author_display_name.includes("(worker)")),
-        images: c.images || [],
-      });
-      // The answer sits right under what it answers.
-      messagesByTask[tid].push(...(repliesByParent[c.id] || []));
-    }
-
     // 6c. Fetch instruction overrides for this worker token
     const { data: overrides } = await sb
       .from("worker_instruction_overrides")
@@ -861,7 +845,8 @@ serve(async (req) => {
         photos: photosByTask[task.id] || [],
         beforePhotos: filteredBeforePhotos,
         instructionImages: instructionImagesByTask[task.id] || [],
-        messages: messagesByTask[task.id] || [],
+        // Empty until every client reads Meddelanden (8 nov): the app before that push reads task.messages.
+        messages: [],
         roomId: task.room_id || null,
         requiresCompletionPhoto: !!task.requires_completion_photo,
         startDate: task.start_date || null,
@@ -901,9 +886,11 @@ serve(async (req) => {
       taskTitleById[wt.id] = wt.title;
     }
 
-    // Newest first: "did that go through, and did anyone answer?" is about
-    // the last thing sent.
-    const thread = (ownComments || []).map((c) => ({
+    // Everything said about the job, in one list under the worker's composer, newest first
+    // (beslut-fable-2026-11-08-hantverkaren-hor § 1): what this link sent with the builder's answer under
+    // it, and what the builder wrote on the job card. Other links' reports stay theirs.
+    const ownIds = new Set((ownComments || []).map((c) => c.id));
+    const mine = (ownComments || []).map((c) => ({
       id: c.id,
       content: c.content,
       createdAt: c.created_at,
@@ -912,7 +899,24 @@ serve(async (req) => {
       isQuestion: c.intent === "fraga",
       answered: !!c.is_resolved,
       replies: repliesByParent[c.id] || [],
+      isMine: true,
+      authorName: tokenRecord.worker_name || "",
     }));
+    const fromBuilder = (comments || [])
+      .filter((c) => !ownIds.has(c.id) && !(c.author_display_name || "").includes("(worker)"))
+      .map((c) => ({
+        id: c.id,
+        content: c.content,
+        createdAt: c.created_at,
+        images: c.images || [],
+        taskTitle: taskTitleById[c.task_id] ?? null,
+        isQuestion: false,
+        answered: false,
+        replies: repliesByParent[c.id] || [],
+        isMine: false,
+        authorName: c.author_display_name || (c.created_by_user_id ? authorNames[c.created_by_user_id] : "") || "",
+      }));
+    const thread = [...mine, ...fromBuilder].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
     const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const { data: myHoursRows } = await sb
@@ -959,6 +963,8 @@ serve(async (req) => {
       wallFinishes,
       myHours,
       thread,
+      // When this link was opened before this load: lines after it are "ny" (§ 2). Not a read receipt.
+      previousVisitAt: tokenRecord.last_accessed_at || null,
     };
 
     return jsonResponse(await signPayloadUrls(sb, payload), 200, req);

@@ -1220,7 +1220,15 @@
     "whichIsDone": "Kuris darbas baigtas?",
     "noneIsDone": "Joks, tik informacija",
     "purchaseConfirmed": "Užsakymas išsiųstas",
-    "doneConfirmed": "Pažymėta kaip baigta"
+    "doneConfirmed": "Pažymėta kaip baigta",
+    "newMark": "nauja",
+    "newCount_one": "{{count}} nauja",
+    "newCount_few": "{{count}} naujos",
+    "newCount_many": "{{count}} naujų",
+    "newCount_other": "{{count}} naujų",
+    "newSinceTime": "nuo {{time}}",
+    "newSinceYesterday": "nuo vakar",
+    "newSinceDate": "nuo {{date}}"
   },
   "worker": {
     "planNoteRoom": "Patalpa",
@@ -1235,6 +1243,8 @@
       "close": "Uždaryti",
       "loading": "Brėžinys įkeliamas",
       "open": "Atidaryti brėžinį"
-    }
+    },
+    "viewRooms": "Patalpos",
+    "viewList": "Sąrašas"
   }
 }

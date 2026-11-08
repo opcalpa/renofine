@@ -867,8 +867,8 @@
     "noCommentsHint": "Kommentare und Aktivitäten Ihres Teams werden hier angezeigt",
     "beFirst": "Seien Sie der Erste, der kommentiert!",
     "placeholderWithMention": "Kommentar schreiben... (@ verwenden, um Teammitglieder zu erwähnen)",
-    "internalToggle": "Als intern markieren",
-    "internalOn": "Intern",
+    "internalToggle": "Nur die Firma",
+    "internalOn": "Nur die Firma",
     "internalHint": "Intern: nur die Firma sieht es, weder Kunde noch Handwerker",
     "send": "Senden",
     "thread": "Kommentare",
@@ -879,7 +879,13 @@
     "reply": "Antworten",
     "replyingTo": "Antwort an {{name}}",
     "showReplies": "{{count}} weitere Antworten anzeigen",
-    "chooseFiles": "Dateien auswählen"
+    "chooseFiles": "Dateien auswählen",
+    "readers": {
+      "readBy": "Gelesen von {{list}}",
+      "client": "dem Kunden",
+      "nobody": "Noch kein Handwerker oder Kunde bei dieser Arbeit: nur die Firma liest mit.",
+      "onlyFirm": "Nur die Firma liest diese Nachricht."
+    }
   },
   "common": {
     "showMenu": "Untermenü zeigen",
@@ -7994,7 +8000,9 @@
       "close": "Schließen",
       "loading": "Zeichnung wird geladen",
       "open": "Zeichnung öffnen"
-    }
+    },
+    "viewRooms": "Räume",
+    "viewList": "Liste"
   },
   "teamWorker": {
     "workers": "Arbeiter",
@@ -8825,7 +8833,13 @@
     "whichIsDone": "Welche Arbeit ist fertig?",
     "noneIsDone": "Keine, nur Info",
     "purchaseConfirmed": "Bestellung gesendet",
-    "doneConfirmed": "Als fertig gemeldet"
+    "doneConfirmed": "Als fertig gemeldet",
+    "newMark": "neu",
+    "newCount_one": "{{count}} neue",
+    "newCount_other": "{{count}} neue",
+    "newSinceTime": "seit {{time}}",
+    "newSinceYesterday": "seit gestern",
+    "newSinceDate": "seit {{date}}"
   },
   "budgetPayments": {
     "select": "Auswählen",

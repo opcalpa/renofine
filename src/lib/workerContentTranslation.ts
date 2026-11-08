@@ -34,7 +34,6 @@ interface SurfaceText { wallId: string; material: string | null; treatment: stri
 interface TranslatableData {
   welcomeMessage?: string | null;
   tasks: Array<{
-    messages: Array<{ id: string; content: string; isWorker: boolean }>;
     instructionImages?: Array<{ id: string; description: string }>;
     roomId?: string | null;
     room?: { planNotes?: PlanNoteText[] } | null;
@@ -43,7 +42,7 @@ interface TranslatableData {
   floorPlanObjects?: ObjectText[] | null;
   wallObjects?: ObjectText[] | null;
   wallSurfaces?: SurfaceText[] | null;
-  thread?: Array<{ replies: Array<{ id: string; content: string; isWorker: boolean }> }>;
+  thread?: Array<{ id: string; content: string; isMine?: boolean; replies: Array<{ id: string; content: string; isWorker: boolean }> }>;
 }
 
 /**
@@ -69,16 +68,15 @@ export async function fetchWorkerRuntimeTranslations(
   const items: Array<{ id: string; content: string }> = [];
 
   for (const task of data.tasks) {
-    for (const m of task.messages) {
-      if (!m.isWorker && m.content && !m.content.startsWith("🎤")) {
-        items.push({ id: m.id, content: m.content });
-      }
-    }
     for (const img of task.instructionImages ?? []) {
       if (img.description?.trim()) items.push({ id: II_PREFIX + img.id, content: img.description });
     }
   }
   for (const entry of data.thread ?? []) {
+    // The builder's own lines; the worker's are already in his language.
+    if (entry.isMine === false && entry.content && !entry.content.startsWith("🎤")) {
+      items.push({ id: entry.id, content: entry.content });
+    }
     for (const r of entry.replies) {
       if (!r.isWorker && r.content && !r.content.startsWith("🎤")) items.push({ id: r.id, content: r.content });
     }
@@ -124,7 +122,6 @@ export async function fetchWorkerRuntimeTranslations(
 interface ApplicableData {
   welcomeMessage?: string | null;
   tasks: Array<{
-    messages: Array<{ id: string; translatedContent?: string | null }>;
     instructionImages?: Array<{ id: string; translatedDescription?: string | null }>;
     roomId?: string | null;
     room?: { planNotes?: PlanNoteText[] } | null;
@@ -133,7 +130,7 @@ interface ApplicableData {
   floorPlanObjects?: ObjectText[] | null;
   wallObjects?: ObjectText[] | null;
   wallSurfaces?: SurfaceText[] | null;
-  thread?: Array<{ replies: Array<{ id: string; translatedContent?: string | null }> }>;
+  thread?: Array<{ id: string; translatedContent?: string | null; replies: Array<{ id: string; translatedContent?: string | null }> }>;
 }
 
 /**
@@ -150,7 +147,6 @@ export function applyWorkerRuntimeTranslations<T extends ApplicableData>(data: T
     ...data,
     tasks: data.tasks.map((task) => ({
       ...task,
-      messages: task.messages.map((m) => ({ ...m, translatedContent: tr.get(m.id) || m.translatedContent || null })),
       instructionImages: task.instructionImages?.map((img) => ({
         ...img,
         translatedDescription: tr.get(II_PREFIX + img.id) || img.translatedDescription || null,
@@ -166,6 +162,7 @@ export function applyWorkerRuntimeTranslations<T extends ApplicableData>(data: T
     wallNotes: data.wallNotes?.map((n) => ({ ...n, translatedText: tr.get(WN_PREFIX + n.id) || n.translatedText || null })),
     thread: data.thread?.map((entry) => ({
       ...entry,
+      translatedContent: tr.get(entry.id) || entry.translatedContent || null,
       replies: entry.replies.map((r) => ({ ...r, translatedContent: tr.get(r.id) || r.translatedContent || null })),
     })),
     floorPlanObjects: data.floorPlanObjects?.map(onObject),

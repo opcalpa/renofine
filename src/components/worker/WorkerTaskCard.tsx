@@ -12,8 +12,7 @@ import type { PlanNote } from "./instructionNumbers";
 import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "./roomObjectShared";
 import { WallFinishList } from "./WallFinishList";
 import { RoomSpecsSummary } from "./RoomSpecsSummary";
-import { WorkerComposer } from "./WorkerComposer";
-import { MapPin, Ruler, Camera, Loader2, CheckSquare, ImageIcon, MessageCircle } from "lucide-react";
+import { MapPin, Ruler, Camera, Loader2, CheckSquare, ImageIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -79,17 +78,6 @@ interface WorkerRoom {
   ceilingHeightMm: number | null;
 }
 
-interface WorkerMessage {
-  id: string;
-  content: string;
-  /** Auto-translated content when worker_language differs from source. */
-  translatedContent?: string | null;
-  createdAt: string;
-  authorName: string;
-  isWorker: boolean;
-  images: Array<{ id: string; url: string; filename?: string }>;
-}
-
 export interface WorkerTask {
   id: string;
   title: string;
@@ -100,7 +88,6 @@ export interface WorkerTask {
   photos: Photo[];
   beforePhotos?: Photo[];
   instructionImages?: Array<{ id: string; url: string; description: string; translatedDescription?: string | null }>;
-  messages: WorkerMessage[];
   roomId: string | null;
   room: WorkerRoom | null;
   requiresCompletionPhoto?: boolean;
@@ -129,10 +116,7 @@ interface WorkerTaskCardProps {
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
   wallFinishes?: WallFinish[];
-  canCreatePurchases?: boolean;
   onTaskUpdate: (taskId: string, updates: Partial<WorkerTask>) => void;
-  /** Refetch after a report — the server may have moved status or progress. */
-  onReload?: () => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -163,15 +147,12 @@ export function WorkerTaskCard({
   wallSurfaces,
   wallNotes,
   wallFinishes,
-  canCreatePurchases = true,
   onTaskUpdate,
-  onReload,
 }: WorkerTaskCardProps) {
   const { t, i18n } = useTranslation();
   const span = formatTaskSpan(task.startDate, task.finishDate, i18n.language);
   const [uploading, setUploading] = useState(false);
   const [togglingItems, setTogglingItems] = useState<Set<string>>(new Set());
-  const [showOriginalMsg, setShowOriginalMsg] = useState<Set<string>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Flatten for progress count
@@ -539,94 +520,6 @@ export function WorkerTaskCard({
           )}
         </div>
       )}
-
-      {/* Messages */}
-      <div className="px-4 pb-4 space-y-2">
-        <div className="flex items-center gap-2">
-          <MessageCircle className="h-3.5 w-3.5 text-[var(--rf-fg-subtle)]" />
-          <span className="rf-section-label">
-            {t("worker.messages", "Meddelanden")}
-            {task.messages.length > 0 && ` (${task.messages.length})`}
-          </span>
-        </div>
-
-        {/* Message history */}
-        {task.messages.length > 0 && (
-          <div className="space-y-2 max-h-60 overflow-y-auto rounded-lg bg-muted/30 p-2">
-            {task.messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${msg.isWorker ? "items-end" : "items-start"}`}
-              >
-                <div
-                  className={`rounded-lg px-3 py-2 max-w-[85%] text-sm ${
-                    msg.isWorker
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-background border"
-                  }`}
-                >
-                  {!msg.isWorker && (
-                    <p className="text-[10px] font-medium text-muted-foreground mb-0.5">
-                      {msg.authorName}
-                    </p>
-                  )}
-                  {msg.content.startsWith("🎤") ? (
-                    <audio controls src={msg.content.replace("🎤 ", "")} className="h-8 max-w-full" />
-                  ) : (
-                    <>
-                      <p className="whitespace-pre-wrap">
-                        {msg.translatedContent && !showOriginalMsg.has(msg.id)
-                          ? msg.translatedContent
-                          : msg.content}
-                      </p>
-                      {msg.translatedContent && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowOriginalMsg((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(msg.id)) next.delete(msg.id);
-                              else next.add(msg.id);
-                              return next;
-                            })
-                          }
-                          className={`mt-1 inline-flex items-center text-[10px] underline-offset-2 hover:underline ${
-                            msg.isWorker ? "text-primary-foreground/70" : "text-muted-foreground"
-                          }`}
-                        >
-                          {showOriginalMsg.has(msg.id)
-                            ? t("worker.showTranslated", "Visa översatt")
-                            : t("worker.showOriginal", "Visa original")}
-                        </button>
-                      )}
-                    </>
-                  )}
-                  {msg.images.length > 0 && (
-                    <div className="flex gap-1 mt-1">
-                      {msg.images.map((img) => (
-                        <img key={img.id} src={img.url} alt="" className="h-16 w-16 rounded object-cover" />
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <span className="text-[10px] text-muted-foreground mt-0.5 px-1">
-                  {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* The same composer as at the top, already pointed at this task —
-            one mechanic to learn, not a second message box that does less. */}
-        <WorkerComposer
-          token={token}
-          tasks={[{ id: task.id, title: task.title }]}
-          taskId={task.id}
-          canCreatePurchases={canCreatePurchases}
-          onSent={onReload}
-        />
-      </div>
     </div>
   );
 }

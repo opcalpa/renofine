@@ -1220,7 +1220,13 @@
     "whichIsDone": "Milline töö on valmis?",
     "noneIsDone": "Mitte ükski, ainult info",
     "purchaseConfirmed": "Tellimus saadetud",
-    "doneConfirmed": "Märgitud valmis"
+    "doneConfirmed": "Märgitud valmis",
+    "newMark": "uus",
+    "newCount_one": "{{count}} uus",
+    "newCount_other": "{{count}} uut",
+    "newSinceTime": "alates {{time}}",
+    "newSinceYesterday": "alates eilsest",
+    "newSinceDate": "alates {{date}}"
   },
   "worker": {
     "planNoteRoom": "Ruum",
@@ -1235,6 +1241,8 @@
       "close": "Sulge",
       "loading": "Joonis laadib",
       "open": "Ava joonis"
-    }
+    },
+    "viewRooms": "Ruumid",
+    "viewList": "Nimekiri"
   }
 }

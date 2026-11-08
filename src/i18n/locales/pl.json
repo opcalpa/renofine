@@ -1569,12 +1569,18 @@
     "resolvedHint": "Ten wątek jest oznaczony jako rozwiązany. Kliknij \"Otwórz ponownie\", aby kontynuować dyskusję.",
     "chooseFiles": "Wybierz pliki",
     "noCommentsHint": "Komentarze i aktywność Twojego zespołu pojawią się tutaj",
-    "internalToggle": "Oznacz jako wewnętrzny",
-    "internalOn": "Wewnętrzny",
+    "internalToggle": "Tylko firma",
+    "internalOn": "Tylko firma",
     "internalHint": "Wewnętrzny: widzi go tylko firma, ani klient, ani wykonawca",
     "reply": "Odpowiedz",
     "replyingTo": "Odpowiadasz {{name}}",
-    "showReplies": "Pokaż {{count}} więcej odpowiedzi"
+    "showReplies": "Pokaż {{count}} więcej odpowiedzi",
+    "readers": {
+      "readBy": "Czytają: {{list}}",
+      "client": "klient",
+      "nobody": "Nikt z wykonawców ani klient nie jest jeszcze przy tej pracy: czyta tylko firma.",
+      "onlyFirm": "Tę wiadomość czyta tylko firma."
+    }
   },
   "roomContextMenu": {
     "assignToRoom": "Przypisz do pokoju",
@@ -5261,7 +5267,9 @@
       "close": "Zamknij",
       "loading": "Ładowanie rysunku",
       "open": "Otwórz rysunek"
-    }
+    },
+    "viewRooms": "Pokoje",
+    "viewList": "Lista"
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",
@@ -7893,7 +7901,15 @@
     "whichIsDone": "Która praca jest gotowa?",
     "noneIsDone": "Żadna, tylko informacja",
     "purchaseConfirmed": "Zamówienie wysłane",
-    "doneConfirmed": "Zgłoszono jako gotowe"
+    "doneConfirmed": "Zgłoszono jako gotowe",
+    "newMark": "nowe",
+    "newCount_one": "{{count}} nowa",
+    "newCount_few": "{{count}} nowe",
+    "newCount_many": "{{count}} nowych",
+    "newCount_other": "{{count}} nowych",
+    "newSinceTime": "od {{time}}",
+    "newSinceYesterday": "od wczoraj",
+    "newSinceDate": "od {{date}}"
   },
   "objectDetails": {
     "look": "Kolor i wygląd",

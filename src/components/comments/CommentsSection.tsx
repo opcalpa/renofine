@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAvatarColor } from "@/lib/avatarColor";
 import { useToast } from "@/hooks/use-toast";
+import { TaskReadersLine } from "./TaskReadersLine";
 import { Loader2, Send, Trash2, MessageSquare, Camera, X, Languages, Lock, Reply, ChevronDown } from "lucide-react";
 import { ImageLightbox, useLightbox } from "@/components/shared/ImageLightbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -632,7 +633,7 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
                 <p className="text-xs font-medium mb-0.5 opacity-70">{comment.author_display_name || comment.creator?.name}</p>
               )}
               <p className="whitespace-pre-wrap break-words">
-                {getTranslatedContent(comment.id, comment.content)}
+                {comment.created_by_user_id === currentUserId ? comment.content : getTranslatedContent(comment.id, comment.content)}
               </p>
             </div>
             {/* Images */}
@@ -850,7 +851,7 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
               </span>
             </div>
             <p className="text-sm whitespace-pre-wrap break-words">
-              {getTranslatedContent(comment.id, comment.content)}
+              {comment.created_by_user_id === currentUserId ? comment.content : getTranslatedContent(comment.id, comment.content)}
             </p>
 
             {/* Comment images */}
@@ -1006,6 +1007,9 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
             </Button>
           </div>
         </div>
+        {taskId && viewerMode !== 'client' && (
+          <TaskReadersLine projectId={projectId} taskId={taskId} internal={internalComment} />
+        )}
         <ImageLightbox {...lightbox.props} projectId={projectId} />
       </div>
     );
@@ -1175,8 +1179,8 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
               >
                 <Lock className="h-3 w-3 mr-1" />
                 {internalComment
-                  ? t('comments.internalOn', 'Intern')
-                  : t('comments.internalToggle', 'Markera intern')}
+                  ? t('comments.internalOn', 'Bara firman')
+                  : t('comments.internalToggle', 'Bara firman')}
               </Button>
             )}
           </div>
@@ -1194,6 +1198,9 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
             {t('comments.postComment')}
           </Button>
         </div>
+        {taskId && viewerMode !== 'client' && (
+          <TaskReadersLine projectId={projectId} taskId={taskId} internal={internalComment} />
+        )}
       </div>
       <ImageLightbox {...lightbox.props} projectId={projectId} />
     </div>
