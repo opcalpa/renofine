@@ -14,17 +14,14 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: worker-hears-where-he-speaks-2026-11-08
-status: doing
+status: done
 priority: P1
 tags: [worker, field, pelare-basal, beslut, blind-granskning]
 created: 2026-11-08
 updated: 2026-11-08
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-08-hantverkaren-hor.md]
-owner: renofine-97 [b81b16]
-claimed: 2026-11-08 11:11
 ---
 ## Hantverkaren hör där han talar: byggarens rad under hans skrivruta, "ny sedan sist", och kortet säger vem som läser
-Rör: get-worker-data, WorkerView.tsx, MyThreadCard.tsx, WorkerTaskCard.tsx, room-instructions/*, CommentsSection.tsx, locales, e2e/worker-hears-*
 
 **Beslut (omdömesmodellen 8 nov, docs/beslut-fable-2026-11-08-hantverkaren-hor.md),** på blinda granskningen 6 nov: Jonas fick
 byggarens rad, men bara i listvyn bakom en ikon utan ord; i rumsvyn där han landar syntes inget (`RoomTask.messages` åker
