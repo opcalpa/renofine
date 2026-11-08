@@ -136,6 +136,10 @@ supabase/
 - **Arbetets tråd har en adress och tre läsare (omdömesmodellen 2026-11-06).** Adressen är `comments.task_id`; firman läser
   allt, kunden det som inte är dolt för kund, hantverkaren allt om jobbet utom firmans interna. "Intern" betyder bara firman,
   varken kunden eller hantverkaren; till hantverkaren ensam = svara på hans rad. Underlag: `docs/beslut-fable-2026-11-06-trad.md`.
+- **Hantverkaren hör där han talar (omdömesmodellen 2026-11-08).** Allt som sägs om hans jobb står på ett ställe, under hans
+  skrivruta, oavsett vy; rums- och listvyn är instruktioner och visar inget samtal. Hans "nytt" är "sedan du var här sist"
+  (länken är en person, servern vet besöket), aldrig lässtatus. Byggarens kort säger vem som läser innan man skriver, och låset
+  heter vad det gör: Bara firman. Underlag: `docs/beslut-fable-2026-11-08-hantverkaren-hor.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

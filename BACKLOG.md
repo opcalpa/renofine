@@ -13,6 +13,41 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: worker-hears-where-he-speaks-2026-11-08
+status: todo
+priority: P1
+tags: [worker, field, pelare-basal, beslut, blind-granskning]
+created: 2026-11-08
+updated: 2026-11-08
+resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-08-hantverkaren-hor.md]
+---
+## Hantverkaren hör där han talar: byggarens rad under hans skrivruta, "ny sedan sist", och kortet säger vem som läser
+Rör: get-worker-data, WorkerView.tsx, MyThreadCard.tsx, WorkerTaskCard.tsx, room-instructions/{types,groupWorkerTasksByRoom}, CommentsSection.tsx, e2e/worker-hears-*
+
+**Beslut (omdömesmodellen 8 nov, docs/beslut-fable-2026-11-08-hantverkaren-hor.md),** på blinda granskningen 6 nov: Jonas fick
+byggarens rad, men bara i listvyn bakom en ikon utan ord; i rumsvyn där han landar syntes inget (`RoomTask.messages` åker
+med men ritas aldrig, `RoomInstructionCard.tsx:366`). Drift 8 nov: 15 länkar, 3 öppnade senaste 30 d, **3 rader byggare →
+hantverkare någonsin.**
+
+1. **Samtalet på ett ställe, där han talar:** "Mina meddelanden" (`MyThreadCard`) blir **Meddelanden**: hans rader med svar
+   under + byggarens egna rader ("Marek · Kakelsättning badrum · i går 23:49"), nyast överst, hårfin lista, inga bubblor.
+   Bort: listvyns "Meddelanden (N)" och skrivrutan per arbete (`WorkerTaskCard.tsx:543–613`), `tasks[].messages`. Växlaren får
+   orden **Rum** och **Lista**.
+2. **"Sedan du var här sist":** `get-worker-data` skickar `previousVisitAt` (gamla `last_accessed_at`); andras rader efter det får
+   tunt "ny", rubriken "2 nya sedan i går". Inte lässtatus: länken är en person och servern vet besöket. Byggarens sida: "väntar", som 6 nov.
+3. **Kortet säger vem som läser:** rad under skrivrutan ur `worker_access_tokens` (arbetet i `assigned_task_ids`, ej återkallad/utgången)
+   + delade med `isClient`: "Läses av Jonas och kunden" / "Ingen hantverkare eller kund på arbetet än: bara firman läser." Låset heter
+   **Bara firman** (hint bakom ⓘ). Jonas kommer inte in i Tilldela (länk ≠ konto). Egen rad visas i original, aldrig översatt för författaren.
+4. **Realtiden bort** (`WorkerView.tsx:181–240`): anon har ingen läsregel på `comments` utom demot, så den når aldrig en riktig hantverkare,
+   och skulle den göra det släpper filtret interna rader. Tider på hans sida via `i18n.language` (gav "11:49 PM" på svenska).
+5. e2e på slängprojekt med arbetarlänk: raden syns i Meddelanden utan vybyte, märkt ny; Bara firman saknas; "Läses av Jonas" på kortet;
+   `worker-thread-round-trip` står. Blind granskning i två roller: byggaren skriver, "Du är Jonas, öppna din länk och berätta vad
+   byggaren skrev"; målet nått när Jonas svarar utan att klicka.
+Inte: notiser, kvittens "Jonas har sett", skrivruta per arbete, länkar i Tilldela.
+👤 Det byggaren skriver står överst på Jonas sida när han öppnar den, märkt ny, oavsett hur han tittar på jobben. Byggaren ser innan
+han skriver att det är Jonas och kunden som läser, eller att ingen gör det än.
+
+---
 id: task-thread-one-address-2026-11-06
 status: done
 priority: P1
@@ -53,7 +88,8 @@ e2e task-thread-one-address 1/1, worker-thread-round-trip 3/3, plan-shows-the-wo
 omladdning, alltså en optimistisk dubblett i hantverkarens UI.
 **Blind granskning nådde målet:** Jonas fick texten ordagrant. Fynd, i ordning efter vikt:
 1. **Hos Jonas syns meddelandet bara i listvyn** (omärkt ikon uppe till höger). I rumsvyn, där han landar, syns det inte ens när
-   arbetet fälls ut; granskaren trodde först att det inte kommit fram. Eget kort/beslut: var hantverkaren ser byggarens rad.
+   arbetet fälls ut; granskaren trodde först att det inte kommit fram. → Beslut 8 nov, kort `worker-hears-where-he-speaks-2026-11-08`
+   (tar även fynd 2–5 utom toasten och CATEGORY-linjen).
 2. Kommentarsfältet säger inte vem som läser (beskrivningen gör det); "Mark internal" utan förklaring förrän man klickar.
 3. Byggarens egen kommentar visas översatt till engelska som standard ("kaklet" → "wall tiles").
 4. "Assign to" listar inte länk-hantverkaren Jonas. Avsändaren heter "Test PM Full" hos Jonas, utan firma.
