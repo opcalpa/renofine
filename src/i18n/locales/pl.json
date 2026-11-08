@@ -1579,7 +1579,8 @@
       "readBy": "Czytają: {{list}}",
       "client": "klient",
       "nobody": "Nikt z wykonawców ani klient nie jest jeszcze przy tej pracy: czyta tylko firma.",
-      "onlyFirm": "Tę wiadomość czyta tylko firma."
+      "onlyFirm": "Tę wiadomość czyta tylko firma.",
+      "viaLink": "{{name}} (przez link)"
     }
   },
   "roomContextMenu": {
@@ -5269,7 +5270,10 @@
       "open": "Otwórz rysunek"
     },
     "viewRooms": "Pokoje",
-    "viewList": "Lista"
+    "viewList": "Lista",
+    "language": "Język",
+    "tasksEyebrow": "PRACE",
+    "noRoomHeading": "Bez konkretnego pomieszczenia"
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",

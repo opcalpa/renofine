@@ -61,7 +61,8 @@ export function TaskReadersLine({ projectId, taskId, internal }: Props) {
   }
 
   const { workers, shared, hasClient } = taskReadersOf(taskId, readers.links, readers.shares);
-  const names = [...workers, ...shared, ...(hasClient ? [t("comments.readers.client", "the client")] : [])];
+  // "via sin länk": a worker link is not an account, so he is not under Tilldela (blind review 8 nov).
+  const names = [...workers.map((name) => t("comments.readers.viaLink", "{{name}} (via link)", { name })), ...shared, ...(hasClient ? [t("comments.readers.client", "the client")] : [])];
   const list = joinNames(names, i18n.language);
 
   return (

@@ -1246,6 +1246,9 @@
       "open": "Atidaryti brėžinį"
     },
     "viewRooms": "Patalpos",
-    "viewList": "Sąrašas"
+    "viewList": "Sąrašas",
+    "language": "Kalba",
+    "tasksEyebrow": "DARBAI",
+    "noRoomHeading": "Nepriskirta patalpai"
   }
 }

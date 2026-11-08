@@ -1245,6 +1245,9 @@
       "open": "Deschide planul"
     },
     "viewRooms": "Camere",
-    "viewList": "Listă"
+    "viewList": "Listă",
+    "language": "Limbă",
+    "tasksEyebrow": "LUCRĂRI",
+    "noRoomHeading": "Fără o cameră anume"
   }
 }

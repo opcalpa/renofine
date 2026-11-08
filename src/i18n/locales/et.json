@@ -1244,6 +1244,9 @@
       "open": "Ava joonis"
     },
     "viewRooms": "Ruumid",
-    "viewList": "Nimekiri"
+    "viewList": "Nimekiri",
+    "language": "Keel",
+    "tasksEyebrow": "TÖÖD",
+    "noRoomHeading": "Pole seotud ruumiga"
   }
 }

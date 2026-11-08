@@ -884,7 +884,8 @@
       "readBy": "Gelesen von {{list}}",
       "client": "dem Kunden",
       "nobody": "Noch kein Handwerker oder Kunde bei dieser Arbeit: nur die Firma liest mit.",
-      "onlyFirm": "Nur die Firma liest diese Nachricht."
+      "onlyFirm": "Nur die Firma liest diese Nachricht.",
+      "viaLink": "{{name}} (über den Link)"
     }
   },
   "common": {
@@ -8002,7 +8003,10 @@
       "open": "Zeichnung öffnen"
     },
     "viewRooms": "Räume",
-    "viewList": "Liste"
+    "viewList": "Liste",
+    "language": "Sprache",
+    "tasksEyebrow": "ARBEITEN",
+    "noRoomHeading": "Keinem Raum zugeordnet"
   },
   "teamWorker": {
     "workers": "Arbeiter",

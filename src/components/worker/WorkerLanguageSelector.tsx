@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { Globe } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,9 +48,9 @@ export function WorkerLanguageSelector({ token, onChange }: WorkerLanguageSelect
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5 px-2">
+        <Button variant="ghost" size="sm" className="gap-1 px-2" aria-label={t("worker.language", "Language")}>
           <span className="text-base leading-none">{current.flag}</span>
-          <Globe className="h-3.5 w-3.5" />
+          <span className="text-xs font-medium uppercase">{current.code}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

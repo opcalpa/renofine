@@ -138,9 +138,12 @@ export function RoomInstructionCard({
     <div className="space-y-4 pb-8">
       {/* Room header */}
       <div className="space-y-2.5">
-        <div className="rf-eyebrow">{t("worker.roomEyebrow", "RUM")}</div>
+        <div className="rf-eyebrow">
+          {room.name ? t("worker.roomEyebrow", "RUM") : t("worker.tasksEyebrow", "ARBETEN")}
+        </div>
+        {/* "Utan rum" as a room title read like an error (blind review 8 nov). */}
         <h2 className="rf-display text-3xl leading-none text-[var(--rf-ink)]">
-          {room.name || t("rooms.unassignedRoom", "Utan rum")}
+          {room.name || t("worker.noRoomHeading", "Not in a particular room")}
         </h2>
         {room.dimensions && (
           <div className="flex items-center gap-3 text-xs text-[var(--rf-fg-muted)]">
@@ -491,7 +494,15 @@ function TaskSection({
           )}
 
           {canUploadPhotos && onPhotoUpload && !isAwaitingOrCompleted && (
-            <label className="flex items-center justify-center gap-2 h-11 rounded-md bg-[var(--rf-green)] text-white text-[13px] font-medium hover:opacity-90 transition-opacity cursor-pointer">
+            <label
+              className={cn(
+                "flex items-center justify-center gap-2 h-11 rounded-md text-[13px] font-medium transition-opacity cursor-pointer",
+                // The job under way is the one to finish; one not started yet gets the quiet version.
+                task.status === "in_progress"
+                  ? "bg-[var(--rf-green)] text-white hover:opacity-90"
+                  : "border border-[var(--rf-hairline)] bg-background text-[var(--rf-ink)] hover:bg-muted/50"
+              )}
+            >
               {taskUploading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (

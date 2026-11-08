@@ -14,14 +14,17 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: worker-hears-where-he-speaks-2026-11-08
-status: done
+status: doing
 priority: P1
 tags: [worker, field, pelare-basal, beslut, blind-granskning]
 created: 2026-11-08
 updated: 2026-11-08
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-08-hantverkaren-hor.md]
+owner: renofine-97 [b81b16]
+claimed: 2026-11-08 15:04
 ---
 ## Hantverkaren hör där han talar: byggarens rad under hans skrivruta, "ny sedan sist", och kortet säger vem som läser
+Rör: småputs: CommentsSection, TaskReadersLine, room-instructions, WorkerLanguageSelector
 
 **Beslut (omdömesmodellen 8 nov, docs/beslut-fable-2026-11-08-hantverkaren-hor.md),** på blinda granskningen 6 nov: Jonas fick
 byggarens rad, men bara i listvyn bakom en ikon utan ord; i rumsvyn där han landar syntes inget (`RoomTask.messages` åker
@@ -53,7 +56,7 @@ e2e worker-hears-where-he-speaks 1/1, task-thread-one-address 1/1, worker-thread
 **Blind granskning i två roller nådde målet:** Jonas läste "Hej Jonas, kom 07 i morgon." på första skärmen utan att klicka;
 byggaren såg "Read by Jonas" före sändning. Rättat samma dag: raden står direkt under skrivrutan (stod under knapparna, blek),
 "1 ny sedan i går" lästes som "kom i går" → "1 ny sedan du var här i går" och dagens tider "i dag 11:24".
-Kvar, små: "Tilldela: Unassigned" bredvid "Läses av Jonas" (beslutet: länk ≠ konto; kanske en rad "Jonas via länk" i Tilldela?);
+**Småputs 8 nov em:** "Läses av Jonas (via länken)", "Visa original" bara när någon annan skrivit, språkknappen = flagga + SV (ingen jordglob), bläddraren borta vid ett rum, "Utan rum" → ARBETEN / "Inte i ett särskilt rum", "Markera klart + foto" fylld bara på pågående arbete. Kvar sedan förut: "Tilldela: Unassigned" bredvid "Läses av Jonas" (beslutet: länk ≠ konto; kanske en rad "Jonas via länk" i Tilldela?);
 skrivrutan längst ner på arbetskortet; "Visa original" i huvudet fast enda raden är ens egen; avsändaren är personnamnet;
 på Jonas sida: rummet "Utan rum" som rubrik och "1 / 1 rum"-bläddrare för ett rum, flagga + jordglob, två "Markera klart + foto".
 

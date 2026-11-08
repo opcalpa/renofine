@@ -884,7 +884,8 @@
       "readBy": "Lu par {{list}}",
       "client": "le client",
       "nobody": "Aucun artisan ni client sur ce travail pour l'instant : seule l'entreprise lit.",
-      "onlyFirm": "Seule l'entreprise lit celui-ci."
+      "onlyFirm": "Seule l'entreprise lit celui-ci.",
+      "viaLink": "{{name}} (via le lien)"
     }
   },
   "common": {
@@ -8002,7 +8003,10 @@
       "open": "Ouvrir le plan"
     },
     "viewRooms": "Pièces",
-    "viewList": "Liste"
+    "viewList": "Liste",
+    "language": "Langue",
+    "tasksEyebrow": "TRAVAUX",
+    "noRoomHeading": "Pas dans une pièce précise"
   },
   "teamWorker": {
     "workers": "Ouvriers",

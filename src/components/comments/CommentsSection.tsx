@@ -914,6 +914,9 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
     );
   };
 
+  // Translation is for the reader: with only your own lines there is nothing to show in the original.
+  const othersWrote = comments.some((c) => c.created_by_user_id !== currentUserId);
+
   // Compact mode: minimal header + inline input (used in lightboxes)
   if (compact) {
     return (
@@ -926,7 +929,7 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-xs ml-auto"
+              className={`h-6 px-2 text-xs ml-auto ${othersWrote ? "" : "hidden"}`}
               disabled={translating}
               onClick={() => toggleTranslations(comments)}
             >
@@ -1020,7 +1023,7 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
       <div className="flex items-center gap-2 text-sm font-medium">
         <MessageSquare className="h-4 w-4" />
         <span>{t('comments.title')} ({comments.length})</span>
-        {comments.length > 0 && (
+        {othersWrote && (
           <Button
             variant="ghost"
             size="sm"

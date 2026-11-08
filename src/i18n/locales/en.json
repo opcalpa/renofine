@@ -2384,7 +2384,8 @@
       "readBy": "Read by {{list}}",
       "client": "the client",
       "nobody": "No worker or client on this job yet: only the firm reads.",
-      "onlyFirm": "Only the firm reads this one."
+      "onlyFirm": "Only the firm reads this one.",
+      "viaLink": "{{name}} (via link)"
     }
   },
   "roomContextMenu": {
@@ -8351,7 +8352,10 @@
       "open": "Open the drawing"
     },
     "viewRooms": "Rooms",
-    "viewList": "List"
+    "viewList": "List",
+    "language": "Language",
+    "tasksEyebrow": "TASKS",
+    "noRoomHeading": "Not in a particular room"
   },
   "teamWorker": {
     "workers": "Workers",

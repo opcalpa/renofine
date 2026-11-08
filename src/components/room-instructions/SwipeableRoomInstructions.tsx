@@ -69,8 +69,8 @@ export function SwipeableRoomInstructions({
 
   return (
     <div className="flex flex-col h-full">
-      {/* Navigation header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b bg-background sticky top-0 z-10">
+      {/* Navigation header: only when there is somewhere to go */}
+      <div className={cn("flex items-center justify-between px-4 py-3 border-b bg-background sticky top-0 z-10", rooms.length < 2 && "hidden")}>
         <button
           type="button"
           aria-label={t("common.previous", "Föregående")}

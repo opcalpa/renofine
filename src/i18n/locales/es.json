@@ -884,7 +884,8 @@
       "readBy": "Lo leen {{list}}",
       "client": "el cliente",
       "nobody": "Todavía no hay operario ni cliente en este trabajo: solo lee la empresa.",
-      "onlyFirm": "Solo la empresa lee este."
+      "onlyFirm": "Solo la empresa lee este.",
+      "viaLink": "{{name}} (por el enlace)"
     }
   },
   "common": {
@@ -8002,7 +8003,10 @@
       "open": "Abrir el plano"
     },
     "viewRooms": "Estancias",
-    "viewList": "Lista"
+    "viewList": "Lista",
+    "language": "Idioma",
+    "tasksEyebrow": "TRABAJOS",
+    "noRoomHeading": "Sin estancia concreta"
   },
   "teamWorker": {
     "workers": "Trabajadores",

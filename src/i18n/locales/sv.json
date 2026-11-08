@@ -5041,7 +5041,8 @@
       "readBy": "Läses av {{list}}",
       "client": "kunden",
       "nobody": "Ingen hantverkare eller kund på arbetet än: bara firman läser.",
-      "onlyFirm": "Bara firman läser den här."
+      "onlyFirm": "Bara firman läser den här.",
+      "viaLink": "{{name}} (via länken)"
     }
   },
   "roomContextMenu": {
@@ -8351,7 +8352,10 @@
       "open": "Öppna ritningen"
     },
     "viewRooms": "Rum",
-    "viewList": "Lista"
+    "viewList": "Lista",
+    "language": "Språk",
+    "tasksEyebrow": "ARBETEN",
+    "noRoomHeading": "Inte i ett särskilt rum"
   },
   "teamWorker": {
     "workers": "Arbetare",
