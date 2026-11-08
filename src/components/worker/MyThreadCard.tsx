@@ -59,13 +59,13 @@ export function MyThreadCard({ entries, previousVisitAt }: Props) {
   );
 
   const shown = expanded ? entries : entries.slice(0, VISIBLE);
-  const when = (iso: string) =>
-    new Date(iso).toLocaleString(i18n.language, {
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+  // "i dag 11:24": a bare date next to "sedan i går" read as if the line came yesterday (blind review 8 nov).
+  const when = (iso: string) => {
+    const d = new Date(iso);
+    const time = d.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
+    if (d.toDateString() === new Date().toDateString()) return t("field.todayAt", "today {{time}}", { time });
+    return d.toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  };
 
   const sinceLabel = () => {
     if (!previousVisitAt) return "";
@@ -77,12 +77,12 @@ export function MyThreadCard({ entries, previousVisitAt }: Props) {
         86_400_000
     );
     if (dayDiff === 0) {
-      return t("field.newSinceTime", "since {{time}}", {
+      return t("field.newSinceTime", "since you were here {{time}}", {
         time: prev.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" }),
       });
     }
-    if (dayDiff === 1) return t("field.newSinceYesterday", "since yesterday");
-    return t("field.newSinceDate", "since {{date}}", {
+    if (dayDiff === 1) return t("field.newSinceYesterday", "since you were here yesterday");
+    return t("field.newSinceDate", "since you were here on {{date}}", {
       date: prev.toLocaleDateString(i18n.language, { day: "numeric", month: "short" }),
     });
   };

@@ -1225,9 +1225,10 @@
     "newCount_one": "{{count}} nou",
     "newCount_few": "{{count}} noi",
     "newCount_other": "{{count}} noi",
-    "newSinceTime": "de la {{time}}",
-    "newSinceYesterday": "de ieri",
-    "newSinceDate": "din {{date}}"
+    "newSinceTime": "de la vizita ta de la {{time}}",
+    "newSinceYesterday": "de la vizita ta de ieri",
+    "newSinceDate": "de la vizita ta din {{date}}",
+    "todayAt": "azi {{time}}"
   },
   "worker": {
     "planNoteRoom": "Camera",

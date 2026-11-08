@@ -14,15 +14,17 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: worker-hears-where-he-speaks-2026-11-08
-status: todo
+status: doing
 priority: P1
 tags: [worker, field, pelare-basal, beslut, blind-granskning]
 created: 2026-11-08
 updated: 2026-11-08
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-08-hantverkaren-hor.md]
+owner: renofine-97 [b81b16]
+claimed: 2026-11-08 11:11
 ---
 ## Hantverkaren hör där han talar: byggarens rad under hans skrivruta, "ny sedan sist", och kortet säger vem som läser
-Rör: get-worker-data, WorkerView.tsx, MyThreadCard.tsx, WorkerTaskCard.tsx, room-instructions/{types,groupWorkerTasksByRoom}, CommentsSection.tsx, e2e/worker-hears-*
+Rör: get-worker-data, WorkerView.tsx, MyThreadCard.tsx, WorkerTaskCard.tsx, room-instructions/*, CommentsSection.tsx, locales, e2e/worker-hears-*
 
 **Beslut (omdömesmodellen 8 nov, docs/beslut-fable-2026-11-08-hantverkaren-hor.md),** på blinda granskningen 6 nov: Jonas fick
 byggarens rad, men bara i listvyn bakom en ikon utan ord; i rumsvyn där han landar syntes inget (`RoomTask.messages` åker
@@ -46,6 +48,17 @@ hantverkare någonsin.**
 Inte: notiser, kvittens "Jonas har sett", skrivruta per arbete, länkar i Tilldela.
 👤 Det byggaren skriver står överst på Jonas sida när han öppnar den, märkt ny, oavsett hur han tittar på jobben. Byggaren ser innan
 han skriver att det är Jonas och kunden som läser, eller att ingen gör det än.
+
+### Läge 2026-11-08 (klart, arbetshästen, 85e3ced9 + rättelser efter granskningen)
+get-worker-data driftsatt (grinden grön). **`tasks[].messages: []` står kvar i svaret** tills appen är pushad: appen i drift
+läser fältet (listvyn och översättningen kraschar utan det). Tas bort i ett eget steg efter pushen.
+e2e worker-hears-where-he-speaks 1/1, task-thread-one-address 1/1, worker-thread-round-trip 3/3; unit 1059; tsc 228 (baslinje 229).
+**Blind granskning i två roller nådde målet:** Jonas läste "Hej Jonas, kom 07 i morgon." på första skärmen utan att klicka;
+byggaren såg "Read by Jonas" före sändning. Rättat samma dag: raden står direkt under skrivrutan (stod under knapparna, blek),
+"1 ny sedan i går" lästes som "kom i går" → "1 ny sedan du var här i går" och dagens tider "i dag 11:24".
+Kvar, små: "Tilldela: Unassigned" bredvid "Läses av Jonas" (beslutet: länk ≠ konto; kanske en rad "Jonas via länk" i Tilldela?);
+skrivrutan längst ner på arbetskortet; "Visa original" i huvudet fast enda raden är ens egen; avsändaren är personnamnet;
+på Jonas sida: rummet "Utan rum" som rubrik och "1 / 1 rum"-bläddrare för ett rum, flagga + jordglob, två "Markera klart + foto".
 
 ---
 id: task-thread-one-address-2026-11-06

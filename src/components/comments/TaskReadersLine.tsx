@@ -53,7 +53,7 @@ export function TaskReadersLine({ projectId, taskId, internal }: Props) {
 
   if (internal) {
     return (
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="task-readers">
+      <p className="flex items-center gap-1.5 text-xs text-foreground/75" data-testid="task-readers">
         <Lock className="h-3 w-3 shrink-0" />
         {t("comments.readers.onlyFirm", "Only the firm reads this one.")}
       </p>
@@ -65,7 +65,7 @@ export function TaskReadersLine({ projectId, taskId, internal }: Props) {
   const list = joinNames(names, i18n.language);
 
   return (
-    <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="task-readers">
+    <p className="flex items-center gap-1.5 text-xs text-foreground/75" data-testid="task-readers">
       <Eye className="h-3 w-3 shrink-0" />
       {names.length > 0
         ? t("comments.readers.readBy", "Read by {{list}}", { list })

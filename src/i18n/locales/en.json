@@ -9967,9 +9967,10 @@
     "newMark": "new",
     "newCount_one": "{{count}} new",
     "newCount_other": "{{count}} new",
-    "newSinceTime": "since {{time}}",
-    "newSinceYesterday": "since yesterday",
-    "newSinceDate": "since {{date}}"
+    "newSinceTime": "since you were here {{time}}",
+    "newSinceYesterday": "since you were here yesterday",
+    "newSinceDate": "since you were here on {{date}}",
+    "todayAt": "today {{time}}"
   },
   "fieldInbox": {
     "title": "From the field",

@@ -9967,9 +9967,10 @@
     "newMark": "ny",
     "newCount_one": "{{count}} ny",
     "newCount_other": "{{count}} nya",
-    "newSinceTime": "sedan {{time}}",
-    "newSinceYesterday": "sedan i går",
-    "newSinceDate": "sedan {{date}}"
+    "newSinceTime": "sedan du var här {{time}}",
+    "newSinceYesterday": "sedan du var här i går",
+    "newSinceDate": "sedan du var här {{date}}",
+    "todayAt": "i dag {{time}}"
   },
   "fieldInbox": {
     "title": "Från fältet",

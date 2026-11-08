@@ -1224,9 +1224,10 @@
     "newMark": "uus",
     "newCount_one": "{{count}} uus",
     "newCount_other": "{{count}} uut",
-    "newSinceTime": "alates {{time}}",
-    "newSinceYesterday": "alates eilsest",
-    "newSinceDate": "alates {{date}}"
+    "newSinceTime": "pärast su käiku kell {{time}}",
+    "newSinceYesterday": "pärast su eilset käiku",
+    "newSinceDate": "pärast su käiku {{date}}",
+    "todayAt": "täna {{time}}"
   },
   "worker": {
     "planNoteRoom": "Ruum",

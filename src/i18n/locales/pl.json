@@ -7907,9 +7907,10 @@
     "newCount_few": "{{count}} nowe",
     "newCount_many": "{{count}} nowych",
     "newCount_other": "{{count}} nowych",
-    "newSinceTime": "od {{time}}",
-    "newSinceYesterday": "od wczoraj",
-    "newSinceDate": "od {{date}}"
+    "newSinceTime": "od twojej wizyty o {{time}}",
+    "newSinceYesterday": "od twojej wczorajszej wizyty",
+    "newSinceDate": "od twojej wizyty {{date}}",
+    "todayAt": "dziś {{time}}"
   },
   "objectDetails": {
     "look": "Kolor i wygląd",

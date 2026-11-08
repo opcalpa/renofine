@@ -1226,9 +1226,10 @@
     "newCount_few": "{{count}} naujos",
     "newCount_many": "{{count}} naujų",
     "newCount_other": "{{count}} naujų",
-    "newSinceTime": "nuo {{time}}",
-    "newSinceYesterday": "nuo vakar",
-    "newSinceDate": "nuo {{date}}"
+    "newSinceTime": "nuo tavo apsilankymo {{time}}",
+    "newSinceYesterday": "nuo tavo vakarykščio apsilankymo",
+    "newSinceDate": "nuo tavo apsilankymo {{date}}",
+    "todayAt": "šiandien {{time}}"
   },
   "worker": {
     "planNoteRoom": "Patalpa",

@@ -1120,6 +1120,9 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
           </div>
         )}
 
+        {taskId && viewerMode !== 'client' && (
+          <TaskReadersLine projectId={projectId} taskId={taskId} internal={internalComment} />
+        )}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1">
             <input
@@ -1198,9 +1201,6 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
             {t('comments.postComment')}
           </Button>
         </div>
-        {taskId && viewerMode !== 'client' && (
-          <TaskReadersLine projectId={projectId} taskId={taskId} internal={internalComment} />
-        )}
       </div>
       <ImageLightbox {...lightbox.props} projectId={projectId} />
     </div>

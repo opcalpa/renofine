@@ -8837,9 +8837,10 @@
     "newMark": "nouveau",
     "newCount_one": "{{count}} nouveau",
     "newCount_other": "{{count}} nouveaux",
-    "newSinceTime": "depuis {{time}}",
-    "newSinceYesterday": "depuis hier",
-    "newSinceDate": "depuis le {{date}}"
+    "newSinceTime": "depuis ta visite à {{time}}",
+    "newSinceYesterday": "depuis ta visite hier",
+    "newSinceDate": "depuis ta visite le {{date}}",
+    "todayAt": "aujourd'hui {{time}}"
   },
   "budgetPayments": {
     "select": "Sélectionner",
