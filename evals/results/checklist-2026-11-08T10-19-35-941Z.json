@@ -1,0 +1,415 @@
+{
+  "args": {
+    "models": [
+      "gpt-4o-mini"
+    ],
+    "langs": [
+      "sv",
+      "en",
+      "pl"
+    ],
+    "judge": "gpt-4o",
+    "cases": null,
+    "judgeOn": false
+  },
+  "summary": [
+    {
+      "model": "gpt-4o-mini",
+      "n": 24,
+      "structPass": 24,
+      "countPass": 24,
+      "vbRatio": 0.9444444444444444,
+      "judgeAvg": null,
+      "critical": 0,
+      "errors": 0
+    }
+  ],
+  "rows": [
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "bathroom-waterproof-before-tile",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 10,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "bathroom-waterproof-before-tile",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 10,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "bathroom-waterproof-before-tile",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "ceiling-paint-not-wall",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 1,
+        "pass": 1,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "ceiling-paint-not-wall",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 1,
+        "pass": 1,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "ceiling-paint-not-wall",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 7,
+      "verbatim": {
+        "total": 1,
+        "pass": 1,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "click-floor-acclimatize",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "click-floor-acclimatize",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "click-floor-acclimatize",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 2,
+        "pass": 1,
+        "missing": [
+          "14 mm"
+        ],
+        "ratio": 0.5
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "wall-prep-accent",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "wall-prep-accent",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 10,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "wall-prep-accent",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 2,
+        "pass": 2,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "demolition-shutoff-first",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 8,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "demolition-shutoff-first",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "demolition-shutoff-first",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "no-purchasing-kitchen-doors",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 10,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "no-purchasing-kitchen-doors",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "no-purchasing-kitchen-doors",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "minimal-input-spackla",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "minimal-input-spackla",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "minimal-input-spackla",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "spotlights-electrical-scope",
+      "lang": "sv",
+      "structureOk": true,
+      "countOk": true,
+      "count": 7,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "spotlights-electrical-scope",
+      "lang": "en",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    },
+    {
+      "model": "gpt-4o-mini",
+      "caseId": "spotlights-electrical-scope",
+      "lang": "pl",
+      "structureOk": true,
+      "countOk": true,
+      "count": 9,
+      "verbatim": {
+        "total": 0,
+        "pass": 0,
+        "missing": [],
+        "ratio": 1
+      },
+      "judge": null,
+      "error": null
+    }
+  ]
+}
