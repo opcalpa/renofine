@@ -13,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { MultiRoomSelect } from "@/components/shared/MultiRoomSelect";
 import { EntityPhotoGallery, type EntityPhotoGalleryHandle } from "@/components/shared/EntityPhotoGallery";
 import { CommentsSection } from "@/components/comments/CommentsSection";
+import { FieldInboxSection } from "@/components/project/overview/FieldInboxSection";
 import { TipList } from "@/components/ui/TipCard";
 import type { ContextualTip } from "@/lib/contextualTips";
 import { DEFAULT_COST_CENTERS } from "@/lib/costCenters";
@@ -38,11 +39,10 @@ interface OverviewTabProps {
   /** Per-user show/hide prefs — fields with content always render regardless. */
   fieldPrefs: Record<string, boolean>;
   photoCount: number;
-  commentCount: number;
   /** Total hours logged against this task (time_entries). */
   loggedHours: number;
-  /** Internal notes are the firm's: shown only to those who may see costs. */
-  showInternalNotes?: boolean;
+  /** The builder answers the field here (band 1). Off for the customer and other readers. */
+  answersField?: boolean;
   /** Read only (the customer): no buttons that add or generate. */
   readOnly?: boolean;
 }
@@ -62,26 +62,15 @@ export function OverviewTab({
   onShowRelated,
   fieldPrefs,
   photoCount,
-  commentCount,
   loggedHours,
-  showInternalNotes = true,
+  answersField = false,
   readOnly = false,
 }: OverviewTabProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { toast } = useToast();
   const photoGalleryRef = useRef<EntityPhotoGalleryHandle>(null);
-  const internalSupported = showInternalNotes && "internal_notes" in task;
   // Hidden fields stay visible while they hold content — nothing disappears silently
   const showField = (key: string, hasContent: boolean) => (fieldPrefs[key] ?? true) || hasContent;
-
-  const fmtDate = (iso?: string) => {
-    if (!iso) return "—";
-    return new Date(iso).toLocaleDateString(i18n.language === "sv" ? "sv-SE" : "en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
 
   // Description is the PRIMARY field — always visible, never hidden behind a
   // toggle. It's the work description shown to workers. (Carl 2026-07-12)
@@ -103,29 +92,6 @@ export function OverviewTab({
       </p>
     </div>
   );
-
-  // Internal notes live in their OWN separated section (below the checklists),
-  // so the description above is never missed. Never shared with workers.
-  // ("Kundens önskemål" stays a ROOM-level concept — no duplicate data points.)
-  const internalNotesSection = internalSupported ? (
-    <div className="space-y-1.5">
-      <Label className="rf-section-label" htmlFor="edit-task-internal-notes">
-        {t("tasks.internalNotes", "Interna anteckningar")}
-      </Label>
-      <Textarea
-        id="edit-task-internal-notes"
-        value={task.internal_notes || ""}
-        onChange={(e) => patch({ internal_notes: e.target.value })}
-        rows={3}
-        placeholder={t("tasks.internalNotesPlaceholder", "Interna anteckningar — syns inte för arbetare…")}
-        className="rounded-lg text-sm"
-        style={{ background: "var(--rf-paper-2)" }}
-      />
-      <p className="text-xs text-muted-foreground">
-        {t("tasks.internalNotesHint", "Bara för dig och ditt team — delas aldrig med arbetare.")}
-      </p>
-    </div>
-  ) : null;
 
   const roomField = (
     <div className="space-y-1.5">
@@ -178,8 +144,6 @@ export function OverviewTab({
 
   const quickInfo = (
     <div className="flex flex-wrap items-center gap-1.5">
-      {infoChip(`${t("rooms.createdAt", "Skapat")} ${fmtDate(task.created_at)}`)}
-      {infoChip(`${t("rooms.updatedAt", "Uppdaterat")} ${fmtDate(task.updated_at)}`)}
       {relatedPOCount > 0 && infoChip(
         `${relatedPOCount} ${relatedPOCount === 1 ? t("tasks.purchaseOrderOne", "köporder") : t("tasks.purchaseOrderMany", "köpordrar")}`,
         onShowRelated,
@@ -241,8 +205,12 @@ export function OverviewTab({
     </div>
   );
 
+  // Three bands in a fixed order (beslut-fable-2026-11-08-arbetskortet § 1): what waits on you, the work,
+  // the conversation. Band 1 vanishes when nothing waits; band 3 is always there, the composer the card's end.
   return (
     <div className="flex flex-col gap-5 px-6 py-5">
+      <FieldInboxSection projectId={projectId} enabled={answersField} taskId={task.id} variant="panel" />
+
       {/* Only when the gallery below is actually mounted — else the ref is null
           and the quick button would no-op (gallery hidden via field prefs) */}
       {showField("photos", photoCount > 0) && mobileQuickActions}
@@ -258,8 +226,6 @@ export function OverviewTab({
       {(readOnly ? (task.checklists || []).length > 0 : showField("checklists", (task.checklists || []).length > 0)) && (
         <ChecklistsSection task={task} patch={patch} projectId={projectId} readOnly={readOnly} />
       )}
-
-      {internalNotesSection}
 
       {isPlanning ? (
         roomField
@@ -409,8 +375,8 @@ export function OverviewTab({
 
       {loggedTimeSection}
       {showField("photos", photoCount > 0) && photosSection}
-      {showField("quickInfo", relatedPOCount > 0 || dependencies.length > 0) && quickInfo}
-      {showField("comments", commentCount > 0) && commentsSection}
+      {(relatedPOCount > 0 || dependencies.length > 0) && quickInfo}
+      {commentsSection}
     </div>
   );
 }

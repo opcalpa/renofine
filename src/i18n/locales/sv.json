@@ -5043,6 +5043,10 @@
       "nobody": "Ingen hantverkare eller kund på arbetet än: bara firman läser.",
       "onlyFirm": "Bara firman läser den här.",
       "viaLink": "{{name}} (via länken)"
+    },
+    "onTheJob": {
+      "label": "På jobbet:",
+      "clientSees": "kunden ser arbetet"
     }
   },
   "roomContextMenu": {

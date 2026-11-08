@@ -648,6 +648,8 @@ export function FieldInboxSection({
 
   // In the planner's panel the task is the heading already: only its cards, stacked to the panel's width.
   if (variant === "panel") {
+    // Nothing waits on this task: no band at all (the card's gap would otherwise show an empty one).
+    if (visible.length === 0) return null;
     return (
       <div className="flex flex-col gap-3" data-testid="field-inbox-for-task">
         {visible.map(renderCard)}

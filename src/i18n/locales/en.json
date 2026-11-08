@@ -2386,6 +2386,10 @@
       "nobody": "No worker or client on this job yet: only the firm reads.",
       "onlyFirm": "Only the firm reads this one.",
       "viaLink": "{{name}} (via link)"
+    },
+    "onTheJob": {
+      "label": "On the job:",
+      "clientSees": "the client sees the job"
     }
   },
   "roomContextMenu": {

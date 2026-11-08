@@ -845,8 +845,6 @@ serve(async (req) => {
         photos: photosByTask[task.id] || [],
         beforePhotos: filteredBeforePhotos,
         instructionImages: instructionImagesByTask[task.id] || [],
-        // Empty until every client reads Meddelanden (8 nov): the app before that push reads task.messages.
-        messages: [],
         roomId: task.room_id || null,
         requiresCompletionPhoto: !!task.requires_completion_photo,
         startDate: task.start_date || null,

@@ -37,8 +37,10 @@ interface RelatedTabProps {
 }
 
 export function RelatedTab({ task, projectId, dependencies, setDependencies, allProjectTasks, relatedPOs, currency, onOpenPurchase }: RelatedTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const taskRoomIds = taskRoomIdList(task);
+  const fmtDate = (iso?: string) =>
+    iso ? new Date(iso).toLocaleDateString(i18n.language, { year: "numeric", month: "short", day: "numeric" }) : "—";
 
   return (
     <div className="flex flex-col gap-5 px-6 py-5">
@@ -172,6 +174,11 @@ export function RelatedTab({ task, projectId, dependencies, setDependencies, all
       <div>
         <TaskFilesList taskId={task.id} projectId={projectId} />
       </div>
+
+      {/* Metadata, moved here from the overview: it stood between the work and the composer (arbetskortet § 1). */}
+      <p className="text-xs text-muted-foreground" data-testid="task-created-updated">
+        {t("rooms.createdAt", "Skapat")} {fmtDate(task.created_at)} · {t("rooms.updatedAt", "Uppdaterat")} {fmtDate(task.updated_at)}
+      </p>
     </div>
   );
 }

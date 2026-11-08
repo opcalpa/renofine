@@ -1,8 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Eye, Lock } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { taskReadersOf, type ShareRow, type WorkerLinkRow } from "./taskReaders";
+import { taskReadersOf } from "./taskReaders";
+import { joinNames, useTaskReaders } from "./useTaskReaders";
 
 interface Props {
   projectId: string;
@@ -19,35 +18,7 @@ interface Props {
 export function TaskReadersLine({ projectId, taskId, internal }: Props) {
   const { t, i18n } = useTranslation();
 
-  const { data: readers } = useQuery({
-    queryKey: ["task-readers", projectId],
-    queryFn: async () => {
-      const [{ data: links }, { data: shares }] = await Promise.all([
-        supabase
-          .from("worker_access_tokens")
-          .select("worker_name, assigned_task_ids, revoked_at, expires_at")
-          .eq("project_id", projectId),
-        supabase
-          .from("project_shares")
-          .select("role_type, tasks_access, shared_with_user_id")
-          .eq("project_id", projectId),
-      ]);
-      const ids = [...new Set((shares ?? []).map((s) => s.shared_with_user_id).filter((id): id is string => !!id))];
-      const { data: profiles } = ids.length
-        ? await supabase.from("profiles").select("id, name").in("id", ids)
-        : { data: [] as Array<{ id: string; name: string | null }> };
-      const nameOf = new Map((profiles ?? []).map((p) => [p.id, p.name]));
-      return {
-        links: (links ?? []) as WorkerLinkRow[],
-        shares: (shares ?? []).map((s) => ({
-          role_type: s.role_type,
-          tasks_access: s.tasks_access,
-          name: s.shared_with_user_id ? nameOf.get(s.shared_with_user_id) ?? null : null,
-        })) as ShareRow[],
-      };
-    },
-    staleTime: 60_000,
-  });
+  const { data: readers } = useTaskReaders(projectId);
 
   if (!readers) return null;
 
@@ -73,12 +44,4 @@ export function TaskReadersLine({ projectId, taskId, internal }: Props) {
         : t("comments.readers.nobody", "No worker or client on this job yet: only the firm reads.")}
     </p>
   );
-}
-
-/** "Jonas, Piotr och kunden" in the reader's language (Intl.ListFormat; the TS lib here predates its types). */
-function joinNames(names: string[], lang: string): string {
-  const ListFormat = (Intl as unknown as {
-    ListFormat?: new (l: string, o: { style: string; type: string }) => { format: (x: string[]) => string };
-  }).ListFormat;
-  return ListFormat ? new ListFormat(lang, { style: "long", type: "conjunction" }).format(names) : names.join(", ");
 }

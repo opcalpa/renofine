@@ -22,11 +22,10 @@ export const TASK_COST_FIELDS = [
   "markup_percent",
   "material_markup_percent",
   "labor_cost_percent",
-  // Firmans materialkostnad, dess rader och interna anteckningar (nattprovet 3 nov,
-  // 20261103160000_task_material_cost_and_notes_boundary.sql).
+  // Firmans materialkostnad och dess rader (nattprovet 3 nov). Kolumnen internal_notes står kvar tom:
+  // "Bara firman" i arbetets tråd är den enda vägen (beslut-fable-2026-11-08-arbetskortet § 3).
   "material_estimate",
   "material_items",
-  "internal_notes",
 ] as const;
 
 export type TaskCostField = (typeof TASK_COST_FIELDS)[number];
@@ -37,7 +36,6 @@ export interface TaskCosts {
   labor_cost_percent?: number | null;
   material_estimate?: number | null;
   material_items?: unknown[] | null;
-  internal_notes?: string | null;
 }
 
 /**
@@ -47,7 +45,7 @@ export interface TaskCosts {
  * RLS sköter det, inte klienten.
  */
 export const TASK_COSTS_EMBED =
-  "task_costs(subcontractor_cost,markup_percent,material_markup_percent,labor_cost_percent,material_estimate,material_items,internal_notes)";
+  "task_costs(subcontractor_cost,markup_percent,material_markup_percent,labor_cost_percent,material_estimate,material_items)";
 
 type WithEmbed = Record<string, unknown> & {
   task_costs?: TaskCosts | TaskCosts[] | null;

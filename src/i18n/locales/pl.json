@@ -1581,6 +1581,10 @@
       "nobody": "Nikt z wykonawców ani klient nie jest jeszcze przy tej pracy: czyta tylko firma.",
       "onlyFirm": "Tę wiadomość czyta tylko firma.",
       "viaLink": "{{name}} (przez link)"
+    },
+    "onTheJob": {
+      "label": "Przy pracy:",
+      "clientSees": "klient widzi zadanie"
     }
   },
   "roomContextMenu": {

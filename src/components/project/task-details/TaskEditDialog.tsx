@@ -45,6 +45,7 @@ import { detectWorkType, parseEstimationSettings, type RecipeEstimationSettings 
 import { type Task, type TaskRoom, type MaterialItem } from "./types";
 import { useNavigate } from "react-router-dom";
 import { OverviewTab } from "./tabs/OverviewTab";
+import { OnTheJobLine } from "@/components/comments/OnTheJobLine";
 import { EconomyTab } from "./tabs/EconomyTab";
 import { RelatedTab, type TaskDependency, type RelatedPurchaseOrder } from "./tabs/RelatedTab";
 import { FieldVisibilityMenu, type FieldVisibilityItem } from "./FieldVisibilityMenu";
@@ -106,8 +107,10 @@ function TaskTitleField({ value, onChange }: { value: string; onChange: (v: stri
 }
 
 /** Wrapper that renders either a Dialog (modal) or Sheet (right drawer) with the same header */
-function TaskEditWrapper({ variant, open, onOpenChange, title, onTitleChange, t, children }: {
+function TaskEditWrapper({ variant, open, onOpenChange, title, onTitleChange, subtitle, t, children }: {
   variant: "dialog" | "sheet";
+  /** "På jobbet: …" under the title (arbetskortet § 2). */
+  subtitle?: React.ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
@@ -127,6 +130,7 @@ function TaskEditWrapper({ variant, open, onOpenChange, title, onTitleChange, t,
         <SheetContent side="right" className="w-full sm:max-w-xl lg:max-w-2xl p-0 flex flex-col overflow-hidden">
           <SheetHeader className="flex-shrink-0 px-6 pt-5 pb-3 border-b bg-gradient-to-b from-background to-muted/20">
             {header || <SheetTitle className="truncate">{t("tasks.editTask")}</SheetTitle>}
+            {subtitle}
             <SheetDescription className="sr-only">{t("tasks.editTaskDescription", "Edit task details")}</SheetDescription>
           </SheetHeader>
           {children}
@@ -140,6 +144,7 @@ function TaskEditWrapper({ variant, open, onOpenChange, title, onTitleChange, t,
       <DialogContent className="max-w-3xl lg:max-w-5xl max-h-[90vh] h-[90vh] flex flex-col p-0 overflow-hidden">
         <DialogHeader className="flex-shrink-0 px-6 pt-5 pb-3 border-b bg-gradient-to-b from-background to-muted/20">
           {header || <DialogTitle className="truncate">{t("tasks.editTask")}</DialogTitle>}
+          {subtitle}
           <DialogDescription className="sr-only">{t("tasks.editTaskDescription", "Edit task details")}</DialogDescription>
         </DialogHeader>
         {children}
@@ -210,9 +215,6 @@ export const TaskEditDialog = ({
   // (nattprovet 3 nov: Anna got the firm's editing dialog and "Arbetet togs bort" for a task that stayed).
   const readOnly = !permissions.loading && !permissions.isOwner && !permissions.isDemoProject
     && (permissions.isClient || permissions.tasks !== "edit");
-  // Internal notes live with the costs: only those who may see costs read them (user_can_view_costs).
-  const canViewCosts = permissions.isOwner || permissions.isSystemAdmin
-    || (!permissions.isClient && permissions.roleType !== "client" && permissions.budget !== "none");
   // The public example has no profile: it is seen as whoever the visitor chose to be (demo_view_role).
   const isHomeowner = userType === "homeowner" || (permissions.isDemoProject && !permissions.isOwner && demoViewRole() === "homeowner");
   const hasAutoFilledRef = useRef(false);
@@ -222,7 +224,6 @@ export const TaskEditDialog = ({
   const [allProjectTasks, setAllProjectTasks] = useState<{ id: string; title: string; status: string; finish_date: string | null }[]>([]);
   const [relatedPOs, setRelatedPOs] = useState<RelatedPurchaseOrder[]>([]);
   const [photoCount, setPhotoCount] = useState(0);
-  const [commentCount, setCommentCount] = useState(0);
   const [loggedHours, setLoggedHours] = useState(0);
   const [fieldPrefs, setFieldPrefs] = useState<Record<string, boolean>>(loadFieldPrefs);
 
@@ -299,11 +300,6 @@ export const TaskEditDialog = ({
         .eq("linked_to_type", "task")
         .eq("linked_to_id", data.id)
         .then(({ count }) => setPhotoCount(count || 0));
-      supabase
-        .from("comments")
-        .select("id", { count: "exact", head: true })
-        .eq("task_id", data.id)
-        .then(({ count }) => setCommentCount(count || 0));
       // Logged hours on this task — the "light" home for time (esp. homeowner DIY
       // hours Renaida logs; they have no Tid tab, so this is where they surface).
       supabase
@@ -606,11 +602,6 @@ export const TaskEditDialog = ({
         payload.rot_amount = task.rot_amount || null;
       }
 
-      // Internal notes (Anteckningar tab) — only if the column exists on remote
-      if ("internal_notes" in task) {
-        payload.internal_notes = task.internal_notes || null;
-      }
-
       // Kostnadsbasen bor i task_costs sedan 2026-08-25 — dela patchen så
       // inget påslag råkar skrivas tillbaka på tasks-raden.
       const { taskPatch, costPatch, hasCosts } = splitTaskCostFields(payload);
@@ -720,15 +711,21 @@ export const TaskEditDialog = ({
   const fieldItems: FieldVisibilityItem[] = task ? [
     { key: "checklists", label: t("tasks.checklists"), hasContent: (task.checklists || []).length > 0 },
     { key: "photos", label: t("entityPhotos.photos", "Foton"), hasContent: photoCount > 0 },
-    { key: "comments", label: t("feed.comments", "Kommentarer"), hasContent: commentCount > 0 },
-    { key: "quickInfo", label: t("rooms.quickInfo", "Snabbinfo"), hasContent: relatedPOs.length > 0 || dependencies.length > 0 },
     { key: "priority", label: t("tasks.priority"), hasContent: task.priority !== "medium" },
     { key: "assignee", label: t("tasks.assignTo"), hasContent: !!task.assigned_to_stakeholder_id },
     { key: "category", label: t("tasks.costCenter"), hasContent: (task.cost_centers || []).length > 0 },
   ] : [];
 
   return (
-    <TaskEditWrapper variant={variant} open={open} onOpenChange={onOpenChange} title={task?.title} onTitleChange={task && !readOnly ? (title: string) => patch({ title }) : undefined} t={t}>
+    <TaskEditWrapper variant={variant} open={open} onOpenChange={onOpenChange} title={task?.title} onTitleChange={task && !readOnly ? (title: string) => patch({ title }) : undefined}
+      subtitle={task && !readOnly && !permissions.isClient ? (
+        <OnTheJobLine
+          projectId={projectId}
+          taskId={task.id}
+          assigneeName={teamMembers.find((m) => m.id === task.assigned_to_stakeholder_id)?.name ?? null}
+        />
+      ) : null}
+      t={t}>
       {loading ? (
         <div className="flex items-center justify-center h-40">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -791,9 +788,8 @@ export const TaskEditDialog = ({
                 onShowRelated={() => setTab("related")}
                 fieldPrefs={fieldPrefs}
                 photoCount={photoCount}
-                commentCount={commentCount}
                 loggedHours={loggedHours}
-                showInternalNotes={canViewCosts}
+                answersField={!readOnly && !permissions.isClient}
                 readOnly={readOnly}
               />
               </fieldset>

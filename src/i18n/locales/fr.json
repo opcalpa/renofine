@@ -886,6 +886,10 @@
       "nobody": "Aucun artisan ni client sur ce travail pour l'instant : seule l'entreprise lit.",
       "onlyFirm": "Seule l'entreprise lit celui-ci.",
       "viaLink": "{{name}} (via le lien)"
+    },
+    "onTheJob": {
+      "label": "Sur le chantier :",
+      "clientSees": "le client voit la tâche"
     }
   },
   "common": {

@@ -886,6 +886,10 @@
       "nobody": "Noch kein Handwerker oder Kunde bei dieser Arbeit: nur die Firma liest mit.",
       "onlyFirm": "Nur die Firma liest diese Nachricht.",
       "viaLink": "{{name}} (über den Link)"
+    },
+    "onTheJob": {
+      "label": "Am Auftrag:",
+      "clientSees": "der Kunde sieht den Auftrag"
     }
   },
   "common": {

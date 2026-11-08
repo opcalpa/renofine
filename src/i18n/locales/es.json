@@ -886,6 +886,10 @@
       "nobody": "Todavía no hay operario ni cliente en este trabajo: solo lee la empresa.",
       "onlyFirm": "Solo la empresa lee este.",
       "viaLink": "{{name}} (por el enlace)"
+    },
+    "onTheJob": {
+      "label": "En el trabajo:",
+      "clientSees": "el cliente ve el trabajo"
     }
   },
   "common": {

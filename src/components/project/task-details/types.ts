@@ -40,7 +40,6 @@ export interface Task {
   id: string;
   title: string;
   description: string | null;
-  internal_notes?: string | null;
   status: string;
   priority: string;
   due_date: string | null;
