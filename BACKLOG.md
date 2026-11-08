@@ -13,6 +13,38 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: job-card-three-bands-2026-11-08
+status: todo
+priority: P1
+tags: [tasks, field, worker, pelare-basal, beslut, blind-granskning]
+created: 2026-11-08
+updated: 2026-11-08
+resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-08-arbetskortet.md]
+---
+## Arbetskortet har tre band: det som väntar på dig, arbetet, samtalet; "På jobbet" under titeln; Interna anteckningar bort
+Rör: task-details/tabs/OverviewTab.tsx, task-details/tabs/RelatedTab.tsx, task-details/TaskEditDialog.tsx, task-details/types.ts, lib/taskCosts.ts, comments/taskReaders.ts, e2e/job-card-*
+
+**Beslut (omdömesmodellen 8 nov em, docs/beslut-fable-2026-11-08-arbetskortet.md),** på två blinda granskningar: byggaren
+scrollade förbi hela formuläret, Foton och Skapad/Uppdaterad för att hitta skrivrutan (`OverviewTab.tsx:413`, sist och gömd
+bakom `showField("comments")`), och tvekade båda gångerna på "Tilldela: Unassigned" bredvid "Läses av Jonas". Hantverkarens
+fråga och "klart" har sina knappar i Från fältet (Översikt, planerarens panel `TaskConversationPanel.tsx:130`) men inte på kortet.
+Drift 8 nov: 486 arbeten, 10 med tråd, 18 med arbetarlänk, **0 av 485 med Interna anteckningar**.
+
+1. **Tre band i fast ordning (Modulreglerna på ett kort):** överst `FieldInboxSection variant="panel"` för arbetet (Svara, Godkänn,
+   Inte än, köp), försvinner när inget väntar; mitten arbetets fakta som i dag; sist **Meddelanden, alltid** (showField-grinden bort),
+   skrivrutan är kortets sista rad med "Läses av …" under. Skapad/Uppdaterad → fliken Relaterat. Kundens blad rörs inte.
+2. **"På jobbet: Jonas (via länken) · kunden ser arbetet"** under titeln i kortets header, samma källa som "Läses av" (`taskReadersOf`,
+   delad query-nyckel) + tilldelat konto. Tilldela rörs inte (länk ≠ konto). Utan någon: ingen rad.
+3. **Interna anteckningar bort:** fält, `showInternalNotes`, payload (`TaskEditDialog.tsx:610, :796`), `types.ts:43`, `taskCosts.ts:29–50`.
+   Kolumnen `task_costs.internal_notes` lämnas tom i schemat.
+4. e2e: hantverkaren frågar → frågan överst på kortet med Svara före Beskrivning; svaret blir `parent_comment_id`-barn och kortet
+   försvinner; Meddelanden syns med 0 rader; "På jobbet" under titeln; inget fält Interna anteckningar. Blind granskning: "Jonas frågade
+   om fogen. Svara honom från arbetskortet." och "Skriv till Jonas … 07 i morgon": nått när ingen kräver scroll förbi formuläret.
+Inte: Tilldela, autospar/foten "Uppdatera arbete", kundens blad, ny kolumn.
+👤 Öppnar du ett arbete ser du först det som väntar på dig från bygget, med knapparna, sedan arbetet, och sist samtalet med
+skrivrutan. Under titeln står vem som är på jobbet.
+
+---
 id: worker-hears-where-he-speaks-2026-11-08
 status: doing
 priority: P1
@@ -56,7 +88,7 @@ e2e worker-hears-where-he-speaks 1/1, task-thread-one-address 1/1, worker-thread
 **Blind granskning i två roller nådde målet:** Jonas läste "Hej Jonas, kom 07 i morgon." på första skärmen utan att klicka;
 byggaren såg "Read by Jonas" före sändning. Rättat samma dag: raden står direkt under skrivrutan (stod under knapparna, blek),
 "1 ny sedan i går" lästes som "kom i går" → "1 ny sedan du var här i går" och dagens tider "i dag 11:24".
-**Småputs 8 nov em:** "Läses av Jonas (via länken)", "Visa original" bara när någon annan skrivit, språkknappen = flagga + SV (ingen jordglob), bläddraren borta vid ett rum, "Utan rum" → ARBETEN / "Inte i ett särskilt rum", "Markera klart + foto" fylld bara på pågående arbete. Kvar sedan förut: "Tilldela: Unassigned" bredvid "Läses av Jonas" (beslutet: länk ≠ konto; kanske en rad "Jonas via länk" i Tilldela?);
+**Småputs 8 nov em:** "Läses av Jonas (via länken)", "Visa original" bara när någon annan skrivit, språkknappen = flagga + SV (ingen jordglob), bläddraren borta vid ett rum, "Utan rum" → ARBETEN / "Inte i ett särskilt rum", "Markera klart + foto" fylld bara på pågående arbete. → Beslut 8 nov em, kort `job-card-three-bands-2026-11-08` (skrivrutans plats, "På jobbet"-raden, Interna anteckningar). Kvar sedan förut: "Tilldela: Unassigned" bredvid "Läses av Jonas" (beslutet: länk ≠ konto; kanske en rad "Jonas via länk" i Tilldela?);
 skrivrutan längst ner på arbetskortet; "Visa original" i huvudet fast enda raden är ens egen; avsändaren är personnamnet;
 på Jonas sida: rummet "Utan rum" som rubrik och "1 / 1 rum"-bläddrare för ett rum, flagga + jordglob, två "Markera klart + foto".
 

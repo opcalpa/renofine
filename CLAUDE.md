@@ -140,6 +140,10 @@ supabase/
   skrivruta, oavsett vy; rums- och listvyn är instruktioner och visar inget samtal. Hans "nytt" är "sedan du var här sist"
   (länken är en person, servern vet besöket), aldrig lässtatus. Byggarens kort säger vem som läser innan man skriver, och låset
   heter vad det gör: Bara firman. Underlag: `docs/beslut-fable-2026-11-08-hantverkaren-hor.md`.
+- **Ett kort följer Modulreglerna som en sida (omdömesmodellen 2026-11-08).** Arbetskortet har tre band i fast ordning: det
+  som väntar på dig (försvinner när tomt), arbetet, samtalet (alltid, sist, skrivrutan som kortets slut). Vem som är på jobbet
+  står under titeln; en länk är inte ett konto. En mekanism per betydelse: "Bara firman" i tråden, inget eget fält för interna
+  anteckningar. Underlag: `docs/beslut-fable-2026-11-08-arbetskortet.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
