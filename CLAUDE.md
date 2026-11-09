@@ -429,6 +429,15 @@ one. Detection comes from not knowing the answer, not from being human.
   prompt or schema change that lowers a threshold is a regression, not a reason
   to lower the threshold.
 
+## Grindbudgeten — CI, byggen och kvoter (2026-11-09)
+Standarden för alla Calles projekt: /Users/calpa/.claude/skills/starta-projekt/grindbudgeten.md.
+Här: eval-grinden (deterministisk, paths-filtrerad) är lager 2 och billig (26 min i november);
+Pages bygger inte på prosa (`*.md`, `.claude/`, `docs/`); Supabase Free på Nano 0,5 GB, så minnet är
+det trånga: en RLS-funktion per rad kostade 213 ms per listning tills `my_file_project_ids()` blev
+initplan (`20261109120000`). Produktionsändring i RLS kräver Calles ok och bevis före/efter för alla
+roller (ägare, delad view/edit/none, utomstående, anon). Kör wrangler utanför repot: `CF_API_TOKEN` i
+`.env.local` skuggar OAuth-inloggningen.
+
 ## Pending Migrations & Deploy Steps
 
 **MANDATORY RULE:** Whenever you create new migration files, modify database schemas, or make changes that require remote actions (Supabase migrations, `git push`, edge function deploys, etc.), you MUST:
