@@ -13,6 +13,36 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: storage-rls-cpu-2026-11-09
+status: todo
+priority: P2
+tags: [perf, supabase, rls]
+created: 2026-11-09
+---
+## Att lista en mapp i Filer kostar 45 gånger mer för en inloggad användare: läsregeln körs en gång per fil
+
+**Mätt 9 nov (renofine-97, prod, i transaktion som rullades tillbaka):** `storage.search` på `projects/<id>/` (2 poster i roten, 409 objekt i
+bucketen) tar **2 ms som postgres, 90 ms som inloggad ägare**. Läsregeln "Project members can view files" är
+`user_can_view_project_files(name)`, en plpgsql-funktion (security definer) som körs per rad sökningen rör och själv anropar
+`get_user_profile_id()` två gånger: 0,17 ms per rad. pa-e6:s pg_stat_statements: 7 702 anrop, snitt 382 ms, max 5,8 s, ~50 block från disk,
+alltså processortid, inte disk-IO. Projektet kör Nano (0,5 GB RAM, CPU 43 %). Disk IO-saldot låg på 89 % 9 nov.
+
+**Förslag (prod-ändring, Calles ok först):** en migration som byter läsregeln mot en som räknar ut användarens projekt en gång per fråga:
+`bucket_id = 'project-files' AND ((split_part(name,'/',1) = 'projects' AND split_part(name,'/',2) = ANY ((SELECT public.my_file_project_ids())))
+OR (split_part(name,'/',1) <> 'projects' AND user_can_view_project_files(name)))`, där `my_file_project_ids()` (stable, security definer)
+ger text[] med ägda, delade med files_access view/edit och public_demo. `(SELECT …)` blir en initplan, så per rad återstår en
+array-jämförelse. Gamla sökvägar (material-/task-/room-photos) behåller funktionen. Revert-SQL med i migrationen. Verifiera RLS båda vägar
+(ägare, delad med files_access none/view, kund, anon på demot) mot tabellen, mät 90 ms → ? och pg_stat före och efter.
+Klientsidan är redan gjord: `storage-list-disk-io-2026-11-09` (färre anrop).
+
+**Dokumentsökningen (pa-e6 punkt 2) behöver inget:** 41 460 temp-block står på den gamla frågetexten (302 anrop, före 3 nov). Fixen
+`20261103210000_search_document_chunks_lean.sql` (NOT MATERIALIZED) och den nya returen samma kväll gav en ny rad i pg_stat_statements:
+150 anrop, **0 temp-block**. EXPLAIN (ANALYZE, BUFFERS) som ägare 9 nov: inga temp-block, 260 ms (vektorarmen 148 ms på 150 bitar,
+my_project_ids 43 ms).
+
+**End user:** Filer och projektsidan öppnas snabbare, och databasen orkar mer på den minsta planen.
+
+---
 id: storage-list-disk-io-2026-11-09
 status: done
 priority: P1
