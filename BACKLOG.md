@@ -13,6 +13,45 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: storage-upload-view-2026-11-09
+status: todo
+priority: P2
+tags: [security, supabase, rls]
+created: 2026-11-09
+---
+## Den som bara får se filerna kan ladda upp filer, och den som fått "Kan ladda upp" nekas
+
+**Varför:** upptäckt under storage-rls-cpu-2026-11-09 (Calle 9 nov: kort, ingen fix nu). Delningens filrätt har fyra nivåer i
+FeatureAccessEditor (`none` / `view` / `upload` / `edit`), och ProjectFilesTab visar uppladdning bara för `upload` och `edit`.
+Databasen säger något annat. **Policyn:** `"Project members can upload files"` (INSERT på `storage.objects`, migration
+`20260319140000_fix_storage_insert_allow_project_members.sql`) släpper in ägaren och delade med `files_access IN ('view','edit')`
+under `projects/<id>/`. Två fel ur samma rad:
+1. `view` får ladda upp vad som helst under `projects/<id>/` direkt mot Storage-API:t, fast UI:t döljer knappen. Han kan inte ta bort
+   eller ändra det han laddat upp (DELETE/UPDATE går via `user_can_manage_project_files`, bara ägare och `edit`). 8 delningar har
+   `view` i prod 9 nov (2 `edit`, 3 `none`).
+2. `upload` finns inte i listan, så en delning med "Kan ladda upp" nekas av databasen. Förinställningen `collaborator`
+   (TeamManagement.tsx) ger `files: "upload"`. 0 delningar har `upload` i prod 9 nov, så felet syns först när någon väljer den.
+Varför `view` kom in: 19 mars öppnades regeln för att ritningens bakgrundsbild (`uploadPlanImage.ts`, sökväg
+`projects/<id>/<derived>/…`) inte gick att ladda upp för delade med `view`. Det var en lösning på ritytan som blev en filrätt.
+
+**Reproducera (i en transaktion som rullas tillbaka, som rls-proven 9 nov):** `set local role authenticated`, `request.jwt.claims`
+med en `view`-delad användares `sub`, `insert into storage.objects (bucket_id, name, owner) values ('project-files',
+'projects/<det delade projektet>/test.txt', auth.uid())` → går igenom. Samma insert som en `upload`-delad → nekas. Eller i appen:
+logga in som `view`-delad och kör `supabase.storage.from('project-files').upload('projects/<id>/x.txt', blob)` i konsolen.
+
+**Förslag (Calle väljer):** en regel för vem som får lägga filer i projektet, läst ur samma nivåer som UI:t:
+- INSERT under `projects/<id>/` för ägaren och `files_access IN ('upload','edit')`; som läspolicyn med en initplan
+  (`ARRAY(SELECT …)` över en `my_upload_project_ids()`), inte per rad.
+- Ritningens bakgrund: avgör först om en `view`-delad ska få byta underlag alls. Om ja: tillåt `view` bara under ritningens egen
+  mapp (`projects/<id>/<derived>/`), inte i hela projektet. Om nej: UnderlayPicker döljer uppladdningen för `view`, som Filer gör.
+- Ångra: återskapa policyn ur `20260319140000` (står i den nya migrationens huvud).
+
+**Krav före produktion:** Calles ok i sessionen (en vidarebefordran från en annan session räknas inte), och bevis före och efter för
+alla roller mot tabellen, inte funktionen: ägare, delad `edit`, `upload`, `view`, `none`, utomstående, anon. Pröva INSERT i
+projektroten och i ritningens mapp, plus att SELECT, UPDATE och DELETE inte ändras. Samma rutin som storage-rls-cpu-2026-11-09.
+Rör: `supabase/migrations/<ny>.sql`, ev. `src/components/floormap/UnderlayPicker.tsx`.
+
+---
 id: pages-skip-prose-2026-11-09
 status: done
 priority: P2
