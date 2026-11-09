@@ -1,4 +1,5 @@
 import { supabase as centralSupabase } from "@/lib/supabaseClient";
+import { clearStorageListCache, installStorageListCache } from "@/lib/storageListCache";
 
 /**
  * One trip for "who is signed in". supabase-js runs every auth.getUser() under one lock and asks the server
@@ -40,6 +41,10 @@ centralSupabase.auth.onAuthStateChange((event) => {
   answer = null;
   inFlight = null;
   generation += 1;
+  clearStorageListCache();
 });
+
+// One storage listing per folder, shared by every component that asks (storageListCache.ts).
+installStorageListCache(centralSupabase.storage);
 
 export const supabase = centralSupabase;

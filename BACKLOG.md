@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: storage-list-disk-io-2026-11-09
-status: todo
+status: done
 priority: P1
 tags: [bugfix, perf, supabase]
 created: 2026-11-09
@@ -33,6 +33,13 @@ Dessutom listar /Users/calpa/Developer/Renofine/src/components/project/files/hoo
 **Fix (hypotes, mät först):** en delad react-query-hook, t.ex. `useProjectFolderList(projectId, path)`, queryKey `['storage-list', bucket, path]`, staleTime några minuter, hämtar en gång (sortBy created_at desc, limit 100) och varje komponent sorterar/skär lokalt. Invalidera nyckeln vid uppladdning/radering. useFilesData: samma hook per mapp så återbesök träffar cachen. Mät före/efter: `select calls from pg_stat_statements where query like '%storage.search%'` före och efter att ha öppnat ett projekt tre gånger. Uppgradera INTE till Pro förrän detta är gjort (döljer bara problemet).
 
 **End user:** projektsidan laddar snabbare och appen slutar bli seg när IO-budgeten är slut.
+### Läge 2026-11-09 (klart, Opus)
+Byggt i klienten i stället för per komponent: `src/lib/storageListCache.ts`, installerad i `integrations/supabase/client.ts` (samma mönster
+som delade getUser). Varje `storage.from(b).list(path, opts)` läser en hel listning av mappen (namnordning, 1000), delad i 60 s; sortering,
+offset och limit görs lokalt, så de ~30 anropsplatserna är orörda. Sökning eller sidor bortom 1000 går till servern som förut. Varje
+upload/update/remove/move/copy i bucketen tömmer den, liksom inloggningsbyte. Uppmätt i webbläsaren (list-anrop, e2e Pro-projekt med 9
+mappar): Översikt 2 → 1 per öppning, Filer 12 → 10 per besök (ett per mapp), flikbyte inom en minut 2/12 → 0. Unit 3 nya, golden 51/51,
+filernas e2e 18/18. **Kvar:** mät `storage.search`-anropen i pg_stat_statements ett par dagar efter push (Calle/pa-e6 har frågan).
 
 ---
 id: job-card-three-bands-2026-11-08
