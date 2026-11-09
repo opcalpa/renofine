@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: storage-rls-cpu-2026-11-09
-status: todo
+status: done
 priority: P2
 tags: [perf, supabase, rls]
 created: 2026-11-09
@@ -41,6 +41,13 @@ Klientsidan är redan gjord: `storage-list-disk-io-2026-11-09` (färre anrop).
 my_project_ids 43 ms).
 
 **End user:** Filer och projektsidan öppnas snabbare, och databasen orkar mer på den minsta planen.
+### Läge 2026-11-09 (klart, Opus, Calles ok)
+Migration `20261109120000_storage_read_policy_once_per_query.sql` i prod: läsregeln återanvänder `my_file_project_ids()` (samma mängd som
+dokumentindexet) som initplan; andra sökvägar behåller funktionen. Bevis före db push i en återrullad transaktion och igen mot prod:
+ägare, delad view, delad edit, delad none, utomstående och anon har identisk läs/list/upload/update/delete före och efter; gammal och ny
+regel ger samma svar för 51 profiler × 409 objekt (0 avvikelser). Listning som ägare 213 → 20 ms (rot), 107 → 9 ms (undermapp).
+Security advisors oförändrade. **Fynd, ej ändrat:** delad med `files_access = view` får ladda upp (INSERT-regeln släpper in view), stod så
+före; en fråga till Calle om view ska få ladda upp.
 
 ---
 id: storage-list-disk-io-2026-11-09
