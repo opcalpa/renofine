@@ -13,6 +13,23 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: pages-skip-prose-2026-11-09
+status: done
+priority: P2
+tags: [ci, cloudflare]
+created: 2026-11-09
+---
+## En push som bara rör prosa bygger inte Renofine på Cloudflare Pages
+
+**Varför:** kontot har Workers Paid men inte Pages Pro, troligen 500 byggen i månaden för hela kontot; nov 1–9: 180 byggen, Renofine 38
+(produlog-0b:s mätning). **Gjort 9 nov (Calles ok):** Pages-projektet `renofine` har `path_excludes` = `*.md`, `.claude/*`, `docs/*` via
+CF-API:t (ingen fil i repot; `*` matchar över `/`), som Produlog i 0b3726b. Kontrollerat först: inget i bygget läser prosa (unit-testerna
+nämner BACKLOG/docs bara i kommentarer och läser JSON/locales; appen importerar ingen .md; `specs/` finns inte). En push med någon kodfil
+bygger allt som förut. Ångra: dashboarden → Pages → renofine → Settings → Builds → Build watch paths, eller PATCH med `path_excludes: []`.
+**Obs:** `CF_API_TOKEN` i `.env.local` skuggar wrangler-inloggningen (wrangler läser .env i cwd) och saknar Pages-rätt; kör wrangler
+utanför repot eller med `env -u`.
+
+---
 id: storage-rls-cpu-2026-11-09
 status: done
 priority: P2
