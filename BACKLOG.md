@@ -13,6 +13,28 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: storage-list-disk-io-2026-11-09
+status: todo
+priority: P1
+tags: [bugfix, perf, supabase]
+created: 2026-11-09
+---
+## Projektsidan listar samma lagringsmapp fyra gånger: det är det som tömmer Disk IO-budgeten
+
+**Mätt 2026-11-09 (pa-e6, pg_stat_statements via Supabase-MCP):** den överlägset tyngsta frågan i databasen är `storage.search` (det `supabase.storage.from(..).list()` blir): 7 649 anrop, ca 2 925 s total exekveringstid, 34 M buffertträffar. Ingen annan fråga är i närheten. Supabase har mejlat "running out of Disk IO Budget" 14 och 21 okt (gratisplanen). Renofines CI (eval-grinden) rör inte databasen, så det är appen.
+
+**Orsak:** när ett projekt öppnas listar fyra komponenter `project-files/projects/<id>` var för sig, med olika sortering och limit 50:
+- /Users/calpa/Developer/Renofine/src/components/project/overview/ProjectHeader.tsx (rad 84, plus rad 132 per undermapp)
+- /Users/calpa/Developer/Renofine/src/components/project/overview/RecentPhotos.tsx (rad 250)
+- /Users/calpa/Developer/Renofine/src/components/project/overview/OverviewFeedSection.tsx (rad 136)
+- /Users/calpa/Developer/Renofine/src/components/project/overview/ProjectChatSection.tsx (rad 159)
+Dessutom listar /Users/calpa/Developer/Renofine/src/components/project/files/hooks/useFilesData.ts mappar rekursivt (en list per mapp, rad 89/128/156).
+
+**Fix (hypotes, mät först):** en delad react-query-hook, t.ex. `useProjectFolderList(projectId, path)`, queryKey `['storage-list', bucket, path]`, staleTime några minuter, hämtar en gång (sortBy created_at desc, limit 100) och varje komponent sorterar/skär lokalt. Invalidera nyckeln vid uppladdning/radering. useFilesData: samma hook per mapp så återbesök träffar cachen. Mät före/efter: `select calls from pg_stat_statements where query like '%storage.search%'` före och efter att ha öppnat ett projekt tre gånger. Uppgradera INTE till Pro förrän detta är gjort (döljer bara problemet).
+
+**End user:** projektsidan laddar snabbare och appen slutar bli seg när IO-budgeten är slut.
+
+---
 id: job-card-three-bands-2026-11-08
 status: done
 priority: P1
