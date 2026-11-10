@@ -69,6 +69,11 @@ ett andra testkonto delat view/upload/edit: samma utfall, knappfrågan stämmer.
 `room-items/<id>/`, PhotoSection utan projekt till `room-attachments/`: de nekas för alla sedan 6 nov (bara `projects/` får skrivas).
 OverviewTab:s kamerasnabbknapp gör inget när galleriet döljer uppladdningen (rör bara den som ser arbetskortet med `view`).
 
+### Läge 2026-11-10 em (renofine-97, arbetshästen): resterna rättade (0002747d)
+GeneralCommentInput → `projects/<id>/comment-images/`, RoomItemsSection → `projects/<id>/room-items/` (heter "Bilder på rumsobjekt" i Filer),
+PhotoSection väntar på projektet i stället för `room-attachments/`. Arbetskortets Fota döljs för `view`. Bevisat i rullad transaktion som ägare:
+nya sökvägar ja, gamla nej. Kvar, inte rört: CommentsSection laddar fortfarande till `comment-images/` när den saknar projectId (profil, lightbox), nekas.
+
 ---
 id: pages-skip-prose-2026-11-09
 status: done
@@ -349,6 +354,11 @@ Alla tre sedda i riktiga körningar 5 nov, inget gissat:
    säger "titta", inte säkert regression. Överväg: ett rött fall körs om två gånger innan grinden dömer, eller tröskeln mäts på tre körningar.
 👤 Renaida föreslår inte rum och köp som ingen bad om, och frågar inte om det hon redan föreslagit.
 
+### Läge 2026-11-10 (renofine-97, arbetshästen): byggt, 95ccaba2
+1 `dropUnknownRepeatingAPurchase`, 2 `dropRoomsTheUnknownNames` (create_room som samma svars unknown nämner), 3 grinden kör en svit röd bara på
+mjuka trösklar två gånger till, två av tre avgör; hårda röda direkt. Grinden grön alla tre sviter (routerns första körning röd på brus, omkörningarna gröna).
+**Kvar:** driftsätt agent-route (`npm run deploy:fn -- agent-route`, CLI kräver Calles ja: `--yes`). Inte rört: create_task med roomName för ett rum som inte finns ("taket på garaget").
+
 ---
 id: ai-lagret-forklarat-2026-11-05
 status: done
@@ -393,10 +403,12 @@ Lager listas inte igen i Se över. Kvar:
 ### Läge 2026-11-05 (Carls beslut)
 Tillagt ur carl-reimport-rev-e-and-balcony-door: när Carl nästa gång importerar Layout rev E, se att de fyra 710-dörrarna blir skjutdörrar och att 1 000 mm-slagdörren vid tvättnischen (x ≈ 2 980) stämmer mot ritningen.
 
+### Läge 2026-11-10 (renofine-97)
+Punkt 3 vägd och lämnad: 14 e2e-specar laddar upp via dialogens `underlay-picker-file` i demot; filväljaren direkt kräver att de skrivs om. Punkt 1, 2, 4, 5 orörda.
 
 ---
 id: panels-blind-review-2026-11-05
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-05
@@ -437,6 +449,9 @@ Inte byggt (genomlysningen). Ingen commit efter 0972de33 (panelerna, 5 nov) rör
 - Kvar: **3** kulörtexterna på planen (hittar inte var planen skriver dem; behöver en skärmbild av läget).
 - Sidofynd: `planner-phasing.spec.ts:34` och `planner-wave5-small.spec.ts:30` röda även utan kvällens ändringar.
 
+### Läge 2026-11-10 (renofine-97, arbetshästen): 7 av 7, klart
+- **3** kulörtexten skrivs en gång per rad skåp med samma kulör, under radens mitt, lika bred som raden (`finishLabelSpans`, ab305c97). Skärmbild granskad.
+- Sett, inte rört: ett hörnskåp som vridits 90° skriver sin text lodrätt in i väggen (gällde före ändringen också).
 
 ---
 id: blind-review-view-menu-2026-11-04
