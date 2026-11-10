@@ -3717,7 +3717,8 @@
       "workerInstructions": "Arbetsinstruktioner",
       "floorPlans": "Planritningar",
       "uploads": "Uppladdningar",
-      "sortLoose": "Sortera →"
+      "sortLoose": "Sortera →",
+      "roomItemImages": "Bilder på rumsobjekt"
     },
     "selectAll": "Markera alla",
     "columns": "Kolumner",

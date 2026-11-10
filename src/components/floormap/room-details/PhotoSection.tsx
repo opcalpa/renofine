@@ -124,6 +124,7 @@ export function PhotoSection({ roomId, showPinterest = false }: PhotoSectionProp
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
+    if (!projectId) return;
     setUploading(true);
     try {
       const {
@@ -162,9 +163,7 @@ export function PhotoSection({ roomId, showPinterest = false }: PhotoSectionProp
 
         const fileExt = uploadFile.type === "image/jpeg" ? "jpg" : file.name.split(".").pop();
         const uniqueName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-        const fileName = projectId
-          ? `projects/${projectId}/attachments/room/${uniqueName}`
-          : `room-attachments/${roomId}/${uniqueName}`;
+        const fileName = `projects/${projectId}/attachments/room/${uniqueName}`;
 
         const { error: uploadError } = await supabase.storage
           .from("project-files")

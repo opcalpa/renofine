@@ -4374,7 +4374,8 @@
       "workerInstructions": "Work instructions",
       "floorPlans": "Floor plans",
       "uploads": "Uploads",
-      "sortLoose": "Sort →"
+      "sortLoose": "Sort →",
+      "roomItemImages": "Room item pictures"
     },
     "selectAll": "Select all",
     "columns": "Columns",

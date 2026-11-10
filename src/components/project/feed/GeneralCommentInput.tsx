@@ -53,7 +53,7 @@ export const GeneralCommentInput = ({ projectId, onPosted }: GeneralCommentInput
     for (const image of selectedImages) {
       const compressed = await compressImage(image);
       const fileName = `${Date.now()}-${image.name}`;
-      const filePath = `comment-images/${fileName}`;
+      const filePath = `projects/${projectId}/comment-images/${fileName}`;
       const { error } = await supabase.storage.from("project-files").upload(filePath, compressed);
       if (error) { console.error("Upload error:", error); continue; }
       uploaded.push({ id: Date.now().toString(), url: filePath, filename: image.name });

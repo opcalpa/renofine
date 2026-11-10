@@ -19,6 +19,7 @@ import type { ContextualTip } from "@/lib/contextualTips";
 import { DEFAULT_COST_CENTERS } from "@/lib/costCenters";
 import { parseLocalDate, formatLocalDate } from "@/lib/dateUtils";
 import { useToast } from "@/hooks/use-toast";
+import { useCanUploadFiles } from "@/hooks/useCanUploadFiles";
 import { ChecklistsSection } from "../ChecklistsSection";
 import { TaskRoomOnPlan } from "../TaskRoomOnPlan";
 import { type Task, type TaskRoom, taskRoomIdList } from "../types";
@@ -68,6 +69,7 @@ export function OverviewTab({
 }: OverviewTabProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const canUpload = useCanUploadFiles(projectId);
   const photoGalleryRef = useRef<EntityPhotoGalleryHandle>(null);
   // Hidden fields stay visible while they hold content — nothing disappears silently
   const showField = (key: string, hasContent: boolean) => (fieldPrefs[key] ?? true) || hasContent;
@@ -213,7 +215,7 @@ export function OverviewTab({
 
       {/* Only when the gallery below is actually mounted — else the ref is null
           and the quick button would no-op (gallery hidden via field prefs) */}
-      {showField("photos", photoCount > 0) && mobileQuickActions}
+      {canUpload && showField("photos", photoCount > 0) && mobileQuickActions}
 
       {tips.length > 0 && <TipList tips={tips} onDismiss={dismissTip} maxTips={1} compact />}
 

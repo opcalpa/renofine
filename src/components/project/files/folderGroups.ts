@@ -38,6 +38,7 @@ const APP_FOLDERS = new Set([
   "worker-instructions",
   "floor-plans",
   "uploads",
+  "room-items",
 ]);
 
 /** Readable names for the app's folders. Anything not listed keeps its name. */
@@ -61,6 +62,7 @@ const APP_LABELS: Record<string, { key: string; fallback: string }> = {
   "worker-instructions": { key: "files.groups.workerInstructions", fallback: "Arbetsinstruktioner" },
   "floor-plans": { key: "files.groups.floorPlans", fallback: "Planritningar" },
   uploads: { key: "files.groups.uploads", fallback: "Uppladdningar" },
+  "room-items": { key: "files.groups.roomItemImages", fallback: "Bilder på rumsobjekt" },
 };
 
 /** The person's typed folders, in the order the document catalog lists them. */

@@ -1539,7 +1539,8 @@
       "workerInstructions": "Work instructions",
       "floorPlans": "Floor plans",
       "uploads": "Uploads",
-      "sortLoose": "Sortieren →"
+      "sortLoose": "Sortieren →",
+      "roomItemImages": "Bilder von Raumobjekten"
     },
     "selectAll": "Select all",
     "columns": "Columns",

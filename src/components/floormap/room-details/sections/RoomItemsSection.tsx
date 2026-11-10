@@ -123,7 +123,7 @@ export function RoomItemsSection({ roomId, projectId, onPlaceOnPlan }: RoomItems
     setUploadingImage(true);
     try {
       const ext = file.name.split(".").pop();
-      const path = `room-items/${projectId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const path = `projects/${projectId}/room-items/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error: upErr } = await supabase.storage.from("project-files").upload(path, file);
       if (upErr) throw upErr;
       setEditor((prev) => ({ ...prev, imageUrl: path }));
