@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: storage-upload-view-2026-11-09
-status: todo
+status: done
 priority: P2
 tags: [security, supabase, rls]
 created: 2026-11-09
@@ -49,7 +49,25 @@ logga in som `view`-delad och kör `supabase.storage.from('project-files').uploa
 **Krav före produktion:** Calles ok i sessionen (en vidarebefordran från en annan session räknas inte), och bevis före och efter för
 alla roller mot tabellen, inte funktionen: ägare, delad `edit`, `upload`, `view`, `none`, utomstående, anon. Pröva INSERT i
 projektroten och i ritningens mapp, plus att SELECT, UPDATE och DELETE inte ändras. Samma rutin som storage-rls-cpu-2026-11-09.
-Rör: `supabase/migrations/<ny>.sql`, ev. `src/components/floormap/UnderlayPicker.tsx`.
+
+### Läge 2026-11-10 (klart, Calles ok i sessionen)
+Beslut (Calle 9–10 nov): `view` lägger inga filer, inte heller ritningens bakgrund; men foton i samtal går (`projects/<id>/comment-images/`
+och `dm-images/`: arbetets tråd, chatten, direktmeddelanden), för en kund skriver i tråden. Den som arbetar i projektet (ändra arbeten,
+logga inköp, ändra ritningen) får `upload`, för foton på arbeten och kvitton på inköp styrs i appen av den rätten, inte av filrätten.
+**Gjort:** migration `20261109150000` i prod: INSERT = ägaren + `upload`/`edit` via `my_upload_project_ids(false)` som initplan, plus
+`view` i samtalsmapparna (`my_upload_project_ids(true)`); läsregeln (`my_file_project_ids`, `user_can_view_project_files`) läser
+`upload` också, stegen är none < view < upload < edit; 6 delningar `view` → `upload` (5 underentreprenörer på demot, Calles
+rfq_builder i Rindögatan 27, den sista sedan → `edit` på Calles ok). Förinställningarna (TeamManagement `contractor`, invite-wizardens
+UE utan ekonomi) ger `upload`. Appen: `useCanUploadFiles` frågar samma funktion och döljer fotoknappen i EntityPhotoGallery (bl.a.
+kundens arbetskort) och rummets PhotoSection för den som bara får se.
+**Bevis:** i rullad transaktion före/efter och live, sju roller × sex sökvägar (rot, ritningens mapp, comment-images, dm-images,
+task-photos, demot) plus läs/ändra/ta bort: bara `view` ändras (rot och ritning nej, samtal ja) och `upload` (ser och lägger).
+Svep 14 000 par profil × mapp: förlorat = bara de tre `view`-kunderna i rot och ritning; inget annat. Riktiga API:t med Pro-kontot och
+ett andra testkonto delat view/upload/edit: samma utfall, knappfrågan stämmer. Security advisors: en ny rad av samma slag som
+`my_file_project_ids` (security definer körbar av inloggade, avsiktligt). e2e planner-underlay 7/7 seriellt (3 föll parallellt, lasten).
+**Kvar, fynd ej ändrat:** `GeneralCommentInput` laddar till `comment-images/` utan `projects/<id>/`, och RoomItemsSection till
+`room-items/<id>/`, PhotoSection utan projekt till `room-attachments/`: de nekas för alla sedan 6 nov (bara `projects/` får skrivas).
+OverviewTab:s kamerasnabbknapp gör inget när galleriet döljer uppladdningen (rör bara den som ser arbetskortet med `view`).
 
 ---
 id: pages-skip-prose-2026-11-09

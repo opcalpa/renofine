@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { PhotoCarousel } from "@/components/ui/photo-carousel";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { signRows } from "@/lib/fileUrl";
+import { useCanUploadFiles } from "@/hooks/useCanUploadFiles";
 
 interface Photo {
   id: string;
@@ -77,6 +78,7 @@ export const EntityPhotoGallery = forwardRef<EntityPhotoGalleryHandle, EntityPho
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const sourceOptions = getSourceOptions(entityType);
+  const canUpload = useCanUploadFiles(projectId);
 
   useImperativeHandle(ref, () => ({ openCamera: () => cameraInputRef.current?.click() }), []);
 
@@ -315,6 +317,7 @@ export const EntityPhotoGallery = forwardRef<EntityPhotoGalleryHandle, EntityPho
         </div>
       </div>
 
+      {canUpload && (
       <div>
         <input
           ref={cameraInputRef}
@@ -366,6 +369,7 @@ export const EntityPhotoGallery = forwardRef<EntityPhotoGalleryHandle, EntityPho
           </PopoverContent>
         </Popover>
       </div>
+      )}
 
       {/* Classification prompt for newly uploaded photos */}
       {unclassifiedPhotos.length > 0 && sourceOptions && (

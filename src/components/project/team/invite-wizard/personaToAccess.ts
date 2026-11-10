@@ -104,7 +104,8 @@ export function personaToAccess(
   return {
     ...base,
     purchases: "view", // Can see (own only) but not log.
-    files: scope.rule === "assigned" ? "view" : "upload",
+    // Still edits jobs, so adds photos to them: an upload, which view may not do (20261109150000).
+    files: "upload",
   };
 }
 

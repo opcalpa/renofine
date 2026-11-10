@@ -150,7 +150,8 @@ const ROLE_TEMPLATES: Record<string, { access: FeatureAccess }> = {
       overview: "view",
       teams: "none",
       budget: "none",
-      files: "view",
+      // Photos on jobs and receipts on purchases are uploads: view would be refused by storage (20261109150000).
+      files: "upload",
     },
   },
   project_manager: {

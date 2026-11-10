@@ -28,6 +28,7 @@ import { compressImage } from "@/lib/compressImage";
 import { useTranslation } from "react-i18next";
 import type { Photo } from "./types";
 import { signRows } from "@/lib/fileUrl";
+import { useCanUploadFiles } from "@/hooks/useCanUploadFiles";
 
 // Pinterest Logo SVG
 const PinterestLogo = ({ className }: { className?: string }) => (
@@ -63,6 +64,8 @@ export function PhotoSection({ roomId, showPinterest = false }: PhotoSectionProp
   // Carousel state
   const [carouselOpen, setCarouselOpen] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
+
+  const canUpload = useCanUploadFiles(projectId);
 
   // Fetch project_id for correct storage path
   useEffect(() => {
@@ -380,6 +383,8 @@ export function PhotoSection({ roomId, showPinterest = false }: PhotoSectionProp
   return (
     <div className="space-y-3">
       {/* Add photo — single button with dropdown */}
+      {canUpload && (
+      <>
       <input
         type="file"
         id="photo-camera"
@@ -398,7 +403,10 @@ export function PhotoSection({ roomId, showPinterest = false }: PhotoSectionProp
         className="hidden"
         disabled={uploading}
       />
+      </>
+      )}
       <div className="flex gap-2">
+        {canUpload && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -422,6 +430,7 @@ export function PhotoSection({ roomId, showPinterest = false }: PhotoSectionProp
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        )}
 
         {/* Pinterest — only for homeowners */}
         {showPinterest && (
