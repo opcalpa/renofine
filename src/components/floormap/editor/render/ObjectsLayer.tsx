@@ -43,6 +43,7 @@ import { isHiddenOnPlan, planCategory } from '../planLayers';
 import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
 import { asHiddenPrims, standsOnFloorSheet } from '../objects/underFloor';
+import { finishLabelSpans, type FinishLabelSpan } from './finishLabels';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -234,7 +235,9 @@ const ObjectShape: React.FC<{
    * When set it wins over the symbol, so underFloor only matters where no hidden line applies.
    */
   hiddenLine?: 'dashed' | 'silent' | null;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null }) => {
+  /** The row's one finish text (finishLabels): null = a neighbour in the row writes it. */
+  finishLabel?: FinishLabelSpan | null;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -370,11 +373,11 @@ const ObjectShape: React.FC<{
       })()}
       {/* Per-object finish (P2): the colour/material instruction reads right
           on the drawing — "vit", "NCS S 3005-G80Y", "ek". */}
-      {!hiddenLine && typeof shape.metadata?.finishColor === 'string' && shape.metadata.finishColor && (
+      {!hiddenLine && finishLabel !== null && typeof shape.metadata?.finishColor === 'string' && shape.metadata.finishColor && (
         <Text
-          x={-w / 2 - 60 / zoom}
+          x={(finishLabel?.offset ?? 0) - (finishLabel?.width ?? w) / 2 - 60 / zoom}
           y={d / 2 + 4 / zoom}
-          width={w + 120 / zoom}
+          width={(finishLabel?.width ?? w) + 120 / zoom}
           align="center"
           text={shape.metadata.finishColor}
           fontSize={9 / zoom}
@@ -570,6 +573,16 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const links = switchLinks(objects);
   const lone = new Set(onElectricalSheet ? [...links.loneLights, ...links.loneSwitches] : []);
   const under = new Set(worktops.flatMap((w) => w.ids).filter((id) => !selected.has(id)));
+  const finishSpans = finishLabelSpans(
+    objects.flatMap((s) => {
+      const label = s.metadata?.finishColor;
+      const fp = objectFootprintWorld(s);
+      if (typeof label !== 'string' || !label || !fp || dashedHere(s)) return [];
+      const { center, rotation } = objectPlacement(s);
+      return [{ id: s.id, label, cx: center.x, cy: center.y, rotation, w: fp.w, d: fp.d }];
+    }),
+    mmToWorld(30),
+  );
   const drawObject = (shape: FloorMapShape) => (
     <ObjectShape
       key={shape.id}
@@ -587,6 +600,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       underFloor={onFloorSheet && standsOnFloorSheet(shape)}
       muted={phasing && phaseOfObject(shape) === 'existing'}
       hiddenLine={dashedHere(shape) ? (under.has(shape.id) ? 'silent' : 'dashed') : null}
+      finishLabel={finishSpans.get(shape.id)}
     />
   );
 
