@@ -218,6 +218,51 @@ function sorted(v: unknown): unknown {
   return v;
 }
 
+// A purchase is asked about once. On 5 nov (drift) "vi behöver köpa 12 kvm klinker till badrummet" gave
+// create_purchase (klinker, 12 kvm) AND an unknown "klinker till badrummet": the user was asked about what was
+// already proposed. An unknown that reports no work (no taskTitle, not done) and names the item a purchase in
+// the same answer buys is that purchase again, so it is dropped. An unknown about work stays.
+const PURCHASE_FILLER = new Set(["till", "från", "behöver", "måste", "köpa", "köper", "beställa", "också", "need", "buy", "order", "also", "with"]);
+
+export function dropUnknownRepeatingAPurchase(proposals: Json[]): Json[] {
+  const words = (text: unknown) => String(text ?? "").toLowerCase().match(/[\p{L}]{4,}/gu) ?? [];
+  const items = proposals
+    .map((p) => p.action as Json)
+    .filter((a) => a?.type === "create_purchase")
+    .flatMap((a) => words(a.item).map((w) => w.slice(0, 5)));
+  if (!items.length) return proposals;
+  return proposals.filter((p) => {
+    const a = p.action as Json;
+    if (a?.type !== "unknown" || a.workDone === true || (typeof a.taskTitle === "string" && a.taskTitle.trim())) return true;
+    // Only when the unknown is the purchase: its item, plus at most one other word (the room). A note that
+    // also says something else ("…klinker, och garaget läcker") keeps its question.
+    const own = words(a.rawText).filter((w) => !PURCHASE_FILLER.has(w));
+    const rest = own.filter((w) => !items.includes(w.slice(0, 5)));
+    return !(own.length > rest.length && rest.length <= 1);
+  });
+}
+
+// A room is created only when the note asks for it, not because a place was named in a note the model
+// did not understand. Grinden 5 nov 12.29: "Jag fixade taket på garaget och dubbelgaraget" (a project
+// without those rooms) gave unknown AND create_room Garage + Dubbelgarage at 0.9; with Autopilot a lone
+// create_room that sure is applied untouched. A create_room whose name the same answer's unknown names
+// is that unknown's place, not a room the user asked for, so it is dropped and the question stays.
+export function dropRoomsTheUnknownNames(proposals: Json[]): Json[] {
+  const unknownWords = proposals
+    .map((p) => p.action as Json)
+    .filter((a) => a?.type === "unknown")
+    .flatMap((a) => String(a.rawText ?? "").toLowerCase().match(/[\p{L}]{4,}/gu) ?? []);
+  if (!unknownWords.length) return proposals;
+  return proposals.filter((p) => {
+    const a = p.action as Json;
+    if (a?.type !== "create_room") return true;
+    const name = String(a.name ?? "").toLowerCase().trim();
+    if (name.length < 4) return true;
+    const stem = name.slice(0, Math.min(5, name.length));
+    return !unknownWords.some((w) => w.startsWith(stem));
+  });
+}
+
 // "Förstår inte" is for work NO task covers. When the model answers unknown but
 // names two or more existing tasks as candidates, the note is a choice between
 // them ("klar med spacklingen i ett av rummen", 3 of 5 runs on 5 nov). Unknown

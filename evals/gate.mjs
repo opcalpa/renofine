@@ -10,6 +10,9 @@
 // structure) never bend. Soft ones sit under the lowest measured value with a
 // margin, so a red gate means the model got worse, not that it had a bad day.
 //
+// A suite red only on soft thresholds is run up to twice more; it is red when
+// two of three runs are (see judged()). Hard ones are red on the first run.
+//
 // Usage: node evals/gate.mjs [router,extraction,checklist]
 
 import { spawn } from "node:child_process";
@@ -93,6 +96,25 @@ function evaluate({ name, code, out }) {
   return { name, ok: rows.every((r) => r.ok), rows, file: saved[1], out };
 }
 
+// A hard check (errors, invented ids, critical, structure) never bends: red once is red.
+const HARD = new Set(["errors", "invented ids", "critical", "structure"]);
+
+// The model answers a case differently from run to run: on 5 nov the same code was red at 12.29
+// (unknown-garage, taulant-north-star) and green at 12.32. So a suite red only on soft checks is run
+// twice more, and the gate says red when two of the three runs are red. Costs money only when red.
+async function judged(name) {
+  const first = evaluate(await runSuite(name));
+  if (first.ok || first.rows.some((r) => !r.ok && HARD.has(r.label)) || !first.rows.length) return first;
+  const runs = [first];
+  for (let i = 0; i < 2 && runs.filter((r) => !r.ok).length < 2 && runs.filter((r) => r.ok).length < 2; i++) {
+    console.log(`   ${name}: red on a soft check, running again (${i + 2}/3)`);
+    runs.push(evaluate(await runSuite(name)));
+  }
+  const red = runs.filter((r) => !r.ok).length;
+  const shown = red >= 2 ? runs.find((r) => !r.ok) : runs.find((r) => r.ok);
+  return { ...shown, ok: red < 2, note: `${runs.length - red} of ${runs.length} runs green` };
+}
+
 function fmt(v) {
   return Number.isInteger(v) ? String(v) : v.toFixed(2);
 }
@@ -104,7 +126,7 @@ async function main() {
   if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not set");
 
   console.log(`Eval gate: ${wanted.join(", ")} (deterministic, no judge)\n`);
-  const results = (await Promise.all(wanted.map(runSuite))).map(evaluate);
+  const results = await Promise.all(wanted.map(judged));
 
   for (const r of results) {
     console.log(`${r.ok ? "✅" : "❌"} ${r.name}${r.note ? `: ${r.note}` : ""}`);

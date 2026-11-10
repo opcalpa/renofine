@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes, dropIdenticalProposals, unknownWithCandidatesToPick } from '../../supabase/functions/_shared/routerTool';
+import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes, dropIdenticalProposals, dropUnknownRepeatingAPurchase, dropRoomsTheUnknownNames, unknownWithCandidatesToPick } from '../../supabase/functions/_shared/routerTool';
 
 const ctx = {
   rooms: [{ id: 'r-bath', name: 'Badrum' }],
@@ -99,4 +99,32 @@ test('unknown naming two existing tasks becomes a pick between them', () => {
   assert.deepEqual(notDone[0].action, { type: 'unknown', rawText: 'x', reason: 'y' });
   const noTask = unknownWithCandidatesToPick([{ summary: 's', candidateTaskIds: [], action: { type: 'unknown', rawText: 'x', reason: 'y', taskTitle: 'Golvvärme', workDone: true } }], ids);
   assert.equal((noTask[0].action as { taskTitle?: string }).taskTitle, 'Golvvärme');
+});
+
+test('an unknown that only repeats a purchase in the same answer is dropped', () => {
+  const buy = { summary: '', action: { type: 'create_purchase', roomId: 'r-bath', item: 'Klinker', quantity: 12, unit: 'kvm' } };
+  const same = { summary: '', action: { type: 'unknown', rawText: 'klinker till badrummet', reason: 'oklart' } };
+  assert.deepEqual(dropUnknownRepeatingAPurchase([buy, same]), [buy]);
+});
+
+test('an unknown that says something more, or reports work, stays beside the purchase', () => {
+  const buy = { summary: '', action: { type: 'create_purchase', roomId: null, item: 'klinker', quantity: null, unit: null } };
+  const more = { summary: '', action: { type: 'unknown', rawText: 'klinker, och garaget läcker', reason: 'oklart' } };
+  const work = { summary: '', action: { type: 'unknown', rawText: 'lade klinker i hallen', reason: '', taskTitle: 'Klinker hall' } };
+  const other = { summary: '', action: { type: 'unknown', rawText: 'taket på garaget', reason: '' } };
+  assert.equal(dropUnknownRepeatingAPurchase([buy, more, work, other]).length, 4);
+});
+
+test('a room the unknown names in the same answer is not created', () => {
+  const q = { summary: '', action: { type: 'unknown', rawText: 'Jag fixade taket på garaget och dubbelgaraget idag', reason: '' } };
+  const g = { summary: '', action: { type: 'create_room', name: 'Garage' } };
+  const d = { summary: '', action: { type: 'create_room', name: 'Dubbelgarage' } };
+  assert.deepEqual(dropRoomsTheUnknownNames([q, g, d]), [q]);
+});
+
+test('a room asked for stays, with or without an unknown about something else', () => {
+  const room = { summary: '', action: { type: 'create_room', name: 'Gästrum' } };
+  const other = { summary: '', action: { type: 'unknown', rawText: 'vad kostar kakel', reason: '' } };
+  assert.deepEqual(dropRoomsTheUnknownNames([room]), [room]);
+  assert.deepEqual(dropRoomsTheUnknownNames([room, other]), [room, other]);
 });
