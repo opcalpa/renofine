@@ -13,7 +13,7 @@ import { rowToShape, type ShapeRow } from '@/components/floormap/utils/shapeRow'
 import { migrateShapes } from '@/components/floormap/editor/migration/migrateShapes';
 import { calculateFitToContent } from '@/components/floormap/canvas/utils/fitToContent';
 
-export default function WorkerPlanCanvas({ rows, roomId }: { rows: ShapeRow[]; roomId: string }) {
+export default function WorkerPlanCanvas({ rows, roomId }: { rows: ShapeRow[]; roomId: string | null }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -31,7 +31,7 @@ export default function WorkerPlanCanvas({ rows, roomId }: { rows: ShapeRow[]; r
   }, []);
 
   useLayoutEffect(() => {
-    const room = rows.find((r) => r.shape_type === 'room' && r.room_id === roomId);
+    const room = roomId ? rows.find((r) => r.shape_type === 'room' && r.room_id === roomId) : undefined;
     const planId = room?.plan_id ?? rows[0]?.plan_id;
     if (!planId) return;
     const shapes = migrateShapes(rows.filter((r) => r.plan_id === planId).map(rowToShape));
@@ -41,7 +41,7 @@ export default function WorkerPlanCanvas({ rows, roomId }: { rows: ShapeRow[]; r
     store.setShapes(shapes);
     store.setCurrentPlanId(planId);
     store.setLoadedPlanId(planId);
-    const roomShape = shapes.find((s) => s.type === 'room' && s.roomId === roomId);
+    const roomShape = roomId ? shapes.find((s) => s.type === 'room' && s.roomId === roomId) : undefined;
     store.setSelectedShapeIds(roomShape ? [roomShape.id] : []);
     setReady(true);
     return () => {

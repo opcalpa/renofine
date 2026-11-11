@@ -79,7 +79,7 @@ export function WorkerInstructionsView({
   useEffect(() => {
     useWorkerPlan.getState().setRows(data?.planRows ?? null);
   }, [data?.planRows]);
-  useEffect(() => () => useWorkerPlan.setState({ rows: null, openRoomId: null }), []);
+  useEffect(() => () => useWorkerPlan.setState({ rows: null, isOpen: false, openRoomId: null }), []);
 
   useEffect(() => {
     loadData();

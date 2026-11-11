@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Map as MapIcon } from "lucide-react";
-import { useWorkerPlan, usePlanHasRoom } from "./workerPlanStore";
+import { useWorkerPlan, usePlanHasRoom, usePlanExists } from "./workerPlanStore";
 import { RoomMiniMap } from "./RoomMiniMap";
 import { WallElevationMiniView } from "./WallElevationMiniView";
 import { numberedInstructions, type PlanNote } from "./instructionNumbers";
@@ -36,6 +36,8 @@ interface RoomObjectViewsProps {
   /** Worker token — enables "ask a question" on tapped objects (W3). */
   token?: string;
   className?: string;
+  /** A job without a room: the whole plan, every room's instructions, nothing highlighted. */
+  wholePlan?: boolean;
 }
 
 export function RoomObjectViews({
@@ -50,24 +52,29 @@ export function RoomObjectViews({
   planNotes,
   token,
   className,
+  wholePlan = false,
 }: RoomObjectViewsProps) {
   const { t } = useTranslation();
   const planHasRoom = usePlanHasRoom(highlightRoomId);
+  const planExists = usePlanExists();
   const openPlan = useWorkerPlan((s) => s.open);
+  const inScope = (roomId: string | null) => wholePlan || roomId === highlightRoomId;
 
+  // The wall view is one room's walls; a whole-job sheet is the plan.
   const hasWall =
-    (wallObjects || []).some((o) => o.roomId === highlightRoomId) ||
-    (wallNotes || []).some((n) => n.roomId === highlightRoomId) ||
-    (wallSurfaces || []).some((s) => s.roomId === highlightRoomId);
+    !wholePlan &&
+    ((wallObjects || []).some((o) => o.roomId === highlightRoomId) ||
+      (wallNotes || []).some((n) => n.roomId === highlightRoomId) ||
+      (wallSurfaces || []).some((s) => s.roomId === highlightRoomId));
   const hasFloor =
     (shapes && shapes.length > 0) ||
-    (floorObjects || []).some((o) => o.roomId === highlightRoomId);
+    (floorObjects || []).some((o) => inScope(o.roomId));
 
   const [view, setView] = useState<"floor" | "wall">("floor");
   // The instructions read in the worker's language; one tap shows them as they were written.
   const [original, setOriginal] = useState(false);
   // Written instructions as numbers on the drawing and a list under it, in the worker's language.
-  const instructions = numberedInstructions(highlightRoomId, floorObjects, wallObjects);
+  const instructions = numberedInstructions(wholePlan ? null : highlightRoomId, floorObjects, wallObjects);
   const translated = instructions.some((i) => i.original) || (planNotes ?? []).some((p) => p.translatedText);
   const numbers = new Map(instructions.map((i) => [i.id, i.n]));
   // Force the only available view when one layer is empty.
@@ -100,10 +107,10 @@ export function RoomObjectViews({
         </div>
       )}
 
-      {planHasRoom && highlightRoomId && (
+      {((planHasRoom && highlightRoomId) || (wholePlan && planExists)) && (
         <button
           type="button"
-          onClick={() => openPlan(highlightRoomId)}
+          onClick={() => openPlan(wholePlan ? null : highlightRoomId)}
           className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border text-sm font-medium"
           data-testid="worker-open-plan"
         >
@@ -115,7 +122,7 @@ export function RoomObjectViews({
       {active === "floor" ? (
         <RoomMiniMap
           shapes={shapes}
-          highlightRoomId={highlightRoomId}
+          highlightRoomId={wholePlan ? null : highlightRoomId}
           backgroundImage={backgroundImage}
           objects={floorObjects}
           numbers={numbers}
@@ -149,7 +156,16 @@ export function RoomObjectViews({
             <li key={`plan-${i}`} className="flex gap-2">
               <span className="w-4 shrink-0" />
               <span>
-                <span className="text-muted-foreground">{p.kind === "room" ? t("worker.planNoteRoom", "Rummet") : t("worker.planNoteWall", "Vägg")}: </span>
+                <span className="text-muted-foreground">
+                  {p.place
+                    ? p.kind === "room"
+                      ? p.place
+                      : t("worker.planNoteWallIn", "Vägg i {{room}}", { room: p.place })
+                    : p.kind === "room"
+                      ? t("worker.planNoteRoom", "Rummet")
+                      : t("worker.planNoteWall", "Vägg")}
+                  :{" "}
+                </span>
                 <span className="whitespace-pre-wrap">{(!original && p.translatedText) || p.text}</span>
               </span>
             </li>

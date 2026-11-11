@@ -237,12 +237,19 @@ serve(async (req) => {
         name: roomNames[s.room_id as string] || null,
       }));
 
+    // A job without a room is the whole job (kilen 11 nov: "Renovering enligt ritningen" reached the worker
+    // without the drawing): its worker gets every room on the plan, their instructions, and the plan itself.
+    const wholeJob = (tasks || []).some((t) => !t.room_id);
+    const drawingRoomIds: string[] = wholeJob
+      ? [...new Set([...(roomIds as string[]), ...floorPlanShapes.map((r) => r.roomId as string | null).filter(Boolean) as string[]])]
+      : (roomIds as string[]);
+
     // 5b2. The whole plan the worker's rooms are on, as the planner stores it (avskalningen kort 7, Carl
     // 5 nov: hela planen, hans rum markerade). The page draws it with the planner's own canvas, read-only.
     // Raw rows: the client converts units itself (rowToShape), so no inWorldUnits here.
     const workerPlanIds = [...new Set(
       (floorShapes || [])
-        .filter((s) => s.shape_type === "room" && s.plan_id && roomIds.includes(s.room_id as string))
+        .filter((s) => s.shape_type === "room" && s.plan_id && drawingRoomIds.includes(s.room_id as string))
         .map((s) => s.plan_id as string),
     )];
     let planRows: unknown[] = [];
@@ -345,12 +352,12 @@ serve(async (req) => {
       width: number;
       height: number;
     }> = [];
-    if (roomIds.length > 0) {
+    if (drawingRoomIds.length > 0) {
       const { data: items } = await sb
         .from("room_items")
         .select("id, room_id, task_id, category, subtype, title, install_status, detail, floor_map_shape_id")
         .eq("project_id", tokenRecord.project_id)
-        .in("room_id", roomIds)
+        .in("room_id", drawingRoomIds)
         .not("floor_map_shape_id", "is", null);
 
       const objShapeIds = [
@@ -416,7 +423,7 @@ serve(async (req) => {
         .from("floor_map_shapes")
         .select("id, room_id, shape_data, schema_version")
         .eq("project_id", tokenRecord.project_id)
-        .in("room_id", roomIds)
+        .in("room_id", drawingRoomIds)
         .in("shape_type", ["freehand", "symbol"])
         .not("plan_id", "is", null)
         .then(inWorldUnits);
@@ -476,7 +483,7 @@ serve(async (req) => {
     let wallNotes: ReturnType<typeof extractWallInstructions>["wallNotes"] = [];
     // Each wall face's band and paint, as a line in the room's instructions ("Vägg mot Kök: kakel till 2 050 mm").
     let wallFinishes: ReturnType<typeof extractWallSideFinishes> = [];
-    if (roomIds.length > 0) {
+    if (drawingRoomIds.length > 0) {
       const { data: extraShapes } = await sb
         .from("floor_map_shapes")
         .select("id, shape_type, shape_data, schema_version")
@@ -484,12 +491,12 @@ serve(async (req) => {
         .in("shape_type", ["wall", "text"])
         .then(inWorldUnits);
 
-      const wallRoom = resolveWallRooms(extraShapes || [], floorPlanShapes, roomIds as string[]);
+      const wallRoom = resolveWallRooms(extraShapes || [], floorPlanShapes, drawingRoomIds);
       ({ wallSurfaces, wallNotes } = extractWallInstructions(extraShapes || [], wallRoom));
       wallFinishes = extractWallSideFinishes(
         extraShapes || [],
         floorPlanShapes.map((r) => ({ ...r, name: typeof r.name === "string" ? r.name : null })),
-        roomIds as string[]
+        drawingRoomIds
       );
       // A wall's written instruction (Väggdetaljer → Instruktion), in the room it faces.
       for (const w of extraShapes || []) {
@@ -807,6 +814,31 @@ serve(async (req) => {
       }
     }
 
+    // The whole job's instructions from the drawing: every room's and wall's, each named by its room.
+    const wholePlanNotes = wholeJob
+      ? drawingRoomIds.flatMap((id) =>
+          (planNotesByRoom[id] || []).map((n) => ({ ...n, place: roomTranslationsMap[id]?.name || roomNames[id] || null })))
+      : [];
+    const wholePlanRoom = wholeJob && floorPlanShapes.length > 0
+      ? {
+          name: "",
+          description: null,
+          wallColor: null,
+          ceilingColor: null,
+          trimColor: null,
+          wallSpec: null,
+          floorSpec: null,
+          ceilingSpec: null,
+          joinerySpec: null,
+          dimensions: null,
+          ceilingHeightMm: null,
+          photos: [],
+          materials: [],
+          planNotes: wholePlanNotes,
+          wholePlan: true,
+        }
+      : null;
+
     // 7. Assemble response (use translations when available)
     const workerTasks = (tasks || []).map((task) => {
       const room = task.room_id ? roomsMap[task.room_id] as Record<string, unknown> | undefined : null;
@@ -866,7 +898,7 @@ serve(async (req) => {
               materials: materialsByRoom[room.id] || [],
               planNotes: planNotesByRoom[room.id] || [],
             }
-          : null,
+          : task.room_id ? null : wholePlanRoom,
       };
     });
 

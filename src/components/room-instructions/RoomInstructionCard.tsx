@@ -143,7 +143,10 @@ export function RoomInstructionCard({
         </div>
         {/* "Utan rum" as a room title read like an error (blind review 8 nov). */}
         <h2 className="rf-display text-3xl leading-none text-[var(--rf-ink)]">
-          {room.name || t("worker.noRoomHeading", "Not in a particular room")}
+          {room.name ||
+            (room.wholePlan
+              ? t("worker.wholeJobHeading", "Hela jobbet")
+              : t("worker.noRoomHeading", "Not in a particular room"))}
         </h2>
         {room.dimensions && (
           <div className="flex items-center gap-3 text-xs text-[var(--rf-fg-muted)]">
@@ -162,7 +165,7 @@ export function RoomInstructionCard({
       </div>
 
       {/* Floor plan + wall instruction views */}
-      {room.id !== "__none__" &&
+      {(room.id !== "__none__" || room.wholePlan) &&
         ((floorPlanShapes && floorPlanShapes.length > 0) ||
           (floorPlanObjects || []).some((o) => o.roomId === room.id) ||
           (wallObjects || []).some((o) => o.roomId === room.id) ||
@@ -179,6 +182,7 @@ export function RoomInstructionCard({
             ceilingHeightMm={room.dimensions?.ceiling_height_mm ?? null}
             token={token}
             className="rounded-lg border"
+            wholePlan={room.wholePlan}
           />
         )}
 

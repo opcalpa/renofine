@@ -70,6 +70,8 @@ interface WorkerRoom {
   name: string;
   /** The room's and its walls' instructions from the drawing. */
   planNotes?: PlanNote[];
+  /** A job without a room: the room is the whole plan. */
+  wholePlan?: boolean;
   wallSpec: WallSpec | null;
   floorSpec: FloorSpec | null;
   ceilingSpec: CeilingSpec | null;
@@ -294,6 +296,7 @@ export function WorkerTaskCard({
                 wallSurfaces={wallSurfaces}
                 wallNotes={wallNotes}
                 planNotes={task.room.planNotes}
+                wholePlan={!task.roomId && !!task.room.wholePlan}
                 ceilingHeightMm={ceilingH}
                 token={token}
                 className="rounded"

@@ -1243,12 +1243,15 @@
       "hint": "Jūsų patalpa pažymėta. Suimkite pirštais, kad padidintumėte, tempkite, kad perkeltumėte.",
       "close": "Uždaryti",
       "loading": "Brėžinys įkeliamas",
-      "open": "Atidaryti brėžinį"
+      "open": "Atidaryti brėžinį",
+      "hintWhole": "Visas brėžinys. Suimkite, kad padidintumėte, vilkite, kad perkeltumėte."
     },
     "viewRooms": "Patalpos",
     "viewList": "Sąrašas",
     "language": "Kalba",
     "tasksEyebrow": "DARBAI",
-    "noRoomHeading": "Nepriskirta patalpai"
+    "noRoomHeading": "Nepriskirta patalpai",
+    "planNoteWallIn": "Siena patalpoje {{room}}",
+    "wholeJobHeading": "Visas darbas"
   }
 }

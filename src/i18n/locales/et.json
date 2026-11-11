@@ -1241,12 +1241,15 @@
       "hint": "Sinu ruum on märgitud. Suumimiseks näpista, liigutamiseks lohista.",
       "close": "Sulge",
       "loading": "Joonis laadib",
-      "open": "Ava joonis"
+      "open": "Ava joonis",
+      "hintWhole": "Kogu joonis. Suumimiseks näpista, liigutamiseks lohista."
     },
     "viewRooms": "Ruumid",
     "viewList": "Nimekiri",
     "language": "Keel",
     "tasksEyebrow": "TÖÖD",
-    "noRoomHeading": "Pole seotud ruumiga"
+    "noRoomHeading": "Pole seotud ruumiga",
+    "planNoteWallIn": "Sein ruumis {{room}}",
+    "wholeJobHeading": "Kogu töö"
   }
 }

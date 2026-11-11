@@ -11,6 +11,8 @@ export interface PlanNote {
   text: string;
   /** The worker's language, when it is not the drawing's. */
   translatedText?: string | null;
+  /** The room it is in, on a whole-job sheet where notes from every room stand in one list. */
+  place?: string | null;
 }
 
 export interface NumberedInstruction {
@@ -22,8 +24,9 @@ export interface NumberedInstruction {
   original?: string;
 }
 
+/** `null` = the whole plan (a job without a room): every object with an instruction, in every room. */
 export function numberedInstructions(roomId: string | null, floor: FloorPlanObject[] = [], wall: WallObject[] = []): NumberedInstruction[] {
-  const has = (o: { roomId: string | null; notes: string | null }) => o.roomId === roomId && !!o.notes?.trim();
+  const has = (o: { roomId: string | null; notes: string | null }) => (roomId === null || o.roomId === roomId) && !!o.notes?.trim();
   const onFloor = floor.filter(has).sort((a, b) => a.y - b.y || a.x - b.x);
   const onWalls = wall.filter(has).sort((a, b) => a.wallId.localeCompare(b.wallId) || a.distanceFromWallStart - b.distanceFromWallStart);
   return [...onFloor, ...onWalls].map((o, i) => {

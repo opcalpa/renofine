@@ -30,6 +30,7 @@ export function groupWorkerTasksByRoom(
       photos?: Array<{ id: string; url: string; caption: string | null; source?: string }>;
       materials?: Array<{ id: string; name: string; quantity: number; unit: string; vendorName: string | null }>;
       planNotes?: PlanNote[];
+      wholePlan?: boolean;
     } | null;
     requiresCompletionPhoto?: boolean;
     startDate?: string | null;
@@ -87,6 +88,7 @@ export function groupWorkerTasksByRoom(
       tasks: rtasks,
       materials: room?.materials || [],
       planNotes: room?.planNotes || [],
+      wholePlan: key === "__none__" && !!room?.wholePlan,
       progress: {
         completed: totalItems > 0 ? completedItems : completedTasks,
         total: totalItems > 0 ? totalItems : rtasks.length,

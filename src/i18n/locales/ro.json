@@ -1242,12 +1242,15 @@
       "hint": "Camera ta este marcată. Ciupește pentru zoom, trage pentru a muta.",
       "close": "Închide",
       "loading": "Se încarcă planul",
-      "open": "Deschide planul"
+      "open": "Deschide planul",
+      "hintWhole": "Tot desenul. Ciupește pentru zoom, trage pentru a muta."
     },
     "viewRooms": "Camere",
     "viewList": "Listă",
     "language": "Limbă",
     "tasksEyebrow": "LUCRĂRI",
-    "noRoomHeading": "Fără o cameră anume"
+    "noRoomHeading": "Fără o cameră anume",
+    "planNoteWallIn": "Perete în {{room}}",
+    "wholeJobHeading": "Toată lucrarea"
   }
 }

@@ -8,20 +8,25 @@ import type { ShapeRow } from '@/components/floormap/utils/shapeRow';
 
 interface WorkerPlanState {
   rows: ShapeRow[] | null;
-  /** The room (rooms.id) the open plan centres on; null while closed. */
+  isOpen: boolean;
+  /** The room (rooms.id) the open plan centres on; null = the whole plan (a job without a room). */
   openRoomId: string | null;
   setRows: (rows: ShapeRow[] | null) => void;
-  open: (roomId: string) => void;
+  open: (roomId: string | null) => void;
   close: () => void;
 }
 
 export const useWorkerPlan = create<WorkerPlanState>((set) => ({
   rows: null,
+  isOpen: false,
   openRoomId: null,
   setRows: (rows) => set({ rows }),
-  open: (roomId) => set({ openRoomId: roomId }),
-  close: () => set({ openRoomId: null }),
+  open: (roomId) => set({ isOpen: true, openRoomId: roomId }),
+  close: () => set({ isOpen: false, openRoomId: null }),
 }));
+
+/** Whether a plan came with the link at all, so a whole-job card can offer to open it. */
+export const usePlanExists = () => useWorkerPlan((s) => !!s.rows?.length);
 
 /** Whether the plan holds this room, so its card can offer to open it. */
 export const usePlanHasRoom = (roomId: string | null) =>

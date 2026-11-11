@@ -94,5 +94,7 @@ export interface RoomInstruction {
   materials: RoomMaterial[];
   /** The room's and its walls' instructions from the drawing. */
   planNotes?: PlanNote[];
+  /** The tasks without a room are the whole job: their card shows the whole plan. */
+  wholePlan?: boolean;
   progress: { completed: number; total: number };
 }

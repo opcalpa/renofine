@@ -5272,13 +5272,16 @@
       "hint": "Twoje pomieszczenie jest zaznaczone. Rozsuń palce, aby powiększyć, przeciągnij, aby przesunąć.",
       "close": "Zamknij",
       "loading": "Ładowanie rysunku",
-      "open": "Otwórz rysunek"
+      "open": "Otwórz rysunek",
+      "hintWhole": "Cały rysunek. Uszczypnij, aby powiększyć, przeciągnij, aby przesunąć."
     },
     "viewRooms": "Pokoje",
     "viewList": "Lista",
     "language": "Język",
     "tasksEyebrow": "PRACE",
-    "noRoomHeading": "Bez konkretnego pomieszczenia"
+    "noRoomHeading": "Bez konkretnego pomieszczenia",
+    "planNoteWallIn": "Ściana w {{room}}",
+    "wholeJobHeading": "Całe zlecenie"
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",
