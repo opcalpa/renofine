@@ -5611,6 +5611,7 @@
     },
     "success": {
       "workerHeader": "Der Link ist bereit — teilen Sie ihn mit der Fachkraft.",
+      "workerAddedHeader": "Der Auftrag liegt jetzt im selben Link wie vorher. Hat die Person den Link schon, musst du ihn nicht erneut senden.",
       "copyLink": "Link kopieren",
       "copied": "Kopiert",
       "sendSms": "SMS senden",
@@ -8006,13 +8007,16 @@
       "hint": "Dein Raum ist markiert. Mit zwei Fingern zoomen, ziehen zum Verschieben.",
       "close": "Schließen",
       "loading": "Zeichnung wird geladen",
-      "open": "Zeichnung öffnen"
+      "open": "Zeichnung öffnen",
+      "hintWhole": "Die ganze Zeichnung. Zum Zoomen zusammenziehen, zum Verschieben ziehen."
     },
     "viewRooms": "Räume",
     "viewList": "Liste",
     "language": "Sprache",
     "tasksEyebrow": "ARBEITEN",
-    "noRoomHeading": "Keinem Raum zugeordnet"
+    "noRoomHeading": "Keinem Raum zugeordnet",
+    "planNoteWallIn": "Wand in {{room}}",
+    "wholeJobHeading": "Der ganze Auftrag"
   },
   "teamWorker": {
     "workers": "Arbeiter",

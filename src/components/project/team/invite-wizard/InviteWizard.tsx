@@ -32,7 +32,6 @@ interface InviteWizardProps {
   /** Existing pending invitation emails — lowercased. Used for dup-check. */
   existingInvitationEmails?: string[];
   /** Existing active worker contacts. */
-  existingWorkerContacts?: { emails: string[]; phones: string[] };
   /** Optional pre-fill for worker reinvite. */
   prefillWorker?: WorkerPrefill;
   onInviteSent?: () => void;
@@ -46,7 +45,6 @@ export function InviteWizard({
   projectId,
   existingMemberEmails = [],
   existingInvitationEmails = [],
-  existingWorkerContacts = { emails: [], phones: [] },
   prefillWorker,
   onInviteSent,
 }: InviteWizardProps) {
@@ -103,10 +101,6 @@ export function InviteWizard({
         projectId,
         existingMemberEmails: new Set(existingMemberEmails),
         existingInvitationEmails: new Set(existingInvitationEmails),
-        existingWorkerContacts: {
-          emails: new Set(existingWorkerContacts.emails),
-          phones: new Set(existingWorkerContacts.phones),
-        },
         replacesWorkerTokenId: prefillWorker?.replacesTokenId,
       });
 
@@ -382,10 +376,15 @@ function WorkerSuccess({ result, phone, email }: WorkerSuccessProps) {
       <div className="rounded-md border bg-emerald-50 dark:bg-emerald-950/30 p-3 text-emerald-900 dark:text-emerald-200">
         <div className="flex items-center gap-2 text-sm font-medium">
           <Check className="h-4 w-4" />
-          {t(
-            "inviteWizard.success.workerHeader",
-            "Länken är klar — dela den med arbetaren.",
-          )}
+          {result.addedToExistingLink
+            ? t(
+                "inviteWizard.success.workerAddedHeader",
+                "Jobbet ligger nu i samma länk som förut. Har hen redan länken behöver du inte skicka den igen.",
+              )
+            : t(
+                "inviteWizard.success.workerHeader",
+                "Länken är klar — dela den med arbetaren.",
+              )}
         </div>
       </div>
 

@@ -169,6 +169,7 @@
     },
     "success": {
       "workerHeader": "The link is ready — share it with the worker.",
+      "workerAddedHeader": "The job is now in the same link as before. If they already have the link, there is no need to send it again.",
       "copyLink": "Copy link",
       "copied": "Copied",
       "sendSms": "Send SMS",
@@ -8355,13 +8356,16 @@
       "hint": "Your room is marked. Pinch to zoom, drag to move.",
       "close": "Close",
       "loading": "Loading the drawing",
-      "open": "Open the drawing"
+      "open": "Open the drawing",
+      "hintWhole": "The whole drawing. Pinch to zoom, drag to move."
     },
     "viewRooms": "Rooms",
     "viewList": "List",
     "language": "Language",
     "tasksEyebrow": "TASKS",
-    "noRoomHeading": "Not in a particular room"
+    "noRoomHeading": "Not in a particular room",
+    "planNoteWallIn": "Wall in {{room}}",
+    "wholeJobHeading": "The whole job"
   },
   "teamWorker": {
     "workers": "Workers",

@@ -5611,6 +5611,7 @@
     },
     "success": {
       "workerHeader": "Le lien est prêt — partagez-le avec l'ouvrier.",
+      "workerAddedHeader": "Le travail est maintenant dans le même lien qu'avant. Si la personne a déjà le lien, inutile de le renvoyer.",
       "copyLink": "Copier le lien",
       "copied": "Copié",
       "sendSms": "Envoyer un SMS",
@@ -8006,13 +8007,16 @@
       "hint": "Votre pièce est marquée. Pincez pour zoomer, glissez pour déplacer.",
       "close": "Fermer",
       "loading": "Chargement du plan",
-      "open": "Ouvrir le plan"
+      "open": "Ouvrir le plan",
+      "hintWhole": "Tout le plan. Pincez pour zoomer, glissez pour déplacer."
     },
     "viewRooms": "Pièces",
     "viewList": "Liste",
     "language": "Langue",
     "tasksEyebrow": "TRAVAUX",
-    "noRoomHeading": "Pas dans une pièce précise"
+    "noRoomHeading": "Pas dans une pièce précise",
+    "planNoteWallIn": "Mur dans {{room}}",
+    "wholeJobHeading": "Tout le chantier"
   },
   "teamWorker": {
     "workers": "Ouvriers",

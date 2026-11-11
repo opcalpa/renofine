@@ -57,6 +57,8 @@ export interface WorkerSubmitResult {
   kind: "worker";
   tokenId: string;
   workerLink: string;
+  /** The person already had a link in this project; the job was added to it. */
+  addedToExistingLink: boolean;
 }
 
 export type SubmitResult = MemberSubmitResult | WorkerSubmitResult;
@@ -67,14 +69,12 @@ export interface SubmitContext {
   existingMemberEmails: Set<string>;
   /** Existing pending invitation emails (lowercased) for dup-check */
   existingInvitationEmails: Set<string>;
-  /** Active worker emails+phones for dup-check */
-  existingWorkerContacts: { emails: Set<string>; phones: Set<string> };
   /** Revoked worker token being re-invited — deleted once the new one is live. */
   replacesWorkerTokenId?: string;
 }
 
 export class DuplicateContactError extends Error {
-  kind: "active_member" | "pending_invitation" | "active_worker";
+  kind: "active_member" | "pending_invitation";
   constructor(kind: DuplicateContactError["kind"], message: string) {
     super(message);
     this.kind = kind;
@@ -195,22 +195,9 @@ async function submitWorker(
     throw new Error("Worker needs at least one assigned task");
   }
 
-  if (normalizedEmail && ctx.existingWorkerContacts.emails.has(normalizedEmail)) {
-    throw new DuplicateContactError(
-      "active_worker",
-      "En arbetare med denna e-post har redan en aktiv länk.",
-    );
-  }
-  // Normalize the existing set too — legacy rows may have been stored
-  // before normalization, so compare apples to apples.
-  const existingPhones = new Set(
-    Array.from(ctx.existingWorkerContacts.phones).map(normalizeSwedishPhone),
-  );
-  if (normalizedPhone && existingPhones.has(normalizedPhone)) {
-    throw new DuplicateContactError(
-      "active_worker",
-      "En arbetare med detta telefonnummer har redan en aktiv länk.",
-    );
+  const existing = await findActiveWorkerToken(ctx.projectId, normalizedEmail, normalizedPhone);
+  if (existing) {
+    return addJobToExistingLink(state, ctx, existing);
   }
 
   const { data: { user } } = await supabase.auth.getUser();
@@ -242,6 +229,73 @@ async function submitWorker(
 
   if (error) throw error;
 
+  await persistTaskInstructions(state, tokenRecord.id, ctx.projectId);
+  return finishWorkerLink(state, ctx, tokenRecord, false);
+}
+
+interface ActiveWorkerToken {
+  id: string;
+  token: string;
+  assigned_task_ids: string[];
+}
+
+/**
+ * The person's live link in this project, matched on email (any case) or phone
+ * (normalized). Sending a new job to someone who already has a link adds it to
+ * that link: the worker keeps one address that always shows everything.
+ */
+async function findActiveWorkerToken(
+  projectId: string,
+  email: string,
+  phone: string,
+): Promise<ActiveWorkerToken | null> {
+  const { data, error } = await supabase
+    .from("worker_access_tokens")
+    .select("id, token, assigned_task_ids, worker_email, worker_phone, expires_at")
+    .eq("project_id", projectId)
+    .is("revoked_at", null);
+  if (error) throw error;
+  const now = Date.now();
+  const match = (data || []).find((row) => {
+    if (row.expires_at && new Date(row.expires_at).getTime() < now) return false;
+    const rowEmail = (row.worker_email || "").trim().toLowerCase();
+    const rowPhone = row.worker_phone ? normalizeSwedishPhone(row.worker_phone) : "";
+    return (email && rowEmail === email) || (phone && rowPhone === phone);
+  });
+  return match
+    ? { id: match.id, token: match.token, assigned_task_ids: match.assigned_task_ids || [] }
+    : null;
+}
+
+async function addJobToExistingLink(
+  state: InviteWizardState,
+  ctx: SubmitContext,
+  existing: ActiveWorkerToken,
+): Promise<WorkerSubmitResult> {
+  const taskIds = Array.from(new Set([...existing.assigned_task_ids, ...state.workerAccess.taskIds]));
+  const { error } = await supabase
+    .from("worker_access_tokens")
+    .update({
+      assigned_task_ids: taskIds,
+      can_create_purchases: state.workerAccess.canProposePurchases,
+      can_log_receipts: state.workerAccess.canLogPurchases,
+      ...(state.contact.language ? { worker_language: state.contact.language } : {}),
+      ...(state.contact.welcomeMessage?.trim()
+        ? { welcome_message: state.contact.welcomeMessage.trim() }
+        : {}),
+    })
+    .eq("id", existing.id);
+  if (error) throw error;
+
+  await persistTaskInstructions(state, existing.id, ctx.projectId);
+  return finishWorkerLink(state, ctx, existing, true);
+}
+
+async function persistTaskInstructions(
+  state: InviteWizardState,
+  tokenId: string,
+  projectId: string,
+): Promise<void> {
   // Persist instruction overrides for any task the owner customized.
   const overrides = Array.from(state.workerAccess.taskOverrides.values()).filter(
     (o) =>
@@ -252,7 +306,7 @@ async function submitWorker(
   if (overrides.length > 0) {
     await supabase.from("worker_instruction_overrides").insert(
       overrides.map((o) => ({
-        worker_token_id: tokenRecord.id,
+        worker_token_id: tokenId,
         task_id: o.taskId,
         description_override: o.descriptionOverride,
         checklist_override: o.checklistOverride,
@@ -264,14 +318,21 @@ async function submitWorker(
   // Persist per-task instruction images (upload new files first, then insert rows).
   await persistInstructionImages(
     state.workerAccess.instructionImages,
-    tokenRecord.id,
-    ctx.projectId,
+    tokenId,
+    projectId,
   );
+}
 
+async function finishWorkerLink(
+  state: InviteWizardState,
+  ctx: SubmitContext,
+  tokenRecord: { id: string; token: string },
+  addedToExistingLink: boolean,
+): Promise<WorkerSubmitResult> {
   // Re-invite: the new token is fully live, so drop the revoked one it
   // replaces. Child rows cascade (ON DELETE CASCADE). Best-effort — a
   // failure here only leaves a harmless duplicate in the Inactive list.
-  if (ctx.replacesWorkerTokenId) {
+  if (ctx.replacesWorkerTokenId && ctx.replacesWorkerTokenId !== tokenRecord.id) {
     const { error: delError } = await supabase
       .from("worker_access_tokens")
       .delete()
@@ -302,6 +363,7 @@ async function submitWorker(
     kind: "worker",
     tokenId: tokenRecord.id,
     workerLink: `${appOrigin}/w/${tokenRecord.token}`,
+    addedToExistingLink,
   };
 }
 

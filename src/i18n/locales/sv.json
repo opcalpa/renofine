@@ -169,6 +169,7 @@
     },
     "success": {
       "workerHeader": "Länken är klar — dela den med arbetaren.",
+      "workerAddedHeader": "Jobbet ligger nu i samma länk som förut. Har hen redan länken behöver du inte skicka den igen.",
       "copyLink": "Kopiera länk",
       "copied": "Kopierad",
       "sendSms": "Skicka SMS",
@@ -8355,13 +8356,16 @@
       "hint": "Ditt rum är markerat. Nyp för att zooma, dra för att flytta.",
       "close": "Stäng",
       "loading": "Ritningen laddas",
-      "open": "Öppna ritningen"
+      "open": "Öppna ritningen",
+      "hintWhole": "Hela ritningen. Nyp för att zooma, dra för att flytta."
     },
     "viewRooms": "Rum",
     "viewList": "Lista",
     "language": "Språk",
     "tasksEyebrow": "ARBETEN",
-    "noRoomHeading": "Inte i ett särskilt rum"
+    "noRoomHeading": "Inte i ett särskilt rum",
+    "planNoteWallIn": "Vägg i {{room}}",
+    "wholeJobHeading": "Hela jobbet"
   },
   "teamWorker": {
     "workers": "Arbetare",

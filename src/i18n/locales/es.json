@@ -5611,6 +5611,7 @@
     },
     "success": {
       "workerHeader": "El enlace está listo — compártalo con el trabajador.",
+      "workerAddedHeader": "El trabajo está ahora en el mismo enlace que antes. Si ya tiene el enlace, no hace falta volver a enviarlo.",
       "copyLink": "Copiar enlace",
       "copied": "Copiado",
       "sendSms": "Enviar SMS",
@@ -8006,13 +8007,16 @@
       "hint": "Tu habitación está marcada. Pellizca para hacer zoom, arrastra para mover.",
       "close": "Cerrar",
       "loading": "Cargando el plano",
-      "open": "Abrir el plano"
+      "open": "Abrir el plano",
+      "hintWhole": "Todo el plano. Pellizca para ampliar, arrastra para mover."
     },
     "viewRooms": "Estancias",
     "viewList": "Lista",
     "language": "Idioma",
     "tasksEyebrow": "TRABAJOS",
-    "noRoomHeading": "Sin estancia concreta"
+    "noRoomHeading": "Sin estancia concreta",
+    "planNoteWallIn": "Pared en {{room}}",
+    "wholeJobHeading": "Todo el trabajo"
   },
   "teamWorker": {
     "workers": "Trabajadores",
