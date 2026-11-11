@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useWorkerTasks, type TaskOption, type TaskOverride } from "../WorkerInviteFields";
 import { WorkerInvitePreview } from "../WorkerInvitePreview";
 import { InstructionImagePicker } from "./InstructionImagePicker";
+import { createWholeJobTask } from "./wholeJobTask";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { InstructionImage, WorkerAccessConfig } from "./types";
 
@@ -37,7 +39,23 @@ export function WizardStep3Worker({
   onRemoveInstructionImage,
 }: Props) {
   const { t } = useTranslation();
-  const { tasks, loading: tasksLoading, setTaskCompletionPhotoRequired } = useWorkerTasks(projectId);
+  const { tasks, loading: tasksLoading, setTaskCompletionPhotoRequired, reload } = useWorkerTasks(projectId);
+  const [creatingWholeJob, setCreatingWholeJob] = useState(false);
+
+  // No tasks yet: the drawing is the job. One click makes it and picks it.
+  const sendWholeDrawing = async () => {
+    setCreatingWholeJob(true);
+    try {
+      const task = await createWholeJobTask(projectId, t("inviteWizard.wholeJob.title", "Arbeten enligt ritningen"));
+      reload();
+      onToggleTask(task.id);
+    } catch (err) {
+      console.error("Could not create the whole-job task:", err);
+      toast.error(t("inviteWizard.wholeJob.failed", "Kunde inte skapa jobbet. Försök igen."));
+    } finally {
+      setCreatingWholeJob(false);
+    }
+  };
   const selectedCount = workerAccess.taskIds.length;
   const [previewTaskId, setPreviewTaskId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -126,8 +144,22 @@ export function WizardStep3Worker({
               {t("inviteWizard.workerStep.loadingTasks", "Laddar uppgifter…")}
             </div>
           ) : tasks.length === 0 ? (
-            <div className="p-4 text-center text-xs text-muted-foreground">
-              {t("inviteWizard.workerStep.noTasks", "Inga uppgifter i projektet ännu.")}
+            <div className="space-y-3 p-4 text-center text-xs text-muted-foreground">
+              <p>{t("inviteWizard.workerStep.noTasks", "Inga uppgifter i projektet ännu.")}</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-auto py-2"
+                onClick={sendWholeDrawing}
+                disabled={creatingWholeJob}
+                data-testid="invite-send-whole-drawing"
+              >
+                <span className="whitespace-normal">
+                  {t("inviteWizard.wholeJob.button", "Skicka hela ritningen som ett jobb")}
+                </span>
+              </Button>
+              <p>{t("inviteWizard.wholeJob.hint", "Hen ser ritningen med alla instruktioner du skrivit på den.")}</p>
             </div>
           ) : (
             Object.entries(grouped).map(([room, items]) => (

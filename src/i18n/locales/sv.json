@@ -276,6 +276,12 @@
     "reviewerStep": {
       "title": "Granskaren får läsbehörighet",
       "description": "Granskaren ser arbeten, rum, ritningar, foton, filer, kontroll och tidsplan — men inga priser, budget eller vinst. Anmärkningar skrivs som kommentarer direkt på arbeten och rum och samlas i projektets flöde — granskaren kan inte ändra något."
+    },
+    "wholeJob": {
+      "title": "Arbeten enligt ritningen",
+      "failed": "Kunde inte skapa jobbet. Försök igen.",
+      "button": "Skicka hela ritningen som ett jobb",
+      "hint": "Hen ser ritningen med alla instruktioner du skrivit på den."
     }
   },
   "common": {
@@ -3418,6 +3424,10 @@
       "question": "En fråga",
       "more": "(+{{count}} till)",
       "boxHint": "Klicka = se och svara"
+    },
+    "sendToWorker": {
+      "label": "Skicka till hantverkare",
+      "hint": "Hantverkaren får en länk till ritningen och dina instruktioner, på sitt språk, utan konto"
     }
   },
   "canvas": {

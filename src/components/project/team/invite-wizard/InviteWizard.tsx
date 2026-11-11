@@ -31,7 +31,6 @@ interface InviteWizardProps {
   existingMemberEmails?: string[];
   /** Existing pending invitation emails — lowercased. Used for dup-check. */
   existingInvitationEmails?: string[];
-  /** Existing active worker contacts. */
   /** Optional pre-fill for worker reinvite. */
   prefillWorker?: WorkerPrefill;
   onInviteSent?: () => void;

@@ -82,6 +82,7 @@ export interface WorkerInviteData {
 export function useWorkerTasks(projectId: string) {
   const [tasks, setTasks] = useState<TaskOption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!projectId) {
@@ -132,7 +133,8 @@ export function useWorkerTasks(projectId: string) {
 
     load();
     return () => { cancelled = true; };
-  }, [projectId]);
+  }, [projectId, reloadKey]);
+  const reload = () => setReloadKey((k) => k + 1);
 
   const setTaskCompletionPhotoRequired = async (taskId: string, required: boolean) => {
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, requiresCompletionPhoto: required } : t)));
@@ -146,7 +148,7 @@ export function useWorkerTasks(projectId: string) {
     }
   };
 
-  return { tasks, loading, setTaskCompletionPhotoRequired };
+  return { tasks, loading, setTaskCompletionPhotoRequired, reload };
 }
 
 // ---------------------------------------------------------------------------

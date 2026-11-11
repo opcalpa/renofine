@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
 import { useVersionsStore } from "./editor/versions/versionsStore";
 import { ViewMenu } from "./editor/ViewMenu";
+import { SendToWorkerButton } from "./editor/SendToWorkerButton";
 import { activeSheet } from "./editor/sheets";
 import { LayersButton } from "./editor/layersTree/LayersButton";
 import { useEditorUiStore } from "./editor/state/uiStore";
@@ -504,6 +505,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+        {viewMode === 'floor' && !isReadOnly && <SendToWorkerButton projectId={projectId} />}
         {/* View settings: display-only, safe in read-only */}
         {viewMode === 'floor' && !isReadOnly && <LayersButton />}
         {/* One Visa menu in all three views: what it holds follows the view. */}

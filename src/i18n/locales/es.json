@@ -2262,6 +2262,10 @@
       "remove": "Quitar la pared intermedia",
       "removeHint": "La pared se quita del plano. Deshacer la recupera.",
       "contextKeep": "Unir las habitaciones, mantener la pared"
+    },
+    "sendToWorker": {
+      "label": "Enviar al operario",
+      "hint": "El operario recibe un enlace al plano y tus instrucciones, en su idioma, sin cuenta"
     }
   },
   "heating": {
@@ -5704,6 +5708,12 @@
     "reviewerStep": {
       "title": "El revisor obtiene acceso de lectura",
       "description": "El revisor ve tareas, habitaciones, planos, fotos, archivos, inspecciones y el calendario — pero no precios, presupuesto ni beneficio. Las observaciones se escriben como comentarios directamente en tareas y habitaciones y se recopilan en el feed del proyecto — el revisor no puede cambiar nada."
+    },
+    "wholeJob": {
+      "title": "Trabajos según el plano",
+      "failed": "No se pudo crear el trabajo. Inténtalo de nuevo.",
+      "button": "Enviar todo el plano como un trabajo",
+      "hint": "Verá el plano con todas las instrucciones que escribiste en él."
     }
   },
   "clientPreview": {

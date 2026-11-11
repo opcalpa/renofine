@@ -276,6 +276,12 @@
     "reviewerStep": {
       "title": "The reviewer gets read access",
       "description": "The reviewer sees tasks, rooms, drawings, photos, files, inspections and the schedule — but no prices, budget or profit. Remarks are written as comments directly on tasks and rooms and collected in the project feed — the reviewer cannot change anything."
+    },
+    "wholeJob": {
+      "title": "Work according to the drawing",
+      "failed": "Could not create the job. Try again.",
+      "button": "Send the whole drawing as one job",
+      "hint": "They see the drawing with every instruction you wrote on it."
     }
   },
   "common": {
@@ -4075,6 +4081,10 @@
       "question": "A question",
       "more": "(+{{count}} more)",
       "boxHint": "Click = see and answer"
+    },
+    "sendToWorker": {
+      "label": "Send to tradesperson",
+      "hint": "The tradesperson gets a link to the drawing and your instructions, in their language, without an account"
     }
   },
   "canvas": {

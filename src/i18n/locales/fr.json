@@ -2262,6 +2262,10 @@
       "remove": "Supprimer le mur entre",
       "removeHint": "Le mur est retiré du plan. Annuler le remet.",
       "contextKeep": "Fusionner les pièces, garder le mur"
+    },
+    "sendToWorker": {
+      "label": "Envoyer à l'artisan",
+      "hint": "L'artisan reçoit un lien vers le plan et vos instructions, dans sa langue, sans compte"
     }
   },
   "heating": {
@@ -5704,6 +5708,12 @@
     "reviewerStep": {
       "title": "Le contrôleur obtient un accès en lecture",
       "description": "Le contrôleur voit les tâches, pièces, plans, photos, fichiers, inspections et le calendrier — mais pas les prix, le budget ni le profit. Les remarques sont rédigées en commentaires directement sur les tâches et pièces et rassemblées dans le fil du projet — le contrôleur ne peut rien modifier."
+    },
+    "wholeJob": {
+      "title": "Travaux selon le plan",
+      "failed": "Impossible de créer le travail. Réessayez.",
+      "button": "Envoyer tout le plan comme un seul travail",
+      "hint": "La personne voit le plan avec toutes les instructions que vous y avez écrites."
     }
   },
   "clientPreview": {

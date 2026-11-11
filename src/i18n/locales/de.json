@@ -2262,6 +2262,10 @@
       "remove": "Wand dazwischen entfernen",
       "removeHint": "Die Wand wird aus der Zeichnung entfernt. Rückgängig holt sie zurück.",
       "contextKeep": "Räume zusammenlegen, Wand behalten"
+    },
+    "sendToWorker": {
+      "label": "An Handwerker senden",
+      "hint": "Der Handwerker bekommt einen Link zur Zeichnung und deinen Anweisungen, in seiner Sprache, ohne Konto"
     }
   },
   "heating": {
@@ -5704,6 +5708,12 @@
     "reviewerStep": {
       "title": "Der Prüfer erhält Lesezugriff",
       "description": "Der Prüfer sieht Aufgaben, Räume, Zeichnungen, Fotos, Dateien, Inspektionen und den Zeitplan — aber keine Preise, kein Budget und keinen Gewinn. Anmerkungen werden als Kommentare direkt bei Aufgaben und Räumen geschrieben und im Projekt-Feed gesammelt — der Prüfer kann nichts ändern."
+    },
+    "wholeJob": {
+      "title": "Arbeiten laut Zeichnung",
+      "failed": "Der Auftrag konnte nicht erstellt werden. Bitte erneut versuchen.",
+      "button": "Die ganze Zeichnung als einen Auftrag senden",
+      "hint": "Die Person sieht die Zeichnung mit allen Anweisungen, die du darauf geschrieben hast."
     }
   },
   "clientPreview": {
