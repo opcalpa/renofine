@@ -790,6 +790,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratc
         </Layer>
         <Layer>
           <LegacyShapesLayer
+            isReadOnly={isReadOnly}
             roomLabels={roomLabels}
             shapes={shapes}
             planId={currentPlanId}

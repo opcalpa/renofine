@@ -45,6 +45,8 @@ import { washRoomColor } from './roomTone';
 
 interface LegacyShapesLayerProps {
   shapes: FloorMapShape[];
+  /** Read-only (the worker's link, the landing stage): a gap in the walls is the drawer's to fix, not the reader's. */
+  isReadOnly?: boolean;
   planId: string | null;
   selectedIds: string[];
   zoom: number;
@@ -578,6 +580,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
   showZones = true,
   showHeating = true,
   roomLabels,
+  isReadOnly = false,
 }) => {
   const selected = new Set(selectedIds);
   // Fasning shown: the floors at a third of their strength, so the walls' and objects' lines carry the drawing.
@@ -592,7 +595,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
   const rooms = visible.filter((s) => s.type === 'room');
-  const gaps = new Map(rooms.map((r) => [r.id, roomGap(r, shapes, planId)]));
+  const gaps = new Map(rooms.map((r) => [r.id, isReadOnly ? null : roomGap(r, shapes, planId)]));
   const roomMark = (shape: FloorMapShape, part: 'floor' | 'marks') => (
     <RoomMark
       key={`${part}:${shape.id}`}
