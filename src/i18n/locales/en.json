@@ -11615,5 +11615,29 @@
   },
   "panelHint": {
     "how": "How it works"
+  },
+  "quickSend": {
+    "kicker": "To a tradesperson",
+    "value": "Send a photo",
+    "sub": "Take a photo, write what to do, pick who",
+    "fallbackTitle": "Job from photo",
+    "failed": "Could not send. Try again.",
+    "sentTo": "Sent to {{name}}",
+    "another": "Send another photo",
+    "pick": "Take a photo or pick one you have",
+    "removePhoto": "Remove the photo",
+    "pinHint": "Tap the photo to put a number where something should be done",
+    "removePin": "Remove number {{n}}",
+    "textLabel": "What should be done?",
+    "textPlaceholder": "Replace the tap, keep the tiles around it",
+    "translated": "The tradesperson reads it in their own language.",
+    "who": "To whom?",
+    "someoneNew": "Someone new",
+    "name": "Name",
+    "language": "Language",
+    "phone": "Phone",
+    "email": "or email",
+    "emailLabel": "Email",
+    "send": "Send"
   }
 }

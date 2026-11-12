@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { PinnedImage, type ImagePin } from "@/components/shared/PinnedImage";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -89,7 +90,7 @@ export interface WorkerTask {
   checklists: Checklist[];
   photos: Photo[];
   beforePhotos?: Photo[];
-  instructionImages?: Array<{ id: string; url: string; description: string; translatedDescription?: string | null }>;
+  instructionImages?: Array<{ id: string; url: string; description: string; translatedDescription?: string | null; pins?: ImagePin[] }>;
   roomId: string | null;
   room: WorkerRoom | null;
   requiresCompletionPhoto?: boolean;
@@ -364,11 +365,10 @@ export function WorkerTaskCard({
             {task.instructionImages.map((img, i) => (
               <li key={i} className="rounded-lg border bg-card overflow-hidden">
                 <a href={img.url} target="_blank" rel="noopener noreferrer" className="block">
-                  <img
+                  <PinnedImage
                     src={img.url}
-                    alt=""
-                    className="w-full max-h-72 object-cover bg-muted"
-                    loading="lazy"
+                    pins={img.pins}
+                    className={img.pins?.length ? "bg-muted" : "max-h-72 object-cover bg-muted"}
                   />
                 </a>
                 {(img.translatedDescription || img.description) && (

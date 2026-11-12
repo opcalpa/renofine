@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PinnedImage, type ImagePin } from "@/components/shared/PinnedImage";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -443,11 +444,10 @@ function TaskSection({
               {task.instructionImages.map((img, i) => (
                 <div key={i} className="rounded-lg border bg-card overflow-hidden">
                   <a href={img.url} target="_blank" rel="noopener noreferrer" className="block">
-                    <img
+                    <PinnedImage
                       src={img.url}
-                      alt=""
-                      className="w-full max-h-60 object-cover bg-muted"
-                      loading="lazy"
+                      pins={img.pins}
+                      className={img.pins?.length ? "bg-muted" : "max-h-60 object-cover bg-muted"}
                     />
                   </a>
                   {(img.translatedDescription || img.description) && (

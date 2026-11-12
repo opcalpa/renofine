@@ -53,7 +53,7 @@ export interface RoomTask {
   progress: number;
   checklists: Checklist[];
   photos: Photo[];
-  instructionImages: Array<{ id: string; url: string; description: string; translatedDescription?: string | null }>;
+  instructionImages: Array<{ id: string; url: string; description: string; translatedDescription?: string | null; pins?: Array<{ x: number; y: number }> }>;
   requiresCompletionPhoto?: boolean;
   startDate?: string | null;
   finishDate?: string | null;

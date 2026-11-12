@@ -9523,5 +9523,29 @@
   "siblings": {
     "paintLabel": "Color",
     "paintFollowed": "Mismo color en {{count}} más en la habitación"
+  },
+  "quickSend": {
+    "kicker": "A un profesional",
+    "value": "Enviar una foto",
+    "sub": "Haz una foto, escribe qué hacer, elige a quién",
+    "fallbackTitle": "Trabajo según foto",
+    "failed": "No se pudo enviar. Inténtalo de nuevo.",
+    "sentTo": "Enviado a {{name}}",
+    "another": "Enviar otra foto",
+    "pick": "Haz una foto o elige una que tengas",
+    "removePhoto": "Quitar la foto",
+    "pinHint": "Toca la foto para poner un número donde hay que hacer algo",
+    "removePin": "Quitar el número {{n}}",
+    "textLabel": "¿Qué hay que hacer?",
+    "textPlaceholder": "Cambiar el grifo, mantener los azulejos de alrededor",
+    "translated": "El profesional lo lee en su idioma.",
+    "who": "¿A quién?",
+    "someoneNew": "Alguien nuevo",
+    "name": "Nombre",
+    "language": "Idioma",
+    "phone": "Teléfono",
+    "email": "o correo",
+    "emailLabel": "Correo",
+    "send": "Enviar"
   }
 }

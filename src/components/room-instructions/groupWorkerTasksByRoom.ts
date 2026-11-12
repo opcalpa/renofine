@@ -14,7 +14,7 @@ export function groupWorkerTasksByRoom(
     progress: number;
     checklists: Array<{ id: string; title: string; items: Array<{ id: string; title: string; completed: boolean }> }>;
     photos: Array<{ id: string; url: string; caption: string | null; source?: string }>;
-    instructionImages?: Array<{ id: string; url: string; description: string; translatedDescription?: string | null }>;
+    instructionImages?: Array<{ id: string; url: string; description: string; translatedDescription?: string | null; pins?: Array<{ x: number; y: number }> }>;
     roomId: string | null;
     room: {
       name: string;

@@ -343,7 +343,7 @@ interface WorkerSuccessProps {
   email: string;
 }
 
-function WorkerSuccess({ result, phone, email }: WorkerSuccessProps) {
+export function WorkerSuccess({ result, phone, email }: WorkerSuccessProps) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 

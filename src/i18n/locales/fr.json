@@ -9523,5 +9523,29 @@
   "siblings": {
     "paintLabel": "Couleur",
     "paintFollowed": "Même couleur sur {{count}} autre(s) dans la pièce"
+  },
+  "quickSend": {
+    "kicker": "À un artisan",
+    "value": "Envoyer une photo",
+    "sub": "Prenez une photo, écrivez quoi faire, choisissez qui",
+    "fallbackTitle": "Travail selon photo",
+    "failed": "Envoi impossible. Réessayez.",
+    "sentTo": "Envoyé à {{name}}",
+    "another": "Envoyer une autre photo",
+    "pick": "Prendre une photo ou en choisir une",
+    "removePhoto": "Retirer la photo",
+    "pinHint": "Touchez la photo pour placer un numéro là où il faut agir",
+    "removePin": "Retirer le numéro {{n}}",
+    "textLabel": "Que faut-il faire ?",
+    "textPlaceholder": "Changer le robinet, garder le carrelage autour",
+    "translated": "L'artisan le lit dans sa langue.",
+    "who": "À qui ?",
+    "someoneNew": "Quelqu'un de nouveau",
+    "name": "Nom",
+    "language": "Langue",
+    "phone": "Téléphone",
+    "email": "ou e-mail",
+    "emailLabel": "E-mail",
+    "send": "Envoyer"
   }
 }

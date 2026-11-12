@@ -9523,5 +9523,29 @@
   "siblings": {
     "paintLabel": "Farbe",
     "paintFollowed": "Gleiche Farbe auf {{count}} weiteren im Raum"
+  },
+  "quickSend": {
+    "kicker": "An Handwerker",
+    "value": "Foto senden",
+    "sub": "Foto machen, schreiben was zu tun ist, Person wählen",
+    "fallbackTitle": "Auftrag laut Foto",
+    "failed": "Senden fehlgeschlagen. Bitte erneut versuchen.",
+    "sentTo": "Gesendet an {{name}}",
+    "another": "Weiteres Foto senden",
+    "pick": "Foto aufnehmen oder vorhandenes wählen",
+    "removePhoto": "Foto entfernen",
+    "pinHint": "Tippen Sie auf das Foto, um eine Nummer zu setzen, wo etwas zu tun ist",
+    "removePin": "Nummer {{n}} entfernen",
+    "textLabel": "Was ist zu tun?",
+    "textPlaceholder": "Wasserhahn tauschen, Fliesen drumherum behalten",
+    "translated": "Der Handwerker liest es in seiner Sprache.",
+    "who": "An wen?",
+    "someoneNew": "Jemand Neues",
+    "name": "Name",
+    "language": "Sprache",
+    "phone": "Telefon",
+    "email": "oder E-Mail",
+    "emailLabel": "E-Mail",
+    "send": "Senden"
   }
 }

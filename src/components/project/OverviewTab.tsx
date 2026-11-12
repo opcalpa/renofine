@@ -33,6 +33,7 @@ import { CommentsSection } from "@/components/comments/CommentsSection";
 import { ProjectChatSection } from "./overview/ProjectChatSection";
 import { FieldInboxSection } from "./overview/FieldInboxSection";
 import { SiteReportComposer, SiteReportTile } from "./overview/SiteReport";
+import { QuickSendPhoto, QuickSendPhotoTile } from "./overview/QuickSendPhoto";
 import { PlanningTaskList } from "./overview/PlanningTaskList";
 import { PlanningRoomList } from "./overview/PlanningRoomList";
 import { HomeownerPlanningView } from "./overview/HomeownerPlanningView";
@@ -484,6 +485,17 @@ const OverviewTab = ({
         absentReason: fieldReason,
         render: () => <SiteReportTile open={openTile === "site-report"} onToggle={() => toggleTile("site-report")} />,
         renderPanel: () => <SiteReportComposer projectId={project.id} />,
+      },
+      {
+        // Kilen c: a photo with an instruction to a worker, from the phone on site.
+        id: "quick-send",
+        kind: "input",
+        placement: "tiles",
+        rank: { default: 11, firmaagare: 11, hemagare: 21 },
+        absentReason:
+          isProjectOwner && !isGuest ? null : "Only the project's owner sends work to a worker's link.",
+        render: () => <QuickSendPhotoTile open={openTile === "quick-send"} onToggle={() => toggleTile("quick-send")} />,
+        renderPanel: () => <QuickSendPhoto projectId={project.id} />,
       },
       {
         id: "quick-actions",

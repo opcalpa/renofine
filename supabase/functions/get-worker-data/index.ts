@@ -746,7 +746,7 @@ serve(async (req) => {
     // 6c2. Fetch instruction images for this worker token, grouped by task
     const { data: instructionImagesRaw } = await sb
       .from("worker_invite_instruction_images")
-      .select("id, task_id, photo_id, uploaded_url, description, sort_order")
+      .select("id, task_id, photo_id, uploaded_url, description, sort_order, pins")
       .eq("worker_token_id", tokenRecord.id)
       .order("sort_order", { ascending: true });
 
@@ -769,7 +769,7 @@ serve(async (req) => {
       }
     }
 
-    const instructionImagesByTask: Record<string, Array<{ id: string; url: string; description: string }>> = {};
+    const instructionImagesByTask: Record<string, Array<{ id: string; url: string; description: string; pins: Array<{ x: number; y: number }> }>> = {};
     for (const row of instructionImagesRaw || []) {
       const url = row.photo_id
         ? referencedPhotosById[row.photo_id]?.url
@@ -780,6 +780,7 @@ serve(async (req) => {
         id: row.id,
         url,
         description: row.description,
+        pins: Array.isArray(row.pins) ? row.pins : [],
       });
     }
 

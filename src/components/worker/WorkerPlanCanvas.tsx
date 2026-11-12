@@ -12,6 +12,7 @@ import { useEditorUiStore } from '@/components/floormap/editor/state/uiStore';
 import { rowToShape, type ShapeRow } from '@/components/floormap/utils/shapeRow';
 import { migrateShapes } from '@/components/floormap/editor/migration/migrateShapes';
 import { calculateFitToContent } from '@/components/floormap/canvas/utils/fitToContent';
+import { PlanNumbersLayer } from './PlanNumbersLayer';
 
 export default function WorkerPlanCanvas({ rows, roomId }: { rows: ShapeRow[]; roomId: string | null }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -67,6 +68,7 @@ export default function WorkerPlanCanvas({ rows, roomId }: { rows: ShapeRow[]; r
   return (
     <div ref={boxRef} className="relative h-full w-full" data-testid="worker-plan-canvas">
       {ready && <EditorCanvas isReadOnly isDemo scratch bare />}
+      {ready && <PlanNumbersLayer />}
     </div>
   );
 }

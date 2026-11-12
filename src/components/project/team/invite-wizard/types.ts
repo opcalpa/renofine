@@ -54,6 +54,8 @@ export interface InstructionImage {
   previewUrl: string;
   /** Owner-authored instruction shown to the worker. */
   description: string;
+  /** Numbered pins on the image (fractions 0..1); pin n = line n of the description. */
+  pins?: Array<{ x: number; y: number }>;
 }
 
 export interface WorkerAccessConfig {

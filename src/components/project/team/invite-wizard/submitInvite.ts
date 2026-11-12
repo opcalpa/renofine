@@ -379,6 +379,7 @@ async function persistInstructionImages(
     uploaded_url: string | null;
     description: string;
     sort_order: number;
+    pins: Array<{ x: number; y: number }>;
   };
   const rows: Row[] = [];
 
@@ -408,6 +409,7 @@ async function persistInstructionImages(
         uploaded_url: img.source === "upload" ? uploadedUrl : null,
         description: img.description.trim(),
         sort_order: i,
+        pins: img.pins ?? [],
       });
     }
   }

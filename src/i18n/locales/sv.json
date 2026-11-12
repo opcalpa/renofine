@@ -11615,5 +11615,29 @@
   },
   "panelHint": {
     "how": "Hur det fungerar"
+  },
+  "quickSend": {
+    "kicker": "Till hantverkare",
+    "value": "Skicka ett foto",
+    "sub": "Fota, skriv vad som ska göras, välj vem",
+    "fallbackTitle": "Jobb enligt foto",
+    "failed": "Kunde inte skicka. Försök igen.",
+    "sentTo": "Skickat till {{name}}",
+    "another": "Skicka ett foto till",
+    "pick": "Ta en bild eller välj en du har",
+    "removePhoto": "Ta bort bilden",
+    "pinHint": "Tryck på bilden för att sätta en siffra där något ska göras",
+    "removePin": "Ta bort siffra {{n}}",
+    "textLabel": "Vad ska göras?",
+    "textPlaceholder": "Byt kranen, behåll kakelplattorna runt om",
+    "translated": "Hantverkaren läser det på sitt språk.",
+    "who": "Till vem?",
+    "someoneNew": "Någon ny",
+    "name": "Namn",
+    "language": "Språk",
+    "phone": "Telefon",
+    "email": "eller e-post",
+    "emailLabel": "E-post",
+    "send": "Skicka"
   }
 }

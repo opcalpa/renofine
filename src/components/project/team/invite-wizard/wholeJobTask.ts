@@ -5,7 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
  * which the worker's link reads as the whole job, with the whole plan and every instruction on it.
  * Creating it is the sender's click on "Skicka", never a step they must know about.
  */
-export async function createWholeJobTask(projectId: string, title: string): Promise<{ id: string; title: string }> {
+export async function createWholeJobTask(
+  projectId: string,
+  title: string,
+  description?: string,
+): Promise<{ id: string; title: string }> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
   const { data: profile, error: profileError } = await supabase
@@ -20,6 +24,7 @@ export async function createWholeJobTask(projectId: string, title: string): Prom
     .insert({
       project_id: projectId,
       title,
+      ...(description ? { description } : {}),
       status: "to_do",
       priority: "medium",
       created_by_user_id: profile.id,

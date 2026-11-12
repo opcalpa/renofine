@@ -110,7 +110,17 @@ export function RoomObjectViews({
       {((planHasRoom && highlightRoomId) || (wholePlan && planExists)) && (
         <button
           type="button"
-          onClick={() => openPlan(wholePlan ? null : highlightRoomId)}
+          onClick={() =>
+            openPlan(
+              wholePlan ? null : highlightRoomId,
+              instructions.map((i) => {
+                const onWall = (wallObjects || []).find((o) => o.id === i.id);
+                if (onWall) return { id: i.id, n: i.n, wallId: onWall.wallId, along: onWall.distanceFromWallStart + onWall.width / 2 };
+                const onFloor = (floorObjects || []).find((o) => o.id === i.id);
+                return onFloor ? { id: i.id, n: i.n, x: onFloor.x, y: onFloor.y } : { id: i.id, n: i.n };
+              })
+            )
+          }
           className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border text-sm font-medium"
           data-testid="worker-open-plan"
         >

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import type { ContactInfo, InvitePersona } from "./types";
 
-const LANGUAGES = [
+export const WORKER_LANGUAGES = [
   { code: "sv", name: "Svenska", flag: "🇸🇪" },
   { code: "en", name: "English", flag: "🇬🇧" },
   { code: "uk", name: "Українська", flag: "🇺🇦" },
@@ -111,7 +111,7 @@ export function WizardStep4Contact({ persona, contact, onChange }: Props) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {LANGUAGES.map((lang) => (
+                  {WORKER_LANGUAGES.map((lang) => (
                     <SelectItem key={lang.code} value={lang.code}>
                       <span className="flex items-center gap-2">
                         <span>{lang.flag}</span>
