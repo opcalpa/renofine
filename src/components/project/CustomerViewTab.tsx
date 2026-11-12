@@ -75,7 +75,7 @@ export default function CustomerViewTab({
     currency,
     address,
   };
-  const { taskStats, budgetStats, timelineStats } = useOverviewData(overviewProject);
+  const { taskStats, budgetStats, timelineStats } = useOverviewData(overviewProject, false, true);
   const { milestones, activeTasks, recentPhotos } = useClientViewData(projectId);
 
   const handleViewChange = (view: ScheduleView) => {

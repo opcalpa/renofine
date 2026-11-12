@@ -113,6 +113,8 @@ interface TaskDependency {
 
 interface TasksTabProps {
   projectId: string;
+  /** The project's customer: the firm's work orders to a worker are left out. */
+  forCustomer?: boolean;
   projectName?: string;
   projectStatus?: string | null;
   tasksScope?: 'all' | 'assigned';
@@ -127,7 +129,7 @@ interface TasksTabProps {
   userType?: string | null;
 }
 
-const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', tasksAccess = 'edit', openEntityId, onEntityOpened, onNavigateToRoom, onOpenRoomDetails, showTimeline = true, currency, userType }: TasksTabProps) => {
+const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', tasksAccess = 'edit', openEntityId, onEntityOpened, onNavigateToRoom, onOpenRoomDetails, showTimeline = true, currency, userType, forCustomer = false }: TasksTabProps) => {
   const { t } = useTranslation();
   const isPlanning = projectStatus === "planning";
   const isBuilder = userType !== "homeowner";
@@ -139,7 +141,7 @@ const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', t
     refetchTasks: fetchTasks, refetchRooms: fetchRooms,
     refetchStakeholders: fetchStakeholders, refetchTeamMembers: fetchTeamMembers,
     refetchTaskDependencies: fetchTaskDependencies,
-  } = useTasksData(projectId, tasksScope);
+  } = useTasksData(projectId, tasksScope, forCustomer);
   const [creating, setCreating] = useState(false);
   const [createStakeholderDialogOpen, setCreateStakeholderDialogOpen] = useState(false);
   const [newStakeholderName, setNewStakeholderName] = useState("");

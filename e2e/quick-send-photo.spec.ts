@@ -80,6 +80,12 @@ test.describe('Send a photo to a worker', () => {
     expect(tasks).toHaveLength(1);
     expect(tasks[0].shown_to_customer).toBe(false);
 
+    // The customer's view (the owner's preview of it under Delning) does not list the work order.
+    await page.goto(`/projects/${projectId}?tab=sharing`);
+    await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(3000);
+    await expect(page.getByText(`Byt kranen ${stamp}`)).toHaveCount(0);
+
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     try {
       const worker = await ctx.newPage();

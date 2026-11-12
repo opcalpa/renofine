@@ -2392,6 +2392,7 @@ const ProjectDetail = () => {
             <div className="container pt-4 md:pt-8 pb-24 md:pb-8">
               <TasksTab
                 projectId={project.id}
+                forCustomer={permissions.isClient}
                 projectName={project.name}
                 projectStatus={effectiveProject?.status}
                 tasksScope={permissions.tasksScope as 'all' | 'assigned'}

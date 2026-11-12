@@ -84,6 +84,8 @@ interface UseTasksDataResult {
 export function useTasksData(
   projectId: string,
   tasksScope: "all" | "assigned" = "all",
+  /** The customer reads the project's work, not the firm's work orders to a worker (shown_to_customer). */
+  forCustomer = false,
 ): UseTasksDataResult {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -150,6 +152,7 @@ export function useTasksData(
       if (tasksScope === "assigned" && currentProfileId) {
         query = query.eq("assigned_to_stakeholder_id", currentProfileId);
       }
+      if (forCustomer) query = query.eq("shown_to_customer", true);
 
       const [{ data, error }, materialsRes, fileLinksRes] = await Promise.all([
         query.order("created_at", { ascending: false }),
@@ -208,7 +211,7 @@ export function useTasksData(
     } finally {
       setLoading(false);
     }
-  }, [projectId, tasksScope, currentProfileId]);
+  }, [projectId, tasksScope, currentProfileId, forCustomer]);
 
   const fetchTeamMembers = useCallback(async () => {
     const { data: projectData } = await supabase

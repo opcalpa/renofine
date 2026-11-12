@@ -111,7 +111,12 @@ function buildMaskedOverview(od: ProjectOverviewData, today: Date) {
   return { taskStats, budgetStats, orderStats, inProgressTasks };
 }
 
-export function useOverviewData(project: OverviewProject, skip?: boolean): OverviewData {
+export function useOverviewData(
+  project: OverviewProject,
+  skip?: boolean,
+  /** The customer's view counts the project's work, not the firm's work orders to a worker. */
+  forCustomer = false,
+): OverviewData {
   const [loading, setLoading] = useState(!skip);
   const [taskStats, setTaskStats] = useState<TaskStats>({
     total: 0, completed: 0, inProgress: 0, overdue: [], blockedOrOnHold: [], percentage: 0,
@@ -168,7 +173,8 @@ export function useOverviewData(project: OverviewProject, skip?: boolean): Overv
         supabase
           .from("tasks")
           .select(`*, ${TASK_COSTS_EMBED}`)
-          .eq("project_id", project.id),
+          .eq("project_id", project.id)
+          .in("shown_to_customer", forCustomer ? [true] : [true, false]),
         supabase
           .from("stakeholders" as never)
           .select("id, name")
@@ -356,7 +362,7 @@ export function useOverviewData(project: OverviewProject, skip?: boolean): Overv
     } finally {
       setLoading(false);
     }
-  }, [project.id, project.contract_value, project.finish_goal_date, project.start_date]);
+  }, [project.id, project.contract_value, project.finish_goal_date, project.start_date, forCustomer]);
 
   useEffect(() => {
     if (!skip) fetchData();
