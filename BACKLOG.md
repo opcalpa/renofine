@@ -13,6 +13,83 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: kilen-instruktion-pa-bild-2026-11-11
+status: todo
+priority: P1
+tags: [strategi, gtm, worker, floorplanner, import, carl-request, omdomesmodellen-forst]
+created: 2026-11-11
+updated: 2026-11-11
+---
+## Kilen: en instruktion på en bild (ritning ELLER mobilfoto) som mottagaren förstår på sitt språk
+
+Carl 11 nov: vill se riktig adoption inom kort. Grundidén: tydliga översättbara arbetsinstruktioner knutna till en
+visuell karta, enkla att skapa, dela, ta emot och förstå, med samtal emellan, en källa till sanning. Tillägg samma dag:
+"mindre byggfirmor kommer inte sitta och rita från scratch", så ett snabbt mobilfoto med kommentarer på måste räcka.
+
+Dom (omdömesmodellen 11 nov): rätt kil. Läget mätt mot prod samma dag: 11 externa konton, 0 inloggade på 30 dagar,
+0 loggade samtal i docs/intervjuer. Kilen sprider sig själv (varje länk når hantverkare utan konto), kräver inget byte
+från Bygglet/Fortnox och är till största delen byggd. Risken ligger hos avsändaren: tiden från bild till skickad länk.
+Allt annat (offert, budget, kvitton, dokumentfrågor, 3D, Renaida) är det man växer in i, inte säljargumentet.
+
+**Steg:**
+1. Två blinda granskningar av hela vägen, avsändare till mottagare och tillbaka: (A) med mäklarbild som blir ritning,
+   (B) utan ritning, bara mobilfoto med instruktion. Rapport: var vägen stannar, tid och klick till skickad länk.
+2. Rätta bara det som stoppar vägen.
+3. Carl kör ett riktigt jobb själv.
+4. Tio riktiga avsändare. Mått: skickar en andra gång självmant inom två veckor. Minst 3 av 10 = fortsätt.
+
+👤 En firma fotar väggen, skriver vad som ska göras och skickar en länk; hantverkaren läser det på polska i telefonen,
+frågar om något är oklart och svarar med ett foto när det är klart.
+
+### Läge 2026-11-11 (renofine-3f, omdömesmodellen): steg 1 klart, två blinda resor (Opus), inget byggt
+Skärmbilder: scratchpad blind-A/ och blind-B/ (sessionens). Testdata kvar i prod: projekten "Blindtest A 11 nov"
+(25dc839b…) och "Badrum, Blindtest B 11 nov" i Pro-testkontot, två hantverkarlänkar (Piotr), två gästanvändare, ett löst foto.
+
+**Håller:** importen (mäklarbild → 3 rum, väggar), översättningen (allt Piotr såg på polska), fråga → svar → klart med
+foto tur och retur, arbeten ur fri text i Nytt projekt.
+
+**Stoppar vägen (rangordnat efter måttet "skickar en andra gång"):**
+1. Ett nytt jobb går inte att skicka till den som redan har länk ("En arbetare med denna e-post har redan en aktiv länk"),
+   och fotot man laddade upp försvinner. Stoppar varje andra gång.
+2. Ritningen följer bara med via arbetets rum (get-worker-data:245, planer där ett rum hör till arbetets room_id). Ett
+   arbete utan rum ger ingen ritning: Piotr såg "Se instruktioner på ritningen" utan ritning. Verifierat i koden.
+3. Inget går att skicka från ritningen: "Skicka jobb" kräver ett arbete skapat för hand, ritytan säger det inte.
+   56 klick från inloggning till länk.
+4. Instruktionsbilden finns bara inne i Skicka jobb-guiden; foto taget på arbetet blir "inspiration" och följer inte med.
+   Tre ställen att lägga en bild, ett som når hantverkaren.
+5. Det går inte att markera på en bild. Instruktion på ritningen ligger tre klick ned (Detaljer → Instruktion), ingen punkt.
+6. Gäst kan inte skicka: Team leder till demot med "Ingen behörighet"; gästens "Fota" läser väggfotot som ritning.
+7. Smått: Piotrs fråga oöversatt för firman under "Senaste dygnet"; fel avsändarnamn + dubbla inlägg i flödet; trasig
+   bild i Team-aktiviteten; "Inga teammedlemmar" fast Piotr står där; Ja/Nej som primärknappar på en öppen fråga;
+   "Telefon*" märkt obligatorisk; send-worker-sms hårdkodar app.renofine.com (finns inte; kopierad länk i prod är rätt,
+   den tar window.location.origin); Pro-testkontots UI på engelska med svenska rester.
+
+**Dom:** båda vägarna faller på samma sak: det som skickas är "ett arbete till en person med länk", och instruktionen
+bor på tre ställen. Kilen behöver EN sak: bild (foto eller ritning) + numrerad nål + text, som under huven är ett arbete
+(tråden = comments.task_id, 6 nov-besluten står). Ingen ny modell. Nålen är samma på foto och ritning, så fotot är
+steg ett och ritningen är var fotona hör hemma.
+
+**Byggordning (arbetshästen):** (a) skicka igen till den som har länk; (b) ritningen följer med jobbet även utan rum, och
+"Skicka" från ritningen gör arbetet själv; (c) telefonens snabbväg Fota → skriv → vem → skickat, arbetet skapas tyst och
+fotot ÄR instruktionen; (d) numrerad nål på bilden; (e) småfelen i 7. Gästvägen (6) väntar: konto vid "skicka" är rimligt.
+
+### Läge 2026-11-11 em (renofine-3f, arbetshästen): a + b BYGGDA, get-worker-data DRIFTSATT, ej pushat
+- (a) 50e4bed4: skicka till den som redan har länk lägger jobbet i samma länk ("Jobbet ligger nu i samma länk som förut").
+- (b) 4b494add + 226c2fb5: arbete utan rum = hela jobbet; hantverkaren får kortet "Hela jobbet" med planen, numrerade
+  instruktioner och "Vägg i <rum>: …", Öppna ritningen visar hela planen. Verifierat live på Blindtest A:s länk (pl,
+  390 px): ritning + fyra instruktioner, översatta till polska efter ~10 s. Läsläget visar inte "följer inte väggarna".
+- (b2) 330ec3c7: "Skicka till hantverkare" i ritningens toppfält; tomt projekt → arbetet skapas och väljs. Provat inloggat.
+- Testdata: Blindtest B raderat (projekt, 2 arbeten, 4 kommentarer, länk, 3 filer). Blindtest A kvar som provprojekt.
+  Gästvägen skapade inga konton. Slängprojektet "Blindtest C 11 nov (slängs)" (175057bc…) väntar på radering.
+- Kvar: (c) telefonens snabbväg Fota → skriv → vem → skickat; (d) numrerad nål på bild och plan (fullskärmsplanen visar
+  inga nummer än); (e) småfelen. Rumsnamn i "Hela jobbet" översätts bara om rummet redan har översättning.
+
+
+### Läge 2026-11-12
+Kvar: radera Blindtest C (175057bc…, Carls ja finns, bekräftelsen gick ut två gånger) och sist Blindtest A (25dc839b…). Bygg c (telefonens snabbväg Fota→skriv→vem→skickat), d (numrerad nål på foto och fullskärmsplanen), e (småfelen i Läge 11 nov). a/b/b2 klara, get-worker-data driftsatt, 4 commits ej pushade (golden först). Fråga a (samma länk) ej provad live.
+
+
+---
 id: storage-upload-view-2026-11-09
 status: done
 priority: P2
