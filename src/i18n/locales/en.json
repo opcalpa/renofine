@@ -158,7 +158,7 @@
       "languageLabel": "Language",
       "welcomeLabel": "Welcome message",
       "welcomePlaceholder": "Optional message shown when the worker opens the link...",
-      "workerContactHint": "Add either a phone number or email — we need something to send the link to."
+      "workerContactHint": "Phone or email, one is enough. That's where we send the link."
     },
     "toast": {
       "memberSent": "Invitation sent",

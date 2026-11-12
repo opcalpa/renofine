@@ -98,7 +98,7 @@ serve(async (req) => {
 
     const ownerName = ownerProfile?.name || "Your project manager";
     const lang = tokenRecord.worker_language || "en";
-    const url = `https://app.renofine.com/w/${tokenRecord.token}`;
+    const url = `https://renofine.com/w/${tokenRecord.token}`;
     const template = SMS_TEMPLATES[lang] || SMS_TEMPLATES.en;
     const message = template(ownerName, url);
 

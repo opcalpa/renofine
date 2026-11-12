@@ -73,7 +73,6 @@ export function WizardStep4Contact({ persona, contact, onChange }: Props) {
           id="invite-email"
           label={t("inviteWizard.contactStep.emailLabel", "E-post")}
           required={!isWorker}
-          optional={isWorker}
         >
           <Input
             id="invite-email"
@@ -88,7 +87,6 @@ export function WizardStep4Contact({ persona, contact, onChange }: Props) {
           id="invite-phone"
           label={t("inviteWizard.contactStep.phoneLabel", "Telefon")}
           optional={!isWorker}
-          required={isWorker && !contact.email.trim()}
         >
           <Input
             id="invite-phone"
@@ -144,11 +142,11 @@ export function WizardStep4Contact({ persona, contact, onChange }: Props) {
           </>
         )}
 
-        {isWorker && !contact.email.trim() && !contact.phone.trim() && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+        {isWorker && (
+          <p className="text-xs text-muted-foreground">
             {t(
               "inviteWizard.contactStep.workerContactHint",
-              "Lägg till antingen telefonnummer eller e-post — vi behöver något att skicka länken till.",
+              "Telefon eller e-post, en av dem räcker. Dit skickar vi länken.",
             )}
           </p>
         )}

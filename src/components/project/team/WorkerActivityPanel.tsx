@@ -7,7 +7,7 @@ import { ImageLightbox, useLightbox } from "@/components/shared/ImageLightbox";
 import { WorkerInstructionsView } from "@/components/project/WorkerInstructionsView";
 import { Loader2, MessageSquare, HelpCircle, Camera, Eye, ClipboardCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { signRows } from "@/lib/fileUrl";
+import { getFileUrls, signRows } from "@/lib/fileUrl";
 
 interface WorkerActivityPanelProps {
   projectId: string;
@@ -112,7 +112,14 @@ export function WorkerActivityPanel({ projectId, workerToken, workerName, assign
           .limit(12),
       ]);
       if (!active) return;
-      setComments((commentsRes.data as WorkerComment[] | null) ?? []);
+      const rawComments = (commentsRes.data as WorkerComment[] | null) ?? [];
+      const imageUrls = await getFileUrls(rawComments.flatMap((c) => (c.images ?? []).map((img) => img.url)));
+      if (!active) return;
+      setComments(
+        rawComments.map((c) =>
+          c.images ? { ...c, images: c.images.map((img) => ({ ...img, url: imageUrls.get(img.url) ?? img.url })) } : c
+        )
+      );
       setTasks((tasksRes.data as TaskStatusRow[] | null) ?? []);
       setPhotos(await signRows((photosRes.data as WorkerPhoto[] | null) ?? []));
       setLoading(false);

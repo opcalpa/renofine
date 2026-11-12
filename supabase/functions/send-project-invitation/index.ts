@@ -315,7 +315,7 @@ serve(async (req) => {
     }
 
     const requested = req.headers.get("origin") || "";
-    const origin = ALLOWED_ORIGINS.includes(requested) ? requested : "https://app.renofine.com";
+    const origin = ALLOWED_ORIGINS.includes(requested) ? requested : "https://renofine.com";
     const invitationUrl = `${origin}/invitation?token=${invitation.token || invitation.invitation_token}`;
 
     // Detect invitation type

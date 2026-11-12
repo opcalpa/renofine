@@ -5632,7 +5632,7 @@
       "languageLabel": "Język",
       "welcomeLabel": "Wiadomość powitalna",
       "welcomePlaceholder": "Opcjonalna wiadomość widoczna, gdy pracownik otworzy link...",
-      "workerContactHint": "Podaj numer telefonu lub e-mail — potrzebujemy sposobu, aby wysłać link."
+      "workerContactHint": "Telefon lub e-mail, wystarczy jedno. Tam wyślemy link."
     },
     "toast": {
       "memberSent": "Zaproszenie wysłane",

@@ -2,6 +2,7 @@ import React from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { FeedComment, FeedContextType, FeedThreadGroup, ActivityLogItem, UnifiedFeedItem } from "./types";
 import { signCommentImages } from "@/lib/fileUrl";
+import { authorDisplayName } from "@/lib/authorName";
 
 export async function fetchAllProjectComments(projectId: string): Promise<FeedComment[]> {
   // Fetch all comments linked to this project's entities + project-level comments
@@ -14,7 +15,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: taskComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, visible_to_client, task_id,
+      id, content, created_at, created_by_user_id, author_display_name, images, visible_to_client, task_id,
       creator:profiles(name, email, avatar_url),
       task:tasks!inner(title, project_id)
     `)
@@ -28,7 +29,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: materialComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, visible_to_client, material_id,
+      id, content, created_at, created_by_user_id, author_display_name, images, visible_to_client, material_id,
       creator:profiles(name, email, avatar_url),
       material:materials!inner(name, project_id)
     `)
@@ -43,7 +44,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: drawingComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, visible_to_client, drawing_object_id,
+      id, content, created_at, created_by_user_id, author_display_name, images, visible_to_client, drawing_object_id,
       creator:profiles(name, email, avatar_url)
     `)
     .not("drawing_object_id", "is", null)
@@ -77,7 +78,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: projectComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, visible_to_client, project_id,
+      id, content, created_at, created_by_user_id, author_display_name, images, visible_to_client, project_id,
       creator:profiles(name, email, avatar_url)
     `)
     .eq("project_id", projectId)
@@ -85,11 +86,21 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
 
   if (projectComments) results.push(...(projectComments as unknown as FeedComment[]));
 
+  // A worker's comment carries both task_id and project_id, so it arrives twice.
+  const unique = [...new Map(results.map((c) => [c.id, c])).values()];
+
+  // Comments sent through a worker's link are stored under the owner's user id;
+  // the name that wrote them is author_display_name.
+  for (const c of unique) {
+    const name = authorDisplayName(c.author_display_name);
+    if (name) c.creator = { name, email: "", avatar_url: null };
+  }
+
   // Sort all by created_at descending
-  results.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  unique.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
   // Attachments are stored as paths; sign them all in one round.
-  return signCommentImages(results);
+  return signCommentImages(unique);
 }
 
 export function getContextType(comment: FeedComment): FeedContextType {

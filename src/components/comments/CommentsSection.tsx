@@ -18,6 +18,7 @@ import { formatDistanceToNow } from "date-fns";
 import { getDateLocale } from "@/lib/dateFnsLocale";
 import { signCommentImages } from "@/lib/fileUrl";
 import { explainNeedsAccount } from '@/lib/needsAccount';
+import { authorDisplayName } from '@/lib/authorName';
 
 interface Comment {
   id: string;
@@ -590,8 +591,8 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
       <Reply className="h-3 w-3 text-muted-foreground shrink-0" />
       <span className="text-muted-foreground truncate">
         {chatMode
-          ? t('messaging.replyingTo', { name: replyingTo.author_display_name || replyingTo.creator?.name })
-          : t('comments.replyingTo', { name: replyingTo.author_display_name || replyingTo.creator?.name })}
+          ? t('messaging.replyingTo', { name: authorDisplayName(replyingTo.author_display_name) || replyingTo.creator?.name })
+          : t('comments.replyingTo', { name: authorDisplayName(replyingTo.author_display_name) || replyingTo.creator?.name })}
         {': '}
         <span className="italic">{replyingTo.content.slice(0, 60)}{replyingTo.content.length > 60 ? '...' : ''}</span>
       </span>
@@ -623,7 +624,7 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
             {isReply && parentComment && (
               <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                 <Reply className="h-2.5 w-2.5" />
-                <span>{parentComment.author_display_name || parentComment.creator?.name}</span>
+                <span>{authorDisplayName(parentComment.author_display_name) || parentComment.creator?.name}</span>
               </div>
             )}
             <div
@@ -634,7 +635,7 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
               } ${isReply ? 'border-l-2 border-primary/30' : ''}`}
             >
               {!isOwn && (
-                <p className="text-xs font-medium mb-0.5 opacity-70">{comment.author_display_name || comment.creator?.name}</p>
+                <p className="text-xs font-medium mb-0.5 opacity-70">{authorDisplayName(comment.author_display_name) || comment.creator?.name}</p>
               )}
               <p className="whitespace-pre-wrap break-words">
                 {comment.created_by_user_id === currentUserId ? comment.content : getTranslatedContent(comment.id, comment.content)}
@@ -840,13 +841,13 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
       <div key={comment.id}>
         <div className={`flex gap-3 group ${isReply ? 'ml-8 border-l-2 border-muted pl-3' : ''}`}>
           <Avatar className="h-8 w-8 flex-shrink-0">
-            <AvatarFallback className={`text-xs font-medium ${getAvatarColor(comment.author_display_name || comment.creator?.name || "")}`}>
-              {(comment.author_display_name || comment.creator?.name)?.charAt(0) || '?'}
+            <AvatarFallback className={`text-xs font-medium ${getAvatarColor(authorDisplayName(comment.author_display_name) || comment.creator?.name || "")}`}>
+              {(authorDisplayName(comment.author_display_name) || comment.creator?.name)?.charAt(0) || '?'}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">{comment.author_display_name || comment.creator?.name}</span>
+              <span className="text-sm font-medium">{authorDisplayName(comment.author_display_name) || comment.creator?.name}</span>
               <span className="text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(comment.created_at), {
                   addSuffix: true,

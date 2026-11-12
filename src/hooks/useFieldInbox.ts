@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { authorDisplayName } from "@/lib/authorName";
 import { supabase } from "@/integrations/supabase/client";
 import { getFileUrls } from "@/lib/fileUrl";
 
@@ -80,13 +81,7 @@ export interface FieldInboxSettledItem {
   context: string | null;
 }
 
-const WORKER_SUFFIX = " (worker)";
-
-/** Strip the marker the edge functions append so the site sees a person. */
-function displayName(raw: string | null): string {
-  if (!raw) return "";
-  return raw.endsWith(WORKER_SUFFIX) ? raw.slice(0, -WORKER_SUFFIX.length) : raw;
-}
+const displayName = authorDisplayName;
 
 function firstImage(images: unknown): FieldInboxImage | null {
   if (!Array.isArray(images)) return null;

@@ -142,8 +142,11 @@ export function FieldInboxSection({
     const withWords = cards
       .filter((c) => c.textId && c.text.trim())
       .map((c) => ({ id: c.textId as string, content: c.text }));
+    for (const s of settled) {
+      if (s.content.trim()) withWords.push({ id: s.id, content: s.content });
+    }
     if (withWords.length > 0) void ensureTranslations(withWords);
-  }, [cards, ensureTranslations]);
+  }, [cards, settled, ensureTranslations]);
 
   const visible = useMemo(() => {
     if (filter === "all") return cards;
@@ -600,9 +603,17 @@ export function FieldInboxSection({
                 <div key={part.id} className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:justify-end">
                   <button
                     type="button"
+                    onClick={() => setReplyingTo(part.id)}
+                    className={`${btnPrimary} col-span-2 md:col-span-1`}
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                    {t("fieldInbox.answer", "Svara")}
+                  </button>
+                  <button
+                    type="button"
                     disabled={disabled}
                     onClick={() => void answerQuestion(part, t("common.yes", "Ja"), card.createdAt, card.taskId)}
-                    className={btnPrimary}
+                    className={btnSecondary}
                   >
                     <Check className="h-4 w-4" />
                     {t("common.yes", "Ja")}
@@ -615,14 +626,6 @@ export function FieldInboxSection({
                   >
                     <X className="h-4 w-4" />
                     {t("common.no", "Nej")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setReplyingTo(part.id)}
-                    className={`${btnSecondary} col-span-2 text-[var(--rf-fg-muted)] md:col-span-1`}
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    {t("fieldInbox.answer", "Svara")}
                   </button>
                   {part.visibleToClient ? (
                     <span className="col-span-2 inline-flex items-center gap-1 text-xs text-[var(--rf-fg-subtle)] md:col-span-1">
@@ -733,7 +736,7 @@ export function FieldInboxSection({
                 )}
                 <span className="min-w-0 flex-grow truncate text-sm">
                   {s.authorName ? `${s.authorName}: ` : ""}
-                  <span className="text-[var(--rf-fg-muted)]">{s.content}</span>
+                  <span className="text-[var(--rf-fg-muted)]">{getTranslatedContent(s.id, s.content)}</span>
                 </span>
                 {s.context && (
                   <span className="hidden shrink-0 text-xs text-[var(--rf-fg-subtle)] sm:inline">

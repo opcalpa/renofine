@@ -1356,7 +1356,7 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
       </Dialog>
 
       {/* Empty state */}
-      {members.length === 0 && invitations.length === 0 && (
+      {members.length === 0 && invitations.length === 0 && workerTokens.length === 0 && (
         <Card className="border-dashed">
           <CardContent className="py-6 md:py-8 text-center">
             <UserPlus className="h-8 w-8 mx-auto text-muted-foreground mb-2.5" />

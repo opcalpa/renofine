@@ -158,7 +158,7 @@
       "languageLabel": "Språk",
       "welcomeLabel": "Välkomstmeddelande",
       "welcomePlaceholder": "Valfritt meddelande som visas när arbetaren öppnar länken...",
-      "workerContactHint": "Lägg till antingen telefonnummer eller e-post — vi behöver något att skicka länken till."
+      "workerContactHint": "Telefon eller e-post, en av dem räcker. Dit skickar vi länken."
     },
     "toast": {
       "memberSent": "Inbjudan skickad",

@@ -3,6 +3,8 @@ export interface FeedComment {
   content: string;
   created_at: string;
   created_by_user_id: string;
+  /** Set when someone without an account wrote it (a worker's link); wins over creator. */
+  author_display_name?: string | null;
   images?: { id: string; url: string; filename: string }[] | null;
   creator: {
     name: string;

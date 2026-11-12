@@ -5604,7 +5604,7 @@
       "languageLabel": "Idioma",
       "welcomeLabel": "Mensaje de bienvenida",
       "welcomePlaceholder": "Mensaje opcional que se muestra cuando el trabajador abre el enlace...",
-      "workerContactHint": "Añada un número de teléfono o correo electrónico — necesitamos algo a lo que enviar el enlace."
+      "workerContactHint": "Teléfono o correo, con uno basta. Ahí enviamos el enlace."
     },
     "toast": {
       "memberSent": "Invitación enviada",
