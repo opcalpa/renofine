@@ -14,13 +14,16 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: kilen-instruktion-pa-bild-2026-11-11
-status: todo
+status: doing
 priority: P1
 tags: [strategi, gtm, worker, floorplanner, import, carl-request, omdomesmodellen-forst]
 created: 2026-11-11
 updated: 2026-11-11
+owner: renofine-3f [1c6b07]
+claimed: 2026-11-12 10:05
 ---
 ## Kilen: en instruktion på en bild (ritning ELLER mobilfoto) som mottagaren förstår på sitt språk
+Rör: supabase/functions/get-worker-data, send-worker-sms, worker-*, src/components/worker*, src/components/project/*Send*, floormap toppfält
 
 Carl 11 nov: vill se riktig adoption inom kort. Grundidén: tydliga översättbara arbetsinstruktioner knutna till en
 visuell karta, enkla att skapa, dela, ta emot och förstå, med samtal emellan, en källa till sanning. Tillägg samma dag:
@@ -85,9 +88,20 @@ fotot ÄR instruktionen; (d) numrerad nål på bilden; (e) småfelen i 7. Gästv
   inga nummer än); (e) småfelen. Rumsnamn i "Hela jobbet" översätts bara om rummet redan har översättning.
 
 
-### Läge 2026-11-12
-Kvar: radera Blindtest C (175057bc…, Carls ja finns, bekräftelsen gick ut två gånger) och sist Blindtest A (25dc839b…). Bygg c (telefonens snabbväg Fota→skriv→vem→skickat), d (numrerad nål på foto och fullskärmsplanen), e (småfelen i Läge 11 nov). a/b/b2 klara, get-worker-data driftsatt, 4 commits ej pushade (golden först). Fråga a (samma länk) ej provad live.
-
+### Läge 2026-11-12 (renofine-3f, arbetshästen): c, d, e BYGGDA, blind granskning godkänd
+- Pushat 12 nov: a/b/b2 (golden 51/51). Blindtest C raderad. Blindtest A kvar (provprojekt; provjobben från i dag städade).
+- (e) 9d3be6e7: flödet visar hantverkarens inlägg en gång och med hans namn; "Senaste dygnet" översatt; Svara är huvudknapp
+  på en fråga; "Inga teammedlemmar" borta när en länk finns; aktivitetspanelens bilder signeras; Telefon/e-post utan
+  stjärna; send-worker-sms + inbjudans reservadress = renofine.com (båda driftsatta).
+- (c + d) 4dad75bf + 50ac878c: brickan "Skicka ett foto" på Översikten (ägaren): foto, tryck = nål 1, 2 …, text, vem
+  (senaste länken förvald), Skicka = tyst arbete + instruktionsbild med nålar + samma länk. Kolumnen pins (migration
+  20261112100000 I PROD), get-worker-data driftsatt. Helskärmsplanen visar samma nummer som minikartans lista.
+- Blind granskning (Opus, 390 px): målet nått på 5 klick, Piotr förstod vad och var. Rättat: grå Skicka säger varför,
+  fotot rullas fram, brickorna räknas om, localhost-länken.
+- Kvar / frågor till Carl: (1) kunden ser hantverkarens fotojobb i kundvyn (arbeten är kundsynliga): ska snabbjobben vara
+  dolda för kund? (2) ingen varning när samma foto skickas två gånger. (3) rumsnamn från importen ("Living room",
+  "Enkeluttag") oöversatta hos polska Piotr. (4) hovringsetiketten i hantverkarens plan visar fel rum ("Bathroom" över
+  vardagsrummet). (5) gästvägen (6 i domen). (6) e2e för snabbvägen saknas (skapar data i prod; vänta på egen test-DB).
 
 ---
 id: storage-upload-view-2026-11-09
