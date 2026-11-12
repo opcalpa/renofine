@@ -37,6 +37,9 @@ const CASES = [
   { lang: "pl", text: "Tätskikt på alla väggar i duschen innan kaklet sätts.", must: [/hydroizol/i], keep: [] },
   { lang: "uk", text: "Kakla väggen i halvförband. /Marek", must: [/врозбіжку|зміщ/i], keep: ["/Marek"] },
   { lang: "uk", text: "Tätskikt först, sedan klinker med fogbredd 3 mm.", must: [/гідроізол/i, /шв/i], keep: [] },
+  // A name on the drawing is a word, not a proper name (kilen 12 nov: "Enkeluttag" came back as is).
+  { lang: "pl", text: "Enkeluttag", must: [/gniazd/i], keep: [] },
+  { lang: "uk", text: "Underskåp", must: [/шаф|тумб/i], keep: [] },
   { lang: "en", text: "Hej! Rakt förband på klinkern, golvvärme under. Hälsningar Anna på Byggfirman AB", must: [/straight|joint to joint/i, /underfloor heating/i], keep: ["Anna", "Byggfirman AB"] },
 ];
 

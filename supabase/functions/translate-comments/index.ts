@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { verifiedCaller, validWorkerToken } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
-import { glossaryPrompt } from "../_shared/tradeGlossary.ts";
+import { glossaryPrompt, keepSignatures } from "../_shared/tradeGlossary.ts";
 import { textSourceHash } from "../_shared/translationSource.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
@@ -156,7 +156,9 @@ Return ONLY a JSON array of objects with "index" (number) and "translatedContent
     const fresh = new Map<number, string>();
     for (const item of parsed) {
       const hit = missing[item.index];
-      if (hit && typeof item.translatedContent === "string") fresh.set(hit.i, item.translatedContent);
+      if (hit && typeof item.translatedContent === "string") {
+        fresh.set(hit.i, keepSignatures(String(hit.c.content ?? ""), item.translatedContent));
+      }
     }
     const toCache = [...fresh].map(([i, translated]) => ({ source_hash: hashes[i], language: targetLanguage, translated }));
     if (toCache.length) {

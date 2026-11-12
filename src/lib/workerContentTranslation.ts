@@ -25,19 +25,29 @@ export const NT_PREFIX = "nt:";
 /** A room's or wall's instruction from the drawing: `pn:<task's room id>:<index>`. */
 export const PN_PREFIX = "pn:";
 export const WSM_PREFIX = "wsm:";
+/** A name on the drawing (a room's, an object's): `nm:<the name>`, one translation wherever it stands. */
+export const NM_PREFIX = "nm:";
 export const WST_PREFIX = "wst:";
 
 interface PlanNoteText { text: string; translatedText?: string | null }
-interface ObjectText { id: string; finish?: string | null; notes?: string | null; translatedFinish?: string | null; translatedNotes?: string | null }
+interface ObjectText { id: string; title?: string; finish?: string | null; notes?: string | null; translatedFinish?: string | null; translatedNotes?: string | null }
 interface SurfaceText { wallId: string; material: string | null; treatment: string | null; translatedMaterial?: string | null; translatedTreatment?: string | null }
+
+interface NamedRoom { name?: string | null }
+interface NamedNote { place?: string | null }
+interface NamedFinish { otherRoomName: string | null }
+interface NamedRow { shape_type: string; shape_data: Record<string, unknown> | null }
 
 interface TranslatableData {
   welcomeMessage?: string | null;
   tasks: Array<{
     instructionImages?: Array<{ id: string; description: string }>;
     roomId?: string | null;
-    room?: { planNotes?: PlanNoteText[] } | null;
+    room?: ({ planNotes?: (PlanNoteText & NamedNote)[] } & NamedRoom) | null;
   }>;
+  floorPlan?: Array<{ name: string | null }> | null;
+  planRows?: NamedRow[] | null;
+  wallFinishes?: NamedFinish[] | null;
   wallNotes?: Array<{ id: string; text?: string | null }> | null;
   floorPlanObjects?: ObjectText[] | null;
   wallObjects?: ObjectText[] | null;
@@ -51,6 +61,29 @@ interface TranslatableData {
  */
 export function needsRuntimeTranslation(lang: string | null | undefined): boolean {
   return !!lang && lang !== "sv";
+}
+
+
+/** An object's catalog id ("electrical_outlet") is worded by the app's own i18n, not translated as text. */
+const isCatalogId = (name: string) => /^[a-z0-9]+(_[a-z0-9]+)+$/.test(name);
+
+/** The names a worker reads on the drawing and in the lists: rooms and objects, each once. */
+function namesOnTheDrawing(data: TranslatableData): string[] {
+  const names = new Set<string>();
+  const add = (name: unknown) => {
+    if (typeof name === "string" && name.trim() && !isCatalogId(name.trim())) names.add(name.trim());
+  };
+  for (const shape of data.floorPlan ?? []) add(shape.name);
+  for (const row of data.planRows ?? []) {
+    if (row.shape_type === "room" || row.shape_type === "freehand" || row.shape_type === "symbol") add(row.shape_data?.name);
+  }
+  for (const task of data.tasks) {
+    add(task.room?.name);
+    task.room?.planNotes?.forEach((p) => add(p.place));
+  }
+  for (const f of data.wallFinishes ?? []) add(f.otherRoomName);
+  for (const o of [...(data.floorPlanObjects ?? []), ...(data.wallObjects ?? [])]) add(o.title);
+  return [...names];
 }
 
 /**
@@ -98,6 +131,7 @@ export async function fetchWorkerRuntimeTranslations(
     if (w.material?.trim()) items.push({ id: WSM_PREFIX + w.wallId, content: w.material });
     if (w.treatment?.trim()) items.push({ id: WST_PREFIX + w.wallId, content: w.treatment });
   }
+  for (const name of namesOnTheDrawing(data)) items.push({ id: NM_PREFIX + name, content: name });
   // A room's notes come with each of its tasks: translate them once.
   const unique = [...new Map(items.map((i) => [i.id, i])).values()];
 
@@ -124,8 +158,11 @@ interface ApplicableData {
   tasks: Array<{
     instructionImages?: Array<{ id: string; translatedDescription?: string | null }>;
     roomId?: string | null;
-    room?: { planNotes?: PlanNoteText[] } | null;
+    room?: ({ planNotes?: (PlanNoteText & NamedNote)[] } & NamedRoom) | null;
   }>;
+  floorPlan?: Array<{ name: string | null }> | null;
+  planRows?: NamedRow[] | null;
+  wallFinishes?: NamedFinish[] | null;
   wallNotes?: Array<{ id: string; translatedText?: string | null }> | null;
   floorPlanObjects?: ObjectText[] | null;
   wallObjects?: ObjectText[] | null;
@@ -138,8 +175,12 @@ interface ApplicableData {
  * so the worker view and the owner's preview read them the same way.
  */
 export function applyWorkerRuntimeTranslations<T extends ApplicableData>(data: T, tr: Map<string, string>): T {
+  // A name is a label, not an instruction: it is shown in the worker's language in its place.
+  const named = <V extends string | null | undefined>(name: V): V =>
+    (typeof name === "string" && tr.get(NM_PREFIX + name.trim())) as V || name;
   const onObject = <O extends ObjectText>(o: O): O => ({
     ...o,
+    ...(o.title !== undefined ? { title: named(o.title) } : {}),
     translatedFinish: tr.get(FIN_PREFIX + o.id) || o.translatedFinish || null,
     translatedNotes: tr.get(NT_PREFIX + o.id) || o.translatedNotes || null,
   });
@@ -153,8 +194,10 @@ export function applyWorkerRuntimeTranslations<T extends ApplicableData>(data: T
       })),
       room: task.room && {
         ...task.room,
+        ...(task.room.name !== undefined ? { name: named(task.room.name) } : {}),
         planNotes: task.room.planNotes?.map((p, i) => ({
           ...p,
+          ...(p.place !== undefined ? { place: named(p.place) } : {}),
           translatedText: tr.get(`${PN_PREFIX}${task.roomId}:${i}`) || p.translatedText || null,
         })),
       },
@@ -165,6 +208,13 @@ export function applyWorkerRuntimeTranslations<T extends ApplicableData>(data: T
       translatedContent: tr.get(entry.id) || entry.translatedContent || null,
       replies: entry.replies.map((r) => ({ ...r, translatedContent: tr.get(r.id) || r.translatedContent || null })),
     })),
+    floorPlan: data.floorPlan?.map((shape) => ({ ...shape, name: named(shape.name) })),
+    planRows: data.planRows?.map((row) => {
+      const name = row.shape_data?.name;
+      const translated = typeof name === "string" ? named(name) : name;
+      return translated === name ? row : { ...row, shape_data: { ...row.shape_data, name: translated } };
+    }),
+    wallFinishes: data.wallFinishes?.map((f) => ({ ...f, otherRoomName: named(f.otherRoomName) })),
     floorPlanObjects: data.floorPlanObjects?.map(onObject),
     wallObjects: data.wallObjects?.map(onObject),
     wallSurfaces: data.wallSurfaces?.map((w) => ({
