@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: kilen-instruktion-pa-bild-2026-11-11
-status: doing
+status: done
 priority: P1
 tags: [strategi, gtm, worker, floorplanner, import, carl-request, omdomesmodellen-forst]
 created: 2026-11-11
 updated: 2026-11-11
-owner: renofine-3f [1c6b07]
-claimed: 2026-11-12 10:05
 ---
 ## Kilen: en instruktion på en bild (ritning ELLER mobilfoto) som mottagaren förstår på sitt språk
-Rör: supabase/functions/get-worker-data, send-worker-sms, worker-*, src/components/worker*, src/components/project/*Send*, floormap toppfält
 
 Carl 11 nov: vill se riktig adoption inom kort. Grundidén: tydliga översättbara arbetsinstruktioner knutna till en
 visuell karta, enkla att skapa, dela, ta emot och förstå, med samtal emellan, en källa till sanning. Tillägg samma dag:
