@@ -102,7 +102,7 @@ fotot ÄR instruktionen; (d) numrerad nål på bilden; (e) småfelen i 7. Gästv
   fråga före samma jobb igen, gästväggen vid Skicka, e2e quick-send-photo grön. Översättning: ritningens rums- och
   objektnamn i hantverkarens språk överallt, ordlistan g2 (namn på ritningen översätts, varumärken inte), signaturer
   läggs tillbaka; evalen 8/8. Fråga 4 var inget fel.
-- Kvar (inte byggt): kundens Arbeten-flik och tidslinje visar fortfarande snabbjobben (bara "Denna vecka" filtrerar).
+- Kundens Arbeten-flik och kundvyns räkning filtrerar också (12 nov em); tidslinjen visar bara arbeten med datum.
 
 ---
 id: storage-upload-view-2026-11-09
