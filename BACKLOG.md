@@ -466,12 +466,15 @@ skrivs "osäkert". Loggade fall bara ur Carls konto eller demot.
 
 ---
 id: import-blind-review-2026-11-05
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, import, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-05
+owner: renofine-3f [1c6b07]
+claimed: 2026-11-12 16:12
 ---
 ## Kvar efter kort 4 (importen) och blind granskning av PDF-importen (5 nov)
+Rör: src/components/floormap/import/**, vectorPlan, e2e/import-*
 
 Granskaren (förstagångsanvändare, vektorplan-tre-rum.pdf från "Rita upp bostaden"): 4 klick från fil till plan, 6 till en ritning
 med inget kvar att se över. Underlaget dolde sig själv, Rätta tog skarvarna. Rättat samma pass: underlaget som man själv tänder i
@@ -494,6 +497,15 @@ Tillagt ur carl-reimport-rev-e-and-balcony-door: när Carl nästa gång importer
 
 ### Läge 2026-11-10 (renofine-97)
 Punkt 3 vägd och lämnad: 14 e2e-specar laddar upp via dialogens `underlay-picker-file` i demot; filväljaren direkt kräver att de skrivs om. Punkt 1, 2, 4, 5 orörda.
+
+### Läge 2026-11-12 (renofine-3f, punkt 2)
+Punkt 2 klar. Golven: vad ett mönster BETYDER (befintligt/slipas, matchar befintligt) är en ritkonvention och gäller nu bara
+när bladet har en teckenförklaring (rutor utanför rummen, även med text som streck, som Jossis). Utan den säger importen bara
+vad som är ritat ("Parkett", fiskben) och en grå ton säger ingenting: inget golv, ingen zon (`floorLayer.ts` `swatches`).
+Jossis facit kvar på 13/14. Dörren: fixturen hade en slagbåge vid köket, men den grå tonen målades OVANPÅ den, så importen
+läste rätt och bilden ljög. Generatorn ritar nu golvet under linjerna och har en teckenförklaring; vektorplan-tre-rum.pdf
+omgjord (övriga fixturer orörda). Unit 1080, tio importspecar 46/46. Kvar ur punkt 2: "Se över tar upp skarvar man inte ser
+men inte det man ser som fel" (ej rört). Punkt 1, 4, 5 orörda.
 
 ---
 id: panels-blind-review-2026-11-05

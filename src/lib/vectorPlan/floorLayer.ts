@@ -104,20 +104,28 @@ export function landFloorLayer(
     return owner[cy * grid.cols + cx];
   };
 
-  const legend = readLegend(areas, rooms, areaAt, mmPerPt, labels, cellMm, grid);
+  const { read: legend, swatches } = readLegend(areas, rooms, areaAt, mmPerPt, labels, cellMm, grid);
   // A hatch's cells run on under the tones drawn on top of it (a grey frame
   // round a herringbone floor): as a zone, the hatch is only what shows.
   const tones = areas.flatMap((a, i): MultiPolygon[] => (rings[i] ? [shapeOf(a, rings[i], holes[i], grid, cellMm)] : []));
   const onTop = (shape: MultiPolygon, i: number): MultiPolygon =>
     rings[i] || !tones.length || !shape.length ? shape : polygonClipping.difference(shape, ...tones);
   const hasWood = areas.some((a) => a.kind === 'herringbone');
+  // What a pattern MEANS (kept, sanded, laid to match) is a drawing convention,
+  // and a sheet only uses one when it has a legend: swatches outside every
+  // room, even when their words are strokes (Jossi; not every swatch is found). Without one
+  // the import says what is drawn and nothing more; the person adds the rest
+  // (blind review 5 Nov: a kitchen tone became "Parkett · nytt, matchar
+  // befintligt" on a sheet that says nothing of the sort).
   const factsOf = (i: number): FloorFacts => {
     const kind = areas[i].kind;
     const read = legend.get(kind);
     if (read) return { ...KIND_FACTS[kind], ...read, kind };
+    if (!swatches.size) return { ...KIND_FACTS[kind], state: null, kind };
     if (kind === 'solid' && hasWood) return { ...KIND_FACTS.herringbone, state: 'newMatching', kind };
     return { ...KIND_FACTS[kind], kind };
   };
+  const saysNothing = (f: FloorFacts) => !f.material && !f.pattern && !f.state;
 
   return rooms.map((room) => {
     const counts = new Map<number, number>();
@@ -144,12 +152,15 @@ export function landFloorLayer(
     // split between two hatches looked like it had no floor at all (Carl
     // 2026-10-14: "zoner ... som inte visar samma golv som resten av rummet").
     // …but only when it does cover most of it: a 0.3 m² tile patch at a door made 28 m² klinker (el-plan, 19 Oct).
-    const floor = top && top[1].n >= FLOOR_MIN_SHARE * samples ? (JSON.parse(top[0]) as FloorFacts) : null;
+    const topFacts = top ? (JSON.parse(top[0]) as FloorFacts) : null;
+    const floor = topFacts && !saysNothing(topFacts) && top[1].n >= FLOOR_MIN_SHARE * samples ? topFacts : null;
     const zones: RoomFloor['zones'] = [];
     for (const [key, { n, areas: ids }] of ranked) {
       if (floor && key === top[0]) continue;
       if (n * SAMPLE_MM * SAMPLE_MM < ZONE_MIN_MM2) continue;
       const facts = JSON.parse(key) as FloorFacts;
+      // A zone exists only when we know why (CLAUDE.md): a tone that says nothing is not one.
+      if (saysNothing(facts)) continue;
       for (const piece of clipToRoom(ids.map((i) => onTop(shapeOf(areas[i], rings[i], holes[i], grid, cellMm), i)), room.points)) {
         if (piece.areaMm2 < ZONE_MIN_MM2) continue;
         const reason = facts.state !== 'newMatching' ? 'differs' : piece.widthMm <= PATCH_MAX_WIDTH_MM ? 'patch' : 'matching';
@@ -248,7 +259,8 @@ function crosses(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
 /**
  * A legend is a swatch of hatch outside every room with words beside it.
  * Each hatch kind takes the facts of its swatch's words. Only text the PDF
- * stores as text can be read; a sheet without it falls back to KIND_FACTS.
+ * stores as text can be read; a swatch without it falls back to KIND_FACTS.
+ * `swatches` is every kind the sheet explains, read or not.
  */
 function readLegend(
   areas: HatchArea[],
@@ -258,14 +270,16 @@ function readLegend(
   labels: LegendLabel[],
   cellMm: number,
   grid: HatchGrid,
-): Map<HatchKind, Partial<FloorFacts>> {
+): { read: Map<HatchKind, Partial<FloorFacts>>; swatches: Set<HatchKind> } {
   const out = new Map<HatchKind, Partial<FloorFacts>>();
-  if (!labels.length) return out;
+  const swatches = new Set<HatchKind>();
   areas.forEach((a, i) => {
     const box = boxOf(a, grid, cellMm, mmPerPt);
     if (!box) return;
     const c = { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 };
     if (rooms.some((r) => inside(c, r.points)) || areaAt(c) !== i) return;
+    swatches.add(a.kind);
+    if (!labels.length) return;
     // Words to the right of the swatch, starting within a swatch width of it.
     const w = box.x1 - box.x0, h = box.y1 - box.y0;
     const words = labels
@@ -276,7 +290,7 @@ function readLegend(
     const read = factsFromWords(words);
     if (read && !out.has(a.kind)) out.set(a.kind, read);
   });
-  return out;
+  return { read: out, swatches };
 }
 
 /** What a legend line says, Swedish or English. Null when it says nothing we know. */

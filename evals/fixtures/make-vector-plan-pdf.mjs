@@ -56,6 +56,45 @@ const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a3' });
 const W = doc.internal.pageSize.getWidth();
 const H = doc.internal.pageSize.getHeight();
 
+// Floor hatching, the way a flooring sheet draws it, at paper size: herringbone
+// staves over SOVRUM (existing parquet) and a grey tone over KÖK (new floor laid
+// to match). The import must keep both out of the walls and land them as floors.
+// Drawn first, under the linework, as CAD does: a tone painted over KÖK hid its
+// door swing, and the import found a door nobody could see (blind review 5 Nov).
+// What the patterns mean is said by a legend beside the plan; without one the
+// import says only what is drawn (floorLayer.ts).
+if (!noFloor) {
+  doc.setLineWidth(0.2);
+  const [hx0, hy0, hx1, hy1] = [pt(160, 'x'), pt(160, 'y'), pt(3460, 'x'), pt(revB ? 2600 : 3960, 'y')];
+  for (let x = hx0; x + 10 < hx1; x += 7) {
+    for (let y = hy0 + 7; y < hy1; y += 7) {
+      doc.line(x, y, x + 6, y - 6);
+      doc.line(x + 4, y - 6, x + 10, y);
+    }
+  }
+  doc.setFillColor(128, 128, 128);
+  doc.rect(pt(3780, 'x'), pt(160, 'y'), (6580 - 3780) * PT_PER_MM, (3960 - 160) * PT_PER_MM, 'F');
+  doc.setLineWidth(0.5);
+
+  // Legend: a swatch of each pattern outside the plan, its meaning beside it.
+  doc.setLineWidth(0.2);
+  const [lx0, ly0, lx1, ly1] = [pt(11000, 'x'), pt(600, 'y'), pt(12000, 'x'), pt(1200, 'y')];
+  for (let x = lx0; x + 10 < lx1; x += 7) {
+    for (let y = ly0 + 7; y < ly1; y += 7) {
+      doc.line(x, y, x + 6, y - 6);
+      doc.line(x + 4, y - 6, x + 10, y);
+    }
+  }
+  doc.setFillColor(128, 128, 128);
+  doc.rect(pt(11000, 'x'), pt(1600, 'y'), 1000 * PT_PER_MM, 600 * PT_PER_MM, 'F');
+  doc.setLineWidth(0.25);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text('Befintlig parkett, slipas och lackas', pt(12200, 'x'), pt(950, 'y'));
+  doc.text('Nytt golv, matchar befintligt', pt(12200, 'x'), pt(1950, 'y'));
+}
+
+
 doc.setLineWidth(0.25);
 // Drawing frame.
 doc.rect(20, 20, W - 40, H - 40);
@@ -198,23 +237,6 @@ const box = (x, y, w, h) => doc.rect(pt(x, 'x'), pt(y, 'y'), w * PT_PER_MM, h * 
 box(4200, 5380, 2000, 600);
 box(EAST_IN - 700, 900, 700, 1600);
 if (questions) box(7400, 2250, 800, 800);
-
-// Floor hatching, the way a flooring sheet draws it, at paper size: herringbone
-// staves over SOVRUM (existing parquet) and a grey tone over KÖK (new floor laid
-// to match). The import must keep both out of the walls and land them as floors.
-if (!noFloor) {
-  doc.setLineWidth(0.2);
-  const [hx0, hy0, hx1, hy1] = [pt(160, 'x'), pt(160, 'y'), pt(3460, 'x'), pt(revB ? 2600 : 3960, 'y')];
-  for (let x = hx0; x + 10 < hx1; x += 7) {
-    for (let y = hy0 + 7; y < hy1; y += 7) {
-      doc.line(x, y, x + 6, y - 6);
-      doc.line(x + 4, y - 6, x + 10, y);
-    }
-  }
-  doc.setFillColor(128, 128, 128);
-  doc.rect(pt(3780, 'x'), pt(160, 'y'), (6580 - 3780) * PT_PER_MM, (3960 - 160) * PT_PER_MM, 'F');
-  doc.setLineWidth(0.5);
-}
 
 doc.setFont('helvetica', 'normal');
 doc.setFontSize(9);

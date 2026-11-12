@@ -38,8 +38,10 @@ function herringbone(x1: number, y1: number, x2: number, y2: number): Segment[] 
   return out;
 }
 
-const land = (lines: PageLines, rooms: ReturnType<typeof room>[], labels = []) => {
-  const { areas, grid } = removeHatching(lines);
+/** A legend swatch below every test room: the sheet explains its patterns, so their conventions apply. */
+const LEGEND = () => herringbone(1400, 1100, 1600, 1220);
+const land = (lines: PageLines, rooms: ReturnType<typeof room>[], labels = [], legend = true) => {
+  const { areas, grid } = removeHatching(legend ? { ...lines, segments: [...lines.segments, ...LEGEND()] } : lines);
   return landFloorLayer(areas, grid, rooms, MM, labels);
 };
 
@@ -49,6 +51,20 @@ test('a carpet over the whole room is the room floor: carpet, new', () => {
   assert.equal(r.floor?.material, 'matta');
   assert.equal(r.floor?.state, 'new');
   assert.equal(r.zones.length, 0);
+});
+
+test('without a legend a pattern says what is drawn, never what happens to it (blind review 5 Nov)', () => {
+  const [r] = land(page(herringbone(110, 110, 990, 490)), [room(100, 100, 1000, 500)], [], false);
+  assert.equal(r.floor?.kind, 'herringbone');
+  assert.equal(r.floor?.material, 'parkett');
+  assert.equal(r.floor?.state, null);
+});
+
+test('without a legend a grey tone says nothing: no floor, no zone', () => {
+  const tone: FillRing = { points: box(700, 110, 990, 490), color: '#808080' };
+  const [wood, kitchen] = land(page(herringbone(110, 110, 690, 490), [tone]), [room(100, 100, 1000, 500), room(700, 100, 1000, 500)], [], false);
+  assert.equal(wood.zones.length, 0);
+  assert.equal(kitchen.floor, null);
 });
 
 test('two rooms, two floors: each room takes the hatch inside it', () => {
