@@ -11641,6 +11641,8 @@
     "send": "Send",
     "needPhoto": "Take a photo first",
     "needText": "Write what should be done",
-    "needWho": "Write a name and a phone or email"
+    "needWho": "Write a name and a phone or email",
+    "sameAsBefore": "{{name}} got the same job less than an hour ago. Send it again?",
+    "sendAgain": "Send anyway"
   }
 }

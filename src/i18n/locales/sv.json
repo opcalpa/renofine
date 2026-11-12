@@ -11641,6 +11641,8 @@
     "send": "Skicka",
     "needPhoto": "Ta en bild först",
     "needText": "Skriv vad som ska göras",
-    "needWho": "Skriv namn och telefon eller e-post"
+    "needWho": "Skriv namn och telefon eller e-post",
+    "sameAsBefore": "{{name}} fick samma jobb för mindre än en timme sedan. Skicka igen?",
+    "sendAgain": "Skicka ändå"
   }
 }

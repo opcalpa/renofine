@@ -9,6 +9,8 @@ export async function createWholeJobTask(
   projectId: string,
   title: string,
   description?: string,
+  /** False for a work order the customer need not see (a photo sent from the site). */
+  shownToCustomer = true,
 ): Promise<{ id: string; title: string }> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
@@ -25,6 +27,7 @@ export async function createWholeJobTask(
       project_id: projectId,
       title,
       ...(description ? { description } : {}),
+      ...(shownToCustomer ? {} : { shown_to_customer: false }),
       status: "to_do",
       priority: "medium",
       created_by_user_id: profile.id,

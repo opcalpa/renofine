@@ -9549,6 +9549,8 @@
     "send": "Senden",
     "needPhoto": "Zuerst ein Foto machen",
     "needText": "Schreiben Sie, was zu tun ist",
-    "needWho": "Name und Telefon oder E-Mail eingeben"
+    "needWho": "Name und Telefon oder E-Mail eingeben",
+    "sameAsBefore": "{{name}} hat denselben Auftrag vor weniger als einer Stunde bekommen. Erneut senden?",
+    "sendAgain": "Trotzdem senden"
   }
 }

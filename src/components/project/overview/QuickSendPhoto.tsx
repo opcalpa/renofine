@@ -15,6 +15,7 @@ import { WorkerSuccess } from "@/components/project/team/invite-wizard/InviteWiz
 import { submitInvite, type WorkerSubmitResult } from "@/components/project/team/invite-wizard/submitInvite";
 import { createWholeJobTask } from "@/components/project/team/invite-wizard/wholeJobTask";
 import type { InviteWizardState } from "@/components/project/team/invite-wizard/types";
+import { GuestLoginPrompt } from "@/components/guest/GuestLoginPrompt";
 import { jobTitleFromText, withPinLine } from "./quickSendText";
 
 /**
@@ -31,6 +32,7 @@ interface WorkerLink {
   worker_phone: string | null;
   worker_email: string | null;
   worker_language: string | null;
+  assigned_task_ids: string[] | null;
 }
 
 const NEW = "new";
@@ -52,7 +54,16 @@ export function QuickSendPhotoTile({ open, onToggle }: { open: boolean; onToggle
   );
 }
 
-export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSent?: () => void }) {
+export function QuickSendPhoto({
+  projectId,
+  onSent,
+  isGuest = false,
+}: {
+  projectId: string;
+  onSent?: () => void;
+  /** A guest's link would leave a project nobody can get back to: the address comes first (the guest wall). */
+  isGuest?: boolean;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -64,6 +75,9 @@ export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSen
   const [who, setWho] = useState<string>("");
   const [contact, setContact] = useState({ name: "", phone: "", email: "", language: "sv" });
   const [sending, setSending] = useState(false);
+  // The same job to the same person a moment ago: asked once before it goes again.
+  const [sameAsBefore, setSameAsBefore] = useState(false);
+  const [wallOpen, setWallOpen] = useState(false);
   const [result, setResult] = useState<{ res: WorkerSubmitResult; phone: string; email: string; name: string } | null>(null);
 
   const { data: links = [], isFetched } = useQuery({
@@ -71,7 +85,7 @@ export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSen
     queryFn: async (): Promise<WorkerLink[]> => {
       const { data, error } = await supabase
         .from("worker_access_tokens")
-        .select("id, worker_name, worker_phone, worker_email, worker_language, expires_at")
+        .select("id, worker_name, worker_phone, worker_email, worker_language, assigned_task_ids, expires_at")
         .eq("project_id", projectId)
         .is("revoked_at", null)
         .order("created_at", { ascending: false });
@@ -113,6 +127,7 @@ export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSen
   };
 
   const chosen = links.find((l) => l.id === who) ?? null;
+  useEffect(() => setSameAsBefore(false), [text, who]);
   const newContactOk = contact.name.trim() && (contact.phone.trim() || contact.email.trim());
   const canSend = !!file && !!text.trim() && (chosen ? true : !!newContactOk) && !sending;
 
@@ -127,12 +142,32 @@ export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSen
 
   const send = async () => {
     if (!file || !canSend) return;
+    if (isGuest) {
+      setWallOpen(true);
+      return;
+    }
     setSending(true);
     try {
+      const title = jobTitleFromText(text, t("quickSend.fallbackTitle", "Jobb enligt foto"));
+      if (chosen && !sameAsBefore && (chosen.assigned_task_ids ?? []).length > 0) {
+        const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+        const { data: recent } = await supabase
+          .from("tasks")
+          .select("id")
+          .eq("project_id", projectId)
+          .eq("title", title)
+          .gte("created_at", since)
+          .in("id", chosen.assigned_task_ids ?? []);
+        if (recent && recent.length > 0) {
+          setSameAsBefore(true);
+          return;
+        }
+      }
       const task = await createWholeJobTask(
         projectId,
-        jobTitleFromText(text, t("quickSend.fallbackTitle", "Jobb enligt foto")),
+        title,
         text.trim(),
+        false,
       );
 
       const person = chosen
@@ -202,6 +237,7 @@ export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSen
 
   return (
     <section className="space-y-4" data-testid="quick-send">
+      {isGuest && <GuestLoginPrompt open={wallOpen} onOpenChange={setWallOpen} action="share_rfq" projectId={projectId} />}
       <input
         ref={fileRef}
         type="file"
@@ -319,6 +355,11 @@ export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSen
       </div>
 
       <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:justify-end md:gap-3">
+        {sameAsBefore && chosen && (
+          <span className="text-xs text-amber-700 dark:text-amber-400" data-testid="quick-send-same">
+            {t("quickSend.sameAsBefore", "{{name}} fick samma jobb för mindre än en timme sedan. Skicka igen?", { name: chosen.worker_name })}
+          </span>
+        )}
         {!canSend && !sending && (
           <span className="text-xs text-muted-foreground">
             {!file
@@ -330,7 +371,7 @@ export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSen
         )}
         <Button type="button" onClick={send} disabled={!canSend} className="w-full md:w-auto" data-testid="quick-send-send">
           {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
-          {t("quickSend.send", "Skicka")}
+          {sameAsBefore ? t("quickSend.sendAgain", "Skicka ändå") : t("quickSend.send", "Skicka")}
         </Button>
       </div>
     </section>

@@ -493,9 +493,9 @@ const OverviewTab = ({
         placement: "tiles",
         rank: { default: 11, firmaagare: 11, hemagare: 21 },
         absentReason:
-          isProjectOwner && !isGuest ? null : "Only the project's owner sends work to a worker's link.",
+          isProjectOwner || isGuest ? null : "Only the project's owner sends work to a worker's link.",
         render: () => <QuickSendPhotoTile open={openTile === "quick-send"} onToggle={() => toggleTile("quick-send")} />,
-        renderPanel: () => <QuickSendPhoto projectId={project.id} onSent={refetch} />,
+        renderPanel: () => <QuickSendPhoto projectId={project.id} onSent={refetch} isGuest={!!isGuest} />,
       },
       {
         id: "quick-actions",

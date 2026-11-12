@@ -4277,6 +4277,7 @@ export type Database = {
       }
       tasks: {
         Row: {
+          shown_to_customer: boolean
           assigned_to_contractor_id: string | null
           assigned_to_stakeholder_id: string | null
           ata_approved_at: string | null
@@ -4323,6 +4324,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          shown_to_customer?: boolean
           assigned_to_contractor_id?: string | null
           assigned_to_stakeholder_id?: string | null
           ata_approved_at?: string | null
@@ -4369,6 +4371,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          shown_to_customer?: boolean
           assigned_to_contractor_id?: string | null
           assigned_to_stakeholder_id?: string | null
           ata_approved_at?: string | null

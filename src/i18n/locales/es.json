@@ -9549,6 +9549,8 @@
     "send": "Enviar",
     "needPhoto": "Haz una foto primero",
     "needText": "Escribe qué hay que hacer",
-    "needWho": "Escribe un nombre y un teléfono o correo"
+    "needWho": "Escribe un nombre y un teléfono o correo",
+    "sameAsBefore": "{{name}} recibió el mismo trabajo hace menos de una hora. ¿Enviarlo de nuevo?",
+    "sendAgain": "Enviar de todos modos"
   }
 }
