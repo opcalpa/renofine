@@ -98,10 +98,11 @@ fotot ÄR instruktionen; (d) numrerad nål på bilden; (e) småfelen i 7. Gästv
   20261112100000 I PROD), get-worker-data driftsatt. Helskärmsplanen visar samma nummer som minikartans lista.
 - Blind granskning (Opus, 390 px): målet nått på 5 klick, Piotr förstod vad och var. Rättat: grå Skicka säger varför,
   fotot rullas fram, brickorna räknas om, localhost-länken.
-- Kvar / frågor till Carl: (1) kunden ser hantverkarens fotojobb i kundvyn (arbeten är kundsynliga): ska snabbjobben vara
-  dolda för kund? (2) ingen varning när samma foto skickas två gånger. (3) rumsnamn från importen ("Living room",
-  "Enkeluttag") oöversatta hos polska Piotr. (4) hovringsetiketten i hantverkarens plan visar fel rum ("Bathroom" över
-  vardagsrummet). (5) gästvägen (6 i domen). (6) e2e för snabbvägen saknas (skapar data i prod; vänta på egen test-DB).
+- Frågorna 1–6 tagna samma dag (Carl: "fixa dessa", översättning viktig): kundvyn utan snabbjobb (tasks.shown_to_customer),
+  fråga före samma jobb igen, gästväggen vid Skicka, e2e quick-send-photo grön. Översättning: ritningens rums- och
+  objektnamn i hantverkarens språk överallt, ordlistan g2 (namn på ritningen översätts, varumärken inte), signaturer
+  läggs tillbaka; evalen 8/8. Fråga 4 var inget fel.
+- Kvar (inte byggt): kundens Arbeten-flik och tidslinje visar fortfarande snabbjobben (bara "Denna vecka" filtrerar).
 
 ---
 id: storage-upload-view-2026-11-09
