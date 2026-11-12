@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Loader2, Send, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,9 +52,11 @@ export function QuickSendPhotoTile({ open, onToggle }: { open: boolean; onToggle
   );
 }
 
-export function QuickSendPhoto({ projectId }: { projectId: string }) {
+export function QuickSendPhoto({ projectId, onSent }: { projectId: string; onSent?: () => void }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [pins, setPins] = useState<ImagePin[]>([]);
@@ -86,6 +88,11 @@ export function QuickSendPhoto({ projectId }: { projectId: string }) {
   useEffect(() => {
     if (!who && isFetched) setWho(links.length > 0 ? links[0].id : NEW);
   }, [links, who, isFetched]);
+
+  // The photo lands under the tile; bring it into view so the sender sees it came with.
+  useEffect(() => {
+    if (preview) photoRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [preview]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -166,6 +173,10 @@ export function QuickSendPhoto({ projectId }: { projectId: string }) {
       });
       if (res.kind !== "worker") return;
       setResult({ res, phone: person.phone, email: person.email, name: person.name });
+      queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["site-report-tasks", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["quick-send-links", projectId] });
+      onSent?.();
     } catch (err) {
       console.error("Quick send failed:", err);
       toast.error(t("quickSend.failed", "Kunde inte skicka. Försök igen."));
@@ -213,7 +224,7 @@ export function QuickSendPhoto({ projectId }: { projectId: string }) {
           {t("quickSend.pick", "Ta en bild eller välj en du har")}
         </button>
       ) : (
-        <div className="space-y-1.5">
+        <div ref={photoRef} className="space-y-1.5">
           <div className="relative overflow-hidden rounded-lg border">
             <PinnedImage src={preview} pins={pins} onImageClick={addPin} className="bg-muted" />
             <button
@@ -307,7 +318,16 @@ export function QuickSendPhoto({ projectId }: { projectId: string }) {
         )}
       </div>
 
-      <div className="flex md:justify-end">
+      <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:justify-end md:gap-3">
+        {!canSend && !sending && (
+          <span className="text-xs text-muted-foreground">
+            {!file
+              ? t("quickSend.needPhoto", "Ta en bild först")
+              : !text.trim()
+                ? t("quickSend.needText", "Skriv vad som ska göras")
+                : t("quickSend.needWho", "Skriv namn och telefon eller e-post")}
+          </span>
+        )}
         <Button type="button" onClick={send} disabled={!canSend} className="w-full md:w-auto" data-testid="quick-send-send">
           {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
           {t("quickSend.send", "Skicka")}

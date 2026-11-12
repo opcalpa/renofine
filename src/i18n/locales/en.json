@@ -11638,6 +11638,9 @@
     "phone": "Phone",
     "email": "or email",
     "emailLabel": "Email",
-    "send": "Send"
+    "send": "Send",
+    "needPhoto": "Take a photo first",
+    "needText": "Write what should be done",
+    "needWho": "Write a name and a phone or email"
   }
 }

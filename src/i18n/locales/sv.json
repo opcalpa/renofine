@@ -11638,6 +11638,9 @@
     "phone": "Telefon",
     "email": "eller e-post",
     "emailLabel": "E-post",
-    "send": "Skicka"
+    "send": "Skicka",
+    "needPhoto": "Ta en bild först",
+    "needText": "Skriv vad som ska göras",
+    "needWho": "Skriv namn och telefon eller e-post"
   }
 }

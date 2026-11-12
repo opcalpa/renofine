@@ -9546,6 +9546,9 @@
     "phone": "Téléphone",
     "email": "ou e-mail",
     "emailLabel": "E-mail",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "needPhoto": "Prenez d'abord une photo",
+    "needText": "Écrivez ce qu'il faut faire",
+    "needWho": "Saisissez un nom et un téléphone ou un e-mail"
   }
 }

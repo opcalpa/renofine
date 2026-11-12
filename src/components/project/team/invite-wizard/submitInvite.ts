@@ -356,7 +356,7 @@ async function finishWorkerLink(
 
   const appOrigin =
     window.location.hostname === "localhost"
-      ? "https://app.renofine.com"
+      ? "https://renofine.com"
       : window.location.origin;
 
   return {

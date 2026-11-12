@@ -495,7 +495,7 @@ const OverviewTab = ({
         absentReason:
           isProjectOwner && !isGuest ? null : "Only the project's owner sends work to a worker's link.",
         render: () => <QuickSendPhotoTile open={openTile === "quick-send"} onToggle={() => toggleTile("quick-send")} />,
-        renderPanel: () => <QuickSendPhoto projectId={project.id} />,
+        renderPanel: () => <QuickSendPhoto projectId={project.id} onSent={refetch} />,
       },
       {
         id: "quick-actions",
