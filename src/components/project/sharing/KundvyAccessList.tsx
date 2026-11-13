@@ -81,7 +81,7 @@ export function KundvyAccessList({ projectId }: KundvyAccessListProps) {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate(`/projects/${projectId}?tab=team`)}
+          onClick={() => navigate(`/projects/${projectId}?tab=team&invite=client`)}
           className="text-xs gap-1"
         >
           <UserPlus className="h-3.5 w-3.5" />

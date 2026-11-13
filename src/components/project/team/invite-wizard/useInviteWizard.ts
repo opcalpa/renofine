@@ -78,6 +78,9 @@ export function useInviteWizard({
   prefillWorker,
 }: UseInviteWizardOptions) {
   const minStep: WizardStep = skipStep1 ? 2 : 1;
+  // Nothing is picked for her on step 1: "Underentreprenör" stood chosen, and a customer was sent
+  // as a subcontractor unless the owner noticed (ux-rond 13 nov).
+  const [picked, setPicked] = useState(skipStep1);
 
   const [state, setState] = useState<InviteWizardState>(() => ({
     step: skipStep1 ? 2 : 1,
@@ -111,6 +114,7 @@ export function useInviteWizard({
   }));
 
   const setPersona = useCallback((persona: InvitePersona) => {
+    setPicked(true);
     setState((prev) => {
       if (prev.persona === persona) return prev;
       return {
@@ -309,7 +313,7 @@ export function useInviteWizard({
   }, [minStep]);
 
   const canAdvance = useMemo(() => {
-    if (state.step === 1) return Boolean(state.persona);
+    if (state.step === 1) return picked && Boolean(state.persona);
     if (state.step === 2) {
       if (state.persona === "worker") return state.workerAccess.taskIds.length > 0;
       return true;
@@ -323,7 +327,7 @@ export function useInviteWizard({
       return hasEmail;
     }
     return false;
-  }, [state]);
+  }, [state, picked]);
 
   return {
     state,
@@ -347,5 +351,6 @@ export function useInviteWizard({
     next,
     back,
     canAdvance,
+    picked,
   };
 }

@@ -56,6 +56,7 @@ export function InviteWizard({
     back,
     next,
     canAdvance,
+    picked,
     setPersona,
     setProfession,
     setMode,
@@ -209,7 +210,7 @@ export function InviteWizard({
           {!showSuccessScreen && (
             <>
               {state.step === 1 && (
-                <WizardStep1Persona persona={state.persona} onChange={setPersona} />
+                <WizardStep1Persona persona={picked ? state.persona : null} onChange={setPersona} />
               )}
 
               {state.step === 2 && state.persona === "worker" && (

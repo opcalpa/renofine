@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
@@ -324,6 +325,18 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
   const openInviteAsMember = () => {
     setWizardV2State({ open: true, persona: "member", skipStep1: false });
   };
+
+  // Delning → "Bjud in kund" lands here with ?invite=client: the customer card, no picker (ux-rond 13 nov).
+  const [inviteParams, setInviteParams] = useSearchParams();
+  useEffect(() => {
+    if (inviteParams.get("invite") !== "client" || !canManageTeam) return;
+    setWizardV2State({ open: true, persona: "client", skipStep1: true });
+    setInviteParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("invite");
+      return next;
+    }, { replace: true });
+  }, [inviteParams, setInviteParams, canManageTeam]);
 
   // "Send job" — persona is fixed to worker, skip the picker.
   const openInviteAsWorker = () => {
@@ -862,7 +875,7 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
         email: m.user_email || null,
         phone: m.phone,
         role: getMemberRoleLabel(m),
-        roleTemplate: detectTemplate(access),
+        roleTemplate: m.role_type === "client" ? "client" : detectTemplate(access),
         status: "active",
         addedDate: m.created_at,
         profileId: m.profile_id || null,
@@ -888,14 +901,16 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
       const access = dbToAccess(inv, "view");
       // A quote request gives the builder no access here, only a copy of his own: say what it is.
       const isQuoteRequest = inv.role_type === "rfq_builder";
+      // A customer is a customer: the stored role says so, the access pattern only guesses ("UE-medlem", ux-rond 13 nov).
+      const inviteTemplate = inv.role_type === "client" || inv.role === "client" ? "client" : detectTemplate(access);
       rows.push({
         id: inv.id,
         type: "invitation",
         name: inv.invited_name?.trim() || inv.email,
         email: inv.email,
         phone: inv.phone || null,
-        role: isQuoteRequest ? t("roles.quoteRequest", "Offertförfrågan") : t(`roles.roleTemplates.${detectTemplate(access)}`),
-        roleTemplate: detectTemplate(access),
+        role: isQuoteRequest ? t("roles.quoteRequest", "Offertförfrågan") : t(`roles.roleTemplates.${inviteTemplate}`),
+        roleTemplate: inviteTemplate,
         status: inv.status === "pending" ? "pending" : "expired",
         addedDate: inv.created_at,
         profileId: null,

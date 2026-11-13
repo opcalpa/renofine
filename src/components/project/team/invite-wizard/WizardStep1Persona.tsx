@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 import type { InvitePersona } from "./types";
 
 interface Props {
-  persona: InvitePersona;
+  /** null until she picks one: no card is chosen for her. */
+  persona: InvitePersona | null;
   onChange: (persona: InvitePersona) => void;
 }
 
