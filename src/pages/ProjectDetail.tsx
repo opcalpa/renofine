@@ -87,6 +87,7 @@ import { DemoRoleModal } from "@/components/demo/DemoRoleModal";
 import { DemoBanner } from "@/components/demo/DemoBanner";
 import { DemoPageGuide } from "@/components/demo/DemoPageGuide";
 import { isOwnSheet } from "@/components/floormap/editor/sync/demoDraft";
+import { OPEN_SAVE_DRAWING } from "@/lib/needsAccount";
 import {
   getGuestProject,
   getGuestRooms,
@@ -168,6 +169,11 @@ const ProjectDetail = () => {
   const isPublicDemoProject = projectId === PUBLIC_DEMO_PROJECT_ID;
   const isGuest = isPublicDemoProject ? false : isGuestFromContext;
   const [saveDrawingOpen, setSaveDrawingOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setSaveDrawingOpen(true);
+    window.addEventListener(OPEN_SAVE_DRAWING, open);
+    return () => window.removeEventListener(OPEN_SAVE_DRAWING, open);
+  }, []);
   // The phone only looks at the drawing (Carl 2026-10-20), so there is nothing of the visitor's to save there.
   const isPhone = useIsMobile();
   const demoPrefs = useDemoPreferences();
@@ -2269,6 +2275,11 @@ const ProjectDetail = () => {
                   projectId={project.id}
                   projectName={ownSheet ? t("guestSheet.name", "Min ritning") : project.name}
                   onBack={() => {
+                    // Her own sheet sits on the example's address; behind it lies the example, not hers (ux-rond 13 nov).
+                    if (ownSheet) {
+                      navigate("/");
+                      return;
+                    }
                     // Restore previous tab (where user was before entering floor
                     // planner) — atomically, or the URL sync bounces us back here
                     navigateToTab(previousTab.tab, previousTab.subTab);

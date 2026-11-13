@@ -11562,7 +11562,9 @@
   "needsAccount": {
     "title": "The example cannot be changed",
     "body": "Create a free account and do the same in a project of your own.",
-    "cta": "Create account"
+    "cta": "Create account",
+    "ownTitle": "Save the drawing first",
+    "ownBody": "Then it becomes a project of your own, and this can be done."
   },
   "approvals": {
     "title": "To approve",

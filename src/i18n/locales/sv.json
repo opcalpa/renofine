@@ -11562,7 +11562,9 @@
   "needsAccount": {
     "title": "Exemplet går inte att ändra",
     "body": "Skapa ett kostnadsfritt konto och gör samma sak i ett eget projekt.",
-    "cta": "Skapa konto"
+    "cta": "Skapa konto",
+    "ownTitle": "Spara ritningen först",
+    "ownBody": "Då blir den ett eget projekt, och det här går att göra."
   },
   "approvals": {
     "title": "Att godkänna",

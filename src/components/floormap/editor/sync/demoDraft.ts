@@ -163,6 +163,16 @@ export function clearDemoDraft(): void {
   }
 }
 
+/** "Börja om" on her own sheet: an empty sheet of her own, never the example flat (ux-rond 13 nov). */
+export function startOwnSheetOver(): void {
+  try {
+    const draft: DemoDraft = { planId: null, savedAt: new Date().toISOString(), shapes: [], own: true };
+    localStorage.setItem(KEY, JSON.stringify(draft));
+  } catch {
+    // Nothing kept: the sheet is empty in this tab anyway.
+  }
+}
+
 /** The versions the visitor saved of this plan, oldest first. */
 export function readDraftVersions(planId: string): DraftVersion[] {
   try {

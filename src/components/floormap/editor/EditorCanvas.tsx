@@ -70,7 +70,7 @@ import { isDrawingFile, useDrawingHandoff } from './state/drawingHandoff';
 import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
 import { startObjectRoomMirror } from './sync/objectRoomMirror';
-import { clearDemoDraft, readDemoDraft, setDemoBaseline, takeCarriedFromStage, writeDemoDraft } from './sync/demoDraft';
+import { clearDemoDraft, isOwnSheet, readDemoDraft, setDemoBaseline, startOwnSheetOver, takeCarriedFromStage, writeDemoDraft } from './sync/demoDraft';
 import { drawDraftRooms, type DraftRoomLoop } from './sync/draftRooms';
 import { formatWorldAsMm, mmToWorld } from './core/units';
 import { findNearestWall } from './geometry/openingGeometry';
@@ -238,8 +238,11 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratc
               cancel: {
                 label: t('floormap.draftStartOverYes', 'Ja, börja om'),
                 onClick: () => {
-                  clearDemoDraft();
-                  useFloorMapStore.getState().setShapes(original);
+                  // Her own sheet starts over empty; only the example goes back to the example.
+                  const own = isOwnSheet();
+                  if (own) startOwnSheetOver();
+                  else clearDemoDraft();
+                  useFloorMapStore.getState().setShapes(own ? [] : original);
                   resetHistory();
                 },
               },
