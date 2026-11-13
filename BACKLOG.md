@@ -465,16 +465,226 @@ skrivs "osäkert". Loggade fall bara ur Carls konto eller demot.
 👤 Carl kan förklara Renofines AI som den som byggt den, utan att runda av uppåt.
 
 ---
-id: import-blind-review-2026-11-05
+id: ux-rond-2026-11-13
 status: doing
+priority: P1
+tags: [ux-rond, landing, onboarding, floorplanner, delning, hantverkare]
+created: 2026-11-13
+owner: renofine-3f [1c6b07]
+claimed: 2026-11-13 16:14
+---
+## UX-rond 13 nov: landningssidan, skapa projekt, ritverktyget, dela och uppdatera arbeten mot de nya UI-reglerna
+Rör: BACKLOG.md, .claude/ux-rond.md (ingen src under ronden)
+
+Carl 13 nov: "köra genomkörning av alla delar av renofine givet dessa [uppdaterade UI-skills] och se vad som behövs slipas till
+eller göras om större omfång". Tre testare (arbetshästen, Playwright, egna webbläsarfönster, renofine.com), domen på
+omdömesmodellen mot ui-proffs (husregel 15–17, verktygs-UX, bygg för den distraherade). Rondmapp:
+`~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/`. Korten ur domen skrivs som egna kort.
+👤 De fyra ytor en ny användare möter först ska kännas som ett proffsverktyg: få saker synliga, en nästa sak, ikoner i stället för meningar.
+
+---
+id: ux13-spara-min-ritning
+status: todo
+priority: P1
+tags: [ux-rond-2026-11-13, guest, bug]
+created: 2026-11-13
+---
+## Spara min ritning fungerar inte för en ny besökare
+
+UX-rond 13 nov, bedömning 1 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 01-spara.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Gästen ritar ett kök, trycker Spara min ritning, skriver sin adress och får "Det gick inte att spara ritningen. Försök igen om en stund." Tre försök, tre tomma projekt "Min ritning". Efteråt skickas hon till det tomma projektet i stället för startsidan.
+**Bedömning och orsak:** Trasigt, inte en smaksak. Orsak mätt: vakten som hindrar demot från att skriva till databasen (plans.ts:310, sedan 22 okt) stoppar också själva sparandet, eftersom det sker medan man står på eget blad. Inget e2e gör sparandet på riktigt. Ingen riktig besökare har drabbats än (databasen: bara testarens tre projekt sedan 22 okt).
+**Ändring:** Sparandet får gå förbi vakten. Ett e2e som sparar på riktigt till ett slängkonto och ser att rummen finns i projektet. Ett misslyckat försök ska inte lämna ett tomt projekt efter sig.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-eget-blad-ar-inte-exemplet
+status: todo
+priority: P1
+tags: [ux-rond-2026-11-13, floorplanner, guest, pelare-basal]
+created: 2026-11-13
+---
+## Det egna bladet behandlas som exemplet
+
+UX-rond 13 nov, bedömning 2 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 02-borja-om.jpg, 02-exemplet.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** "Börja om" på eget blad lägger in exempelritningen Vasastan i stället för ett tomt blad (två gånger av två). "Skapa ny plan" och "Skicka till hantverkare" svarar "Exemplet går inte att ändra" fast ritningen är ens egen. "Tillbaka" från eget blad landar i exempelprojektet.
+**Bedömning och orsak:** Den som just ritat sitt eget kök får veta att det är ett exempel, och den enda knappen som lovar en ny start ger henne någon annans lägenhet. Orsak mätt: Börja om återställer till exemplets former (EditorCanvas.tsx:241), och spärren frågar bara "är det planerarens startläge" (SendToWorkerButton.tsx:24), inte "är det exemplet".
+**Ändring:** Börja om på eget blad ger ett tomt blad. Spärrens ruta på eget blad säger vad som behövs med egna ord: "Spara ritningen först" med knappen Spara min ritning, aldrig "Exemplet". Tillbaka från eget blad går till startsidan.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-exakta-matt
+status: todo
+priority: P1
+tags: [ux-rond-2026-11-13, floorplanner, pelare-basal]
+created: 2026-11-13
+---
+## Exakta mått: ett rum blir rätt, två rum blir fel, och siffran går bara att ändra om man gissar
+
+UX-rond 13 nov, bedömning 3 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 03-ratta.jpg, 03-langd.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Ett rum skrivet som 4000 Tab 3000 blir exakt. Rum två mot samma vägg: förhandsvisningen säger 3 000 × 3 000, efter släpp 3 001/3 049/3 050 och en sned vägg; "Rätta" ger 4 024 och 3 026. Skriver man väggens längd 4 524 står det 4 524 uppe och 4 517 nere. Drar man en vägg "300 mm" blir det 230, 3 och 31. Rummets rad har inget måttfält; att måttet på bladet går att ändra hittades genom att dubbelklicka på en gissning; "Längd" på väggen ser ut som text; dörren har inget fält för läge.
+**Bedömning och orsak:** Det här är ritverktygets viktigaste brist mot verktygsreglerna: resultatet ska bli det handen bad om, och hjälpen ska bo där handen är. En firma som ser 4 024 efter att ha skrivit 4 000 litar inte på mängderna. Orsaken till de sneda måtten är en HYPOTES (rum två snäpper mot grannens väggmitt i stället för dess insida, och Rätta flyttar sedan den delade väggen); ska mätas med ett enhetstest som ritar just de två rummen innan något ändras.
+**Ändring:** 1) Två rum med gemensam vägg ska ge de mått förhandsvisningen visade, och Rätta får aldrig ändra ett mått användaren skrivit. 2) Varje mått på bladet är klickbart med ETT klick och ser klickbart ut vid hovring. 3) Under ett väggdrag går det att skriva en siffra och Enter, som när man ritar. 4) Dörr och fönster får avstånd till hörn som fält i raden.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-kundens-offert
+status: todo
+priority: P1
+tags: [ux-rond-2026-11-13, kund, offert, mobil]
+created: 2026-11-13
+---
+## Kundens offert på telefon: bredare än skärmen, raden med Acceptera genomskinlig, fel knapp ser viktigast ut
+
+UX-rond 13 nov, bedömning 4 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 04-offert-tel.jpg, 04-offert-dator.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Kunden landar direkt på offerten. På 390 px är sidan 423 px bred och kolumnen Summa står utanför. Stämpeln SKICKAD ligger över offertnumret. Raden Chatta / Avböj / Acceptera är genomskinlig och ligger över tabellen (på dator över Delsumma och Moms). Avböj har grå fyllning, Acceptera ingen. "ÖPPNAD 11 DAYS AGO". Inget säger vad Acceptera leder till.
+**Bedömning och orsak:** Det här är ytan där firman får betalt, och den öppnas från en länk, alltså mobil först (husregel 15). I dag kommer handlingen sist och ser minst viktig ut. Genomskinligheten är mätt: raden tar sin bakgrund ur --rf-surface, som bara finns inom .rf-paper (ViewQuoteV2.tsx:1085). Övrigt är layout.
+**Ändring:** Bygg om kundens offertvy för 390 först: vem den är från, vad den gäller, "Att betala 95 375 kr efter ROT", sedan Acceptera som enda fyllda knapp (Avböj som text), sedan raderna. Raden får solid bakgrund. Tabellen bryts till rader på telefon. Stämpeln flyttas ur numrets väg. Under Acceptera en rad om vad som händer: "Marek får besked och kan börja planera." Tidsraden på kontots språk.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-bjud-in-kund
+status: todo
+priority: P1
+tags: [ux-rond-2026-11-13, delning, kund]
+created: 2026-11-13
+---
+## Bjud in kunden: fel sort förvald, kunden står som "UE-medlem", och två förhandsvisningar visar olika saker
+
+UX-rond 13 nov, bedömning 5 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 05-forval.jpg, 05-ue-medlem.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Delning → Invite hoppar till Team med en snurra; där Add member → tre steg. "Subcontractor / specialist" är förvalt. Efter att Client / customer valts och inbjudan skickats står kunden som "Custom access · UE-medlem · Inga belopp". Förhandsvisningen i inbjudan visar ekonomi med streck och två arbeten; förhandsvisningen under Delning visar veckorapport och ett arbete.
+**Bedömning och orsak:** Den som bjuder in sin kund får tre tecken på att något blev fel, i det ögonblick då firman visar upp sig. Etiketten är mätt: en inbjudan utan sparad kundroll faller igenom till "UE-medlem" i TeamTable.tsx:92 (att just den väntande raden saknar rollen är en hypotes). Förvalet är sett på bilden. Två förhandsvisningar bryter mot en mekanism per betydelse.
+**Ändring:** "Dela med kund" på Delning öppnar inbjudan direkt på kundkortet: namn, e-post, Skicka. Inget förval när man kommer från Team. Väntande kund står som "Kund · ser inte firmans pengar". En förhandsvisning (den under Delning) används på båda ställena.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-en-vag-till-hantverkaren
+status: todo
+priority: P2
+tags: [ux-rond-2026-11-13, hantverkare, delning]
+created: 2026-11-13
+---
+## Fem vägar till en hantverkare, och den som redan har en länk går inte att välja
+
+UX-rond 13 nov, bedömning 6 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 06-snabbjobb.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Snabbjobbet med foto: 9 klick, och andra gången föreslås Piotr som en knapp. Samma sak via ett arbete: cirka 26 klick, tre rutor, två flikar. I arbetets "Tilldela" finns bara ägaren. I "Skicka jobb" skrivs Piotrs namn, e-post och språk in en gång till (det blir ändå samma länk, vilket sägs först efteråt). Hemägaren hittade fem vägar med fem namn: Be om offert, Skicka till hantverkare, Skicka ett foto, Skicka jobb, Lägg till medlem.
+**Bedömning och orsak:** Snabbjobbet är rätt byggt och bör vara mallen. Resten bryter mot "koppla före skapa" och "systemet minns, inte användaren": appen vet vem Piotr är men frågar igen. Större omfång, inte en slipning.
+**Ändring:** En person med länk är valbar överallt där man väljer vem: i arbetets Tilldela och som knappar överst i Skicka jobb (som i snabbjobbet). Att tilldela ett arbete till en person med länk lägger det i länken, utan egen dialog. Knapparna får två namn i hela appen: "Skicka jobb" (till någon som ska göra det) och "Be om offert" (till någon som ska ge pris).
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-nytt-projekt-kortet
+status: todo
+priority: P2
+tags: [ux-rond-2026-11-13, onboarding]
+created: 2026-11-13
+---
+## Nytt projekt: namnfältet ser inte ut som ett fält, och kortet talar till firman även när hemägaren öppnar det
+
+UX-rond 13 nov, bedömning 7 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 07-nytt-projekt.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Båda inloggade testarna letade efter namnet. Det skrivs i "Namnges snart…" i högerpanelen, som ser ut som grå hjälptext. Kortet har 59 ord förklaring (113 på engelska). "Mejlet från kunden, offerter…" står också för hemägaren. På 900 px höjd syns Skapa projektet bara som en kant. Det gick ändå fort: 3 till 4 klick, och rum och arbeten kom ur en mening.
+**Bedömning och orsak:** Mekaniken är bra, ytan förklarar för mycket och visar för lite. "Namnge = klicka på titeln" är rätt princip, men titeln måste se ut som något man kan klicka på. Hjälpen är möbler (husregel 16).
+**Ändring:** Namnet får fältutseende (linje under och penna, eller markören blinkar där när kortet öppnas). Släppytans text per roll: hemägaren ser "Planritning, offerter, foton". De fyra hjälpraderna blir en rad plus ⓘ. Knappraden sitter fast i kortets nederkant.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-hemagaren-far-firmans-ord
+status: todo
+priority: P2
+tags: [ux-rond-2026-11-13, hemagare, roller]
+created: 2026-11-13
+---
+## Hemägaren möter firmans ord i sitt eget projekt
+
+UX-rond 13 nov, bedömning 8 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 08-bara-firman.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** I hemägarens arbete: "Ingen hantverkare eller kund på arbetet än: bara firman läser." och låset "Bara firman". Översikten i planeringsfas börjar med "FRÅN BYGGET Rapportera · Klart · Timmar · Beställ". I inbjudan: "Workern", "UE / specialist", "Kund / beställare · Din slutkund". På startsidans scen: Kundpris, Kostnad. Kundkontot kallas "Hemägare" och ordet kund finns ingenstans.
+**Bedömning och orsak:** Hemägaren som driver sitt eget projekt är en av tre roller, men texterna antar firman. Orsak mätt för raden i arbetet: TaskReadersLine.tsx:44 har en text, ingen rollgren. Rapportera-brickan i planeringsfas är Modulreglerna fråga 1 (roll + fas) som inte tillämpas.
+**Ändring:** Läsarraden och låset per roll: hemägaren ser "Bara du läser" och låset "Bara jag". Rapportera-brickan finns inte för hemägare förrän projektet är igång. Inbjudans kort på hemägarens språk (Hantverkare, Någon som hjälper mig planera), utan UE och Worker.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-telefonens-huvudknapp
+status: todo
+priority: P2
+tags: [ux-rond-2026-11-13, landing, mobil]
+created: 2026-11-13
+---
+## Telefonens huvudknapp lovar en sak och gör en annan
+
+UX-rond 13 nov, bedömning 9 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 09-rollfraga.jpg, 09-dra-vagg.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** "Lägg in planritningen" öppnar ingen kamera och ingen filväljare utan frågan "Hur ska du använda Renofine?" och sedan kortet Nytt projekt. I ritningen står "Dra i en vägg för att ändra dem" fast fingret bara flyttar bilden, bandet säger "Visa som Byggare" efter att Hemägare valts, och "Spara min ritning", som texten hänvisar till, finns inte. Samma väg ger en uppskattning i kronor (77 800 till 142 500 kr) som datorns ritväg inte ger.
+**Bedömning och orsak:** En knapp heter det klicket gör. Telefonen är dessutom där de flesta öppnar en länk första gången. Texten om att dra är datorns text som visas på telefon. Att telefonvägen ger kronor och datorvägen inte är ett beslut för dig, inte ett fel: beslutet 27 okt säger inga priser för hemägaren, men Renaidas uppskattning ligger kvar på den här vägen.
+**Ändring:** Knappen öppnar kameran eller filväljaren direkt; rollfrågan kommer efter att bilden är inne, eller inte alls. Telefonens ritning har sin egen rad ("Nyp för att zooma. Rita gör du på en dator.") och bandet visar rollen man valde. Beslut: ska uppskattningen i kronor finnas på båda vägarna eller ingen?
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-hantverkaren-ser-andringen
+status: todo
+priority: P2
+tags: [ux-rond-2026-11-13, hantverkare]
+created: 2026-11-13
+---
+## Hantverkaren ser inte att instruktionen ändrats, och firman kan inte byta sitt eget instruktionsfoto
+
+UX-rond 13 nov, bedömning 10 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 10-piotr.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Marek lade till raden "Stäng av vattnet i schaktet först". Hos Piotr står raden där, översatt, men inget visar att något är nytt (svaret på hans fråga fick däremot "1 nowa od twojej wizyty"). Hos Marek syns instruktionsfotot från snabbjobbet inte i arbetets panel, så det gick bara att lägga till ett foto, som hamnade under "inspiration". Hos Piotr börjar själva jobbet först en bit ner, efter "Jag har läst" och rapportrutan.
+**Bedömning och orsak:** En ändrad instruktion som inte syns är farligare än ingen ändring: Piotr har redan läst. Mekanismen "sedan du var här sist" finns redan för samtalet och ska bära även detta. Att fotot inte finns i arbetskortet betyder att snabbjobbet och arbetet är två lager för samma sak. Ordningen på Piotrs sida följer regeln "input först", men ett jobb han inte öppnat förut borde komma före rapportrutan: det är en fråga till dig.
+**Ändring:** En ändrad instruktion märks hos hantverkaren med samma "ny sedan ditt besök" som ett svar, på raden som ändrats. Instruktionsbilden med sina nålar visas i arbetskortet under Foton och går att byta. Fråga: jobb som inte lästs visas överst, rapportrutan först när allt är läst?
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-hjalptext-som-mobler
+status: todo
+priority: P2
+tags: [ux-rond-2026-11-13, ui-text]
+created: 2026-11-13
+---
+## Hjälptext som står kvar: ett svep över sju ytor
+
+UX-rond 13 nov, bedömning 11 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 11-planering.jpg, 11-startsida.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Startsidan: 136 ord ovanför skärmkanten och tre fasta hjälprader kring scenen (59 ord), varav en ligger över verktygsraden. Exemplets första ruta 49 ord. Planering: grön ruta 40 ord. Från fältet: 16 ord som alltid står. Importrutan 57 ord utan grön knapp. 3D: hjälprad 31 ord. Nytt projekt 59 ord. Däremot: verktygens tooltips i ritverktyget är bra (verb, kortkommando, en mening).
+**Bedömning och orsak:** Du läser inte hjälptext nio gånger av tio, och det gör inte Marek heller. Varje rad är rimlig för sig; summan är att ytan ser ut som en manual (husregel 16, Dag 50-testet). Tooltipsen visar att rätt nivå redan finns i huset.
+**Ändring:** Ett svep: varje fast förklaringsrad blir antingen en rad som går att stänga och minns det, ett tomläge, eller ⓘ. Mål per yta: högst en rad under en rubrik. Startsidans tre hjälprader blir en. Exemplets ruta blir en rad överst som går att stänga.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-oversikten-pekar-inte
+status: todo
+priority: P3
+tags: [ux-rond-2026-11-13, oversikt]
+created: 2026-11-13
+---
+## Översikten pekar inte ut nästa sak
+
+UX-rond 13 nov, bedömning 12 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 12-oversikt.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Ett nyskapat projekt: sex brickor, fyra plusknappar, 38 klickbara saker, ingen fylld huvudknapp. Det som drar blicken är en röd "0/0". Båda testarna svarade "sidan pekar inte ut något". När något väntar (Piotrs fråga) är det däremot tydligt: Från fältet överst med Svara och Godkänn.
+**Bedömning och orsak:** Väntar-läget fungerar som Modulreglerna säger. Det tomma läget saknar en hjälte: fem lika viktiga brickor är fem beslut. Röd färg på noll arbeten bär ingen mening (husregel 11).
+**Ändring:** Ett nytt projekt får EN rad överst som säger nästa sak för rollen och fasen (firma: "Rita upp bostaden" eller "Skicka första jobbet"; hemägare: "Be om offert"), och den försvinner när den är gjord. 0/0 visas grått.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: ux13-smaskav
+status: todo
+priority: P3
+tags: [ux-rond-2026-11-13, smaskav]
+created: 2026-11-13
+---
+## Småskav, ett samlingskort (18 saker)
+
+UX-rond 13 nov, bedömning 13 (bildrapport: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/ux-rond.html`; bilder 13-ra-nyckel.jpg). **Väntar på Carls svar (ja / nej / osäker) innan bygget.**
+**Syntes:** Rå nyckel "tasks.costCentersOptional" som rubrik i Nytt arbete. Språkblandning åt båda håll (engelskt konto: svensk datumväljare, "UE-medlem", en svensk rad under Delning; svenskt konto: "Workers", "Owner", "11 DAYS AGO", "Workern"). Renaida säger ROT 50 %, Vanliga frågor 30 %. "Anpassa till ritningen" gör inget efter import. Checklistan 3/3 i förhandsvisningen, 0/3 på kortet. Notiser står som olästa efter att man svarat, och oöversatta. Markeringsraden täcker mått; hjälpraden täcker markeringsraden; toaster staplas på "finns kvar"-rutan. "Upload photos" ser ut som en knapp men gör inget. "Open email" säger inte om appen redan mejlat. Skriver man mått efter att ha flyttat musen hamnar rummet vid musen. "11 Objekt" för två rum. Kakel ligger under "Nedre del" och "Ange ytskikt" öppnar Färg. Efter inloggning hoppar appen in i senaste projektet och /start leder tillbaka dit. "Deklarationsunderlag" visar inget för kunden. Planeringens Bredd/Djup visar streck fast rummet är ritat. Påminnelsesiffran varierar mellan laddningar. Flikraden klipps på 390. Snabbjobbets foto blir 1 100 px högt på dator.
+**Bedömning och orsak:** Inget av detta kräver ett beslut. Den råa nyckeln är mätt (TasksTab.tsx:1419, nyckeln saknas i en.json och sv.json). ROT-satsen är mätt i prompten (help-bot/index.ts:225 säger 50 % 2025/2026); vilken sats som gäller i dag ska kontrolleras mot Skatteverket innan texten ändras.
+**Ändring:** Rättas i ett pass på arbetshästen, en rad per sak i kortet.
+**Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+---
+id: import-blind-review-2026-11-05
+status: todo
 priority: P2
 tags: [floorplanner, import, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-05
-owner: renofine-3f [1c6b07]
-claimed: 2026-11-12 16:12
 ---
 ## Kvar efter kort 4 (importen) och blind granskning av PDF-importen (5 nov)
-Rör: src/components/floormap/import/**, vectorPlan, e2e/import-*
 
 Granskaren (förstagångsanvändare, vektorplan-tre-rum.pdf från "Rita upp bostaden"): 4 klick från fil till plan, 6 till en ritning
 med inget kvar att se över. Underlaget dolde sig själv, Rätta tog skarvarna. Rättat samma pass: underlaget som man själv tänder i
@@ -506,6 +716,10 @@ Jossis facit kvar på 13/14. Dörren: fixturen hade en slagbåge vid köket, men
 läste rätt och bilden ljög. Generatorn ritar nu golvet under linjerna och har en teckenförklaring; vektorplan-tre-rum.pdf
 omgjord (övriga fixturer orörda). Unit 1080, tio importspecar 46/46. Kvar ur punkt 2: "Se över tar upp skarvar man inte ser
 men inte det man ser som fel" (ej rört). Punkt 1, 4, 5 orörda.
+
+### Läge 2026-11-13
+Punkt 2 klar (f3eadfa6, ej pushad). Kvar: Se över tar inte upp det man ser som fel; punkt 1, 4, 5.
+
 
 ---
 id: panels-blind-review-2026-11-05
