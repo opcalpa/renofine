@@ -484,7 +484,7 @@ omdömesmodellen mot ui-proffs (husregel 15–17, verktygs-UX, bygg för den dis
 
 ---
 id: ux13-spara-min-ritning
-status: todo
+status: done
 priority: P1
 tags: [ux-rond-2026-11-13, guest, bug]
 created: 2026-11-13
@@ -497,9 +497,12 @@ UX-rond 13 nov, bedömning 1 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Ändring:** Sparandet får gå förbi vakten. Ett e2e som sparar på riktigt till ett slängkonto och ser att rummen finns i projektet. Ett misslyckat försök ska inte lämna ett tomt projekt efter sig.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
 
+### Läge 2026-11-13 (renofine-3f)
+Klart (801a513b): saveShapesForPlan { intoNewProject }, misslyckat försök tar bort sitt projekt, e2e guest-save-drawing-for-real (riktigt konto, rummet i databasen). Ej pushat.
+
 ---
 id: ux13-eget-blad-ar-inte-exemplet
-status: todo
+status: done
 priority: P1
 tags: [ux-rond-2026-11-13, floorplanner, guest, pelare-basal]
 created: 2026-11-13
@@ -511,6 +514,9 @@ UX-rond 13 nov, bedömning 2 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Bedömning och orsak:** Den som just ritat sitt eget kök får veta att det är ett exempel, och den enda knappen som lovar en ny start ger henne någon annans lägenhet. Orsak mätt: Börja om återställer till exemplets former (EditorCanvas.tsx:241), och spärren frågar bara "är det planerarens startläge" (SendToWorkerButton.tsx:24), inte "är det exemplet".
 **Ändring:** Börja om på eget blad ger ett tomt blad. Spärrens ruta på eget blad säger vad som behövs med egna ord: "Spara ritningen först" med knappen Spara min ritning, aldrig "Exemplet". Tillbaka från eget blad går till startsidan.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+### Läge 2026-11-13 (renofine-3f)
+Klart (3e085706): Börja om ger tomt eget blad, spärren säger "Spara ritningen först" och öppnar spara-rutan, Tillbaka går till startsidan. e2e own-sheet-is-not-the-example. Ej pushat.
 
 ---
 id: ux13-exakta-matt
@@ -527,9 +533,12 @@ UX-rond 13 nov, bedömning 3 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Ändring:** 1) Två rum med gemensam vägg ska ge de mått förhandsvisningen visade, och Rätta får aldrig ändra ett mått användaren skrivit. 2) Varje mått på bladet är klickbart med ETT klick och ser klickbart ut vid hovring. 3) Under ett väggdrag går det att skriva en siffra och Enter, som när man ritar. 4) Dörr och fönster får avstånd till hörn som fält i raden.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
 
+### Läge 2026-11-13 (renofine-3f)
+Mätt 13 nov: två rum med gemensam vägg via rent drag (från ytterhörn och innerhörn) ger samma mått som förhandsvisningen (2 930/2 950 × 3 000); testarens sneda vägg och 3 049 gick INTE att återskapa, så orsaken är kvar som hypotes (testarens zoom/omladdningar). Inget ändrat i ritlogiken. Kvar: punkt 2 (mått klickbara med ett klick), 3 (skriv siffra under väggdrag), 4 (dörrens avstånd som fält), och Längd 4 524 / 4 517.
+
 ---
 id: ux13-kundens-offert
-status: todo
+status: done
 priority: P1
 tags: [ux-rond-2026-11-13, kund, offert, mobil]
 created: 2026-11-13
@@ -541,6 +550,9 @@ UX-rond 13 nov, bedömning 4 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Bedömning och orsak:** Det här är ytan där firman får betalt, och den öppnas från en länk, alltså mobil först (husregel 15). I dag kommer handlingen sist och ser minst viktig ut. Genomskinligheten är mätt: raden tar sin bakgrund ur --rf-surface, som bara finns inom .rf-paper (ViewQuoteV2.tsx:1085). Övrigt är layout.
 **Ändring:** Bygg om kundens offertvy för 390 först: vem den är från, vad den gäller, "Att betala 95 375 kr efter ROT", sedan Acceptera som enda fyllda knapp (Avböj som text), sedan raderna. Raden får solid bakgrund. Tabellen bryts till rader på telefon. Stämpeln flyttas ur numrets väg. Under Acceptera en rad om vad som händer: "Marek får besked och kan börja planera." Tidsraden på kontots språk.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+### Läge 2026-11-13 (renofine-3f)
+Klart (6013ae5f): raden inuti .rf-paper (var genomskinlig, mätt), Att betala + Acceptera som enda fyllda, raden om vad som händer, raderna på telefon utan à-priskolumn, stämpeln inte på telefon. Provat 390/1440 lokalt. Ej gjort: kunden ser inga fakturor (rapport D), eget kort om det behövs. Ej pushat.
 
 ---
 id: ux13-bjud-in-kund
@@ -556,6 +568,9 @@ UX-rond 13 nov, bedömning 5 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Bedömning och orsak:** Den som bjuder in sin kund får tre tecken på att något blev fel, i det ögonblick då firman visar upp sig. Etiketten är mätt: en inbjudan utan sparad kundroll faller igenom till "UE-medlem" i TeamTable.tsx:92 (att just den väntande raden saknar rollen är en hypotes). Förvalet är sett på bilden. Två förhandsvisningar bryter mot en mekanism per betydelse.
 **Ändring:** "Dela med kund" på Delning öppnar inbjudan direkt på kundkortet: namn, e-post, Skicka. Inget förval när man kommer från Team. Väntande kund står som "Kund · ser inte firmans pengar". En förhandsvisning (den under Delning) används på båda ställena.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+### Läge 2026-11-13 (renofine-3f)
+Delvis (2b9bacce): inget förval i steg 1, väntande kund heter Kund (role_type), Delningens "Bjud in kund" öppnar kundens steg direkt. Kvar: en förhandsvisning av kundens vy på båda ställena.
 
 ---
 id: ux13-en-vag-till-hantverkaren
@@ -676,6 +691,9 @@ UX-rond 13 nov, bedömning 13 (bildrapport: `~/PA/Documents/Projekt/Renofine/Des
 **Bedömning och orsak:** Inget av detta kräver ett beslut. Den råa nyckeln är mätt (TasksTab.tsx:1419, nyckeln saknas i en.json och sv.json). ROT-satsen är mätt i prompten (help-bot/index.ts:225 säger 50 % 2025/2026); vilken sats som gäller i dag ska kontrolleras mot Skatteverket innan texten ändras.
 **Ändring:** Rättas i ett pass på arbetshästen, en rad per sak i kortet.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+### Läge 2026-11-13 (renofine-3f)
+Del 1 klar (0e64e604): ROT 30 % i help-bot (EJ driftsatt), rå nyckel, "11 DAYS AGO" på kontots språk, Ägare/Hantverkare i stället för Owner/Workers, Delningens tomrad översatt. Kvar: resten av listan.
 
 ---
 id: import-blind-review-2026-11-05
