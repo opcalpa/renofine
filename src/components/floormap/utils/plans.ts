@@ -304,10 +304,14 @@ export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]
  */
 export const saveShapesForPlan = async (
   planId: string,
-  shapes: FloorMapShape[]
+  shapes: FloorMapShape[],
+  /** The visitor's own drawing copied into her new project ("Spara min ritning"): written while the planner still shows the demo. */
+  { intoNewProject = false }: { intoNewProject?: boolean } = {}
 ): Promise<boolean> => {
-  // The demo keeps its drawing in its own draft (demoDraft.ts), never in the project.
-  if (!writesToProject()) return false;
+  // The demo keeps its drawing in its own draft (demoDraft.ts), never in the project. Saving the
+  // visitor's copy happens from that same screen, so it says so: the guard stopped it from 22 Oct to
+  // 13 Nov and every "Spara min ritning" failed (ux-rond 13 nov).
+  if (!intoNewProject && !writesToProject()) return false;
   // Saving shapes for plan
   
   // Always save to localStorage first (instant feedback)

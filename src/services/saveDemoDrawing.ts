@@ -37,10 +37,15 @@ export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): P
     .single();
   if (projectError || !project) return { status: 'failed', message: projectError?.message ?? 'No project' };
 
+  // A failed save leaves nothing behind: an empty "Min ritning" became where the app sent her next time.
+  const giveUp = async (message: string): Promise<SaveDrawingResult> => {
+    await supabase.from('projects').delete().eq('id', project.id);
+    return { status: 'failed', message };
+  };
   const plan = await createPlanInDB(project.id, i18n.t('floorPlans.defaultName', 'Planritning 1'), { quiet: true });
-  if (!plan) return { status: 'failed', message: 'No plan' };
-  const saved = await saveShapesForPlan(plan.id, copyShapesForNewPlan(shapes, plan.id));
-  if (!saved) return { status: 'failed', message: 'Shapes not saved' };
+  if (!plan) return giveUp('No plan');
+  const saved = await saveShapesForPlan(plan.id, copyShapesForNewPlan(shapes, plan.id), { intoNewProject: true });
+  if (!saved) return giveUp('Shapes not saved');
   // The prices she typed come along to the account's price list; a failure here never loses the drawing.
   await carryDemoPrices(project.id);
 
