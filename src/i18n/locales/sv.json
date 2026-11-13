@@ -6317,7 +6317,9 @@
       "tileTo": "Kakel till {{height}} mm"
     },
     "pdfDraftDownloaded": "PDF:en är nedladdad. Offerten är fortfarande ett utkast.",
-    "markSentSelf": "Markera som skickad (jag mejlar själv)"
+    "markSentSelf": "Markera som skickad (jag mejlar själv)",
+    "payAfterRot": "Att betala efter ROT",
+    "acceptMeans": "{{firm}} får ditt ja och kan börja planera."
   },
   "invoices": {
     "title": "Fakturor",

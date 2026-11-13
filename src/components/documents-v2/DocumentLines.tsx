@@ -40,7 +40,8 @@ const DEFAULT_LABELS = {
   total: "Summa",
 };
 
-const ROW_GRID = "1fr 70px 90px 100px";
+/** Phone: description and sum; quantity × à-price under the description (ux-rond 13 nov: 423 px on a 390 px phone). */
+const ROW_GRID_CLASS = "grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_70px_90px_100px]";
 const ROW_PAD = "14px 24px";
 
 export function DocumentLines({ items, labels }: DocumentLinesProps) {
@@ -50,10 +51,8 @@ export function DocumentLines({ items, labels }: DocumentLinesProps) {
     <div style={{ margin: "0 -24px" }}>
       {/* Header row */}
       <div
-        className="rf-num"
+        className={`rf-num ${ROW_GRID_CLASS}`}
         style={{
-          display: "grid",
-          gridTemplateColumns: ROW_GRID,
           gap: 16,
           padding: "9px 24px",
           background: "var(--rf-bg-sunken)",
@@ -66,8 +65,8 @@ export function DocumentLines({ items, labels }: DocumentLinesProps) {
         }}
       >
         <div>{L.description}</div>
-        <div style={{ textAlign: "right" }}>{L.quantity}</div>
-        <div style={{ textAlign: "right" }}>{L.unitPrice}</div>
+        <div className="hidden sm:block" style={{ textAlign: "right" }}>{L.quantity}</div>
+        <div className="hidden sm:block" style={{ textAlign: "right" }}>{L.unitPrice}</div>
         <div style={{ textAlign: "right" }}>{L.total}</div>
       </div>
 
@@ -92,9 +91,8 @@ export function DocumentLines({ items, labels }: DocumentLinesProps) {
         return (
           <div
             key={item.id ?? `row-${i}`}
+            className={ROW_GRID_CLASS}
             style={{
-              display: "grid",
-              gridTemplateColumns: ROW_GRID,
               gap: 16,
               padding: ROW_PAD,
               borderBottom: "1px solid var(--rf-hairline)",
@@ -123,9 +121,16 @@ export function DocumentLines({ items, labels }: DocumentLinesProps) {
                   {item.comment}
                 </div>
               )}
+              {(item.quantity || item.unitPrice) && (
+                <div className="rf-num sm:hidden" style={{ fontSize: 11, color: "var(--rf-fg-muted)", marginTop: 2 }}>
+                  {item.quantity}
+                  {item.quantity && item.unitPrice ? " × " : null}
+                  {item.unitPrice}
+                </div>
+              )}
             </div>
             <div
-              className="rf-num"
+              className="rf-num hidden sm:block"
               style={{
                 fontSize: 13,
                 textAlign: "right",
@@ -135,7 +140,7 @@ export function DocumentLines({ items, labels }: DocumentLinesProps) {
               {item.quantity}
             </div>
             <div
-              className="rf-num"
+              className="rf-num hidden sm:block"
               style={{
                 fontSize: 13,
                 textAlign: "right",

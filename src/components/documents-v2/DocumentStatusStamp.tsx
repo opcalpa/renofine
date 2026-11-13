@@ -14,7 +14,8 @@ interface DocumentStatusStampProps {
   /** Stamp text (e.g. "Skickad", "Betald", "Utkast") */
   label: ReactNode;
   tone?: StampTone;
-  /** Position relative to the parent (which must be position: relative). Default: top-right */
+  /** Position relative to the parent (which must be position: relative). Default: top-right.
+   *  Not on a phone: there it lay over the document number (ux-rond 13 nov); the action bar says the state. */
   position?: "top-right" | "top-left";
 }
 
@@ -30,10 +31,10 @@ export function DocumentStatusStamp({
   const color = STAMP_COLOR[tone];
   return (
     <div
-      className="rf-display pointer-events-none absolute"
+      className="rf-display pointer-events-none absolute hidden sm:block"
       style={{
         top: 30,
-        ...(position === "top-right" ? { right: 42 } : { left: 42 }),
+        ...(position === "top-right" ? { right: 180 } : { left: 42 }),
         border: `2px solid ${color}`,
         color,
         padding: "6px 14px",

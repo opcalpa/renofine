@@ -91,7 +91,7 @@ export function DocumentTotals({ rows, grand, rot, afterRotGrand }: DocumentTota
             )}
           </div>
           <div
-            className="rf-display rf-num"
+            className="rf-display rf-num whitespace-nowrap"
             style={{
               fontSize: 22,
               fontWeight: 400,

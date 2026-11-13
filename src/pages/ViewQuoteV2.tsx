@@ -1083,7 +1083,8 @@ export default function ViewQuoteV2() {
       {/* Customer sticky-bar — floats at bottom on sent/accepted/rejected */}
       {showCustomerActions && (
         <div
-          className="sticky bottom-0 z-40 border-t"
+          // Inside .rf-paper so its tokens resolve: outside it the bar and Acceptera were see-through (ux-rond 13 nov).
+          className="rf-paper sticky bottom-0 z-40 border-t"
           style={{
             background: "var(--rf-surface)",
             borderColor: "var(--rf-hairline)",
@@ -1104,35 +1105,37 @@ export default function ViewQuoteV2() {
                   pendingQuoteAmount={quote.total_amount}
                   excludeQuoteId={quote.id}
                 />
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setChatOpen(!chatOpen)}
-                    className="gap-2"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    {t("quotes.chatWithSeller", "Chatta")}
-                    {chatOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                  </Button>
-                  <div className="flex-1" />
-                  <Button
-                    variant="outline"
-                    onClick={handleReject}
-                    disabled={acting}
-                    className="h-12 gap-2"
-                  >
-                    <XCircle className="h-4 w-4" />
-                    {t("quotes.decline", "Avböj")}
-                  </Button>
+                <div className="flex items-center gap-3">
+                  {/* The decision first: what she pays, and the one button that says yes (husregel 15). */}
+                  <div className="min-w-0 flex-1">
+                    <div className="rf-num" style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--rf-fg-muted)" }}>
+                      {hasRotEligible && totalRot > 0 ? t("quotes.payAfterRot", "Att betala efter ROT") : t("quotes.totalToPay")}
+                    </div>
+                    <div className="rf-num" style={{ fontSize: 18, fontWeight: 500, color: "var(--rf-ink)" }}>
+                      {fmtKr(totalToPay)}
+                    </div>
+                  </div>
                   <Button
                     onClick={handleAccept}
                     disabled={acting}
-                    className="h-12 gap-2"
+                    className="h-12 gap-2 px-6"
                     style={{ background: "var(--rf-green)", color: "var(--rf-paper)", border: "1px solid var(--rf-green)" }}
                   >
                     {acting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
                     {t("quotes.accept", "Acceptera")}
+                  </Button>
+                </div>
+                <div className="mt-2 flex items-center gap-1">
+                  <span className="min-w-0 flex-1 text-xs" style={{ color: "var(--rf-fg-muted)" }}>
+                    {t("quotes.acceptMeans", "{{firm}} får ditt ja och kan börja planera.", { firm: creator?.company_name || creator?.name || "Firman" })}
+                  </span>
+                  <Button variant="ghost" size="sm" onClick={() => setChatOpen(!chatOpen)} className="gap-1.5">
+                    <MessageCircle className="h-4 w-4" />
+                    {t("quotes.chatWithSeller", "Chatta")}
+                    {chatOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={handleReject} disabled={acting} style={{ color: "var(--rf-fg-muted)" }}>
+                    {t("quotes.decline", "Avböj")}
                   </Button>
                 </div>
               </>

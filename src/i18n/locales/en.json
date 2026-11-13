@@ -6317,7 +6317,9 @@
       "tileTo": "Tiles to {{height}} mm"
     },
     "pdfDraftDownloaded": "The PDF is downloaded. The quote is still a draft.",
-    "markSentSelf": "Mark as sent (I'll email it myself)"
+    "markSentSelf": "Mark as sent (I'll email it myself)",
+    "payAfterRot": "To pay after ROT",
+    "acceptMeans": "{{firm}} gets your yes and can start planning."
   },
   "invoices": {
     "title": "Invoices",
