@@ -1283,7 +1283,8 @@
     "unassigned": "Unassigned",
     "materialBudget": "Material budget",
     "task": "Task",
-    "photos": "Photos"
+    "photos": "Photos",
+    "costCentersOptional": "What kind of work? (optional)"
   },
   "tasksTable": {
     "columns": "Columns",
@@ -7410,7 +7411,8 @@
       "invite": "Invite",
       "statusPending": "Pending",
       "statusActive": "Active",
-      "hint": "The preview below shows exactly what these people see."
+      "hint": "The preview below shows exactly what these people see.",
+      "empty": "Nobody is invited to the customer view yet. Invite people from the Team tab and they see the project through the view below."
     }
   },
   "team": {
@@ -7441,7 +7443,7 @@
     "filter": {
       "all": "All",
       "active": "Active",
-      "workers": "Workers",
+      "workers": "Tradespeople",
       "expired": "Expired",
       "empty": "No members match the filter."
     }

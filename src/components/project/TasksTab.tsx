@@ -1296,7 +1296,7 @@ const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', t
                     <SelectItem value="unassigned">{t('common.unassigned')}</SelectItem>
                     {teamMembers.map((member) => (
                       <SelectItem key={member.id} value={member.id}>
-                        {member.name} {member.role ? `(${member.role})` : ''}
+                        {member.name} {member.role ? `(${member.role === 'Owner' ? t('roles.owner', 'Owner') : t(`roles.roleTemplates.${member.role}`, member.role)})` : ''}
                       </SelectItem>
                     ))}
                   </SelectContent>

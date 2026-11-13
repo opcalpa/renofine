@@ -119,7 +119,7 @@ export default function DocPlayground() {
                   ]}
                   grand={{ label: "Totalt", value: "155 775 kr" }}
                   rot={{
-                    label: "ROT-avdrag (50% av arbete)",
+                    label: "ROT-avdrag (30 % av arbete)",
                     sublabel: "Att betala efter avdrag",
                     value: "−16 100 kr",
                   }}

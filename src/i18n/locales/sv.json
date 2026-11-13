@@ -1283,7 +1283,8 @@
     "unassigned": "Ej tilldelad",
     "materialBudget": "Materialbudget",
     "task": "Arbete",
-    "photos": "Foton"
+    "photos": "Foton",
+    "costCentersOptional": "Vilket slags arbete? (valfritt)"
   },
   "tasksTable": {
     "columns": "Kolumner",
@@ -7410,7 +7411,8 @@
       "invite": "Bjud in",
       "statusPending": "Väntar",
       "statusActive": "Aktiv",
-      "hint": "Förhandsvyn nedan visar exakt det dessa personer ser."
+      "hint": "Förhandsvyn nedan visar exakt det dessa personer ser.",
+      "empty": "Ingen är inbjuden till kundvyn än. Bjud in personer från Team-fliken så ser de projektet via vyn nedan."
     }
   },
   "team": {
@@ -7441,7 +7443,7 @@
     "filter": {
       "all": "Alla",
       "active": "Aktiva",
-      "workers": "Workers",
+      "workers": "Hantverkare",
       "expired": "Utgångna",
       "empty": "Inga medlemmar matchar filtret."
     }

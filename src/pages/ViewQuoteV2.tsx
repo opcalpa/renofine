@@ -30,6 +30,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { getDateLocale } from "@/lib/dateFnsLocale";
 import confetti from "canvas-confetti";
 import { toast } from "sonner";
 
@@ -165,7 +166,7 @@ function fmtKr(n: number): string {
 export default function ViewQuoteV2() {
   const { quoteId } = useParams<{ quoteId: string }>();
   const [searchParams] = useSearchParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuthSession();
 
@@ -566,7 +567,7 @@ export default function ViewQuoteV2() {
   const docMeta = (() => {
     if (quote.status === "draft") return t("quotes.draft", "Utkast");
     if (quote.status === "sent" && quote.viewed_at) {
-      return t("quotes.viewedAt", { time: formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true }) });
+      return t("quotes.viewedAt", { time: formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true, locale: getDateLocale(i18n.language) }) });
     }
     if (quote.status === "sent") return t("quotes.waitingForCustomer", "Väntar på kund");
     return t(`quotes.${quote.status}`);
@@ -581,7 +582,7 @@ export default function ViewQuoteV2() {
           <div className="mt-2 flex items-center gap-1.5 text-xs" style={{ color: quote.viewed_at ? "var(--rf-green)" : "var(--rf-fg-muted)" }}>
             <Eye className="h-3.5 w-3.5" />
             {quote.viewed_at
-              ? t("quotes.viewedAt", { time: formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true }) })
+              ? t("quotes.viewedAt", { time: formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true, locale: getDateLocale(i18n.language) }) })
               : t("quotes.waitingForCustomer", "Väntar på kund")}
           </div>
         )}
@@ -626,7 +627,7 @@ export default function ViewQuoteV2() {
                   {
                     what: t("quotes.sentToCustomer", "Skickad till kund"),
                     when: quote.viewed_at
-                      ? formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true })
+                      ? formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true, locale: getDateLocale(i18n.language) })
                       : t("common.unknown", "—"),
                   },
                 ]
@@ -635,7 +636,7 @@ export default function ViewQuoteV2() {
               ? [
                   {
                     what: t("quotes.openedByCustomer", "Öppnad av kund"),
-                    when: formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true }),
+                    when: formatDistanceToNow(new Date(quote.viewed_at), { addSuffix: true, locale: getDateLocale(i18n.language) }),
                   },
                 ]
               : []),
