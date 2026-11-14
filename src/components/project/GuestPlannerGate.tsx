@@ -26,8 +26,11 @@ export const GuestPlannerGate = () => {
     queueDraftRooms(rooms);
     // She told the guide who she is; the demo's "who are you" question would stand between her and her room.
     try {
-      if (!localStorage.getItem("demo_view_role")) {
-        localStorage.setItem("demo_view_role", localStorage.getItem("guest_user_type") === "contractor" ? "contractor" : "homeowner");
+      // What she answered wins over a role left by a visit to the example (which opens as Byggare):
+      // she chose Hemägare and the band said "Visa som Byggare" (ux-rond 13 nov).
+      const chosen = localStorage.getItem("guest_user_type");
+      if (chosen || !localStorage.getItem("demo_view_role")) {
+        localStorage.setItem("demo_view_role", chosen === "contractor" ? "contractor" : "homeowner");
       }
     } catch {
       // Blocked storage: the demo asks, as before.

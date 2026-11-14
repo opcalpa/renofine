@@ -266,7 +266,11 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratc
           })
         )
         .join(', ');
-      toast.info(t('floormap.guideRoomsDrawn', 'Här är {{rooms}}, med måtten du skrev. Dra i en vägg för att ändra dem.', { rooms: list }), {
+      // A phone looks, a computer draws: the phone's line does not promise a drag it cannot do (ux-rond 13 nov).
+      const phone = window.matchMedia('(max-width: 767px)').matches;
+      toast.info(phone
+        ? t('floormap.guideRoomsDrawnPhone', 'Här är {{rooms}}, med måtten du skrev. Nyp för att zooma. Rita och ändra gör du på en dator.', { rooms: list })
+        : t('floormap.guideRoomsDrawn', 'Här är {{rooms}}, med måtten du skrev. Dra i en vägg för att ändra dem.', { rooms: list }), {
         duration: 12000,
       });
     },

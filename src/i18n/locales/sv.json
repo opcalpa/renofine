@@ -3429,7 +3429,8 @@
     "sendToWorker": {
       "label": "Skicka till hantverkare",
       "hint": "Hantverkaren får en länk till ritningen och dina instruktioner, på sitt språk, utan konto"
-    }
+    },
+    "guideRoomsDrawnPhone": "Här är {{rooms}}, med måtten du skrev. Nyp för att zooma. Rita och ändra gör du på en dator."
   },
   "canvas": {
     "settings": "Ritinställningar",

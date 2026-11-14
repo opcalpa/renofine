@@ -4090,7 +4090,8 @@
     "sendToWorker": {
       "label": "Send to tradesperson",
       "hint": "The tradesperson gets a link to the drawing and your instructions, in their language, without an account"
-    }
+    },
+    "guideRoomsDrawnPhone": "Here is {{rooms}}, with the measurements you typed. Pinch to zoom. Drawing and changing it is done on a computer."
   },
   "canvas": {
     "settings": "Drawing Settings",

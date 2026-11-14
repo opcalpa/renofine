@@ -26,7 +26,7 @@ test('hjälten på datorn: knappen öppnar ett eget blad på ritytan, inget att 
   await expect(page.getByText('Min ritning', { exact: true }).first()).toBeVisible();
 });
 
-test('hjälten på telefonen: knappen Lägg in planritningen leder till Nytt projekt-kortet, raden lovar inte att rita', async ({ page }) => {
+test('hjälten på telefonen: Lägg in planritningen öppnar filväljaren, sedan rollen, sedan Nytt projekt med bilden (ux-rond 13 nov)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await sv(page);
   await page.goto('/');
@@ -35,9 +35,15 @@ test('hjälten på telefonen: knappen Lägg in planritningen leder till Nytt pro
   // The hero never asks a phone to draw; the FAQ further down may still mention drawing on a computer.
   await expect(page.locator('section').first().getByText(/Rita upp bostaden/)).toHaveCount(0);
   await expect(page.getByTestId('landing-hero-cta')).toHaveText('Lägg in planritningen');
+  // The button asks for the plan first: no role question before a file is chosen.
+  const chooser = page.waitForEvent('filechooser');
   await page.getByTestId('landing-hero-cta').click();
+  await (await chooser).setFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
   await page.getByText('Hemägare', { exact: true }).first().click();
   await expect(page.getByTestId('new-project-card')).toBeVisible({ timeout: 25000 });
+  // The plan she picked is in the card, not lost on the way.
+  // (The guest's "keep your file" row shows only when a file came along; Renaida's reading is AI and is not asserted.)
+  await expect(page.getByText(/Din fil sparas bara med ett konto/).first()).toBeVisible({ timeout: 25000 });
 });
 
 test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ page }) => {

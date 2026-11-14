@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { handLandingFiles } from "@/lib/landingFiles";
 import { openOwnSheet } from "@/components/landing/openOwnSheet";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { enterGuestMode } = useGuestMode();
   const [showRoleModal, setShowRoleModal] = useState(false);
+  const planPicker = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const guestState = localStorage.getItem("renofine_guest_mode");
@@ -78,7 +80,22 @@ const Index = () => {
       }}
     >
       <PublicNav onCta={handleCta} onLogin={handleLogin} onScrollTo={handleScrollTo} />
-      <StageHero onDraw={handleDrawOwn} onCta={handleCta} onDemo={handleDemo} />
+      {/* The phone's main button asks for the plan first; who you are comes after (ux-rond 13 nov). */}
+      <input
+        ref={planPicker}
+        type="file"
+        accept="image/*,application/pdf"
+        className="hidden"
+        data-testid="landing-plan-picker"
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          e.target.value = "";
+          if (!files.length) return;
+          handLandingFiles(files);
+          setShowRoleModal(true);
+        }}
+      />
+      <StageHero onDraw={handleDrawOwn} onCta={() => planPicker.current?.click()} onDemo={handleDemo} />
       {!desktop && <ChainSection onShow={handleShow} />}
       <DoorSection onStart={desktop ? handleDrawOwn : handleCta} desktop={desktop} />
       <LandingFooter />

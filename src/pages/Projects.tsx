@@ -35,6 +35,7 @@ import {
 import { WelcomeModal, QuickStartChoice } from "@/components/onboarding/WelcomeModal";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
 import { GuidedSetupWizard } from "@/components/onboarding/GuidedSetupWizard";
+import { takeLandingFiles } from "@/lib/landingFiles";
 import { takeGuestIntent } from "@/lib/guestIntent";
 import { PageLoadingSkeleton } from "@/components/ui/skeleton-screens";
 import { isDemoProject, seedDemoProject, hasDemoProject as userHasDemoProject } from "@/services/demoProjectService";
@@ -308,6 +309,14 @@ const Projects = () => {
       });
       window.history.replaceState({}, "", "/start");
     }
+  }, []);
+
+  // The phone's "Lägg in planritningen" on the landing page: the plan she picked opens the card (ux-rond 13 nov).
+  useEffect(() => {
+    const files = takeLandingFiles();
+    if (!files) return;
+    setRenaidaFiles(files);
+    setRenaidaOpen(true);
   }, []);
 
   // The landing page's "Vad ska du renovera?" hands the answer over here. Read
