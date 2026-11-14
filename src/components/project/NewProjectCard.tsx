@@ -12,7 +12,7 @@
  */
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, Check, ChevronDown, FolderOpen, Loader2, MessageSquare, Sparkles, Upload } from 'lucide-react';
+import { Camera, Check, ChevronDown, FolderOpen, Info, Loader2, MessageSquare, Sparkles, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DictationTextarea } from '@/components/shared/DictationTextarea';
@@ -66,7 +66,16 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
     <div className="space-y-4" data-testid="new-project-card">
       <p className="flex items-start gap-2 text-sm text-gray-700">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-        {t('newProject.lead', 'Har du något redan? Släpp det här, så läser jag. Annars berätta nedan.')}
+        <span className="flex-1">{t('newProject.lead', 'Har du något redan? Släpp det här, så läser jag. Annars berätta nedan.')}</span>
+        {/* How it works lives behind ⓘ, not as three standing lines (ux-rond 13 nov, husregel 16). */}
+        <span
+          className="shrink-0 text-gray-400 hover:text-gray-600"
+          title={`${t('newProject.dropCost', 'Renaida läser texten i filerna och fyller i rutorna nedan. Du ser vad hon fick ut innan något skapas.')} ${t('newProject.whatWhen', 'Renaida gör rum och arbeten av texten medan du skriver.')} ${t('newProject.createHint', 'Allt går att fylla i och ändra senare.')}`}
+          aria-label={t('newProject.howItWorks', 'Så fungerar det')}
+          data-testid="new-project-info"
+        >
+          <Info className="h-4 w-4" />
+        </span>
       </p>
 
       <div
@@ -93,10 +102,9 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
           <>
             <Upload className="h-5 w-5 text-gray-400" />
             <p className="text-sm text-gray-700">
-              {t('newProject.dropWhat', 'Mejlet från kunden, offerter, ritningar, foton, en hel mapp')}
-            </p>
-            <p className="text-xs text-gray-500">
-              {t('newProject.dropCost', 'Renaida läser texten i filerna och fyller i rutorna nedan. Du ser vad hon fick ut innan något skapas.')}
+              {isContractor
+                ? t('newProject.dropWhat', 'Mejlet från kunden, offerter, ritningar, foton, en hel mapp')
+                : t('newProject.dropWhatHome', 'Planritningen, offerter, foton, en hel mapp')}
             </p>
             <div className="flex flex-wrap justify-center gap-2 pt-1">
               <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => files.current?.click()} data-testid="new-project-pick-files">
@@ -162,7 +170,6 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
             disabled={busy}
             placeholder={t('newProject.whatPh', 'Med egna ord eller i punkter: nytt kök, flytta diskhon, måla väggarna')}
           />
-          <span className="block text-[11px] text-gray-500">{t('newProject.whatWhen', 'Renaida gör rum och arbeten av texten medan du skriver.')}</span>
         </label>
         {isContractor && (
           <label className="block space-y-1">
@@ -197,12 +204,12 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+      {/* Pinned to the card's bottom edge: at 900 px the button showed only as an edge (ux-rond 13 nov). */}
+      <div className="sticky bottom-0 -mb-1 flex flex-wrap items-center gap-3 border-t bg-card pb-1 pt-4">
         <Button onClick={onCreate} disabled={busy} data-testid="new-project-create">
           {busy && !progress ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
           {t('newProject.create', 'Skapa projektet')}
         </Button>
-        <span className="text-xs text-gray-500">{t('newProject.createHint', 'Allt går att fylla i och ändra senare.')}</span>
         <button type="button" className="ml-auto flex items-center gap-1 text-xs text-gray-600 underline-offset-2 hover:underline" onClick={onChat} disabled={busy} data-testid="new-project-chat">
           <MessageSquare className="h-3.5 w-3.5" />
           {t('newProject.chat', 'Hellre prata med Renaida, en fråga i taget')}

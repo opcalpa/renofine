@@ -9139,7 +9139,7 @@
         "tasks": "Arbeten",
         "budget": "Budget"
       },
-      "namePending": "Namnges snart…",
+      "namePending": "Projektets namn",
       "emptyPreview": "Svara på Renaidas frågor så dyker rum, arbeten och budget upp här.",
       "review": "Granska innan du skapar",
       "create": "Skapa projektet",
@@ -11617,7 +11617,9 @@
     "kept": "Filerna sparas när du skapar projektet. Länken tillbaka kommer till {{email}}.",
     "keepTakenLink": "Den adressen har redan ett konto. Vi har mejlat en inloggningslänk, öppna den och släpp filerna igen.",
     "keepTaken": "Den adressen har redan ett konto. Logga in med den och släpp filerna igen.",
-    "keepFailed": "Det gick inte att spara just nu. Projektet går ändå att skapa, utan filerna."
+    "keepFailed": "Det gick inte att spara just nu. Projektet går ändå att skapa, utan filerna.",
+    "dropWhatHome": "Planritningen, offerter, foton, en hel mapp",
+    "howItWorks": "Så fungerar det"
   },
   "panelHint": {
     "how": "Hur det fungerar"

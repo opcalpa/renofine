@@ -2137,7 +2137,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                   placeholder={t('renaidaFlow.ui.namePending')}
                   aria-label={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
                   title={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
-                  className="mt-0.5 w-full border-b border-transparent bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/60 hover:border-gray-300 focus:border-gray-400"
+                  className="mt-1 w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground focus:border-gray-500"
                   data-testid="renaida-project-name"
                 />
                 {draft.customerName && (

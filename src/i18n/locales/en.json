@@ -9139,7 +9139,7 @@
         "tasks": "Tasks",
         "budget": "Budget"
       },
-      "namePending": "Named soon…",
+      "namePending": "Project name",
       "emptyPreview": "Answer Renaida's questions and rooms, tasks and budget will appear here.",
       "review": "Review before you create",
       "create": "Create the project",
@@ -11617,7 +11617,9 @@
     "kept": "The files are saved when you create the project. The link back goes to {{email}}.",
     "keepTakenLink": "That address already has an account. We emailed a sign-in link, open it and drop the files again.",
     "keepTaken": "That address already has an account. Sign in with it and drop the files again.",
-    "keepFailed": "Could not save right now. You can still create the project, without the files."
+    "keepFailed": "Could not save right now. You can still create the project, without the files.",
+    "dropWhatHome": "Your floor plan, quotes, photos, a whole folder",
+    "howItWorks": "How it works"
   },
   "panelHint": {
     "how": "How it works"
