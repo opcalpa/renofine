@@ -18,16 +18,16 @@ interface PulseTilesProps {
   showOrders?: boolean;
 }
 
+/**
+ * How far the work has come is orientation, not an alarm: a new project read as a red "0/0"
+ * (ux-rond 13 nov, husregel 11). Red belongs to what is late or blocked, said on the row below.
+ */
 function getTaskColor(percentage: number): string {
-  if (percentage >= 75) return "text-green-600 dark:text-green-400";
-  if (percentage >= 25) return "text-amber-600 dark:text-amber-400";
-  return "text-red-600 dark:text-red-400";
+  return percentage >= 100 ? "text-green-600 dark:text-green-400" : "text-foreground";
 }
 
 function getTaskBarColor(percentage: number): string {
-  if (percentage >= 75) return "[&>div]:bg-green-500";
-  if (percentage >= 25) return "[&>div]:bg-amber-500";
-  return "[&>div]:bg-red-500";
+  return percentage >= 100 ? "[&>div]:bg-green-500" : "";
 }
 
 function getTimelineColor(days: number | null, taskPercentage: number): string {

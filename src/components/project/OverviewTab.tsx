@@ -460,6 +460,43 @@ const OverviewTab = ({
         ),
       },
       {
+        // ONE next thing, the first of the reminders that otherwise only lived behind "Påminnelser"
+        // (ux-rond 13 nov: "sidan pekar inte ut något"). Gone when there is none; × dismisses it like in the list.
+        id: "next-step",
+        kind: "waiting",
+        placement: "lead",
+        rank: { default: 30 },
+        absentReason: isProjectOwner ? null : "Only the project's owner is pointed to what to do next.",
+        render: () => {
+          const next = reminders[0];
+          if (!next) return null;
+          return (
+            <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3" data-testid="overview-next-step">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{t(next.titleKey)}</p>
+                <p className="text-xs text-muted-foreground">{t(next.bodyKey)}</p>
+              </div>
+              {next.actionKey && next.actionTarget && (
+                <Button
+                  size="sm"
+                  onClick={() => window.dispatchEvent(new CustomEvent("renaida-navigate", { detail: next.actionTarget }))}
+                >
+                  {t(next.actionKey)}
+                </Button>
+              )}
+              <button
+                type="button"
+                onClick={() => dismissReminder(next.id)}
+                className="shrink-0 text-muted-foreground hover:text-foreground"
+                aria-label={t("common.dismiss", "Stäng")}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          );
+        },
+      },
+      {
         // What has stopped somebody on site. Renders nothing when nothing waits.
         id: "field-inbox",
         kind: "waiting",
