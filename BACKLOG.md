@@ -589,7 +589,7 @@ UX-rond 13 nov, bedömning 6 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 
 ---
 id: ux13-nytt-projekt-kortet
-status: todo
+status: done
 priority: P2
 tags: [ux-rond-2026-11-13, onboarding]
 created: 2026-11-13
@@ -601,6 +601,9 @@ UX-rond 13 nov, bedömning 7 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Bedömning och orsak:** Mekaniken är bra, ytan förklarar för mycket och visar för lite. "Namnge = klicka på titeln" är rätt princip, men titeln måste se ut som något man kan klicka på. Hjälpen är möbler (husregel 16).
 **Ändring:** Namnet får fältutseende (linje under och penna, eller markören blinkar där när kortet öppnas). Släppytans text per roll: hemägaren ser "Planritning, offerter, foton". De fyra hjälpraderna blir en rad plus ⓘ. Knappraden sitter fast i kortets nederkant.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+### Läge 2026-11-14 (renofine-3f)
+Klart (515e9189): namnfältet med ram och "Projektets namn", släppytan efter roll, tre hjälprader bakom ⓘ, knappraden fäst i nederkanten. Provat som Sofia (skärmbild).
 
 ---
 id: ux13-hemagaren-far-firmans-ord
@@ -617,9 +620,12 @@ UX-rond 13 nov, bedömning 8 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Ändring:** Läsarraden och låset per roll: hemägaren ser "Bara du läser" och låset "Bara jag". Rapportera-brickan finns inte för hemägare förrän projektet är igång. Inbjudans kort på hemägarens språk (Hantverkare, Någon som hjälper mig planera), utan UE och Worker.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
 
+### Läge 2026-11-14 (renofine-3f)
+Delvis: läsarraden + låset "Bara jag" för hemägare (71707e35), ingen Rapportera i planeringsfas för hemägare (4a781c7f). Kvar: inbjudans kort på hemägarens språk (UE, Worker, "Din slutkund").
+
 ---
 id: ux13-telefonens-huvudknapp
-status: todo
+status: done
 priority: P2
 tags: [ux-rond-2026-11-13, landing, mobil]
 created: 2026-11-13
@@ -631,6 +637,9 @@ UX-rond 13 nov, bedömning 9 (bildrapport: `~/PA/Documents/Projekt/Renofine/Desi
 **Bedömning och orsak:** En knapp heter det klicket gör. Telefonen är dessutom där de flesta öppnar en länk första gången. Texten om att dra är datorns text som visas på telefon. Att telefonvägen ger kronor och datorvägen inte är ett beslut för dig, inte ett fel: beslutet 27 okt säger inga priser för hemägaren, men Renaidas uppskattning ligger kvar på den här vägen.
 **Ändring:** Knappen öppnar kameran eller filväljaren direkt; rollfrågan kommer efter att bilden är inne, eller inte alls. Telefonens ritning har sin egen rad ("Nyp för att zooma. Rita gör du på en dator.") och bandet visar rollen man valde. Beslut: ska uppskattningen i kronor finnas på båda vägarna eller ingen?
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+### Läge 2026-11-14 (renofine-3f)
+Klart (337f4407): knappen öppnar filväljaren, rollen efteråt, kortet med filen; telefonens rad om att rita; valda rollen vinner. Kronuppskattningen står kvar: Carls beslut om den ska finnas på båda vägarna eller ingen.
 
 ---
 id: ux13-hantverkaren-ser-andringen
@@ -664,7 +673,7 @@ UX-rond 13 nov, bedömning 11 (bildrapport: `~/PA/Documents/Projekt/Renofine/Des
 
 ---
 id: ux13-oversikten-pekar-inte
-status: todo
+status: done
 priority: P3
 tags: [ux-rond-2026-11-13, oversikt]
 created: 2026-11-13
@@ -676,6 +685,9 @@ UX-rond 13 nov, bedömning 12 (bildrapport: `~/PA/Documents/Projekt/Renofine/Des
 **Bedömning och orsak:** Väntar-läget fungerar som Modulreglerna säger. Det tomma läget saknar en hjälte: fem lika viktiga brickor är fem beslut. Röd färg på noll arbeten bär ingen mening (husregel 11).
 **Ändring:** Ett nytt projekt får EN rad överst som säger nästa sak för rollen och fasen (firma: "Rita upp bostaden" eller "Skicka första jobbet"; hemägare: "Be om offert"), och den försvinner när den är gjord. 0/0 visas grått.
 **Done:** samma test i rondens uppdrag körs om av kontrollanten och fyndet är stängt, med bild.
+
+### Läge 2026-11-14 (renofine-3f)
+Klart (b85b0ffe): första påminnelsen som en rad överst med knapp och kryss (återanvänder useProjectReminders, ingen ny mekanism), 0/0 neutralt.
 
 ---
 id: ux13-smaskav
