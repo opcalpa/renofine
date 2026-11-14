@@ -482,7 +482,13 @@ const OverviewTab = ({
         kind: "input",
         placement: "tiles",
         rank: { default: 10, firmaagare: 10, hemagare: 20 },
-        absentReason: fieldReason,
+        // A homeowner planning her own renovation has no site to report from yet (ux-rond 13 nov:
+        // "FRÅN BYGGET Rapportera · Klart · Timmar · Beställ" in a project still being planned).
+        absentReason:
+          fieldReason ??
+          (isHomeowner && isProjectOwner && isPlanning
+            ? "A homeowner reports from site once the work has started."
+            : null),
         render: () => <SiteReportTile open={openTile === "site-report"} onToggle={() => toggleTile("site-report")} />,
         renderPanel: () => <SiteReportComposer projectId={project.id} />,
       },
