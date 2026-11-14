@@ -5055,13 +5055,17 @@
       "client": "kunden",
       "nobody": "Ingen hantverkare eller kund på arbetet än: bara firman läser.",
       "onlyFirm": "Bara firman läser den här.",
-      "viaLink": "{{name}} (via länken)"
+      "viaLink": "{{name}} (via länken)",
+      "onlyYou": "Bara du läser den här.",
+      "nobodyOwn": "Ingen hantverkare på arbetet än: bara du läser."
     },
     "onTheJob": {
       "label": "På jobbet:",
       "clientSees": "kunden ser arbetet",
       "writeMessage": "Skriv ett meddelande"
-    }
+    },
+    "internalToggleOwn": "Bara jag",
+    "internalHintOwn": "Bara du ser den, inte hantverkaren"
   },
   "roomContextMenu": {
     "assignToRoom": "Tilldela till rum",

@@ -2393,13 +2393,17 @@
       "client": "the client",
       "nobody": "No worker or client on this job yet: only the firm reads.",
       "onlyFirm": "Only the firm reads this one.",
-      "viaLink": "{{name}} (via link)"
+      "viaLink": "{{name}} (via link)",
+      "onlyYou": "Only you read this one.",
+      "nobodyOwn": "No tradesperson on this job yet: only you read."
     },
     "onTheJob": {
       "label": "On the job:",
       "clientSees": "the client sees the job",
       "writeMessage": "Write a message"
-    }
+    },
+    "internalToggleOwn": "Only me",
+    "internalHintOwn": "Only you see it, not the tradesperson"
   },
   "roomContextMenu": {
     "assignToRoom": "Assign to Room",

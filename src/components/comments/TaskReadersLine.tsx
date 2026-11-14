@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Eye, Lock } from "lucide-react";
 import { taskReadersOf } from "./taskReaders";
 import { joinNames, useTaskReaders } from "./useTaskReaders";
+import { useIsProfessional } from "@/hooks/useIsProfessional";
 
 interface Props {
   projectId: string;
@@ -19,6 +20,9 @@ export function TaskReadersLine({ projectId, taskId, internal }: Props) {
   const { t, i18n } = useTranslation();
 
   const { data: readers } = useTaskReaders(projectId);
+  // A homeowner running her own renovation is not "the firm" (ux-rond 13 nov: "bara firman läser" in Sofia's own job).
+  const { isProfessional, loading } = useIsProfessional();
+  const own = !loading && !isProfessional;
 
   if (!readers) return null;
 
@@ -26,7 +30,7 @@ export function TaskReadersLine({ projectId, taskId, internal }: Props) {
     return (
       <p className="flex items-center gap-1.5 text-xs text-foreground/75" data-testid="task-readers">
         <Lock className="h-3 w-3 shrink-0" />
-        {t("comments.readers.onlyFirm", "Only the firm reads this one.")}
+        {own ? t("comments.readers.onlyYou", "Only you read this one.") : t("comments.readers.onlyFirm", "Only the firm reads this one.")}
       </p>
     );
   }
@@ -41,7 +45,9 @@ export function TaskReadersLine({ projectId, taskId, internal }: Props) {
       <Eye className="h-3 w-3 shrink-0" />
       {names.length > 0
         ? t("comments.readers.readBy", "Read by {{list}}", { list })
-        : t("comments.readers.nobody", "No worker or client on this job yet: only the firm reads.")}
+        : own
+          ? t("comments.readers.nobodyOwn", "No tradesperson on this job yet: only you read.")
+          : t("comments.readers.nobody", "No worker or client on this job yet: only the firm reads.")}
     </p>
   );
 }

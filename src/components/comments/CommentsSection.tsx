@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAvatarColor } from "@/lib/avatarColor";
 import { useToast } from "@/hooks/use-toast";
 import { TaskReadersLine } from "./TaskReadersLine";
+import { useIsProfessional } from "@/hooks/useIsProfessional";
 import { Loader2, Send, Trash2, MessageSquare, Camera, X, Languages, Lock, Reply, ChevronDown } from "lucide-react";
 import { ImageLightbox, useLightbox } from "@/components/shared/ImageLightbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -88,6 +89,9 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
   const [expandedThreads, setExpandedThreads] = useState<Set<string>>(new Set());
   // L7: opt-in internal comment (hidden from clients/shared via RLS).
   const [internalComment, setInternalComment] = useState(false);
+  // The lock is "Bara firman" for a firm, "Bara jag" for a homeowner running her own job (ux-rond 13 nov).
+  const { isProfessional: isPro, loading: roleLoading } = useIsProfessional();
+  const isProfessional = isPro || roleLoading;
   // L7-polish: don't show the "mark internal" control to client-role
   // viewers (RLS already enforces; this is purely to avoid a confusing UI).
   const [viewerMode, setViewerMode] = useState<ViewerMode | null>(null);
@@ -1186,12 +1190,10 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
                 size="sm"
                 className="h-7 px-2 text-xs"
                 onClick={() => setInternalComment((v) => !v)}
-                title={t('comments.internalHint', 'Intern: bara firman ser den, varken kunden eller hantverkaren')}
+                title={isProfessional ? t('comments.internalHint', 'Intern: bara firman ser den, varken kunden eller hantverkaren') : t('comments.internalHintOwn', 'Bara du ser den, inte hantverkaren')}
               >
                 <Lock className="h-3 w-3 mr-1" />
-                {internalComment
-                  ? t('comments.internalOn', 'Bara firman')
-                  : t('comments.internalToggle', 'Bara firman')}
+                {isProfessional ? t('comments.internalToggle', 'Bara firman') : t('comments.internalToggleOwn', 'Bara jag')}
               </Button>
             )}
           </div>
