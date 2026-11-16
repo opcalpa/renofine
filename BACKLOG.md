@@ -691,12 +691,15 @@ Klart (b85b0ffe): första påminnelsen som en rad överst med knapp och kryss (�
 
 ---
 id: landing-ett-syfte-2026-11-16
-status: todo
+status: doing
 priority: P2
 tags: [landing, copy, ui-proffs]
 created: 2026-11-16
+owner: renofine-3f [1c6b07]
+claimed: 2026-11-16 11:47
 ---
 ## Startsidan mot de nya reglerna: "Här bor renoveringen."
+Rör: src/pages/Index.tsx, src/components/landing/**, src/components/BetaBanner*, src/i18n/locales/*.json, e2e/landing-*.spec.ts
 
 Dom på omdömesmodellen 16 nov mot ui-proffs logg 14 nov (en sida, ett syfte) och copywriter logg 14 och 16 nov (rubriken säger sorten, namnger produkten och inte dörren). **Carl 16 nov: "ja till Här bor renoveringen, alla ja på 2–6".**
 **Sidans syfte:** få den som ska renovera att rita upp sin bostad eller lägga in planritningen, utan konto.
@@ -711,6 +714,56 @@ Dom på omdömesmodellen 16 nov mot ui-proffs logg 14 nov (en sida, ett syfte) o
 **Done:** mätt igen efter bygget: dator högst 6 klickbara och cirka 60 ord före scroll (scenens egna etiketter räknas som produkt), telefon högst 3,5 skärmar. Skärmbild 1440 och 390, ljus. e2e landing-stage grön. Carl provar på localhost:5002 före push (regeln 13 nov).
 **End user:** en främling ser direkt att det handlar om renoveringen, och att ritningen är ett val som lönar sig, inte ett krav.
 **Inte med:** en tredje väg in för den som inte vill rita (båda knapparna leder till ritbladet eller exemplet). Eget kort om Carl vill.
+
+---
+id: scenen-visar-instruktioner-2026-11-16
+status: done
+priority: P2
+tags: [landing, instruktioner, floorplanner, carl-request]
+created: 2026-11-16
+---
+## Startsidans scen visar arbetsinstruktioner på ritningen och i väggvyn
+
+Carl 16 nov: "kan vi via sidans demo visa hur snyggt en arbetsinstruktion kan visas, både visuellt på planritningen
+… samt kan se en instruktion när man tittar på väggvy". Dom (omdömesmodellen samma dag): lapparna finns redan i
+appen (marginalnot med streckad linje, plan, vägg, 3D); scenen visade dem inte. Inga blå pratbubblor (samtalet bor på
+arbetet, beslut 6 nov), inga flyttbara lappar nu.
+**Gjort:** tre instruktioner (Kylskåp, Dusch, Handfat) skrivs bara i scenen (`stageInstructions.ts`, inget i databasen,
+appens demo och dess tester orörda) och lapparna är på. Planen får marginal för dem; väggvyn i scenen lämnar en lapps
+bredd på var sida och har inga pilar (raden och kartan byter vägg). e2e i landing-stage.
+**Fynd på vägen:** scenen skickade rummens mått (PATCH rooms) till exemplet vid varje besök, eftersom scenen inte
+räknades som demo. `writesToProject()` är nu falsk medan en scratch-duk är uppe; e2e påstår inga skrivningar.
+
+---
+id: instruktion-snabbknapp-2026-11-16
+status: todo
+priority: P2
+tags: [instruktioner, floorplanner, kilen, carl-request]
+created: 2026-11-16
+---
+## "Instruktion" direkt vid det markerade, utan att öppna detaljpanelen
+
+Carl 16 nov: "snabb knapp med instruktion … utan att man skrollar igenom hela Rumsdetaljer". I dag skrivs en
+instruktion i Objekt-/Rums-/Väggdetaljer under ett hopfällt avsnitt.
+**Ändring:** raden vid markeringen (FloatingSelectionToolbar) får "Instruktion". Ett fält öppnas där saken står, en
+rad, Enter sparar (InstructionRow:s `shape.update`, ett Ångra), och lappen syns i marginalen direkt; är lapparna av slås
+de på för planen. Samma i väggvyn för objektet på väggen.
+**Done:** e2e: markera skåpet, Instruktion, skriv, Enter, lappen står i marginalen; Ångra tar bort den. Skärmbild.
+**End user:** firman markerar kylen, skriver "uttag 300 mm upp" och ser lappen på ritningen, utan att leta i en panel.
+
+---
+id: instruktion-pa-telefonen-2026-11-16
+status: todo
+priority: P3
+tags: [instruktioner, worker, mobil]
+created: 2026-11-16
+---
+## Instruktionerna på telefonen: mät först, sedan numrerade punkter
+
+Carl 16 nov: "ska funka mobilt också". På telefonen finns ingen marginal. Förslag (omdömesmodellen): numrerade punkter
+på ritningen (läget finns redan när lapparna blir fler än MAX_FREE), tryck = instruktionen i ett kort nertill.
+**Först:** mät hur hantverkarens telefonvy visar instruktionerna i dag (390 px, polsk hantverkarlänk), med bild.
+Bygg bara det som saknas.
 
 ---
 id: ux13-smaskav
