@@ -690,6 +690,29 @@ UX-rond 13 nov, bedömning 12 (bildrapport: `~/PA/Documents/Projekt/Renofine/Des
 Klart (b85b0ffe): första påminnelsen som en rad överst med knapp och kryss (återanvänder useProjectReminders, ingen ny mekanism), 0/0 neutralt.
 
 ---
+id: landing-ett-syfte-2026-11-16
+status: todo
+priority: P2
+tags: [landing, copy, ui-proffs]
+created: 2026-11-16
+---
+## Startsidan mot de nya reglerna: "Här bor renoveringen."
+
+Dom på omdömesmodellen 16 nov mot ui-proffs logg 14 nov (en sida, ett syfte) och copywriter logg 14 och 16 nov (rubriken säger sorten, namnger produkten och inte dörren). **Carl 16 nov: "ja till Här bor renoveringen, alla ja på 2–6".**
+**Sidans syfte:** få den som ska renovera att rita upp sin bostad eller lägga in planritningen, utan konto.
+**Mätt live 16 nov (före):** dator 13 klickbara och 139 ord före scroll, 5 menyval, 2,4 skärmar. Telefon 6 klickbara, 48 ord, 4,3 skärmar (mål 3,5).
+**Ändringar:**
+1. Rubrik, samma på dator och telefon: "Här bor renoveringen." Raden under: "Arbeten, inköp och underlag på ett ställe. Ritar du upp bostaden räknas mängderna fram, och hantverkaren ser på ritningen vad som ska göras." Knapparna behåller sina verb (dator "Rita upp bostaden", telefon "Lägg in planritningen"). "På sitt språk" läggs till först när det är kontrollerat vad hantverkarvyn översätter. Carls skäl: ritningen är huvudfunktionen men inget krav; den som bara vill lista arbeten och koppla inköp ska känna sig välkommen.
+2. Samma mening stod under rubriken och under "01 Planritningen": löst av den nya raden under rubriken.
+3. Tre uppmaningar att dra i en vägg: bara raden på ritningen blir kvar. Tipset om att släppa mäklarens bild blir en rad.
+4. Menyn: språk och Logga in. Funktioner och Priser bor i sidfoten (Priser läggs dit; inget tas bort). "Prova Renofine" i menyn stryks: samma handling som den gröna knappen.
+5. Beta-bandet på startsidan blir en liten etikett "Publik beta" vid loggan. Feedback-länken visas först inne i appen.
+6. Telefonen: de fyra stegen fälls ihop som på datorn. Frågorna blir fyra (ROT-avdraget, bygget, kunderna, export); de två andra flyttas, raderas inte. Grundarcitatet skrivs om kring ritningen eller flyttas till Om oss (Carls ord, så han godkänner texten).
+**Done:** mätt igen efter bygget: dator högst 6 klickbara och cirka 60 ord före scroll (scenens egna etiketter räknas som produkt), telefon högst 3,5 skärmar. Skärmbild 1440 och 390, ljus. e2e landing-stage grön. Carl provar på localhost:5002 före push (regeln 13 nov).
+**End user:** en främling ser direkt att det handlar om renoveringen, och att ritningen är ett val som lönar sig, inte ett krav.
+**Inte med:** en tredje väg in för den som inte vill rita (båda knapparna leder till ritbladet eller exemplet). Eget kort om Carl vill.
+
+---
 id: ux13-smaskav
 status: todo
 priority: P3
@@ -24230,3 +24253,16 @@ renoveringen, delningskort, landningssidan som är "ett ritningsblad").
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). idé 3 nov. behåll som idé P3
 
+
+---
+id: embed-stage-lng
+status: doing
+priority: P2
+tags: [landing, embed, carlpalmquist]
+created: 2026-11-16
+owner: pa-73 [7bd743]
+claimed: 2026-11-16 11:42
+---
+## /embed/stage tar ?lng=en, så carlpalmquist.com kan visa scenen på engelska
+Rör: src/pages/EmbedStage.tsx, BACKLOG.md
+carlpalmquist.com byter sin snabbt rullande Renaida-video mot Renofines interaktiva scen (granskningen 2026-11-16 i carlpalmquistdotcom/GRANSKNING-2026-11-16.md). Scenen visades på svenska även med ?lng=en. Samma klonade i18n-instans som /embed/renaida. Rumsnamnen i exempelprojektet är data och förblir svenska.
