@@ -24309,13 +24309,10 @@ Inte byggt (genomlysningen). idé 3 nov. behåll som idé P3
 
 ---
 id: embed-stage-lng
-status: doing
+status: done
 priority: P2
 tags: [landing, embed, carlpalmquist]
 created: 2026-11-16
-owner: pa-73 [7bd743]
-claimed: 2026-11-16 11:42
 ---
 ## /embed/stage tar ?lng=en, så carlpalmquist.com kan visa scenen på engelska
-Rör: src/pages/EmbedStage.tsx, BACKLOG.md
 carlpalmquist.com byter sin snabbt rullande Renaida-video mot Renofines interaktiva scen (granskningen 2026-11-16 i carlpalmquistdotcom/GRANSKNING-2026-11-16.md). Scenen visades på svenska även med ?lng=en. Samma klonade i18n-instans som /embed/renaida. Rumsnamnen i exempelprojektet är data och förblir svenska.
