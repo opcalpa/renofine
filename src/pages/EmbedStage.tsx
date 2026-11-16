@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { I18nextProvider } from "react-i18next";
+import i18n, { SUPPORTED_LANGUAGES } from "@/i18n/config";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { PlannerStage } from "@/components/landing/stage/PlannerStage";
 
@@ -11,7 +13,7 @@ import { PlannerStage } from "@/components/landing/stage/PlannerStage";
  * Tells its parent what the visitor touched (postMessage), so the landing page can
  * count it, and opens the part of the example the landing page asks for.
  */
-export default function EmbedStage() {
+function EmbedStageBody() {
   useEffect(() => {
     document.documentElement.style.overflow = "hidden";
     return () => {
@@ -75,5 +77,37 @@ export default function EmbedStage() {
     <div className="h-screen w-screen">
       <PlannerStage projectId={PUBLIC_DEMO_PROJECT_ID} onInteract={report} command={command} onReady={() => report("ready")} onTabChange={reportTab} onContinue={openPlanner} />
     </div>
+  );
+}
+
+// ?lng=en lets the embedding site pick the language (carlpalmquist.com is English), the same way
+// /embed/renaida does: a CLONED i18n instance keeps the choice inside the frame, so a visitor's own
+// renofine.com language (shared localStorage, same origin) is left alone.
+export default function EmbedStage() {
+  const [framed, setFramed] = useState<typeof i18n | null>(null);
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("lng") || "";
+    if (!(SUPPORTED_LANGUAGES as readonly string[]).includes(want)) {
+      setFramed(i18n);
+      return;
+    }
+    // Locales load on demand: pull the framed language into the shared store before cloning,
+    // a clone of an unloaded language paints raw keys.
+    let cancelled = false;
+    i18n
+      .loadLanguages(want)
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) setFramed(i18n.cloneInstance({ lng: want, initImmediate: false }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  if (!framed) return null;
+  return (
+    <I18nextProvider i18n={framed}>
+      <EmbedStageBody />
+    </I18nextProvider>
   );
 }
