@@ -62,8 +62,17 @@ function EmbedStageBody() {
   };
   // She goes on in the planner: the page around the frame navigates, the frame cannot.
   const openPlanner = useCallback(() => {
+    const url = `/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`;
     if (window.parent === window) {
-      window.location.assign(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
+      window.location.assign(url);
+      return;
+    }
+    // Framed by another site (carlpalmquist.com): the message below never reaches it, so the
+    // planner opens in a new tab instead of the button doing nothing.
+    let sameOriginParent = false;
+    try { sameOriginParent = window.parent.location.origin === window.location.origin; } catch { sameOriginParent = false; }
+    if (!sameOriginParent) {
+      window.open(url, "_blank", "noopener");
       return;
     }
     window.parent.postMessage({ source: "renofine-stage", open: "planner" }, window.location.origin);
