@@ -2850,7 +2850,9 @@
       "title": "Instructions",
       "boxHint": "Click = select what the note is about · double-click = edit",
       "switch": "Instructions in the margin",
-      "switchHint": "Every instruction written on an object or a door stands in the margin, with a dashed line to what it is about. More than eight become a numbered list."
+      "switchHint": "Every instruction written on an object or a door stands in the margin, with a dashed line to what it is about. More than eight become a numbered list.",
+      "show": "Show instructions",
+      "hide": "Hide instructions"
     },
     "tree": {
       "expand": "Expand",

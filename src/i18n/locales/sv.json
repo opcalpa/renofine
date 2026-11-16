@@ -2189,7 +2189,9 @@
       "title": "Instruktioner",
       "boxHint": "Klicka = markera det noten gäller · dubbelklick = ändra",
       "switch": "Instruktioner i marginalen",
-      "switchHint": "Varje instruktion du skrivit på ett objekt eller en dörr står i marginalen, med en streckad linje till det den gäller. Fler än åtta blir en numrerad lista."
+      "switchHint": "Varje instruktion du skrivit på ett objekt eller en dörr står i marginalen, med en streckad linje till det den gäller. Fler än åtta blir en numrerad lista.",
+      "show": "Visa instruktionerna",
+      "hide": "Dölj instruktionerna"
     },
     "tree": {
       "expand": "Fäll ut",

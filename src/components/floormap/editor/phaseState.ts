@@ -10,6 +10,7 @@ import { useMemo } from 'react';
 import { shapesInStage, type PhaseStage } from './phase';
 import type { FloorMapShape } from '../types';
 import { updatePlanInDB } from '../utils/plans';
+import { writesToProject } from './sync/projectWrites';
 
 export const planPhasing = (plans: FloorMapPlan[], planId: string | null): boolean =>
   !!planId && !!plans.find((p) => p.id === planId)?.viewSettings?.phasing;
@@ -41,7 +42,7 @@ export function setPlanPhaseStage(stage: PhaseStage): void {
   if (!plan || !currentPlanId) return;
   const viewSettings = { ...plan.viewSettings, phaseStage: stage };
   updatePlan(currentPlanId, { viewSettings });
-  void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
+  if (writesToProject()) void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
 }
 
 /** Switch fasning for the plan in view. A guest or a read-only viewer keeps it for this visit only. */
@@ -51,7 +52,7 @@ export function setPlanPhasing(on: boolean): void {
   if (!plan || !currentPlanId) return;
   const viewSettings = { ...plan.viewSettings, phasing: on };
   updatePlan(currentPlanId, { viewSettings });
-  void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
+  if (writesToProject()) void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
 }
 
 /** Instruktioner in the margin on or off for the plan in view; kept with the plan, like fasning, so the customer sees the same sheet. */
@@ -61,5 +62,5 @@ export function setPlanInstructions(on: boolean): void {
   if (!plan || !currentPlanId) return;
   const viewSettings = { ...plan.viewSettings, instructions: on };
   updatePlan(currentPlanId, { viewSettings });
-  void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
+  if (writesToProject()) void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
 }

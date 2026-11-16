@@ -13,6 +13,9 @@ const NOTES: { name: string; key: string; fallback: string }[] = [
   { name: "Handfat", key: "landingStage.notes.basin", fallback: "Kommoden hängs på 850 mm. Blandaren i väggen." },
 ];
 
+/** Plans whose notes the scene has turned on: once, so the icon beside the views can turn them off again. */
+const switchedOn = new Set<string>();
+
 /** Writes the notes once on the loaded example and turns the notes on, without touching the database. */
 export function dressStageInstructions(t: TFunction): boolean {
   const store = useFloorMapStore.getState();
@@ -26,7 +29,8 @@ export function dressStageInstructions(t: TFunction): boolean {
   }
   if (found === 0) return false;
   const plan = store.plans.find((p) => p.id === store.currentPlanId);
-  if (plan && !plan.viewSettings?.instructions) {
+  if (plan && !switchedOn.has(plan.id) && !plan.viewSettings?.instructions) {
+    switchedOn.add(plan.id);
     store.updatePlan(plan.id, { viewSettings: { ...plan.viewSettings, instructions: true } });
   }
   return true;

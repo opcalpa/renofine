@@ -53,6 +53,14 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
   await expect(page.getByTestId('instruction-callout-text')).toHaveText(NOTE);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-vaggvy.png` });
 
+  // The icon beside Visa hides the notes in one click and shows them again (Carl 16 nov).
+  const toggle = page.getByTestId('instructions-toggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
+  await toggle.click();
+  await expect(page.getByTestId('instruction-callout-text')).toHaveText(NOTE);
+  if (SHOTS) await page.locator('header').first().screenshot({ path: `${SHOTS}/instruktioner-ikon-topbar.png` });
 });
 
 test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D slår av noterna', async ({ page }) => {

@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
 import { useVersionsStore } from "./editor/versions/versionsStore";
 import { ViewMenu } from "./editor/ViewMenu";
+import { InstructionsToggle } from "./editor/instructions/InstructionsToggle";
 import { SendToWorkerButton } from "./editor/SendToWorkerButton";
 import { activeSheet } from "./editor/sheets";
 import { LayersButton } from "./editor/layersTree/LayersButton";
@@ -509,6 +510,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         {/* View settings: display-only, safe in read-only */}
         {viewMode === 'floor' && !isReadOnly && <LayersButton />}
         {/* One Visa menu in all three views: what it holds follows the view. */}
+        <InstructionsToggle />
         <ViewMenu />
 
         {viewMode === 'elevation'

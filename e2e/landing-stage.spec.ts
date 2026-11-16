@@ -384,6 +384,13 @@ test('scenen visar arbetsinstruktioner: lappar i planens marginal och bredvid v�
   await stage.getByRole('button', { name: 'Vägg' }).first().click();
   await expect(notes).toHaveCount(1, { timeout: 10000 });
   await expect(stage.getByText('Eluttag bakom kylen, 300 mm över golv.')).toBeVisible();
+  // One icon beside the views hides them and shows them again.
+  const toggle = stage.getByTestId('instructions-toggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(notes).toHaveCount(0);
+  await toggle.click();
+  await expect(notes).toHaveCount(1);
   await page.waitForTimeout(1500);
   // Room measures are not written back from the scene (they were, for every visitor, until 16 nov).
   expect(writes, writes.join('\n')).toEqual([]);

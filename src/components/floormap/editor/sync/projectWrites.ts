@@ -10,14 +10,18 @@
  */
 import { isPlannerHome } from './plannerHomeEvents';
 
-let scratchCanvas = false;
+let scratchHolders = 0;
 
 /**
  * A canvas that changes only the page (EditorCanvas `scratch`, the landing page's scene) writes nothing either.
  * The scene is not the demo planner, so the room sync sent each visitor's room measures to the example (16 nov).
+ * Counted, so the scene holds it across its views while the plan's canvas comes and goes.
  */
-export function setScratchCanvas(on: boolean): void {
-  scratchCanvas = on;
+export function holdScratch(): () => void {
+  scratchHolders += 1;
+  return () => {
+    scratchHolders = Math.max(0, scratchHolders - 1);
+  };
 }
 
-export const writesToProject = (): boolean => !isPlannerHome() && !scratchCanvas;
+export const writesToProject = (): boolean => !isPlannerHome() && scratchHolders === 0;

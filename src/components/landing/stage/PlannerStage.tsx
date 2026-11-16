@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dressStageInstructions } from "./stageInstructions";
+import { holdScratch } from "@/components/floormap/editor/sync/projectWrites";
+import { InstructionsToggle } from "@/components/floormap/editor/instructions/InstructionsToggle";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useFloorMapStore } from "@/components/floormap/store";
@@ -178,6 +180,9 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
     [onInteract]
   );
 
+  // The scene writes nothing in any of its views (plan, wall, 3D), not only while the plan's canvas is up.
+  useEffect(() => holdScratch(), []);
+
   // The example's work instructions on the drawing, in this page only; again after "Börja om" reloads the plan.
   useEffect(
     () =>
@@ -259,8 +264,9 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
             </button>
           ))}
         </nav>
+        {tab === "drawing" && <InstructionsToggle className="ml-auto mr-2" />}
         {tab === "drawing" && (
-          <div role="group" aria-label={t("landingStage.viewsLabel", "Visa ritningen som")} className="ml-auto flex rounded-full border p-0.5">
+          <div role="group" aria-label={t("landingStage.viewsLabel", "Visa ritningen som")} className="flex rounded-full border p-0.5">
             {VIEWS.map(({ id, labelKey, fallback }) => (
               <button
                 key={id}

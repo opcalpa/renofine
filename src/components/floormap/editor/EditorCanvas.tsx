@@ -36,7 +36,7 @@ import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { LegendDock } from './LegendDock';
 import { InstructionCallouts } from './instructions/InstructionCallouts';
-import { setScratchCanvas } from './sync/projectWrites';
+import { holdScratch } from './sync/projectWrites';
 import { PlanTakeoffDialog } from './PlanTakeoffDialog';
 import { WallLengthEditor } from './WallLengthEditor';
 import { CalibrationEditor } from './CalibrationEditor';
@@ -221,11 +221,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   // The demo's drawing is kept in this browser, except in the landing page's scene.
   const keepsDraft = !!isDemo && !scratch;
   // A scratch canvas changes only this page: no helper writes to the project's tables while it is up.
-  useEffect(() => {
-    if (!scratch) return;
-    setScratchCanvas(true);
-    return () => setScratchCanvas(false);
-  }, [scratch]);
+  useEffect(() => (scratch ? holdScratch() : undefined), [scratch]);
   const keepsDraftRef = useRef(keepsDraft);
   keepsDraftRef.current = keepsDraft;
   const announceDraft = useCallback(
