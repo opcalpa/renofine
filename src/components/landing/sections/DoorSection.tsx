@@ -15,6 +15,10 @@ const FAQ: { key: string; q: string; a: string }[] = [
   { key: "6", q: "Vad är Renaida? Måste jag kunna AI?", a: "Nej. Renaida är assistenten i appen. Du skriver eller fotograferar, Renaida föreslår och du bekräftar." },
 ];
 
+/** The questions that stop someone from starting. "Hur lång tid" is answered by "Inget konto för att börja", and
+ * Renaida is a question the page never raises (startsidan mot ett syfte, 16 nov). */
+const ON_THE_PAGE = new Set(["2", "4", "3", "5"]);
+
 /**
  * The door: the price in one line, the same button as the hero, the questions folded, and the
  * founder in three sentences. Replaces pricing, FAQ, testimonial and the final call to action.
@@ -62,7 +66,7 @@ export function DoorSection({ onStart, desktop }: DoorSectionProps) {
           <h3 className="m-0 mb-2 text-[13px] font-medium" style={{ color: "var(--lp-fg-muted)" }}>
             {t("landingV2.faq.h2", "Vanliga frågor")}
           </h3>
-          {FAQ.map((item) => (
+          {FAQ.filter((item) => ON_THE_PAGE.has(item.key)).map((item) => (
             <details key={item.key} className="group border-t" style={{ borderColor: "var(--lp-hairline)" }}>
               <summary
                 className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[17px] [&::-webkit-details-marker]:hidden"

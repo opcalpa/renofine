@@ -123,10 +123,6 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Dibuja la vivienda. El resto se calcula.",
-      "h1Mobile": "Sube el plano. El resto se calcula.",
-      "body": "Dibuja la vivienda con medidas reales o sube el plano del agente o del arquitecto. Las estancias dan las cantidades, las cantidades dan el presupuesto y el presupuesto se convierte en una oferta con deducción fiscal.",
-      "bodyMobile": "Fotografía el plano del agente o del arquitecto, o sube el archivo. Las estancias dan las cantidades, las cantidades dan el presupuesto y el presupuesto se convierte en una oferta con deducción fiscal.",
       "cta": "Dibujar la vivienda",
       "ctaMobile": "Subir el plano",
       "openDemo": "Abrir el proyecto de ejemplo",
@@ -166,9 +162,7 @@
       "founderRole": "fundador"
     },
     "tour": {
-      "lead": "Esto es la app, no una imagen. Elige una parte y pruébala.",
       "label": "Las partes de un proyecto, en su orden",
-      "leadDrop": "¿Tienes el plano de la inmobiliaria? Suelta la imagen sobre el plano,",
       "leadPick": "o elígela aquí"
     }
   },

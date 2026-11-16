@@ -63,7 +63,7 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
             color: "var(--lp-fg)",
           }}
         >
-          {desktop ? t("landingV3.hero.h1", "Rita upp bostaden. Resten räknas fram.") : t("landingV3.hero.h1Mobile", "Lägg in planritningen. Resten räknas fram.")}
+          {t("landingV3.hero.h1", "Här bor renoveringen.")}
         </h1>
         {/* From 1120 px the copy stands beside the headline, tops aligned, so the hero fills the demo's width. */}
         <div className="flex flex-col gap-5 md:gap-7 min-[1120px]:max-w-[460px] min-[1120px]:gap-6 min-[1120px]:pt-3">
@@ -71,11 +71,11 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
             {desktop
               ? t(
                   "landingV3.hero.body",
-                  "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
+                  "Arbeten, inköp och underlag på ett ställe. Ritar du upp bostaden räknas mängderna fram, och hantverkaren ser på ritningen vad som ska göras."
                 )
               : t(
                   "landingV3.hero.bodyMobile",
-                  "Fotografera planritningen från mäklaren eller arkitekten, eller lägg in filen. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
+                  "Arbeten, inköp och underlag på ett ställe. Lägger du in planritningen räknas mängderna fram, och hantverkaren ser på ritningen vad som ska göras."
                 )}
           </p>
           <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-6">

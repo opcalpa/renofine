@@ -720,10 +720,9 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Draw up the home. The rest is worked out.",
-      "h1Mobile": "Add the floor plan. The rest is worked out.",
-      "body": "Draw up the home to real dimensions, or bring in the floor plan from the agent or the architect. The rooms give the quantities, the quantities give the budget, and the budget becomes a quote with the tax deduction.",
-      "bodyMobile": "Photograph the floor plan from the agent or the architect, or add the file. The rooms give the quantities, the quantities give the budget, and the budget becomes a quote with the tax deduction.",
+      "h1": "Where your renovation lives.",
+      "body": "Jobs, purchases and paperwork in one place. Draw up your home and the quantities are worked out, and the tradesperson sees on the drawing what needs doing.",
+      "bodyMobile": "Jobs, purchases and paperwork in one place. Add your floor plan and the quantities are worked out, and the tradesperson sees on the drawing what needs doing.",
       "cta": "Draw up the home",
       "ctaMobile": "Add the floor plan",
       "openDemo": "Open the example project",
@@ -763,9 +762,8 @@
       "founderRole": "founder"
     },
     "tour": {
-      "lead": "This is the app, not a picture. Pick a part and try it.",
       "label": "The parts of a project, in the order they come",
-      "leadDrop": "Have the floor plan from the estate agent? Drop the picture on the drawing,",
+      "leadDrop": "Have the floor plan from the estate agent? Drop it on the drawing,",
       "leadPick": "or choose it here"
     }
   },

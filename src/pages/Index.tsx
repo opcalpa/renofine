@@ -66,10 +66,6 @@ const Index = () => {
     [navigate]
   );
 
-  const handleScrollTo = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  }, []);
-
   return (
     <div
       data-page="landing"
@@ -79,7 +75,7 @@ const Index = () => {
         WebkitFontSmoothing: "antialiased",
       }}
     >
-      <PublicNav onCta={handleCta} onLogin={handleLogin} onScrollTo={handleScrollTo} />
+      <PublicNav onCta={handleCta} onLogin={handleLogin} />
       {/* The phone's main button asks for the plan first; who you are comes after (ux-rond 13 nov). */}
       <input
         ref={planPicker}

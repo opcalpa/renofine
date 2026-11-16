@@ -123,10 +123,6 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Zeichne die Wohnung auf. Der Rest wird berechnet.",
-      "h1Mobile": "Lade den Grundriss hoch. Der Rest wird berechnet.",
-      "body": "Zeichne die Wohnung mit echten Maßen auf oder lade den Grundriss vom Makler oder Architekten hoch. Die Räume ergeben die Mengen, die Mengen das Budget, und das Budget wird zum Angebot mit Steuerabzug.",
-      "bodyMobile": "Fotografiere den Grundriss vom Makler oder Architekten oder lade die Datei hoch. Die Räume ergeben die Mengen, die Mengen das Budget, und das Budget wird zum Angebot mit Steuerabzug.",
       "cta": "Wohnung aufzeichnen",
       "ctaMobile": "Grundriss hochladen",
       "openDemo": "Beispielprojekt öffnen",
@@ -166,9 +162,7 @@
       "founderRole": "Gründer"
     },
     "tour": {
-      "lead": "Das ist die App, kein Bild. Wähle einen Teil und probiere ihn aus.",
       "label": "Die Teile eines Projekts, in ihrer Reihenfolge",
-      "leadDrop": "Hast du den Grundriss vom Makler? Lass das Bild auf der Zeichnung los,",
       "leadPick": "oder wähle es hier"
     }
   },

@@ -123,10 +123,6 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Dessinez le logement. Le reste se calcule.",
-      "h1Mobile": "Ajoutez le plan. Le reste se calcule.",
-      "body": "Dessinez le logement aux cotes réelles, ou importez le plan de l'agent ou de l'architecte. Les pièces donnent les quantités, les quantités donnent le budget, et le budget devient un devis avec déduction fiscale.",
-      "bodyMobile": "Photographiez le plan de l'agent ou de l'architecte, ou ajoutez le fichier. Les pièces donnent les quantités, les quantités donnent le budget, et le budget devient un devis avec déduction fiscale.",
       "cta": "Dessiner le logement",
       "ctaMobile": "Ajouter le plan",
       "openDemo": "Ouvrir le projet exemple",
@@ -166,9 +162,7 @@
       "founderRole": "fondateur"
     },
     "tour": {
-      "lead": "Ceci est l'application, pas une image. Choisissez une partie et essayez-la.",
       "label": "Les parties d'un projet, dans l'ordre",
-      "leadDrop": "Vous avez le plan de l'agence ? Déposez l'image sur le plan,",
       "leadPick": "ou choisissez-la ici"
     }
   },

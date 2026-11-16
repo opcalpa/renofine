@@ -11,12 +11,27 @@ const LANGUAGES = [
 ];
 
 interface PublicNavProps {
+  /** Who you are, then Nytt projekt: the way in for whoever does not want to draw (the hero's button draws). */
   onCta: () => void;
   onLogin: () => void;
-  onScrollTo?: (id: string) => void;
 }
 
-export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
+/** "Publik beta" by the logo: the start page says it once, quietly; the feedback link waits for the app. */
+function BetaLabel() {
+  const { t } = useTranslation();
+  return (
+    <span
+      className="whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium"
+      // The lockup's SVG is wider than its word (viewBox 420, text ends near 320): pull the label in to the word.
+      style={{ borderColor: "var(--lp-hairline)", color: "var(--lp-fg-muted)", marginLeft: -30 }}
+      data-testid="landing-beta-label"
+    >
+      {t("beta.title", "Publik beta")}
+    </span>
+  );
+}
+
+export function PublicNav({ onCta, onLogin }: PublicNavProps) {
   const { t, i18n } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -36,16 +51,6 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
   const activeCode = i18n.resolvedLanguage ?? i18n.language.split("-")[0];
   const currentLang = LANGUAGES.find(l => l.code === activeCode) || LANGUAGES[0];
 
-  const links = [
-    { label: t("landingV2.nav.features", "Funktioner"), id: "features" },
-    { label: t("landingV2.nav.pricing", "Priser"), id: "pricing" },
-  ];
-
-  const handleLink = (id: string) => {
-    setMobileOpen(false);
-    onScrollTo?.(id);
-  };
-
   return (
     <header
       className="sticky top-0 z-50"
@@ -57,18 +62,12 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
     >
       {/* Desktop nav */}
       <div className="hidden md:flex items-center justify-between" style={{ height: 64 }}>
-        <Logo />
+        <div className="flex items-center gap-3">
+          <Logo />
+          <BetaLabel />
+        </div>
+        {/* Funktioner and Priser live in the footer: the page itself is short enough to scroll (16 nov). */}
         <nav className="flex items-center gap-8">
-          {links.map((l) => (
-            <button
-              key={l.id}
-              onClick={() => handleLink(l.id)}
-              className="bg-transparent border-none cursor-pointer"
-              style={{ fontSize: 13, color: "var(--lp-fg-muted)", fontWeight: 450 }}
-            >
-              {l.label}
-            </button>
-          ))}
           {/* Language switcher */}
           <div ref={langRef} className="relative">
             <button
@@ -136,7 +135,10 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
 
       {/* Mobile nav */}
       <div className="flex md:hidden items-center justify-between" style={{ height: 56, padding: "0 16px", margin: "0 -40px" }}>
-        <Logo />
+        <div className="flex items-center gap-2">
+          <Logo />
+          <BetaLabel />
+        </div>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           className="grid place-items-center cursor-pointer"
@@ -163,22 +165,6 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
             zIndex: 9,
           }}
         >
-          {links.map((l) => (
-            <button
-              key={l.id}
-              onClick={() => handleLink(l.id)}
-              className="text-left bg-transparent border-none"
-              style={{
-                padding: "14px 4px",
-                fontSize: 15,
-                color: "var(--lp-fg)",
-                borderBottom: "1px solid var(--lp-hairline)",
-                cursor: "pointer",
-              }}
-            >
-              {l.label}
-            </button>
-          ))}
           {/* Language selector — mobile */}
           <div
             className="flex items-center gap-2 flex-wrap"

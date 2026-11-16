@@ -153,8 +153,7 @@ export function StageTour() {
     <div id="features" className="mt-16 scroll-mt-20 grid grid-cols-[280px_minmax(0,1fr)] gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
       <div className="flex flex-col">
         <p className="m-0 mb-6 text-[15px] leading-[1.5]" style={{ color: "var(--lp-fg-muted)" }}>
-          {t("landingV3.tour.lead", "Det här är appen, inte en bild. Välj en del och prova den.")}{" "}
-          {t("landingV3.tour.leadDrop", "Har du planritningen från mäklaren? Släpp bilden på ritningen,")}{" "}
+          {t("landingV3.tour.leadDrop", "Har du planritningen från mäklaren? Släpp den på ritningen,")}{" "}
           {/* The same road for whoever does not drag files (blind review 4 nov): a picker, then her own sheet. */}
           <button
             type="button"
@@ -210,9 +209,12 @@ export function StageTour() {
                     <p className="m-0 text-[15px] leading-[1.55]" style={{ color: "var(--lp-fg-muted)" }}>
                       {t(`landingV3.chain.${step.key}.body`, step.body)}
                     </p>
-                    <p className="m-0 mt-3 text-[15px] font-medium leading-[1.5]" style={{ color: "var(--lp-fg)" }} data-testid="tour-try">
-                      {t(`landingV3.chain.${step.key}.try`, step.tryIt)}
-                    </p>
+                    {/* The drawing says what to try in the scene itself ("Prova själv: dra i en vägg…"); a second line here was the third. */}
+                    {step.key !== "plan" && (
+                      <p className="m-0 mt-3 text-[15px] font-medium leading-[1.5]" style={{ color: "var(--lp-fg)" }} data-testid="tour-try">
+                        {t(`landingV3.chain.${step.key}.try`, step.tryIt)}
+                      </p>
+                    )}
                   </div>
                 )}
               </li>

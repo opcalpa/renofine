@@ -30,7 +30,9 @@ export function BetaBanner() {
   // top bar: the banner would sit hidden behind that bar and push the bottom
   // of the canvas (and the details panel's buttons) off screen.
   const fullScreenPlanner = params.get("tab") === "spaceplanner" && params.get("subtab") === "floorplan";
-  if (!isLoaded || isDismissed || pathname.startsWith("/embed/") || fullScreenPlanner) {
+  // The start page carries "Publik beta" as a label by the logo: asking for feedback before anyone has tried
+  // anything was noise (startsidan mot ett syfte, 16 nov).
+  if (!isLoaded || isDismissed || pathname === "/" || pathname.startsWith("/embed/") || fullScreenPlanner) {
     return null;
   }
 

@@ -30,8 +30,8 @@ test('hjälten på telefonen: Lägg in planritningen öppnar filväljaren, sedan
   await page.setViewportSize({ width: 390, height: 844 });
   await sv(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lägg in planritningen. Resten räknas fram.');
-  await expect(page.getByText(/Fotografera planritningen/)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Här bor renoveringen.');
+  await expect(page.getByText(/Lägger du in planritningen räknas mängderna fram/)).toBeVisible();
   // The hero never asks a phone to draw; the FAQ further down may still mention drawing on a computer.
   await expect(page.locator('section').first().getByText(/Rita upp bostaden/)).toHaveCount(0);
   await expect(page.getByTestId('landing-hero-cta')).toHaveText('Lägg in planritningen');
@@ -205,7 +205,7 @@ test('släpp planritningen på startsidan: scenen säger vad som händer, planer
   await page.setViewportSize({ width: 1440, height: 1000 });
   await sv(page);
   await page.goto('/');
-  await expect(page.getByText(/Har du planritningen från mäklaren\? Släpp bilden på ritningen/)).toBeVisible();
+  await expect(page.getByText(/Har du planritningen från mäklaren\? Släpp den på ritningen/)).toBeVisible();
   await page.getByTestId('landing-stage').scrollIntoViewIfNeeded();
   const dt = await brokerPicture(page);
   await page.dispatchEvent('body', 'dragenter', { dataTransfer: dt });
@@ -311,9 +311,10 @@ test('stegen bredvid scenen: ett steg öppnar sin del, en flik i scenen markerar
   await page.goto('/');
   const stage = page.frameLocator('[data-testid="landing-stage"]');
   await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
-  // One step open at a time, with one thing to try in the scene.
-  await expect(page.getByTestId('tour-try')).toHaveCount(1);
-  await expect(page.getByTestId('tour-step-plan').getByTestId('tour-try')).toContainText('Dra i en vägg');
+  // One step open at a time. The drawing's step adds no line of its own: the scene says what to try on it.
+  await expect(page.getByTestId('tour-step-plan').getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('tour-try')).toHaveCount(0);
+  await expect(stage.getByText(/Prova själv: dra i en vägg/)).toBeVisible();
 
   await page.getByTestId('tour-step-purchases').getByRole('button').click();
   await expect(stage.getByTestId('stage-tab-purchases')).toHaveAttribute('aria-selected', 'true');
@@ -359,6 +360,9 @@ test('telefonen: stegen står som lista under bilden och öppnar exemplet i appe
   await sv(page);
   await page.goto('/');
   await expect(page.getByTestId('tour-step-plan')).toHaveCount(0);
+  // Folded like the steps beside the scene: a title opens its step.
+  await expect(page.getByRole('button', { name: 'Visa i exemplet' })).toHaveCount(0);
+  await page.getByTestId('chain-step-purchases').getByRole('button', { name: /Inköpen/ }).click();
   await page.getByTestId('chain-step-purchases').getByRole('button', { name: 'Visa i exemplet' }).click();
   await page.waitForURL(/tab=purchases/, { timeout: 20000 });
 });

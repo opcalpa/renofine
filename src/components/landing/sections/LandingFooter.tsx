@@ -11,6 +11,7 @@ export function LandingFooter() {
       title: t("landingV2.footer.product", "Produkt"),
       links: [
         { label: t("landingV2.footer.features", "Funktioner"), href: "#features" },
+        { label: t("landingV2.nav.pricing", "Priser"), href: "#pricing" },
         { label: t("landingV2.footer.whatsNew", "Vad är nytt"), href: "/changelog" },
       ],
     },

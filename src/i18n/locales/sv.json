@@ -720,10 +720,9 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Rita upp bostaden. Resten räknas fram.",
-      "h1Mobile": "Lägg in planritningen. Resten räknas fram.",
-      "body": "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag.",
-      "bodyMobile": "Fotografera planritningen från mäklaren eller arkitekten, eller lägg in filen. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag.",
+      "h1": "Här bor renoveringen.",
+      "body": "Arbeten, inköp och underlag på ett ställe. Ritar du upp bostaden räknas mängderna fram, och hantverkaren ser på ritningen vad som ska göras.",
+      "bodyMobile": "Arbeten, inköp och underlag på ett ställe. Lägger du in planritningen räknas mängderna fram, och hantverkaren ser på ritningen vad som ska göras.",
       "cta": "Rita upp bostaden",
       "ctaMobile": "Lägg in planritningen",
       "openDemo": "Öppna exempelprojektet",
@@ -763,9 +762,8 @@
       "founderRole": "grundare"
     },
     "tour": {
-      "lead": "Det här är appen, inte en bild. Välj en del och prova den.",
       "label": "Projektets delar, i den ordning de kommer",
-      "leadDrop": "Har du planritningen från mäklaren? Släpp bilden på ritningen,",
+      "leadDrop": "Har du planritningen från mäklaren? Släpp den på ritningen,",
       "leadPick": "eller välj den här"
     }
   },
