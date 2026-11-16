@@ -40,7 +40,8 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { useFloorMapStore } from './store';
 import { useStageShapes } from './editor/phaseState';
-import { ElevationInstructions } from './editor/instructions/ElevationInstructions';
+import { ElevationInstructions, CALLOUT_GUTTER_PX } from './editor/instructions/ElevationInstructions';
+import { useInstructionsShown } from './editor/instructions/InstructionCallouts';
 import { FloorMapShape, PolygonCoordinates, LineCoordinates, WallObjectCategory, WallRelativePosition } from './types';
 import { v2OpeningsAsLegacy } from './editor/geometry/openingSync';
 import { WallDirection, getDirectionLabel, getDirectionIcon } from './utils/roomWalls';
@@ -1442,6 +1443,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     setSelectedElevOpeningId(null);
   }, [currentSegmentIndex]);
 
+  const notesShown = useInstructionsShown();
   // Calculate visualization data (segment-based)
   const visualization = useMemo(() => {
     if (!currentSegment) return null;
@@ -1454,14 +1456,16 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       return null;
     }
 
-    // Calculate scale to fit in canvas
-    const padding = 120;
+    // Calculate scale to fit in canvas. Embedded with notes shown (the landing page's scene): the wall leaves a
+    // note's width free on each side, so a note stands beside the wall and not on it (16 nov).
+    const notesBeside = embedded && notesShown;
+    const padding = notesBeside ? CALLOUT_GUTTER_PX : 120;
     const availableWidth = dimensions.width - padding * 2;
-    const availableHeight = dimensions.height - padding * 2;
+    const availableHeight = dimensions.height - 120 * 2;
 
     const scaleX = availableWidth / wallLengthMM;
     const scaleY = availableHeight / wallHeightMM;
-    const effectiveScale = Math.min(scaleX, scaleY) * 0.75;
+    const effectiveScale = Math.min(scaleX, scaleY) * (notesBeside ? 1 : 0.75);
 
     const wallWidth = wallLengthMM * effectiveScale;
     const wallHeight = wallHeightMM * effectiveScale;
@@ -1480,7 +1484,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       wall: currentSegment.wall,
       openings: currentSegment.openings,
     };
-  }, [currentSegment, dimensions, pixelsPerMm]);
+  }, [currentSegment, dimensions, pixelsPerMm, embedded, notesShown]);
   // Where an object on this wall is drawn (stage units), for the instruction notes beside it.
   const elevationBoxOf = useCallback(
     (shape: FloorMapShape) => {
@@ -2444,8 +2448,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         )}
 
 
-        {/* Navigation arrows */}
-        <Button
+        {/* Navigation arrows. Embedded (the landing page's scene) switches walls in its own row and the map, and
+            its notes need the margins the arrows would cover. */}
+        {!embedded && <><Button
           variant="ghost"
           size="icon"
           className={cn(
@@ -2463,7 +2468,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           onClick={goToNextSegment}
         >
           <ChevronRight className="h-8 w-8" />
-        </Button>
+        </Button></>}
 
         {/* Swipe indicator */}
         {isSwiping && (
@@ -3926,6 +3931,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           size={dimensions}
           selectedId={selectedObjectId}
           onSelect={setSelectedObjectId}
+          embedded={embedded}
         />
 
         {/* Right-click context menu */}

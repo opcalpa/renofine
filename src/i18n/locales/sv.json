@@ -793,7 +793,12 @@
     "budgetNoteLink": "Det ritningen räknar fram står under Ritning.",
     "dropTitle": "Släpp planritningen här, så ritar vi upp den",
     "dropBody": "Bild, skärmdump eller PDF. Den öppnas i planeraren på ett eget blad, inget konto behövs.",
-    "dropNotDrawing": "Det där är ingen bild eller PDF. Släpp en bild, en skärmdump eller en PDF av planritningen."
+    "dropNotDrawing": "Det där är ingen bild eller PDF. Släpp en bild, en skärmdump eller en PDF av planritningen.",
+    "notes": {
+      "fridge": "Eluttag bakom kylen, 300 mm över golv.",
+      "shower": "Golvbrunnen flyttas till hörnet. Fall mot brunnen.",
+      "basin": "Kommoden hängs på 850 mm. Blandaren i väggen."
+    }
   },
   "startProject": {
     "title": "Hur vill du gå vidare?",

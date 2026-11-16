@@ -48,7 +48,7 @@ export function openDetails(id: string) {
   else ui.setObjectDetailsId(id);
 }
 
-export function InstructionCallouts({ size }: { size: { width: number; height: number } }) {
+export function InstructionCallouts({ size, bare = false }: { size: { width: number; height: number }; /** No tool rail beside the canvas (the landing page's scene). */ bare?: boolean }) {
   const { t } = useTranslation();
   const shown = useInstructionsShown();
   const shapes = useStageShapes(useFloorMapStore((s) => s.shapes));
@@ -66,9 +66,9 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
     return [...waiting, ...notes];
   }, [shown, shapes, planId, t, hiddenCategories, waiting]);
   const layout = useMemo(() => {
-    const frame = { x0: left + RAIL_PX, y0: EDGE_PX, x1: size.width - right - EDGE_PX, y1: size.height - BOTTOM_PX };
+    const frame = { x0: bare ? EDGE_PX : left + RAIL_PX, y0: EDGE_PX, x1: size.width - right - EDGE_PX, y1: size.height - BOTTOM_PX };
     return layoutCallouts(items, (p) => ({ x: p.x * view.zoom + view.panX, y: p.y * view.zoom + view.panY }), frame);
-  }, [items, view, size, left, right]);
+  }, [items, view, size, left, right, bare]);
 
   if (items.length === 0) return null;
   const select = (id: string) => {

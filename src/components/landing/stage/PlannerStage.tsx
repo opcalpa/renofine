@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dressStageInstructions } from "./stageInstructions";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useFloorMapStore } from "@/components/floormap/store";
@@ -175,6 +176,15 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
       store.setViewMode(view);
     },
     [onInteract]
+  );
+
+  // The example's work instructions on the drawing, in this page only; again after "Börja om" reloads the plan.
+  useEffect(
+    () =>
+      useFloorMapStore.subscribe((state, prev) => {
+        if (state.shapes !== prev.shapes || state.currentPlanId !== prev.currentPlanId) dressStageInstructions(t);
+      }),
+    [t]
   );
 
   // Ready once the plan has a room to show.

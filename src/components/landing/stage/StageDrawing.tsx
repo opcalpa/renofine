@@ -47,7 +47,7 @@ export function StageDrawing({ projectId, wallRoom, wallId, onLeaveWall, onEdit,
   return (
     <div className="flex h-full flex-col overflow-clip">
       <div className="relative min-h-0 flex-1">
-        {viewMode === "floor" && <EditorCanvas isDemo scratch bare />}
+        {viewMode === "floor" && <EditorCanvas isDemo scratch bare instructions />}
 
         {viewMode === "elevation" && wallRoom && (
           <RoomElevationView

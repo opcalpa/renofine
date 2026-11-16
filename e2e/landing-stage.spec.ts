@@ -366,3 +366,25 @@ test('telefonen: stegen står som lista under bilden och öppnar exemplet i appe
   await page.getByTestId('chain-step-purchases').getByRole('button', { name: 'Visa i exemplet' }).click();
   await page.waitForURL(/tab=purchases/, { timeout: 20000 });
 });
+
+test('scenen visar arbetsinstruktioner: lappar i planens marginal och bredvid väggen, och inget skrivs', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sv(page);
+  const writes: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() !== 'GET' && r.method() !== 'HEAD' && r.method() !== 'OPTIONS' && /\/rest\/v1\//.test(r.url())) writes.push(`${r.method()} ${r.url()}`);
+  });
+  await page.goto('/');
+  const stage = page.frameLocator('[data-testid="landing-stage"]');
+  await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
+  const notes = stage.getByTestId('instruction-callout');
+  await expect(notes).toHaveCount(3, { timeout: 10000 });
+  await expect(stage.getByText('Eluttag bakom kylen, 300 mm över golv.')).toBeVisible();
+  // The wall view shows the note of the object on the wall in view, beside the wall.
+  await stage.getByRole('button', { name: 'Vägg' }).first().click();
+  await expect(notes).toHaveCount(1, { timeout: 10000 });
+  await expect(stage.getByText('Eluttag bakom kylen, 300 mm över golv.')).toBeVisible();
+  await page.waitForTimeout(1500);
+  // Room measures are not written back from the scene (they were, for every visitor, until 16 nov).
+  expect(writes, writes.join('\n')).toEqual([]);
+});

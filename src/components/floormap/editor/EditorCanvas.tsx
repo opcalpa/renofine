@@ -36,6 +36,7 @@ import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { LegendDock } from './LegendDock';
 import { InstructionCallouts } from './instructions/InstructionCallouts';
+import { setScratchCanvas } from './sync/projectWrites';
 import { PlanTakeoffDialog } from './PlanTakeoffDialog';
 import { WallLengthEditor } from './WallLengthEditor';
 import { CalibrationEditor } from './CalibrationEditor';
@@ -111,6 +112,8 @@ interface EditorCanvasProps {
    * (pinch and ctrl/cmd + wheel still zoom), so a visitor never gets stuck in it.
    */
   bare?: boolean;
+  /** With `bare`: still show the instruction notes in the margin (the landing page's scene shows them). */
+  instructions?: boolean;
   /**
    * With `isDemo`: the landing page's scene. The visitor may change the example, but the
    * changes live in this page only: no draft is read or written, so "Rita upp bostaden"
@@ -120,7 +123,7 @@ interface EditorCanvasProps {
   scratch?: boolean;
 }
 
-export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratch }: EditorCanvasProps) => {
+export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instructions, scratch }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
   useVersionsLoader({ isDemo, isReadOnly });
   const { t, i18n } = useTranslation();
@@ -217,6 +220,12 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratc
   isDemoRef.current = isDemo;
   // The demo's drawing is kept in this browser, except in the landing page's scene.
   const keepsDraft = !!isDemo && !scratch;
+  // A scratch canvas changes only this page: no helper writes to the project's tables while it is up.
+  useEffect(() => {
+    if (!scratch) return;
+    setScratchCanvas(true);
+    return () => setScratchCanvas(false);
+  }, [scratch]);
   const keepsDraftRef = useRef(keepsDraft);
   keepsDraftRef.current = keepsDraft;
   const announceDraft = useCallback(
@@ -333,7 +342,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratc
       const planShapes = useFloorMapStore.getState().shapes.filter((s) => s.planId === currentPlanId || !s.planId);
       if (el && planShapes.length > 0 && localUnsaved.length === 0) {
         // A phone is for looking at the plan: it fills the narrow width instead of 70 % of it.
-        const fitted = calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, fitPadding());
+        // With the notes in a bare canvas's margin (the landing page's scene), the plan leaves them room.
+        const fitted = calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, bare && instructions ? 0.5 : fitPadding());
         if (fitted) useFloorMapStore.getState().setViewState(fitted);
       }
     })();
@@ -758,7 +768,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratc
       {!isReadOnly && <ClearPlanDialog />}
       {!bare && <EditorHud isReadOnly={isReadOnly} />}
       {!bare && <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />}
-      {!bare && <InstructionCallouts size={size} />}
+      {(!bare || instructions) && <InstructionCallouts size={size} bare={bare} />}
       {!bare && <LegendDock canEdit={!isReadOnly} />}
       {!bare && <VersionsPanel isReadOnly={isReadOnly} isDemo={isDemo} />}
       {!bare && <ChangesBanner />}

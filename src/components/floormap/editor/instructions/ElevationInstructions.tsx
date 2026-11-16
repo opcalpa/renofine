@@ -16,8 +16,10 @@ const EDGE_PX = 16;
 const RAIL_PX = 140;
 const ARROW_PX = 72;
 const BOTTOM_PX = 110;
+/** Embedded (the landing page's scene): no tool rail or arrows, and the wall leaves this much free on each side. */
+export const CALLOUT_GUTTER_PX = EDGE_PX + SIZES.boxW + 96; // + the height dimension left of the wall
 
-export function ElevationInstructions({ objects, surfaces = [], boxOf, view, size, selectedId, onSelect }: {
+export function ElevationInstructions({ objects, surfaces = [], boxOf, view, size, selectedId, onSelect, embedded = false }: {
   objects: FloorMapShape[];
   /** The wall in view and its room, each with the point (stage units) its note points at. */
   surfaces?: { shape: FloorMapShape; at: { x: number; y: number } }[];
@@ -27,6 +29,7 @@ export function ElevationInstructions({ objects, surfaces = [], boxOf, view, siz
   size: { width: number; height: number };
   selectedId: string | null;
   onSelect: (id: string) => void;
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   const shown = useInstructionsShown();
@@ -44,16 +47,16 @@ export function ElevationInstructions({ objects, surfaces = [], boxOf, view, siz
   }, [shown, surfaces, objects, boxOf, t]);
   const layout = useMemo(
     () => layoutCallouts(items, (p) => ({ x: p.x * view.zoom + view.panX, y: p.y * view.zoom + view.panY }), {
-      x0: RAIL_PX, y0: EDGE_PX, x1: size.width - ARROW_PX, y1: size.height - BOTTOM_PX,
+      x0: embedded ? EDGE_PX : RAIL_PX, y0: EDGE_PX, x1: size.width - (embedded ? EDGE_PX : ARROW_PX), y1: size.height - BOTTOM_PX,
     }),
-    [items, view, size],
+    [items, view, size, embedded],
   );
   if (!shown || items.length === 0) return null;
   return (
     <CalloutSheet
       layout={layout}
       size={size}
-      listX={size.width - ARROW_PX - SIZES.boxW}
+      listX={size.width - (embedded ? EDGE_PX : ARROW_PX) - SIZES.boxW}
       selected={selectedId ? [selectedId] : []}
       onSelect={onSelect}
       onOpen={(id) => {
