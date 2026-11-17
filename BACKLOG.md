@@ -13,6 +13,46 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: bildatlas-onboarding-2026-11-17
+status: doing
+priority: P1
+tags: [onboarding, ux, verktyg, carl-request, omdomesmodellen-forst]
+created: 2026-11-17
+updated: 2026-11-17
+owner: renofine-3f [1c6b07]
+claimed: 2026-11-17 11:22
+---
+## Bildatlas: varje väg in i appen som en remsa skärmbilder, omritad av ett skript
+Rör: scripts/atlas/, BACKLOG.md
+
+Carl 17 nov: hur många frågor och val möter en ny användare, och hur långt är det till ett färdigplanerat projekt?
+Idé: en stor karta med skärmbilder av appens delar och lägen, så man scrollar i stället för att klicka igenom allt.
+
+Dom (omdömesmodellen 17 nov): ja, men inte Miro/Figma och inte "alla lägen". En bildatlas per RESA (gäst, ny hemägare,
+ny firma, nytt projekt, till planerat projekt), ritad av ett skript som går vägen i riktig webbläsare och skriver vad
+som klickades, antal frågor/fält/klick per steg och kodversion. Kartan redigeras aldrig för hand och äger inga
+anteckningar: fynd blir kort här. Form: artifact-sida (en remsa per resa och roll), bilder även i
+~/PA/Documents/Projekt/Renofine/Design/Atlas/. Pappens Flödeskartor (draw.io) passar inte: handritat, inte bilder.
+Nytta: räkna, jämföra roller sida vid sida, se vad som ändrats sedan förra körningen, trasiga vägar märks.
+Risker: visar inte känsla/väntan (blind granskning och UX-ronden behövs kvar), falsk trygghet utanför resorna,
+skripten kräver underhåll, testkonton i prod. Prov: två veckor, sedan avgörs om den blir stående.
+
+**Steg:**
+1. Driver + resefil (scripts/atlas/), första körning av onboardingvägarna (arbetshästen).
+2. Atlas-sidan publicerad; räknetabell per väg.
+3. Dom över onboardingen mot ui-proffs + copywriter (omdömesmodellen).
+4. Efter två veckor: stående (pappens Developer-flik länkar) eller nedlagd.
+
+### Läge 2026-11-17
+Steg 1–2 klara (arbetshästen): `scripts/atlas/` (driver, build, README), första körningen i
+~/PA/Documents/Projekt/Renofine/Design/Atlas/2026-11-17/, sidan https://claude.ai/artifact/WxBKnm58h7zsbsbNTKVBfb.
+Fem vägar: gäst ritar (13 handlingar, konto efter 6), hemägare via Prova (7 till uppskattning), proffs (8),
+telefon (4), nytt konto (11). Fyra fel: gästen blir firma utan fråga; rollen ändrar inget i gästens projekt
+(proffs får inkl. moms); telefonen tar planen men Ritning visar tomt blad med Börja rita; Tab i rumstabellen
+tappar mått. Ett beslut: kronuppskattningen för hemägaren. Testdata i prod: carl.palmquist+atlasGast (projekt c539fd9c),
++atlasKonto (12549a96), anonyma gästprojekt a5c717a5, 8c7da537, 103bea1f. Kvar: steg 3 (dom, omdömesmodellen), steg 4.
+
+---
 id: kilen-instruktion-pa-bild-2026-11-11
 status: done
 priority: P1
