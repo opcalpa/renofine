@@ -51,6 +51,10 @@ telefon (4), nytt konto (11). Fyra fel: gästen blir firma utan fråga; rollen �
 (proffs får inkl. moms); telefonen tar planen men Ritning visar tomt blad med Börja rita; Tab i rumstabellen
 tappar mått. Ett beslut: kronuppskattningen för hemägaren. Testdata i prod: carl.palmquist+atlasGast (projekt c539fd9c),
 +atlasKonto (12549a96), anonyma gästprojekt a5c717a5, 8c7da537, 103bea1f. Kvar: steg 3 (dom, omdömesmodellen), steg 4.
+De fyra felen rättade och LIVE 17 nov (9489f73b, golden 51/51, CF grön): gästen sparas som rollen hon tittade som,
+Proffs-gästen får ex moms utan ROT, telefonens Ritning säger "Ritningen görs på datorn", Tab i rumstabellerna öppnar
+nästa ruta; inläsningsraden räknar rätt och lovar inte gästen planen. Väntar på Carl: gäst som lägger in planen på
+telefonen utan e-post tappar filen (fråga e-post vid Skapa projektet?), kronuppskattningen (kort 9).
 
 ---
 id: kilen-instruktion-pa-bild-2026-11-11
