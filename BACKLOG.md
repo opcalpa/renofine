@@ -55,6 +55,12 @@ De fyra felen rättade och LIVE 17 nov (9489f73b, golden 51/51, CF grön): gäst
 Proffs-gästen får ex moms utan ROT, telefonens Ritning säger "Ritningen görs på datorn", Tab i rumstabellerna öppnar
 nästa ruta; inläsningsraden räknar rätt och lovar inte gästen planen. Väntar på Carl: gäst som lägger in planen på
 telefonen utan e-post tappar filen (fråga e-post vid Skapa projektet?), kronuppskattningen (kort 9).
+Beslut Carl 17 nov: konto ska vara minimalt (bara mejl, smidigt för tillväxten) och frågas vid det logiska steget
+när testaren vill ha något sparat. Byggt lokalt: har gästen filer i Nytt projekt blir mejlrutan en del av Skapa
+("Spara och skapa projektet", tyst länk "Skapa utan filerna"); ett klick gör kontot och projektet med filerna.
+Provat på telefon lokalt (+atlasGast3, projekt ff9c23e3): filen ligger i projektets Filer. Väntar på Carls prov före push.
+Sett på vägen: mäklarbilden lästes inte som plan på telefon ("Hittade inget"), "Fler i hushållet?" lägger sig över
+projektet direkt efter Skapa.
 
 ---
 id: kilen-instruktion-pa-bild-2026-11-11

@@ -10,7 +10,7 @@
  *
  * Skapa opens the project. The chat is still there for whoever wants it, one link away.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, Check, ChevronDown, FolderOpen, Info, Loader2, MessageSquare, Sparkles, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -61,6 +61,29 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
     if (list?.length) onFiles(Array.from(list));
   };
   const read = understood.rooms.length + understood.tasks.length > 0;
+  // A guest with files is asked for the address in the step where she wants them kept: Skapa itself
+  // (atlas 17 nov, Carl: an account is made at the logical step, never before). Without it they are lost.
+  const asking = !!keep && !keep.email && keep.files > 0;
+  const [email, setEmail] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [answer, setAnswer] = useState<'taken-link' | 'taken' | 'failed' | null>(null);
+  const [createWhenUser, setCreateWhenUser] = useState(false);
+  // The project is created once she is a user, so the files follow it instead of a guest's local copy.
+  useEffect(() => {
+    if (createWhenUser && keep?.email && !isGuest) {
+      setCreateWhenUser(false);
+      onCreate();
+    }
+  }, [createWhenUser, keep?.email, isGuest, onCreate]);
+  const saveAndCreate = async () => {
+    if (!keep || !email.trim() || saving) return;
+    setSaving(true);
+    const result = await keep.onKeep(email.trim());
+    setSaving(false);
+    setAnswer(result === 'saved' ? null : result);
+    if (result === 'saved') setCreateWhenUser(true);
+  };
+  const waiting = busy || saving || createWhenUser;
 
   return (
     <div className="space-y-4" data-testid="new-project-card">
@@ -147,7 +170,16 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
         </div>
       )}
 
-      {keep && <KeepFiles keep={keep} disabled={busy} />}
+      {keep && (
+        <KeepFiles
+          keep={keep}
+          email={email}
+          onEmail={setEmail}
+          answer={answer}
+          disabled={waiting}
+          onSubmit={() => void saveAndCreate()}
+        />
+      )}
 
       <div className="space-y-3">
         <label className="block space-y-1">
@@ -206,10 +238,22 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
 
       {/* Pinned to the card's bottom edge: at 900 px the button showed only as an edge (ux-rond 13 nov). */}
       <div className="sticky bottom-0 -mb-1 flex flex-wrap items-center gap-3 border-t bg-card pb-1 pt-4">
-        <Button onClick={onCreate} disabled={busy} data-testid="new-project-create">
-          {busy && !progress ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
-          {t('newProject.create', 'Skapa projektet')}
-        </Button>
+        {asking ? (
+          <>
+            <Button onClick={() => void saveAndCreate()} disabled={waiting || !email.trim()} data-testid="new-project-create">
+              {waiting && !progress ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+              {t('newProject.createKeep', 'Spara och skapa projektet')}
+            </Button>
+            <button type="button" className="text-xs text-gray-600 underline-offset-2 hover:underline" onClick={onCreate} disabled={waiting} data-testid="new-project-create-without">
+              {t('newProject.createWithout', 'Skapa utan filerna')}
+            </button>
+          </>
+        ) : (
+          <Button onClick={onCreate} disabled={waiting} data-testid="new-project-create">
+            {waiting && !progress ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+            {t('newProject.create', 'Skapa projektet')}
+          </Button>
+        )}
         <button type="button" className="ml-auto flex items-center gap-1 text-xs text-gray-600 underline-offset-2 hover:underline" onClick={onChat} disabled={busy} data-testid="new-project-chat">
           <MessageSquare className="h-3.5 w-3.5" />
           {t('newProject.chat', 'Hellre prata med Renaida, en fråga i taget')}
@@ -219,11 +263,22 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
   );
 }
 
-function KeepFiles({ keep, disabled }: { keep: NonNullable<Props['keep']>; disabled: boolean }) {
+function KeepFiles({
+  keep,
+  email,
+  onEmail,
+  answer,
+  disabled,
+  onSubmit,
+}: {
+  keep: NonNullable<Props['keep']>;
+  email: string;
+  onEmail: (email: string) => void;
+  answer: 'taken-link' | 'taken' | 'failed' | null;
+  disabled: boolean;
+  onSubmit: () => void;
+}) {
   const { t } = useTranslation();
-  const [email, setEmail] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [answer, setAnswer] = useState<'taken-link' | 'taken' | 'failed' | null>(null);
   if (keep.email) {
     return (
       <p className="flex items-start gap-2 rounded-md border border-primary/20 px-3 py-2 text-xs text-gray-700" data-testid="new-project-kept">
@@ -232,35 +287,28 @@ function KeepFiles({ keep, disabled }: { keep: NonNullable<Props['keep']>; disab
       </p>
     );
   }
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || saving) return;
-    setSaving(true);
-    const result = await keep.onKeep(email.trim());
-    setSaving(false);
-    setAnswer(result === 'saved' ? null : result);
-  };
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-md border px-3 py-2.5" data-testid="new-project-keep">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+      className="space-y-2 rounded-md border px-3 py-2.5"
+      data-testid="new-project-keep"
+    >
       <p className="text-xs text-gray-700">
         {t('newProject.keepAsk', { count: keep.files, defaultValue: 'Dina {{count}} filer sparas bara med ett konto. Mejl räcker, inget lösenord.' })}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Input
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder={t('newProject.keepEmailPh', 'din@mejl.se')}
-          disabled={disabled || saving}
-          className="h-8 min-w-0 flex-1 text-sm"
-          data-testid="new-project-keep-email"
-        />
-        <Button type="submit" size="sm" variant="outline" disabled={disabled || saving || !email.trim()} data-testid="new-project-keep-save">
-          {saving && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}
-          {t('newProject.keepSave', 'Spara filerna')}
-        </Button>
-      </div>
+      <Input
+        type="email"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => onEmail(e.target.value)}
+        placeholder={t('newProject.keepEmailPh', 'din@mejl.se')}
+        disabled={disabled}
+        className="h-9 text-sm"
+        data-testid="new-project-keep-email"
+      />
       {answer && (
         <p className="text-xs text-gray-600" data-testid="new-project-keep-answer">
           {answer === 'taken-link'

@@ -35,10 +35,15 @@ test('a guest who drops a file is asked for an e-mail in the card, once', async 
   const keep = page.getByTestId('new-project-keep');
   await expect(keep).toBeVisible({ timeout: 60000 });
   await expect(keep).toContainText('Din fil sparas bara med ett konto. Mejl räcker, inget lösenord.');
-  // The card's one primary stays Skapa: keeping the files is a choice, not the way forward.
-  await expect(card.locator('.bg-primary')).toHaveCount(1);
+  // Atlas 17 nov (Carl): the address is asked in the step where the files are wanted kept, Skapa itself.
+  // One primary, and it says it saves; creating without the files is the quiet way past.
+  const primary = card.locator('.bg-primary');
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toHaveText('Spara och skapa projektet');
+  await expect(primary).toBeDisabled();
+  await expect(page.getByTestId('new-project-create-without')).toHaveText('Skapa utan filerna');
 
   await page.getByTestId('new-project-keep-email').fill('finns-redan@example.com');
-  await page.getByTestId('new-project-keep-save').click();
+  await primary.click();
   await expect(page.getByTestId('new-project-keep-answer')).toContainText('Vi har mejlat en inloggningslänk');
 });

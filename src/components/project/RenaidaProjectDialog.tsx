@@ -84,6 +84,7 @@ import { NewProjectCard, type NewProjectValues } from "@/components/project/NewP
 import type { IngestProgress } from "@/services/ingestProjectFolder";
 import { bucketLimitMb } from '@/lib/bucketLimits';
 import { becomeUserByEmail, sendReturnLink } from '@/services/guestAccount';
+import { useGuestMode } from '@/hooks/useGuestMode';
 import type { AIParsedResult } from '@/components/project/overview/planning-wizard/types';
 
 interface Props {
@@ -143,6 +144,7 @@ const WORK_TYPE_MATERIAL_KEYS: Partial<Record<WorkType, string[]>> = {
 
 export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner', isGuest = false, existingProjectId, onPopulated, initialDroppedFiles, initialWhat }: Props) {
   const { t, i18n } = useTranslation();
+  const { exitGuestMode } = useGuestMode();
   const navigate = useNavigate();
   const [draft, setDraft] = useState<ProjectDraft>(emptyDraft());
   // #1: persist the in-progress draft so closing the dialog mid-flow doesn't
@@ -1020,6 +1022,9 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
     const result = await becomeUserByEmail(email);
     if (result.status === 'user') {
       setClaimedEmail(email);
+      // A guest who already drew has an anonymous session, so no SIGNED_IN ends guest mode: end it here,
+      // or Skapa takes the guest path and the files stay behind.
+      exitGuestMode();
       analytics.capture(AnalyticsEvents.GUEST_KEPT_FILES, { files: heldFiles });
       return 'saved' as const;
     }
