@@ -1,3 +1,4 @@
+import { openNeighbourCell } from "@/lib/tableCellTab";
 import { useState, useCallback, useMemo, useRef } from "react";
 import { titleBesideRoom } from "@/lib/titleBesideRoom";
 import { GuestLoginPrompt } from "@/components/guest/GuestLoginPrompt";
@@ -838,9 +839,15 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                             className={`h-7 w-full text-sm ${field === "name" ? "" : "text-right"}`}
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
+                            data-edit-cell
                             onKeyDown={(e) => {
                               if (e.key === "Enter") saveRoomEdit(room.id, field, editValue);
                               if (e.key === "Escape") setEditingCell(null);
+                              if (e.key === "Tab") {
+                                e.preventDefault();
+                                openNeighbourCell(e.currentTarget, e.shiftKey ? -1 : 1);
+                                saveRoomEdit(room.id, field, editValue);
+                              }
                             }}
                             onBlur={() => saveRoomEdit(room.id, field, editValue)}
                           />
@@ -848,6 +855,7 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                       }
                       return (
                         <button
+                          data-edit-cell
                           // Figures sit right, under their right-aligned heading (blind review 1 nov).
                           className={`text-sm w-full rounded px-1 -mx-1 hover:bg-muted cursor-text transition-colors ${field === "name" ? "text-left" : "text-right"} ${cls}`}
                           onClick={() => {

@@ -7,6 +7,7 @@ import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { getGuestRooms } from "@/services/guestStorageService";
 import { queueDraftRooms } from "@/components/floormap/editor/sync/demoDraft";
 import { guestRoomsToDraft } from "@/lib/guestDraftRooms";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 /**
  * What a guest finds behind the planner tab of their own project.
@@ -39,6 +40,28 @@ export const GuestPlannerGate = () => {
   };
 
   const names = rooms.map((r) => r.name).join(", ");
+  // The phone reviews, the computer draws (CLAUDE.md 20 okt): no "Börja rita" here (atlas 17 nov).
+  const isMobile = useIsMobile();
+  if (isMobile) {
+    return (
+      <div className="container py-4 md:py-8">
+        <div className="mx-auto flex max-w-md flex-col items-center py-12 text-center">
+          <PenLine className="mb-4 h-10 w-10 text-muted-foreground" strokeWidth={1.25} />
+          <h2 className="mb-2 text-xl font-semibold">{t("guestPlanner.phoneTitle", "Ritningen görs på datorn")}</h2>
+          <p className="mb-6 text-muted-foreground">
+            {t(
+              "guestPlanner.phoneBody",
+              "Här på telefonen ser du rummen och arbetena. Projektet finns bara på den här telefonen tills du skapar ett konto, och mejl räcker."
+            )}
+          </p>
+          <Button className="w-full" onClick={() => setSearchParams({ tab: "overview" })}>
+            {t("guestPlanner.phoneShowRooms", "Visa rummen")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container py-4 md:py-8">
       {/* The planner tab hides the app header, so the way back lives here. */}

@@ -63,7 +63,9 @@ export async function becomeUserByEmail(email: string): Promise<BecomeUserResult
   const { data: profile, error: profileError } = await supabase.from('profiles').select('id').eq('user_id', user.id).single();
   if (profileError || !profile) return { status: 'failed', message: profileError?.message ?? 'No profile' };
   if (!signedIn) {
-    const role = localStorage.getItem('guest_user_type');
+    // Who she said she is; on her own sheet there was no question, only the "Visa som" she drew under
+    // (atlas 17 nov: a guest viewing as Hemägare was saved as a firm because nothing was read).
+    const role = localStorage.getItem('guest_user_type') ?? localStorage.getItem('demo_view_role');
     await supabase
       .from('profiles')
       .update({

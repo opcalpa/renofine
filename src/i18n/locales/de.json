@@ -5414,7 +5414,6 @@
       "receipts": "{{count}} Quittungen/Rechnungen — laden Sie diese als Einkäufe im Projekt hoch.",
       "receiptsImport": "{{count}} Quittungen/Rechnungen — ich erstelle diese als Einkäufe, wenn Sie das Projekt anlegen.",
       "purchasesCreated": "{{count}} Einkauf/Einkäufe aus Ihren Quittungen erstellt.",
-      "floorplans": "{{count}} Zeichnung(en) — öffnen Sie diese im Planer, nachdem das Projekt erstellt wurde.",
       "unreadable": "{{count}} Datei(en) konnten nicht gelesen werden.",
       "nothing": "Ich konnte nichts zum Hinzufügen finden — tippen, sprechen oder stattdessen ein Foto aufnehmen.",
       "failed": "Der Ordner konnte nicht gelesen werden",

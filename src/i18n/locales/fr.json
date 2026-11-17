@@ -5414,7 +5414,6 @@
       "receipts": "{{count}} reçus/factures — téléversez-les comme achats dans le projet.",
       "receiptsImport": "{{count}} reçus/factures — je les créerai comme achats lors de la création du projet.",
       "purchasesCreated": "{{count}} achat(s) créé(s) à partir de vos reçus.",
-      "floorplans": "{{count}} plan(s) — ouvrez-les dans l'éditeur une fois le projet créé.",
       "unreadable": "Je n'ai pas pu lire {{count}} fichier(s).",
       "nothing": "Je n'ai rien trouvé à ajouter — écrivez, parlez ou prenez une photo à la place.",
       "failed": "Impossible de lire le dossier",

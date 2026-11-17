@@ -9177,11 +9177,10 @@
       "hint": "Har du redan underlag? Släpp hela projektmappen här (offerter, foton, anteckningar).",
       "ingesting": "Läser mappen…",
       "dropped": "{{count}} filer släppta",
-      "summary": "Jag läste {{files}} filer → {{rooms}} rum och {{tasks}} arbeten.",
+      "summary": "Jag läste {{files}}: {{found}}.",
       "receipts": "{{count}} kvitton/fakturor — ladda upp dem som inköp inne i projektet.",
       "receiptsImport": "{{count}} kvitton/fakturor — jag skapar dem som inköp när du skapar projektet.",
       "purchasesCreated": "{{count}} inköp skapade från dina kvitton.",
-      "floorplans": "{{count}} ritning(ar) — öppna dem i planritaren efter att projektet skapats.",
       "unreadable": "{{count}} filer kunde jag inte läsa.",
       "nothing": "Hittade inget att lägga in. Skriv eller prata i stället, i rutan Vad.",
       "failed": "Kunde inte läsa mappen",
@@ -9209,7 +9208,17 @@
       "resumingBody": "{{count}} filer var redan lästa och läses inte om.",
       "drawingsToRead": "{{count}} ritning(ar) får en egen plan i planritaren. När du öppnar den hämtar jag rummen och visar dem innan något läggs in.",
       "drawingsPlaced": "{{count}} ritning(ar) väntar i planritaren. Öppna planen så hämtar jag rummen.",
-      "drawingPlanName": "Ritning – {{file}}"
+      "drawingPlanName": "Ritning – {{file}}",
+      "summaryNothing": "Jag läste {{files}}.",
+      "files_one": "{{count}} fil",
+      "files_other": "{{count}} filer",
+      "rooms_one": "{{count}} rum",
+      "rooms_other": "{{count}} rum",
+      "tasks_one": "{{count}} arbete",
+      "tasks_other": "{{count}} arbeten",
+      "and": "och",
+      "floorplans_one": "Planritningen ligger under Ritning när projektet är skapat.",
+      "floorplans_other": "De {{count}} planritningarna ligger under Ritning när projektet är skapat."
     },
     "source": {
       "answer": "Ditt svar",
@@ -10977,7 +10986,10 @@
     "whereSaved": "Ritningen sparas i den här webbläsaren, utan konto. Vill du ha en länk till den på mejlen trycker du på Spara min ritning.",
     "startDrawing": "Börja rita",
     "signIn": "Jag har redan ett konto",
-    "title": "Rita din planlösning"
+    "title": "Rita din planlösning",
+    "phoneTitle": "Ritningen görs på datorn",
+    "phoneBody": "Här på telefonen ser du rummen och arbetena. Projektet finns bara på den här telefonen tills du skapar ett konto, och mejl räcker.",
+    "phoneShowRooms": "Visa rummen"
   },
   "floorPlans": {
     "defaultName": "Planritning 1",

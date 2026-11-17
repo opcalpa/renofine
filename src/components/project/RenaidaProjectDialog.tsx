@@ -748,12 +748,16 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
         outcome.receiptCount > 0 && (monthsOld > 3 || outcome.receiptCount >= taskCountNow)
       );
 
+      const filesText = t('renaidaFlow.folder.files', { count: outcome.filesRead });
+      const taskCount = next.tasks.filter((tk) => !tk.excluded).length;
+      const found = [
+        next.rooms.length > 0 ? t('renaidaFlow.folder.rooms', { count: next.rooms.length }) : null,
+        taskCount > 0 ? t('renaidaFlow.folder.tasks', { count: taskCount }) : null,
+      ].filter(Boolean).join(` ${t('renaidaFlow.folder.and', 'och')} `);
       const lines: string[] = [
-        t('renaidaFlow.folder.summary', 'Jag läste {{files}} filer → {{rooms}} rum och {{tasks}} arbeten.', {
-          files: outcome.filesRead,
-          rooms: next.rooms.length,
-          tasks: next.tasks.filter((tk) => !tk.excluded).length,
-        }),
+        found
+          ? t('renaidaFlow.folder.summary', 'Jag läste {{files}}: {{found}}.', { files: filesText, found })
+          : t('renaidaFlow.folder.summaryNothing', 'Jag läste {{files}}.', { files: filesText }),
       ];
       if (outcome.receiptCount > 0) {
         lines.push(
@@ -777,12 +781,10 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
           })
         );
       }
-      if (countedPlans > 0) {
-        lines.push(
-          t('renaidaFlow.folder.floorplans', '{{count}} ritning(ar) — öppna dem i planritaren efter att projektet skapats.', {
-            count: countedPlans,
-          })
-        );
+      // A guest's plan is kept only with an account, which the box right below asks for; promising
+      // it under Ritning would be untrue (atlas 17 nov), so the guest gets no line here.
+      if (countedPlans > 0 && !isGuest) {
+        lines.push(t('renaidaFlow.folder.floorplans', { count: countedPlans }));
       }
       if (outcome.propertyDocuments.length > 0) {
         lines.push(

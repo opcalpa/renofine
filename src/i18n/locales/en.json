@@ -9177,11 +9177,10 @@
       "hint": "Already have paperwork? Drop the whole project folder here (quotes, photos, notes).",
       "ingesting": "Reading the folder…",
       "dropped": "{{count}} files dropped",
-      "summary": "I read {{files}} files → {{rooms}} rooms and {{tasks}} tasks.",
+      "summary": "I read {{files}}: {{found}}.",
       "receipts": "{{count}} receipts/invoices — upload them as purchases inside the project.",
       "receiptsImport": "{{count}} receipts/invoices — I'll create them as purchases when you create the project.",
       "purchasesCreated": "{{count}} purchase(s) created from your receipts.",
-      "floorplans": "{{count}} drawing(s) — open them in the planner after the project is created.",
       "unreadable": "I couldn't read {{count}} file(s).",
       "nothing": "Found nothing to add. Write or talk instead, in the What box.",
       "failed": "Couldn't read the folder",
@@ -9209,7 +9208,17 @@
       "resumingBody": "{{count}} files were already read and will not be read again.",
       "drawingsToRead": "{{count}} drawing(s) get a plan of their own in the planner. When you open it, I fetch the rooms and show them before anything is added.",
       "drawingsPlaced": "{{count}} drawing(s) waiting in the planner. Open the plan and I'll fetch the rooms.",
-      "drawingPlanName": "Drawing – {{file}}"
+      "drawingPlanName": "Drawing – {{file}}",
+      "summaryNothing": "I read {{files}}.",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "rooms_one": "{{count}} room",
+      "rooms_other": "{{count}} rooms",
+      "tasks_one": "{{count}} task",
+      "tasks_other": "{{count}} tasks",
+      "and": "and",
+      "floorplans_one": "The floor plan is under Drawing once the project is created.",
+      "floorplans_other": "The {{count}} floor plans are under Drawing once the project is created."
     },
     "source": {
       "answer": "Your answer",
@@ -10977,7 +10986,10 @@
     "whereSaved": "The drawing is kept in this browser, no account needed. Want a link to it by email? Press Save my drawing.",
     "startDrawing": "Start drawing",
     "signIn": "I already have an account",
-    "title": "Draw your floor plan"
+    "title": "Draw your floor plan",
+    "phoneTitle": "Drawing happens on a computer",
+    "phoneBody": "On your phone you see the rooms and tasks. The project stays on this phone until you create an account, and email is enough.",
+    "phoneShowRooms": "Show the rooms"
   },
   "floorPlans": {
     "defaultName": "Floor plan 1",

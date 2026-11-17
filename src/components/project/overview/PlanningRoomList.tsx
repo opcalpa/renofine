@@ -1,3 +1,4 @@
+import { openNeighbourCell } from "@/lib/tableCellTab";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -508,9 +509,15 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
           className="h-7 w-full text-sm"
           value={editValue}
           onChange={(e) => setEditValue(e.target.value)}
+          data-edit-cell
           onKeyDown={(e) => {
             if (e.key === "Enter") saveEdit(room.id, field, editValue);
             if (e.key === "Escape") cancelEdit();
+            if (e.key === "Tab") {
+              e.preventDefault();
+              openNeighbourCell(e.currentTarget, e.shiftKey ? -1 : 1);
+              saveEdit(room.id, field, editValue);
+            }
           }}
           onBlur={() => saveEdit(room.id, field, editValue)}
         />
@@ -523,6 +530,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange, meas
 
     return (
       <button
+        data-edit-cell
         className={`text-sm text-left w-full rounded px-1 -mx-1 hover:bg-muted cursor-text transition-colors ${className}`}
         onClick={() => startEdit(room.id, field, displayValue === "–" ? "" : displayValue)}
       >

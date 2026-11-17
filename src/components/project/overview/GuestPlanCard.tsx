@@ -30,9 +30,20 @@ function formatSek(value: number): string {
   return new Intl.NumberFormat('sv-SE').format(Math.round(value));
 }
 
+// The firm prices ex VAT and the ROT refund is the customer's money, so a guest who said Proffs gets
+// the firm's figure (ekonomins fem ord; atlas 17 nov: Proffs was shown the homeowner's price with ROT).
+function guestUserType(): 'homeowner' | 'contractor' {
+  try {
+    return localStorage.getItem('guest_user_type') === 'contractor' ? 'contractor' : 'homeowner';
+  } catch {
+    return 'homeowner';
+  }
+}
+
 export function GuestPlanCard({ projectId, rooms, tasks }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [userType] = useState(guestUserType);
 
   const input: PlanInput = useMemo(() => {
     const roomNameById = new Map(rooms.map((r) => [r.id, r.name]));
@@ -49,9 +60,9 @@ export function GuestPlanCard({ projectId, rooms, tasks }: Props) {
         label: task.title,
         roomName: task.room_id ? roomNameById.get(task.room_id) ?? null : null,
       })),
-      userType: 'homeowner',
+      userType,
     };
-  }, [rooms, tasks]);
+  }, [rooms, tasks, userType]);
 
   const plan = useMemo(() => buildRenovationPlan(input), [input]);
 
@@ -77,7 +88,7 @@ export function GuestPlanCard({ projectId, rooms, tasks }: Props) {
                   : t('renovationPlan.exVat', 'ex. moms')}
               </span>
             </div>
-            {plan.rotHigh > 0 && (
+            {plan.incVat && plan.rotHigh > 0 && (
               <div className="mt-1 flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400">
                 <PiggyBank className="h-3.5 w-3.5" />
                 {t('renovationPlan.rotShort', {

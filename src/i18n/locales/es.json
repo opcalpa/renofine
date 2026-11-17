@@ -5414,7 +5414,6 @@
       "receipts": "{{count}} recibos/facturas — súbalos como compras dentro del proyecto.",
       "receiptsImport": "{{count}} recibos/facturas — los crearé como compras al crear el proyecto.",
       "purchasesCreated": "Se crearon {{count}} compra(s) a partir de sus recibos.",
-      "floorplans": "{{count}} plano(s) — ábralos en el planificador después de crear el proyecto.",
       "unreadable": "No pude leer {{count}} archivo(s).",
       "nothing": "No encontré nada que añadir — escriba, hable o tome una foto en su lugar.",
       "failed": "No se pudo leer la carpeta",
