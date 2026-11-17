@@ -466,21 +466,22 @@ skrivs "osäkert". Loggade fall bara ur Carls konto eller demot.
 
 ---
 id: ux-rond-2026-11-13
-status: doing
+status: todo
 priority: P1
 tags: [ux-rond, landing, onboarding, floorplanner, delning, hantverkare]
 created: 2026-11-13
-owner: renofine-3f [1c6b07]
-claimed: 2026-11-13 16:14
 ---
 ## UX-rond 13 nov: landningssidan, skapa projekt, ritverktyget, dela och uppdatera arbeten mot de nya UI-reglerna
-Rör: BACKLOG.md, .claude/ux-rond.md (ingen src under ronden)
 
 Carl 13 nov: "köra genomkörning av alla delar av renofine givet dessa [uppdaterade UI-skills] och se vad som behövs slipas till
 eller göras om större omfång". Tre testare (arbetshästen, Playwright, egna webbläsarfönster, renofine.com), domen på
 omdömesmodellen mot ui-proffs (husregel 15–17, verktygs-UX, bygg för den distraherade). Rondmapp:
 `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-11-13-ux-rond/`. Korten ur domen skrivs som egna kort.
 👤 De fyra ytor en ny användare möter först ska kännas som ett proffsverktyg: få saker synliga, en nästa sak, ikoner i stället för meningar.
+
+### Läge 2026-11-17
+Kvar: UX-rondkort 6, 10, 11 och resten av 3, 5, 8, 13; Carls beslut om kort 9 (kronuppskattning); stängning: kontrollkörning, facit.md, stang.sh. Grundarcitatet väntar på Carls ja/ändra/behåll. Förslag hos Carl: instruktioner påslagna av sig själva när planen har instruktioner. Öppen fråga 17 nov: Carls 'Vägg −0,1' i scenens rad, okänd handling (siffrorna är dynamiska, ingen ändring utan att man rör ritningen).
+
 
 ---
 id: ux13-spara-min-ritning
@@ -691,15 +692,12 @@ Klart (b85b0ffe): första påminnelsen som en rad överst med knapp och kryss (�
 
 ---
 id: landing-ett-syfte-2026-11-16
-status: doing
+status: done
 priority: P2
 tags: [landing, copy, ui-proffs]
 created: 2026-11-16
-owner: renofine-3f [1c6b07]
-claimed: 2026-11-16 11:47
 ---
 ## Startsidan mot de nya reglerna: "Här bor renoveringen."
-Rör: src/pages/Index.tsx, src/components/landing/**, src/components/BetaBanner*, src/i18n/locales/*.json, e2e/landing-*.spec.ts
 
 Dom på omdömesmodellen 16 nov mot ui-proffs logg 14 nov (en sida, ett syfte) och copywriter logg 14 och 16 nov (rubriken säger sorten, namnger produkten och inte dörren). **Carl 16 nov: "ja till Här bor renoveringen, alla ja på 2–6".**
 **Sidans syfte:** få den som ska renovera att rita upp sin bostad eller lägga in planritningen, utan konto.
