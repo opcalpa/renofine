@@ -831,6 +831,12 @@ färgruta, kod, märke), en på ett golv eller rum (klinker, fall mot brunn), i 
 samtidigt. När brickorna finns i appen får scenen dem ("Kök: El 2 · Kulör 1 · Snickeri 3"); tills dess bär stegets text
 bredden. "Vanliga i ett kök" som förslag när man skriver en instruktion är eget steg: frågor utan påhittade mått
 ("Uttag bakom kylen: höjd?"), och vad som är vanligt hämtas ur samtal med firmor, inte gissas.
+**En i taget (Carl 18 nov, dom samma dag):** när lapparna är fler än ryms, på telefonen och på startsidans scen, visas EN
+lapp och den är själv navigeringen. Rubrikrad "Kök › Diskmaskin": Kök = hela rummets instruktioner, Diskmaskin = bara
+sakens. Sorten är ett klickbart ord ("El"), inte ett pilpar. ETT pilpar, "‹ 2 av 5 ›", som går till nästa instruktion
+i det valda. Övriga instruktioner är små hårfina punkter på planen; den visade har streckad linje till lappen, klick på
+en punkt hoppar dit. En väggyta har inget namn: den heter "Vägg" och planen markerar vilken. Få lappar på datorn (ryms
+i marginalen) visas som i dag.
 **End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
 sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
 
