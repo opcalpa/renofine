@@ -800,6 +800,35 @@ de på för planen. Samma i väggvyn för objektet på väggen.
 **End user:** firman markerar kylen, skriver "uttag 300 mm upp" och ser lappen på ritningen, utan att leta i en panel.
 
 ---
+id: instruktioner-en-lista-tva-linser-2026-11-18
+status: todo
+priority: P2
+tags: [instruktioner, floorplanner, mobil, worker, pelare-smart, carl-request, forslag-forst]
+created: 2026-11-18
+---
+## Rummets instruktioner: en lista, två linser (hela rummet / det markerade), bläddra på telefonen
+
+Carl 18 nov: ett kök kan ha många instruktioner. Han vill överblicka vilka sorter som finns, svepa mellan dem, se
+väggfärg och accentfärger med kod och märke, och se allt samlat på rummet men också per bänkskiva eller väggyta, utan
+plotter.
+**Dom (omdömesmodellen 18 nov, Carl kan ändra):**
+1. EN lista per rum, ingen ny nivå att navigera. Rummet visar allt; markerar man en sak (bänkskivan, väggytan) är det
+   samma lista filtrerad till den, med "Visa hela rummet" ett tryck bort. Lins, inte lager. En instruktion för rummet
+   självt är en rad utan sak och står först.
+2. Sorten härleds, den fylls inte i: väggyta = Kulör, objektets kategori = El, Kök, VVS osv. Sorterna står som en rad
+   brickor med antal ("Kulör 3 · El 4 · Kök 5") och syns bara när rummet har mer än en sort och fler än ungefär sex
+   instruktioner. Brickorna ÄR överblicken.
+3. Kulör är en post, inte fritext (finns sedan 11 okt): färgruta, kod, märke, glans, vilken vägg. Väggfärg och accenter
+   i samma grupp. Samma rader blir målarens lista för hela projektet.
+4. Telefon: siffror på planen (kortet instruktion-pa-telefonen), tryck = kort nertill, svep = nästa i rummet, "3 av 9",
+   och planen markerar saken kortet gäller. Dator: listan i panelen, raden markerar saken, piltangenter. Inget svep.
+5. Nej till: egna undersidor per nivå, kategorier firman skapar själv, text på planen när lapparna är fler än ryms.
+**Först:** rita förslaget (Förslag först-regeln): ett kök med 9 instruktioner, telefon 390 px och dator. Mät hur många
+instruktioner en riktig ritning har innan brickorna byggs. Bygget tar instruktion-pa-telefonen med sig.
+**End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
+sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
+
+---
 id: instruktion-pa-telefonen-2026-11-16
 status: todo
 priority: P3
