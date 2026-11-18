@@ -825,6 +825,12 @@ plotter.
 5. Nej till: egna undersidor per nivå, kategorier firman skapar själv, text på planen när lapparna är fler än ryms.
 **Först:** rita förslaget (Förslag först-regeln): ett kök med 9 instruktioner, telefon 390 px och dator. Mät hur många
 instruktioner en riktig ritning har innan brickorna byggs. Bygget tar instruktion-pa-telefonen med sig.
+**Startsidans scen (Carl 18 nov, dom samma dag):** tre lappar av samma sort (sak + mått, två i badrummet) säger "en lapp
+på en sak", inte bredden. Visa bredd med SORT, inte antal: en på en sak (uttag bakom kylen), en på en väggyta (kulör med
+färgruta, kod, märke), en på ett golv eller rum (klinker, fall mot brunn), i tre olika rum. Aldrig fler än tre lappar
+samtidigt. När brickorna finns i appen får scenen dem ("Kök: El 2 · Kulör 1 · Snickeri 3"); tills dess bär stegets text
+bredden. "Vanliga i ett kök" som förslag när man skriver en instruktion är eget steg: frågor utan påhittade mått
+("Uttag bakom kylen: höjd?"), och vad som är vanligt hämtas ur samtal med firmor, inte gissas.
 **End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
 sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
 
