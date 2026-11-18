@@ -13,6 +13,47 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: startsidan-ritningen-star-kvar-2026-11-18
+status: todo
+priority: P1
+tags: [landing, demo, pelare-visuell, carl-request, forslag-forst]
+created: 2026-11-18
+updated: 2026-11-18
+---
+## Startsidan: ritningen står kvar, fyra delar byter vad den berättar, och exemplet imponerar på varje plan
+
+Carl 18 nov: startsidan är oklar (rubrik ihop med CTA, hela demot för avancerat, "Här bor renoveringen" står ensam).
+Förebild: getprodulog.com (en tanke, en dörr). Ska kännas som en Apple-demo, inte ett genomarbetat planeringsark.
+
+Riktning (omdömesmodellen + Carl, 18 nov, skissad, INTE byggd):
+- Rubrik "Rita upp bostaden. Resten följer med." "Här bor renoveringen." flyttar till avslutet.
+- Demot: ritningen står alltid kvar; flikar Ritningen · Offerten · Instruktionen · Kvittona byter panelen. Korta ord,
+  det häftiga i raden under (copywriter-loggen 18 nov). Plan/Vägg/3D + panelknapp + Öppna stort uppe till höger,
+  smalt verktygsfält till vänster (verktygen säger ärligt "ritas i planeraren").
+- Växel Byggare · Hemägare i demots list, Byggare förvald. Byggare: Offerten ex moms + "Bara firman ser" (kostnad,
+  vinst, marginal), Inköpen. Hemägare: Budgeten inkl. moms efter ROT, fakturerat/betalat, Kvittona (förbättringsutgifter).
+- Instruktionen visas i en riktig telefon på egen scen; bilder ur väggvyn och 3D, aldrig platshållare.
+- Inköp och kundvy: rader längre ner, inte egna flikar.
+
+Skiss: Renofine – förslag, artboard "Startsidan v4" (v1–v3 bredvid) https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37
+
+Exempelprojektet räcker inte (mätt 18 nov): 0 möbler/objekt, lapparna vid kyl/handfat/dusch finns bara i
+`stageInstructions.ts`, 0 kommentarer på 13 arbeten, 3 inköp med 0 kvitton, 7 foton. För att demot ska vara sant:
+1. Möbler och objekt i varje rum, dörrar med slag, fönster.
+2. En instruktion per rum med bild (6), på svenska + översatt, som riktiga instruktioner i projektet.
+3. Kvitton på de 3 inköpen. 4. Kulör, golv, tak per rum som poster. 5. Kort samtal på 2 arbeten.
+6. Materialrutan (MaterialDetailDialog) visar orderns kvitto (rum → material → order finns, kvittot nås bara via Inköp).
+7. Offertrad → tänd rummet i scenen (postMessage till /embed/stage).
+
+### Läge 2026-11-18 (renofine-70, båda modellerna)
+Skissat på canvasen, inget i koden. Väntar på Carl: ok på v4 (dator), sedan telefonversionen av v4, sedan bygge.
+Antagna siffror i skissen: kostnad/vinst/marginal, ROT −35 300 (arbetsandel antagen), fakturerat/betalat inkl. moms.
+Skissen är inte sedd renderad av Claude (canvasen kräver Carls inloggning).
+
+👤 En besökare drar i en vägg och ser offerten ändras, ser hantverkarens kort på ukrainska i en telefon och klickar
+sig från vardagsrummet till kvittot på färgen, utan att skapa konto.
+
+---
 id: bildatlas-onboarding-2026-11-17
 status: todo
 priority: P1
