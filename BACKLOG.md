@@ -908,6 +908,11 @@ lapp, kvittens sist, beta-raden bort, växlaren bara vid fler jobb, Öppna ritni
 nederkanten (WorkerSendSheet), materialrader i båda, Arbetet är klart med bekräftelse, Från fältet: Jag köper / Köp
 själv / Svara (skicka och godkänn/avslå) med svaret som rad till hantverkaren, namnet öppnar samtalet per person
 (WorkerConversationSheet). Servern: flera foton, ask=true. e2e: två uppdaterade, en ny (Jag köper, rundresa).
+Reflektion parkerad för omdömesmodellen (Carl 18 nov): instruktionen ska vara en visuell guidning genom objektet
+utan att gå in i ritverktyget. Varje instruktion har sin bild: väggvyn med lapparna, ett utsnitt av planen, riktiga
+foton (ett eller flera), förvalt av den som delar ut till just den hantverkaren. Två svep: bilderna inom en
+instruktion, och mellan instruktioner (då byts bilden). Finns i dag: väggvyns minivy (WallElevationMiniView) med
+lappar, instruktionsfoton med markeringar (worker_invite_instruction_images), rummets förebilder.
 Inte gjort: ångra efter skicka (fanns i gamla skrivrutan), 0 %-raden bara med checklista, rumsnamnet ur översättningen,
 Vem ser vad som ingång till samtalet, svep. Före push: Carls prov, golden, deploy:fn worker-send-report.
 ---
