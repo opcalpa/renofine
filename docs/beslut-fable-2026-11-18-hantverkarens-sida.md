@@ -98,6 +98,15 @@ kunna be om målartejp, penslar, spackel.
 Inte läst än: hur dagens Beställ-förfrågan godkänns hos firman (`WorkerPurchaseRequestDialog`, `can_create_purchases`)
 och om en lista per person redan finns. Det är första steget i bygget.
 
+## Tillägg 3 samma dag: rapporten är läget, klart avgörs ihop (Carl)
+
+19. **Rapportera är en delrapport som standard.** Arket heter "Läget i köket"; ingen klart-bock syns från början.
+20. **Klart är ett förslag, inte ett beslut.** En tyst länk "Något är klart" visar valen: den sak lappen gäller
+    ("Vägg mot hall"), "Allt i rummet" eller "Inget än". Valet blir en rad som väntar på firman ("Marek tittar och
+    säger till"). Arbetet blir klart först när firman svarar; små saker går med ett tryck, stora avgörs i samtalet.
+21. **Ett foto antyds, inget krävs och inget tak visas.** En stor yta "Ett foto, om du vill", sedan ett litet + för
+    fler.
+
 ## Det här ändrar i 8 nov
 
 § 1 sa: samtalet står "under sin skrivruta, över instruktionerna". Stället är fortfarande ett och detsamma, men det
