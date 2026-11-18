@@ -170,6 +170,7 @@ export function RoomObjectViews({
           numbers={numbers}
           focusId={focusId}
           onPick={lapMode ? pickLap : undefined}
+          zoomControls={!((planHasRoom && highlightRoomId) || (wholePlan && planExists))}
           token={token}
           className={className}
         />

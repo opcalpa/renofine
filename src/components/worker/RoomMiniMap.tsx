@@ -54,6 +54,8 @@ interface RoomMiniMapProps {
   focusId?: string | null;
   /** A tap on a marker with an instruction moves the instruction to it. */
   onPick?: (id: string) => void;
+  /** Zoom buttons on the mini map; off when "Öppna ritningen" opens the full plan. */
+  zoomControls?: boolean;
   className?: string;
 }
 
@@ -77,6 +79,7 @@ export function RoomMiniMap({
   numbers,
   focusId,
   onPick,
+  zoomControls = true,
   className,
 }: RoomMiniMapProps) {
   const validShapes = (shapes || []).filter(
@@ -167,7 +170,7 @@ export function RoomMiniMap({
         />
       )}
 
-      <ZoomPanSvg viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`} className={className} maxHeight={168}>
+      <ZoomPanSvg viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`} className={className} maxHeight={168} controls={zoomControls}>
         {backgroundImage?.url && (
           <image
             href={backgroundImage.url}

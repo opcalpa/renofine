@@ -8067,7 +8067,8 @@
       "about": "Zu: {{label}}",
       "aboutRemove": "Nicht dazu",
       "waitingFrom": "{{name}} schrieb · {{time}}"
-    }
+    },
+    "jobPhotos": "Fotos von der Arbeit"
   },
   "teamWorker": {
     "workers": "Arbeiter",

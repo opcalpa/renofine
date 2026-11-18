@@ -1299,6 +1299,7 @@
       "about": "Despre: {{label}}",
       "aboutRemove": "Nu despre asta",
       "waitingFrom": "{{name}} a scris · {{time}}"
-    }
+    },
+    "jobPhotos": "Fotografii de la lucrare"
   }
 }

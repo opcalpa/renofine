@@ -18,10 +18,12 @@ interface ZoomPanSvgProps {
   viewBox: string;
   className?: string;
   maxHeight?: number;
+  /** The + − buttons; off where a full-screen plan is one tap away (beslut 18 nov § 5). */
+  controls?: boolean;
   children: ReactNode;
 }
 
-export function ZoomPanSvg({ viewBox, className, maxHeight = 220, children }: ZoomPanSvgProps) {
+export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = true, children }: ZoomPanSvgProps) {
   const { t } = useTranslation();
   const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,6 +147,7 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, children }: Zo
         </div>
       </div>
 
+      {controls && (
       <div className="absolute right-1 top-1 flex flex-col gap-1">
         <button
           type="button"
@@ -174,6 +177,7 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, children }: Zo
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }

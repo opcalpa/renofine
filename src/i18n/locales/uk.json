@@ -4887,7 +4887,8 @@
       "about": "Про: {{label}}",
       "aboutRemove": "Не про це",
       "waitingFrom": "{{name}} написав · {{time}}"
-    }
+    },
+    "jobPhotos": "Фото з роботи"
   },
   "teamWorker": {
     "workers": "Працівники",

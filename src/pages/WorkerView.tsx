@@ -394,7 +394,7 @@ export default function WorkerView() {
             wallFinishes={data.wallFinishes}
             token={token!}
             canToggleChecklist={data.canToggleChecklist}
-            canUploadPhotos={data.canUploadPhotos}
+            canUploadPhotos={false /* photos go through Rapportera (beslut 18 nov § 9) */}
             onPhotoUpload={handleRoomPhotoUpload}
           />
         </main>
@@ -409,7 +409,7 @@ export default function WorkerView() {
               task={task}
               token={token!}
               canToggleChecklist={data.canToggleChecklist}
-              canUploadPhotos={data.canUploadPhotos}
+              canUploadPhotos={false /* photos go through Rapportera (beslut 18 nov § 9) */}
               floorPlan={data.floorPlan}
               floorPlanImage={data.floorPlanImage}
               floorPlanObjects={data.floorPlanObjects}
