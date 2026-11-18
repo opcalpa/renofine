@@ -107,6 +107,16 @@ och om en lista per person redan finns. Det är första steget i bygget.
 21. **Ett foto antyds, inget krävs och inget tak visas.** En stor yta "Ett foto, om du vill", sedan ett litet + för
     fler.
 
+## Tillägg 4 samma dag: "Arbetet är klart" syns alltid, ingen procentslider (Carl, arbetshästen; Carl kan ändra)
+
+22. **Ersätter § 20:s tysta val.** Under "Skicka lägesrapport" står alltid en mindre andra väg: "Arbetet är klart",
+    som en alternativ väg i ett flöde. Den frågar först: "Är hela målningen i köket klar? Marek tittar och
+    godkänner." med "Ja, skicka som klart" och "Inte än". Rapporten (foto, timmar) följer med. Arbetet står som
+    klart att granska tills firman godkänner.
+23. **Ingen procentslider på hans sida.** 100 % = klart vore en andra mekanism för samma sak, och procent är en
+    gissning som inte hjälper firman mer än fotot. Dagens "Framsteg" (%) i skrivrutan försvinner från hans sida;
+    firman kan fortfarande sätta procent själv.
+
 ## Det här ändrar i 8 nov
 
 § 1 sa: samtalet står "under sin skrivruta, över instruktionerna". Stället är fortfarande ett och detsamma, men det
