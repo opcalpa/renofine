@@ -864,6 +864,16 @@ installerad app (ARKit/ARCore) eller WebXR, som saknas på iPhone; GPS och kompa
 nyspacklad vit vägg går inte att känna igen. Fel vägg utpekad är dyrare än ingen. Det som ger samma känsla på varje
 telefon utan app: en QR-lapp per rum vid dörren, utskriven ur appen, som öppnar rummets instruktioner på hans sort och
 språk; vilken vägg avgörs av planens markering och fotot med markering. Eget steg efter beviset med Andrej, inte före.
+**Tre dörrar, en vy; QR är en plats, länken är en person (Carl 18 nov, dom samma dag):**
+- QR-koden bär inget innehåll och inget val: den är rummets adress. Vem som läser avgörs av telefonen, som minns
+  hantverkarens länk sedan han öppnade den. Samma utskrivna lapp ger målaren Kulör på ukrainska och elektrikern El på
+  polska. En okänd telefon får bara "Den här lappen hör till ett bygge. Be firman om en länk." (lappen sitter synligt).
+- Det ägaren styr är per person, på ett ställe: "Andrej · Måleri · alla 5 rum". Förvalt ur hans arbetens rum; "alla
+  rum" är ett val. Undantag per instruktion är låset som finns: Bara firman.
+- Tre dörrar till samma lapp: QR vid dörren (börjar i rummet), SMS-länk till EN instruktion ("Skicka till Andrej" på
+  lappen, börjar på den, pilarna går vidare), och bläddra i appen. Ser likadant ut oavsett dörr.
+- Utskrift: "Skriv ut rummens lappar", en QR per rum med rumsnamnet stort. Ingen instruktionstext på papperet: koden
+  visar alltid det som gäller nu.
 **End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
 sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
 
