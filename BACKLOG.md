@@ -893,6 +893,11 @@ kategori), "‹ 2 av 4 ›", Visa original; planen ringar in saken och lyser rum
 Kvar, i ordning: (2) Kulör som lapp med färgruta, kod, märke, glans och planen som pekar ut väggen: kräver
 väggens id och kulörposten i get-worker-data; (3) börja på hantverkarens sort; (4) datorns lista med lins och
 sorter; (5) Vem ser vad per person; (6) QR-lappen, valfri.
+Dom 18 nov (omdömesmodellen) på Carls skärmbild, `docs/beslut-fable-2026-11-18-hantverkarens-sida.md`: sidan är
+instruktionen (aldrig bakom en knapp); det han säger ligger bakom EN rad fäst i nederkanten som öppnar ett ark med
+snabbvalen och Meddelanden; ett nytt svar står överst och försvinner när det är tomt; "Jag har läst jobbet" efter
+sista lappen; en ritning i stället för tre; 18 px text, 48 px tryckytor; beta-raden bort på länken. Ändrar 8 nov § 1
+(samtalet flyttar från sidans topp till arket). Går FÖRE steg 2–6 ovan. Nästa: rita på canvasen, sedan Carls ja.
 ---
 id: instruktion-pa-telefonen-2026-11-16
 status: todo
