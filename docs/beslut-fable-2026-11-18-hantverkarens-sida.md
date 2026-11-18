@@ -45,6 +45,35 @@ arbetskortet säger bara "Se instruktionerna på ritningen".
 8. **Rummets namn på hans språk.** På hela jobbet tas rumsnamnet ur ritningens form ("Living room") och inte ur
    översättningen. Det är ett fel att rätta i bygget, inget beslut.
 
+## Tillägg samma dag: sidan följer jobbets gång (Carl: "hur en vanlig renovering fungerar i praktiken")
+
+Ett jobb har sex steg, och bara två slags tal: det som någon väntar på, och det som ingen väntar på.
+
+| Steg | Vem | Vad | Väntar någon? |
+|---|---|---|---|
+| 1 | Firman | Skickar jobbet: instruktionerna | Hantverkaren läser |
+| 2 | Hantverkaren | Läser, frågar före start om något är oklart | Ja, firman svarar |
+| 3 | Hantverkaren | Lägesrapport, per dag eller när han går | Nej |
+| 4 | Hantverkaren | Något oväntat: röta, fel mått, material saknas | Ja, och han står still |
+| 5 | Firman | Ändrar eller lägger till en instruktion, eller anmärker på en rapport | Hantverkaren läser |
+| 6 | Hantverkaren | Klart, med foto | Ja, firman granskar |
+
+9. **Raden i nederkanten har två verb, inte en skrivruta med fyra val: Fråga och Rapportera.** I dag måste han
+   välja sort (Klart, Framsteg, Timmar, Beställ) innan han säger något. Det ersätter beslut 2:s enda rad.
+10. **Rapportera är en handling där allt är valfritt:** 1–3 foton, timmar, en rad text eller röst. Ett av dem
+    räcker för att skicka. "Jobbet är klart" är en bock i samma ark, inte en egen väg. Vilka fält som visas följer
+    det firman redan tillåtit på länken (foton, timmar, beställa); ingen ny inställning för "vad en rapport ska
+    innehålla".
+11. **Fråga börjar helst på lappen ("Fråga om det här")** så den bär vilken sak den gäller, och finns också i
+    raden för det som inte hör till en instruktion. Material som saknas är en fråga med en beställning i.
+12. **Åt båda hållen, på samma ställe.** Allt firman säger till honom (svar, ändrad instruktion, anmärkning på en
+    rapport) står överst som "väntar på dig" och försvinner när han sett det. Hos firman är en fråga något som
+    väntar (överst, någon står still) och en rapport är läget (en rad, ingen brådska): Modulreglerna som de står.
+13. **En ändrad instruktion syns som ändrad** på lappen ("ändrad i går") och räknas som väntar. Kortet om det finns
+    redan (Hantverkaren ser inte att instruktionen ändrats).
+
+Det här är vår bild av hur ett jobb går till, inte mätt. Beviset är Carls riktiga måleri med Andrej.
+
 ## Det här ändrar i 8 nov
 
 § 1 sa: samtalet står "under sin skrivruta, över instruktionerna". Stället är fortfarande ett och detsamma, men det
