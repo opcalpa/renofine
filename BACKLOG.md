@@ -903,6 +903,13 @@ timmar, en rad, klart-bock); ett samtal per person; material är en rad i Fråga
 själv / Svara) är godkännandet. Kod i dag: förfrågan blir materialrad `submitted`, godkänns i Inköp
 (PurchaseRequestsTab handleApproval), antalet syns på Översikt; ingen lista per person finns. Ritat 18 nov på
 canvasen, rad 2 (Andrej första skärmen, Rapportera, Fråga med material, Carls samtal med Andrej). Väntar på Carls ja.
+Byggt lokalt 18 nov (2a911bec, inte pushat, worker-send-report inte deployad): sidans ordning (väntar-rad, plan och
+lapp, kvittens sist, beta-raden bort, växlaren bara vid fler jobb, Öppna ritningen på planen), Fråga/Rapportera i
+nederkanten (WorkerSendSheet), materialrader i båda, Arbetet är klart med bekräftelse, Från fältet: Jag köper / Köp
+själv / Svara (skicka och godkänn/avslå) med svaret som rad till hantverkaren, namnet öppnar samtalet per person
+(WorkerConversationSheet). Servern: flera foton, ask=true. e2e: två uppdaterade, en ny (Jag köper, rundresa).
+Inte gjort: ångra efter skicka (fanns i gamla skrivrutan), 0 %-raden bara med checklista, rumsnamnet ur översättningen,
+Vem ser vad som ingång till samtalet, svep. Före push: Carls prov, golden, deploy:fn worker-send-report.
 ---
 id: instruktion-pa-telefonen-2026-11-16
 status: todo
