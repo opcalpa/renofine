@@ -887,6 +887,12 @@ lista för hela jobbet ("Vägg i Vardagsrum: …" två gånger, vilken vägg syn
 är text. Ukrainska länken (Oleksandr, Lind) har ingen ritning alls. Förslaget ritat på Renofines förslags-canvas
 https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37: Andrej 360 px ukrainska (klickbar), Carl telefon, Carl dator
 (listan med lins och sorter, Vem ser vad), QR valfritt (en rad under Vem ser vad, inget annat). Väntar på Carls ja.
+Steg 1 byggt lokalt 18 nov (5097245e, inte pushat): hantverkarens lapp en i taget när instruktionerna är fler än
+tre (InstructionLap, lapEntries): vägen "Rum › Sak", sorten som ord (Alla, Rummet, Väggar, fack ur objektets
+kategori), "‹ 2 av 4 ›", Visa original; planen ringar in saken och lyser rummet på hela jobbet. Tio språk.
+Kvar, i ordning: (2) Kulör som lapp med färgruta, kod, märke, glans och planen som pekar ut väggen: kräver
+väggens id och kulörposten i get-worker-data; (3) börja på hantverkarens sort; (4) datorns lista med lins och
+sorter; (5) Vem ser vad per person; (6) QR-lappen, valfri.
 ---
 id: instruktion-pa-telefonen-2026-11-16
 status: todo
