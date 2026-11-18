@@ -117,6 +117,15 @@ och om en lista per person redan finns. Det är första steget i bygget.
     gissning som inte hjälper firman mer än fotot. Dagens "Framsteg" (%) i skrivrutan försvinner från hans sida;
     firman kan fortfarande sätta procent själv.
 
+## Tillägg 5 samma dag: material går att be om i rapporten också (Carl)
+
+24. **"+ Material som behövs" finns i båda arken, samma rader.** Han tänker på tejpen när han rapporterar dagen,
+    inte i ett annat ark. I rapporten blir rapporten läget och materialet en egen rad som väntar på firman (svaren
+    Jag köper / Köp själv / Svara), precis som från Fråga. En komponent, två ställen.
+25. **Fritexten är inte vägen för material.** Skriver han ändå "behöver mer tejp" i texten får firman raden som den
+    är och kan svara. Att appen känner igen material i fri text och föreslår en materialrad (fånga → föreslå →
+    bekräfta) är ett senare steg, inte del av bygget.
+
 ## Det här ändrar i 8 nov
 
 § 1 sa: samtalet står "under sin skrivruta, över instruktionerna". Stället är fortfarande ett och detsamma, men det
