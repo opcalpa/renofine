@@ -1297,7 +1297,6 @@
       "about": "Teema: {{label}}",
       "aboutRemove": "Mitte selle kohta",
       "waitingFrom": "{{name}} kirjutas · {{time}}"
-    },
-    "jobPhotos": "Fotod tööst"
+    }
   }
 }

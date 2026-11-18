@@ -488,23 +488,8 @@ function TaskSection({
             </div>
           ))}
 
-          {task.photos.length > 0 && (
-            <>
-            {/* His own photos of the job, named, so a photo of the plan does not read as a second drawing. */}
-            <p className="text-xs font-medium uppercase text-muted-foreground">{t("worker.jobPhotos", "Foton från jobbet")}</p>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {task.photos.map((photo) => (
-                <img
-                  key={photo.id}
-                  src={photo.url}
-                  alt={photo.caption || ""}
-                  className="h-20 w-20 rounded object-cover flex-shrink-0 border"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-            </>
-          )}
+          {/* His own photos are what he said, and stand in the conversation behind Fråga; the instruction card
+              holds only what he is told (Carl 18 nov: a photo of the plan read as a second drawing). */}
 
           {canUploadPhotos && onPhotoUpload && !isAwaitingOrCompleted && (
             <label

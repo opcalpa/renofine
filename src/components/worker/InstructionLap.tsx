@@ -4,7 +4,8 @@
  * and one pair of arrows goes to the next. The arrows always show: a swipe from the edge is Android's back.
  */
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronLeft, ChevronRight, MessageSquare } from "lucide-react";
+import { useEffect } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORK_CATEGORY_LABEL_KEYS } from "@/lib/workCategories";
 import { lapSorts, type Lap } from "./lapEntries";
@@ -26,11 +27,10 @@ interface Props {
 
 export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, original, onToggleOriginal, askTaskId = null }: Props) {
   const { t } = useTranslation();
-  const openAsk = useWorkerSend((s) => s.openAsk);
+  const setCurrent = useWorkerSend((s) => s.setCurrent);
   const shown = sort === "all" ? laps : laps.filter((l) => l.sort === sort);
-  if (shown.length === 0) return null;
-  const at = Math.min(index, shown.length - 1);
-  const lap = shown[at];
+  const at = Math.max(0, Math.min(index, shown.length - 1));
+  const lap = shown[at] as Lap | undefined;
   const sortLabel = (s: string) =>
     s === "all"
       ? t("worker.lap.all", "Alla")
@@ -41,10 +41,16 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
           : WORK_CATEGORY_LABEL_KEYS[s]
             ? t(WORK_CATEGORY_LABEL_KEYS[s])
             : t("worker.lap.sortOther", "Övrigt");
-  const room = lap.place ?? roomName ?? t("worker.planNoteRoom", "Rummet");
+  const room = lap?.place ?? roomName ?? t("worker.planNoteRoom", "Rummet");
   const thing =
-    lap.kind === "room" ? t("worker.lap.wholeRoom", "Hela rummet") : lap.kind === "wall" ? t("worker.planNoteWall", "Vägg") : lap.thing;
+    lap?.kind === "room" ? t("worker.lap.wholeRoom", "Hela rummet") : lap?.kind === "wall" ? t("worker.planNoteWall", "Vägg") : lap?.thing ?? "";
   const step = (d: number) => onIndex((at + d + shown.length) % shown.length);
+  // Fråga at the bottom starts about the instruction on screen (Carl 18 nov: one Fråga, not two).
+  const label = `${room} › ${thing}`;
+  useEffect(() => {
+    setCurrent({ label, taskId: askTaskId });
+  }, [label, askTaskId, setCurrent]);
+  if (!lap) return null;
 
   return (
     <div className="space-y-3 rounded-lg border px-3 py-3" data-testid="worker-instruction-lap">
@@ -81,15 +87,6 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
       <div className="flex items-center justify-between">
         <button type="button" onClick={() => step(-1)} aria-label={t("worker.lap.prev", "Föregående instruktion")} className="flex h-11 w-11 items-center justify-center rounded-lg border bg-background" disabled={shown.length < 2}>
           <ChevronLeft className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => openAsk({ label: `${room} › ${thing}`, taskId: askTaskId })}
-          className="flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-medium text-primary"
-          data-testid="worker-lap-ask"
-        >
-          <MessageSquare className="h-4 w-4" />
-          {t("worker.send.askTitle", "Fråga")}
         </button>
         <span className="text-[15px] tabular-nums" data-testid="worker-lap-counter">
           {t("worker.lap.counter", "{{n}} av {{total}}", { n: at + 1, total: shown.length })}

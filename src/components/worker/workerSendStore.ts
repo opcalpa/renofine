@@ -15,6 +15,9 @@ export interface AskAbout {
 interface WorkerSendState {
   mode: 'report' | 'ask' | null;
   about: AskAbout | null;
+  /** The instruction on screen now: Fråga at the bottom starts about it, one tap to drop. */
+  current: AskAbout | null;
+  setCurrent: (current: AskAbout | null) => void;
   openReport: () => void;
   openAsk: (about?: AskAbout | null) => void;
   dropAbout: () => void;
@@ -24,8 +27,10 @@ interface WorkerSendState {
 export const useWorkerSend = create<WorkerSendState>((set) => ({
   mode: null,
   about: null,
+  current: null,
+  setCurrent: (current) => set({ current }),
   openReport: () => set({ mode: 'report', about: null }),
-  openAsk: (about = null) => set({ mode: 'ask', about }),
+  openAsk: (about) => set((s) => ({ mode: 'ask', about: about === undefined ? s.current : about })),
   dropAbout: () => set({ about: null }),
   close: () => set({ mode: null, about: null }),
 }));

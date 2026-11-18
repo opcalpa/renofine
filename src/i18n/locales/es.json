@@ -8066,8 +8066,7 @@
       "about": "Sobre: {{label}}",
       "aboutRemove": "No es sobre esto",
       "waitingFrom": "{{name}} escribió · {{time}}"
-    },
-    "jobPhotos": "Fotos del trabajo"
+    }
   },
   "teamWorker": {
     "workers": "Trabajadores",

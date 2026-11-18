@@ -1299,7 +1299,6 @@
       "about": "Apie: {{label}}",
       "aboutRemove": "Ne apie tai",
       "waitingFrom": "{{name}} parašė · {{time}}"
-    },
-    "jobPhotos": "Darbo nuotraukos"
+    }
   }
 }

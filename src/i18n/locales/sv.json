@@ -8436,8 +8436,7 @@
       "about": "Om: {{label}}",
       "aboutRemove": "Inte om den här saken",
       "waitingFrom": "{{name}} skrev · {{time}}"
-    },
-    "jobPhotos": "Foton från jobbet"
+    }
   },
   "teamWorker": {
     "workers": "Arbetare",

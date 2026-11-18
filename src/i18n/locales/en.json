@@ -8436,8 +8436,7 @@
       "about": "About: {{label}}",
       "aboutRemove": "Not about this",
       "waitingFrom": "{{name}} wrote · {{time}}"
-    },
-    "jobPhotos": "Photos from the job"
+    }
   },
   "teamWorker": {
     "workers": "Workers",
