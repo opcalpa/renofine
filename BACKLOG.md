@@ -837,6 +837,17 @@ sakens. Sorten är ett klickbart ord ("El"), inte ett pilpar. ETT pilpar, "‹ 2
 i det valda. Övriga instruktioner är små hårfina punkter på planen; den visade har streckad linje till lappen, klick på
 en punkt hoppar dit. En väggyta har inget namn: den heter "Vägg" och planen markerar vilken. Få lappar på datorn (ryms
 i marginalen) visas som i dag.
+**Tre läsare, en lapp (Carl 18 nov, dom samma dag):**
+- Carl på datorn skriver och ordnar: markera saken, Instruktion (kortet instruktion-snabbknapp), svenska. Få lappar i
+  marginalen som i dag, många = en i taget plus listan i panelen.
+- Carl i telefonen granskar på plats: samma lapp som målaren, på svenska, alla sorter. Rätta texten på en instruktion
+  som finns är att granska; placera nya saker är att rita och görs på datorn. (Carls ord gäller om han vill annat.)
+- Andrej på Android via sin länk, inget konto, ingen app: planen med punkter, lappen nertill på ukrainska, originalet
+  ett tryck bort. Koder och mått översätts aldrig ("NCS S 0502-Y", "850 mm" står som skrivet). Han får rummen i sitt
+  jobb och börjar på sin sort (målaren: Kulör), "Visa alla" ett tryck bort. Pilarna syns alltid; svep är en genväg inne
+  i lappen, aldrig från skärmkanten (Androids bakåtgest). En fråga om en instruktion går till jobbets tråd.
+- Öppet, inte avgjort: ska Andrej kunna bocka av en instruktion som gjord? Ingen lässtatus (beslut 6 nov) talar emot.
+**Prov före "klart":** tre bildremsor med atlas-skriptet: dator 1440, telefon 390 svenska, hantverkarlänk 360 px ukrainska.
 **End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
 sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
 
