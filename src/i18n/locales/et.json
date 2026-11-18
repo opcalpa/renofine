@@ -1250,6 +1250,16 @@
     "tasksEyebrow": "TÖÖD",
     "noRoomHeading": "Pole seotud ruumiga",
     "planNoteWallIn": "Sein ruumis {{room}}",
-    "wholeJobHeading": "Kogu töö"
+    "wholeJobHeading": "Kogu töö",
+    "lap": {
+      "all": "Kõik",
+      "sortRoom": "Tuba",
+      "sortWall": "Seinad",
+      "sortOther": "Muu",
+      "wholeRoom": "Kogu tuba",
+      "counter": "{{n}} / {{total}}",
+      "prev": "Eelmine juhis",
+      "next": "Järgmine juhis"
+    }
   }
 }

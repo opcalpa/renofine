@@ -5281,7 +5281,17 @@
     "tasksEyebrow": "PRACE",
     "noRoomHeading": "Bez konkretnego pomieszczenia",
     "planNoteWallIn": "Ściana w {{room}}",
-    "wholeJobHeading": "Całe zlecenie"
+    "wholeJobHeading": "Całe zlecenie",
+    "lap": {
+      "all": "Wszystkie",
+      "sortRoom": "Pomieszczenie",
+      "sortWall": "Ściany",
+      "sortOther": "Inne",
+      "wholeRoom": "Całe pomieszczenie",
+      "counter": "{{n}} z {{total}}",
+      "prev": "Poprzednia instrukcja",
+      "next": "Następna instrukcja"
+    }
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",

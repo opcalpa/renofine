@@ -11,6 +11,8 @@ import { useWorkerPlan, usePlanHasRoom, usePlanExists } from "./workerPlanStore"
 import { RoomMiniMap } from "./RoomMiniMap";
 import { WallElevationMiniView } from "./WallElevationMiniView";
 import { numberedInstructions, type PlanNote } from "./instructionNumbers";
+import { instructionLaps, LAP_ABOVE } from "./lapEntries";
+import { InstructionLap } from "./InstructionLap";
 import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "./roomObjectShared";
 
 interface FloorPlanShape {
@@ -38,6 +40,8 @@ interface RoomObjectViewsProps {
   className?: string;
   /** A job without a room: the whole plan, every room's instructions, nothing highlighted. */
   wholePlan?: boolean;
+  /** The room's name, the first word of an instruction's way ("Kök › Diskmaskin"). */
+  roomName?: string | null;
 }
 
 export function RoomObjectViews({
@@ -53,6 +57,7 @@ export function RoomObjectViews({
   token,
   className,
   wholePlan = false,
+  roomName = null,
 }: RoomObjectViewsProps) {
   const { t } = useTranslation();
   const planHasRoom = usePlanHasRoom(highlightRoomId);
@@ -77,6 +82,28 @@ export function RoomObjectViews({
   const instructions = numberedInstructions(wholePlan ? null : highlightRoomId, floorObjects, wallObjects);
   const translated = instructions.some((i) => i.original) || (planNotes ?? []).some((p) => p.translatedText);
   const numbers = new Map(instructions.map((i) => [i.id, i.n]));
+  // Many instructions read one at a time; a few stay a list (kort instruktioner-en-lista-tva-linser).
+  const laps = instructionLaps(
+    planNotes,
+    instructions,
+    floorObjects,
+    wallObjects,
+    wholePlan ? (shapes || []).filter((sh) => sh.roomId).map((sh) => ({ id: sh.roomId as string, name: sh.name })) : []
+  );
+  const lapMode = laps.length > LAP_ABOVE;
+  const [lapSort, setLapSort] = useState("all");
+  const [lapIndex, setLapIndex] = useState(0);
+  const lapShown = lapSort === "all" ? laps : laps.filter((l) => l.sort === lapSort);
+  const lapNow = lapMode ? lapShown[Math.min(lapIndex, lapShown.length - 1)] : undefined;
+  const focusId = lapNow?.objectId ?? null;
+  // On the whole job the plan lights the room the open instruction is in, and its objects with it.
+  const mapRoomId = wholePlan ? lapNow?.roomId ?? null : highlightRoomId;
+  const pickLap = (objectId: string) => {
+    const inShown = lapShown.findIndex((l) => l.objectId === objectId);
+    if (inShown >= 0) return setLapIndex(inShown);
+    setLapSort("all");
+    setLapIndex(Math.max(0, laps.findIndex((l) => l.objectId === objectId)));
+  };
   // Force the only available view when one layer is empty.
   const active = !hasFloor && hasWall ? "wall" : !hasWall && hasFloor ? "floor" : view;
 
@@ -132,10 +159,12 @@ export function RoomObjectViews({
       {active === "floor" ? (
         <RoomMiniMap
           shapes={shapes}
-          highlightRoomId={wholePlan ? null : highlightRoomId}
+          highlightRoomId={mapRoomId}
           backgroundImage={backgroundImage}
           objects={floorObjects}
           numbers={numbers}
+          focusId={focusId}
+          onPick={lapMode ? pickLap : undefined}
           token={token}
           className={className}
         />
@@ -152,7 +181,23 @@ export function RoomObjectViews({
         />
       )}
 
-      {(instructions.length > 0 || (planNotes?.length ?? 0) > 0) && (
+      {lapMode && (
+        <InstructionLap
+          laps={laps}
+          roomName={wholePlan ? null : roomName}
+          sort={lapSort}
+          index={lapIndex}
+          onSort={(next) => {
+            setLapSort(next);
+            setLapIndex(0);
+          }}
+          onIndex={setLapIndex}
+          original={original}
+          onToggleOriginal={translated ? () => setOriginal((o) => !o) : null}
+        />
+      )}
+
+      {!lapMode && (instructions.length > 0 || (planNotes?.length ?? 0) > 0) && (
         <ol className="space-y-1 rounded-lg border px-3 py-2 text-sm" data-testid="worker-instructions">
           <li className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
             <span className="font-medium uppercase">{t("worker.instructionsTitle", "Instruktioner")}</span>

@@ -50,6 +50,10 @@ interface RoomMiniMapProps {
   token?: string;
   /** An object's instruction number, matching the list under the drawing. */
   numbers?: Map<string, number>;
+  /** The object the open instruction is about: ringed in the selection blue. */
+  focusId?: string | null;
+  /** A tap on a marker with an instruction moves the instruction to it. */
+  onPick?: (id: string) => void;
   className?: string;
 }
 
@@ -71,6 +75,8 @@ export function RoomMiniMap({
   objects,
   token,
   numbers,
+  focusId,
+  onPick,
   className,
 }: RoomMiniMapProps) {
   const validShapes = (shapes || []).filter(
@@ -218,7 +224,10 @@ export function RoomMiniMap({
             <g
               key={o.id}
               style={{ cursor: "pointer" }}
-              onClick={() => setSelectedId(isSelected ? null : o.id)}
+              onClick={() => {
+                if (onPick && numbers?.has(o.id)) onPick(o.id);
+                else setSelectedId(isSelected ? null : o.id);
+              }}
             >
               <circle cx={o.x} cy={o.y} r={markerR * 1.9} fill="transparent" />
               <circle
@@ -234,6 +243,9 @@ export function RoomMiniMap({
                 <text x={o.x + markerR * 1.3} y={o.y - markerR * 1.1} fontSize={markerR * 1.6} fontWeight={600} fill="#1A140A" paintOrder="stroke" stroke="#fff" strokeWidth={markerR * 0.4}>
                   {numbers.get(o.id)}
                 </text>
+              )}
+              {o.id === focusId && (
+                <circle cx={o.x} cy={o.y} r={markerR * 2.2} fill="none" stroke="#2563eb" strokeWidth={markerR * 0.4} data-testid="worker-lap-focus" />
               )}
               {isSelected && (
                 <circle

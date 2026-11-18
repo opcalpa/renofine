@@ -4839,7 +4839,17 @@
     "tasksEyebrow": "РОБОТИ",
     "noRoomHeading": "Без конкретної кімнати",
     "planNoteWallIn": "Стіна в {{room}}",
-    "wholeJobHeading": "Уся робота"
+    "wholeJobHeading": "Уся робота",
+    "lap": {
+      "all": "Усі",
+      "sortRoom": "Кімната",
+      "sortWall": "Стіни",
+      "sortOther": "Інше",
+      "wholeRoom": "Уся кімната",
+      "counter": "{{n}} з {{total}}",
+      "prev": "Попередня інструкція",
+      "next": "Наступна інструкція"
+    }
   },
   "teamWorker": {
     "workers": "Працівники",

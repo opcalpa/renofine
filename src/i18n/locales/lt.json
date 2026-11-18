@@ -1252,6 +1252,16 @@
     "tasksEyebrow": "DARBAI",
     "noRoomHeading": "Nepriskirta patalpai",
     "planNoteWallIn": "Siena patalpoje {{room}}",
-    "wholeJobHeading": "Visas darbas"
+    "wholeJobHeading": "Visas darbas",
+    "lap": {
+      "all": "Visi",
+      "sortRoom": "Kambarys",
+      "sortWall": "Sienos",
+      "sortOther": "Kita",
+      "wholeRoom": "Visas kambarys",
+      "counter": "{{n}} iš {{total}}",
+      "prev": "Ankstesnė instrukcija",
+      "next": "Kita instrukcija"
+    }
   }
 }

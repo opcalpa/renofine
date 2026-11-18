@@ -184,6 +184,7 @@ export function RoomInstructionCard({
             token={token}
             className="rounded-lg border"
             wholePlan={room.wholePlan}
+            roomName={room.name}
           />
         )}
 

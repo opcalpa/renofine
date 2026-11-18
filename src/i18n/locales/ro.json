@@ -1251,6 +1251,16 @@
     "tasksEyebrow": "LUCRĂRI",
     "noRoomHeading": "Fără o cameră anume",
     "planNoteWallIn": "Perete în {{room}}",
-    "wholeJobHeading": "Toată lucrarea"
+    "wholeJobHeading": "Toată lucrarea",
+    "lap": {
+      "all": "Toate",
+      "sortRoom": "Camera",
+      "sortWall": "Pereți",
+      "sortOther": "Altele",
+      "wholeRoom": "Toată camera",
+      "counter": "{{n}} din {{total}}",
+      "prev": "Instrucțiunea anterioară",
+      "next": "Instrucțiunea următoare"
+    }
   }
 }

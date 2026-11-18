@@ -8019,7 +8019,17 @@
     "tasksEyebrow": "ARBEITEN",
     "noRoomHeading": "Keinem Raum zugeordnet",
     "planNoteWallIn": "Wand in {{room}}",
-    "wholeJobHeading": "Der ganze Auftrag"
+    "wholeJobHeading": "Der ganze Auftrag",
+    "lap": {
+      "all": "Alle",
+      "sortRoom": "Der Raum",
+      "sortWall": "Wände",
+      "sortOther": "Sonstiges",
+      "wholeRoom": "Ganzer Raum",
+      "counter": "{{n}} von {{total}}",
+      "prev": "Vorherige Anweisung",
+      "next": "Nächste Anweisung"
+    }
   },
   "teamWorker": {
     "workers": "Arbeiter",

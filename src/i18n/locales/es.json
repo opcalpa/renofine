@@ -8019,7 +8019,17 @@
     "tasksEyebrow": "TRABAJOS",
     "noRoomHeading": "Sin estancia concreta",
     "planNoteWallIn": "Pared en {{room}}",
-    "wholeJobHeading": "Todo el trabajo"
+    "wholeJobHeading": "Todo el trabajo",
+    "lap": {
+      "all": "Todas",
+      "sortRoom": "La habitación",
+      "sortWall": "Paredes",
+      "sortOther": "Otros",
+      "wholeRoom": "Toda la habitación",
+      "counter": "{{n}} de {{total}}",
+      "prev": "Instrucción anterior",
+      "next": "Instrucción siguiente"
+    }
   },
   "teamWorker": {
     "workers": "Trabajadores",

@@ -8389,7 +8389,17 @@
     "tasksEyebrow": "ARBETEN",
     "noRoomHeading": "Inte i ett särskilt rum",
     "planNoteWallIn": "Vägg i {{room}}",
-    "wholeJobHeading": "Hela jobbet"
+    "wholeJobHeading": "Hela jobbet",
+    "lap": {
+      "all": "Alla",
+      "sortRoom": "Rummet",
+      "sortWall": "Väggar",
+      "sortOther": "Övrigt",
+      "wholeRoom": "Hela rummet",
+      "counter": "{{n}} av {{total}}",
+      "prev": "Föregående instruktion",
+      "next": "Nästa instruktion"
+    }
   },
   "teamWorker": {
     "workers": "Arbetare",

@@ -8389,7 +8389,17 @@
     "tasksEyebrow": "TASKS",
     "noRoomHeading": "Not in a particular room",
     "planNoteWallIn": "Wall in {{room}}",
-    "wholeJobHeading": "The whole job"
+    "wholeJobHeading": "The whole job",
+    "lap": {
+      "all": "All",
+      "sortRoom": "The room",
+      "sortWall": "Walls",
+      "sortOther": "Other",
+      "wholeRoom": "Whole room",
+      "counter": "{{n}} of {{total}}",
+      "prev": "Previous instruction",
+      "next": "Next instruction"
+    }
   },
   "teamWorker": {
     "workers": "Workers",

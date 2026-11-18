@@ -8019,7 +8019,17 @@
     "tasksEyebrow": "TRAVAUX",
     "noRoomHeading": "Pas dans une pièce précise",
     "planNoteWallIn": "Mur dans {{room}}",
-    "wholeJobHeading": "Tout le chantier"
+    "wholeJobHeading": "Tout le chantier",
+    "lap": {
+      "all": "Toutes",
+      "sortRoom": "La pièce",
+      "sortWall": "Murs",
+      "sortOther": "Autre",
+      "wholeRoom": "Toute la pièce",
+      "counter": "{{n}} sur {{total}}",
+      "prev": "Instruction précédente",
+      "next": "Instruction suivante"
+    }
   },
   "teamWorker": {
     "workers": "Ouvriers",
