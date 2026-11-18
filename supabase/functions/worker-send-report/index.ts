@@ -31,6 +31,8 @@ const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
 const RATE_LIMIT_SCOPE = "worker-send-report";
+/** Photos in one report: the sheet suggests one and lets him add a few; the server takes no more. */
+const MAX_PHOTOS = 5;
 // One tier in practice: with trustJwt = false every caller counts as anon.
 const RATE_LIMIT_TIERS = { anon: 120, authenticated: 120 };
 
@@ -374,8 +376,11 @@ serve(async (req) => {
 
     let text = String(form.get("text") ?? "").trim();
     const rawTaskId = (form.get("taskId") as string) || null;
-    const photoFile = form.get("photo") as File | null;
+    // Up to MAX_PHOTOS photos, each under the field "photo" (one report, one line in the thread).
+    const photoFiles = form.getAll("photo").filter((f): f is File => f instanceof File && f.size > 0).slice(0, MAX_PHOTOS);
     const voiceFile = form.get("voice") as File | null;
+    // Sent from "Fråga": a question owes an answer whether or not it has a question mark (beslut 18 nov § 9).
+    const asked = String(form.get("ask") ?? "") === "true";
 
     // What the worker ticked. Always believed — a person who ticked "Klart"
     // said so, and no parser gets to disagree.
@@ -392,7 +397,7 @@ serve(async (req) => {
 
     if (
       !confirmReportId &&
-      !text && !photoFile && !voiceFile && !explicit.done &&
+      !text && photoFiles.length === 0 && !voiceFile && !explicit.done &&
       explicit.progress == null && explicit.hours == null && explicit.purchases.length === 0
     ) {
       return jsonResponse({ error: "Nothing to send" }, 400, req);
@@ -613,8 +618,8 @@ serve(async (req) => {
     const reportId = report.id;
 
     // ---- Photo ----
-    let photoRow: { id: string; url: string; caption: string | null } | null = null;
-    if (photoFile) {
+    const photoRows: { id: string; url: string; caption: string | null }[] = [];
+    for (const photoFile of photoFiles) {
       const ext = (photoFile.name?.split(".").pop() || "jpg").toLowerCase();
       const path = `projects/${author.projectId}/${taskId ? "task" : "project"}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await sb.storage
@@ -625,30 +630,31 @@ serve(async (req) => {
         });
       if (upErr) {
         console.error("Photo upload error:", upErr);
-      } else {
-        const { data: inserted, error: photoErr } = await sb
-          .from("photos")
-          .insert({
-            url: path,
-            linked_to_type: taskId ? "task" : "project",
-            linked_to_id: taskId || author.projectId,
-            uploaded_by_user_id: author.authorProfileId,
-            caption: author.displayName,
-            // Only a completion claim documents finished work. Anything else is
-            // context for what is being said, never proof the job is done.
-            kind: part("done") ? "after" : "during",
-            source: "worker",
-            mime_type: photoFile.type || "image/jpeg",
-          })
-          .select("id, url, caption")
-          .single();
-        if (photoErr) console.error("Photo insert error:", photoErr);
-        else photoRow = inserted;
+        continue;
       }
+      const { data: inserted, error: photoErr } = await sb
+        .from("photos")
+        .insert({
+          url: path,
+          linked_to_type: taskId ? "task" : "project",
+          linked_to_id: taskId || author.projectId,
+          uploaded_by_user_id: author.authorProfileId,
+          caption: author.displayName,
+          // Only a completion claim documents finished work. Anything else is
+          // context for what is being said, never proof the job is done.
+          kind: part("done") ? "after" : "during",
+          source: "worker",
+          mime_type: photoFile.type || "image/jpeg",
+        })
+        .select("id, url, caption")
+        .single();
+      if (photoErr) console.error("Photo insert error:", photoErr);
+      else photoRows.push(inserted);
     }
+    const photoRow = photoRows[0] ?? null;
 
     // ---- The words, as a comment ----
-    const questionPart = part("question");
+    const questionPart = asked || !!part("question");
     const intent = questionPart ? "fraga" : part("done") ? "klart" : part("purchase") ? "behover" : "info";
     const content = text || (voiceUrl ? "🎤" : photoRow ? "📷" : "");
 
@@ -668,7 +674,7 @@ serve(async (req) => {
         // The field talks to the BUILDER, not to the builder's customer.
         visible_to_client: false,
         report_id: reportId,
-        images: photoRow ? [{ id: photoRow.id, url: photoRow.url, caption: photoRow.caption }] : undefined,
+        images: photoRows.length ? photoRows.map((r) => ({ id: r.id, url: r.url, caption: r.caption })) : undefined,
       })
       .select("id")
       .single();

@@ -8398,7 +8398,45 @@
       "wholeRoom": "Hela rummet",
       "counter": "{{n}} av {{total}}",
       "prev": "Föregående instruktion",
-      "next": "Nästa instruktion"
+      "next": "Nästa instruktion",
+      "ask": "Fråga om det här"
+    },
+    "send": {
+      "askTitle": "Fråga",
+      "report": "Rapportera",
+      "reportTitle": "Läget",
+      "askSub": "Firman får frågan och svarar här.",
+      "reportSub": "Ett av dem räcker.",
+      "photoHint": "Ett foto, om du vill",
+      "morePhoto": "Ett foto till",
+      "removePhoto": "Ta bort fotot",
+      "addPhoto": "Foto",
+      "hours": "Timmar i dag",
+      "lessHours": "Färre timmar",
+      "moreHours": "Fler timmar",
+      "reportPlaceholder": "Skriv eller prata, om du vill",
+      "askPlaceholder": "Skriv eller prata",
+      "stopRecording": "Sluta spela in",
+      "recording": "Spelar in {{time}}",
+      "voiceKept": "Röstmeddelande {{time}}, skickas med",
+      "removeVoice": "Ta bort",
+      "material": "Material som behövs",
+      "materialWhat": "Vad, t.ex. målartejp",
+      "materialAmount": "Hur många",
+      "removeRow": "Ta bort raden",
+      "send": "Skicka",
+      "sendReport": "Skicka lägesrapport",
+      "sent": "Skickat",
+      "sentDone": "Skickat som klart. Firman tittar och godkänner.",
+      "done": "Arbetet är klart",
+      "doneTitleJob": "Är {{job}} klart?",
+      "doneTitle": "Vilket arbete är klart?",
+      "doneBody": "Firman tittar och godkänner. Det du fyllt i följer med.",
+      "doneYes": "Ja, skicka som klart",
+      "doneNo": "Inte än",
+      "about": "Om: {{label}}",
+      "aboutRemove": "Inte om den här saken",
+      "waitingFrom": "{{name}} skrev · {{time}}"
     }
   },
   "teamWorker": {
@@ -10071,7 +10109,14 @@
     "reviewApproved": "Arbetet är klart",
     "reviewNotYet": "Arbetet är tillbaka som pågående",
     "settledDay": "Senaste dygnet · inget att göra",
-    "yesterday": "i går"
+    "yesterday": "i går",
+    "iBuy": "Jag köper",
+    "iBuyReply": "Jag köper {{name}}.",
+    "buyYourself": "Köp själv",
+    "buyYourselfReply": "Köp {{name}} själv och fota kvittot.",
+    "reply": "Svara",
+    "sendAndDecline": "Skicka och avslå",
+    "sendAndApprove": "Skicka och godkänn"
   },
   "reverseCharge": {
     "toggle": "Omvänd betalningsskyldighet",
@@ -11685,5 +11730,13 @@
     "needWho": "Skriv namn och telefon eller e-post",
     "sameAsBefore": "{{name}} fick samma jobb för mindre än en timme sedan. Skicka igen?",
     "sendAgain": "Skicka ändå"
+  },
+  "workerTalk": {
+    "sub": "Allt ni sagt om hans jobb. Skriv på svenska, han läser på sitt språk.",
+    "empty": "Inget sagt än.",
+    "you": "Du",
+    "firmOnly": "Bara firman",
+    "placeholder": "Skriv till {{name}}",
+    "loadFailed": "Kunde inte läsa samtalet"
   }
 }

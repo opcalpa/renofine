@@ -42,6 +42,8 @@ interface RoomObjectViewsProps {
   wholePlan?: boolean;
   /** The room's name, the first word of an instruction's way ("Kök › Diskmaskin"). */
   roomName?: string | null;
+  /** The job a question asked from an instruction lands on. */
+  askTaskId?: string | null;
 }
 
 export function RoomObjectViews({
@@ -58,6 +60,7 @@ export function RoomObjectViews({
   className,
   wholePlan = false,
   roomName = null,
+  askTaskId = null,
 }: RoomObjectViewsProps) {
   const { t } = useTranslation();
   const planHasRoom = usePlanHasRoom(highlightRoomId);
@@ -134,6 +137,8 @@ export function RoomObjectViews({
         </div>
       )}
 
+      {/* One drawing, not two: the full-screen button sits on the plan it opens (beslut 18 nov § 5). */}
+      <div className="relative">
       {((planHasRoom && highlightRoomId) || (wholePlan && planExists)) && (
         <button
           type="button"
@@ -148,7 +153,7 @@ export function RoomObjectViews({
               })
             )
           }
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border text-sm font-medium"
+          className="absolute left-2 top-2 z-10 flex h-10 items-center gap-1.5 rounded-lg border bg-background/95 px-3 text-sm font-medium"
           data-testid="worker-open-plan"
         >
           <MapIcon className="h-4 w-4" />
@@ -180,6 +185,7 @@ export function RoomObjectViews({
           className={className}
         />
       )}
+      </div>
 
       {lapMode && (
         <InstructionLap
@@ -194,6 +200,7 @@ export function RoomObjectViews({
           onIndex={setLapIndex}
           original={original}
           onToggleOriginal={translated ? () => setOriginal((o) => !o) : null}
+          askTaskId={askTaskId}
         />
       )}
 

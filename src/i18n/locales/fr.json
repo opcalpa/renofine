@@ -8028,7 +8028,45 @@
       "wholeRoom": "Toute la pièce",
       "counter": "{{n}} sur {{total}}",
       "prev": "Instruction précédente",
-      "next": "Instruction suivante"
+      "next": "Instruction suivante",
+      "ask": "Demander à ce sujet"
+    },
+    "send": {
+      "askTitle": "Demander",
+      "report": "Signaler",
+      "reportTitle": "Avancement",
+      "askSub": "L’entreprise reçoit la question et répond ici.",
+      "reportSub": "Un seul suffit.",
+      "photoHint": "Une photo, si tu veux",
+      "morePhoto": "Encore une photo",
+      "removePhoto": "Supprimer la photo",
+      "addPhoto": "Photo",
+      "hours": "Heures aujourd’hui",
+      "lessHours": "Moins d’heures",
+      "moreHours": "Plus d’heures",
+      "reportPlaceholder": "Écris ou parle, si tu veux",
+      "askPlaceholder": "Écris ou parle",
+      "stopRecording": "Arrêter l’enregistrement",
+      "recording": "Enregistrement {{time}}",
+      "voiceKept": "Message vocal {{time}}, envoyé avec",
+      "removeVoice": "Supprimer",
+      "material": "Matériel nécessaire",
+      "materialWhat": "Quoi, p. ex. ruban de masquage",
+      "materialAmount": "Combien",
+      "removeRow": "Supprimer la ligne",
+      "send": "Envoyer",
+      "sendReport": "Envoyer l’avancement",
+      "sent": "Envoyé",
+      "sentDone": "Envoyé comme terminé. L’entreprise vérifie et valide.",
+      "done": "Le travail est terminé",
+      "doneTitleJob": "{{job}} est terminé ?",
+      "doneTitle": "Quel travail est terminé ?",
+      "doneBody": "L’entreprise vérifie et valide. Ce que tu as rempli est joint.",
+      "doneYes": "Oui, envoyer comme terminé",
+      "doneNo": "Pas encore",
+      "about": "À propos : {{label}}",
+      "aboutRemove": "Pas à ce sujet",
+      "waitingFrom": "{{name}} a écrit · {{time}}"
     }
   },
   "teamWorker": {
@@ -9555,5 +9593,22 @@
     "needWho": "Saisissez un nom et un téléphone ou un e-mail",
     "sameAsBefore": "{{name}} a reçu le même travail il y a moins d'une heure. L'envoyer à nouveau ?",
     "sendAgain": "Envoyer quand même"
+  },
+  "fieldInbox": {
+    "iBuy": "J’achète",
+    "iBuyReply": "J’achète {{name}}.",
+    "buyYourself": "Achète-le toi-même",
+    "buyYourselfReply": "Achète {{name}} toi-même et photographie le reçu.",
+    "reply": "Répondre",
+    "sendAndDecline": "Envoyer et refuser",
+    "sendAndApprove": "Envoyer et valider"
+  },
+  "workerTalk": {
+    "sub": "Tout ce qui a été dit sur son travail. Écris dans ta langue, il lit dans la sienne.",
+    "empty": "Rien de dit pour l’instant.",
+    "you": "Toi",
+    "firmOnly": "Entreprise seulement",
+    "placeholder": "Écrire à {{name}}",
+    "loadFailed": "Impossible de charger la conversation"
   }
 }

@@ -8028,7 +8028,45 @@
       "wholeRoom": "Toda la habitación",
       "counter": "{{n}} de {{total}}",
       "prev": "Instrucción anterior",
-      "next": "Instrucción siguiente"
+      "next": "Instrucción siguiente",
+      "ask": "Preguntar sobre esto"
+    },
+    "send": {
+      "askTitle": "Preguntar",
+      "report": "Informar",
+      "reportTitle": "Avance",
+      "askSub": "La empresa recibe la pregunta y responde aquí.",
+      "reportSub": "Basta con uno.",
+      "photoHint": "Una foto, si quieres",
+      "morePhoto": "Otra foto",
+      "removePhoto": "Quitar la foto",
+      "addPhoto": "Foto",
+      "hours": "Horas hoy",
+      "lessHours": "Menos horas",
+      "moreHours": "Más horas",
+      "reportPlaceholder": "Escribe o habla, si quieres",
+      "askPlaceholder": "Escribe o habla",
+      "stopRecording": "Dejar de grabar",
+      "recording": "Grabando {{time}}",
+      "voiceKept": "Mensaje de voz {{time}}, se envía con lo demás",
+      "removeVoice": "Quitar",
+      "material": "Material necesario",
+      "materialWhat": "Qué, p. ej. cinta de pintor",
+      "materialAmount": "Cuántos",
+      "removeRow": "Quitar la fila",
+      "send": "Enviar",
+      "sendReport": "Enviar avance",
+      "sent": "Enviado",
+      "sentDone": "Enviado como terminado. La empresa revisa y aprueba.",
+      "done": "El trabajo está terminado",
+      "doneTitleJob": "¿Está terminado {{job}}?",
+      "doneTitle": "¿Qué trabajo está terminado?",
+      "doneBody": "La empresa revisa y aprueba. Lo que rellenaste se envía también.",
+      "doneYes": "Sí, enviar como terminado",
+      "doneNo": "Todavía no",
+      "about": "Sobre: {{label}}",
+      "aboutRemove": "No es sobre esto",
+      "waitingFrom": "{{name}} escribió · {{time}}"
     }
   },
   "teamWorker": {
@@ -9555,5 +9593,22 @@
     "needWho": "Escribe un nombre y un teléfono o correo",
     "sameAsBefore": "{{name}} recibió el mismo trabajo hace menos de una hora. ¿Enviarlo de nuevo?",
     "sendAgain": "Enviar de todos modos"
+  },
+  "fieldInbox": {
+    "iBuy": "Lo compro yo",
+    "iBuyReply": "Compro {{name}}.",
+    "buyYourself": "Cómpralo tú",
+    "buyYourselfReply": "Compra {{name}} tú y fotografía el recibo.",
+    "reply": "Responder",
+    "sendAndDecline": "Enviar y rechazar",
+    "sendAndApprove": "Enviar y aprobar"
+  },
+  "workerTalk": {
+    "sub": "Todo lo dicho sobre su trabajo. Escribe en tu idioma, él lee en el suyo.",
+    "empty": "Nada dicho todavía.",
+    "you": "Tú",
+    "firmOnly": "Solo la empresa",
+    "placeholder": "Escribir a {{name}}",
+    "loadFailed": "No se pudo cargar la conversación"
   }
 }

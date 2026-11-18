@@ -8028,7 +8028,45 @@
       "wholeRoom": "Ganzer Raum",
       "counter": "{{n}} von {{total}}",
       "prev": "Vorherige Anweisung",
-      "next": "Nächste Anweisung"
+      "next": "Nächste Anweisung",
+      "ask": "Dazu fragen"
+    },
+    "send": {
+      "askTitle": "Fragen",
+      "report": "Melden",
+      "reportTitle": "Stand",
+      "askSub": "Die Firma bekommt die Frage und antwortet hier.",
+      "reportSub": "Eins davon reicht.",
+      "photoHint": "Ein Foto, wenn du willst",
+      "morePhoto": "Noch ein Foto",
+      "removePhoto": "Foto entfernen",
+      "addPhoto": "Foto",
+      "hours": "Stunden heute",
+      "lessHours": "Weniger Stunden",
+      "moreHours": "Mehr Stunden",
+      "reportPlaceholder": "Schreiben oder sprechen, wenn du willst",
+      "askPlaceholder": "Schreiben oder sprechen",
+      "stopRecording": "Aufnahme stoppen",
+      "recording": "Aufnahme {{time}}",
+      "voiceKept": "Sprachnachricht {{time}}, wird mitgeschickt",
+      "removeVoice": "Entfernen",
+      "material": "Benötigtes Material",
+      "materialWhat": "Was, z. B. Malerkrepp",
+      "materialAmount": "Wie viele",
+      "removeRow": "Zeile entfernen",
+      "send": "Senden",
+      "sendReport": "Stand senden",
+      "sent": "Gesendet",
+      "sentDone": "Als fertig gesendet. Die Firma prüft und gibt frei.",
+      "done": "Die Arbeit ist fertig",
+      "doneTitleJob": "Ist {{job}} fertig?",
+      "doneTitle": "Welche Arbeit ist fertig?",
+      "doneBody": "Die Firma prüft und gibt frei. Was du ausgefüllt hast, geht mit.",
+      "doneYes": "Ja, als fertig senden",
+      "doneNo": "Noch nicht",
+      "about": "Zu: {{label}}",
+      "aboutRemove": "Nicht dazu",
+      "waitingFrom": "{{name}} schrieb · {{time}}"
     }
   },
   "teamWorker": {
@@ -9555,5 +9593,22 @@
     "needWho": "Name und Telefon oder E-Mail eingeben",
     "sameAsBefore": "{{name}} hat denselben Auftrag vor weniger als einer Stunde bekommen. Erneut senden?",
     "sendAgain": "Trotzdem senden"
+  },
+  "fieldInbox": {
+    "iBuy": "Ich kaufe es",
+    "iBuyReply": "Ich kaufe {{name}}.",
+    "buyYourself": "Selbst kaufen",
+    "buyYourselfReply": "Kauf {{name}} selbst und fotografiere den Beleg.",
+    "reply": "Antworten",
+    "sendAndDecline": "Senden und ablehnen",
+    "sendAndApprove": "Senden und freigeben"
+  },
+  "workerTalk": {
+    "sub": "Alles, was zu seiner Arbeit gesagt wurde. Schreib in deiner Sprache, er liest in seiner.",
+    "empty": "Noch nichts gesagt.",
+    "you": "Du",
+    "firmOnly": "Nur die Firma",
+    "placeholder": "An {{name}} schreiben",
+    "loadFailed": "Gespräch konnte nicht geladen werden"
   }
 }

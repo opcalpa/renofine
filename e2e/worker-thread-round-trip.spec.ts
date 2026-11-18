@@ -71,6 +71,8 @@ test("the builder's answer reaches the worker under the question", async ({ page
 
   const worker = await browser.newPage();
   await worker.goto(`/w/${token}`);
+  // The conversation lives behind Fråga at the bottom (beslut 18 nov § 2).
+  await worker.getByTestId('worker-open-ask').click({ timeout: 25000 });
   const entry = worker.getByTestId('worker-thread').locator('li').filter({ hasText: stamp });
   await expect(entry).toBeVisible({ timeout: 25000 });
   await expect(entry.getByTestId('worker-thread-reply')).toContainText('Marek');
@@ -108,4 +110,26 @@ test('"gotowe" with no task asks which; the builder approves or sends it back fr
   } finally {
     await rest(`tasks?id=eq.${vvs.id}`, { method: 'PATCH', body: JSON.stringify({ status: vvs.status, progress: vvs.progress }) });
   }
+});
+
+test('material from the field: "Jag köper" approves it and tells the worker in the same conversation', async ({ page, browser }) => {
+  const { token, rest } = await firmSession(page);
+  const stamp = `e2e-${Date.now()}`;
+  await report(token, { text: `Målartejp ${stamp}`, purchaseItems: JSON.stringify([{ name: `Målartejp ${stamp}`, quantity: 3 }]) });
+
+  await page.goto(`/projects/${PROJECT_ID}`);
+  const inbox = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Från fältet' }) });
+  const card = inbox.locator('div').filter({ hasText: stamp }).filter({ has: page.getByTestId('field-purchase-i-buy') }).last();
+  await expect(card).toBeVisible({ timeout: 25000 });
+  await card.getByTestId('field-purchase-i-buy').click();
+  await expect
+    .poll(async () => ((await rest(`materials?select=status&name=ilike.*${stamp}*`)) as { status: string }[])[0]?.status, { timeout: 15000 })
+    .toBe('approved');
+
+  const worker = await browser.newPage();
+  await worker.goto(`/w/${token}`);
+  await worker.getByTestId('worker-open-ask').click({ timeout: 25000 });
+  const entry = worker.getByTestId('worker-thread').locator('li').filter({ hasText: stamp });
+  await expect(entry.getByTestId('worker-thread-reply')).toContainText(/Jag köper|Kupię|Kupuję|I'll buy/i, { timeout: 25000 });
+  await worker.close();
 });

@@ -8,6 +8,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORK_CATEGORY_LABEL_KEYS } from "@/lib/workCategories";
 import { lapSorts, type Lap } from "./lapEntries";
+import { useWorkerSend } from "./workerSendStore";
 
 interface Props {
   laps: Lap[];
@@ -19,10 +20,13 @@ interface Props {
   onIndex: (index: number) => void;
   original: boolean;
   onToggleOriginal: (() => void) | null;
+  /** The job a question about this instruction lands on, when the card knows it. */
+  askTaskId?: string | null;
 }
 
-export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, original, onToggleOriginal }: Props) {
+export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, original, onToggleOriginal, askTaskId = null }: Props) {
   const { t } = useTranslation();
+  const openAsk = useWorkerSend((s) => s.openAsk);
   const shown = sort === "all" ? laps : laps.filter((l) => l.sort === sort);
   if (shown.length === 0) return null;
   const at = Math.min(index, shown.length - 1);
@@ -45,12 +49,12 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
   return (
     <div className="space-y-3 rounded-lg border px-3 py-3" data-testid="worker-instruction-lap">
       <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1 truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="min-w-0 flex-1 truncate text-[13px] font-semibold uppercase tracking-wide text-foreground">
           <button type="button" className="uppercase text-primary underline underline-offset-2" onClick={() => onSort("all")} data-testid="worker-lap-room">
             {room}
           </button>
           <span aria-hidden="true"> › </span>
-          <span className="text-foreground">{thing}</span>
+          <span>{thing}</span>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -70,7 +74,7 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
         </DropdownMenu>
       </div>
 
-      <p className="whitespace-pre-wrap text-base leading-relaxed" data-testid="worker-lap-text">
+      <p className="whitespace-pre-wrap text-lg leading-relaxed" data-testid="worker-lap-text">
         {(original && lap.original) || lap.text}
       </p>
 
@@ -78,7 +82,15 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
         <button type="button" onClick={() => step(-1)} aria-label={t("worker.lap.prev", "Föregående instruktion")} className="flex h-11 w-11 items-center justify-center rounded-lg border bg-background" disabled={shown.length < 2}>
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <span className="text-sm tabular-nums" data-testid="worker-lap-counter">
+        <button
+          type="button"
+          onClick={() => openAsk({ label: `${room} › ${thing}`, taskId: askTaskId })}
+          className="min-h-11 px-1 text-[15px] text-primary underline underline-offset-4"
+          data-testid="worker-lap-ask"
+        >
+          {t("worker.lap.ask", "Fråga om det här")}
+        </button>
+        <span className="text-[15px] tabular-nums" data-testid="worker-lap-counter">
           {t("worker.lap.counter", "{{n}} av {{total}}", { n: at + 1, total: shown.length })}
         </span>
         <button type="button" onClick={() => step(1)} aria-label={t("worker.lap.next", "Nästa instruktion")} className="flex h-11 w-11 items-center justify-center rounded-lg border bg-background" disabled={shown.length < 2} data-testid="worker-lap-next">

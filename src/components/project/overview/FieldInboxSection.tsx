@@ -27,6 +27,7 @@ import { useCurrentProfileId } from "@/hooks/useCurrentProfileId";
 import { formatCurrency } from "@/lib/currency";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { notifyCommentsChanged } from "@/lib/commentsChanged";
+import { WorkerConversationSheet } from "./WorkerConversationSheet";
 
 /**
  * "Från fältet" — the builder's inbox for what has stopped somebody on site.
@@ -134,6 +135,8 @@ export function FieldInboxSection({
   const [filter, setFilter] = useState<Filter>("all");
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
+  // One conversation per person: the name on a card opens everything said on his jobs (beslut 18 nov § 15).
+  const [talkTo, setTalkTo] = useState<string | null>(null);
   const [showOriginal, setShowOriginal] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -212,14 +215,38 @@ export function FieldInboxSection({
     [profileId, projectId, removePart, reload, t, trackAnswered]
   );
 
+  /**
+   * The answer to a material line IS the approval (beslut-fable-2026-11-18-hantverkarens-sida § 17): "Jag köper"
+   * and "Köp själv" approve it, "Nej" declines it, and every one of them goes back to the worker as a line in
+   * the same conversation, under what he sent.
+   */
   const decidePurchase = useCallback(
-    async (part: FieldInboxPart, decision: "approved" | "declined", createdAt: string) => {
+    async (
+      part: FieldInboxPart,
+      decision: "approved" | "declined",
+      createdAt: string,
+      card: { textId: string | null; taskId: string | null },
+      reply: string
+    ) => {
       if (!part.purchase) return;
       setBusy(part.id);
       const { error } = await supabase
         .from("materials")
         .update({ status: decision })
         .eq("id", part.purchase.materialId);
+      if (!error && reply && profileId) {
+        const { error: replyError } = await supabase.from("comments").insert({
+          content: reply,
+          parent_comment_id: card.textId,
+          task_id: card.taskId,
+          project_id: projectId,
+          created_by_user_id: profileId,
+          is_resolved: true,
+          visible_to_client: false,
+        });
+        if (replyError) console.error("Failed to tell the worker:", replyError);
+        else notifyCommentsChanged(card.taskId);
+      }
       setBusy(null);
       if (error) {
         console.error("Failed to decide purchase:", error);
@@ -228,6 +255,8 @@ export function FieldInboxSection({
       }
       trackAnswered("purchase", createdAt, decision);
       removePart(part.id);
+      setReplyingTo(null);
+      setReplyText("");
       toast.success(
         decision === "approved"
           ? t("fieldInbox.purchaseApproved", "Inköpet godkänt")
@@ -235,7 +264,7 @@ export function FieldInboxSection({
       );
       void reload();
     },
-    [removePart, reload, t, trackAnswered]
+    [profileId, projectId, removePart, reload, t, trackAnswered]
   );
 
   /**
@@ -415,7 +444,14 @@ export function FieldInboxSection({
               </div>
               <div className="shrink-0 text-right">
                 {card.authorName && (
-                  <div className="text-[13px] font-medium">{card.authorName}</div>
+                  <button
+                    type="button"
+                    onClick={() => setTalkTo(card.authorName)}
+                    className="text-left text-[13px] font-medium underline-offset-2 hover:underline"
+                    data-testid="field-open-worker-talk"
+                  >
+                    {card.authorName}
+                  </button>
                 )}
                 <div
                   className={`rf-num mt-0.5 text-xs ${
@@ -530,23 +566,82 @@ export function FieldInboxSection({
                       ) : null}
                       <span className={p.priceTotal ? "" : "ml-auto"}>{waitInRow(index)}</span>
                     </div>
+                    {replyingTo === part.id ? (
+                      <div className="flex w-full flex-col gap-2">
+                        <textarea
+                          value={replyText}
+                          onChange={(e) => setReplyText(e.target.value)}
+                          rows={2}
+                          autoFocus
+                          placeholder={t("fieldInbox.replyPlaceholder", "Skriv ditt svar…")}
+                          className="w-full resize-none rounded-[10px] border border-[var(--rf-hairline)] bg-[var(--rf-paper-2)] p-3 text-sm outline-none focus:border-[var(--rf-green)]"
+                        />
+                        <div className="flex flex-wrap gap-2 md:justify-end">
+                          <button
+                            type="button"
+                            disabled={disabled || !replyText.trim()}
+                            onClick={() => void decidePurchase(part, "declined", card.createdAt, card, replyText.trim())}
+                            className={btnSecondary}
+                          >
+                            {t("fieldInbox.sendAndDecline", "Skicka och avslå")}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={disabled || !replyText.trim()}
+                            onClick={() => void decidePurchase(part, "approved", card.createdAt, card, replyText.trim())}
+                            className={btnPrimary}
+                          >
+                            <Send className="h-4 w-4" />
+                            {t("fieldInbox.sendAndApprove", "Skicka och godkänn")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplyingTo(null);
+                              setReplyText("");
+                            }}
+                            className={btnSecondary}
+                          >
+                            {t("common.cancel", "Avbryt")}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
                     <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
                       <button
                         type="button"
                         disabled={disabled}
-                        onClick={() => void decidePurchase(part, "approved", card.createdAt)}
+                        onClick={() =>
+                          void decidePurchase(part, "approved", card.createdAt, card, t("fieldInbox.iBuyReply", "Jag köper {{name}}.", { name: p.name }))
+                        }
                         className={`${btnPrimary} col-span-2 md:col-span-1`}
+                        data-testid="field-purchase-i-buy"
                       >
                         <Check className="h-4 w-4" />
-                        {t("fieldInbox.approvePurchase", "Godkänn inköpet")}
+                        {t("fieldInbox.iBuy", "Jag köper")}
                       </button>
                       <button
                         type="button"
                         disabled={disabled}
-                        onClick={() => void decidePurchase(part, "declined", card.createdAt)}
+                        onClick={() =>
+                          void decidePurchase(part, "approved", card.createdAt, card, t("fieldInbox.buyYourselfReply", "Köp {{name}} själv och fota kvittot.", { name: p.name }))
+                        }
                         className={btnSecondary}
+                        data-testid="field-purchase-buy-yourself"
                       >
-                        {t("common.no", "Nej")}
+                        {t("fieldInbox.buyYourself", "Köp själv")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => {
+                          setReplyingTo(part.id);
+                          setReplyText("");
+                        }}
+                        className={btnSecondary}
+                        data-testid="field-purchase-reply"
+                      >
+                        {t("fieldInbox.reply", "Svara")}
                       </button>
                       {onNavigateToPurchases && (
                         <button
@@ -558,6 +653,7 @@ export function FieldInboxSection({
                         </button>
                       )}
                     </div>
+                    )}
                   </div>
                 );
               }
@@ -756,6 +852,7 @@ export function FieldInboxSection({
           </div>
         </div>
       )}
+      <WorkerConversationSheet projectId={projectId} workerName={talkTo} onOpenChange={(open) => !open && setTalkTo(null)} />
     </section>
   );
 }

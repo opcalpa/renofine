@@ -185,6 +185,7 @@ export function RoomInstructionCard({
             className="rounded-lg border"
             wholePlan={room.wholePlan}
             roomName={room.name}
+            askTaskId={room.tasks.length === 1 ? room.tasks[0].id : null}
           />
         )}
 

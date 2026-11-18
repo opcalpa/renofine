@@ -8398,7 +8398,45 @@
       "wholeRoom": "Whole room",
       "counter": "{{n}} of {{total}}",
       "prev": "Previous instruction",
-      "next": "Next instruction"
+      "next": "Next instruction",
+      "ask": "Ask about this"
+    },
+    "send": {
+      "askTitle": "Ask",
+      "report": "Report",
+      "reportTitle": "Progress",
+      "askSub": "The firm gets your question and answers here.",
+      "reportSub": "Any one of them is enough.",
+      "photoHint": "A photo, if you like",
+      "morePhoto": "One more photo",
+      "removePhoto": "Remove the photo",
+      "addPhoto": "Photo",
+      "hours": "Hours today",
+      "lessHours": "Fewer hours",
+      "moreHours": "More hours",
+      "reportPlaceholder": "Write or speak, if you like",
+      "askPlaceholder": "Write or speak",
+      "stopRecording": "Stop recording",
+      "recording": "Recording {{time}}",
+      "voiceKept": "Voice message {{time}}, sent along",
+      "removeVoice": "Remove",
+      "material": "Material needed",
+      "materialWhat": "What, e.g. masking tape",
+      "materialAmount": "How many",
+      "removeRow": "Remove the row",
+      "send": "Send",
+      "sendReport": "Send progress report",
+      "sent": "Sent",
+      "sentDone": "Sent as done. The firm checks and approves.",
+      "done": "The work is done",
+      "doneTitleJob": "Is {{job}} done?",
+      "doneTitle": "Which job is done?",
+      "doneBody": "The firm checks and approves. What you filled in goes along.",
+      "doneYes": "Yes, send as done",
+      "doneNo": "Not yet",
+      "about": "About: {{label}}",
+      "aboutRemove": "Not about this",
+      "waitingFrom": "{{name}} wrote · {{time}}"
     }
   },
   "teamWorker": {
@@ -10071,7 +10109,14 @@
     "reviewApproved": "The work is done",
     "reviewNotYet": "The work is back in progress",
     "settledDay": "Last 24 hours · nothing to do",
-    "yesterday": "yesterday"
+    "yesterday": "yesterday",
+    "iBuy": "I'll buy it",
+    "iBuyReply": "I'll buy {{name}}.",
+    "buyYourself": "Buy it yourself",
+    "buyYourselfReply": "Buy {{name}} yourself and photograph the receipt.",
+    "reply": "Reply",
+    "sendAndDecline": "Send and decline",
+    "sendAndApprove": "Send and approve"
   },
   "reverseCharge": {
     "toggle": "Reverse charge (construction)",
@@ -11685,5 +11730,13 @@
     "needWho": "Write a name and a phone or email",
     "sameAsBefore": "{{name}} got the same job less than an hour ago. Send it again?",
     "sendAgain": "Send anyway"
+  },
+  "workerTalk": {
+    "sub": "Everything said about their work. Write in your language; they read it in theirs.",
+    "empty": "Nothing said yet.",
+    "you": "You",
+    "firmOnly": "Firm only",
+    "placeholder": "Write to {{name}}",
+    "loadFailed": "Couldn't load the conversation"
   }
 }

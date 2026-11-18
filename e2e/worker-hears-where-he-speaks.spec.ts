@@ -72,10 +72,13 @@ test.describe('The worker hears where he speaks', () => {
     try {
       const worker = await ctx.newPage();
       await worker.goto(`/w/${token}`);
+      // What the firm said since his last visit stands on top; a tap opens the conversation (beslut 18 nov § 3).
+      const waiting = worker.getByTestId('worker-waiting-row');
+      await expect(waiting).toBeVisible({ timeout: 45_000 });
+      await expect(waiting).toContainText(`Kom 07 i morgon ${stamp}`);
+      await waiting.click();
       const thread = worker.getByTestId('worker-thread');
-      await expect(thread).toBeVisible({ timeout: 45_000 });
-      // No click on the view toggle: the room view is what he lands on.
-      await expect(worker.getByTestId('worker-view-toggle').getByRole('button', { pressed: true })).toContainText(/Rum|Rooms/);
+      await expect(thread).toBeVisible();
       const line = thread.getByTestId('worker-thread-builder').filter({ hasText: `Kom 07 i morgon ${stamp}` });
       await expect(line).toBeVisible();
       await expect(line.getByTestId('worker-thread-new')).toBeVisible();
@@ -83,8 +86,11 @@ test.describe('The worker hears where he speaks', () => {
       await expect(thread.locator('h2')).toContainText(/1 (ny|new)/);
       await expect(worker.getByText(`Kunden betalar sent ${stamp}`)).toHaveCount(0);
 
-      // Next visit: he has been here, so nothing is new.
+      // Next visit: he has been here, so nothing is new and nothing waits on top.
       await worker.reload();
+      await expect(worker.getByTestId('worker-open-ask')).toBeVisible({ timeout: 45_000 });
+      await expect(worker.getByTestId('worker-waiting-row')).toHaveCount(0);
+      await worker.getByTestId('worker-open-ask').click();
       await expect(thread.getByTestId('worker-thread-builder').first()).toBeVisible({ timeout: 45_000 });
       await expect(thread.getByTestId('worker-thread-new')).toHaveCount(0);
     } finally {

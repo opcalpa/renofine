@@ -298,6 +298,7 @@ export function WorkerTaskCard({
                 wallNotes={wallNotes}
                 planNotes={task.room.planNotes}
                 roomName={task.room.name}
+                askTaskId={task.id}
                 wholePlan={!task.roomId && !!task.room.wholePlan}
                 ceilingHeightMm={ceilingH}
                 token={token}

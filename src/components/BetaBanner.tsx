@@ -32,7 +32,7 @@ export function BetaBanner() {
   const fullScreenPlanner = params.get("tab") === "spaceplanner" && params.get("subtab") === "floorplan";
   // The start page carries "Publik beta" as a label by the logo: asking for feedback before anyone has tried
   // anything was noise (startsidan mot ett syfte, 16 nov).
-  if (!isLoaded || isDismissed || pathname === "/" || pathname.startsWith("/embed/") || fullScreenPlanner) {
+  if (!isLoaded || isDismissed || pathname === "/" || pathname.startsWith("/embed/") || pathname.startsWith("/w/") || fullScreenPlanner) {
     return null;
   }
 

@@ -9,9 +9,11 @@ import { WorkerTaskCard, type WorkerTask } from "@/components/worker/WorkerTaskC
 import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
 import { SwipeableRoomInstructions, groupWorkerTasksByRoom } from "@/components/room-instructions";
 import { WorkerPurchaseRequestDialog } from "@/components/worker/WorkerPurchaseRequestDialog";
-import { WorkerComposer } from "@/components/worker/WorkerComposer";
-import { MyHoursCard, type MyHoursEntry } from "@/components/worker/MyHoursCard";
-import { MyThreadCard, type ThreadEntry } from "@/components/worker/MyThreadCard";
+import type { MyHoursEntry } from "@/components/worker/MyHoursCard";
+import type { ThreadEntry } from "@/components/worker/MyThreadCard";
+import { WorkerSendSheet } from "@/components/worker/WorkerSendSheet";
+import { WorkerBottomBar } from "@/components/worker/WorkerBottomBar";
+import { WorkerWaitingRow, newFromFirm } from "@/components/worker/WorkerWaitingRow";
 import { WorkerPlanSheet } from "@/components/worker/WorkerPlanSheet";
 import { useWorkerPlan } from "@/components/worker/workerPlanStore";
 import type { ShapeRow } from "@/components/floormap/utils/shapeRow";
@@ -101,6 +103,10 @@ export default function WorkerView() {
   const roomInstructions = useMemo(
     () => (data?.tasks ? groupWorkerTasksByRoom(data.tasks) : []),
     [data?.tasks]
+  );
+  const firmNews = useMemo(
+    () => newFromFirm(data?.thread ?? [], data?.previousVisitAt ?? null),
+    [data?.thread, data?.previousVisitAt]
   );
 
   useEffect(() => {
@@ -316,7 +322,9 @@ export default function WorkerView() {
           {token && (
             <WorkerLanguageSelector token={token} onChange={(code) => void loadWorkerData(code)} />
           )}
-          {/* View toggle: how the instructions are laid out, never whether a message shows. */}
+          {/* View toggle: how the instructions are laid out, never whether a message shows. Only when the
+              two views differ: one job reads the same either way (beslut 18 nov § 7). */}
+          {data.tasks.length > 1 && (
           <div className="flex rounded-md border bg-muted/30 p-0.5" data-testid="worker-view-toggle">
             {([
               ["rooms", Layers, t("worker.viewRooms", "Rooms")],
@@ -334,8 +342,12 @@ export default function WorkerView() {
               </button>
             ))}
           </div>
+          )}
         </div>
       </header>
+
+      {/* What the firm said since he was here last: on top, gone when there is nothing (beslut 18 nov § 3). */}
+      {token && <WorkerWaitingRow lines={firmNews} />}
 
       {/* Welcome message from the inviter — auto-translated to the worker's
           language when available, with a toggle to see the original. */}
@@ -360,96 +372,6 @@ export default function WorkerView() {
               </button>
             )}
           </div>
-        </div>
-      )}
-
-      {/* "I have read the job."
-          Opened is not read, and read is not understood — which matters most
-          exactly here, where the instruction is in a language the reader
-          learned second. One tap, never blocking: the job is readable either
-          way, and a worker who ignores this loses nothing. */}
-      {token && !data.acknowledgedAt && !acknowledged && (data.welcomeMessage || data.tasks.length > 0) && (
-        <div className="max-w-lg mx-auto px-4 pt-3">
-          <button
-            type="button"
-            disabled={acknowledging}
-            onClick={async () => {
-              setAcknowledging(true);
-              try {
-                const { error } = await supabase.functions.invoke("worker-acknowledge", {
-                  body: { token },
-                });
-                if (error) throw error;
-                setAcknowledged(true);
-                analytics.capture(AnalyticsEvents.WORKER_ACKNOWLEDGED, {
-                  language: data.language,
-                });
-              } catch (err) {
-                console.error("Acknowledge failed:", err);
-                toast.error(t("common.error", "Kunde inte skicka"));
-              } finally {
-                setAcknowledging(false);
-              }
-            }}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 text-sm font-medium disabled:opacity-60"
-          >
-            <Check className="h-4 w-4" />
-            {t("worker.acknowledge", "Jag har läst jobbet")}
-          </button>
-        </div>
-      )}
-
-      {token && (data.acknowledgedAt || acknowledged) && (
-        <div className="max-w-lg mx-auto px-4 pt-3">
-          <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-            <Check className="h-3.5 w-3.5" />
-            {t("worker.acknowledged", "Du har bekräftat jobbet")}
-          </p>
-        </div>
-      )}
-
-      {/* The composer — one place to say anything, with the four-way choice.
-          It sits ABOVE the task list because a photo of the brushes is more
-          often what the worker opened the link to send than a checklist tick. */}
-      {token && (
-        <div className="max-w-lg mx-auto px-4 pt-3">
-          <WorkerComposer
-            token={token}
-            tasks={data.tasks.map((task) => ({ id: task.id, title: task.title }))}
-            canCreatePurchases={data.canCreatePurchases !== false}
-            onSent={loadWorkerData}
-          />
-        </div>
-      )}
-
-      {/* Everything said about the job, both ways, newest first: the one place he hears, whatever view is
-          below (beslut-fable-2026-11-08-hantverkaren-hor § 1). */}
-      {token && data.thread && data.thread.length > 0 && (
-        <div className="max-w-lg mx-auto px-4 pt-2">
-          <MyThreadCard entries={data.thread} previousVisitAt={data.previousVisitAt} />
-        </div>
-      )}
-
-      {/* What the worker reported, read back. Directly under the composer so
-          the answer to "did that go through?" is on the same screen as the
-          question. */}
-      {token && data.myHours && data.myHours.length > 0 && (
-        <div className="max-w-lg mx-auto px-4 pt-2">
-          <MyHoursCard entries={data.myHours} />
-        </div>
-      )}
-
-      {/* Logging a receipt with an amount is bookkeeping, not field talk — it
-          keeps its own form. The nine-field "Be om inköp" request path is gone;
-          the composer's 🛒 replaces it. */}
-      {data.canLogReceipts && token && (
-        <div className="max-w-lg mx-auto px-4 pt-2 flex justify-end">
-          <WorkerPurchaseRequestDialog
-            token={token}
-            tasks={data.tasks.map((task) => ({ id: task.id, title: task.title }))}
-            canCreatePurchases={false}
-            canLogReceipts={true}
-          />
         </div>
       )}
 
@@ -501,10 +423,84 @@ export default function WorkerView() {
         </main>
       )}
 
+      {/* "I have read the job." After the instructions: one acknowledges having read, not before (beslut 18 nov § 4).
+          Opened is not read, and read is not understood — which matters most
+          exactly here, where the instruction is in a language the reader
+          learned second. One tap, never blocking: the job is readable either
+          way, and a worker who ignores this loses nothing. */}
+      {token && !data.acknowledgedAt && !acknowledged && (data.welcomeMessage || data.tasks.length > 0) && (
+        <div className="max-w-lg mx-auto px-4 pt-3">
+          <button
+            type="button"
+            disabled={acknowledging}
+            onClick={async () => {
+              setAcknowledging(true);
+              try {
+                const { error } = await supabase.functions.invoke("worker-acknowledge", {
+                  body: { token },
+                });
+                if (error) throw error;
+                setAcknowledged(true);
+                analytics.capture(AnalyticsEvents.WORKER_ACKNOWLEDGED, {
+                  language: data.language,
+                });
+              } catch (err) {
+                console.error("Acknowledge failed:", err);
+                toast.error(t("common.error", "Kunde inte skicka"));
+              } finally {
+                setAcknowledging(false);
+              }
+            }}
+            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 text-sm font-medium disabled:opacity-60"
+          >
+            <Check className="h-4 w-4" />
+            {t("worker.acknowledge", "Jag har läst jobbet")}
+          </button>
+        </div>
+      )}
+
+      {token && (data.acknowledgedAt || acknowledged) && (
+        <div className="max-w-lg mx-auto px-4 pt-3">
+          <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+            <Check className="h-3.5 w-3.5" />
+            {t("worker.acknowledged", "Du har bekräftat jobbet")}
+          </p>
+        </div>
+      )}
+
+      {/* Logging a receipt with an amount is bookkeeping, not field talk — it
+          keeps its own form. The nine-field "Be om inköp" request path is gone;
+          the composer's 🛒 replaces it. */}
+      {data.canLogReceipts && token && (
+        <div className="max-w-lg mx-auto px-4 pt-2 flex justify-end">
+          <WorkerPurchaseRequestDialog
+            token={token}
+            tasks={data.tasks.map((task) => ({ id: task.id, title: task.title }))}
+            canCreatePurchases={false}
+            canLogReceipts={true}
+          />
+        </div>
+      )}
+
       {/* Footer */}
-      <footer className="text-center py-6 text-xs text-muted-foreground/50">
+      <footer className="text-center pt-6 pb-28 text-xs text-muted-foreground/50">
         {t("worker.poweredBy", "Powered by Renofine")}
       </footer>
+
+      {token && (
+        <>
+          <WorkerBottomBar newCount={firmNews.length} />
+          <WorkerSendSheet
+            token={token}
+            tasks={data.tasks.map((task) => ({ id: task.id, title: task.title }))}
+            canCreatePurchases={data.canCreatePurchases !== false}
+            thread={data.thread ?? []}
+            previousVisitAt={data.previousVisitAt ?? null}
+            myHours={data.myHours ?? []}
+            onSent={loadWorkerData}
+          />
+        </>
+      )}
     </div>
   );
 }
