@@ -898,6 +898,11 @@ instruktionen (aldrig bakom en knapp); det han säger ligger bakom EN rad fäst 
 snabbvalen och Meddelanden; ett nytt svar står överst och försvinner när det är tomt; "Jag har läst jobbet" efter
 sista lappen; en ritning i stället för tre; 18 px text, 48 px tryckytor; beta-raden bort på länken. Ändrar 8 nov § 1
 (samtalet flyttar från sidans topp till arket). Går FÖRE steg 2–6 ovan. Nästa: rita på canvasen, sedan Carls ja.
+Tillägg samma dag (dokumentets § 9–18): två verb, Fråga och Rapportera; rapporten är allt valfritt (1–3 foton,
+timmar, en rad, klart-bock); ett samtal per person; material är en rad i Fråga och firmans svar (Jag köper / Köp
+själv / Svara) är godkännandet. Kod i dag: förfrågan blir materialrad `submitted`, godkänns i Inköp
+(PurchaseRequestsTab handleApproval), antalet syns på Översikt; ingen lista per person finns. Ritat 18 nov på
+canvasen, rad 2 (Andrej första skärmen, Rapportera, Fråga med material, Carls samtal med Andrej). Väntar på Carls ja.
 ---
 id: instruktion-pa-telefonen-2026-11-16
 status: todo
