@@ -801,12 +801,15 @@ de på för planen. Samma i väggvyn för objektet på väggen.
 
 ---
 id: instruktioner-en-lista-tva-linser-2026-11-18
-status: todo
+status: doing
 priority: P1
 tags: [instruktioner, floorplanner, mobil, worker, pelare-smart, carl-request, forslag-forst]
 created: 2026-11-18
+owner: renofine-3f [1c6b07]
+claimed: 2026-11-18 14:57
 ---
 ## Rummets instruktioner: en lista, två linser (hela rummet / det markerade), bläddra på telefonen
+Rör: BACKLOG.md, Design-canvas (artifact), scripts/atlas/
 
 Carl 18 nov: ett kök kan ha många instruktioner. Han vill överblicka vilka sorter som finns, svepa mellan dem, se
 väggfärg och accentfärger med kod och märke, och se allt samlat på rummet men också per bänkskiva eller väggyta, utan
@@ -877,6 +880,13 @@ språk; vilken vägg avgörs av planens markering och fotot med markering. Eget 
 **End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
 sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
 
+
+### Läge 2026-11-18 (renofine-3f, arbetshästen)
+Mätt i dag (hantverkarlänk Blindtest A, 360 px): instruktionerna ligger på andra skärmen under skrivrutan, en platt
+lista för hela jobbet ("Vägg i Vardagsrum: …" två gånger, vilken vägg syns inte), planen markerar bara objekt, färgkoden
+är text. Ukrainska länken (Oleksandr, Lind) har ingen ritning alls. Förslaget ritat på Renofines förslags-canvas
+https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37: Andrej 360 px ukrainska (klickbar), Carl telefon, Carl dator
+(listan med lins och sorter, Vem ser vad), QR valfritt (en rad under Vem ser vad, inget annat). Väntar på Carls ja.
 ---
 id: instruktion-pa-telefonen-2026-11-16
 status: todo
