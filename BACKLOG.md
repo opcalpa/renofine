@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: bildatlas-onboarding-2026-11-17
-status: doing
+status: todo
 priority: P1
 tags: [onboarding, ux, verktyg, carl-request, omdomesmodellen-forst]
 created: 2026-11-17
 updated: 2026-11-17
-owner: renofine-3f [1c6b07]
-claimed: 2026-11-17 11:22
 ---
 ## Bildatlas: varje väg in i appen som en remsa skärmbilder, omritad av ett skript
-Rör: scripts/atlas/, BACKLOG.md
 
 Carl 17 nov: hur många frågor och val möter en ny användare, och hur långt är det till ett färdigplanerat projekt?
 Idé: en stor karta med skärmbilder av appens delar och lägen, så man scrollar i stället för att klicka igenom allt.
@@ -61,6 +58,10 @@ när testaren vill ha något sparat. Byggt lokalt: har gästen filer i Nytt proj
 Provat på telefon lokalt (+atlasGast3, projekt ff9c23e3): filen ligger i projektets Filer. Väntar på Carls prov före push.
 Sett på vägen: mäklarbilden lästes inte som plan på telefon ("Hittade inget"), "Fler i hushållet?" lägger sig över
 projektet direkt efter Skapa.
+
+### Läge 2026-11-18
+Steg 3 (domen över onboardingen på omdömesmodellen) och steg 4 (behålla eller släppa atlasen efter två veckor) kvar. Mejlfrågan vid Skapa (b2789956) byggd lokalt, opushad, väntar på Carls prov.
+
 
 ---
 id: kilen-instruktion-pa-bild-2026-11-11
@@ -801,15 +802,12 @@ de på för planen. Samma i väggvyn för objektet på väggen.
 
 ---
 id: instruktioner-en-lista-tva-linser-2026-11-18
-status: doing
+status: todo
 priority: P1
 tags: [instruktioner, floorplanner, mobil, worker, pelare-smart, carl-request, forslag-forst]
 created: 2026-11-18
-owner: renofine-3f [1c6b07]
-claimed: 2026-11-18 14:57
 ---
 ## Rummets instruktioner: en lista, två linser (hela rummet / det markerade), bläddra på telefonen
-Rör: BACKLOG.md, Design-canvas (artifact), scripts/atlas/
 
 Carl 18 nov: ett kök kan ha många instruktioner. Han vill överblicka vilka sorter som finns, svepa mellan dem, se
 väggfärg och accentfärger med kod och märke, och se allt samlat på rummet men också per bänkskiva eller väggyta, utan
@@ -915,6 +913,10 @@ instruktion, och mellan instruktioner (då byts bilden). Finns i dag: väggvyns 
 lappar, instruktionsfoton med markeringar (worker_invite_instruction_images), rummets förebilder.
 Inte gjort: ångra efter skicka (fanns i gamla skrivrutan), 0 %-raden bara med checklista, rumsnamnet ur översättningen,
 Vem ser vad som ingång till samtalet, svep. Före push: Carls prov, golden, deploy:fn worker-send-report.
+
+### Läge 2026-11-18
+Allt byggt lokalt, INTE pushat. Före push: Carls prov på localhost (mejlfrågan, lappen med bilder, Fråga/Rapportera, Jag köper, foton i ritverktygets Instruktion), npm run test:golden, deploy av worker-send-report och get-worker-data (npm run deploy:fn -- <namn>), git push, verifiera CF. Kvar efter: Kulör som egen lapp med färgruta/märke, börja på hantverkarens sort, datorns lista med lins, Vem ser vad, QR (valfri), ångra efter skicka.
+
 ---
 id: instruktion-pa-telefonen-2026-11-16
 status: todo
