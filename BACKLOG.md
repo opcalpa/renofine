@@ -802,7 +802,7 @@ de på för planen. Samma i väggvyn för objektet på väggen.
 ---
 id: instruktioner-en-lista-tva-linser-2026-11-18
 status: todo
-priority: P2
+priority: P1
 tags: [instruktioner, floorplanner, mobil, worker, pelare-smart, carl-request, forslag-forst]
 created: 2026-11-18
 ---
@@ -848,6 +848,17 @@ i marginalen) visas som i dag.
   i lappen, aldrig från skärmkanten (Androids bakåtgest). En fråga om en instruktion går till jobbets tråd.
 - Öppet, inte avgjort: ska Andrej kunna bocka av en instruktion som gjord? Ingen lässtatus (beslut 6 nov) talar emot.
 **Prov före "klart":** tre bildremsor med atlas-skriptet: dator 1440, telefon 390 svenska, hantverkarlänk 360 px ukrainska.
+**Måttstocken (Carl 18 nov):** hantverkarens vy är en av appens viktigaste delar och är Kilen (kort kilen-instruktion-pa-
+bild-2026-11-11). Den ska slå Google Translate plus SMS och att Carl står på plats och pekar på väggen och färgburken.
+Lappen ska alltså göra pekandet:
+1. Vilken vägg: planen markerar ytan, och ett foto av väggen följer med när det finns.
+2. Vilken burk: färgruta, koden i stor stil, märke, glans, antal lager, foto av etiketten. Skärmen ska gå att hålla upp
+   i färgbutiken.
+3. Ett tryck från ett SMS till rätt lapp på hans språk: ingen inloggning, ingen app, inget språkval, ingen översikt först.
+4. Frågan tillbaka är lättare än ett SMS: text, röst eller foto på ukrainska, knuten till saken, svenska hos Carl.
+5. Inget går förlorat i översättningen: koder och mått ordagrant, originalet ett tryck bort.
+**Beviset** är Kilens steg 3: Carl kör ett riktigt måleri med Andrej via länken i stället för att peka, och räknar hur
+många gånger Andrej ändå måste fråga eller ringa. Först: mät Andrejs väg i dag (länk, ukrainska, 360 px) med atlas-skriptet.
 **End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
 sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
 
