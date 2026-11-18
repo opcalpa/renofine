@@ -859,6 +859,11 @@ Lappen ska alltså göra pekandet:
 5. Inget går förlorat i översättningen: koder och mått ordagrant, originalet ett tryck bort.
 **Beviset** är Kilens steg 3: Carl kör ett riktigt måleri med Andrej via länken i stället för att peka, och räknar hur
 många gånger Andrej ändå måste fråga eller ringa. Först: mät Andrejs väg i dag (länk, ukrainska, 360 px) med atlas-skriptet.
+**Rikta telefonen mot väggen (Carls fråga 18 nov, dom samma dag): inte AR nu.** Förankrade lappar i rummet kräver en
+installerad app (ARKit/ARCore) eller WebXR, som saknas på iPhone; GPS och kompass räcker inte inomhus på väggnivå, och en
+nyspacklad vit vägg går inte att känna igen. Fel vägg utpekad är dyrare än ingen. Det som ger samma känsla på varje
+telefon utan app: en QR-lapp per rum vid dörren, utskriven ur appen, som öppnar rummets instruktioner på hans sort och
+språk; vilken vägg avgörs av planens markering och fotot med markering. Eget steg efter beviset med Andrej, inte före.
 **End user:** målaren öppnar köket, trycker Kulör och ser tre färger med kod och märke; snickaren sveper sig igenom
 sina fem punkter och ser på ritningen vilken sak varje punkt gäller.
 
