@@ -74,6 +74,30 @@ Ett jobb har sex steg, och bara två slags tal: det som någon väntar på, och 
 
 Det här är vår bild av hur ett jobb går till, inte mätt. Beviset är Carls riktiga måleri med Andrej.
 
+## Tillägg 2 samma dag: ett samtal per person, och material är en rad i det (Carl)
+
+Carl: "vill inte komplicera med många olika sorters chattdialoger gentemot samma person", och Andrej ska löpande
+kunna be om målartejp, penslar, spackel.
+
+14. **Hantverkaren har ETT samtal med firman och väljer aldrig tråd.** Adressen i databasen är fortfarande arbetet
+    (6 nov, `comments.task_id`): raden hamnar på arbetet vars lapp han står på, annars på jobbet. Det är vår sak, inte
+    hans.
+15. **Firman läser samma samtal per person.** "Andrej": alla rader över hans arbeten i en lista, arbetets namn på
+    varje rad. En lins över samma rader, ingen ny tråd och inget nytt bord. Öppnas från raden i Från fältet och från
+    personen under Vem ser vad. Arbetskortets tråd står kvar som den är: samma rader, sedda per arbete.
+16. **Material är en rad i samtalet som går att svara på med en knapp.** I Fråga-arket: "+ Material som behövs", en
+    rad per sak: vad och hur många, i egna ord ("målartejp 3 rullar"), foto av burken eller etiketten om han vill.
+    Inget pris, ingen leverantör, inget artikelnummer.
+17. **Godkännandet är svaret, och inköpet uppstår av svaret.** Hos firman står raden överst som väntar med tre svar:
+    "Jag köper" (skapar inköpet på arbetet, så inget material blir föräldralöst), "Köp själv" (han köper och fotar
+    kvittot, om länken tillåter det) och "Svara". Svaret går tillbaka som en rad i samma samtal: "Marek köper".
+    Ingen egen godkännandekö, ingen egen dialog: den nuvarande Beställ-dialogen går upp i arket.
+18. **Tre saker går att säga, två verb räcker:** Rapportera (ingen väntar) och Fråga (någon väntar; material är en
+    fråga med en lista i).
+
+Inte läst än: hur dagens Beställ-förfrågan godkänns hos firman (`WorkerPurchaseRequestDialog`, `can_create_purchases`)
+och om en lista per person redan finns. Det är första steget i bygget.
+
 ## Det här ändrar i 8 nov
 
 § 1 sa: samtalet står "under sin skrivruta, över instruktionerna". Stället är fortfarande ett och detsamma, men det
