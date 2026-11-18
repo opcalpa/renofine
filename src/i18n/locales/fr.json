@@ -8028,8 +8028,7 @@
       "wholeRoom": "Toute la pièce",
       "counter": "{{n}} sur {{total}}",
       "prev": "Instruction précédente",
-      "next": "Instruction suivante",
-      "ask": "Demander à ce sujet"
+      "next": "Instruction suivante"
     },
     "send": {
       "askTitle": "Demander",

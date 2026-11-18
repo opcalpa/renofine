@@ -158,11 +158,14 @@ export function RoomInstructionCard({
             )}
           </div>
         )}
-        {/* Progress bar */}
-        <div className="flex items-center gap-2.5 pt-1">
-          <Progress value={progressPct} className="flex-1 h-1.5" />
-          <span className="rf-num text-xs text-[var(--rf-fg-muted)]">{progressPct}%</span>
-        </div>
+        {/* Progress from the ticked checklist items only: without a checklist "0 %" says nothing a status does not
+            (beslut 18 nov § 6). Nobody drags a slider: the ticks are the progress. */}
+        {room.progress.fromChecklist && (
+          <div className="flex items-center gap-2.5 pt-1">
+            <Progress value={progressPct} className="flex-1 h-1.5" />
+            <span className="rf-num text-xs text-[var(--rf-fg-muted)]">{progressPct}%</span>
+          </div>
+        )}
       </div>
 
       {/* Floor plan + wall instruction views */}

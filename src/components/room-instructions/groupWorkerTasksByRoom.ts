@@ -92,6 +92,7 @@ export function groupWorkerTasksByRoom(
       progress: {
         completed: totalItems > 0 ? completedItems : completedTasks,
         total: totalItems > 0 ? totalItems : rtasks.length,
+        fromChecklist: totalItems > 0,
       },
     });
   }

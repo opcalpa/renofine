@@ -96,5 +96,6 @@ export interface RoomInstruction {
   planNotes?: PlanNote[];
   /** The tasks without a room are the whole job: their card shows the whole plan. */
   wholePlan?: boolean;
-  progress: { completed: number; total: number };
+  /** fromChecklist: counted from ticked checklist items; otherwise from finished jobs, and not shown as a bar. */
+  progress: { completed: number; total: number; fromChecklist?: boolean };
 }

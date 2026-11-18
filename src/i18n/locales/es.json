@@ -8028,8 +8028,7 @@
       "wholeRoom": "Toda la habitación",
       "counter": "{{n}} de {{total}}",
       "prev": "Instrucción anterior",
-      "next": "Instrucción siguiente",
-      "ask": "Preguntar sobre esto"
+      "next": "Instrucción siguiente"
     },
     "send": {
       "askTitle": "Preguntar",

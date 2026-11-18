@@ -4,7 +4,7 @@
  * and one pair of arrows goes to the next. The arrows always show: a swipe from the edge is Android's back.
  */
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, MessageSquare } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORK_CATEGORY_LABEL_KEYS } from "@/lib/workCategories";
 import { lapSorts, type Lap } from "./lapEntries";
@@ -85,10 +85,11 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
         <button
           type="button"
           onClick={() => openAsk({ label: `${room} › ${thing}`, taskId: askTaskId })}
-          className="min-h-11 px-1 text-[15px] text-primary underline underline-offset-4"
+          className="flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-medium text-primary"
           data-testid="worker-lap-ask"
         >
-          {t("worker.lap.ask", "Fråga om det här")}
+          <MessageSquare className="h-4 w-4" />
+          {t("worker.send.askTitle", "Fråga")}
         </button>
         <span className="text-[15px] tabular-nums" data-testid="worker-lap-counter">
           {t("worker.lap.counter", "{{n}} av {{total}}", { n: at + 1, total: shown.length })}

@@ -8398,8 +8398,7 @@
       "wholeRoom": "Hela rummet",
       "counter": "{{n}} av {{total}}",
       "prev": "Föregående instruktion",
-      "next": "Nästa instruktion",
-      "ask": "Fråga om det här"
+      "next": "Nästa instruktion"
     },
     "send": {
       "askTitle": "Fråga",

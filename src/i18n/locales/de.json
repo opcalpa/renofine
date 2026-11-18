@@ -8028,8 +8028,7 @@
       "wholeRoom": "Ganzer Raum",
       "counter": "{{n}} von {{total}}",
       "prev": "Vorherige Anweisung",
-      "next": "Nächste Anweisung",
-      "ask": "Dazu fragen"
+      "next": "Nächste Anweisung"
     },
     "send": {
       "askTitle": "Fragen",

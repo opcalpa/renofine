@@ -1259,8 +1259,7 @@
       "wholeRoom": "Kogu tuba",
       "counter": "{{n}} / {{total}}",
       "prev": "Eelmine juhis",
-      "next": "Järgmine juhis",
-      "ask": "Küsi selle kohta"
+      "next": "Järgmine juhis"
     },
     "send": {
       "askTitle": "Küsi",

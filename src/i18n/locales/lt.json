@@ -1261,8 +1261,7 @@
       "wholeRoom": "Visas kambarys",
       "counter": "{{n}} iš {{total}}",
       "prev": "Ankstesnė instrukcija",
-      "next": "Kita instrukcija",
-      "ask": "Klausti apie tai"
+      "next": "Kita instrukcija"
     },
     "send": {
       "askTitle": "Klausti",

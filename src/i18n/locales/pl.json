@@ -5290,8 +5290,7 @@
       "wholeRoom": "Całe pomieszczenie",
       "counter": "{{n}} z {{total}}",
       "prev": "Poprzednia instrukcja",
-      "next": "Następna instrukcja",
-      "ask": "Zapytaj o to"
+      "next": "Następna instrukcja"
     },
     "send": {
       "askTitle": "Zapytaj",

@@ -8398,8 +8398,7 @@
       "wholeRoom": "Whole room",
       "counter": "{{n}} of {{total}}",
       "prev": "Previous instruction",
-      "next": "Next instruction",
-      "ask": "Ask about this"
+      "next": "Next instruction"
     },
     "send": {
       "askTitle": "Ask",

@@ -1260,8 +1260,7 @@
       "wholeRoom": "Toată camera",
       "counter": "{{n}} din {{total}}",
       "prev": "Instrucțiunea anterioară",
-      "next": "Instrucțiunea următoare",
-      "ask": "Întreabă despre asta"
+      "next": "Instrucțiunea următoare"
     },
     "send": {
       "askTitle": "Întreabă",
