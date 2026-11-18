@@ -126,6 +126,37 @@ och om en lista per person redan finns. Det är första steget i bygget.
     är och kan svara. Att appen känner igen material i fri text och föreslår en materialrad (fånga → föreslå →
     bekräfta) är ett senare steg, inte del av bygget.
 
+## Tillägg 6 samma dag: varje instruktion har sin bild (Carl: "en tydlig visuell guidning genom objektet")
+
+Carl: planen i utzoomat läge räcker inte; väggvyn med sina lappar och riktiga foton ska gå att se utan att lämna
+instruktionskortet och utan att gå in i ritverktyget. Underlag i koden: väggvyns minivy ritar bara väggar med objekt
+och i objektens skala, inte väggens sanna längd (`WallElevationMiniView.tsx`, Scale note); instruktionsfoton med
+markeringar finns per länk och arbete (`worker_invite_instruction_images`); rummets förebilder finns.
+
+26. **Lappen är en bild med text under, ett kort.** Miniplanen ovanför lappen går upp i lappen. Bilden väljs av vad
+    instruktionen sitter på, utan arbete för avsändaren:
+    - sak på en vägg: väggvyn av den väggen, beskuren kring saken, med höjdmåttet;
+    - en väggyta: väggvyn av hela väggen, med kulören eller bandet;
+    - sak på golvet eller rummet självt: planen beskuren till rummet, saken inringad, aldrig hela bostaden utzoomad;
+    - ett foto: fotot med sina numrerade markeringar.
+27. **Foton hör till instruktionen och går före ritade bilder.** Ägaren kan lägga ett eller flera foton på en
+    instruktion och välja vilken bild som visas först. Ordning när inget valts: ägarens foton, närbilden (väggvy
+    eller rumsutsnitt), sist "var i bostaden" (planen med rummet tänt).
+28. **Bilden hör till instruktionen, inte till personen.** En sanning att hålla efter; vem som ser vilken
+    instruktion styrs redan per person. Foton som skickats med ett jobb till en viss hantverkare (det som finns i
+    dag) blir egna lappar av sorten Foton för just honom.
+29. **Två svep på två ytor, aldrig på samma.** På bilden: nästa bild av samma instruktion, med prickar under som i
+    vilken bildvisare som helst, och bara när det finns fler än en. Pilarna "‹ 2 av 5 ›": nästa instruktion, och
+    bilden byts till den instruktionens första. Sista bilden rullar aldrig över till nästa instruktion.
+30. **Tryck på bilden förstorar just den bilden,** med nyp-zoom. Ritverktygets blad öppnas aldrig av sig självt;
+    "hela ritningen" finns kvar som ett val i den förstorade planbilden.
+31. **Jobb utan ritning fungerar likadant:** bilderna är foton (Kilens väg B).
+
+**Kräver nytt:** en väggvy ritad ur väggens sanna längd och rummets takhöjd, även för väggar utan objekt (i dag
+ritas bara väggar med objekt, i objektens skala). Det är det största bygget här.
+**Ordning:** (a) bild per instruktion ur ritningen (rumsutsnitt, väggvy kring saken), (b) foton som lappar och foton
+på instruktioner, (c) ägarens "visa först", (d) svep på bilden. Ritas som förslag först.
+
 ## Det här ändrar i 8 nov
 
 § 1 sa: samtalet står "under sin skrivruta, över instruktionerna". Stället är fortfarande ett och detsamma, men det
