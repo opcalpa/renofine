@@ -908,7 +908,7 @@ lapp, kvittens sist, beta-raden bort, växlaren bara vid fler jobb, Öppna ritni
 nederkanten (WorkerSendSheet), materialrader i båda, Arbetet är klart med bekräftelse, Från fältet: Jag köper / Köp
 själv / Svara (skicka och godkänn/avslå) med svaret som rad till hantverkaren, namnet öppnar samtalet per person
 (WorkerConversationSheet). Servern: flera foton, ask=true. e2e: två uppdaterade, en ny (Jag köper, rundresa).
-DÖMD 18 nov, beslutsdokumentets § 26–31 (varje instruktion har sin bild; två svep på två ytor). Reflektion parkerad för omdömesmodellen (Carl 18 nov): instruktionen ska vara en visuell guidning genom objektet
+DÖMD 18 nov, beslutsdokumentets § 26–31 (varje instruktion har sin bild; två svep på två ytor). Ritat 18 nov på canvasen, rad 3 (lappen med sin bild, förstoringen, Carls bilder med Visa först). Väntar på Carls ja. Reflektion parkerad för omdömesmodellen (Carl 18 nov): instruktionen ska vara en visuell guidning genom objektet
 utan att gå in i ritverktyget. Varje instruktion har sin bild: väggvyn med lapparna, ett utsnitt av planen, riktiga
 foton (ett eller flera), förvalt av den som delar ut till just den hantverkaren. Två svep: bilderna inom en
 instruktion, och mellan instruktioner (då byts bilden). Finns i dag: väggvyns minivy (WallElevationMiniView) med
