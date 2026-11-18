@@ -8028,7 +8028,14 @@
       "wholeRoom": "Toda la habitación",
       "counter": "{{n}} de {{total}}",
       "prev": "Instrucción anterior",
-      "next": "Instrucción siguiente"
+      "next": "Instrucción siguiente",
+      "sortPhotos": "Fotos",
+      "picPhoto": "Foto",
+      "picHome": "Dónde en la vivienda",
+      "picRoom": "La habitación",
+      "picWall": "Vista de la pared",
+      "enlarge": "Ver más grande",
+      "wholePlan": "Todo el plano"
     },
     "send": {
       "askTitle": "Preguntar",
@@ -9051,7 +9058,14 @@
     "purchaseAdded": "Añadido al presupuesto como compra planificada",
     "purchaseLinked": "Vinculado a la compra",
     "purchaseFailed": "No se pudo añadir la compra",
-    "runsInto": "Se mete {{mm}} mm en {{name}}"
+    "runsInto": "Se mete {{mm}} mm en {{name}}",
+    "photoFailed": "No se pudo guardar la foto",
+    "photoN": "Foto {{n}}",
+    "firstClose": "Plano de cerca",
+    "firstHome": "Dónde en la vivienda",
+    "removePhoto": "Quitar la foto",
+    "addPhoto": "Foto",
+    "showFirst": "El operario ve primero:"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm en esta estancia",

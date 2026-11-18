@@ -8028,7 +8028,14 @@
       "wholeRoom": "Toute la pièce",
       "counter": "{{n}} sur {{total}}",
       "prev": "Instruction précédente",
-      "next": "Instruction suivante"
+      "next": "Instruction suivante",
+      "sortPhotos": "Photos",
+      "picPhoto": "Photo",
+      "picHome": "Où dans le logement",
+      "picRoom": "La pièce",
+      "picWall": "Vue du mur",
+      "enlarge": "Agrandir",
+      "wholePlan": "Tout le plan"
     },
     "send": {
       "askTitle": "Demander",
@@ -9051,7 +9058,14 @@
     "purchaseAdded": "Ajouté au budget comme achat prévu",
     "purchaseLinked": "Lié à l'achat",
     "purchaseFailed": "Impossible d'ajouter l'achat",
-    "runsInto": "Empiète de {{mm}} mm sur {{name}}"
+    "runsInto": "Empiète de {{mm}} mm sur {{name}}",
+    "photoFailed": "La photo n’a pas pu être enregistrée",
+    "photoN": "Photo {{n}}",
+    "firstClose": "Plan en gros plan",
+    "firstHome": "Où dans le logement",
+    "removePhoto": "Supprimer la photo",
+    "addPhoto": "Photo",
+    "showFirst": "L’artisan voit d’abord :"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm dans cette pièce",

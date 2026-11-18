@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { PinnedImage, type ImagePin } from "@/components/shared/PinnedImage";
+import type { ImagePin } from "@/components/shared/PinnedImage";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -284,7 +284,8 @@ export function WorkerTaskCard({
       {((floorPlan && floorPlan.length > 0) ||
         scopedWallObjects.some((o) => o.roomId === task.roomId) ||
         (wallNotes || []).some((n) => n.roomId === task.roomId) ||
-        (wallSurfaces || []).some((s) => s.roomId === task.roomId)) &&
+        (wallSurfaces || []).some((s) => s.roomId === task.roomId) ||
+        (task.instructionImages?.length ?? 0) > 0) &&
         task.room && (
           <div className="px-4 pb-2">
             <div className="rounded-lg bg-muted/30 border p-2">
@@ -299,6 +300,8 @@ export function WorkerTaskCard({
                 planNotes={task.room.planNotes}
                 roomName={task.room.name}
                 askTaskId={task.id}
+                wallFinishes={wallFinishes}
+                jobPhotos={task.instructionImages}
                 wholePlan={!task.roomId && !!task.room.wholePlan}
                 ceilingHeightMm={ceilingH}
                 token={token}
@@ -354,35 +357,7 @@ export function WorkerTaskCard({
         </div>
       )}
 
-      {/* Instruction images (per-task, sent with the invite) */}
-      {task.instructionImages && task.instructionImages.length > 0 && (
-        <div className="px-4 pb-3 space-y-3">
-          <div className="flex items-center gap-2">
-            <Camera className="h-4 w-4 text-muted-foreground" />
-            <span className="text-xs font-medium text-muted-foreground">
-              {t("worker.instructionImages", "Instruktioner")}
-            </span>
-          </div>
-          <ul className="space-y-3">
-            {task.instructionImages.map((img, i) => (
-              <li key={i} className="rounded-lg border bg-card overflow-hidden">
-                <a href={img.url} target="_blank" rel="noopener noreferrer" className="block">
-                  <PinnedImage
-                    src={img.url}
-                    pins={img.pins}
-                    className={img.pins?.length ? "bg-muted" : "max-h-72 object-cover bg-muted"}
-                  />
-                </a>
-                {(img.translatedDescription || img.description) && (
-                  <p className="px-3 py-2 text-sm whitespace-pre-wrap text-foreground/90 border-t bg-muted/30">
-                    {img.translatedDescription || img.description}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {/* The job's photos are laps of their own in the instructions above (beslut 18 nov § 28). */}
 
       {/* Before-photos (reference images) */}
       {task.beforePhotos && task.beforePhotos.length > 0 && (

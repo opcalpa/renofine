@@ -8028,7 +8028,14 @@
       "wholeRoom": "Ganzer Raum",
       "counter": "{{n}} von {{total}}",
       "prev": "Vorherige Anweisung",
-      "next": "Nächste Anweisung"
+      "next": "Nächste Anweisung",
+      "sortPhotos": "Fotos",
+      "picPhoto": "Foto",
+      "picHome": "Wo in der Wohnung",
+      "picRoom": "Der Raum",
+      "picWall": "Wandansicht",
+      "enlarge": "Größer zeigen",
+      "wholePlan": "Die ganze Zeichnung"
     },
     "send": {
       "askTitle": "Fragen",
@@ -9051,7 +9058,14 @@
     "purchaseAdded": "Als geplanter Einkauf ins Budget gelegt",
     "purchaseLinked": "Mit dem Einkauf verknüpft",
     "purchaseFailed": "Einkauf konnte nicht hinzugefügt werden",
-    "runsInto": "Ragt {{mm}} mm in {{name}}"
+    "runsInto": "Ragt {{mm}} mm in {{name}}",
+    "photoFailed": "Das Foto konnte nicht gespeichert werden",
+    "photoN": "Foto {{n}}",
+    "firstClose": "Zeichnung nah",
+    "firstHome": "Wo in der Wohnung",
+    "removePhoto": "Foto entfernen",
+    "addPhoto": "Foto",
+    "showFirst": "Der Handwerker sieht zuerst:"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in diesem Raum",

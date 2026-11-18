@@ -56,6 +56,12 @@ interface RoomMiniMapProps {
   onPick?: (id: string) => void;
   /** Zoom buttons on the mini map; off when "Öppna ritningen" opens the full plan. */
   zoomControls?: boolean;
+  /** Frame the highlighted room, not the whole home: an instruction's picture (beslut 18 nov § 26). */
+  fitRoom?: boolean;
+  /** The trade filter chips over the map; off inside an instruction's picture. */
+  showFilters?: boolean;
+  /** Height of the picture in px. */
+  maxHeight?: number;
   className?: string;
 }
 
@@ -80,6 +86,9 @@ export function RoomMiniMap({
   focusId,
   onPick,
   zoomControls = true,
+  fitRoom = false,
+  showFilters = true,
+  maxHeight = 168,
   className,
 }: RoomMiniMapProps) {
   const validShapes = (shapes || []).filter(
@@ -118,7 +127,10 @@ export function RoomMiniMap({
 
   // Bounding box of shapes + object markers (so markers never clip).
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const shape of validShapes) {
+  const framed = fitRoom && validShapes.some((sh) => sh.roomId === highlightRoomId)
+    ? validShapes.filter((sh) => sh.roomId === highlightRoomId)
+    : validShapes;
+  for (const shape of framed) {
     for (const p of shape.points) {
       if (p.x < minX) minX = p.x;
       if (p.y < minY) minY = p.y;
@@ -155,7 +167,7 @@ export function RoomMiniMap({
 
   return (
     <div className="space-y-2">
-      {presentCategories.length > 1 && (
+      {showFilters && presentCategories.length > 1 && (
         <CategoryFilterChips
           categories={presentCategories}
           hidden={hiddenCategories}
@@ -170,7 +182,7 @@ export function RoomMiniMap({
         />
       )}
 
-      <ZoomPanSvg viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`} className={className} maxHeight={168} controls={zoomControls}>
+      <ZoomPanSvg viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`} className={className} maxHeight={maxHeight} controls={zoomControls}>
         {backgroundImage?.url && (
           <image
             href={backgroundImage.url}

@@ -1261,7 +1261,14 @@
       "wholeRoom": "Visas kambarys",
       "counter": "{{n}} iš {{total}}",
       "prev": "Ankstesnė instrukcija",
-      "next": "Kita instrukcija"
+      "next": "Kita instrukcija",
+      "sortPhotos": "Nuotraukos",
+      "picPhoto": "Nuotrauka",
+      "picHome": "Kur bute",
+      "picRoom": "Kambarys",
+      "picWall": "Sienos vaizdas",
+      "enlarge": "Rodyti didesnį",
+      "wholePlan": "Visas brėžinys"
     },
     "send": {
       "askTitle": "Klausti",

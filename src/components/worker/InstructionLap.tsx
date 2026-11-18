@@ -4,11 +4,12 @@
  * and one pair of arrows goes to the next. The arrows always show: a swipe from the edge is Android's back.
  */
 import { useTranslation } from "react-i18next";
-import { useEffect } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORK_CATEGORY_LABEL_KEYS } from "@/lib/workCategories";
-import { lapSorts, type Lap } from "./lapEntries";
+import { lapSorts, type Lap, type LapPicture } from "./lapEntries";
 import { useWorkerSend } from "./workerSendStore";
 
 interface Props {
@@ -23,10 +24,17 @@ interface Props {
   onToggleOriginal: (() => void) | null;
   /** The job a question about this instruction lands on, when the card knows it. */
   askTaskId?: string | null;
+  /** Draws one of the instruction's pictures; null when it cannot (no plan, no wall data). */
+  renderPicture?: (picture: LapPicture, big: boolean) => ReactNode | null;
+  /** "Hela ritningen" in an enlarged plan picture: the full plan, as a last resort. */
+  onWholePlan?: (roomId: string | null) => void;
 }
 
-export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, original, onToggleOriginal, askTaskId = null }: Props) {
+export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, original, onToggleOriginal, askTaskId = null, renderPicture, onWholePlan }: Props) {
   const { t } = useTranslation();
+  const [pic, setPic] = useState(0);
+  const [big, setBig] = useState(false);
+  const swipeFrom = useRef<number | null>(null);
   const setCurrent = useWorkerSend((s) => s.setCurrent);
   const shown = sort === "all" ? laps : laps.filter((l) => l.sort === sort);
   const at = Math.max(0, Math.min(index, shown.length - 1));
@@ -38,22 +46,88 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
         ? t("worker.lap.sortRoom", "Rummet")
         : s === "wall"
           ? t("worker.lap.sortWall", "Väggar")
+          : s === "photos"
+            ? t("worker.lap.sortPhotos", "Foton")
           : WORK_CATEGORY_LABEL_KEYS[s]
             ? t(WORK_CATEGORY_LABEL_KEYS[s])
             : t("worker.lap.sortOther", "Övrigt");
   const room = lap?.place ?? roomName ?? t("worker.planNoteRoom", "Rummet");
   const thing =
-    lap?.kind === "room" ? t("worker.lap.wholeRoom", "Hela rummet") : lap?.kind === "wall" ? t("worker.planNoteWall", "Vägg") : lap?.thing ?? "";
-  const step = (d: number) => onIndex((at + d + shown.length) % shown.length);
+    lap?.kind === "room" ? t("worker.lap.wholeRoom", "Hela rummet") : lap?.kind === "wall" ? t("worker.planNoteWall", "Vägg") : lap?.photo ? t("worker.lap.picPhoto", "Foto") : lap?.thing ?? "";
+  // A new instruction starts on its first picture (beslut 18 nov § 29).
+  const step = (d: number) => {
+    setPic(0);
+    onIndex((at + d + shown.length) % shown.length);
+  };
+  const pictures = (lap?.pictures ?? [])
+    .map((p) => ({ p, card: renderPicture?.(p, false) ?? null }))
+    .filter((x) => x.card !== null);
+  const picAt = Math.min(pic, Math.max(0, pictures.length - 1));
+  const current = pictures[picAt];
+  const pictureName = (p: LapPicture) =>
+    p.kind === "photo"
+      ? t("worker.lap.picPhoto", "Foto")
+      : p.kind === "home"
+        ? t("worker.lap.picHome", "Var i bostaden")
+        : p.kind === "room"
+          ? t("worker.lap.picRoom", "Rummet")
+          : t("worker.lap.picWall", "Väggvy");
   // Fråga at the bottom starts about the instruction on screen (Carl 18 nov: one Fråga, not two).
   const label = `${room} › ${thing}`;
   useEffect(() => {
     setCurrent({ label, taskId: askTaskId });
   }, [label, askTaskId, setCurrent]);
+  useEffect(() => setPic(0), [lap?.key]);
   if (!lap) return null;
 
   return (
-    <div className="space-y-3 rounded-lg border px-3 py-3" data-testid="worker-instruction-lap">
+    <div className="overflow-hidden rounded-xl border" data-testid="worker-instruction-lap">
+      {current && (
+        <div className="border-b bg-white">
+          <div
+            className="relative h-[210px] touch-pan-y"
+            onPointerDown={(e) => (swipeFrom.current = e.clientX)}
+            onPointerUp={(e) => {
+              const from = swipeFrom.current;
+              swipeFrom.current = null;
+              if (from === null || pictures.length < 2) return;
+              const dx = e.clientX - from;
+              // Swiping the picture moves among this instruction's pictures only, and never rolls over (§ 29).
+              if (dx < -40) setPic(Math.min(pictures.length - 1, picAt + 1));
+              if (dx > 40) setPic(Math.max(0, picAt - 1));
+            }}
+            data-testid="worker-lap-picture"
+          >
+            {current.card}
+            <span className="pointer-events-none absolute left-2 top-2 rounded-md border bg-white/90 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+              {pictureName(current.p)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setBig(true)}
+              aria-label={t("worker.lap.enlarge", "Visa större")}
+              className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-lg border bg-white/95"
+              data-testid="worker-lap-enlarge"
+            >
+              <Maximize2 className="h-4 w-4" />
+            </button>
+          </div>
+          {pictures.length > 1 && (
+            <div className="flex justify-center gap-1.5 py-2" data-testid="worker-lap-dots">
+              {pictures.map((x, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setPic(i)}
+                  aria-label={pictureName(x.p)}
+                  className={`h-2 w-2 rounded-full ${i === picAt ? "bg-foreground" : "bg-muted-foreground/40"}`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="space-y-3 px-3 py-3">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1 truncate text-[13px] font-semibold uppercase tracking-wide text-foreground">
           <button type="button" className="uppercase text-primary underline underline-offset-2" onClick={() => onSort("all")} data-testid="worker-lap-room">
@@ -101,6 +175,25 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
           {original ? t("worker.showTranslated", "Visa översatt") : t("worker.showOriginal", "Visa original")}
         </button>
       )}
+      </div>
+      <Dialog open={big && !!current} onOpenChange={setBig}>
+        <DialogContent size="4xl" className="gap-3 p-3 md:p-4">
+          <DialogTitle className="text-base font-medium">{`${room} › ${thing}`}</DialogTitle>
+          {current && <div className="h-[60vh] bg-white">{renderPicture?.(current.p, true)}</div>}
+          {current && (current.p.kind === "room" || current.p.kind === "home") && onWholePlan && (
+            <button
+              type="button"
+              onClick={() => {
+                setBig(false);
+                onWholePlan(current.p.kind === "room" || current.p.kind === "home" ? current.p.roomId : null);
+              }}
+              className="self-center text-sm underline underline-offset-4"
+            >
+              {t("worker.lap.wholePlan", "Hela ritningen")}
+            </button>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

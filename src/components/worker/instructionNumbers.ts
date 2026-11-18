@@ -13,6 +13,12 @@ export interface PlanNote {
   translatedText?: string | null;
   /** The room it is in, on a whole-job sheet where notes from every room stand in one list. */
   place?: string | null;
+  /** The room (rooms.id) and, for a wall's note, the wall's shape id: what the card's picture shows. */
+  roomId?: string | null;
+  wallId?: string | null;
+  /** The firm's photos on the note, and which picture shows first. */
+  instructionPhotos?: { url: string }[];
+  instructionFirst?: string;
 }
 
 export interface NumberedInstruction {

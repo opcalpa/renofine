@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { PinnedImage, type ImagePin } from "@/components/shared/PinnedImage";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -174,7 +173,8 @@ export function RoomInstructionCard({
           (floorPlanObjects || []).some((o) => o.roomId === room.id) ||
           (wallObjects || []).some((o) => o.roomId === room.id) ||
           (wallNotes || []).some((n) => n.roomId === room.id) ||
-          (wallSurfaces || []).some((s) => s.roomId === room.id)) && (
+          (wallSurfaces || []).some((s) => s.roomId === room.id) ||
+          room.tasks.some((tk) => tk.instructionImages.length > 0)) && (
           <RoomObjectViews
             shapes={floorPlanShapes || []}
             highlightRoomId={room.id}
@@ -189,6 +189,8 @@ export function RoomInstructionCard({
             wholePlan={room.wholePlan}
             roomName={room.name}
             askTaskId={room.tasks.length === 1 ? room.tasks[0].id : null}
+            wallFinishes={wallFinishes}
+            jobPhotos={room.tasks.flatMap((tk) => tk.instructionImages)}
           />
         )}
 
@@ -444,26 +446,7 @@ function TaskSection({
             <p className="text-xs text-muted-foreground pt-2 whitespace-pre-line">{task.description}</p>
           )}
 
-          {task.instructionImages.length > 0 && (
-            <div className="space-y-2 pt-1">
-              {task.instructionImages.map((img, i) => (
-                <div key={i} className="rounded-lg border bg-card overflow-hidden">
-                  <a href={img.url} target="_blank" rel="noopener noreferrer" className="block">
-                    <PinnedImage
-                      src={img.url}
-                      pins={img.pins}
-                      className={img.pins?.length ? "bg-muted" : "max-h-60 object-cover bg-muted"}
-                    />
-                  </a>
-                  {(img.translatedDescription || img.description) && (
-                    <p className="px-2.5 py-2 text-xs whitespace-pre-wrap text-foreground/90 border-t bg-muted/30">
-                      {img.translatedDescription || img.description}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          {/* The firm's photos for the job are laps of their own above, with their pins (beslut 18 nov § 28). */}
 
           {task.checklists.map((cl) => (
             <div key={cl.id} className="space-y-1">

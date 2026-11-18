@@ -1259,7 +1259,14 @@
       "wholeRoom": "Kogu tuba",
       "counter": "{{n}} / {{total}}",
       "prev": "Eelmine juhis",
-      "next": "Järgmine juhis"
+      "next": "Järgmine juhis",
+      "sortPhotos": "Fotod",
+      "picPhoto": "Foto",
+      "picHome": "Kus kodus",
+      "picRoom": "Tuba",
+      "picWall": "Seinavaade",
+      "enlarge": "Näita suuremalt",
+      "wholePlan": "Kogu joonis"
     },
     "send": {
       "askTitle": "Küsi",

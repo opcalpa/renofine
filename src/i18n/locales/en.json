@@ -8398,7 +8398,14 @@
       "wholeRoom": "Whole room",
       "counter": "{{n}} of {{total}}",
       "prev": "Previous instruction",
-      "next": "Next instruction"
+      "next": "Next instruction",
+      "sortPhotos": "Photos",
+      "picPhoto": "Photo",
+      "picHome": "Where in the home",
+      "picRoom": "The room",
+      "picWall": "Wall view",
+      "enlarge": "Show larger",
+      "wholePlan": "The whole drawing"
     },
     "send": {
       "askTitle": "Ask",
@@ -10375,7 +10382,14 @@
     "purchaseLinked": "Linked to the purchase",
     "purchaseFailed": "Could not add the purchase",
     "runsInto": "Runs into {{name}} by {{mm}} mm",
-    "writeToTask": "Write to the job"
+    "writeToTask": "Write to the job",
+    "photoFailed": "The photo couldn't be saved",
+    "photoN": "Photo {{n}}",
+    "firstClose": "Drawing close-up",
+    "firstHome": "Where in the home",
+    "removePhoto": "Remove the photo",
+    "addPhoto": "Photo",
+    "showFirst": "The tradesperson sees first:"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

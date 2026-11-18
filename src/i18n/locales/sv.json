@@ -8398,7 +8398,14 @@
       "wholeRoom": "Hela rummet",
       "counter": "{{n}} av {{total}}",
       "prev": "Föregående instruktion",
-      "next": "Nästa instruktion"
+      "next": "Nästa instruktion",
+      "sortPhotos": "Foton",
+      "picPhoto": "Foto",
+      "picHome": "Var i bostaden",
+      "picRoom": "Rummet",
+      "picWall": "Väggvy",
+      "enlarge": "Visa större",
+      "wholePlan": "Hela ritningen"
     },
     "send": {
       "askTitle": "Fråga",
@@ -10375,7 +10382,14 @@
     "purchaseLinked": "Kopplad till inköpet",
     "purchaseFailed": "Kunde inte lägga till inköpet",
     "runsInto": "Går in i {{name}} {{mm}} mm",
-    "writeToTask": "Skriv till arbetet"
+    "writeToTask": "Skriv till arbetet",
+    "photoFailed": "Fotot kunde inte sparas",
+    "photoN": "Foto {{n}}",
+    "firstClose": "Ritningen nära",
+    "firstHome": "Var i bostaden",
+    "removePhoto": "Ta bort fotot",
+    "addPhoto": "Foto",
+    "showFirst": "Hantverkaren ser först:"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

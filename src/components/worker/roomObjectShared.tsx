@@ -45,6 +45,9 @@ export interface RoomObjectInfo {
   translatedNotes?: string | null;
   /** Reference photo of the object, shown in the info card. */
   imageUrl?: string | null;
+  /** The firm's photos on the instruction, and which picture shows first (beslut 18 nov § 27). */
+  instructionPhotos?: { url: string }[];
+  instructionFirst?: string;
 }
 
 /** Floor-plan placed object — absolute world position (x,y). */

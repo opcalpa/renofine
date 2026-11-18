@@ -8,6 +8,26 @@ import { normalizeWorkCategory } from '@/lib/workCategories';
 import type { NumberedInstruction, PlanNote } from './instructionNumbers';
 import type { FloorPlanObject, WallObject } from './roomObjectShared';
 
+/**
+ * What an instruction is shown with (beslut 18 nov § 26–27), in the order the worker swipes through them:
+ * the firm's photos first, then the close-up drawn from the plan, last where it is in the home.
+ */
+export type LapPicture =
+  | { kind: 'photo'; url: string; pins?: { x: number; y: number }[] }
+  | { kind: 'wallObject'; wallId: string; objectId: string }
+  | { kind: 'wall'; wallId: string; roomId: string | null }
+  | { kind: 'room'; roomId: string; objectId: string | null }
+  | { kind: 'home'; roomId: string };
+
+/** A photo the firm sent with the job, with its pins and words: a lap of its own. */
+export interface JobPhoto {
+  id: string;
+  url: string;
+  description: string;
+  translatedDescription?: string | null;
+  pins?: { x: number; y: number }[];
+}
+
 export interface Lap {
   key: string;
   /** 'room', 'wall' or a trade id ('electrical', 'plumbing' …); 'other' when the object has none. */
@@ -25,10 +45,18 @@ export interface Lap {
   /** The drawing object it is about, so the plan can ring it. */
   objectId: string | null;
   n: number | null;
+  /** A wall's note: the wall it is on, so its picture is the wall's elevation. */
+  wallId?: string | null;
+  /** A photo lap: the photo itself. */
+  photo?: JobPhoto;
+  /** The firm's own photos on the instruction and its choice of first picture ('close', 'home', 'photo:N'). */
+  ownPhotos?: { url: string }[];
+  first?: string;
+  pictures: LapPicture[];
 }
 
-/** More than this and the list becomes one lap at a time; fewer read faster as a list. */
-export const LAP_ABOVE = 3;
+/** Every instruction is a lap with its picture (beslut 18 nov § 26); the list stays only for none. */
+export const LAP_ABOVE = 0;
 
 export function instructionLaps(
   planNotes: PlanNote[] = [],
@@ -36,7 +64,13 @@ export function instructionLaps(
   floor: FloorPlanObject[] = [],
   wall: WallObject[] = [],
   /** On a whole-job sheet: a room's name and id both ways, so every lap knows its room. */
-  rooms: { id: string; name: string | null }[] = []
+  rooms: { id: string; name: string | null }[] = [],
+  /** Photos the firm sent with the job: each its own lap of the sort "photos". */
+  photos: JobPhoto[] = [],
+  /** The card's room, for laps that do not name one. */
+  homeRoomId: string | null = null,
+  /** A whole-job sheet: every object's lap names its room. */
+  namePlaces = false
 ): Lap[] {
   const idOf = (name: string | null | undefined) => (name ? rooms.find((r) => r.name === name)?.id ?? null : null);
   const nameOf = (id: string | null) => (id ? rooms.find((r) => r.id === id)?.name ?? null : null);
@@ -46,12 +80,16 @@ export function instructionLaps(
     sort: p.kind,
     kind: p.kind,
     place: p.place ?? null,
-    roomId: idOf(p.place),
+    roomId: p.roomId ?? idOf(p.place),
+    wallId: p.wallId ?? null,
+    ownPhotos: p.instructionPhotos,
+    first: p.instructionFirst,
     thing: null,
     text: p.translatedText || p.text,
     original: p.translatedText ? p.text : null,
     objectId: null,
     n: null,
+    pictures: [],
   }));
   const category = new Map<string, string>();
   const roomOf = new Map<string, string | null>();
@@ -63,15 +101,67 @@ export function instructionLaps(
     key: i.id,
     sort: category.get(i.id) ?? 'other',
     kind: 'object',
-    place: rooms.length ? nameOf(roomOf.get(i.id) ?? null) : null,
+    place: namePlaces ? nameOf(roomOf.get(i.id) ?? null) : null,
     roomId: roomOf.get(i.id) ?? null,
     thing: i.title,
     text: i.text,
     original: i.original ?? null,
     objectId: i.id,
     n: i.n,
+    pictures: [],
   }));
-  return [...fromNotes, ...fromObjects];
+  const fromPhotos: Lap[] = photos.map((ph) => ({
+    key: `photo-${ph.id}`,
+    sort: 'photos',
+    kind: 'object',
+    place: null,
+    roomId: null,
+    thing: null,
+    text: ph.translatedDescription || ph.description,
+    original: ph.translatedDescription ? ph.description : null,
+    objectId: null,
+    n: null,
+    photo: ph,
+    pictures: [{ kind: 'photo', url: ph.url, pins: ph.pins }],
+  }));
+  const laps = [...fromNotes, ...fromObjects, ...fromPhotos];
+  const homeRooms = new Set(rooms.map((r) => r.id));
+  const objectOf = new Map([...floor, ...wall].map((o) => [o.id, o]));
+  const wallOf = new Map(wall.map((o) => [o.id, o.wallId]));
+  for (const l of laps) {
+    if (l.photo) continue;
+    const pics: LapPicture[] = [];
+    const object = l.objectId ? objectOf.get(l.objectId) : undefined;
+    const own = l.ownPhotos ?? object?.instructionPhotos ?? [];
+    own.forEach((ph) => pics.push({ kind: 'photo', url: ph.url }));
+    if (object?.imageUrl) pics.push({ kind: 'photo', url: object.imageUrl });
+    const roomId = l.roomId ?? object?.roomId ?? homeRoomId;
+    if (l.objectId && wallOf.has(l.objectId)) pics.push({ kind: 'wallObject', wallId: wallOf.get(l.objectId)!, objectId: l.objectId });
+    if (l.kind === 'wall' && l.wallId) pics.push({ kind: 'wall', wallId: l.wallId, roomId });
+    if (roomId) pics.push({ kind: 'room', roomId, objectId: l.objectId && !wallOf.has(l.objectId) ? l.objectId : null });
+    if (roomId && homeRooms.size > 1) pics.push({ kind: 'home', roomId });
+    l.pictures = firstPicture(pics, l.first ?? object?.instructionFirst);
+  }
+  return laps;
+}
+
+/** The firm's "visa först": that picture leads, the rest keep their order. */
+export function firstPicture(pics: LapPicture[], first: string | undefined): LapPicture[] {
+  if (!first) return pics;
+  const at =
+    first === 'home'
+      ? pics.findIndex((p) => p.kind === 'home')
+      : first === 'close'
+        ? pics.findIndex((p) => p.kind === 'wall' || p.kind === 'wallObject' || p.kind === 'room')
+        : first.startsWith('photo:')
+          ? (() => {
+              const n = Number(first.slice(6));
+              let seen = -1;
+              return pics.findIndex((p) => p.kind === 'photo' && ++seen === n);
+            })()
+          : -1;
+  if (at <= 0) return pics;
+  return [pics[at], ...pics.slice(0, at), ...pics.slice(at + 1)];
 }
 
 /** The sorts present, in the order they first appear, with how many laps each has. */

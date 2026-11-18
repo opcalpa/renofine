@@ -10,6 +10,7 @@ import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { Row, usePanelReadOnly } from './panelParts';
 import { updateRoomItemDetailForShape } from '../utils/roomItemLink';
+import { InstructionPhotos } from './InstructionPhotos';
 
 /** Write the note on the shape, unless it already says so (then no undo step is added). */
 function saveNote(shapeId: string, text: string) {
@@ -55,6 +56,7 @@ export function InstructionRow({ shape, open, onToggle, placeholder }: { shape: 
         onBlur={commit}
         data-testid="object-instruction"
       />
+      {!readOnly && <InstructionPhotos shape={shape} />}
       <p className="mt-1 text-xs text-gray-500">
         {t('objectDetails.instructionHint', 'Syns i ritningens marginal med Visning → Instruktioner, med en streckad linje hit, och hos hantverkaren.')}
       </p>

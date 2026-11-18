@@ -212,6 +212,10 @@ export interface FloorMapShape {
   hasBackground?: boolean; // Background rectangle for text
   rotation?: number; // Rotation angle in degrees
   notes?: string; // Construction notes and instructions for this object
+  /** The firm's photos on the instruction (storage paths in project-files), shown to the worker with it. */
+  instructionPhotos?: { path: string }[];
+  /** Which of the instruction's pictures the worker sees first: 'close', 'home' or 'photo:N'. */
+  instructionFirst?: string;
   /** Where the object is bought or read about (Objektdetaljer → Produktlänk); mirrored to its room post. */
   productLink?: string;
   attachedToWall?: string; // ID of wall this door/opening is attached to

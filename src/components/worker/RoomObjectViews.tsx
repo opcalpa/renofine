@@ -11,9 +11,11 @@ import { useWorkerPlan, usePlanHasRoom, usePlanExists } from "./workerPlanStore"
 import { RoomMiniMap } from "./RoomMiniMap";
 import { WallElevationMiniView } from "./WallElevationMiniView";
 import { numberedInstructions, type PlanNote } from "./instructionNumbers";
-import { instructionLaps, LAP_ABOVE } from "./lapEntries";
+import { instructionLaps, LAP_ABOVE, type JobPhoto, type LapPicture } from "./lapEntries";
 import { InstructionLap } from "./InstructionLap";
-import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "./roomObjectShared";
+import { WallFace } from "./WallFace";
+import { PinnedImage } from "@/components/shared/PinnedImage";
+import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "./roomObjectShared";
 
 interface FloorPlanShape {
   id: string;
@@ -44,6 +46,10 @@ interface RoomObjectViewsProps {
   roomName?: string | null;
   /** The job a question asked from an instruction lands on. */
   askTaskId?: string | null;
+  /** Each wall face's length, band and paint: the picture of a wall's instruction. */
+  wallFinishes?: WallFinish[];
+  /** Photos the firm sent with the job(s) on this card: laps of their own. */
+  jobPhotos?: JobPhoto[];
 }
 
 export function RoomObjectViews({
@@ -61,6 +67,8 @@ export function RoomObjectViews({
   wholePlan = false,
   roomName = null,
   askTaskId = null,
+  wallFinishes,
+  jobPhotos,
 }: RoomObjectViewsProps) {
   const { t } = useTranslation();
   const planHasRoom = usePlanHasRoom(highlightRoomId);
@@ -91,7 +99,10 @@ export function RoomObjectViews({
     instructions,
     floorObjects,
     wallObjects,
-    wholePlan ? (shapes || []).filter((sh) => sh.roomId).map((sh) => ({ id: sh.roomId as string, name: sh.name })) : []
+    (shapes || []).filter((sh) => sh.roomId).map((sh) => ({ id: sh.roomId as string, name: sh.name })),
+    jobPhotos,
+    wholePlan ? null : highlightRoomId,
+    wholePlan
   );
   const lapMode = laps.length > LAP_ABOVE;
   const [lapSort, setLapSort] = useState("all");
@@ -107,6 +118,74 @@ export function RoomObjectViews({
     setLapSort("all");
     setLapIndex(Math.max(0, laps.findIndex((l) => l.objectId === objectId)));
   };
+  // An instruction's picture, drawn from what the worker already has: the plan, the wall's numbers, a photo.
+  const renderPicture = (p: LapPicture, big: boolean) => {
+    const h = big ? 520 : 200;
+    if (p.kind === "photo") {
+      return (
+        <div className="flex h-full items-center justify-center overflow-hidden">
+          <PinnedImage src={p.url} pins={p.pins} className="max-h-full object-contain" />
+        </div>
+      );
+    }
+    if (p.kind === "wall") {
+      const finish = (wallFinishes || []).find((f) => f.wallId === p.wallId && (!p.roomId || f.roomId === p.roomId));
+      return finish ? <WallFace finish={finish} heightMm={ceilingHeightMm ?? 2400} maxHeight={h} /> : null;
+    }
+    if (p.kind === "wallObject") {
+      const onWall = (wallObjects || []).filter((o) => o.wallId === p.wallId);
+      if (onWall.length === 0) return null;
+      return (
+        <WallElevationMiniView
+          objects={onWall}
+          roomId={onWall[0].roomId}
+          ceilingHeightMm={ceilingHeightMm}
+          surfaces={(wallSurfaces || []).filter((x) => x.wallId === p.wallId)}
+          notes={(wallNotes || []).filter((n) => n.wallId === p.wallId)}
+          numbers={numbers}
+          token={token}
+        />
+      );
+    }
+    if (!shapes || shapes.length === 0) return null;
+    return (
+      <RoomMiniMap
+        shapes={shapes}
+        highlightRoomId={p.roomId}
+        backgroundImage={backgroundImage}
+        objects={floorObjects}
+        numbers={numbers}
+        focusId={p.kind === "room" ? p.objectId : null}
+        fitRoom={p.kind === "room"}
+        showFilters={false}
+        zoomControls={big}
+        maxHeight={h}
+        token={token}
+      />
+    );
+  };
+
+  if (lapMode) {
+    return (
+      <InstructionLap
+        laps={laps}
+        roomName={wholePlan ? null : roomName}
+        sort={lapSort}
+        index={lapIndex}
+        onSort={(next) => {
+          setLapSort(next);
+          setLapIndex(0);
+        }}
+        onIndex={setLapIndex}
+        original={original}
+        onToggleOriginal={translated || laps.some((l) => l.original) ? () => setOriginal((o) => !o) : null}
+        askTaskId={askTaskId}
+        renderPicture={renderPicture}
+        onWholePlan={planExists ? (roomId) => openPlan(roomId) : undefined}
+      />
+    );
+  }
+
   // Force the only available view when one layer is empty.
   const active = !hasFloor && hasWall ? "wall" : !hasWall && hasFloor ? "floor" : view;
 
@@ -188,24 +267,8 @@ export function RoomObjectViews({
       )}
       </div>
 
-      {lapMode && (
-        <InstructionLap
-          laps={laps}
-          roomName={wholePlan ? null : roomName}
-          sort={lapSort}
-          index={lapIndex}
-          onSort={(next) => {
-            setLapSort(next);
-            setLapIndex(0);
-          }}
-          onIndex={setLapIndex}
-          original={original}
-          onToggleOriginal={translated ? () => setOriginal((o) => !o) : null}
-          askTaskId={askTaskId}
-        />
-      )}
 
-      {!lapMode && (instructions.length > 0 || (planNotes?.length ?? 0) > 0) && (
+      {(instructions.length > 0 || (planNotes?.length ?? 0) > 0) && (
         <ol className="space-y-1 rounded-lg border px-3 py-2 text-sm" data-testid="worker-instructions">
           <li className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
             <span className="font-medium uppercase">{t("worker.instructionsTitle", "Instruktioner")}</span>

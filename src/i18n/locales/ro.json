@@ -1260,7 +1260,14 @@
       "wholeRoom": "Toată camera",
       "counter": "{{n}} din {{total}}",
       "prev": "Instrucțiunea anterioară",
-      "next": "Instrucțiunea următoare"
+      "next": "Instrucțiunea următoare",
+      "sortPhotos": "Fotografii",
+      "picPhoto": "Fotografie",
+      "picHome": "Unde în locuință",
+      "picRoom": "Camera",
+      "picWall": "Vedere perete",
+      "enlarge": "Arată mai mare",
+      "wholePlan": "Tot desenul"
     },
     "send": {
       "askTitle": "Întreabă",

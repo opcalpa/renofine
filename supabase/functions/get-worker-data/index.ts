@@ -10,6 +10,22 @@ import {
   resolveWallRooms,
 } from "./wallRoomResolution.ts";
 
+
+/**
+ * The firm's own photos on an instruction (shape_data.instructionPhotos, storage paths) and which picture the
+ * worker sees first (shape_data.instructionFirst): beslut-fable-2026-11-18-hantverkarens-sida § 27. `url` is
+ * signed with the rest of the payload.
+ */
+function instructionPictures(sd: Record<string, unknown>): { instructionPhotos?: { url: string }[]; instructionFirst?: string } {
+  const raw = Array.isArray(sd.instructionPhotos) ? sd.instructionPhotos : [];
+  const photos = raw
+    .map((p) => (p && typeof p === "object" && typeof (p as { path?: unknown }).path === "string" ? { url: (p as { path: string }).path } : null))
+    .filter((p): p is { url: string } => !!p)
+    .slice(0, 6);
+  const first = typeof sd.instructionFirst === "string" ? sd.instructionFirst : undefined;
+  return { ...(photos.length ? { instructionPhotos: photos } : {}), ...(first ? { instructionFirst: first } : {}) };
+}
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -365,6 +381,7 @@ serve(async (req) => {
       ];
       const shapePos: Record<string, { x: number; y: number }> = {};
       const shapeWall: Record<string, Record<string, unknown>> = {};
+      const shapePictures: Record<string, ReturnType<typeof instructionPictures>> = {};
       if (objShapeIds.length > 0) {
         const { data: objShapes } = await sb
           .from("floor_map_shapes")
@@ -379,6 +396,7 @@ serve(async (req) => {
           if (x !== null && y !== null) shapePos[s.id] = { x, y };
           const wr = sd.wallRelative as Record<string, unknown> | undefined;
           if (wr && typeof wr.wallId === "string") shapeWall[s.id] = wr;
+          shapePictures[s.id] = instructionPictures(sd);
         }
       }
 
@@ -399,6 +417,7 @@ serve(async (req) => {
           notes: typeof detail.notes === "string" ? detail.notes : null,
           finish: typeof detail.finish === "string" ? detail.finish : null,
           imageUrl: typeof detail.image_url === "string" ? detail.image_url : null,
+          ...(shapePictures[it.floor_map_shape_id as string] ?? {}),
         };
         const pos = shapePos[it.floor_map_shape_id];
         const wr = shapeWall[it.floor_map_shape_id];
@@ -449,6 +468,7 @@ serve(async (req) => {
           notes: typeof sd.notes === "string" && sd.notes.trim() ? sd.notes : null,
           finish: null,
           imageUrl: null,
+          ...instructionPictures(sd),
         };
         if (x !== null && y !== null) {
           floorPlanObjects.push({ ...base, x, y });
@@ -466,11 +486,17 @@ serve(async (req) => {
     }
 
     // The room's and its walls' written instructions from the drawing (Instruktion in the planner's panels).
-    const planNotesByRoom: Record<string, { kind: "room" | "wall"; text: string }[]> = {};
+    // wallId and roomId let the worker's card picture the note: the wall's elevation, the room's frame (beslut 18 nov § 26).
+    const planNotesByRoom: Record<string, ({ kind: "room" | "wall"; text: string; roomId: string; wallId?: string } & ReturnType<typeof instructionPictures>)[]> = {};
     for (const r of floorShapes || []) {
       const text = (r.shape_data as Record<string, unknown>)?.notes;
       if (r.shape_type === "room" && r.room_id && (!onAPlan || r.plan_id) && typeof text === "string" && text.trim()) {
-        (planNotesByRoom[r.room_id as string] ??= []).unshift({ kind: "room", text: text.trim() });
+        (planNotesByRoom[r.room_id as string] ??= []).unshift({
+          kind: "room",
+          text: text.trim(),
+          roomId: r.room_id as string,
+          ...instructionPictures((r.shape_data as Record<string, unknown>) || {}),
+        });
       }
     }
 
@@ -503,7 +529,13 @@ serve(async (req) => {
         const text = (w.shape_data as Record<string, unknown>)?.notes;
         const roomId = wallRoom[w.id];
         if (w.shape_type === "wall" && roomId && typeof text === "string" && text.trim()) {
-          (planNotesByRoom[roomId] ??= []).push({ kind: "wall", text: text.trim() });
+          (planNotesByRoom[roomId] ??= []).push({
+            kind: "wall",
+            text: text.trim(),
+            roomId,
+            wallId: w.id,
+            ...instructionPictures((w.shape_data as Record<string, unknown>) || {}),
+          });
         }
       }
     }

@@ -5290,7 +5290,14 @@
       "wholeRoom": "Całe pomieszczenie",
       "counter": "{{n}} z {{total}}",
       "prev": "Poprzednia instrukcja",
-      "next": "Następna instrukcja"
+      "next": "Następna instrukcja",
+      "sortPhotos": "Zdjęcia",
+      "picPhoto": "Zdjęcie",
+      "picHome": "Gdzie w mieszkaniu",
+      "picRoom": "Pomieszczenie",
+      "picWall": "Widok ściany",
+      "enlarge": "Pokaż większe",
+      "wholePlan": "Cały rysunek"
     },
     "send": {
       "askTitle": "Zapytaj",
