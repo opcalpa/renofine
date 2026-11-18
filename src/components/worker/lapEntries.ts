@@ -6,7 +6,7 @@
  */
 import { normalizeWorkCategory } from '@/lib/workCategories';
 import type { NumberedInstruction, PlanNote } from './instructionNumbers';
-import type { FloorPlanObject, WallObject } from './roomObjectShared';
+import type { FloorPlanObject, WallNote, WallObject } from './roomObjectShared';
 
 /**
  * What an instruction is shown with (beslut 18 nov § 26–27), in the order the worker swipes through them:
@@ -14,7 +14,7 @@ import type { FloorPlanObject, WallObject } from './roomObjectShared';
  */
 export type LapPicture =
   | { kind: 'photo'; url: string; pins?: { x: number; y: number }[] }
-  | { kind: 'wallObject'; wallId: string; objectId: string }
+  | { kind: 'wallObject'; wallId: string; objectId: string | null }
   | { kind: 'wall'; wallId: string; roomId: string | null }
   | { kind: 'room'; roomId: string; objectId: string | null }
   | { kind: 'home'; roomId: string };
@@ -49,6 +49,8 @@ export interface Lap {
   wallId?: string | null;
   /** A photo lap: the photo itself. */
   photo?: JobPhoto;
+  /** Written on the wall in the wall view: its first picture is that wall's elevation. */
+  fromWallView?: boolean;
   /** The firm's own photos on the instruction and its choice of first picture ('close', 'home', 'photo:N'). */
   ownPhotos?: { url: string }[];
   first?: string;
@@ -70,7 +72,9 @@ export function instructionLaps(
   /** The card's room, for laps that do not name one. */
   homeRoomId: string | null = null,
   /** A whole-job sheet: every object's lap names its room. */
-  namePlaces = false
+  namePlaces = false,
+  /** Notes written on a wall in the wall view: each a lap, pictured by that wall's elevation. */
+  wallNotes: WallNote[] = []
 ): Lap[] {
   const idOf = (name: string | null | undefined) => (name ? rooms.find((r) => r.name === name)?.id ?? null : null);
   const nameOf = (id: string | null) => (id ? rooms.find((r) => r.id === id)?.name ?? null : null);
@@ -124,7 +128,25 @@ export function instructionLaps(
     photo: ph,
     pictures: [{ kind: 'photo', url: ph.url, pins: ph.pins }],
   }));
-  const laps = [...fromNotes, ...fromObjects, ...fromPhotos];
+  const inScope = (roomId: string) => homeRoomId === null || roomId === homeRoomId;
+  const fromWallView: Lap[] = wallNotes
+    .filter((n) => n.text.trim() && inScope(n.roomId))
+    .map((n) => ({
+      key: `wallnote-${n.id}`,
+      sort: 'wall',
+      kind: 'wall' as const,
+      place: namePlaces ? nameOf(n.roomId) : null,
+      roomId: n.roomId,
+      wallId: n.wallId,
+      thing: null,
+      text: n.translatedText || n.text,
+      original: n.translatedText ? n.text : null,
+      objectId: null,
+      n: null,
+      pictures: [],
+      fromWallView: true,
+    }));
+  const laps = [...fromNotes, ...fromWallView, ...fromObjects, ...fromPhotos];
   const homeRooms = new Set(rooms.map((r) => r.id));
   const objectOf = new Map([...floor, ...wall].map((o) => [o.id, o]));
   const wallOf = new Map(wall.map((o) => [o.id, o.wallId]));
@@ -137,6 +159,7 @@ export function instructionLaps(
     if (object?.imageUrl) pics.push({ kind: 'photo', url: object.imageUrl });
     const roomId = l.roomId ?? object?.roomId ?? homeRoomId;
     if (l.objectId && wallOf.has(l.objectId)) pics.push({ kind: 'wallObject', wallId: wallOf.get(l.objectId)!, objectId: l.objectId });
+    if (l.fromWallView && l.wallId) pics.push({ kind: 'wallObject', wallId: l.wallId, objectId: null });
     if (l.kind === 'wall' && l.wallId) pics.push({ kind: 'wall', wallId: l.wallId, roomId });
     if (roomId) pics.push({ kind: 'room', roomId, objectId: l.objectId && !wallOf.has(l.objectId) ? l.objectId : null });
     if (roomId && homeRooms.size > 1) pics.push({ kind: 'home', roomId });

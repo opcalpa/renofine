@@ -8073,7 +8073,8 @@
       "about": "Sobre: {{label}}",
       "aboutRemove": "No es sobre esto",
       "waitingFrom": "{{name}} escribió · {{time}}"
-    }
+    },
+    "jobLabel": "El trabajo"
   },
   "teamWorker": {
     "workers": "Trabajadores",

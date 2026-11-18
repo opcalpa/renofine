@@ -8443,7 +8443,8 @@
       "about": "About: {{label}}",
       "aboutRemove": "Not about this",
       "waitingFrom": "{{name}} wrote · {{time}}"
-    }
+    },
+    "jobLabel": "The job"
   },
   "teamWorker": {
     "workers": "Workers",

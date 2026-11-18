@@ -55,3 +55,13 @@ test("the firm's own photos lead, and its 'visa först' moves one picture to the
   assert.deepEqual(laps[0].pictures.map((p) => p.kind), ['wall', 'photo', 'photo', 'room', 'home']);
   assert.deepEqual(firstPicture(laps[0].pictures, 'photo:1').map((p) => (p.kind === 'photo' ? p.url : p.kind)), ['b.jpg', 'wall', 'a.jpg', 'room', 'home']);
 });
+
+test('a note written in the wall view is a lap, pictured first by that wall', () => {
+  const laps = instructionLaps([], [], [], [], [{ id: 'k', name: 'Kök' }], [], 'k', false, [
+    { id: 'n1', wallId: 'w1', roomId: 'k', text: 'Uttag här', distanceFromWallStart: 0, elevationBottom: 0, width: 1, height: 1 },
+    { id: 'n2', wallId: 'w2', roomId: 'other', text: 'Inte här', distanceFromWallStart: 0, elevationBottom: 0, width: 1, height: 1 },
+  ]);
+  assert.equal(laps.length, 1);
+  assert.equal(laps[0].sort, 'wall');
+  assert.deepEqual(laps[0].pictures.map((p) => p.kind), ['wallObject', 'wall', 'room']);
+});

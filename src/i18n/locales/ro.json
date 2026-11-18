@@ -1305,6 +1305,7 @@
       "about": "Despre: {{label}}",
       "aboutRemove": "Nu despre asta",
       "waitingFrom": "{{name}} a scris · {{time}}"
-    }
+    },
+    "jobLabel": "Lucrarea"
   }
 }

@@ -102,7 +102,8 @@ export function RoomObjectViews({
     (shapes || []).filter((sh) => sh.roomId).map((sh) => ({ id: sh.roomId as string, name: sh.name })),
     jobPhotos,
     wholePlan ? null : highlightRoomId,
-    wholePlan
+    wholePlan,
+    wallNotes
   );
   const lapMode = laps.length > LAP_ABOVE;
   const [lapSort, setLapSort] = useState("all");
@@ -134,14 +135,15 @@ export function RoomObjectViews({
     }
     if (p.kind === "wallObject") {
       const onWall = (wallObjects || []).filter((o) => o.wallId === p.wallId);
-      if (onWall.length === 0) return null;
+      const notesOnWall = (wallNotes || []).filter((n) => n.wallId === p.wallId);
+      if (onWall.length === 0 && notesOnWall.length === 0) return null;
       return (
         <WallElevationMiniView
           objects={onWall}
-          roomId={onWall[0].roomId}
+          roomId={onWall[0]?.roomId ?? notesOnWall[0].roomId}
           ceilingHeightMm={ceilingHeightMm}
           surfaces={(wallSurfaces || []).filter((x) => x.wallId === p.wallId)}
-          notes={(wallNotes || []).filter((n) => n.wallId === p.wallId)}
+          notes={notesOnWall}
           numbers={numbers}
           token={token}
         />

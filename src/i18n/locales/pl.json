@@ -5335,7 +5335,8 @@
       "about": "Dotyczy: {{label}}",
       "aboutRemove": "Nie dotyczy tego",
       "waitingFrom": "{{name}} napisał · {{time}}"
-    }
+    },
+    "jobLabel": "Zlecenie"
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",

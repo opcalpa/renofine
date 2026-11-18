@@ -8443,7 +8443,8 @@
       "about": "Om: {{label}}",
       "aboutRemove": "Inte om den här saken",
       "waitingFrom": "{{name}} skrev · {{time}}"
-    }
+    },
+    "jobLabel": "Arbetet"
   },
   "teamWorker": {
     "workers": "Arbetare",

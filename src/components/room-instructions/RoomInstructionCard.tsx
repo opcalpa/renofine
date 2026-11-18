@@ -417,15 +417,24 @@ function TaskSection({
     }
   };
 
+  // The job itself: its name, dates and state. Without a checklist there is nothing to fold away, so its own
+  // line of text stands open and there is no arrow (Carl 18 nov: "vad betyder den nedre rutan?").
+  const foldable = task.checklists.length > 0;
+  const open = foldable ? expanded : true;
+
   return (
-    <div className="rounded-lg border overflow-hidden">
+    <div className="rounded-lg border overflow-hidden" data-testid="worker-job">
       <button
         type="button"
-        className="flex items-center gap-2 w-full p-3 text-left hover:bg-muted/50 transition-colors"
-        onClick={onToggle}
+        className={cn("flex items-center gap-2 w-full p-3 text-left transition-colors", foldable && "hover:bg-muted/50")}
+        onClick={foldable ? onToggle : undefined}
+        disabled={!foldable}
       >
-        <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform flex-shrink-0", !expanded && "-rotate-90")} />
-        <span className="text-sm font-medium flex-1 truncate">{task.title}</span>
+        {foldable && <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform flex-shrink-0", !expanded && "-rotate-90")} />}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("worker.jobLabel", "Arbetet")}</span>
+          <span className="truncate text-sm font-medium">{task.title}</span>
+        </span>
         {span && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{span}</span>}
         {task.requiresCompletionPhoto && !isAwaitingOrCompleted && (
           <span className="text-[10px] text-muted-foreground flex items-center gap-0.5" aria-label={t("worker.photoRequiredHint", "Photo required to finish")}>
@@ -440,7 +449,7 @@ function TaskSection({
         )}
       </button>
 
-      {expanded && (
+      {open && (task.description || foldable) && (
         <div className="px-3 pb-3 space-y-3 border-t bg-muted/20">
           {task.description && (
             <p className="text-xs text-muted-foreground pt-2 whitespace-pre-line">{task.description}</p>

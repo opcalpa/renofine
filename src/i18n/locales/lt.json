@@ -1306,6 +1306,7 @@
       "about": "Apie: {{label}}",
       "aboutRemove": "Ne apie tai",
       "waitingFrom": "{{name}} parašė · {{time}}"
-    }
+    },
+    "jobLabel": "Darbas"
   }
 }
