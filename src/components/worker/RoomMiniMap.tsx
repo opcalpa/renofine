@@ -52,6 +52,8 @@ interface RoomMiniMapProps {
   numbers?: Map<string, number>;
   /** The object the open instruction is about: ringed in the selection blue. */
   focusId?: string | null;
+  /** The wall the open instruction is about: drawn thick in the selection blue (beslut 19 nov). */
+  focusWall?: { x1: number; y1: number; x2: number; y2: number };
   /** A tap on a marker with an instruction moves the instruction to it. */
   onPick?: (id: string) => void;
   /** Zoom buttons on the mini map; off when "Öppna ritningen" opens the full plan. */
@@ -84,6 +86,7 @@ export function RoomMiniMap({
   token,
   numbers,
   focusId,
+  focusWall,
   onPick,
   zoomControls = true,
   fitRoom = false,
@@ -230,6 +233,19 @@ export function RoomMiniMap({
             </g>
           );
         })}
+
+        {focusWall && (
+          <line
+            x1={focusWall.x1}
+            y1={focusWall.y1}
+            x2={focusWall.x2}
+            y2={focusWall.y2}
+            stroke="#2563eb"
+            strokeWidth={strokeScale * 0.022}
+            strokeLinecap="round"
+            data-testid="worker-lap-focus-wall"
+          />
+        )}
 
         {visibleObjects.map((o) => {
           const color = CATEGORY_COLORS[o.category] || "#6b7280";

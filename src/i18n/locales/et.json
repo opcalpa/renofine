@@ -1305,6 +1305,11 @@
       "aboutRemove": "Mitte selle kohta",
       "waitingFrom": "{{name}} kirjutas · {{time}}"
     },
-    "jobLabel": "Töö"
+    "jobLabel": "Töö",
+    "jobState": {
+      "awaitingReview": "Teatasid, et on valmis. Ootab vastust.",
+      "completed": "Firma kinnitas",
+      "onHold": "Firma peatas"
+    }
   }
 }

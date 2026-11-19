@@ -487,7 +487,8 @@ serve(async (req) => {
 
     // The room's and its walls' written instructions from the drawing (Instruktion in the planner's panels).
     // wallId and roomId let the worker's card picture the note: the wall's elevation, the room's frame (beslut 18 nov § 26).
-    const planNotesByRoom: Record<string, ({ kind: "room" | "wall"; text: string; roomId: string; wallId?: string } & ReturnType<typeof instructionPictures>)[]> = {};
+    type WallLine = { x1: number; y1: number; x2: number; y2: number };
+    const planNotesByRoom: Record<string, ({ kind: "room" | "wall"; text: string; roomId: string; wallId?: string; wallLine?: WallLine; wallLengthMM?: number } & ReturnType<typeof instructionPictures>)[]> = {};
     for (const r of floorShapes || []) {
       const text = (r.shape_data as Record<string, unknown>)?.notes;
       if (r.shape_type === "room" && r.room_id && (!onAPlan || r.plan_id) && typeof text === "string" && text.trim()) {
@@ -529,11 +530,16 @@ serve(async (req) => {
         const text = (w.shape_data as Record<string, unknown>)?.notes;
         const roomId = wallRoom[w.id];
         if (w.shape_type === "wall" && roomId && typeof text === "string" && text.trim()) {
+          // Where the wall is and how long: the picture lights it in the room and draws it in true length,
+          // also when it has no finish (beslut 19 nov: the picture always answers "which wall").
+          const c = ((w.shape_data as Record<string, unknown>)?.coordinates || {}) as Record<string, number>;
+          const line = typeof c.x1 === "number" && typeof c.y2 === "number" ? { x1: c.x1, y1: c.y1, x2: c.x2, y2: c.y2 } : undefined;
           (planNotesByRoom[roomId] ??= []).push({
             kind: "wall",
             text: text.trim(),
             roomId,
             wallId: w.id,
+            ...(line ? { wallLine: line, wallLengthMM: Math.round(Math.hypot(line.x2 - line.x1, line.y2 - line.y1) * 10) } : {}),
             ...instructionPictures((w.shape_data as Record<string, unknown>) || {}),
           });
         }

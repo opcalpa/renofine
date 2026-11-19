@@ -8444,7 +8444,12 @@
       "aboutRemove": "Inte om den här saken",
       "waitingFrom": "{{name}} skrev · {{time}}"
     },
-    "jobLabel": "Arbetet"
+    "jobLabel": "Arbetet",
+    "jobState": {
+      "awaitingReview": "Du har sagt att det är klart. Väntar på svar.",
+      "completed": "Godkänt av firman",
+      "onHold": "Pausat av firman"
+    }
   },
   "teamWorker": {
     "workers": "Arbetare",

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,6 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { getStatusBadgeColor } from "@/lib/statusColors";
 import { ColorSwatchRow } from "@/components/worker/ColorSwatchRow";
 import { RoomObjectViews } from "@/components/worker/RoomObjectViews";
 import { WallFinishList } from "@/components/worker/WallFinishList";
@@ -47,12 +45,11 @@ interface RoomInstructionCardProps {
   onPhotoUpload?: (taskId: string | null, roomId: string, category: "progress" | "completed", file: File, progress?: number) => void;
 }
 
-const statusKey = (s: string) => {
-  const map: Record<string, string> = {
-    to_do: "toDo", in_progress: "inProgress", on_hold: "onHold",
-    awaiting_review: "awaitingReview",
-  };
-  return map[s] || s;
+/** The job's states the worker is told about, as keys of worker.jobState; the rest say nothing to him. */
+const WORKER_STATE: Record<string, string> = {
+  awaiting_review: "awaitingReview",
+  completed: "completed",
+  on_hold: "onHold",
 };
 
 export function RoomInstructionCard({
@@ -434,6 +431,12 @@ function TaskSection({
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("worker.jobLabel", "Arbetet")}</span>
           <span className="truncate text-sm font-medium">{task.title}</span>
+          {/* The state in his words, and only when it concerns him: "to do" and "in progress" tell him nothing (beslut 19 nov). */}
+          {WORKER_STATE[task.status] && (
+            <span className="text-xs text-muted-foreground" data-testid="worker-job-state">
+              {t(`worker.jobState.${WORKER_STATE[task.status]}`)}
+            </span>
+          )}
         </span>
         {span && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{span}</span>}
         {task.requiresCompletionPhoto && !isAwaitingOrCompleted && (
@@ -441,9 +444,6 @@ function TaskSection({
             <Camera className="h-3 w-3" />
           </span>
         )}
-        <Badge className={cn("text-[10px] px-1.5", getStatusBadgeColor(task.status))}>
-          {t(`statuses.${statusKey(task.status)}`, task.status)}
-        </Badge>
         {totalItems > 0 && (
           <span className="text-[10px] text-muted-foreground tabular-nums">{completedItems}/{totalItems}</span>
         )}

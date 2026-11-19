@@ -1307,6 +1307,11 @@
       "aboutRemove": "Ne apie tai",
       "waitingFrom": "{{name}} parašė · {{time}}"
     },
-    "jobLabel": "Darbas"
+    "jobLabel": "Darbas",
+    "jobState": {
+      "awaitingReview": "Pranešei, kad baigta. Laukiama atsakymo.",
+      "completed": "Įmonė patvirtino",
+      "onHold": "Įmonė sustabdė"
+    }
   }
 }

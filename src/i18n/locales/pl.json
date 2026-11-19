@@ -5336,7 +5336,12 @@
       "aboutRemove": "Nie dotyczy tego",
       "waitingFrom": "{{name}} napisał · {{time}}"
     },
-    "jobLabel": "Zlecenie"
+    "jobLabel": "Zlecenie",
+    "jobState": {
+      "awaitingReview": "Zgłosiłeś, że gotowe. Czekasz na odpowiedź.",
+      "completed": "Zatwierdzone przez firmę",
+      "onHold": "Wstrzymane przez firmę"
+    }
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",

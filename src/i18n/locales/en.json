@@ -8444,7 +8444,12 @@
       "aboutRemove": "Not about this",
       "waitingFrom": "{{name}} wrote · {{time}}"
     },
-    "jobLabel": "The job"
+    "jobLabel": "The job",
+    "jobState": {
+      "awaitingReview": "You said it's done. Waiting for an answer.",
+      "completed": "Approved by the firm",
+      "onHold": "Paused by the firm"
+    }
   },
   "teamWorker": {
     "workers": "Workers",

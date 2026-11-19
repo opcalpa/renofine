@@ -6,6 +6,14 @@
 import type { FloorPlanObject, WallObject } from './roomObjectShared';
 
 /** A room's or a wall's written instruction from the drawing (no marker: it is about the whole room or wall). */
+/** A wall's centre line in the plan's units, the same as the rooms' points. */
+export interface WallLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
 export interface PlanNote {
   kind: 'room' | 'wall';
   text: string;
@@ -16,6 +24,9 @@ export interface PlanNote {
   /** The room (rooms.id) and, for a wall's note, the wall's shape id: what the card's picture shows. */
   roomId?: string | null;
   wallId?: string | null;
+  /** A wall's note: where the wall is (plan units) and its length, so the picture can show which wall. */
+  wallLine?: WallLine;
+  wallLengthMM?: number;
   /** The firm's photos on the note, and which picture shows first. */
   instructionPhotos?: { url: string }[];
   instructionFirst?: string;

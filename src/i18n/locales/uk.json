@@ -4894,7 +4894,12 @@
       "aboutRemove": "Не про це",
       "waitingFrom": "{{name}} написав · {{time}}"
     },
-    "jobLabel": "Робота"
+    "jobLabel": "Робота",
+    "jobState": {
+      "awaitingReview": "Ви повідомили, що готово. Чекаєте на відповідь.",
+      "completed": "Підтверджено фірмою",
+      "onHold": "Призупинено фірмою"
+    }
   },
   "teamWorker": {
     "workers": "Працівники",

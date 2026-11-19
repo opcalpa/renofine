@@ -8074,7 +8074,12 @@
       "aboutRemove": "Pas à ce sujet",
       "waitingFrom": "{{name}} a écrit · {{time}}"
     },
-    "jobLabel": "Le travail"
+    "jobLabel": "Le travail",
+    "jobState": {
+      "awaitingReview": "Vous avez signalé que c'est fini. En attente de réponse.",
+      "completed": "Validé par l'entreprise",
+      "onHold": "Mis en pause par l'entreprise"
+    }
   },
   "teamWorker": {
     "workers": "Ouvriers",

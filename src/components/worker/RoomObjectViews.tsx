@@ -130,7 +130,12 @@ export function RoomObjectViews({
       );
     }
     if (p.kind === "wall") {
-      const finish = (wallFinishes || []).find((f) => f.wallId === p.wallId && (!p.roomId || f.roomId === p.roomId));
+      const finish =
+        (wallFinishes || []).find((f) => f.wallId === p.wallId && (!p.roomId || f.roomId === p.roomId)) ??
+        // A wall with only a written instruction: still its true length, bare (beslut 19 nov).
+        (p.lengthMM && p.roomId
+          ? { wallId: p.wallId, roomId: p.roomId, otherRoomName: null, lengthMM: p.lengthMM, band: null, paint: null }
+          : null);
       return finish ? <WallFace finish={finish} heightMm={ceilingHeightMm ?? 2400} maxHeight={h} /> : null;
     }
     if (p.kind === "wallObject") {
@@ -158,6 +163,7 @@ export function RoomObjectViews({
         objects={floorObjects}
         numbers={numbers}
         focusId={p.kind === "room" ? p.objectId : null}
+        focusWall={p.kind === "room" ? p.wallLine : undefined}
         fitRoom={p.kind === "room"}
         showFilters={false}
         zoomControls={big}

@@ -5,7 +5,7 @@
  * the object's trade (El, VVS, Kök …).
  */
 import { normalizeWorkCategory } from '@/lib/workCategories';
-import type { NumberedInstruction, PlanNote } from './instructionNumbers';
+import type { NumberedInstruction, PlanNote, WallLine } from './instructionNumbers';
 import type { FloorPlanObject, WallNote, WallObject } from './roomObjectShared';
 
 /**
@@ -15,8 +15,8 @@ import type { FloorPlanObject, WallNote, WallObject } from './roomObjectShared';
 export type LapPicture =
   | { kind: 'photo'; url: string; pins?: { x: number; y: number }[] }
   | { kind: 'wallObject'; wallId: string; objectId: string | null }
-  | { kind: 'wall'; wallId: string; roomId: string | null }
-  | { kind: 'room'; roomId: string; objectId: string | null }
+  | { kind: 'wall'; wallId: string; roomId: string | null; lengthMM?: number }
+  | { kind: 'room'; roomId: string; objectId: string | null; wallLine?: WallLine }
   | { kind: 'home'; roomId: string };
 
 /** A photo the firm sent with the job, with its pins and words: a lap of its own. */
@@ -47,6 +47,9 @@ export interface Lap {
   n: number | null;
   /** A wall's note: the wall it is on, so its picture is the wall's elevation. */
   wallId?: string | null;
+  /** That wall's place in the plan and its length: the room picture lights it, the elevation has its length. */
+  wallLine?: WallLine;
+  wallLengthMM?: number;
   /** A photo lap: the photo itself. */
   photo?: JobPhoto;
   /** Written on the wall in the wall view: its first picture is that wall's elevation. */
@@ -86,6 +89,8 @@ export function instructionLaps(
     place: p.place ?? null,
     roomId: p.roomId ?? idOf(p.place),
     wallId: p.wallId ?? null,
+    wallLine: p.wallLine,
+    wallLengthMM: p.wallLengthMM,
     ownPhotos: p.instructionPhotos,
     first: p.instructionFirst,
     thing: null,
@@ -159,9 +164,13 @@ export function instructionLaps(
     if (object?.imageUrl) pics.push({ kind: 'photo', url: object.imageUrl });
     const roomId = l.roomId ?? object?.roomId ?? homeRoomId;
     if (l.objectId && wallOf.has(l.objectId)) pics.push({ kind: 'wallObject', wallId: wallOf.get(l.objectId)!, objectId: l.objectId });
+    // A wall's note answers "which wall" first: the room with that wall lit, then the wall in true length.
+    if (l.kind === 'wall' && !l.fromWallView && roomId && l.wallLine) pics.push({ kind: 'room', roomId, objectId: null, wallLine: l.wallLine });
     if (l.fromWallView && l.wallId) pics.push({ kind: 'wallObject', wallId: l.wallId, objectId: null });
-    if (l.kind === 'wall' && l.wallId) pics.push({ kind: 'wall', wallId: l.wallId, roomId });
-    if (roomId) pics.push({ kind: 'room', roomId, objectId: l.objectId && !wallOf.has(l.objectId) ? l.objectId : null });
+    if (l.kind === 'wall' && l.wallId) pics.push({ kind: 'wall', wallId: l.wallId, roomId, lengthMM: l.wallLengthMM });
+    if (roomId && !(l.kind === 'wall' && !l.fromWallView && l.wallLine)) {
+      pics.push({ kind: 'room', roomId, objectId: l.objectId && !wallOf.has(l.objectId) ? l.objectId : null });
+    }
     if (roomId && homeRooms.size > 1) pics.push({ kind: 'home', roomId });
     l.pictures = firstPicture(pics, l.first ?? object?.instructionFirst);
   }

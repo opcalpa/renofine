@@ -1306,6 +1306,11 @@
       "aboutRemove": "Nu despre asta",
       "waitingFrom": "{{name}} a scris · {{time}}"
     },
-    "jobLabel": "Lucrarea"
+    "jobLabel": "Lucrarea",
+    "jobState": {
+      "awaitingReview": "Ai spus că e gata. Se așteaptă răspunsul.",
+      "completed": "Aprobat de firmă",
+      "onHold": "Pus pe pauză de firmă"
+    }
   }
 }
