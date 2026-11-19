@@ -482,10 +482,8 @@ export default function WorkerView() {
         </div>
       )}
 
-      {/* Footer */}
-      <footer className="text-center pt-6 pb-28 text-xs text-muted-foreground/50">
-        {t("worker.poweredBy", "Powered by Renofine")}
-      </footer>
+      {/* Room under the last card for the bar of Fråga and Rapportera. */}
+      <div className="pb-24" />
 
       {token && (
         <>
