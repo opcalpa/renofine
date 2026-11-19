@@ -38,9 +38,30 @@ Fakta att väga in: lappen "Salon › Ściana" (kakel bakom handfatet) visade ru
 väggen i sann längd som bild-per-instruktion-bygget lovar (oklart om testlappen saknar väggens id).
 Underlag: `docs/beslut-fable-2026-11-18-hantverkarens-sida.md` § 26–31, canvasen rad 3.
 
+### Dom 2026-11-19 (omdömesmodellen, väntar på Carls ja)
+Mätt i Piotrs länk (Blindtest A): 3 av 4 lappar gäller en vägg ("Måla väggen i NCS S 0502-Y") och visar ett tomt
+rum utan att säga VILKEN vägg. Orsak i koden: väggbilden ritas bara när väggen har ett inlagt ytskikt
+(`RoomObjectViews.tsx` rad 132–135, `wallFinishes`); en vägg med bara skriven instruktion faller till rumsbilden,
+som inte tänder väggen. Lapp 4 (eluttaget) fungerar som tänkt: rummet beskuret, saken inringad. Rumsbilden ritar
+bara rummets kontur och den aktuella saken, inga dörrar, fönster eller övriga saker. Rutan Arbetet visar i testet
+bara utfyllnad: titel och text som "Skicka till hantverkare" själv skrev, och firmans status.
+
+1. **Bilden ska alltid svara på "var".** Det är 18 nov § 26 som inte hålls, ingen ny riktning. En vägginstruktion
+   visar väggen tänd i rumsutsnittet och väggen i sann längd även utan ytskikt.
+2. **Rummet ritas så att man känner igen det:** dörrar, fönster och rummets saker i tunna linjer. Alla rummets
+   instruktioner är numrerade på bilden, den aktuella fylld; tryck på en siffra går till den lappen.
+3. **Instruktioner levereras, de upptäcks inte.** Lapparna i ordning + "Jag har läst jobbet" är garantin. Att gå
+   runt i 3D och hitta dem byggs inte för Andrej nu; 3D får senare bli en bild bland lappens bilder.
+4. **Rutan Arbetet visas bara när den säger något lapparna inte säger** (när, omfattning i firmans ord,
+   checklista, material). Text som appen själv skrev visas aldrig. Ett jobb: titeln är sidans rubrik. Status står i
+   hans ord och bara när den gäller honom ("Du har rapporterat klart. Väntar på svar.").
+5. **Provet görs i ett fyllt projekt.** Samma påfyllnad som startsidans kort (punkt 1–2 där) tjänar båda.
+
+Bygge (arbetshästen), i ordning: 1 → 4 → 2 → 5. Mått: en blind granskare svarar på "vilken vägg ska du måla?"
+ur första skärmen, utan att öppna ritningen.
+
 ### Läge 2026-11-19
-Parkerad för omdömesmodellen. Inget byggt. Pushen av Andrejs sida väntar inte på den här domen, om inte
-Carl säger att den ska vänta.
+Dömd, inget byggt. Pushen av Andrejs sida väntar inte på bygget, om inte Carl säger att den ska vänta.
 
 👤 Andrej ska se var saken sitter och vad han ska göra, utan att läsa en ruta som bara säger "se ritningen".
 
