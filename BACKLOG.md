@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: andrej-varje-pixel-och-ritningen-som-guide-2026-11-19
-status: todo
+status: doing
 priority: P1
 tags: [worker, reflektion, omdomesmodellen-forst, carl-request, pelare-smart]
 created: 2026-11-19
@@ -60,8 +60,13 @@ bara utfyllnad: titel och text som "Skicka till hantverkare" själv skrev, och f
 Bygge (arbetshästen), i ordning: 1 → 4 → 2 → 5. Mått: en blind granskare svarar på "vilken vägg ska du måla?"
 ur första skärmen, utan att öppna ritningen.
 
-### Läge 2026-11-19
-Dömd, inget byggt. Pushen av Andrejs sida väntar inte på bygget, om inte Carl säger att den ska vänta.
+### Läge 2026-11-19 kväll
+Punkt 1 och 4 byggda, provade av Carl och live (9824c037): vägglappen visar rummet med väggen tänd i blått, sedan väggen
+i sann längd även utan ytskikt; rutan Arbetet säger läget i hans ord på egen rad. Därtill: tryck på en numrerad punkt i
+bilden öppnar den lappen (inget kort ihoptryckt i bilden), punkter utan instruktion tar inga tryck, "Drivs av Renofine" borta.
+Kvar: punkt 2 (rummet ritat med dörrar, fönster, saker, alla instruktioner numrerade) och punkt 5 (fyllt demo, se
+startsidans kort punkt 1–7; Carl bad uttryckligen om ett demo som är tydligt och imponerande för gäster). Ordning: 5 → 2.
+Ännu ej gjort: "Arbetet"-rutan döljs inte än när den bara är utfyllnad (bara statusraden byggd).
 
 👤 Andrej ska se var saken sitter och vad han ska göra, utan att läsa en ruta som bara säger "se ritningen".
 
@@ -896,15 +901,12 @@ de på för planen. Samma i väggvyn för objektet på väggen.
 
 ---
 id: instruktioner-en-lista-tva-linser-2026-11-18
-status: doing
+status: done
 priority: P1
 tags: [instruktioner, floorplanner, mobil, worker, pelare-smart, carl-request, forslag-forst]
 created: 2026-11-18
-owner: renofine-70 [0bd830]
-claimed: 2026-11-19 14:20
 ---
 ## Rummets instruktioner: en lista, två linser (hela rummet / det markerade), bläddra på telefonen
-Rör: deploy get-worker-data, worker-send-report; push
 
 Carl 18 nov: ett kök kan ha många instruktioner. Han vill överblicka vilka sorter som finns, svepa mellan dem, se
 väggfärg och accentfärger med kod och märke, och se allt samlat på rummet men också per bänkskiva eller väggyta, utan
