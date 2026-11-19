@@ -13,6 +13,38 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: andrej-varje-pixel-och-ritningen-som-guide-2026-11-19
+status: todo
+priority: P1
+tags: [worker, reflektion, omdomesmodellen-forst, carl-request, pelare-smart]
+created: 2026-11-19
+updated: 2026-11-19
+---
+## Andrejs sida: vad hjälper varje pixel, och ska ritningen visa instruktionerna där de hör hemma?
+
+Carl 19 nov, när han provade Andrejs sida på localhost (Blindtest A, Piotr):
+
+1. **Rutan "Arbetet · Renovering enligt ritningen · Väntar granskning · Se instruktionerna på ritningen."**
+   Vad är värdet för Andrej? Tänk ett snyggt, välfyllt projekt: hur ser vyn ut då, och vad hjälper
+   varenda pixel honom till?
+2. **Kartbilderna överst (ur planeringsverktyget)** visar i dag ett tomt grönt rum med namnet, inget mer.
+   Hur hjälpande är de? Två riktningar:
+   - enkel: en karta som visar vilket rum, sedan alla instruktioner i text per sort, och svep för foton;
+   - rik (Carls bild): varje instruktion utmärkt på planritningen och i väggvyn, och i "gå runt i
+     objektet"-läget (3D) ska man upptäcka instruktionerna där de sitter, inte ett tomt fyrkantigt rum.
+   Måttstock: enkelt för Andrej att förstå vad han ska titta på.
+
+Fakta att väga in: lappen "Salon › Ściana" (kakel bakom handfatet) visade rummet som första bild, inte
+väggen i sann längd som bild-per-instruktion-bygget lovar (oklart om testlappen saknar väggens id).
+Underlag: `docs/beslut-fable-2026-11-18-hantverkarens-sida.md` § 26–31, canvasen rad 3.
+
+### Läge 2026-11-19
+Parkerad för omdömesmodellen. Inget byggt. Pushen av Andrejs sida väntar inte på den här domen, om inte
+Carl säger att den ska vänta.
+
+👤 Andrej ska se var saken sitter och vad han ska göra, utan att läsa en ruta som bara säger "se ritningen".
+
+---
 id: startsidan-ritningen-star-kvar-2026-11-18
 status: todo
 priority: P1
@@ -843,12 +875,15 @@ de på för planen. Samma i väggvyn för objektet på väggen.
 
 ---
 id: instruktioner-en-lista-tva-linser-2026-11-18
-status: todo
+status: doing
 priority: P1
 tags: [instruktioner, floorplanner, mobil, worker, pelare-smart, carl-request, forslag-forst]
 created: 2026-11-18
+owner: renofine-70 [0bd830]
+claimed: 2026-11-19 14:20
 ---
 ## Rummets instruktioner: en lista, två linser (hela rummet / det markerade), bläddra på telefonen
+Rör: deploy get-worker-data, worker-send-report; push
 
 Carl 18 nov: ett kök kan ha många instruktioner. Han vill överblicka vilka sorter som finns, svepa mellan dem, se
 väggfärg och accentfärger med kod och märke, och se allt samlat på rummet men också per bänkskiva eller väggyta, utan
