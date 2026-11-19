@@ -7,12 +7,22 @@
  * touch-action is relaxed to pan-y when not zoomed, so a one-finger drag still
  * scrolls the page until the worker explicitly zooms in.
  */
-import { useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, Minus, Maximize2 } from "lucide-react";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 6;
+
+type View = { scale: number; x: number; y: number };
+
+/** Zoom by `factor`, keeping the point (cx,cy) (container-relative px) stationary. */
+function zoomedAround(prev: View, factor: number, cx: number, cy: number): View {
+  const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, prev.scale * factor));
+  if (scale === MIN_SCALE) return { scale: 1, x: 0, y: 0 };
+  const f = scale / prev.scale;
+  return { scale, x: cx - (cx - prev.x) * f, y: cy - (cy - prev.y) * f };
+}
 
 interface ZoomPanSvgProps {
   viewBox: string;
@@ -32,21 +42,13 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = tru
   const didGesture = useRef(false);
   const moved = useRef(0);
 
-  const clamp = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
-
   const rel = (clientX: number, clientY: number) => {
     const r = containerRef.current?.getBoundingClientRect();
     return { x: clientX - (r?.left ?? 0), y: clientY - (r?.top ?? 0) };
   };
 
-  // Zoom by `factor`, keeping the point (cx,cy) (container-relative px) stationary.
   const zoomAround = (factor: number, cx: number, cy: number) => {
-    setTransform((prev) => {
-      const scale = clamp(prev.scale * factor);
-      if (scale === MIN_SCALE) return { scale: 1, x: 0, y: 0 };
-      const f = scale / prev.scale;
-      return { scale, x: cx - (cx - prev.x) * f, y: cy - (cy - prev.y) * f };
-    });
+    setTransform((prev) => zoomedAround(prev, factor, cx, cy));
   };
 
   const onPointerDown = (e: ReactPointerEvent) => {
@@ -95,11 +97,30 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = tru
     if (pointers.current.size < 2) pinchDist.current = null;
   };
 
-  const onWheel = (e: ReactWheelEvent) => {
-    e.preventDefault();
-    const { x, y } = rel(e.clientX, e.clientY);
-    zoomAround(e.deltaY < 0 ? 1.15 : 1 / 1.15, x, y);
-  };
+  // Wheel like a map: a pinch (trackpad sends ctrlKey) or Ctrl+wheel zooms, a plain
+  // swipe pans once zoomed in, and at full view the page scrolls as usual. React
+  // attaches wheel as passive, so preventDefault needs a native listener.
+  const scaleRef = useRef(1);
+  scaleRef.current = transform.scale;
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const r = el.getBoundingClientRect();
+        // Trackpad pinch sends small deltas; a mouse notch (~100) is capped at one step.
+        const factor = Math.min(1.15, Math.max(1 / 1.15, Math.exp(-e.deltaY * 0.01)));
+        setTransform((p) => zoomedAround(p, factor, e.clientX - r.left, e.clientY - r.top));
+        return;
+      }
+      if (scaleRef.current <= MIN_SCALE) return;
+      e.preventDefault();
+      setTransform((p) => ({ ...p, x: p.x - e.deltaX, y: p.y - e.deltaY }));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   // Capture phase: swallow the click that ends a pan/pinch so it never selects a marker.
   const onClickCapture = (e: ReactMouseEvent) => {
@@ -126,7 +147,6 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = tru
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        onWheel={onWheel}
         onClickCapture={onClickCapture}
       >
         <div
