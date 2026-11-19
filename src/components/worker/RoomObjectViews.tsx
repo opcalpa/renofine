@@ -166,6 +166,8 @@ export function RoomObjectViews({
         focusWall={p.kind === "room" ? p.wallLine : undefined}
         fitRoom={p.kind === "room"}
         showFilters={false}
+        pickOnly
+        onPick={pickLap}
         zoomControls={big}
         maxHeight={h}
         token={token}

@@ -62,6 +62,8 @@ interface RoomMiniMapProps {
   fitRoom?: boolean;
   /** The trade filter chips over the map; off inside an instruction's picture. */
   showFilters?: boolean;
+  /** Inside an instruction's picture: only numbered markers react, a tap opens that instruction, never a card. */
+  pickOnly?: boolean;
   /** Height of the picture in px. */
   maxHeight?: number;
   className?: string;
@@ -91,6 +93,7 @@ export function RoomMiniMap({
   zoomControls = true,
   fitRoom = false,
   showFilters = true,
+  pickOnly = false,
   maxHeight = 168,
   className,
 }: RoomMiniMapProps) {
@@ -251,13 +254,14 @@ export function RoomMiniMap({
           const color = CATEGORY_COLORS[o.category] || "#6b7280";
           const installed = o.installStatus === "installed";
           const isSelected = o.id === selectedId;
+          const tappable = !pickOnly || numbers?.has(o.id);
           return (
             <g
               key={o.id}
-              style={{ cursor: "pointer" }}
+              style={{ cursor: tappable ? "pointer" : "default", pointerEvents: tappable ? undefined : "none" }}
               onClick={() => {
                 if (onPick && numbers?.has(o.id)) onPick(o.id);
-                else setSelectedId(isSelected ? null : o.id);
+                else if (!pickOnly) setSelectedId(isSelected ? null : o.id);
               }}
             >
               <circle cx={o.x} cy={o.y} r={markerR * 1.9} fill="transparent" />
@@ -294,7 +298,7 @@ export function RoomMiniMap({
         })}
       </ZoomPanSvg>
 
-      {selected && <ObjectInfoCard object={selected} token={token} />}
+      {selected && !pickOnly && <ObjectInfoCard object={selected} token={token} />}
     </div>
   );
 }
