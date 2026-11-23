@@ -18815,6 +18815,45 @@ markerad bär panelen för flera gruppens namn, **Yttermått** (bredd × djup ×
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). definitions/custom.ts har bara BOARD_SHELF (en skiva); ingen hylla med sidor, fack och delare. Kortet väntar uttryckligen på samtalen
 
+---
+id: furniture-focus-mode-2026-11-23
+status: todo
+priority: P3
+tags: [floorplanner, objekt, snickeri, 3d, väggvy, pelare-smart, carl-request]
+created: 2026-11-23
+updated: 2026-11-23
+---
+## Möbelläget: rita en möbel av skivor i fokus, se den i rummet
+
+Carl 23 nov: vill skissa ett eget nattduksbord bredvid sängen (restbitar ekfanér på MDF: två sidor som ben,
+hyllplan som binder ihop, bakstycke), dra i mått från olika håll, vrida och se möbeln för sig, och sedan se den
+i rummet i plan, väggvy och 3D.
+
+**Action:** ett läge där en grupp skivor öppnas för sig: rummet grått, tre raka vyer (fram, sida, ovan) att rita i,
+en liten 3D-figur att titta på (klick på en sida = rita därifrån), skivor som fäster mot varandras kanter, bredd som
+flyttar sidorna och förlänger det som går mellan dem. Ny möbel kan börja från "en låda" (yttermått + kryssade delar).
+**Goal:** Carl ritar nattduksbordet på några minuter och går till sågen med en kaplista som stämmer.
+**Evidence:** upplevt (Carls eget behov, skärmbild av väggvyn med en Skiva bredvid sängen). Firmornas behov okänt.
+**Measure:** det riktiga nattduksbordet byggs ur kaplistan utan omräkning för hand.
+**Plan B:** räcker steg 1–2 (läget + fästet) stannar vi där; ingen 3D-figur, inget bredd-drag.
+
+**Modellen (omdömesmodellen 23 nov):** möbeln ÄR gruppen ur [[site-built-shelf-as-one-object]] steg 1 (namn,
+yttermått, kaplista finns). Läget ändrar bara vad man ser, ingen ny objekttyp: plan, väggvy, 3D och kaplista
+fungerar oförändrat. Redigering bara i raka vyer (där mm-precisionen och handtagen finns), 3D för att titta.
+Bredd-draget är en engångsåtgärd, inga sparade relationer. Mobil: visa figur, mått, kaplista, aldrig bygga.
+**Inte nu:** dra i ytor i 3D, beslag/skruv, parametriska möbler (det är steg 2 i hyllkortet).
+
+**Kodläst 23 nov:** `objectLibrary/boards.ts` (ligger/på kant/vägg), `editor/objects/groupCutList.ts`,
+`details/GroupCutListRow.tsx`, `elevation/freeObjects.ts` (fristående saker syns redan i väggvyn), gruppering via
+`groupId` i `SelectTool.ts`. Fäste skiva-mot-skiva: ej kontrollerat hur mycket `dragSystem.ts`/väggvyn redan gör.
+
+**Ordning:** (1) Öppna möbeln: tre vyer + grått rum · (2) skivor fäster, glapp som siffra · (3) starta från en låda ·
+(4) 3D-figuren · (5) bredd flyttar sidorna.
+
+**Förslag på canvasen** (Renofine – förslag, 23 nov): artboards "Möbelläget" och "Starta från en låda".
+https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Mobel
+**Väntar på Carl:** ja/ändringar på förslaget; om en ny möbel börjar i lådan eller som i dag (rita skiva, gruppera).
+
 
 ---
 id: bathroom-wet-room-objects
