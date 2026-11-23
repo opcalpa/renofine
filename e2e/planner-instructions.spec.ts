@@ -11,9 +11,24 @@ import { openDemoPlanner } from './lib/demoPlanner';
 const SHOTS = process.env.RF_SHOTS;
 const NOTE = 'Förbered el i skåpet för fläkten';
 
+/**
+ * The demo planner with the example's own instructions taken off (it carries one in every room since 23 nov, which
+ * turns the margin into a numbered list): these tests are about the one note the user writes.
+ */
+async function openDemoWithoutNotes(page: import('@playwright/test').Page) {
+  await openDemoPlanner(page);
+  await page.evaluate(() => {
+    const d = window.__rfEditorDebug as unknown as {
+      getShapes: () => { id: string; notes?: string }[];
+      execute: (n: string, p: Record<string, unknown>) => unknown;
+    };
+    for (const s of d.getShapes()) if (s.notes) d.execute('shape.update', { id: s.id, updates: { notes: '' } });
+  });
+}
+
 test('en instruktion på ett skåp står i marginalen med en linje dit, och klick på noten markerar skåpet', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openDemoPlanner(page);
+  await openDemoWithoutNotes(page);
   const cabinet = await page.evaluate(() => {
     const shapes = window.__rfEditorDebug!.getShapes() as unknown as { id: string; name?: string; metadata?: Record<string, unknown> }[];
     return shapes.find((s) => s.metadata?.isUnifiedObject && /skåp/i.test(s.name ?? ''))!.id;
@@ -65,7 +80,7 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
 
 test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D slår av noterna', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openDemoPlanner(page);
+  await openDemoWithoutNotes(page);
   const room = await page.evaluate(() => {
     const shapes = window.__rfEditorDebug!.getShapes() as unknown as { id: string; type: string; name?: string }[];
     return shapes.find((s) => s.type === 'room' && /hall/i.test(s.name ?? ''))!.id;

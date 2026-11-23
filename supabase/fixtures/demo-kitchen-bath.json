@@ -42,7 +42,9 @@
    "elevationBottom": 0,
    "depth": 650
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "notes": "Eluttag bakom kylen, 300 mm över golv. Lämna 50 mm luft bakom för ventilationen.",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_1__",
@@ -88,7 +90,8 @@
    "depth": 600,
    "plinthMM": 150
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_2__",
@@ -134,7 +137,8 @@
    "depth": 600,
    "plinthMM": 150
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_3__",
@@ -180,7 +184,8 @@
    "depth": 600,
    "plinthMM": 150
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_4__",
@@ -226,7 +231,8 @@
    "depth": 600,
    "plinthMM": 150
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_5__",
@@ -272,7 +278,8 @@
    "depth": 600,
    "plinthMM": 150
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_6__",
@@ -317,7 +324,9 @@
    "elevationBottom": 900,
    "depth": 500
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "notes": "Diskhon underlimmas i bänkskivan. Blandaren 50 mm från väggen, avstängning i underskåpet.",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_7__",
@@ -370,7 +379,8 @@
     "turn": 0
    }
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_8__",
@@ -415,7 +425,8 @@
    "elevationBottom": 1100,
    "depth": 45
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_9__",
@@ -460,7 +471,8 @@
    "elevationBottom": 1100,
    "depth": 45
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_10__",
@@ -505,7 +517,8 @@
    "elevationBottom": 1100,
    "depth": 45
   },
-  "roomId": "__ROOM_Kök__"
+  "roomId": "__ROOM_Kök__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_11__",
@@ -523,7 +536,8 @@
   "metadata": {
    "lengthMM": 1000,
    "wallKind": "partition"
-  }
+  },
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_12__",
@@ -568,7 +582,9 @@
    "elevationBottom": 0,
    "depth": 900
   },
-  "roomId": "__ROOM_Badrum__"
+  "roomId": "__ROOM_Badrum__",
+  "notes": "Golvbrunnen flyttas till hörnet. Fall 1:50 mot brunnen inom duschen, 1:100 i resten av rummet.",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_13__",
@@ -604,7 +620,8 @@
    "elevationBottom": 0,
    "depth": 150
   },
-  "roomId": "__ROOM_Badrum__"
+  "roomId": "__ROOM_Badrum__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_14__",
@@ -649,7 +666,9 @@
    "elevationBottom": 850,
    "depth": 450
   },
-  "roomId": "__ROOM_Badrum__"
+  "roomId": "__ROOM_Badrum__",
+  "notes": "Kommoden hängs på 850 mm till ovankant. Blandaren i väggen, rören dolda.",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_15__",
@@ -694,7 +713,8 @@
    "elevationBottom": 0,
    "depth": 650
   },
-  "roomId": "__ROOM_Badrum__"
+  "roomId": "__ROOM_Badrum__",
+  "fixture": "kitchen-bath"
  },
  {
   "id": "__ID_16__",
@@ -739,6 +759,667 @@
    "elevationBottom": 1100,
    "depth": 45
   },
-  "roomId": "__ROOM_Badrum__"
+  "roomId": "__ROOM_Badrum__",
+  "fixture": "kitchen-bath"
+ },
+ {
+  "id": "__ID_17__",
+  "type": "opening",
+  "openingKind": "window",
+  "parentWallId": "__WALL_-10_760_-10_-10__",
+  "positionOnWall": 0.8571428571428571,
+  "openingDirection": "left",
+  "coordinates": {
+   "x1": -10,
+   "y1": 150,
+   "x2": -10,
+   "y2": 50
+  },
+  "planId": "__PLAN__",
+  "metadata": {
+   "widthMM": 1000
+  },
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_18__",
+  "type": "opening",
+  "openingKind": "window",
+  "parentWallId": "__WALL_-10_760_-10_-10__",
+  "positionOnWall": 0.4025974025974026,
+  "openingDirection": "left",
+  "coordinates": {
+   "x1": -10,
+   "y1": 510,
+   "x2": -10,
+   "y2": 390
+  },
+  "planId": "__PLAN__",
+  "metadata": {
+   "widthMM": 1200
+  },
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_19__",
+  "type": "opening",
+  "openingKind": "window",
+  "parentWallId": "__WALL_-10_760_-10_-10__",
+  "positionOnWall": 0.14285714285714285,
+  "openingDirection": "left",
+  "coordinates": {
+   "x1": -10,
+   "y1": 710,
+   "x2": -10,
+   "y2": 590
+  },
+  "planId": "__PLAN__",
+  "metadata": {
+   "widthMM": 1200
+  },
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_20__",
+  "type": "opening",
+  "openingKind": "window",
+  "parentWallId": "__WALL_830_660_510_660__",
+  "positionOnWall": 0.5,
+  "openingDirection": "left",
+  "coordinates": {
+   "x1": 730,
+   "y1": 660,
+   "x2": 610,
+   "y2": 660
+  },
+  "planId": "__PLAN__",
+  "metadata": {
+   "widthMM": 1200
+  },
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_21__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 395,
+     "y": 705
+    },
+    {
+     "x": 396,
+     "y": 706
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "3-sits soffa",
+  "objectCategory": "furniture",
+  "rotation": 180,
+  "zIndex": 116,
+  "wallRelative": {
+   "wallId": "__WALL_510_760_-10_760__",
+   "distanceFromWallStart": 100,
+   "perpendicularOffset": 100,
+   "width": 2100,
+   "depth": 900,
+   "height": 850,
+   "elevationBottom": 0
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_sofa_3",
+   "placementX": 395,
+   "placementY": 705,
+   "scale": 1,
+   "rotation": 180,
+   "elevationHeight": 850,
+   "elevationBottom": 0,
+   "depth": 900
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_22__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 390,
+     "y": 620
+    },
+    {
+     "x": 391,
+     "y": 621
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Soffbord",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 117,
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_coffee_table",
+   "placementX": 390,
+   "placementY": 620,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 450,
+   "elevationBottom": 0,
+   "depth": 600
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_23__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 375,
+     "y": 370
+    },
+    {
+     "x": 376,
+     "y": 371
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "TV-bänk",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 118,
+  "wallRelative": {
+   "wallId": "__WALL_-10_340_510_340__",
+   "distanceFromWallStart": 3050,
+   "perpendicularOffset": 100,
+   "width": 1600,
+   "depth": 400,
+   "height": 500,
+   "elevationBottom": 0
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_tv_bench",
+   "placementX": 375,
+   "placementY": 370,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 500,
+   "elevationBottom": 0,
+   "depth": 400
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "notes": "Dubbeluttag och antenn bakom TV-bänken, 400 mm över golv. Kabelkanal i väggen upp till TV:n.",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_24__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 485,
+     "y": 520
+    },
+    {
+     "x": 486,
+     "y": 521
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Bokhylla",
+  "objectCategory": "furniture",
+  "rotation": 90,
+  "zIndex": 119,
+  "wallRelative": {
+   "wallId": "__WALL_510_210_510_660__",
+   "distanceFromWallStart": 2700,
+   "perpendicularOffset": 100,
+   "width": 800,
+   "depth": 300,
+   "height": 2000,
+   "elevationBottom": 0
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_bookshelf",
+   "placementX": 485,
+   "placementY": 520,
+   "scale": 1,
+   "rotation": 90,
+   "elevationHeight": 2000,
+   "elevationBottom": 0,
+   "depth": 300
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_25__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 130,
+     "y": 470
+    },
+    {
+     "x": 131,
+     "y": 471
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Matbord",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 120,
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_dining_table",
+   "placementX": 130,
+   "placementY": 470,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 740,
+   "elevationBottom": 0,
+   "depth": 900
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_26__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 90,
+     "y": 400
+    },
+    {
+     "x": 91,
+     "y": 401
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Stol",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 121,
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_chair",
+   "placementX": 90,
+   "placementY": 400,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 850,
+   "elevationBottom": 0,
+   "depth": 450
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_27__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 170,
+     "y": 400
+    },
+    {
+     "x": 171,
+     "y": 401
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Stol",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 122,
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_chair",
+   "placementX": 170,
+   "placementY": 400,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 850,
+   "elevationBottom": 0,
+   "depth": 450
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_28__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 90,
+     "y": 540
+    },
+    {
+     "x": 91,
+     "y": 541
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Stol",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 123,
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_chair",
+   "placementX": 90,
+   "placementY": 540,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 850,
+   "elevationBottom": 0,
+   "depth": 450
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_29__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 170,
+     "y": 540
+    },
+    {
+     "x": 171,
+     "y": 541
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Stol",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 124,
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_chair",
+   "placementX": 170,
+   "placementY": 540,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 850,
+   "elevationBottom": 0,
+   "depth": 450
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_30__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 120,
+     "y": 660
+    },
+    {
+     "x": 121,
+     "y": 661
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Fåtölj",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 125,
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_armchair",
+   "placementX": 120,
+   "placementY": 660,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 800,
+   "elevationBottom": 0,
+   "depth": 850
+  },
+  "roomId": "__ROOM_Vardagsrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_31__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 720,
+     "y": 420
+    },
+    {
+     "x": 721,
+     "y": 421
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Dubbelsäng",
+  "objectCategory": "furniture",
+  "rotation": 90,
+  "zIndex": 126,
+  "wallRelative": {
+   "wallId": "__WALL_830_240_830_660__",
+   "distanceFromWallStart": 1000,
+   "perpendicularOffset": 100,
+   "width": 1600,
+   "depth": 2000,
+   "height": 550,
+   "elevationBottom": 0
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_bed_double",
+   "placementX": 720,
+   "placementY": 420,
+   "scale": 1,
+   "rotation": 90,
+   "elevationHeight": 550,
+   "elevationBottom": 0,
+   "depth": 2000
+  },
+  "roomId": "__ROOM_Sovrum__",
+  "notes": "Två uttag med USB vid sängens sidor, 600 mm över golv. Lamputtag i taket ovanför fotänden.",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_32__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 770,
+     "y": 280
+    },
+    {
+     "x": 771,
+     "y": 281
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Garderob",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 127,
+  "wallRelative": {
+   "wallId": "__WALL_630_240_830_240__",
+   "distanceFromWallStart": 900,
+   "perpendicularOffset": 100,
+   "width": 1000,
+   "depth": 600,
+   "height": 2100,
+   "elevationBottom": 0
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_wardrobe",
+   "placementX": 770,
+   "placementY": 280,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 2100,
+   "elevationBottom": 0,
+   "depth": 600
+  },
+  "roomId": "__ROOM_Sovrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_33__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 670,
+     "y": 620
+    },
+    {
+     "x": 671,
+     "y": 621
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Skrivbord",
+  "objectCategory": "furniture",
+  "rotation": 180,
+  "zIndex": 128,
+  "wallRelative": {
+   "wallId": "__WALL_830_660_510_660__",
+   "distanceFromWallStart": 1000,
+   "perpendicularOffset": 100,
+   "width": 1200,
+   "depth": 600,
+   "height": 740,
+   "elevationBottom": 0
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_desk",
+   "placementX": 670,
+   "placementY": 620,
+   "scale": 1,
+   "rotation": 180,
+   "elevationHeight": 740,
+   "elevationBottom": 0,
+   "depth": 600
+  },
+  "roomId": "__ROOM_Sovrum__",
+  "fixture": "home"
+ },
+ {
+  "id": "__ID_34__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 375,
+     "y": 250
+    },
+    {
+     "x": 376,
+     "y": 251
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Garderob",
+  "objectCategory": "furniture",
+  "rotation": 0,
+  "zIndex": 129,
+  "wallRelative": {
+   "wallId": "__WALL_-10_210_630_210__",
+   "distanceFromWallStart": 3350,
+   "perpendicularOffset": 100,
+   "width": 1000,
+   "depth": 600,
+   "height": 2100,
+   "elevationBottom": 0
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "furniture_wardrobe",
+   "placementX": 375,
+   "placementY": 250,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 2100,
+   "elevationBottom": 0,
+   "depth": 600
+  },
+  "roomId": "__ROOM_Hall__",
+  "notes": "Garderoben står kvar under arbetet. Täck den med papp och tejp innan spackling och slipning.",
+  "fixture": "home"
  }
 ]

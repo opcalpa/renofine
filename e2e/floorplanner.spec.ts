@@ -305,7 +305,8 @@ test.describe('Floor planner v2', () => {
   });
 
   test('selection toolbar rotates a wall 90 degrees', async ({ page }) => {
-    await openDemoPlanner(page);
+    // On a blank sheet: the example is furnished (23 nov), and a click in its living room selects the sofa.
+    await openDemoPlanner(page, { blank: true });
     const canvas = page.getByTestId('editor-v2-canvas');
     const box = (await canvas.boundingBox())!;
 

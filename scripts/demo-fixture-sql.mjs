@@ -27,13 +27,14 @@ const english = (objectId) => {
   return key ? key.split('.').reduce((o, k) => o?.[k], en) ?? null : null;
 };
 
-const rows = shapes.map((shape) => {
+const rows = shapes.map(({ fixture, ...shape }) => {
   const row = shapeToRow(shape, '__PLAN__', '__PROJECT__');
   const objectId = shape.metadata?.unifiedObjectId ?? null;
   const category = shape.objectCategory ?? null;
   const listed = !!(shape.roomId && objectId && isWorkCategory(category));
   return {
     ...row,
+    fixture: fixture ?? 'kitchen-bath',
     name_en: objectId ? english(objectId) : null,
     item: listed ? { category: normalizeWorkCategory(category) ?? category, subtype: objectId } : null,
   };
