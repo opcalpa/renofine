@@ -18876,6 +18876,10 @@ modellen bär det (fem skivor i en grupp), men fyra saker fattas i förslaget:
 4. **Senare:** skruv och plugg räknade ur fogarna (2 per fog), och "allt ur en skiva 18 × 300 × 2 000, bara tvärkap"
    under kaplistan. Jämför med ett köpt bord (Jysk Nellemose 380 × 300 × 550) som grå kontur.
 
+**Carl valde 23 nov:** toppen ovanpå allt, inget bakstycke nu (kanske ett tunt senare), en list baktill direkt under
+toppen. Skisserna ritade om till 400 × 300 × 550 i ek 18 mm: sidor 532 × 300, topp 400 × 300, hyllplan och list
+mellan sidorna (364 × 300, 364 × 80). Lådan har "List baktill, under toppen" som egen del, påslagen från start.
+
 
 ---
 id: bathroom-wet-room-objects
