@@ -63,7 +63,7 @@ bara utfyllnad: titel och text som "Skicka till hantverkare" själv skrev, och f
 Bygge (arbetshästen), i ordning: 1 → 4 → 2 → 5. Mått: en blind granskare svarar på "vilken vägg ska du måla?"
 ur första skärmen, utan att öppna ritningen.
 
-### Läge 2026-11-23 eftermiddag (renofine-40): punkt 2 byggd lokalt, väntar på Carls prov
+### Läge 2026-11-23 eftermiddag (renofine-40): punkt 2 live
 Lappens rumsbild ritas som rumsbladet (`RoomSheetPicture`, planerarens egen `buildPlanView`, laddas först när den
 behövs): väggar, dörrar med slag, fönster och rummets saker i tunna linjer. Alla rummets instruktioner är siffror i
 lapparnas ordning (vägglappen på väggens mitt), den öppna fylld blå, tryck på en siffra öppnar den lappen. Den tända
