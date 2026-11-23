@@ -19,8 +19,11 @@ priority: P1
 tags: [worker, reflektion, omdomesmodellen-forst, carl-request, pelare-smart]
 created: 2026-11-19
 updated: 2026-11-19
+owner: renofine-40 [b1783d]
+claimed: 2026-11-23 11:17
 ---
 ## Andrejs sida: vad hjälper varje pixel, och ska ritningen visa instruktionerna där de hör hemma?
+Rör: supabase/migrations (ny seed-migration for demot), supabase/seed_demo_content, src/components/landing/stageInstructions.ts, BACKLOG.md
 
 Carl 19 nov, när han provade Andrejs sida på localhost (Blindtest A, Piotr):
 
@@ -59,6 +62,16 @@ bara utfyllnad: titel och text som "Skicka till hantverkare" själv skrev, och f
 
 Bygge (arbetshästen), i ordning: 1 → 4 → 2 → 5. Mått: en blind granskare svarar på "vilken vägg ska du måla?"
 ur första skärmen, utan att öppna ritningen.
+
+### Läge 2026-11-23 (renofine-40, arbetshästen): punkt 5 gjord, exemplet fyllt och i prod
+Migration 20261123100000 (+ 20261123110000) i prod: möbler i vardagsrum, sovrum och hall, fyra fönster, en skriven
+instruktion i varje rum (7 på saker, 3 på väggar: badrummets kakel, sovrummets fondvägg, vardagsrummets kulör),
+kulör/tak/golvlist per rum, samtal på Kakelsättning badrum och Tapetsering fondvägg (en rad "Bara firman").
+Ritningen ur e2e/demo-fixture-draw.spec.ts (planerarens egen placering), taggad 'home' bredvid 'kitchen-bath'.
+De sju personliga kopiorna (juni–aug, tre externa) har ingen ritning alls: de fick kulör, tak och samtal men byggs inte
+om utan Carls ja (radera + seed_demo_project_for_user ger nytt id). Inga kvitton: en kvittofil från en riktig butik
+vore påhittad. Kvar: punkt 2 (rumsbilden ritad med dörrar, fönster, saker, alla instruktioner numrerade) och blind
+granskning "vilken vägg ska du måla?" ur första skärmen, nu i ett fyllt projekt.
 
 ### Läge 2026-11-19 kväll
 Punkt 1 och 4 byggda, provade av Carl och live (9824c037): vägglappen visar rummet med väggen tänd i blått, sedan väggen
@@ -102,6 +115,12 @@ Exempelprojektet räcker inte (mätt 18 nov): 0 möbler/objekt, lapparna vid kyl
 3. Kvitton på de 3 inköpen. 4. Kulör, golv, tak per rum som poster. 5. Kort samtal på 2 arbeten.
 6. Materialrutan (MaterialDetailDialog) visar orderns kvitto (rum → material → order finns, kvittot nås bara via Inköp).
 7. Offertrad → tänd rummet i scenen (postMessage till /embed/stage).
+
+### Läge 2026-11-23 (renofine-40): påfyllnaden punkt 1, 2, 4, 5 gjord i prod
+Möbler, fönster och dörrar i alla rum; en instruktion per rum (10 på ritningen, som riktiga instruktioner, därför
+skriver scenen inte längre egna lappar); kulör, golv, tak per rum; samtal på 2 arbeten. Scenen ställer planen bredvid
+den numrerade listan (fler än 8 lappar). Inte gjort: 3 kvitton (påhittade kvitton från riktiga butiker, avstått),
+översättning av instruktionerna (sker i hantverkarens länk), 6 materialrutans kvitto, 7 offertrad tänder rummet.
 
 ### Läge 2026-11-18 (renofine-70, båda modellerna)
 Skissat på canvasen, inget i koden. Väntar på Carl: ok på v4 (dator), sedan telefonversionen av v4, sedan bygge.
