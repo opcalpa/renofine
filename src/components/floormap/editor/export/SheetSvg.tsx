@@ -13,7 +13,8 @@ const d = (segs: Seg[]) =>
     .map((s) => (s[0] === 'Z' ? 'Z' : `${s[0]}${s.slice(1).map((v) => +(v as number).toFixed(3)).join(' ')}`))
     .join('');
 
-const Items: React.FC<{ items: DItem[]; prefix: string }> = ({ items, prefix }) => (
+/** The items as SVG, in whatever units they were built in (a worker's room picture draws them in model mm). */
+export const SheetItems: React.FC<{ items: DItem[]; prefix: string }> = ({ items, prefix }) => (
   <>
     {items.map((it, i) => {
       if (it.k === 'path') {
@@ -54,7 +55,7 @@ const Items: React.FC<{ items: DItem[]; prefix: string }> = ({ items, prefix }) 
             <rect x={it.x} y={it.y} width={it.w} height={it.h} />
           </clipPath>
           <g clipPath={`url(#${id})`}>
-            <Items items={it.items} prefix={id} />
+            <SheetItems items={it.items} prefix={id} />
           </g>
         </g>
       );
@@ -74,7 +75,7 @@ export const SheetSvg: React.FC<{ page: SheetPage; className?: string; testid?: 
     >
       {/* The paper itself: the SVG may be wider than the sheet, the desk shows around it. */}
       <rect x={0} y={0} width={page.w} height={page.h} fill="#ffffff" stroke="rgba(0,0,0,0.12)" strokeWidth={0.4} />
-      <Items items={page.items} prefix={prefix} />
+      <SheetItems items={page.items} prefix={prefix} />
     </svg>
   );
 };

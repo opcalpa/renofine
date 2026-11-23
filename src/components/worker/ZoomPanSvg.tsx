@@ -51,12 +51,17 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = tru
     setTransform((prev) => zoomedAround(prev, factor, cx, cy));
   };
 
-  const onPointerDown = (e: ReactPointerEvent) => {
+  // The pointer is held only once a pan or pinch has begun: held from the first touch, every tap landed on the
+  // box and never reached a number on the drawing.
+  const hold = (pointerId: number) => {
     try {
-      containerRef.current?.setPointerCapture?.(e.pointerId);
+      if (!containerRef.current?.hasPointerCapture?.(pointerId)) containerRef.current?.setPointerCapture?.(pointerId);
     } catch {
       // ignore (e.g. synthetic events with no real pointer id)
     }
+  };
+
+  const onPointerDown = (e: ReactPointerEvent) => {
     pointers.current.set(e.pointerId, rel(e.clientX, e.clientY));
     moved.current = 0;
     didGesture.current = false;
@@ -80,6 +85,7 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = tru
       }
       pinchDist.current = dist;
       didGesture.current = true;
+      for (const id of pointers.current.keys()) hold(id);
       return;
     }
 
@@ -87,7 +93,10 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = tru
       const dx = cur.x - prev.x;
       const dy = cur.y - prev.y;
       moved.current += Math.abs(dx) + Math.abs(dy);
-      if (moved.current > 6) didGesture.current = true;
+      if (moved.current > 6) {
+        didGesture.current = true;
+        hold(e.pointerId);
+      }
       setTransform((p) => ({ ...p, x: p.x + dx, y: p.y + dy }));
     }
   };
@@ -147,6 +156,9 @@ export function ZoomPanSvg({ viewBox, className, maxHeight = 220, controls = tru
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onPointerLeave={(e) => {
+          if (!containerRef.current?.hasPointerCapture?.(e.pointerId)) onPointerUp(e);
+        }}
         onClickCapture={onClickCapture}
       >
         <div

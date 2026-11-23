@@ -4,7 +4,7 @@
  * between them when both layers carry objects. Used by both worker surfaces
  * (work cards + room cards) so they behave identically.
  */
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Map as MapIcon } from "lucide-react";
 import { useWorkerPlan, usePlanHasRoom, usePlanExists } from "./workerPlanStore";
@@ -15,6 +15,9 @@ import { instructionLaps, LAP_ABOVE, type JobPhoto, type LapPicture } from "./la
 import { InstructionLap } from "./InstructionLap";
 import { WallFace } from "./WallFace";
 import { PinnedImage } from "@/components/shared/PinnedImage";
+import { alongRoom } from "./wallAlongRoom";
+
+const RoomSheetPicture = lazy(() => import("./RoomSheetPicture"));
 import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "./roomObjectShared";
 
 interface FloorPlanShape {
@@ -74,6 +77,7 @@ export function RoomObjectViews({
   const planHasRoom = usePlanHasRoom(highlightRoomId);
   const planExists = usePlanExists();
   const openPlan = useWorkerPlan((s) => s.open);
+  const planRows = useWorkerPlan((s) => s.rows);
   const inScope = (roomId: string | null) => wholePlan || roomId === highlightRoomId;
 
   // The wall view is one room's walls; a whole-job sheet is the plan.
@@ -119,6 +123,22 @@ export function RoomObjectViews({
     setLapSort("all");
     setLapIndex(Math.max(0, laps.findIndex((l) => l.objectId === objectId)));
   };
+  // Every instruction in the room as a number on its picture, in the order the laps run (Andrej-kortet punkt 2).
+  const sheetMarks = (roomId: string) =>
+    laps.flatMap((l, i) => {
+      if (wholePlan && l.roomId !== roomId) return [];
+      const on = l.objectId ? (floorObjects || []).find((o) => o.id === l.objectId) : undefined;
+      if (on) return [{ key: l.key, n: i + 1, x: on.x, y: on.y }];
+      const roomPts = (shapes || []).find((sh) => sh.roomId === roomId)?.points ?? [];
+      const w = l.kind === "wall" && l.wallLine ? alongRoom(l.wallLine, roomPts) : undefined;
+      return w ? [{ key: l.key, n: i + 1, x: (w.x1 + w.x2) / 2, y: (w.y1 + w.y2) / 2 }] : [];
+    });
+  const pickLapKey = (key: string) => {
+    const inShown = lapShown.findIndex((l) => l.key === key);
+    if (inShown >= 0) return setLapIndex(inShown);
+    setLapSort("all");
+    setLapIndex(Math.max(0, laps.findIndex((l) => l.key === key)));
+  };
   // An instruction's picture, drawn from what the worker already has: the plan, the wall's numbers, a photo.
   const renderPicture = (p: LapPicture, big: boolean) => {
     const h = big ? 520 : 200;
@@ -155,7 +175,7 @@ export function RoomObjectViews({
       );
     }
     if (!shapes || shapes.length === 0) return null;
-    return (
+    const miniMap = (
       <RoomMiniMap
         shapes={shapes}
         highlightRoomId={p.roomId}
@@ -172,6 +192,23 @@ export function RoomObjectViews({
         maxHeight={h}
         token={token}
       />
+    );
+    // The room as the sheet draws it (doors, windows, what stands there) when the plan came with the link.
+    const roomInPlan = p.kind === "room" && planRows?.some((r) => r.shape_type === "room" && r.room_id === p.roomId);
+    if (!roomInPlan || !planRows) return miniMap;
+    return (
+      <Suspense fallback={miniMap}>
+        <RoomSheetPicture
+          rows={planRows}
+          roomId={p.roomId}
+          marks={sheetMarks(p.roomId)}
+          focusKey={lapNow?.key}
+          focusWall={p.wallLine}
+          onPick={pickLapKey}
+          maxHeight={h}
+          zoomControls={big}
+        />
+      </Suspense>
     );
   };
 

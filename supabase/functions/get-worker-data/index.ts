@@ -382,6 +382,9 @@ serve(async (req) => {
       const shapePos: Record<string, { x: number; y: number }> = {};
       const shapeWall: Record<string, Record<string, unknown>> = {};
       const shapePictures: Record<string, ReturnType<typeof instructionPictures>> = {};
+      // The instruction written on the drawing (Objektdetaljer → Instruktion): the worker reads it when the
+      // room's list post has none of its own (the demo's kitchen and bath, 23 nov, showed none of theirs).
+      const shapeNotes: Record<string, string> = {};
       if (objShapeIds.length > 0) {
         const { data: objShapes } = await sb
           .from("floor_map_shapes")
@@ -397,6 +400,7 @@ serve(async (req) => {
           const wr = sd.wallRelative as Record<string, unknown> | undefined;
           if (wr && typeof wr.wallId === "string") shapeWall[s.id] = wr;
           shapePictures[s.id] = instructionPictures(sd);
+          if (typeof sd.notes === "string" && sd.notes.trim()) shapeNotes[s.id] = sd.notes;
         }
       }
 
@@ -414,7 +418,9 @@ serve(async (req) => {
           installStatus: it.install_status,
           productLink: typeof detail.product_link === "string" ? detail.product_link : null,
           quantity: typeof detail.quantity === "number" ? detail.quantity : null,
-          notes: typeof detail.notes === "string" ? detail.notes : null,
+          notes: typeof detail.notes === "string" && detail.notes.trim()
+            ? detail.notes
+            : shapeNotes[it.floor_map_shape_id as string] ?? null,
           finish: typeof detail.finish === "string" ? detail.finish : null,
           imageUrl: typeof detail.image_url === "string" ? detail.image_url : null,
           ...(shapePictures[it.floor_map_shape_id as string] ?? {}),

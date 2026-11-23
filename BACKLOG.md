@@ -20,10 +20,10 @@ tags: [worker, reflektion, omdomesmodellen-forst, carl-request, pelare-smart]
 created: 2026-11-19
 updated: 2026-11-19
 owner: renofine-40 [b1783d]
-claimed: 2026-11-23 11:17
+claimed: 2026-11-23 13:53
 ---
 ## Andrejs sida: vad hjälper varje pixel, och ska ritningen visa instruktionerna där de hör hemma?
-Rör: supabase/migrations (ny seed-migration for demot), supabase/seed_demo_content, src/components/landing/stageInstructions.ts, BACKLOG.md
+Rör: src/components/worker (RoomSheetPicture, RoomObjectViews, ZoomPanSvg, wallAlongRoom), export/SheetSvg.tsx, supabase/functions/get-worker-data, BACKLOG.md
 
 Carl 19 nov, när han provade Andrejs sida på localhost (Blindtest A, Piotr):
 
@@ -62,6 +62,17 @@ bara utfyllnad: titel och text som "Skicka till hantverkare" själv skrev, och f
 
 Bygge (arbetshästen), i ordning: 1 → 4 → 2 → 5. Mått: en blind granskare svarar på "vilken vägg ska du måla?"
 ur första skärmen, utan att öppna ritningen.
+
+### Läge 2026-11-23 eftermiddag (renofine-40): punkt 2 byggd lokalt, väntar på Carls prov
+Lappens rumsbild ritas som rumsbladet (`RoomSheetPicture`, planerarens egen `buildPlanView`, laddas först när den
+behövs): väggar, dörrar med slag, fönster och rummets saker i tunna linjer. Alla rummets instruktioner är siffror i
+lapparnas ordning (vägglappen på väggens mitt), den öppna fylld blå, tryck på en siffra öppnar den lappen. Den tända
+väggen går bara längs rummet. Två fel rättade på vägen: kartrutan fångade pekaren vid första beröringen, så tryck på
+siffror nådde aldrig fram (även den gamla kartan); och servern läste en saks instruktion bara från rummets listrad, så
+det som skrivits i ritningen (Objektdetaljer → Instruktion) kom aldrig fram när listraden fanns (get-worker-data
+driftsatt). Prov: granskningslänk på exemplet (Erik, Målning/Tapetsering/Kakel, upphör 7 dec, inga foton eller
+inköp), token i worker_access_tokens. Kvar: blind granskning "vilken vägg ska du måla?" och att dölja rutan Arbetet när
+den bara är utfyllnad.
 
 ### Läge 2026-11-23 (renofine-40, arbetshästen): punkt 5 gjord, exemplet fyllt och i prod
 Migration 20261123100000 (+ 20261123110000) i prod: möbler i vardagsrum, sovrum och hall, fyra fönster, en skriven
