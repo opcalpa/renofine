@@ -86,8 +86,11 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
 
   if (projectComments) results.push(...(projectComments as unknown as FeedComment[]));
 
-  // A worker's comment carries both task_id and project_id, so it arrives twice.
-  const unique = [...new Map(results.map((c) => [c.id, c])).values()];
+  // A worker's comment carries both task_id and project_id, so it arrives twice. The first one is kept: it came
+  // with its job (query 1), and the project-level copy (query 4) would label it "Allmänt".
+  const byId = new Map<string, FeedComment>();
+  for (const c of results) if (!byId.has(c.id)) byId.set(c.id, c);
+  const unique = [...byId.values()];
 
   // Comments sent through a worker's link are stored under the owner's user id;
   // the name that wrote them is author_display_name.
