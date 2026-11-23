@@ -18854,6 +18854,17 @@ Bredd-draget är en engångsåtgärd, inga sparade relationer. Mobil: visa figur
 https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Mobel
 **Väntar på Carl:** ja/ändringar på förslaget; om en ny möbel börjar i lådan eller som i dag (rita skiva, gruppera).
 
+**Prövat mot Carls riktiga bygge 23 nov** (PA-agentens råd: 400 × 300 × 550, 18 mm limfog, sidor golv till topp,
+skiva och hyllplan MELLAN sidorna, list 364 × 80 baktill i stället för bakstycke, skruv från sidorna + 10 mm plugg):
+modellen bär det (fem skivor i en grupp), men fyra saker fattas i förslaget:
+1. **Fogen är ett val som ändrar kaplistan:** toppen ovanpå sidorna (400 lång) eller mellan dem (400 − 2 × tjocklek).
+   Lådan frågar det; i möbelläget byter ett klick på fogen. Fästet bär redan vem som möter vem, fogen säger hur.
+2. **List baktill** som del i lådan (bakstycke / list / inget); listen hindrar att bordet vickar.
+3. **Höjden mot madrassen:** i Framifrån ett mått från toppen till sängens madrass ("+20 över madrassen"), ur sängens
+   höjd. Det var PA-agentens enda öppna fråga; ritningen kan svara på den.
+4. **Senare:** skruv och plugg räknade ur fogarna (2 per fog), och "allt ur en skiva 18 × 300 × 2 000, bara tvärkap"
+   under kaplistan. Jämför med ett köpt bord (Jysk Nellemose 380 × 300 × 550) som grå kontur.
+
 
 ---
 id: bathroom-wet-room-objects
