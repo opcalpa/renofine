@@ -288,13 +288,23 @@ test('hover-raden: i scenen säger raden vid muspekaren vad rummet är, dess yta
     return !s || s.getShapes().some((x) => x.type === 'room');
   });
   await page.waitForTimeout(800);
-  // Over the bedroom: the plan is fitted to the frame, so these spots sit inside it.
+  // Over the bedroom's bare floor, between the door and the bed (the example is furnished since 23 nov), wherever
+  // the fit put the plan.
   const box = await canvas.boundingBox();
   if (!box) throw new Error('no canvas');
+  const spot = await page.evaluate(() => {
+    const d = (window as unknown as { __rfEditorDebug: { getShapes: () => { type: string; name?: string; coordinates?: { points?: { x: number; y: number }[] } }[]; getView: () => { zoom: number; panX: number; panY: number } } }).__rfEditorDebug;
+    const pts = d.getShapes().find((s) => s.type === 'room' && s.name === 'Sovrum')!.coordinates!.points!;
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const v = d.getView();
+    const x = Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * 0.15;
+    const y = Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) * 0.6;
+    return { x: x * v.zoom + v.panX, y: y * v.zoom + v.panY };
+  });
   const row = page.getByTestId('hover-row');
-  for (const [x, y] of [[740, 400], [760, 420], [720, 380]]) {
-    await page.mouse.move(box.x + x - 2, box.y + y - 2);
-    await page.mouse.move(box.x + x, box.y + y);
+  for (const [dx, dy] of [[0, 0], [6, 10], [-6, -10]]) {
+    await page.mouse.move(box.x + spot.x + dx - 2, box.y + spot.y + dy - 2);
+    await page.mouse.move(box.x + spot.x + dx, box.y + spot.y + dy);
     if (await row.count()) break;
   }
   await expect(row).toContainText('Sovrum');
@@ -377,20 +387,23 @@ test('scenen visar arbetsinstruktioner: lappar i planens marginal och bredvid v�
   await page.goto('/');
   const stage = page.frameLocator('[data-testid="landing-stage"]');
   await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
+  // The example carries an instruction in every room (23 nov): past eight they are one numbered list beside the plan.
+  const list = stage.getByTestId('instruction-list');
+  await expect(list).toBeVisible({ timeout: 10000 });
+  await expect(list).toContainText('Eluttag bakom kylen, 300 mm över golv.');
+  await expect(stage.getByTestId('instruction-callouts')).toHaveAttribute('data-mode', 'numbered');
+  // The wall view shows the notes of the objects on the wall in view, beside the wall.
   const notes = stage.getByTestId('instruction-callout');
-  await expect(notes).toHaveCount(3, { timeout: 10000 });
-  await expect(stage.getByText('Eluttag bakom kylen, 300 mm över golv.')).toBeVisible();
-  // The wall view shows the note of the object on the wall in view, beside the wall.
   await stage.getByRole('button', { name: 'Vägg' }).first().click();
-  await expect(notes).toHaveCount(1, { timeout: 10000 });
-  await expect(stage.getByText('Eluttag bakom kylen, 300 mm över golv.')).toBeVisible();
+  await expect(notes.first()).toBeVisible({ timeout: 10000 });
+  const onWall = await notes.count();
   // One icon beside the views hides them and shows them again.
   const toggle = stage.getByTestId('instructions-toggle');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await toggle.click();
   await expect(notes).toHaveCount(0);
   await toggle.click();
-  await expect(notes).toHaveCount(1);
+  await expect(notes).toHaveCount(onWall);
   await page.waitForTimeout(1500);
   // Room measures are not written back from the scene (they were, for every visitor, until 16 nov).
   expect(writes, writes.join('\n')).toEqual([]);

@@ -36,6 +36,7 @@ import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { LegendDock } from './LegendDock';
 import { InstructionCallouts } from './instructions/InstructionCallouts';
+import { instructionsOf, MAX_FREE, SIZES } from './instructions/callouts';
 import { holdScratch } from './sync/projectWrites';
 import { PlanTakeoffDialog } from './PlanTakeoffDialog';
 import { WallLengthEditor } from './WallLengthEditor';
@@ -338,8 +339,14 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
       const planShapes = useFloorMapStore.getState().shapes.filter((s) => s.planId === currentPlanId || !s.planId);
       if (el && planShapes.length > 0 && localUnsaved.length === 0) {
         // A phone is for looking at the plan: it fills the narrow width instead of 70 % of it.
-        // With the notes in a bare canvas's margin (the landing page's scene), the plan leaves them room.
-        const fitted = calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, bare && instructions ? 0.5 : fitPadding());
+        // With the notes in a bare canvas's margin (the landing page's scene), the plan leaves them room: free notes
+        // sit on both sides of a centred plan, a numbered list (past MAX_FREE notes) stands to the right of it.
+        // No list below InstructionCallouts' own width limit: there the plan keeps the whole canvas.
+        const listed = bare && instructions && el.clientWidth >= 2 * SIZES.boxW + 200
+          && instructionsOf(planShapes, currentPlanId).length > MAX_FREE;
+        const fitted = listed
+          ? calculateFitToContent(planShapes, el.clientWidth - SIZES.boxW - 32, el.clientHeight, 0.85)
+          : calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, bare && instructions ? 0.5 : fitPadding());
         if (fitted) useFloorMapStore.getState().setViewState(fitted);
       }
     })();

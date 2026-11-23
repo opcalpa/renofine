@@ -793,12 +793,7 @@
     "budgetNoteLink": "What the drawing counts is under Drawing.",
     "dropTitle": "Drop the floor plan here and we'll draw it up",
     "dropBody": "Picture, screenshot or PDF. It opens in the planner on a sheet of your own, no account needed.",
-    "dropNotDrawing": "That isn't a picture or a PDF. Drop a picture, a screenshot or a PDF of the floor plan.",
-    "notes": {
-      "fridge": "Socket behind the fridge, 300 mm above the floor.",
-      "shower": "Floor drain moves to the corner. Fall towards the drain.",
-      "basin": "Vanity hung at 850 mm. Mixer in the wall."
-    }
+    "dropNotDrawing": "That isn't a picture or a PDF. Drop a picture, a screenshot or a PDF of the floor plan."
   },
   "startProject": {
     "title": "How do you want to proceed?",

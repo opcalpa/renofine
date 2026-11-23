@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { dressStageInstructions } from "./stageInstructions";
+import { showStageInstructions } from "./stageInstructions";
 import { holdScratch } from "@/components/floormap/editor/sync/projectWrites";
 import { InstructionsToggle } from "@/components/floormap/editor/instructions/InstructionsToggle";
 import { cn } from "@/lib/utils";
@@ -183,13 +183,13 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
   // The scene writes nothing in any of its views (plan, wall, 3D), not only while the plan's canvas is up.
   useEffect(() => holdScratch(), []);
 
-  // The example's work instructions on the drawing, in this page only; again after "Börja om" reloads the plan.
+  // The example's work instructions on the drawing, turned on in this page; again after "Börja om" reloads the plan.
   useEffect(
     () =>
       useFloorMapStore.subscribe((state, prev) => {
-        if (state.shapes !== prev.shapes || state.currentPlanId !== prev.currentPlanId) dressStageInstructions(t);
+        if (state.shapes !== prev.shapes || state.currentPlanId !== prev.currentPlanId) showStageInstructions();
       }),
-    [t]
+    []
   );
 
   // Ready once the plan has a room to show.
