@@ -18829,16 +18829,13 @@ Inte byggt (genomlysningen). definitions/custom.ts har bara BOARD_SHELF (en skiv
 
 ---
 id: furniture-focus-mode-2026-11-23
-status: doing
+status: todo
 priority: P3
 tags: [floorplanner, objekt, snickeri, 3d, väggvy, pelare-smart, carl-request]
 created: 2026-11-23
 updated: 2026-11-23
-owner: renofine-61 [42815f]
-claimed: 2026-11-26 09:18
 ---
 ## Möbelläget: rita en möbel av skivor i fokus, se den i rummet
-Rör: src/components/floormap (nytt: furniture/, kopplingar i editor/details), i18n locales, BACKLOG.md
 
 Carl 23 nov: vill skissa ett eget nattduksbord bredvid sängen (restbitar ekfanér på MDF: två sidor som ben,
 hyllplan som binder ihop, bakstycke), dra i mått från olika håll, vrida och se möbeln för sig, och sedan se den
@@ -18899,6 +18896,10 @@ kräver en ny tabell med RLS (ägaren läser och skriver sina egna). Kodläst 26
 mitt i tjockleken) och en borrsida per del. Förlaga, handgjord för Carls nattduksbord: `Nattduksbord - borrschema.html`
 i `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Nattduksbord/`. Skivor har redan genomgående hål
 (`BoardHole`, rund/fyrkant, ø68), men inga hål med djup i kanterna.
+
+
+### Läge 2026-11-26
+Steg 1–2 byggda och committade lokalt (a1ecfba1), inte pushade: väntar på Carls prov på localhost:5002 (listan i sessionen: klick på gruppen → Rita möbeln för sig, dra hyllplanet, Underkant 169 + pil upp, Från sidan/Ovanifrån, Klar). Efter hans ja: test:golden, push, deployverifiering. Sedan steg 3 (låda), 4 (3D-figur), 5 (bredd), 6 (Mina möbler), 7 (borrschema).
 
 
 ---
