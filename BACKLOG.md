@@ -18934,6 +18934,34 @@ redan pilar (10 mm, Shift 100) i `SelectTool.ts`; 3D har inga (pilar = gå, bara
 
 
 ---
+id: renaida-presence-and-ways-in-2026-11-26
+status: todo
+priority: P2
+tags: [renaida, floorplanner, import, ux, reflektion, carl-request]
+created: 2026-11-26
+updated: 2026-11-26
+---
+## Renaida syns där hon arbetar, och en tydlig väg in för bilder, foton och ritningar
+
+Carl 26 nov (skärmbild: "Se över ritningen, 7 saker att se över" i planerarens hörn): ska Renaidas närvaro bli
+tydligare runt om i appen, så att sådana frågor och förslag tas upp av henne och man fattar att hon är aktiv just i den
+här delen? En villkorad notis, ping eller siffra när man är i verktyget? Och: hur förstår man att man kan fota och få
+bilderna tolkade? Går det att dra och släppa en mapp, en bild eller flera direkt på ritytan, eller i Renaida-chatten?
+Var finns knappen för att tolka in externt material (bilder, nya ritningar)? "Ladda upp ritning" i verktygsraden: tydligt nog?
+
+**Nuläge ur koden (arbetshästen 26 nov):**
+- **Ritytan:** filer och mappar som släpps där går ALLTID till ritningsimporten (`EditorCanvas` `dropFiles` → `useDrawingHandoff`),
+  också ett mobilfoto av ett rum: det blir ett underlag, aldrig "Foton fyller rummet". En sak som ser likadan ut (en bild) har två betydelser.
+- **Renaida-chatten:** en bilaga (bild/PDF) läses som dokument (kvitto, offert, faktura: `handleDocumentSelected`), inte som rumsfoto.
+- **Foton fyller rummet:** bara knappen på telefonens ritning och raden i rumspanelen på datorn.
+- **"Se över ritningen":** en egen lista i hörnet, utan Renaidas namn eller ansikte.
+
+**Frågor för omdömesmodellen:** en väg in för allt externt (släpp vad som helst, appen frågar vad det är: ritning, foto av rum,
+kvitto) eller flera tydliga knappar? Är "Se över ritningen" Renaidas röst, och hur syns det utan att bli brus (Modulreglerna:
+väntar på dig försvinner när tomt)? Siffra på Renaida-knappen per verktyg, eller bara i listan själv?
+**Förslag först:** vägen in ritas på canvasen innan kod.
+
+---
 id: photos-fill-the-room-2026-11-26
 status: doing
 priority: P2
