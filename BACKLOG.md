@@ -18968,6 +18968,10 @@ väntar på dig försvinner när tomt)? Siffra på Renaida-knappen per verktyg, 
 3. **Påminnelsen är en rad i "Se över ritningen"** ("8 rum saknar golv och färg. Fota dem så fylls de i."), ingen siffra på Renaida.
 4. **Renaidas märke** (avatar 16 px + en rad i hennes röst) på de tre ytor där appen föreslår och du bestämmer; aldrig på fakta.
 Ordning 1+2 → 3 → 4, ritas på canvasen före kod (arbetshästen). Measure: blind granskning hittar fotovägen på första försöket.
+**Carl 26 nov: ja med villkor** (konsoliderat, snyggt, Apple-nivå, logiskt för nya): EN "Lägg in"-yta överallt (§ 5).
+**Ritat 26 nov (arbetshästen, v38):** artboards "Lägg in, dator" och "Lägg in, telefon" på https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37
+(tomt läge = tre exempel med bild + en primär knapp; fyllt = högar med vad de blir, en fråga för de osäkra, Lägg in N).
+**Väntar på Carls ja till ritningen**, sedan bygget i ordningen § 1+2 → 3 → 4.
 
 ---
 id: photos-fill-the-room-2026-11-26
