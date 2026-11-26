@@ -62,6 +62,8 @@ interface Props {
   onUploadMany?: (files: File[]) => void;
   /** Lägg in: the three things it takes, each with what it becomes, in place of a description (Carl 26 nov). */
   examples?: boolean;
+  /** Lägg in: a tile was used to pick, so its kind is known and nothing is asked. */
+  onUploadKind?: (files: File[], kind: 'drawing' | 'photos' | 'receipt') => void;
 }
 
 /** A stored file's name without the upload's time stamp ("1792141848344-05_Layout.png" → "05_Layout.png"). */
@@ -155,6 +157,7 @@ export const UnderlayPicker = ({
   onUploadLocal,
   onUploadMany,
   examples,
+  onUploadKind,
 }: Props) => {
   const { t } = useTranslation();
   const localInputRef = useRef<HTMLInputElement>(null);
@@ -164,6 +167,10 @@ export const UnderlayPicker = ({
   const [pending, setPending] = useState<{ file: UnderlayCandidate; pageCount: number } | null>(null);
   const [checkingPages, setCheckingPages] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  // Lägg in: the project's files are a choice one click away, not a wall of tiles on opening (Carl 26 nov).
+  const [showStored, setShowStored] = useState(!examples);
+  const kindInputRef = useRef<HTMLInputElement>(null);
+  const [kindPicking, setKindPicking] = useState<'drawing' | 'photos' | 'receipt'>('drawing');
   /** A drawing shown large before it is chosen (Carl 2026-10-19): its picture, or null while a PDF page renders. */
   const [preview, setPreview] = useState<{ file: UnderlayCandidate; url: string | null } | null>(null);
   const previewUrl = preview?.url;
@@ -266,8 +273,8 @@ export const UnderlayPicker = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        size="3xl"
-        className={cn('max-h-[85vh] overflow-y-auto', dragging && 'ring-2 ring-primary/40')}
+        size={examples && !showStored ? '2xl' : '3xl'}
+        className={cn('max-h-[85vh] overflow-y-auto', examples && 'gap-5 md:p-8', dragging && 'ring-2 ring-primary/40')}
         data-testid="underlay-picker"
         {...(onUploadMany && onUploadLocal
           ? {
@@ -305,13 +312,27 @@ export const UnderlayPicker = ({
         </DialogHeader>
 
         {examples && !pending && !preview && (
-          <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="add-examples">
-            {[
-              { icon: Ruler, what: t('addSheet.exDrawing', 'En ritning'), becomes: t('addSheet.exDrawingBecomes', 'blir väggar och rum') },
-              { icon: Camera, what: t('addSheet.exPhotos', 'Foton av ett rum'), becomes: t('addSheet.exPhotosBecome', 'blir golv, färg och möbler') },
-              { icon: Receipt, what: t('addSheet.exReceipt', 'Kvitto eller offert'), becomes: t('addSheet.exReceiptBecomes', 'hamnar i budgeten') },
-            ].map(({ icon: Icon, what, becomes }) => (
-              <div key={what} className="flex items-center gap-3 rounded-xl border bg-card p-3 sm:flex-col sm:items-start">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="add-examples">
+            {(
+              [
+                { kind: 'drawing', icon: Ruler, what: t('addSheet.exDrawing', 'En ritning'), becomes: t('addSheet.exDrawingBecomes', 'blir väggar och rum'), accept: 'application/pdf,image/*' },
+                { kind: 'photos', icon: Camera, what: t('addSheet.exPhotos', 'Foton av ett rum'), becomes: t('addSheet.exPhotosBecome', 'blir golv, färg och möbler'), accept: 'image/*,.heic,.heif' },
+                { kind: 'receipt', icon: Receipt, what: t('addSheet.exReceipt', 'Kvitto eller offert'), becomes: t('addSheet.exReceiptBecomes', 'hamnar i budgeten'), accept: 'application/pdf,image/*,.heic,.heif' },
+              ] as const
+            ).map(({ kind, icon: Icon, what, becomes, accept }) => (
+              <button
+                key={kind}
+                type="button"
+                className="flex items-center gap-3 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-muted/40 sm:flex-col sm:items-start"
+                data-testid={`add-tile-${kind}`}
+                onClick={() => {
+                  setKindPicking(kind);
+                  if (kindInputRef.current) {
+                    kindInputRef.current.accept = accept;
+                    kindInputRef.current.click();
+                  }
+                }}
+              >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                   <Icon className="h-5 w-5" />
                 </span>
@@ -319,13 +340,25 @@ export const UnderlayPicker = ({
                   <span className="text-sm font-medium">{what}</span>
                   <span className="text-sm text-muted-foreground">{becomes}</span>
                 </span>
-              </div>
+              </button>
             ))}
+            <input
+              ref={kindInputRef}
+              type="file"
+              multiple
+              className="hidden"
+              data-testid="add-tile-file"
+              onChange={(e) => {
+                const picked = [...(e.target.files ?? [])];
+                e.target.value = '';
+                if (picked.length) onUploadKind?.(picked, kindPicking);
+              }}
+            />
           </div>
         )}
 
         {onUploadLocal && !pending && !preview && (
-          <div>
+          <div className={cn(examples && 'flex flex-wrap items-center gap-3')}>
             <Button
               variant={examples ? 'default' : 'outline'}
               size={examples ? 'default' : 'sm'}
@@ -340,7 +373,7 @@ export const UnderlayPicker = ({
                   : t('floormap.underlayPicker.uploadLocal', 'Ladda upp från datorn')}
             </Button>
             {onUploadMany && (
-              <span className="ml-3 text-xs text-muted-foreground">
+              <span className={cn('text-xs text-muted-foreground', !examples && 'ml-3')}>
                 {examples
                   ? t('addSheet.dropHint', 'eller släpp filer och mappar här')
                   : t('floormap.underlayPicker.dropHint', 'Flera ritningar? Välj alla, eller släpp hela mappen här.')}
@@ -400,6 +433,17 @@ export const UnderlayPicker = ({
             onPick={(page) => onPick(pending.file, page)}
             onCancel={() => setPending(null)}
           />
+        ) : examples && !showStored ? (
+          <button
+            type="button"
+            className="self-start border-t pt-4 text-left text-sm text-muted-foreground hover:text-foreground"
+            onClick={() => setShowStored(true)}
+            data-testid="add-show-stored"
+          >
+            {loading
+              ? t('addSheet.storedLoading', 'Välj bland projektets filer')
+              : t('addSheet.stored', 'Välj bland projektets filer ({{count}})', { count: files.length })}
+          </button>
         ) : loading ? (
           <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />

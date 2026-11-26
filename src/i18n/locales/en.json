@@ -11897,6 +11897,8 @@
     "commit": "Add {{count}}",
     "phoneWhat": "Photos of a room become floor, colour and furniture. Renaida reads receipts into the budget.",
     "shoot": "Photograph the room you are in",
-    "pickPhone": "Choose from Photos or Files"
+    "pickPhone": "Choose from Photos or Files",
+    "stored": "Choose from the project files ({{count}})",
+    "storedLoading": "Choose from the project files"
   }
 }

@@ -247,6 +247,19 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
         onPick={(file, page) => void handleStored(file, page)}
         title={t('addSheet.title', 'Lägg in')}
         examples
+        onUploadKind={(files, kind) => {
+          // A tile said what the files are: straight down that road, nothing asked.
+          if (kind === 'drawing') {
+            if (files.length > 1) {
+              onOpenChange(false);
+              useDrawingHandoff.getState().hand(files.map((file) => ({ kind: 'file' as const, file, via: 'button' as const })));
+            } else void handleLocal(files[0]);
+            return;
+          }
+          onOpenChange(false);
+          useAddStore.getState().open(files.map((file) => ({ file, kind })));
+          useAddStore.getState().commit();
+        }}
         description={t(
           'floormap.drawingImport.description',
           'En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.'

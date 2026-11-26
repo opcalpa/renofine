@@ -11897,6 +11897,8 @@
     "commit": "Lägg in {{count}}",
     "phoneWhat": "Foton av ett rum blir golv, färg och möbler. Kvitton läser Renaida in i budgeten.",
     "shoot": "Fota rummet du står i",
-    "pickPhone": "Välj från Bilder eller Filer"
+    "pickPhone": "Välj från Bilder eller Filer",
+    "stored": "Välj bland projektets filer ({{count}})",
+    "storedLoading": "Välj bland projektets filer"
   }
 }

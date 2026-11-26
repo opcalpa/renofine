@@ -21,6 +21,8 @@ const FIXTURE_PDF = 'e2e/fixtures/tvasidig-ritning.pdf';
 async function openUnderlayMenu(page: Page): Promise<void> {
   await page.getByTestId('tool-import-drawing').click();
   await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
+  // Lägg in folds the project's files behind one row (Carl 26 nov): open it to see them.
+  await page.getByTestId('add-show-stored').click();
 }
 
 test.describe('Underlag på canvasen', () => {
