@@ -18859,7 +18859,7 @@ Bredd-draget är en engångsåtgärd, inga sparade relationer. Mobil: visa figur
 `groupId` i `SelectTool.ts`. Fäste skiva-mot-skiva: ej kontrollerat hur mycket `dragSystem.ts`/väggvyn redan gör.
 
 **Ordning:** (1) Öppna möbeln: tre vyer + grått rum · (2) skivor fäster, glapp som siffra · (3) starta från en låda ·
-(4) 3D-figuren · (5) bredd flyttar sidorna.
+(4) 3D-figuren · (5) bredd flyttar sidorna · (6) spara gruppen i biblioteket · (7) borrschema.
 
 **Förslag på canvasen** (Renofine – förslag, 23 nov): artboards "Möbelläget" och "Starta från en låda".
 https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Mobel
@@ -18879,6 +18879,22 @@ modellen bär det (fem skivor i en grupp), men fyra saker fattas i förslaget:
 **Carl valde 23 nov:** toppen ovanpå allt, inget bakstycke nu (kanske ett tunt senare), en list baktill direkt under
 toppen. Skisserna ritade om till 400 × 300 × 550 i ek 18 mm: sidor 532 × 300, topp 400 × 300, hyllplan och list
 mellan sidorna (364 × 300, 364 × 80). Lådan har "List baktill, under toppen" som egen del, påslagen från start.
+
+**Carl 26 nov, steg 6 – spara gruppen i biblioteket ("Mina möbler"):** en färdig grupp sparas i objektbiblioteket och
+dras ut i andra rum och projekt som en säng ur biblioteket. Ersätter en fristående möbelritare: man ritar i rummet,
+fokuserar för att rita lugnt, sparar när man är nöjd. Sparas på kontot (syns i alla projekt), inte i projektet:
+kräver en ny tabell med RLS (ägaren läser och skriver sina egna). Kodläst 26 nov: biblioteket har kategorin
+`custom` ("Egna objekt") med fasta `definitions/custom`, inget sparande av användarens grupper finns.
+**Action:** "Spara i biblioteket" på en markerad grupp + sektionen Mina möbler i `ObjectLibraryPanel`.
+**Goal:** samma möbel ritas en gång och ställs ut igen utan omritning.
+**Evidence:** antagande (Carls önskan; ingen har ännu ritat samma möbel två gånger).
+**Measure:** nattduksbordet dras ut ur Mina möbler till ett andra rum med kaplistan intakt.
+**Plan B:** används den inte, stannar sparandet per konto och vi bygger ingen delning mellan konton.
+
+**Steg 7 – borrschema (Carl 26 nov, idé):** tapphål räknade ur var skivorna möts (8 × 30, 12 mm i yta, 19 i kant,
+mitt i tjockleken) och en borrsida per del. Förlaga, handgjord för Carls nattduksbord: `Nattduksbord - borrschema.html`
+i `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Nattduksbord/`. Skivor har redan genomgående hål
+(`BoardHole`, rund/fyrkant, ø68), men inga hål med djup i kanterna.
 
 
 ---
