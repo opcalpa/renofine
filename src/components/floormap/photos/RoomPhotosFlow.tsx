@@ -29,7 +29,26 @@ const FLOOR_CHOICES = [...FLOOR_FINISH_CHOICES.map((c) => ({ value: c.value, key
 
 const swatchStyle = (hex: string | null | undefined) => ({ background: hex ?? 'transparent' });
 
-export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; presetRoom?: string }) {
+type PhotoGroup = { room: string | null; pairs: { file: File; answer: RoomPhotoAnswer }[] };
+
+/**
+ * Photos added in one go (a folder from Lägg in) are read together and then gone through room by room:
+ * each photo goes to the room it was taken in, and a photo the reading is unsure of keeps its own question.
+ */
+function groupByRoom(pairs: PhotoGroup['pairs'], names: string[]): PhotoGroup[] {
+  const groups = new Map<string, PhotoGroup>();
+  for (const pair of pairs) {
+    const room = names.includes(pair.answer.room?.planRoom) ? pair.answer.room.planRoom : null;
+    const key = room ?? '\u0000';
+    const g = groups.get(key) ?? { room, pairs: [] };
+    g.pairs.push(pair);
+    groups.set(key, g);
+  }
+  // The rooms in the plan's order, the unknown last.
+  return [...groups.values()].sort((a, b) => (a.room === null ? 1 : b.room === null ? -1 : names.indexOf(a.room) - names.indexOf(b.room)));
+}
+
+export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose: () => void; presetRoom?: string; initialFiles?: File[] }) {
   const { t } = useTranslation();
   const save = useAutosave({ enabled: true, onFailure: () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')) });
   const fileInput = useRef<HTMLInputElement>(null);
@@ -71,28 +90,15 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
     setStep('rows');
   };
 
-  const read = async () => {
-    if (!files.length) return;
-    const rooms = planRoomsForPhotos();
-    if (!rooms.length) {
-      toast.info(t('photos.noRooms', 'Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem.'));
-      return;
-    }
-    setStep('reading');
-    setReadCount(0);
-    setPlanRooms(rooms);
-    const { answers: read, failed } = await readRoomPhotos(files, planRoomsForPrompt(rooms), setReadCount);
-    if (!read.length) {
-      toast.error(t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'));
-      setStep('camera');
-      return;
-    }
-    if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
-    // Drawn counts depend on the room; a guessed room is replaced if the owner picks another.
+  const [queue, setQueue] = useState<PhotoGroup[]>([]);
+
+  /** One room's photos: what the plan already holds there is not proposed again. */
+  const openGroup = (group: PhotoGroup, rooms: FloorMapShape[]) => {
     const names = rooms.map((r) => r.name!.trim());
-    // Opened from a room's panel, the room is known: the photos' guess is not asked.
-    const first = presetRoom ? null : proposeRoom(read, {}, names);
-    const roomName0 = presetRoom ?? first!.planRoom;
+    const read = group.pairs.map((p) => p.answer);
+    setFiles(group.pairs.map((p) => p.file));
+    // Opened from a room's panel, or dropped on one, the room is known: the photos' guess is not asked.
+    const roomName0 = presetRoom ?? group.room ?? proposeRoom(read, {}, names).planRoom;
     const room = rooms.find((r) => r.name?.trim() === roomName0);
     const proposed = proposeRoom(read, room ? drawnCounts(room) : {}, names);
     const p = presetRoom ? { ...proposed, planRoom: presetRoom, questions: proposed.questions.filter((q) => q.kind !== 'room') } : proposed;
@@ -103,6 +109,38 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
       setStep('room');
     } else startRows(p, p.planRoom);
   };
+
+  const read = async (list: File[] = files) => {
+    if (!list.length) return;
+    const rooms = planRoomsForPhotos();
+    if (!rooms.length) {
+      toast.info(t('photos.noRooms', 'Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem.'));
+      return;
+    }
+    setFiles(list);
+    setStep('reading');
+    setReadCount(0);
+    setPlanRooms(rooms);
+    const { pairs, failed } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount);
+    if (!pairs.length) {
+      toast.error(t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'));
+      setStep('camera');
+      return;
+    }
+    if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
+    const groups = presetRoom ? [{ room: presetRoom, pairs }] : groupByRoom(pairs, rooms.map((r) => r.name!.trim()));
+    setQueue(groups.slice(1));
+    openGroup(groups[0], rooms);
+  };
+
+  // Files handed over by Lägg in: read at once, no camera step.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !initialFiles?.length) return;
+    started.current = true;
+    void read(initialFiles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pickRoom = (name: string) => {
     if (!proposal) return;
@@ -280,7 +318,7 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
             />
             <div className="mt-auto pt-6">
               <p className="mb-2 text-center text-xs text-muted-foreground">{t('photos.privacy', 'Fotona läses av en AI och sparas inte. Inget ritas förrän du bekräftat.')}</p>
-              <Button className="h-12 w-full" disabled={!files.length} onClick={read} data-testid="room-photos-read">
+              <Button className="h-12 w-full" disabled={!files.length} onClick={() => void read()} data-testid="room-photos-read">
                 {t('photos.read', 'Läs {{count}} foton', { count: files.length })}
               </Button>
             </div>
@@ -423,9 +461,26 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
             <h2 className="mt-4 text-xl font-medium">{t('photos.roomDone', '{{room}} är klart', { room: shownRoom })}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('photos.roomDoneHint', '{{count}} saker i ritningen. Möblerna står mitt i rummet; flytta dem på datorn.', { count: drawnCount })}</p>
             <div className="mt-8 flex w-full flex-col gap-2">
-              <Button className="h-12" onClick={nextRoom} data-testid="room-photos-next-room">
-                {t('photos.nextRoom', 'Fota nästa rum')}
-              </Button>
+              {queue.length > 0 ? (
+                <Button
+                  className="h-12"
+                  onClick={() => {
+                    const [next, ...rest] = queue;
+                    setQueue(rest);
+                    setSheet(null);
+                    openGroup(next, planRooms);
+                  }}
+                  data-testid="room-photos-next-group"
+                >
+                  {queue[0].room
+                    ? t('photos.nextGroup', 'Nästa: {{room}} ({{count}} foton)', { room: queue[0].room, count: queue[0].pairs.length })
+                    : t('photos.nextUnknown', 'Nästa: {{count}} foton utan rum', { count: queue[0].pairs.length })}
+                </Button>
+              ) : (
+                <Button className="h-12" onClick={nextRoom} data-testid="room-photos-next-room">
+                  {t('photos.nextRoom', 'Fota nästa rum')}
+                </Button>
+              )}
               <Button variant="ghost" className="h-12" onClick={onClose}>
                 {t('photos.later', 'Resten senare')}
               </Button>

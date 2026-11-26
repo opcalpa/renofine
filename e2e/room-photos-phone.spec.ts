@@ -45,6 +45,8 @@ test('photos of a room become its floor, paint and bed after one confirm and one
     await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
 
     await page.getByTestId('room-photos-open').click({ timeout: 45_000 });
+    // Lägg in on the phone: photographing the room you stand in is the first choice.
+    await page.getByTestId('add-phone-shoot').click();
     await page.getByTestId('room-photos-input').setInputFiles(['public/landing/stage-plan.webp', 'public/landing/stage-plan.webp']);
     const primary = page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ });
 
@@ -132,6 +134,51 @@ test('desktop: the room panel fills that room from photos without asking which, 
     await expect(page.getByTestId('room-photos-reminder')).toBeVisible();
     await expect(page.getByTestId('room-photos-select')).toBeVisible();
     await page.getByTestId('room-photos-select').click();
+  } finally {
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});
+
+test('Lägg in: a camera photo and a drawing are sorted, the photo asked once, then each goes its road', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: lägg in', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const { data: room } = await sb.from('rooms').insert({ project_id: p.id, name: 'Sovrum' }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', room_id: room.id, schema_version: 2, shape_data: { name: 'Sovrum', points: { points } } });
+    await page.route('**/functions/v1/read-room-photos', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: { ...ANSWER, connections: [] } }) }),
+    );
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+
+    // One way in: the sheet says what each kind becomes, and its one primary button picks files.
+    await page.getByTestId('tool-import-drawing').click({ timeout: 45_000 });
+    await expect(page.getByTestId('add-examples')).toBeVisible();
+    await page.screenshot({ path: 'test-results/add-empty.png' });
+    await page.getByTestId('underlay-picker-file').setInputFiles(['e2e/fixtures/kamerafoto-rum.jpg', 'e2e/fixtures/vektorplan-tre-rum.pdf']);
+
+    // The PDF is a drawing without asking; the camera photo is the one question.
+    const sheet = page.getByTestId('add-sheet');
+    await expect(sheet.getByTestId('add-sheet-unsure')).toBeVisible();
+    await expect(sheet.getByTestId('add-sheet-heap-drawing')).toBeVisible();
+    await page.screenshot({ path: 'test-results/add-sorted.png' });
+    await sheet.getByTestId('add-sheet-unsure-photos').click();
+    await expect(sheet.getByTestId('add-sheet-heap-photos')).toBeVisible();
+    await sheet.getByTestId('add-sheet-commit').click();
+
+    // Photos first: read at once, no camera step, the room's rows.
+    await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('room-photos-keep').click();
+    await page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ }).first().click();
+    await page.getByRole('button', { name: /(Resten senare|The rest later)/ }).click();
+
+    // Then the drawing, down the road it always had.
+    await expect(page.getByTestId('vector-import-dialog')).toBeVisible({ timeout: 30_000 });
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);

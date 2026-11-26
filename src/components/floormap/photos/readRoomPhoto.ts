@@ -30,8 +30,9 @@ export async function readRoomPhotos(
   files: File[],
   rooms: PlanRoomForPhotos[],
   onProgress: (done: number) => void,
-): Promise<{ answers: RoomPhotoAnswer[]; failed: number }> {
+): Promise<{ answers: RoomPhotoAnswer[]; pairs: { file: File; answer: RoomPhotoAnswer }[]; failed: number }> {
   const answers: RoomPhotoAnswer[] = [];
+  const pairs: { file: File; answer: RoomPhotoAnswer }[] = [];
   let failed = 0;
   let done = 0;
   const queue = [...files];
@@ -40,7 +41,9 @@ export async function readRoomPhotos(
       while (queue.length) {
         const f = queue.shift()!;
         try {
-          answers.push(await readRoomPhoto(f, rooms));
+          const answer = await readRoomPhoto(f, rooms);
+          answers.push(answer);
+          pairs.push({ file: f, answer });
         } catch (e) {
           console.error('Reading a room photo failed:', e);
           failed++;
@@ -49,5 +52,5 @@ export async function readRoomPhotos(
       }
     }),
   );
-  return { answers, failed };
+  return { answers, pairs, failed };
 }

@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileText, ImageIcon, Loader2, Maximize2, Upload } from 'lucide-react';
+import { Camera, FileText, ImageIcon, Loader2, Maximize2, Receipt, Ruler, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getFileUrl } from '@/lib/fileUrl';
 import {
@@ -60,6 +60,8 @@ interface Props {
    * them). Without it, only the first file is taken.
    */
   onUploadMany?: (files: File[]) => void;
+  /** Lägg in: the three things it takes, each with what it becomes, in place of a description (Carl 26 nov). */
+  examples?: boolean;
 }
 
 /** A stored file's name without the upload's time stamp ("1792141848344-05_Layout.png" → "05_Layout.png"). */
@@ -152,6 +154,7 @@ export const UnderlayPicker = ({
   description,
   onUploadLocal,
   onUploadMany,
+  examples,
 }: Props) => {
   const { t } = useTranslation();
   const localInputRef = useRef<HTMLInputElement>(null);
@@ -292,7 +295,7 @@ export const UnderlayPicker = ({
             {title ?? t('floormap.underlayPicker.title', 'Välj ritning ur projektets filer')}
           </DialogTitle>
           {/* The empty plan already said what an upload does; the picker only picks (avskalningen kort 4). */}
-          <DialogDescription className={description ? undefined : 'sr-only'}>
+          <DialogDescription className={description && !examples ? undefined : 'sr-only'}>
             {description ??
               t(
                 'floormap.underlayPicker.description',
@@ -301,28 +304,52 @@ export const UnderlayPicker = ({
           </DialogDescription>
         </DialogHeader>
 
+        {examples && !pending && !preview && (
+          <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="add-examples">
+            {[
+              { icon: Ruler, what: t('addSheet.exDrawing', 'En ritning'), becomes: t('addSheet.exDrawingBecomes', 'blir väggar och rum') },
+              { icon: Camera, what: t('addSheet.exPhotos', 'Foton av ett rum'), becomes: t('addSheet.exPhotosBecome', 'blir golv, färg och möbler') },
+              { icon: Receipt, what: t('addSheet.exReceipt', 'Kvitto eller offert'), becomes: t('addSheet.exReceiptBecomes', 'hamnar i budgeten') },
+            ].map(({ icon: Icon, what, becomes }) => (
+              <div key={what} className="flex items-center gap-3 rounded-xl border bg-card p-3 sm:flex-col sm:items-start">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="flex flex-col">
+                  <span className="text-sm font-medium">{what}</span>
+                  <span className="text-sm text-muted-foreground">{becomes}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
         {onUploadLocal && !pending && !preview && (
           <div>
             <Button
-              variant="outline"
-              size="sm"
+              variant={examples ? 'default' : 'outline'}
+              size={examples ? 'default' : 'sm'}
               data-testid="underlay-picker-upload"
               onClick={() => localInputRef.current?.click()}
             >
               <Upload className="mr-2 h-4 w-4" />
               {pdfOnly
                 ? t('floormap.underlayPicker.uploadPdf', 'Ladda upp PDF')
-                : t('floormap.underlayPicker.uploadLocal', 'Ladda upp från datorn')}
+                : examples
+                  ? t('addSheet.pick', 'Välj filer')
+                  : t('floormap.underlayPicker.uploadLocal', 'Ladda upp från datorn')}
             </Button>
             {onUploadMany && (
               <span className="ml-3 text-xs text-muted-foreground">
-                {t('floormap.underlayPicker.dropHint', 'Flera ritningar? Välj alla, eller släpp hela mappen här.')}
+                {examples
+                  ? t('addSheet.dropHint', 'eller släpp filer och mappar här')
+                  : t('floormap.underlayPicker.dropHint', 'Flera ritningar? Välj alla, eller släpp hela mappen här.')}
               </span>
             )}
             <input
               ref={localInputRef}
               type="file"
-              accept={pdfOnly ? 'application/pdf' : UNDERLAY_ACCEPT}
+              accept={pdfOnly ? 'application/pdf' : examples ? `${UNDERLAY_ACCEPT},.heic,.heif` : UNDERLAY_ACCEPT}
               multiple={!!onUploadMany}
               className="hidden"
               data-testid="underlay-picker-file"

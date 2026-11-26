@@ -240,8 +240,8 @@ test.describe('Läs väggar ur PDF', () => {
     await openDemoPlanner(page, { blank: true });
     await page.getByTestId('tool-import-drawing').click();
     const picker = page.getByTestId('underlay-picker');
-    await expect(picker).toContainText('Ladda upp en ritning');
+    await expect(picker).toContainText('Lägg in');
     await expect(picker).toContainText('säger vad jag hittar innan något läggs in');
-    await expect(page.getByTestId('underlay-picker-upload')).toContainText('Ladda upp från datorn');
+    await expect(page.getByTestId('underlay-picker-upload')).toContainText('Välj filer');
   });
 });

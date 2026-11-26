@@ -29,6 +29,7 @@ import { DOCK_HOST_ID } from "./editor/review/ImportDock";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PhoneViewNotice } from "./editor/PhoneViewNotice";
 import { RoomPhotosEntry } from "./photos/RoomPhotosEntry";
+import { AddSheetHost } from "./import/AddSheet";
 import { HomeTreePanel } from "./editor/layersTree/HomeTreePanel";
 
 // Lazy load the 3D view for code splitting (reduces initial bundle size)
@@ -405,6 +406,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
 
       {/* Exportera som ritning / Rumsblad: the sheet on paper, and its PDF */}
       <DrawingSheetDialog projectId={projectId} projectName={projectName} />
+      {/* Lägg in: the sorted sheet and the photos it hands to Foton fyller rummet (beslut 26 nov § 5). */}
+      {!viewOnly && <AddSheetHost />}
       {!viewOnly && <SaveTemplateHost />}
 
 

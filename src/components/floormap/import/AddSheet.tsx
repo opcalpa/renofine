@@ -1,0 +1,165 @@
+/**
+ * Lägg in, the sorted sheet (canvas "Lägg in, dator", Carl 26 nov): what was added, in heaps that say what
+ * each becomes. The sure in one go, the unsure camera photos as one question with the pictures; tap a heap to
+ * move it or take it out. Lägg in N sends each heap down the road it already has.
+ */
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FileText, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
+import { useAddStore } from './addStore';
+import { sortAdded, type AddedFile, type AddedKind } from './sortAdded';
+
+const HEAPS: Exclude<AddedKind, 'unsure'>[] = ['drawing', 'photos', 'receipt'];
+
+function Thumb({ file, size }: { file: File; size: number }) {
+  const url = useMemo(() => (file.type.startsWith('image/') && !/hei[cf]/i.test(file.type) ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  return url ? (
+    <img src={url} alt="" className="shrink-0 rounded-md object-cover ring-2 ring-background" style={{ width: size, height: size }} />
+  ) : (
+    <span className="flex shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground ring-2 ring-background" style={{ width: size, height: size }}>
+      <FileText className="h-4 w-4" />
+    </span>
+  );
+}
+
+export function AddSheet() {
+  const { t } = useTranslation();
+  const sorted = useAddStore((s) => s.sorted);
+  const { close, commit, setSorted } = useAddStore.getState();
+  const [openHeap, setOpenHeap] = useState<AddedKind | null>(null);
+  const more = useRef<HTMLInputElement>(null);
+
+  if (!sorted) return null;
+  const unsure = sorted.filter((f) => f.kind === 'unsure');
+  const move = (from: AddedKind, to: AddedKind | null) => {
+    setSorted(to ? sorted.map((f) => (f.kind === from ? { ...f, kind: to } : f)) : sorted.filter((f) => f.kind !== from));
+    setOpenHeap(null);
+  };
+  // The question holds its own pictures; unanswered, they go with the photos at Lägg in (the likelier of the two).
+  const as = (k: AddedKind) => sorted.filter((f) => f.kind === k);
+  const label = (k: AddedKind, n: number) =>
+    ({
+      drawing: t('addSheet.drawings', { count: n, defaultValue_one: '{{count}} ritning', defaultValue_other: '{{count}} ritningar' }),
+      photos: t('addSheet.photos', { count: n, defaultValue_one: '{{count}} foto av rum', defaultValue_other: '{{count}} foton av rum' }),
+      receipt: t('addSheet.receipts', { count: n, defaultValue_one: '{{count}} kvitto eller offert', defaultValue_other: '{{count}} kvitton eller offerter' }),
+      unsure: '',
+    })[k];
+  const becomes = (k: AddedKind) =>
+    ({
+      drawing: t('addSheet.drawingsBecome', 'Blir väggar och rum, en i taget'),
+      photos: t('addSheet.photosBecome', 'Blir golv, färg och möbler, rum för rum'),
+      receipt: t('addSheet.receiptsBecome', 'Renaida läser dem in i budgeten'),
+      unsure: '',
+    })[k];
+  const moveTo = (k: AddedKind) =>
+    ({ drawing: t('addSheet.toDrawings', 'Det är ritningar'), photos: t('addSheet.toPhotos', 'Det är foton av rum'), receipt: t('addSheet.toReceipts', 'Det är kvitton'), unsure: '' })[k];
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && close()}>
+      <DialogContent size="lg" className="max-h-[85vh] overflow-y-auto" data-testid="add-sheet">
+        <DialogHeader>
+          <DialogTitle className="font-display text-3xl font-light tracking-tight">{t('addSheet.title', 'Lägg in')}</DialogTitle>
+        </DialogHeader>
+
+        {unsure.length > 0 && (
+          <div className="flex flex-col gap-3 rounded-xl border bg-card p-4" data-testid="add-sheet-unsure">
+            <div className="flex gap-2">
+              {unsure.slice(0, 4).map((f, i) => (
+                <Thumb key={i} file={f.file} size={64} />
+              ))}
+            </div>
+            <span className="text-base font-medium">{t('addSheet.unsureQ', { count: unsure.length, defaultValue_one: 'En bild: ritning eller rum?', defaultValue_other: '{{count}} bilder: ritning eller rum?' })}</span>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => move('unsure', 'photos')} data-testid="add-sheet-unsure-photos">
+                {t('addSheet.isRoom', 'Foton av ett rum')}
+              </Button>
+              <Button variant="outline" onClick={() => move('unsure', 'drawing')}>
+                {t('addSheet.isDrawing', 'En ritning eller skiss')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="divide-y rounded-xl border bg-card">
+          {HEAPS.filter((k) => as(k).length).map((k) => (
+            <div key={k} data-testid={`add-sheet-heap-${k}`}>
+              <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setOpenHeap(openHeap === k ? null : k)}>
+                <span className="flex">
+                  {as(k).slice(0, 2).map((f, i) => (
+                    <span key={i} className={cn(i > 0 && '-ml-3')}>
+                      <Thumb file={f.file} size={44} />
+                    </span>
+                  ))}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[15px] font-medium">{label(k, as(k).length)}</span>
+                  <span className="text-sm text-muted-foreground">{becomes(k)}</span>
+                </span>
+                <span className="text-sm text-muted-foreground">{openHeap === k ? '' : t('addSheet.change', 'Ändra')}</span>
+              </button>
+              {openHeap === k && (
+                <div className="flex flex-wrap gap-2 px-4 pb-3">
+                  {HEAPS.filter((o) => o !== k).map((o) => (
+                    <Button key={o} variant="outline" size="sm" onClick={() => move(k, o)}>
+                      {moveTo(o)}
+                    </Button>
+                  ))}
+                  <Button variant="ghost" size="sm" className="text-destructive" onClick={() => move(k, null)}>
+                    {t('addSheet.remove', 'Ta bort ur listan')}
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" className="text-primary" onClick={() => more.current?.click()}>
+            <Plus className="mr-1 h-4 w-4" />
+            {t('addSheet.more', 'Fler filer')}
+          </Button>
+          <input
+            ref={more}
+            type="file"
+            multiple
+            accept="image/*,application/pdf,.heic,.heif"
+            className="hidden"
+            onChange={async (e) => {
+              const picked = [...(e.target.files ?? [])];
+              e.target.value = '';
+              const { sorted: added } = await sortAdded(picked);
+              setSorted([...(useAddStore.getState().sorted ?? []), ...added]);
+            }}
+          />
+          <span className="flex-1" />
+          <Button onClick={commit} disabled={!sorted.length} data-testid="add-sheet-commit">
+            {t('addSheet.commit', 'Lägg in {{count}}', { count: sorted.length })}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const RoomPhotosFlow = lazy(() => import('../photos/RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
+
+/** Where the sheet and the photos it hands on live: mounted once in the planner. */
+export function AddSheetHost() {
+  const photos = useAddStore((s) => s.photos);
+  return (
+    <>
+      <AddSheet />
+      {photos && (
+        <Suspense fallback={null}>
+          <RoomPhotosFlow onClose={() => useAddStore.getState().closePhotos()} presetRoom={photos.room} initialFiles={photos.files} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+export type { AddedFile };

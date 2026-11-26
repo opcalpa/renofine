@@ -1,0 +1,61 @@
+/**
+ * Lägg in: what was added and is waiting in the sheet, and the photos handed on to Foton fyller rummet.
+ * One store, so the toolbar, a drop on the plan and the room panel all reach the same sheet.
+ */
+import { create } from 'zustand';
+import { useRenaidaStore } from '@/stores/renaidaStore';
+import { useDrawingHandoff } from '../editor/state/drawingHandoff';
+import type { AddedFile } from './sortAdded';
+
+interface AddState {
+  /** The sheet's heaps; null = the sheet is closed. */
+  sorted: AddedFile[] | null;
+  /** Where on the plan the files were let go (a drawing lands there), and the room they fell on. */
+  at?: { x: number; y: number };
+  room?: string;
+  /** Photos handed to Foton fyller rummet; drawings wait until it closes, so two dialogs never stack. */
+  photos: { files: File[]; room?: string } | null;
+  laterDrawings: File[];
+  open: (sorted: AddedFile[], where?: { at?: { x: number; y: number }; room?: string }) => void;
+  setSorted: (sorted: AddedFile[]) => void;
+  close: () => void;
+  /** Lägg in N: each heap to its road. */
+  commit: () => void;
+  openPhotos: (files: File[], room?: string) => void;
+  closePhotos: () => void;
+}
+
+const handDrawings = (files: File[], at?: { x: number; y: number }) => {
+  if (files.length) useDrawingHandoff.getState().hand(files.map((file) => ({ kind: 'file' as const, file, at, via: 'button' as const })));
+};
+
+export const useAddStore = create<AddState>((set, get) => ({
+  sorted: null,
+  photos: null,
+  laterDrawings: [],
+  open: (sorted, where) => set({ sorted, at: where?.at, room: where?.room }),
+  setSorted: (sorted) => set({ sorted }),
+  close: () => set({ sorted: null }),
+  commit: () => {
+    const { sorted, at, room } = get();
+    if (!sorted) return;
+    const of = (k: AddedFile['kind']) => sorted.filter((f) => f.kind === k).map((f) => f.file);
+    const drawings = of('drawing');
+    const photos = [...of('photos'), ...of('unsure')];
+    const receipts = of('receipt');
+    set({ sorted: null });
+    if (receipts.length) {
+      // Receipts and offers: Renaida's document reading, as the paperclip in her chat does.
+      useRenaidaStore.getState().setPendingShareFiles(receipts);
+      useRenaidaStore.getState().setPanelOpen(true);
+    }
+    if (photos.length) set({ photos: { files: photos, room }, laterDrawings: drawings });
+    else handDrawings(drawings, at);
+  },
+  openPhotos: (files, room) => set({ photos: { files, room } }),
+  closePhotos: () => {
+    const { laterDrawings, at } = get();
+    set({ photos: null, laterDrawings: [] });
+    handDrawings(laterDrawings, at);
+  },
+}));

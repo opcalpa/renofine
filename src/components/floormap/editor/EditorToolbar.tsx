@@ -323,8 +323,8 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
 
       {/* One door in for every drawing: it says what the file is and offers what fits. */}
       <RailButton
-        label={t('floormap.drawingImport.title', 'Ladda upp en ritning')}
-        hint={t('floormap.tools.importHint', 'En PDF eller bild av planen. Den läggs under, så du kan rita av den eller läsa in väggarna.')}
+        label={t('addSheet.title', 'Lägg in')}
+        hint={t('addSheet.toolHint', 'Ritningar, foton av rum, kvitton. Du ser vad som händer innan något läggs in.')}
         onClick={() => setImportOpen(true)}
         testId="tool-import-drawing"
       >

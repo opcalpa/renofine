@@ -15,6 +15,8 @@
  * through the handoff queue and take this same road, one at a time.
  */
 
+import { sortAdded, onlyDrawings } from '../import/sortAdded';
+import { useAddStore } from '../import/addStore';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -222,6 +224,14 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     rememberLeftOut([...reading.sheets.filter((s) => !s.goesIn).map((s) => ({ name: s.name, why: s.why, what: sheetWhat(t, s, reading.baseRooms) })), ...notYet]);
   };
   const closeFolder = useCallback(() => useDrawingHandoff.getState().closeFolder(), []);
+  // Lägg in: only drawings go the road they always went; photos, receipts or a camera photo open the sheet.
+  const routeAdded = async (files: File[], asDrawings: () => void) => {
+    const { sorted } = await sortAdded(files);
+    if (onlyDrawings(sorted)) return asDrawings();
+    onOpenChange(false);
+    useAddStore.getState().open(sorted);
+  };
+
   // Stable: the reader restarts its reading when this changes, and the camera now moves while it is open.
   const closeSource = useCallback(() => setSource(null), []);
 
@@ -235,16 +245,19 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
           onOpenChange(o);
         }}
         onPick={(file, page) => void handleStored(file, page)}
-        title={t('floormap.drawingImport.title', 'Ladda upp en ritning')}
+        title={t('addSheet.title', 'Lägg in')}
+        examples
         description={t(
           'floormap.drawingImport.description',
           'En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.'
         )}
-        onUploadLocal={(file) => void handleLocal(file)}
-        onUploadMany={(files) => {
-          onOpenChange(false);
-          useDrawingHandoff.getState().hand(files.map((file) => ({ kind: 'file' as const, file, via: 'button' as const })));
-        }}
+        onUploadLocal={(file) => void routeAdded([file], () => void handleLocal(file))}
+        onUploadMany={(files) =>
+          void routeAdded(files, () => {
+            onOpenChange(false);
+            useDrawingHandoff.getState().hand(files.map((file) => ({ kind: 'file' as const, file, via: 'button' as const })));
+          })
+        }
       />
       <FolderImportDialog files={idleForFolder(open, pendingPages, source, layer, staging) ? folderFiles : null} onStart={startFolder} onCancel={closeFolder} />
       <UnderlayPageDialog

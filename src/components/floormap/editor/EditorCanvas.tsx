@@ -7,6 +7,9 @@
  * through editor commands; history lives in the patch executor.
  */
 
+import { pointInPolygon } from './geometry/pointInPolygon';
+import { sortAdded, onlyDrawings } from '../import/sortAdded';
+import { useAddStore } from '../import/addStore';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStageShapes } from './phaseState';
 import { Stage, Layer } from 'react-konva';
@@ -684,12 +687,30 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
     };
   };
 
+  /** The named room under a point of the plan, for files let go on it. */
+  const roomAt = (p: { x: number; y: number }): string | null => {
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const hit = shapes.find(
+      (s) => s.type === 'room' && !!s.name?.trim() && (!currentPlanId || s.planId === currentPlanId) && pointInPolygon(p, ((s.coordinates as { points?: { x: number; y: number }[] }).points ?? [])),
+    );
+    return hit?.name?.trim() ?? null;
+  };
+
   // Files from the desktop: the same road as "Ladda upp en ritning", landing where let go.
   const dropFiles = async (e: React.DragEvent) => {
     const at = dropWorld(e) ?? undefined;
     const dropped = await readDroppedItems(e.dataTransfer);
     const drawings = dropped.map((d) => d.file).filter(isDrawingFile);
     const others = dropped.length - drawings.length;
+    // Lägg in (beslut 26 nov): photos of a room, receipts and camera photos are not drawings. Let go on a room,
+    // a camera photo belongs to that room; only drawings keep the road below.
+    const room = at ? roomAt(at) : null;
+    const { sorted } = await sortAdded(drawings, !!room);
+    if (!onlyDrawings(sorted) && sorted.length) {
+      if (room && sorted.every((f) => f.kind === 'photos')) useAddStore.getState().openPhotos(sorted.map((f) => f.file), room);
+      else useAddStore.getState().open(sorted, { at, room: room ?? undefined });
+      return;
+    }
     if (others > 0) {
       toast.info(
         t('floormap.fileDrop.notDrawings', '{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.', { count: others })
