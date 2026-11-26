@@ -44,3 +44,15 @@ När hon öppnas i ritverktyget börjar hon med verktygets läge (finns: försla
 **Evidence:** sedd: släppet går till ritningsimporten (EditorCanvas dropFiles). Resten min bedömning.
 **Measure:** blind granskning: "du har foton av ditt sovrum, få in dem i ritningen" hittar vägen på första försöket.
 **Plan B:** hittar granskaren den inte: en tom-vy-rad på själva ritytan i stället för i listan; märket (§ 4) stryks om det inte märks.
+
+## § 5 Carls ja med villkor, 26 nov
+Ja till riktningen, så länge ytan blir konsoliderad och snygg enligt UI-reglerna (ui-proffs, copywriter), "som om Apple
+byggt den", och logisk för en ny användare. Han gillar EN samlad hantering för att lägga in filer.
+Det skärper § 1–2 så här:
+- **En yta, "Lägg in", överallt:** samma ark från verktygsraden, från ett släpp på ritytan, från Renaida och från telefonen.
+  Inte en knapp per sorts fil. Det som i dag är tre vägar (Ladda upp en ritning, mappsläppet, fotoknappen) öppnar samma ark.
+- **Arket sorterar själv och visar vad det fick:** "3 ritningar · 9 foton av rum · 1 kvitto", en rad per hög med vad som
+  händer med den. Det säkra i klump, det osäkra som en fråga med bilden (iPhone-installationen, 26 nov).
+- **Ny användare:** tomt ark visar de två utfallen som exempel med bild (ritning → väggar och rum; foton → golv, färg,
+  möbler), inte en förklarande text. En primär knapp.
+- Ritas på förslags-canvasen (dator + telefon 390 px) genom ui-proffs och copywriter innan kod. Bygget börjar på Carls ja till ritningen.
