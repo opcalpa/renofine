@@ -18984,6 +18984,24 @@ Ordning 1+2 → 3 → 4, ritas på canvasen före kod (arbetshästen). Measure: 
 - **Kvar före klart:** blind granskning ("du har foton av sovrummet och planritningen som PDF, få in dem") och Carls prov.
 - Sett på vägen, äldre fel: e2e planner-plan-review:110 (två rum på varandra, golvytan 21,0 m²) röd även utan dagens ändringar.
 
+### Läge 2026-11-26 kväll (renofine-61)
+Byggt efter Carls andra prov (lokalt, ej pushat): planen visar raderna medan de bekräftas (förhandsvisning, ett steg som
+byts och tas tillbaka osett, `takeBackPreview` i executor); tolkningen överlever att kortet stängs (`photoSession.ts`:
+lästa foton minns per fil, "Fortsätt där du var" i notisen och överst i Lägg in); pilen i första vyn heter "Stäng,
+tolkningen finns kvar"; samma kakel/mosaik på golv och vägg får en färg och ett namn; golvets rad säger färgen; en zon över
+≥ 90 % av rummet får fotonas golv (Rum 4:s klinkerzon från Flooring.pdf). Golden 51/51 före bygget, e2e room-photos 6/6, unit 1119.
+
+Blind granskning 26 nov ("foton av sovrummet och planritningen som PDF, få in dem"), projekt "Blind foto 26 nov" på Pro-kontot
+(95f5a71e…, radera efter): vägen hittades, RUM 2 fick golv/vägg/tak/möbler. Fynd, värst först:
+1. Nytt projekt-dialogen med 6 filer (PDF + foton): "Found nothing to add", filerna står sedan "To interpret" i Filer.
+2. Fotona hamnar inte i rummet (RUM 2 > Photos tom), står kvar som "To interpret" fast de använts.
+3. "Add photos" i Se över ritningen öppnar filväljaren, fast fotona redan ligger i projektet.
+4. Spökrummet "Sovrum" från Nytt projekt (utan form) bredvid ritningens rum.
+5. Balkongdörren frågad två gånger (två foton); svaret "Not there, skip" är fel påstående för "samma dörr".
+6. "Which room is this?" med planen inzoomad på korridoren: syns inte vilket rum som är vilket.
+7. Svenska i engelskt UI (färgnamn ur modellen, "fiskben", påminnelsetexten), påminnelsen i rumspanelen ett ord per rad,
+   hexkoder i Details men namn i flödet, ritningens filnamn med tidsstämpel, "1 cabinets", skalan lästes 1:20.
+
 ---
 id: photos-confirm-smarter-2026-11-26
 status: todo
@@ -19006,16 +19024,39 @@ och färg, tolkade färger först, Klart-läge. Kvar som designfrågor, i Carls 
    varför soffan står mitt i vardagsrummet, och en soffa i sovrummet (troligen ett foto grupperat dit; ej utrett).
 6. **Klart-läget:** ett häftigare slut än en bock (hemmet i 3D, före/efter?).
 7. **Renaida börjar med verktygets läge** när hon öppnas i ritverktyget (beslut 26 nov § 4, ej byggt).
+8. **Samma sak på flera ytor i ett rum** (Carls prov 26 nov kl 17, badrummets mosaik på golv och väggar): ett val
+   "samma som golvet" eller ytor som hör ihop. Byggt samma kväll: samma material med nästan samma färg får samma färg och
+   namn av sig själv. Kvar som designfråga: ska man kunna koppla ytor medvetet, och hänger det ihop med punkt 2?
+
+---
+id: import-whole-room-zone-2026-11-26
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-basal, bug]
+created: 2026-11-26
+updated: 2026-11-26
+---
+## Importen lägger en golvzon över ett helt rum
+
+Sett 26 nov i Carls ritning (Furusundsgatan 14, Layout rev A): Rum 4 (badrummet) har en zon "klinker" från
+"Furusundsgatan 14-Flooring.pdf" som täcker hela rummet. Zonen ritas ovanpå rummets golv, så när fotona satte mosaik
+syntes bara zonens stora plattor. Regeln (CLAUDE.md): en zon är en golvyta som skiljer sig från rummets och skapas
+bara när vi vet varför den finns. En zon som täcker ≥ 90 % av rummet ska bli rummets eget golv vid importen.
+Fotona tar hand om sin del (zonen över hela rummet får fotonas golv, 26 nov kväll); importen är kvar.
+Rör: importens golvsteg (sök floorFrom / floorZones i import-koden).
 
 ---
 id: photos-fill-the-room-2026-11-26
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, import, ai, 3d, väggvy, pelare-smart, pelare-visuell, carl-request, reflektion]
 created: 2026-11-26
 updated: 2026-11-26
+owner: renofine-61 [42815f]
+claimed: 2026-11-26 17:26
 ---
 ## Foton fyller rummet: väggfärg, tak, golv och möbler ur mobilbilder, som förslag att bekräfta
+Rör: src/components/floormap/photos/*, src/components/floormap/import/*, BACKLOG.md
 
 Carl 26 nov: den egna ritningen är inte snygg att titta på. Kan AI tolka mobilfoton av miljön (möbler, inredning,
 färg på tak, skåp, golv med mönster, väggfärg) så att plan, väggvy och 3D liknar verkligheten, en digital tvilling?
