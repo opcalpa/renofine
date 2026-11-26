@@ -19068,9 +19068,17 @@ bild, PDF, foton): regeln står i ui-proffs logg 2026-11-26. Det som läggs till
   Tillbaka i varje steg. Skriver golv/väggfärg/tak som rumspanelen, luckor och bänkskiva på rummets skåp, möbler i en rad
   mitt i rummet (`metadata.source: 'room-photos'`); ett ångra-steg. Det fasta (skåp, vitvaror, badkar, lampor, element)
   ritas aldrig från foto: en rad "Sågs, ritas på datorn". Unit 1108, e2e `room-photos-phone` grön (fast svar i stället för modellen).
-- **Inte byggt än:** datorns vy per rum (Ändra + Lägg till); kakelväggar (bara färgen ovanför kaklet skrivs); förbindelser
-  (glasparti, balkongdörr) som frågor; modellens fria frågor visas inte; det som läggs till för hand blir inte facit-rader än.
-  Promptens lista har fem id:n ur gamla biblioteket (sofa_3seat m.fl.): översätts i klienten, tas bort ur prompten vid nästa mätning.
+- **Kväll 26 nov, resten byggt:** kakel/mosaik/panel blir väggarnas nedre del (hela höjden eller standardhöjd), färgen
+  ovanför egen rad; möblerna bryts i rader som ryms; "Ytor & färg" slås på när fotona skriver en yta (annars syntes inget i
+  ett projekt där ytorna var avslagna); rumspanelen på datorn: "Fyll rummet med foton" (samma steg i ett kort, rummet känt)
+  och "N möbler från fotona står mitt i rummet" (klick = markera); glasparti och balkongdörr som saknas blir en fråga och en
+  påminnelse på rummet, aldrig en gissad öppning; PostHog `room_photos_confirmed` (behållna/urbockade/ändrade/tillagda per
+  sort, aldrig foto eller text). Rättat: sista frågans svar gick förlorat när rummet ritades i samma tryck.
+- **Prövat och avböjt:** ta bort de fem gamla id:na ur prompten. Stöket hölls utanför i 5/8 rum i stället för 7/8 (3 grindkörningar
+  mot en kontroll); de stannar, klienten översätter.
+- **Kvar för Carl att avgöra:** facit-rader ur riktiga användares rättelser kräver fotot, som flödet lovar att inte spara
+  (integritet, DPA). 3D och väggvyn är inte sedda i bild (testwebbläsaren saknar grafik): Carls prov.
+- **Parkerat för omdömesmodellen:** hur verklighetstrogna vägg och 3D ska bli (ljus, material, texturer) mot beslutet 13 okt.
 - **Före push:** Carls prov på telefonen mot localhost:5002 (inloggat, ett eget testprojekt), sedan golden + push + CF.
 
 ---
