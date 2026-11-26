@@ -18972,6 +18972,17 @@ Ordning 1+2 → 3 → 4, ritas på canvasen före kod (arbetshästen). Measure: 
 **Ritat 26 nov (arbetshästen, v38):** artboards "Lägg in, dator" och "Lägg in, telefon" på https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37
 (tomt läge = tre exempel med bild + en primär knapp; fyllt = högar med vad de blir, en fråga för de osäkra, Lägg in N).
 **Väntar på Carls ja till ritningen**, sedan bygget i ordningen § 1+2 → 3 → 4.
+**Byggt 26 nov eftermiddag (arbetshästen, Carls "vi kör"), lokalt, ej pushat:**
+- § 1+2 (eea30bb1): dialogen från verktygsraden heter Lägg in, tre exempel + Välj filer; bara ritningar går som förut (14
+  importspecar gröna). Annars arket med högar (`src/components/floormap/import/`): sortering utan modell (PDF/bild utan
+  kamera = ritning, kvitto efter namn, kamerafoto via EXIF Make = EN fråga). Släppt på ritytan: samma; på ett rum hör
+  fotona till rummet. Foton → Foton fyller rummet rum för rum (en mapp grupperas per rum), kvitton → Renaida, ritningar sist.
+  Telefonen: Lägg in = Fota rummet du står i / Välj från Bilder eller Filer.
+- § 3 (547dcde7): "N rum saknar golv och färg. Lägg in foton av dem" i Se över ritningen när minst tre namngivna rum saknar ytor.
+- § 4 (61f048d9): Renaidas märke (18 px) + en rad i hennes röst på importdockan, listans rubrik och fotonas rader.
+- **Inte byggt ur § 4:** att Renaida börjar med verktygets läge när hon öppnas i ritverktyget.
+- **Kvar före klart:** blind granskning ("du har foton av sovrummet och planritningen som PDF, få in dem") och Carls prov.
+- Sett på vägen, äldre fel: e2e planner-plan-review:110 (två rum på varandra, golvytan 21,0 m²) röd även utan dagens ändringar.
 
 ---
 id: photos-fill-the-room-2026-11-26
