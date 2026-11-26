@@ -28,7 +28,7 @@ const FLOOR_CHOICES = [...FLOOR_FINISH_CHOICES.map((c) => ({ value: c.value, key
 
 const swatchStyle = (hex: string | null | undefined) => ({ background: hex ?? 'transparent' });
 
-export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
+export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; presetRoom?: string }) {
   const { t } = useTranslation();
   const save = useAutosave({ enabled: true, onFailure: () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')) });
   const fileInput = useRef<HTMLInputElement>(null);
@@ -81,12 +81,15 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
     if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
     // Drawn counts depend on the room; a guessed room is replaced if the owner picks another.
     const names = rooms.map((r) => r.name!.trim());
-    const first = proposeRoom(read, {}, names);
-    const room = rooms.find((r) => r.name?.trim() === first.planRoom);
-    const p = proposeRoom(read, room ? drawnCounts(room) : {}, names);
+    // Opened from a room's panel, the room is known: the photos' guess is not asked.
+    const first = presetRoom ? null : proposeRoom(read, {}, names);
+    const roomName0 = presetRoom ?? first!.planRoom;
+    const room = rooms.find((r) => r.name?.trim() === roomName0);
+    const proposed = proposeRoom(read, room ? drawnCounts(room) : {}, names);
+    const p = presetRoom ? { ...proposed, planRoom: presetRoom, questions: proposed.questions.filter((q) => q.kind !== 'room') } : proposed;
     setAnswers(read);
     setProposal(p);
-    if (p.questions.some((q) => q.kind === 'room')) {
+    if (!presetRoom && p.questions.some((q) => q.kind === 'room')) {
       setRoomName(p.planRoom);
       setStep('room');
     } else startRows(p, p.planRoom);
@@ -190,9 +193,12 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
   const q = colorQuestions[qi];
   const qRow = q ? rows.find((r) => r.id === q.rowId) : undefined;
 
-  // Over everything, the planner's top bar too: the flow has its own way back and out.
+  // Over everything, the planner's top bar too: the flow has its own way back and out. On a desktop it is
+  // a phone-sized card over the plan, the same steps.
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-background" data-testid="room-photos-flow">
+    <>
+    <div className="fixed inset-0 z-[99] hidden bg-black/30 md:block" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background md:inset-auto md:left-1/2 md:top-1/2 md:h-[min(760px,90vh)] md:w-[420px] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-hidden md:rounded-xl md:border md:shadow-xl" data-testid="room-photos-flow">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
         <button type="button" onClick={back} aria-label={t('photos.back', 'Tillbaka')} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && 'invisible')} data-testid="room-photos-back">
           <ChevronLeft className="h-6 w-6" />
@@ -451,7 +457,8 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
           </div>
         </>
       )}
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }

@@ -25,6 +25,7 @@ import type { FloorMapShape, FloorState, FloorZone } from '../types';
 import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { undo } from '../editor/core/executor';
+import { RoomPhotosSection } from '../photos/RoomPhotosSection';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
 import { MATCHING_FILL, floorStateOption, stateAfterMaterialChange } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
@@ -397,6 +398,8 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
           <X className="h-4 w-4" />
         </button>
       </header>
+
+      {!zone && !disabled && <RoomPhotosSection room={room} />}
 
       {zone && (
         <p className="border-b bg-gray-50 px-4 py-2.5 text-xs text-gray-600" data-testid="room-floor-zone-what">

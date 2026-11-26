@@ -11846,6 +11846,8 @@
     "remove": "Ta bort, finns inte här",
     "back": "Tillbaka",
     "close": "Stäng, det du bekräftat finns kvar",
-    "noRooms": "Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem."
+    "noRooms": "Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem.",
+    "waitingFurniture": "{{count}} möbler från fotona står mitt i rummet (klicka = markera dem och dra dem på plats)",
+    "fillThisRoom": "Fyll rummet med foton: golv, väggar, tak och möbler"
   }
 }

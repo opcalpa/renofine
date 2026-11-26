@@ -11846,6 +11846,8 @@
     "remove": "Remove, not here",
     "back": "Back",
     "close": "Close, what you confirmed stays",
-    "noRooms": "The drawing has no named rooms yet. Draw or import the rooms first, then the photos fill them in."
+    "noRooms": "The drawing has no named rooms yet. Draw or import the rooms first, then the photos fill them in.",
+    "waitingFurniture": "{{count}} pieces of furniture from the photos stand in the middle of the room (click = select them and drag them into place)",
+    "fillThisRoom": "Fill the room from photos: floor, walls, ceiling and furniture"
   }
 }

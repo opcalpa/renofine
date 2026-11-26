@@ -7,7 +7,6 @@
 import { test, expect } from '@playwright/test';
 import { login } from './helpers/auth';
 import { signIn } from '../evals/lib/rag-env.mjs';
-test.use({ viewport: { width: 390, height: 844 } });
 test.skip(!process.env.E2E_PRO_EMAIL || !process.env.E2E_PRO_PASSWORD, 'E2E_PRO_EMAIL / E2E_PRO_PASSWORD not set');
 
 const color = (hex: string, name: string, certainty = 'likely') => ({ hex, name, certainty });
@@ -27,6 +26,8 @@ const ANSWER = {
   questions: [],
 };
 
+test.describe('phone', () => {
+test.use({ viewport: { width: 390, height: 844 } });
 test('photos of a room become its floor, paint and bed after one confirm and one question', async ({ page }) => {
   test.setTimeout(150_000);
   const { sb, profileId } = await signIn('pro');
@@ -49,8 +50,11 @@ test('photos of a room become its floor, paint and bed after one confirm and one
 
     // Läs 2 foton → the rows: floor, walls, ceiling, the bed; the radiator is left to the desktop, the boxes are out.
     await expect(primary).toHaveText(/(Läs|Read) 2/);
-    await primary.click();
-    await expect(page.getByTestId('room-photos-row')).toHaveCount(4);
+    // Until the drawing has loaded its rooms, Läs says so and stays: press again then.
+    await expect(async () => {
+      await primary.click();
+      await expect(page.getByTestId('room-photos-row')).toHaveCount(4, { timeout: 3000 });
+    }).toPass({ timeout: 40_000 });
     await expect(page.getByText(/(ritas på datorn|drawn on a computer)/)).toBeVisible();
     await page.screenshot({ path: 'test-results/room-photos-rows.png' });
 
@@ -79,6 +83,42 @@ test('photos of a room become its floor, paint and bed after one confirm and one
         return (data ?? []).map((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string } })?.metadata?.unifiedObjectId);
       }, { timeout: 20_000 })
       .toEqual(['furniture_bed_double']);
+  } finally {
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});
+});
+
+test('desktop: the room panel fills that room from photos without asking which, then selects what waits', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: foton fyller rummet, dator', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const { data: room } = await sb.from('rooms').insert({ project_id: p.id, name: 'Sovrum' }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', room_id: room.id, schema_version: 2, shape_data: { name: 'Sovrum', points: { points } } });
+    // The photos think it is another room: from the panel the room is known, so nothing is asked.
+    const elsewhere = { ...ANSWER, room: { planRoom: 'okänt', alternatives: ['Sovrum'], use: '', why: '' } };
+    await page.route('**/functions/v1/read-room-photos', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: elsewhere }) }),
+    );
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    await page.getByRole('button', { name: /^(Lager|Layers)$/ }).click({ timeout: 45_000 });
+    await page.getByText('Sovrum', { exact: true }).last().click();
+    await page.getByTestId('room-photos-desktop-open').click();
+    await page.getByTestId('room-photos-input').setInputFiles(['public/landing/stage-plan.webp']);
+    await page.getByTestId('room-photos-read').click();
+    await expect(page.getByTestId('room-photos-row')).toHaveCount(4);
+    await page.screenshot({ path: 'test-results/room-photos-desktop.png' });
+    await page.getByTestId('room-photos-keep').click();
+    await page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ }).first().click();
+    await page.getByRole('button', { name: /(Resten senare|The rest later)/ }).click();
+    await expect(page.getByTestId('room-photos-select')).toBeVisible();
+    await page.getByTestId('room-photos-select').click();
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
