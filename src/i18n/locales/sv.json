@@ -10670,7 +10670,9 @@
     "fixAll": "Rätta alla ({{count}})",
     "fixAllTitle": "Sluter hörn, slår ihop väggar i rad, tar bort väggbitar och döljer bilden under planen. Ett Ångra tar tillbaka allt.",
     "fixedAll": "{{count}} saker rättade",
-    "underlayHidden": "Ritningen under planen är dold, så rumsnamnen syns. Lager visar den igen."
+    "underlayHidden": "Ritningen under planen är dold, så rumsnamnen syns. Lager visar den igen.",
+    "photos": "{{count}} rum saknar golv och färg. Lägg in foton av dem, så fylls de i.",
+    "addPhotos": "Lägg in foton"
   },
   "floorLegend": {
     "title": "Teckenförklaring"

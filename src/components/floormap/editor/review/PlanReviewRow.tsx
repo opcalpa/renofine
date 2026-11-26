@@ -5,7 +5,9 @@
  * righted on its own and nothing pops up when the plan opens.
  */
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { sortAdded } from '../../import/sortAdded';
+import { useAddStore } from '../../import/addStore';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useFloorMapStore } from '../../store';
@@ -89,6 +91,7 @@ export function PlanReviewList({ findings }: { findings: Finding[] }) {
               <button type="button" className={ACTION} onClick={() => showFinding(f)} data-testid="plan-review-show">
                 {t('planReview.show', 'Visa var')}
               </button>
+              {f.addPhotos && <AddPhotosButton />}
               {f.fix && (
                 <button type="button" className={`${ACTION} text-gray-900 underline decoration-gray-300 underline-offset-2`} onClick={() => fixFinding(f)} data-testid="plan-review-fix">
                   {t('planReview.fix', 'Rätta')}
@@ -106,6 +109,35 @@ export function PlanReviewList({ findings }: { findings: Finding[] }) {
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+/** Lägg in foton: the file chooser, then the same sorting as Lägg in (photos of rooms go room by room). */
+function AddPhotosButton() {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <button type="button" className={`${ACTION} text-gray-900 underline decoration-gray-300 underline-offset-2`} onClick={() => input.current?.click()} data-testid="plan-review-add-photos">
+        {t('planReview.addPhotos', 'Lägg in foton')}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept="image/*,.heic,.heif"
+        className="hidden"
+        data-testid="plan-review-photos-file"
+        onChange={async (e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = '';
+          if (!files.length) return;
+          // Picked as photos of rooms: a picture here is not asked about.
+          const { sorted } = await sortAdded(files, true);
+          useAddStore.getState().open(sorted.map((f) => (f.kind === 'drawing' ? { ...f, kind: 'photos' as const } : f)));
+        }}
+      />
     </>
   );
 }

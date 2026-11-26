@@ -74,7 +74,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'slant' | 'stub' | 'underlay' | 'plinth';
+export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -100,6 +100,8 @@ export interface Finding {
   mm?: number;
   /** The room Rätta makes follow its walls, for an overlap. */
   roomId?: string;
+  /** Instead of Rätta: Lägg in foton (rooms without floor and paint). */
+  addPhotos?: boolean;
 }
 
 /** Ends further apart than this are a passage or a niche, not a slip. */
@@ -490,6 +492,31 @@ function underlayFindings(shapes: FloorMapShape[], planId: string | null): Findi
   ];
 }
 
+/**
+ * Named rooms with neither floor nor wall paint: photos fill them in (Lägg in, beslut 26 nov § 3). A reminder in
+ * the list that is already there, never a number on Renaida; it goes when fewer than three rooms lack surfaces.
+ */
+function photosFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const bare = shapes.filter(
+    (s) => s.type === 'room' && onPlan(s, planId) && !s.hidden && !!s.name?.trim() && !s.surfaceLabel && !s.wallSurfaceColor && s.metadata?.outdoor !== true,
+  );
+  // A home drawn or imported, not one room on a fresh sheet: a new room without a floor is not a fault.
+  if (bare.length < 3) return [];
+  return [
+    {
+      id: 'photos',
+      kind: 'photos',
+      shapeIds: bare.map((s) => s.id),
+      text: {
+        key: 'planReview.photos',
+        fallback: '{{count}} rum saknar golv och färg. Lägg in foton av dem, så fylls de i.',
+        vars: { count: bare.length },
+      },
+      addPhotos: true,
+    },
+  ];
+}
+
 const m2Text = (m2: number) => m2.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** Rooms lying on top of each other: the one shaped by hand is offered back to its walls, or its overlap cut away. */
@@ -588,6 +615,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...stubFindings(shapes, planId),
     ...underlayFindings(shapes, planId),
     ...plinthFindings(shapes, planId),
+    ...photosFindings(shapes, planId),
   ].filter(
     (f) => !gone.has(f.id)
   );

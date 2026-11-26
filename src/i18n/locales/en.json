@@ -10670,7 +10670,9 @@
     "fixAll": "Fix all ({{count}})",
     "fixAllTitle": "Closes corners, joins walls in a row, removes wall stubs and hides the drawing under the plan. One Undo takes it all back.",
     "fixedAll": "{{count}} things fixed",
-    "underlayHidden": "The drawing under the plan is hidden, so the room names show. Layers brings it back."
+    "underlayHidden": "The drawing under the plan is hidden, so the room names show. Layers brings it back.",
+    "photos": "{{count}} rooms have no floor or colour. Add photos of them and they are filled in.",
+    "addPhotos": "Add photos"
   },
   "floorLegend": {
     "title": "Legend"
