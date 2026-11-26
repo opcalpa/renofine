@@ -132,7 +132,7 @@ export function MultiDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
-          {group && groupName && <GroupCutListRows members={group} name={groupName} openId={openId} toggle={toggle} />}
+          {group && groupName && <GroupCutListRows members={group} name={groupName} openId={openId} toggle={toggle} focusable />}
           {kind === 'phase' ? (
             <PhaseRow shapes={selected} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
           ) : kind === 'object' ? (

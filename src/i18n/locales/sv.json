@@ -11751,5 +11751,43 @@
     "firmOnly": "Bara firman",
     "placeholder": "Skriv till {{name}}",
     "loadFailed": "Kunde inte läsa samtalet"
+  },
+  "furniture": {
+    "eyebrow": "Möbeln för sig",
+    "summary": "{{count}} skivor",
+    "summary_one": "{{count}} skiva",
+    "summary_other": "{{count}} skivor",
+    "turn": "Byt framsida",
+    "turnHelp": "Framifrån visar nästa sida av möbeln. Möbeln står kvar i rummet.",
+    "done": "Klar, visa i rummet",
+    "roomHint": "Rummet runt omkring syns grått och går inte att råka flytta.",
+    "pickHint": "Klicka på en skiva för att se och ändra dess mått och plats.",
+    "parts": "Möbelns skivor (klicka = markera)",
+    "chosen": "Markerad skiva",
+    "fromLeft": "Från vänster",
+    "fromBack": "Från bakkant",
+    "fromFloor": "Underkant",
+    "placeHelp": "Till skivans närmaste kant: vänsterkant, bakkant och underkant. Vänster och bak räknas från de andra skivornas yttersta kant, sett framifrån.",
+    "moveBoard": "Flytta skiva",
+    "resizeBoard": "Ändra skivans mått",
+    "dragHint": "Dra en skiva: den fäster mot de andras kanter. Håll Alt för att släppa fritt. Piltangenter flyttar 1 mm (Shift 10).",
+    "open": "Rita möbeln för sig",
+    "openHelp": "Framifrån, från sidan och ovanifrån, med mått. Rummet syns grått runt om.",
+    "view": {
+      "front": "Framifrån",
+      "side": "Från sidan",
+      "top": "Ovanifrån"
+    },
+    "role": {
+      "side": "Sida",
+      "top": "Topp",
+      "bottom": "Botten",
+      "shelf": "Hyllplan",
+      "back": "Bakstycke",
+      "rail": "List baktill",
+      "board": "Skiva"
+    },
+    "wall": "Vägg",
+    "saved": "{{name}} står kvar i rummet med dina ändringar"
   }
 }

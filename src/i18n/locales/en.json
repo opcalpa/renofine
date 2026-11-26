@@ -11751,5 +11751,43 @@
     "firmOnly": "Firm only",
     "placeholder": "Write to {{name}}",
     "loadFailed": "Couldn't load the conversation"
+  },
+  "furniture": {
+    "eyebrow": "The furniture on its own",
+    "summary": "{{count}} boards",
+    "summary_one": "{{count}} board",
+    "summary_other": "{{count}} boards",
+    "turn": "Change front",
+    "turnHelp": "The front view shows the next side of the furniture. It stays where it is in the room.",
+    "done": "Done, show in the room",
+    "roomHint": "The room around it is grey and can't be moved by mistake.",
+    "pickHint": "Click a board to see and change its size and place.",
+    "parts": "The furniture's boards (click = select)",
+    "chosen": "Selected board",
+    "fromLeft": "From the left",
+    "fromBack": "From the back",
+    "fromFloor": "Bottom edge",
+    "placeHelp": "To the board's nearest edge: left, back and bottom. Left and back are measured from the other boards' outermost edge, seen from the front.",
+    "moveBoard": "Move board",
+    "resizeBoard": "Change the board's size",
+    "dragHint": "Drag a board: it fastens to the others' edges. Hold Alt to place it freely. Arrow keys move 1 mm (Shift 10).",
+    "open": "Draw the furniture on its own",
+    "openHelp": "From the front, the side and above, with measures. The room shows grey around it.",
+    "view": {
+      "front": "Front",
+      "side": "Side",
+      "top": "Top"
+    },
+    "role": {
+      "side": "Side",
+      "top": "Top",
+      "bottom": "Bottom",
+      "shelf": "Shelf",
+      "back": "Back",
+      "rail": "Back rail",
+      "board": "Board"
+    },
+    "wall": "Wall",
+    "saved": "{{name}} stays in the room with your changes"
   }
 }

@@ -37,6 +37,7 @@ import { homeEvent, setPlannerHome } from './editor/sync/plannerHomeEvents';
 import { DrawingSheetDialog } from './editor/export/DrawingSheetDialog';
 import { SaveTemplateHost } from './editor/OwnTemplates';
 import { ViewAutosave } from './editor/sync/ViewAutosave';
+import { FurnitureFocus } from './furniture/FurnitureFocus';
 
 interface FloorMapEditorProps {
   projectId: string;
@@ -393,6 +394,9 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
             </div>
           </PanelReadOnlyProvider>
         )}
+
+        {/* Möbelläget: a group of boards on its own, over the plan and its panels. */}
+        {viewMode !== 'elevation' && <FurnitureFocus readOnly={viewOnly} className={`bottom-0 left-0 right-0 ${isDemo ? 'top-[96px]' : 'top-14'}`} />}
 
       </div>
 

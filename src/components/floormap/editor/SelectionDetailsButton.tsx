@@ -5,13 +5,15 @@
  * is already open for it.
  */
 
-import { PanelRight } from 'lucide-react';
+import { Maximize2, PanelRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { isPhaseable } from './phase';
 import { useEditorUiStore } from './state/uiStore';
 import { getObjectDef } from './objects/objectModel';
 import { isSizedObject } from './objects/objectSize';
+import { useFloorMapStore } from '../store';
+import { useFurnitureFocus } from '../furniture/focusStore';
 
 const CLASS =
   'flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900';
@@ -70,11 +72,30 @@ export function SelectionDetailsButton({ selected }: { selected: FloorMapShape[]
       };
     }
   }
-  if (!target) return null;
+  // A whole group of objects (a nightstand of boards): open it on its own, straight from the row (blind review 26 nov).
+  const groupId = selected.length > 1 ? selected[0].groupId : undefined;
+  const groupSize = useFloorMapStore((st) => (groupId ? st.shapes.filter((x) => x.groupId === groupId).length : 0));
+  const wholeGroup = !!groupId && selected.every((x) => x.groupId === groupId && isSizedObject(x)) && groupSize === selected.length;
+  if (!target && !wholeGroup) return null;
   return (
-    <button className={CLASS} onClick={target.open} title={target.title} data-testid={target.testId}>
-      <PanelRight className="h-4 w-4" />
-      {target.label}
-    </button>
+    <>
+      {wholeGroup && groupId && (
+        <button
+          className={CLASS}
+          onClick={() => useFurnitureFocus.getState().open(groupId)}
+          title={t('furniture.openHelp', 'Framifrån, från sidan och ovanifrån, med mått. Rummet syns grått runt om.')}
+          data-testid="selection-open-focus"
+        >
+          <Maximize2 className="h-4 w-4" />
+          {t('furniture.open', 'Rita möbeln för sig')}
+        </button>
+      )}
+      {target && (
+        <button className={CLASS} onClick={target.open} title={target.title} data-testid={target.testId}>
+          <PanelRight className="h-4 w-4" />
+          {target.label}
+        </button>
+      )}
+    </>
   );
 }

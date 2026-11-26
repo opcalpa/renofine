@@ -4,11 +4,12 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { Copy } from 'lucide-react';
+import { Copy, Maximize2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
 import { groupCutList, MAX_BOARD_MM } from '../editor/objects/groupCutList';
 import { Row } from './panelParts';
+import { useFurnitureFocus } from '../furniture/focusStore';
 
 const mm = (v: number) => Math.round(v).toLocaleString('sv-SE');
 
@@ -17,9 +18,12 @@ export function GroupCutListRows({
   name,
   openId,
   toggle,
+  focusable = false,
 }: {
   members: FloorMapShape[];
   name: string;
+  /** In the plan's panel: a button that opens the furniture on its own (not inside the focus itself). */
+  focusable?: boolean;
   openId: string | null;
   toggle: (id: string) => void;
 }) {
@@ -47,8 +51,23 @@ export function GroupCutListRows({
     );
   };
 
+  const groupId = members[0]?.groupId;
   return (
     <>
+      {focusable && groupId && (
+        <div className="px-4 py-3">
+          <button
+            type="button"
+            onClick={() => useFurnitureFocus.getState().open(groupId)}
+            data-testid="group-open-focus"
+            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border text-[13px] font-medium text-gray-800 hover:bg-gray-50"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            {t('furniture.open', 'Rita möbeln för sig')}
+          </button>
+          <p className="mt-1.5 text-[11px] text-gray-500">{t('furniture.openHelp', 'Framifrån, från sidan och ovanifrån, med mått. Rummet syns grått runt om.')}</p>
+        </div>
+      )}
       <Row info id="group-outer" label={t('groupCutList.outer', 'Yttermått')} value={outer} open={openId === 'group-outer'} onToggle={toggle}>
         <p className="text-[12px] text-gray-600">
           {t('groupCutList.outerHelp', 'Bredd × djup × höjd över alla delar. Underkant {{mm}} mm från golvet.', { mm: mm(list.bottomMM) })}
