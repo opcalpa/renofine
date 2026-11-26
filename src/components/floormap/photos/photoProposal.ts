@@ -78,8 +78,8 @@ export interface RoomProposal {
 }
 
 /**
- * The prompt's list (measured 26 nov) still holds five ids of the old library; they mean these.
- * Taking them out of the prompt changes what the gate measured, so that waits for a new measurement.
+ * The prompt's list still holds five ids of the old library; they mean these. Taken out of the prompt
+ * (26 nov, three gate runs) the model kept clutter apart in 5 of 8 rooms instead of 7 of 8, so they stay.
  */
 const LEGACY: Record<string, string> = {
   sofa_3seat: 'furniture_sofa_3',
