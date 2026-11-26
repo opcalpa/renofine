@@ -15,6 +15,7 @@ import { FURNITURE_OBJECTS, getUnifiedObjectById } from '../objectLibrary';
 import type { FloorMapShape } from '../types';
 import { FLOOR_FINISH_CHOICES, WALL_PAINT_CHIPS, floorMaterialLabel } from '../utils/roomFinish';
 import { useAutosave } from '../editor/sync/useAutosave';
+import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
 import { applyPhotoRows, drawnCounts, planRoomsForPhotos, planRoomsForPrompt } from './applyPhotoProposal';
 import { proposeRoom, rowsToApply, type PhotoQuestion, type PhotoRow, type RoomProposal } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
@@ -149,6 +150,11 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
       const name = m ? t(m.key, m.fallback) : r.floorMaterial ?? '';
       return r.herringbone ? t('photos.herringbone', '{{name}}, fiskben', { name }) : name;
     }
+    if (r.kind === 'tiles') {
+      const m = WALL_BAND_MATERIALS.find((b) => b.value === r.bandMaterial);
+      const name = (r.colorName ?? '').trim();
+      return [m ? t(m.labelKey, m.fallback) : '', name].filter(Boolean).join(', ');
+    }
     if (r.kind === 'item') return (r.count ?? 1) > 1 ? `${thingName(r.libraryId)} × ${r.count}` : thingName(r.libraryId);
     const name = r.colorName ?? r.hex ?? '';
     return name.charAt(0).toUpperCase() + name.slice(1);
@@ -157,6 +163,7 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
     const kind = {
       floor: t('photos.kind.floor', 'Golv'),
       walls: t('photos.kind.walls', 'Väggar'),
+      tiles: r.bandFull ? t('photos.kind.tilesFull', 'Väggarna, hela höjden') : t('photos.kind.tilesHalf', 'Väggarna, nedre delen'),
       ceiling: t('photos.kind.ceiling', 'Tak'),
       worktop: t('photos.kind.worktop', 'Bänkskiva'),
       fronts: t('photos.kind.fronts', 'Köksluckor'),

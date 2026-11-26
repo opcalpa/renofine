@@ -11825,7 +11825,9 @@
       "worktop": "Worktop",
       "fronts": "Kitchen fronts",
       "item": "Furniture",
-      "added": "Added by you"
+      "added": "Added by you",
+      "tilesFull": "Walls, full height",
+      "tilesHalf": "Walls, lower part"
     },
     "whiteOrOff": "White or off-white? A photo cannot tell for sure.",
     "color": {

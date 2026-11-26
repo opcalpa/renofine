@@ -11825,7 +11825,9 @@
       "worktop": "Bänkskiva",
       "fronts": "Köksluckor",
       "item": "Möbel",
-      "added": "Tillagd av dig"
+      "added": "Tillagd av dig",
+      "tilesFull": "Väggarna, hela höjden",
+      "tilesHalf": "Väggarna, nedre delen"
     },
     "whiteOrOff": "Vit eller bruten vit? Det syns inte säkert på ett foto.",
     "color": {

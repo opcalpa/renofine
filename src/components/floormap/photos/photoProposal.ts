@@ -10,7 +10,7 @@
  */
 import type { RoomPhotoAnswer, PhotoColor } from '../../../../supabase/functions/_shared/roomPhotos';
 
-export type PhotoRowKind = 'floor' | 'walls' | 'ceiling' | 'worktop' | 'fronts' | 'item';
+export type PhotoRowKind = 'floor' | 'walls' | 'tiles' | 'ceiling' | 'worktop' | 'fronts' | 'item';
 
 export interface PhotoRow {
   id: string;
@@ -22,6 +22,9 @@ export interface PhotoRow {
   /** Floor: the room panel's material value (parkett, klinker …) and whether it is laid in herringbone. */
   floorMaterial?: string;
   herringbone?: boolean;
+  /** Tiles: the wall band's material and how high it goes (full = to the ceiling). */
+  bandMaterial?: 'tile' | 'mosaic' | 'panel';
+  bandFull?: boolean;
   /** Worktop: the slab material. */
   worktopMaterial?: 'stone' | 'wood' | 'laminate' | 'steel';
   /** Item: the library object and how many to add beyond what the plan already holds. */
@@ -174,9 +177,17 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     rows.push({ id: 'floor', kind: 'floor', label: floorMaterial, floorMaterial, herringbone: pattern === 'herringbone' || pattern === 'chevron', hex: c.hex, colorName: c.name, keep: true });
   }
 
-  // Walls: the paint (a tiled wall's colour is its tiles until the face finish is drawn on the desktop).
-  const walls = surface(answers.map((a) => (a.walls?.finish === 'paint' || !a.walls?.aboveColor ? a.walls?.color : a.walls.aboveColor)));
-  if (walls.hex) {
+  // Walls: tiles, mosaic or panel become the walls' lower band (Väggdetaljer's "Nedre del"); the paint
+  // is what shows above it. A wall tiled to the ceiling has no paint to propose.
+  const finish = majority(answers.map((a) => a.walls?.finish));
+  const band = finish === 'tile' || finish === 'mosaic' || finish === 'panel' ? finish : null;
+  const bandFull = band ? majority(answers.map((a) => a.walls?.height)) !== 'half' : false;
+  if (band) {
+    const c = surface(answers.filter((a) => a.walls?.finish === band).map((a) => a.walls?.color));
+    rows.push({ id: 'tiles', kind: 'tiles', label: c.name ?? '', bandMaterial: band, bandFull, hex: c.hex, colorName: c.name, keep: true });
+  }
+  const walls = surface(answers.map((a) => (band ? a.walls?.aboveColor : a.walls?.finish === 'paint' || !a.walls?.aboveColor ? a.walls?.color : a.walls.aboveColor)));
+  if (walls.hex && !(band && bandFull)) {
     rows.push({ id: 'walls', kind: 'walls', label: walls.name ?? '', hex: walls.hex, colorName: walls.name, keep: true });
     const q = whiteQuestion('walls', walls.hex, walls.guess);
     if (q) questions.push(q);
@@ -225,4 +236,34 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
 /** The rows that will change the drawing. */
 export function rowsToApply(rows: PhotoRow[]): PhotoRow[] {
   return rows.filter((r) => r.keep);
+}
+
+const GAP_MM = 150;
+
+/**
+ * Where each piece stands, in mm from the room's middle: left to right, a new row when the next one
+ * would pass `maxWidthMm`, the whole block centred. Pure, so it is unit tested.
+ */
+export function furnitureRows(pieces: { w: number; d: number }[], maxWidthMm: number): { i: number; x: number; y: number }[] {
+  const rows: { items: number[]; width: number; depth: number }[] = [];
+  pieces.forEach((p, i) => {
+    const row = rows[rows.length - 1];
+    if (row && row.width + GAP_MM + p.w <= maxWidthMm) {
+      row.items.push(i);
+      row.width += GAP_MM + p.w;
+      row.depth = Math.max(row.depth, p.d);
+    } else rows.push({ items: [i], width: p.w, depth: p.d });
+  });
+  const total = rows.reduce((s, r) => s + r.depth, 0) + GAP_MM * Math.max(0, rows.length - 1);
+  const out: { i: number; x: number; y: number }[] = [];
+  let y = -total / 2;
+  for (const row of rows) {
+    let x = -row.width / 2;
+    for (const i of row.items) {
+      out.push({ i, x: x + pieces[i].w / 2, y: y + row.depth / 2 });
+      x += pieces[i].w + GAP_MM;
+    }
+    y += row.depth + GAP_MM;
+  }
+  return out;
 }

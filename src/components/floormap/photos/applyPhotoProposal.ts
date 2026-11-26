@@ -11,14 +11,16 @@ import { buildObjectShape } from '../editor/objects/objectModel';
 import { ceilingOf } from '../editor/geometry/roomSurfaces';
 import { pointInPolygon } from '../editor/geometry/pointInPolygon';
 import { ceilingSpecFields } from '../editor/sync/roomSurfaceMirror';
-import { roomPolygonMetrics } from '../editor/sync/roomDrawnMetrics';
+import { roomPolygonMetrics, wallsAroundRoom } from '../editor/sync/roomDrawnMetrics';
+import { WALL_BAND_MATERIALS, partRoomId, wallSideOf, withSideFinish } from '../editor/geometry/wallSides';
+import { getAdminDefaults } from '../canvas/constants';
 import type { PlanRoomForPhotos } from '../../../../supabase/functions/_shared/roomPhotos';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { polygonCentroid } from '../utils/floorZones';
 import { floorFinishUpdates, saveRoomFinishToDb } from '../utils/roomFinish';
-import { rowsToApply, type PhotoRow } from './photoProposal';
+import { furnitureRows, rowsToApply, type PhotoRow } from './photoProposal';
 
 type Pt = { x: number; y: number };
 
@@ -100,6 +102,19 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[]): number {
         update({ wallSurfaceColor: row.hex, wallPaint: null });
         mirror({ wallColor: row.hex, wallPaint: null });
         changed++;
+      } else if (row.kind === 'tiles' && row.bandMaterial) {
+        // The band on every wall face toward the room, as Väggdetaljer sets it: to the wall's top when it is
+        // tiled to the ceiling, else the material's standard height (a photo gives no millimetres).
+        const preset = WALL_BAND_MATERIALS.find((m) => m.value === row.bandMaterial);
+        const shapes = useFloorMapStore.getState().shapes;
+        const mid = polygonCentroid(roomPoints(room));
+        for (const wall of wallsAroundRoom(room, shapes)) {
+          const side = wallSideOf(wall, mid);
+          const heightMM = row.bandFull ? wall.heightMM ?? getAdminDefaults().wallHeightMM : row.bandMaterial === 'panel' ? preset?.heightMM ?? 1200 : 1200;
+          const lower = { material: row.bandMaterial, heightMM, color: row.hex ?? null };
+          execute('shape.update', { id: wall.id, updates: { sides: withSideFinish(wall, side, { lower }, partRoomId(wall, side, room.id, shapes, room.planId ?? null)) } });
+        }
+        changed++;
       } else if (row.kind === 'ceiling' && row.hex) {
         const next = { ...ceilingOf(room), color: row.hex, paint: null };
         update({ metadata: { ...room.metadata, ceiling: next } });
@@ -121,29 +136,25 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[]): number {
       }
     }
 
-    // Furniture in a row through the room's middle: never guessed onto a wall from a photo.
+    // Furniture in rows through the room's middle, broken where the room ends: never guessed onto a wall.
     const poly = roomPoints(room);
     if (furniture.length && poly.length >= 3) {
-      const mid = polygonCentroid(poly);
-      const pxPerMm = worldPerMm();
       const pieces = furniture.flatMap((row) => {
         const def = getUnifiedObjectById(row.libraryId!);
         return def ? Array.from({ length: row.count ?? 1 }, () => def) : [];
       });
-      const gap = 150;
-      const total = pieces.reduce((s, d) => s + d.dimensions.width, 0) + gap * Math.max(0, pieces.length - 1);
-      let x = mid.x - (total / 2) * pxPerMm;
+      const pxPerMm = worldPerMm();
+      const xs = poly.map((p) => p.x);
+      const roomWidthMm = (Math.max(...xs) - Math.min(...xs)) / pxPerMm;
+      const lines = furnitureRows(pieces.map((d) => ({ w: d.dimensions.width, d: d.dimensions.depth })), roomWidthMm * 0.8);
+      const mid = polygonCentroid(poly);
       let zi = z;
-      for (const def of pieces) {
-        const center = { x: x + (def.dimensions.width / 2) * pxPerMm, y: mid.y };
-        x += (def.dimensions.width + gap) * pxPerMm;
+      for (const spot of lines) {
+        const def = pieces[spot.i];
+        const center = { x: mid.x + spot.x * pxPerMm, y: mid.y + spot.y * pxPerMm };
         const built = buildObjectShape(def, center, 0, room.planId, null, ++zi);
         execute('shape.add', {
-          shape: {
-            ...built,
-            name: def.nameKey ? i18n.t(def.nameKey, def.name) : def.name,
-            metadata: { ...built.metadata, source: 'room-photos' },
-          },
+          shape: { ...built, name: def.nameKey ? i18n.t(def.nameKey, def.name) : def.name, metadata: { ...built.metadata, source: 'room-photos' } },
         });
         changed++;
       }
