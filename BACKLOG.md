@@ -19036,6 +19036,14 @@ dörrar; glaspartiet och balkongdörren saknas. Sonnet 5.5, 28 foton, `connectio
 - Mellan två körningar på samma modell varierar en väggfärg och två stökrader: brus att räkna med innan trösklar.
 **UI-kravet (Carl 26 nov):** flödet är en iPhone-installation, se repo-CLAUDE.md och ui-proffs logg 2026-11-26.
 
+**Förslag på canvasen 26 nov:** artboards "Foton fyller rummet, dator" och "…, telefon" (Renofine – förslag, v33):
+https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37
+Fem steg med prickar: Visa hur det ser ut hemma (Läs 28 foton · ≈ 1 min) → Läser fotona → Det här såg vi (7 förbockade
+rader med bildbit, tryck på det som inte stämmer, Ta med 7) → en fråga i taget med fotot (luckor, matta, samma färg,
+vilket rum, glasparti, balkongdörr; förvalet är mörkt, Hoppa över alltid) → Hemmet är ritat (rummen som färg + golv,
+Se hemmet i 3D). Telefon: fota rummet du står i, svara med tummen.
+**Väntar på Carl:** ja/ändringar; telefonen fotar och svarar där, eller bara fotar; möblerna som en rad eller per rum.
+
 
 ---
 id: bathroom-wet-room-objects
