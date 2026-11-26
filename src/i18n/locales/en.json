@@ -11848,6 +11848,16 @@
     "close": "Close, what you confirmed stays",
     "noRooms": "The drawing has no named rooms yet. Draw or import the rooms first, then the photos fill them in.",
     "waitingFurniture": "{{count}} pieces of furniture from the photos stand in the middle of the room (click = select them and drag them into place)",
-    "fillThisRoom": "Fill the room from photos: floor, walls, ceiling and furniture"
+    "fillThisRoom": "Fill the room from photos: floor, walls, ceiling and furniture",
+    "addGlass": "Add the glass partition?",
+    "addBalconyDoor": "Add the balcony door?",
+    "towards": "Towards {{room}}",
+    "connHint": "It is drawn on a computer, where the wall and measurements are. The room gets a reminder.",
+    "addReminder": "Add, draw it on a computer",
+    "notThere": "Not there, skip",
+    "reminders": "From the photos, to draw: {{list}}",
+    "reminderDone": "Drawn (click = remove the reminder)",
+    "glass": "glass partition",
+    "balconyDoor": "balcony door"
   }
 }

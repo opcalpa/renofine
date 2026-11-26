@@ -16,8 +16,8 @@ import type { FloorMapShape } from '../types';
 import { FLOOR_FINISH_CHOICES, WALL_PAINT_CHIPS, floorMaterialLabel } from '../utils/roomFinish';
 import { useAutosave } from '../editor/sync/useAutosave';
 import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
-import { applyPhotoRows, drawnCounts, planRoomsForPhotos, planRoomsForPrompt } from './applyPhotoProposal';
-import { proposeRoom, rowsToApply, type PhotoQuestion, type PhotoRow, type RoomProposal } from './photoProposal';
+import { applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt } from './applyPhotoProposal';
+import { proposeRoom, rowsToApply, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 
@@ -38,7 +38,15 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
   const [answers, setAnswers] = useState<RoomPhotoAnswer[]>([]);
   const [proposal, setProposal] = useState<RoomProposal | null>(null);
   const [roomName, setRoomName] = useState<string | null>(null);
-  const [rows, setRows] = useState<PhotoRow[]>([]);
+  const [rows, setRowsState] = useState<PhotoRow[]>([]);
+  // The rows as the last tap left them: the last answer and the drawing happen in the same tap.
+  const rowsRef = useRef<PhotoRow[]>([]);
+  const setRows = (next: PhotoRow[] | ((rs: PhotoRow[]) => PhotoRow[])) => {
+    rowsRef.current = typeof next === 'function' ? next(rowsRef.current) : next;
+    setRowsState(rowsRef.current);
+  };
+  const [connQs, setConnQs] = useState<SeenConnection[]>([]);
+  const remindersRef = useRef<SeenConnection[]>([]);
   const [qi, setQi] = useState(0);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [search, setSearch] = useState('');
@@ -110,7 +118,7 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
       toast.error(t('photos.noRoom', 'Välj vilket rum fotona är från först'));
       return;
     }
-    const n = applyPhotoRows(room, rows);
+    const n = applyPhotoRows(room, rowsRef.current, remindersRef.current);
     void save();
     setDrawnCount(n);
     setRoomsDone((d) => d + 1);
@@ -118,8 +126,21 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
     setStep('done');
   };
 
-  const nextQuestion = () => (qi + 1 < colorQuestions.length ? setQi(qi + 1) : finishRoom());
-  const afterRows = () => (colorQuestions.length ? (setQi(0), setStep('q')) : finishRoom());
+  const questionCount = colorQuestions.length + connQs.length;
+  const nextQuestion = () => (qi + 1 < questionCount ? setQi(qi + 1) : finishRoom());
+  const afterRows = () => {
+    const room = roomShape(roomName);
+    const missing = room && proposal ? missingConnections(room, proposal.connections) : [];
+    setConnQs(missing);
+    remindersRef.current = [];
+    if (colorQuestions.length + missing.length) {
+      setQi(0);
+      setStep('q');
+    } else finishRoom();
+  };
+  const conn = qi >= colorQuestions.length ? connQs[qi - colorQuestions.length] : undefined;
+  const connTitle = (c: SeenConnection) =>
+    c.kind === 'glass_partition' ? t('photos.addGlass', 'Lägga till glaspartiet?') : t('photos.addBalconyDoor', 'Lägga till balkongdörren?');
 
   const nextRoom = () => {
     setFiles([]);
@@ -134,7 +155,13 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
     if (sheet) return setSheet(null);
     if (step === 'room') return setStep('camera');
     if (step === 'rows') return setStep(roomQuestion ? 'room' : 'camera');
-    if (step === 'q') return qi > 0 ? setQi(qi - 1) : setStep('rows');
+    if (step === 'q') {
+      if (qi === 0) return setStep('rows');
+      // Back to a connection question takes its answer back too.
+      const prev = qi - 1 >= colorQuestions.length ? connQs[qi - 1 - colorQuestions.length] : undefined;
+      if (prev) remindersRef.current = remindersRef.current.filter((r) => r !== prev);
+      return setQi(qi - 1);
+    }
   };
 
   const patchRow = (id: string, patch: Partial<PhotoRow>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch, changed: true } : r)));
@@ -321,7 +348,33 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
           </>
         )}
 
-        {step === 'q' && q && qRow && (
+        {step === 'q' && conn && (
+          <>
+            <h2 className="text-xl font-medium">{connTitle(conn)}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {[conn.toRoom ? t('photos.towards', 'Mot {{room}}', { room: conn.toRoom }) : null, conn.where].filter(Boolean).join(', ')}
+            </p>
+            {previews[0] && <img src={previews[0]} alt="" className="mt-4 aspect-[4/3] w-full rounded-lg object-cover" />}
+            <p className="mt-3 text-xs text-muted-foreground">{t('photos.connHint', 'Det ritas in på datorn, där väggen och måtten finns. Rummet får en påminnelse.')}</p>
+            <div className="mt-4 flex flex-col gap-2">
+              <Button
+                className="h-12"
+                onClick={() => {
+                  remindersRef.current = [...remindersRef.current, conn];
+                  nextQuestion();
+                }}
+                data-testid="room-photos-conn-add"
+              >
+                {t('photos.addReminder', 'Lägg till, rita in på datorn')}
+              </Button>
+              <button type="button" className="h-10 text-sm text-muted-foreground" onClick={nextQuestion}>
+                {t('photos.notThere', 'Finns inte, hoppa över')}
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'q' && !conn && q && qRow && (
           <>
             <h2 className="text-xl font-medium">{rowKind({ ...qRow, changed: false })}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('photos.whiteOrOff', 'Vit eller bruten vit? Det syns inte säkert på ett foto.')}</p>

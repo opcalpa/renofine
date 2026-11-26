@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Camera, MousePointer2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
-import { objectsInRoom } from './applyPhotoProposal';
+import { objectsInRoom, photoReminders, setPhotoReminders } from './applyPhotoProposal';
 
 const RoomPhotosFlow = lazy(() => import('./RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
 
@@ -18,6 +18,8 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
   useFloorMapStore((s) => s.shapes);
   const fromPhotos = objectsInRoom(room).filter((s) => (s.metadata as { source?: string } | undefined)?.source === 'room-photos');
   const name = room.name?.trim();
+  const reminders = photoReminders(room);
+  const what = (k: string) => (k === 'glass_partition' ? t('photos.glass', 'glasparti') : t('photos.balconyDoor', 'balkongdörr'));
   return (
     <div className="flex flex-col gap-1 border-b px-4 py-2.5 text-xs" data-testid="room-photos-section">
       {fromPhotos.length > 0 && (
@@ -31,6 +33,18 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
           {t('photos.waitingFurniture', '{{count}} möbler från fotona står mitt i rummet (klicka = markera dem och dra dem på plats)', { count: fromPhotos.length })}
         </button>
       )}
+      {reminders.map((r, i) => (
+        <div key={`${r.kind}:${r.toRoom}`} className="flex items-start gap-2 text-gray-700" data-testid="room-photos-reminder">
+          <span className="flex-1">
+            {t('photos.reminders', 'Från fotona, att rita in: {{list}}', {
+              list: [what(r.kind), r.toRoom ? t('photos.towards', 'Mot {{room}}', { room: r.toRoom }).toLowerCase() : null, r.where].filter(Boolean).join(', '),
+            })}
+          </span>
+          <button type="button" className="shrink-0 text-gray-500 underline hover:text-gray-900" onClick={() => setPhotoReminders(room, reminders.filter((_, j) => j !== i))}>
+            {t('photos.reminderDone', 'Ritat (klicka = ta bort påminnelsen)')}
+          </button>
+        </div>
+      ))}
       {name && (
         <button type="button" className="flex items-center gap-2 text-left text-primary hover:underline" onClick={() => setOpen(true)} data-testid="room-photos-desktop-open">
           <Camera className="h-3.5 w-3.5 shrink-0" />

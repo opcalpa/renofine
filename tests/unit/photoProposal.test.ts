@@ -136,3 +136,13 @@ test('furniture breaks into rows that fit the room, the block centred on its mid
   // One piece wider than the room still gets a place (its own row).
   assert.equal(furnitureRows([{ w: 3000, d: 600 }], 2000).length, 1);
 });
+
+test('a glass partition seen in two photos is one; doors and passages are not proposed', () => {
+  const seen = { connections: [
+    { toRoom: 'Rum 1', kind: 'glass_partition' as const, where: 'till höger' },
+    { toRoom: 'Rum 1', kind: 'door' as const, where: 'rakt fram' },
+    { toRoom: 'okänt', kind: 'balcony_door' as const, where: 'i fönstret' },
+  ] };
+  const p = proposeRoom([answer(seen), answer(seen)], {}, ROOMS);
+  assert.deepEqual(p.connections.map((c) => [c.kind, c.toRoom]), [['glass_partition', 'Rum 1'], ['balcony_door', null]]);
+});

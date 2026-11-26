@@ -20,7 +20,8 @@ import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { polygonCentroid } from '../utils/floorZones';
 import { floorFinishUpdates, saveRoomFinishToDb } from '../utils/roomFinish';
-import { furnitureRows, rowsToApply, type PhotoRow } from './photoProposal';
+import { furnitureRows, rowsToApply, type PhotoRow, type SeenConnection } from './photoProposal';
+import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
 
@@ -75,9 +76,34 @@ const isCabinet = (id: string | undefined) => !!id && /cabinet/.test(id);
 const isBaseUnit = (id: string | undefined) => id === 'base_cabinet';
 
 /** Draw the kept rows into the room. Returns how many things changed, for the "klart" line. */
-export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[]): number {
+/** The seen connections the plan does not have yet: a glass wall or a balcony door on the room's walls. */
+export function missingConnections(room: FloorMapShape, seen: SeenConnection[]): SeenConnection[] {
+  const shapes = useFloorMapStore.getState().shapes;
+  const walls = wallsAroundRoom(room, shapes);
+  const wallIds = new Set(walls.map((w) => w.id));
+  const hasGlass = walls.some((w) => wallKindOf(w) === 'glass');
+  const hasBalconyDoor = shapes.some((s) => s.openingKind === 'balcony_door' && wallIds.has(s.parentWallId ?? ''));
+  const already = new Set(photoReminders(room).map((r) => `${r.kind}:${r.toRoom}`));
+  return seen.filter((c) => !(c.kind === 'glass_partition' ? hasGlass : hasBalconyDoor) && !already.has(`${c.kind}:${c.toRoom}`));
+}
+
+/** What the photos saw that is to be drawn by hand on the desktop, kept on the room until it is. */
+export function photoReminders(room: FloorMapShape): SeenConnection[] {
+  const r = (room.metadata as { photoReminders?: SeenConnection[] } | undefined)?.photoReminders;
+  return Array.isArray(r) ? r : [];
+}
+
+/** The room as the store holds it now: several updates in one step must not write over each other. */
+const freshRoom = (room: FloorMapShape) => useFloorMapStore.getState().shapes.find((s) => s.id === room.id) ?? room;
+
+export function setPhotoReminders(room: FloorMapShape, reminders: SeenConnection[]) {
+  const now = freshRoom(room);
+  execute('shape.update', { id: room.id, updates: { metadata: { ...now.metadata, photoReminders: reminders.length ? reminders : undefined } } });
+}
+
+export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = []): number {
   const kept = rowsToApply(rows);
-  if (!kept.length) return 0;
+  if (!kept.length && !reminders.length) return 0;
   const mirror = (finish: Parameters<typeof saveRoomFinishToDb>[1]) => {
     if (room.roomId) void saveRoomFinishToDb(room.roomId, finish);
   };
@@ -85,6 +111,10 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[]): number {
 
   return transaction(i18n.t('photos.undoLabel', 'Foton fyller rummet'), () => {
     let changed = 0;
+    if (reminders.length) {
+      setPhotoReminders(room, [...photoReminders(freshRoom(room)), ...reminders]);
+      changed += reminders.length;
+    }
     // A floor or paint from the photos must show, as a pick in the room panel does: "Ytor & färg" turns on.
     const store = useFloorMapStore.getState();
     if (kept.some((r) => r.kind !== 'item') && store.projectSettings.hiddenObjectCategories.includes('surface')) {
@@ -116,8 +146,9 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[]): number {
         }
         changed++;
       } else if (row.kind === 'ceiling' && row.hex) {
-        const next = { ...ceilingOf(room), color: row.hex, paint: null };
-        update({ metadata: { ...room.metadata, ceiling: next } });
+        const now = freshRoom(room);
+        const next = { ...ceilingOf(now), color: row.hex, paint: null };
+        update({ metadata: { ...now.metadata, ceiling: next } });
         mirror({ ceiling: ceilingSpecFields(next) });
         changed++;
       } else if (row.kind === 'fronts' && row.hex) {

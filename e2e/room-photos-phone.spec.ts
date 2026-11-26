@@ -22,7 +22,7 @@ const ANSWER = {
     { label: 'flyttkartong', libraryId: 'none', count: 3, keep: 'clutter' },
     { label: 'element', libraryId: 'hvac_radiator', count: 1, keep: 'twin' },
   ],
-  connections: [],
+  connections: [{ toRoom: 'okänt', kind: 'glass_partition', where: 'till höger om dörren' }],
   questions: [],
 };
 
@@ -70,6 +70,9 @@ test('photos of a room become its floor, paint and bed after one confirm and one
     await expect(page.getByText(/(Vit eller bruten vit|White or off-white)/)).toBeVisible();
     await page.screenshot({ path: 'test-results/room-photos-question.png' });
     await primary.first().click();
+    // The glass partition the plan lacks: a reminder on the room, drawn on the desktop.
+    await expect(page.getByText(/(glaspartiet|glass partition)/)).toBeVisible();
+    await page.getByTestId('room-photos-conn-add').click();
     await expect(page.getByText(/Sovrum (är klart|is done)/)).toBeVisible();
     await page.screenshot({ path: 'test-results/room-photos-done.png' });
 
@@ -77,6 +80,14 @@ test('photos of a room become its floor, paint and bed after one confirm and one
     await expect
       .poll(async () => (await sb.from('rooms').select('floor_spec, wall_spec').eq('id', room.id).single()).data, { timeout: 20_000 })
       .toMatchObject({ floor_spec: { material: 'parkett', specification: 'fiskben' } });
+    // The answer to the last question is the one drawn (Bruten vit), not the photos' first guess.
+    await expect
+      .poll(async () => {
+        const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id).eq('shape_type', 'room').single();
+        const d = data?.shape_data as { wallSurfaceColor?: string; metadata?: { photoReminders?: { kind: string }[] } };
+        return [d?.wallSurfaceColor?.toUpperCase(), d?.metadata?.photoReminders?.map((r) => r.kind)];
+      }, { timeout: 20_000 })
+      .toEqual(['#ECE8DF', ['glass_partition']]);
     await expect
       .poll(async () => {
         const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id).eq('shape_type', 'freehand');
@@ -116,7 +127,9 @@ test('desktop: the room panel fills that room from photos without asking which, 
     await page.screenshot({ path: 'test-results/room-photos-desktop.png' });
     await page.getByTestId('room-photos-keep').click();
     await page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ }).first().click();
+    await page.getByTestId('room-photos-conn-add').click();
     await page.getByRole('button', { name: /(Resten senare|The rest later)/ }).click();
+    await expect(page.getByTestId('room-photos-reminder')).toBeVisible();
     await expect(page.getByTestId('room-photos-select')).toBeVisible();
     await page.getByTestId('room-photos-select').click();
   } finally {

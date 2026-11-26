@@ -11848,6 +11848,16 @@
     "close": "Stäng, det du bekräftat finns kvar",
     "noRooms": "Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem.",
     "waitingFurniture": "{{count}} möbler från fotona står mitt i rummet (klicka = markera dem och dra dem på plats)",
-    "fillThisRoom": "Fyll rummet med foton: golv, väggar, tak och möbler"
+    "fillThisRoom": "Fyll rummet med foton: golv, väggar, tak och möbler",
+    "addGlass": "Lägga till glaspartiet?",
+    "addBalconyDoor": "Lägga till balkongdörren?",
+    "towards": "Mot {{room}}",
+    "connHint": "Det ritas in på datorn, där väggen och måtten finns. Rummet får en påminnelse.",
+    "addReminder": "Lägg till, rita in på datorn",
+    "notThere": "Finns inte, hoppa över",
+    "reminders": "Från fotona, att rita in: {{list}}",
+    "reminderDone": "Ritat (klicka = ta bort påminnelsen)",
+    "glass": "glasparti",
+    "balconyDoor": "balkongdörr"
   }
 }

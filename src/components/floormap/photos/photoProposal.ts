@@ -57,6 +57,13 @@ export interface SeenThing {
   count: number;
 }
 
+/** A way out of the room the photos saw and the plan may lack: a glass partition or a balcony door. */
+export interface SeenConnection {
+  kind: 'glass_partition' | 'balcony_door';
+  toRoom: string | null;
+  where: string;
+}
+
 export interface RoomProposal {
   /** The plan room most photos name, or null when none does. */
   planRoom: string | null;
@@ -66,6 +73,8 @@ export interface RoomProposal {
   alreadyDrawn: SeenThing[];
   /** Seen but fixed (cabinets, appliances, the bath, lamps): one summary row, drawn on the desktop. */
   forDesktop: SeenThing[];
+  /** Glass partitions and balcony doors seen, one per kind and room beyond. Doors and passages are drawn already. */
+  connections: SeenConnection[];
 }
 
 /**
@@ -230,7 +239,15 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count: e.count - have, hex: null, colorName: null, keep: e.twin });
   }
 
-  return { planRoom, rows, questions, alreadyDrawn, forDesktop };
+  const connections: SeenConnection[] = [];
+  for (const c of answers.flatMap((a) => a.connections ?? [])) {
+    if (c.kind !== 'glass_partition' && c.kind !== 'balcony_door') continue;
+    const toRoom = planRooms.includes(c.toRoom) ? c.toRoom : null;
+    if (connections.some((x) => x.kind === c.kind && x.toRoom === toRoom)) continue;
+    connections.push({ kind: c.kind, toRoom, where: c.where });
+  }
+
+  return { planRoom, rows, questions, alreadyDrawn, forDesktop, connections };
 }
 
 /** The rows that will change the drawing. */
