@@ -19047,6 +19047,11 @@ frågor → "Sovrummet är klart" → Fota nästa rum / Resten senare). Möblern
 där samma sak visas per rum (öppna ett rum för att bocka ur). Canvasen v35. Undantaget står i repo-CLAUDE.md under
 "Mobilen granskar". **Nästa:** bygget börjar på Carls ja; första steget är edge-funktionen med samma svarsform som
 `evals/run-room-photos.mjs` (Sonnet 5.5) bakom eval-grinden, sedan telefonens rum-för-rum-flöde.
+**Carl 26 nov, förfinat (canvas v36):** tryck på en rad = Ändra (ark med närmaste alternativ, sök i biblioteket, Ta bort,
+finns inte här); frågor har ett tredje val som säger vad det gör (Annan färg, Ett annat rum, Annat golv); sist i varje
+rum "+ Lägg till något vi missade"; Tillbaka i varje steg, svaren står kvar. Gäller alla importtolkningar (ritning,
+bild, PDF, foton): regeln står i ui-proffs logg 2026-11-26. Det som läggs till för hand blir också facit-rader i
+`evals/` (det modellen missade).
 
 
 ---
