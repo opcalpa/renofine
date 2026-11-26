@@ -5,6 +5,7 @@
  * righted on its own and nothing pops up when the plan opens.
  */
 
+import { RenaidaMark } from '@/components/renaida/RenaidaMark';
 import { sortAdded } from '../../import/sortAdded';
 import { useAddStore } from '../../import/addStore';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
@@ -41,6 +42,7 @@ export function PlanReviewRow({ findings }: { findings: Finding[] }) {
         className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-gray-50"
         data-testid="plan-review-toggle"
       >
+        <RenaidaMark />
         <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{t('planReview.title', 'Se över ritningen')}</span>
         <span className="text-gray-700" data-testid="plan-review-count">
           {t('planReview.count', '{{count}} saker att se över', { count: findings.length })}
@@ -67,7 +69,7 @@ export function PlanReviewList({ findings }: { findings: Finding[] }) {
   return (
     <>
       <p className="px-3 pt-2 text-[11px] leading-snug text-gray-500">
-        {t('planReview.intro', 'Det här kan bli bättre på ritningen. Inget ändras förrän du trycker Rätta, och Ångra tar tillbaka det.')}
+        {t('planReview.intro', 'Jag såg det här på ritningen. Inget ändras förrän du trycker Rätta, och Ångra tar tillbaka det.')}
       </p>
       {/* Most of the list is the import's own tidying: one click takes it all (avskalningen kort 4). */}
       {fixable > 1 && (

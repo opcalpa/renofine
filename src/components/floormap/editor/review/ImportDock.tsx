@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { RenaidaMark } from '@/components/renaida/RenaidaMark';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -171,8 +172,11 @@ export function ImportDock({
         {aside}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        <div className="mb-3 text-sm font-medium leading-snug text-gray-900" data-testid="import-dock-title">
-          {title}
+        <div className="mb-3 flex items-start gap-2 text-sm font-medium leading-snug text-gray-900" data-testid="import-dock-title">
+          <span className="mt-0.5">
+            <RenaidaMark />
+          </span>
+          <span className="min-w-0 flex-1">{title}</span>
         </div>
         {children}
       </div>

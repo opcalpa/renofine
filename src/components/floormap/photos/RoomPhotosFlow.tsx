@@ -3,6 +3,7 @@
  * what was seen, answer what a photo cannot tell, and the room is drawn. One room at a time; every step
  * has a way back with the answers kept; every row can be changed, removed, or added to.
  */
+import { RenaidaMark } from '@/components/renaida/RenaidaMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -112,6 +113,8 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
 
   const read = async (list: File[] = files) => {
     if (!list.length) return;
+    // Kept before anything is checked: photos handed over are never lost to a plan still loading.
+    setFiles(list);
     const rooms = planRoomsForPhotos();
     if (!rooms.length) {
       toast.info(t('photos.noRooms', 'Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem.'));
@@ -134,11 +137,19 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
   };
 
   // Files handed over by Lägg in: read at once, no camera step.
-  const started = useRef(false);
+  // No started-flag: the cleanup clears the wait, so a remount (StrictMode) starts it once more and reads once.
   useEffect(() => {
-    if (started.current || !initialFiles?.length) return;
-    started.current = true;
-    void read(initialFiles);
+    if (!initialFiles?.length) return;
+    setFiles(initialFiles);
+    // The drawing may still be loading its rooms: wait for them (up to 10 s) before reading.
+    let tries = 0;
+    const tick = window.setInterval(() => {
+      if (planRoomsForPhotos().length || ++tries >= 20) {
+        window.clearInterval(tick);
+        void read(initialFiles);
+      }
+    }, 500);
+    return () => window.clearInterval(tick);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -353,7 +364,10 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
         {step === 'rows' && (
           <>
             <h2 className="text-xl font-medium">{shownRoom}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t('photos.rowsHint', 'Tryck på en rad för att ändra den.')}</p>
+            <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+              <RenaidaMark />
+              {t('photos.rowsHint', 'Det här såg jag i fotona. Tryck på en rad för att ändra den.')}
+            </p>
             <div className="mt-4 divide-y rounded-lg border">
               {rows.map((r) => (
                 <div key={r.id} className="flex items-center gap-3 px-3 py-2" data-testid="room-photos-row">
