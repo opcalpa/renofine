@@ -18968,6 +18968,29 @@ via MCP utan ny mekanik. Fotoreal rendering är fortsatt inte målet (beslut 13 
 **Plan B:** under ~80 % rätt på ytorna: bara möbellistan byggs, ytorna väljs för hand ur en snabbare palett.
 **Förslag först:** importvyn ritas på canvasen innan kod. **Väntar på Carl:** ja till steg 1 + mätningen, och vilka foton.
 
+### Mätning 26 nov (omdömesmodellen, för hand i sessionen, ingen kod)
+28 foton ur Carls lägenhet (`~/Downloads/Furusundsgatan 14`, IMG_0258–0285) mot planen "Layout rev A 2025-05-30"
+(9 rum, 64 väggar, 124 objekt, ingen vägg har färg, 2 av 9 rum har golvmaterial).
+- **Rum:** 28 av 28 foton lades i rätt rum, 9 av 9 rum hittade. En tvekan: de två barnrummen (Rum 1 5,4 m² och
+  RUM 3 5,9 m²) är möblerade lika och går inte att skilja ur foto: en kontrollfråga.
+- **Ytor fotot ger som ritningen saknar:** fiskbensparkett ek i sovrum (Rum 2), korridor och kök/vardagsrum;
+  heltäckningsmatta grå i barnrummen (klädkammaren Rum 5 har redan "matta": stämmer); mörkgrå stenplatta i stort
+  format i entrén (HALL 1); beige småmosaik golv + vägg i bad (Rum 4, ritat som klinker rutnät: rätt sort, fel
+  format) och till halv höjd i WC; väggfärg vit överallt utom sovrum (varm gråbeige, skiftar mot grågrön i annat
+  ljus: "ungefär") och klädkammare (gråbeige); tak vitt.
+- **Möbler:** ritningen har kök (8 bänk, 8 vägg, 2 hög), 15 garderober, säng, badkar, 2 vägghängda WC. Fotona lägger
+  till ca 25 som finns i biblioteket (soffa ×2, soffbord, fåtölj ×2, matbord, stolar, bokhylla, skrivbord ×2,
+  enkelsäng ×2, hörnspis, dubbelkommod, takdusch, radiatorer, pendlar, tv-bänk).
+- **Fattas i biblioteket (blir manuella kort):** nattduksbord, tv på vägg, matta, gardin, platsbyggd sittbänk,
+  dagbädd, pall, glasparti i vägg (råglas mellan entré och vardagsrum), mosaik som eget golvmönster.
+- **Stök:** ca 60 småsaker (flyttkartonger, tvättställning, kläder, väskor, leksaker, böcker, skor, bubbelplast)
+  gick att skilja från inredning utan tvekan. Gränsfall att fråga om: gitarrer, växter, tavlor, bordslampor.
+- **Grov form ur foto (Carls tanke för den som börjar från noll):** rummens proportioner gick att uppskatta ur kända
+  mått (säng 90/180 × 200, köksmodul 600, dörr 2 100): barnrum ca 2,1 × 2,7, WC ca 0,85 × 1,3, sovrum ca 3,0 × 4,3.
+  Ej blint: ytorna var redan sedda. Hur rummen sitter ihop syns bara delvis (dörrar i bild).
+**Utfall:** signalen räcker för steg 1 och 2. Nästa: samma 28 foton genom den riktiga modellen i en edge-funktion
+med fast schema, räknat mot den här listan som facit.
+
 
 ---
 id: bathroom-wet-room-objects
