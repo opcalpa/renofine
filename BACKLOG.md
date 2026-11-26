@@ -19009,16 +19009,13 @@ och färg, tolkade färger först, Klart-läge. Kvar som designfrågor, i Carls 
 
 ---
 id: photos-fill-the-room-2026-11-26
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, import, ai, 3d, väggvy, pelare-smart, pelare-visuell, carl-request, reflektion]
 created: 2026-11-26
 updated: 2026-11-26
-owner: renofine-61 [42815f]
-claimed: 2026-11-26 11:58
 ---
 ## Foton fyller rummet: väggfärg, tak, golv och möbler ur mobilbilder, som förslag att bekräfta
-Rör: supabase/functions/read-room-photos/, evals/run-room-photos.mjs, evals/gate.mjs, src/components/floormap/photos/, src/i18n/locales/*.json
 
 Carl 26 nov: den egna ritningen är inte snygg att titta på. Kan AI tolka mobilfoton av miljön (möbler, inredning,
 färg på tak, skåp, golv med mönster, väggfärg) så att plan, väggvy och 3D liknar verkligheten, en digital tvilling?
@@ -19154,6 +19151,10 @@ bild, PDF, foton): regeln står i ui-proffs logg 2026-11-26. Det som läggs till
   (integritet, DPA). 3D och väggvyn är inte sedda i bild (testwebbläsaren saknar grafik): Carls prov.
 - **Parkerat för omdömesmodellen:** hur verklighetstrogna vägg och 3D ska bli (ljus, material, texturer) mot beslutet 13 okt.
 - **Före push:** Carls prov på telefonen mot localhost:5002 (inloggat, ett eget testprojekt), sedan golden + push + CF.
+
+### Läge 2026-11-26
+Byggt och lokalt (ej pushat): read-room-photos driftsatt bakom grinden (sviten photos), telefonflödet, datorns rumspanel, Lägg in (en väg in, sortering utan modell, HEIC i Chrome), Se över ritningen-raden, Renaidas märke, Carls provfixar 26 nov. Kvar: Carls prov igen, blind granskning, golden, push (36+ commits). Designfrågorna: kortet photos-confirm-smarter-2026-11-26 och renaida-presence-and-ways-in-2026-11-26 (omdömesmodellen).
+
 
 ---
 id: bathroom-wet-room-objects
