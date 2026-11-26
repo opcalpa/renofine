@@ -19042,7 +19042,11 @@ Fem steg med prickar: Visa hur det ser ut hemma (Läs 28 foton · ≈ 1 min) →
 rader med bildbit, tryck på det som inte stämmer, Ta med 7) → en fråga i taget med fotot (luckor, matta, samma färg,
 vilket rum, glasparti, balkongdörr; förvalet är mörkt, Hoppa över alltid) → Hemmet är ritat (rummen som färg + golv,
 Se hemmet i 3D). Telefon: fota rummet du står i, svara med tummen.
-**Väntar på Carl:** ja/ändringar; telefonen fotar och svarar där, eller bara fotar; möblerna som en rad eller per rum.
+**Carl valde 26 nov:** telefonen fotar OCH svarar, rum för rum (fota → rummets ytor och möbler förbockade → rummets
+frågor → "Sovrummet är klart" → Fota nästa rum / Resten senare). Möblerna per rum. Allt valfritt; djupet görs på datorn,
+där samma sak visas per rum (öppna ett rum för att bocka ur). Canvasen v35. Undantaget står i repo-CLAUDE.md under
+"Mobilen granskar". **Nästa:** bygget börjar på Carls ja; första steget är edge-funktionen med samma svarsform som
+`evals/run-room-photos.mjs` (Sonnet 5.5) bakom eval-grinden, sedan telefonens rum-för-rum-flöde.
 
 
 ---

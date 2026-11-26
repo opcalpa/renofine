@@ -107,6 +107,9 @@ supabase/
 - **Mobilen granskar, datorn ritar (Carl 2026-10-20).** På telefon är planeraren till för att granska ritningen,
   se detaljer och få instruktioner visuellt (mått, vad som ska sitta var, status), aldrig för att bygga ritningar.
   Inga ritverktyg på mobil; bygg inte touch-ritande. Underlag: `docs/beslut-granskning-2026-10-20.md` § 3.
+  **Undantag (Carl 2026-11-26): fotona.** Telefonen är vägen in för Foton fyller rummet: gå rum för rum, fota,
+  bekräfta rummets ytor och möbler, svara på frågorna. Ett tryck på ett förslag är att granska, inte att rita;
+  allt är valfritt och djupet (flytta, ändra, mått) görs på datorn. Underlag: BACKLOG `photos-fill-the-room-2026-11-26`.
 - **Esc gör en sak i alla ritverktyg (omdömesmodellen 2026-10-27, Carl kan ändra).** Esc behåller det som är färdigt,
   släpper det ofärdiga (gummibandet, en ensam startpunkt) och går till Markera. En skriven siffra som inte bekräftats
   rensas av första Esc. Mät och Kalibrera ritar inget och rörs inte. Underlag: `docs/beslut-fable-2026-10-27.md` § 3.
