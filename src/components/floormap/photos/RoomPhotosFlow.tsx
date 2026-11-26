@@ -1,0 +1,443 @@
+/**
+ * Foton fyller rummet on the phone (canvas v36, Carl 26 nov): photograph the room you stand in, confirm
+ * what was seen, answer what a photo cannot tell, and the room is drawn. One room at a time; every step
+ * has a way back with the answers kept; every row can be changed, removed, or added to.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import { Camera, Check, ChevronLeft, Loader2, Plus, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { FURNITURE_OBJECTS, getUnifiedObjectById } from '../objectLibrary';
+import type { FloorMapShape } from '../types';
+import { FLOOR_FINISH_CHOICES, WALL_PAINT_CHIPS, floorMaterialLabel } from '../utils/roomFinish';
+import { useAutosave } from '../editor/sync/useAutosave';
+import { applyPhotoRows, drawnCounts, planRoomsForPhotos, planRoomsForPrompt } from './applyPhotoProposal';
+import { proposeRoom, rowsToApply, type PhotoQuestion, type PhotoRow, type RoomProposal } from './photoProposal';
+import { readRoomPhotos } from './readRoomPhoto';
+import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
+
+type Step = 'camera' | 'reading' | 'room' | 'rows' | 'q' | 'done';
+type Sheet = { type: 'change'; rowId: string } | { type: 'add' } | { type: 'other'; q: PhotoQuestion } | { type: 'room' } | null;
+
+const FLOOR_CHOICES = [...FLOOR_FINISH_CHOICES.map((c) => ({ value: c.value, key: c.labelKey, fallback: c.fallback })), { value: 'matta', key: 'materials.carpet', fallback: 'Matta' }, { value: 'sten', key: 'materials.stone', fallback: 'Sten' }];
+
+const swatchStyle = (hex: string | null | undefined) => ({ background: hex ?? 'transparent' });
+
+export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const save = useAutosave({ enabled: true, onFailure: () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')) });
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState<Step>('camera');
+  const [files, setFiles] = useState<File[]>([]);
+  const [readCount, setReadCount] = useState(0);
+  const [answers, setAnswers] = useState<RoomPhotoAnswer[]>([]);
+  const [proposal, setProposal] = useState<RoomProposal | null>(null);
+  const [roomName, setRoomName] = useState<string | null>(null);
+  const [rows, setRows] = useState<PhotoRow[]>([]);
+  const [qi, setQi] = useState(0);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [search, setSearch] = useState('');
+  const [drawnCount, setDrawnCount] = useState(0);
+  const [roomsDone, setRoomsDone] = useState(0);
+
+  const planRooms = useMemo(() => planRoomsForPhotos(), []);
+  const roomShape = (name: string | null): FloorMapShape | undefined => planRooms.find((r) => r.name?.trim() === name);
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
+
+  const colorQuestions = (proposal?.questions ?? []).filter((q) => q.kind === 'color');
+  const roomQuestion = proposal?.questions.find((q) => q.kind === 'room') ?? null;
+
+  /** Rows for a room once it is known: what the plan already holds there is not proposed again. */
+  const startRows = (p: RoomProposal, name: string | null) => {
+    setRoomName(name);
+    setRows(p.rows);
+    setQi(0);
+    setStep('rows');
+  };
+
+  const read = async () => {
+    if (!files.length) return;
+    setStep('reading');
+    setReadCount(0);
+    const { answers: read, failed } = await readRoomPhotos(files, planRoomsForPrompt(planRooms), setReadCount);
+    if (!read.length) {
+      toast.error(t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'));
+      setStep('camera');
+      return;
+    }
+    if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
+    // Drawn counts depend on the room; a guessed room is replaced if the owner picks another.
+    const names = planRooms.map((r) => r.name!.trim());
+    const first = proposeRoom(read, {}, names);
+    const room = roomShape(first.planRoom);
+    const p = proposeRoom(read, room ? drawnCounts(room) : {}, names);
+    setAnswers(read);
+    setProposal(p);
+    if (p.questions.some((q) => q.kind === 'room')) {
+      setRoomName(p.planRoom);
+      setStep('room');
+    } else startRows(p, p.planRoom);
+  };
+
+  const pickRoom = (name: string) => {
+    if (!proposal) return;
+    const room = roomShape(name);
+    const p = proposeRoom(answers, room ? drawnCounts(room) : {}, planRooms.map((r) => r.name!.trim()));
+    setProposal(p);
+    setSheet(null);
+    startRows(p, name);
+  };
+
+  const finishRoom = () => {
+    const room = roomShape(roomName);
+    if (!room) {
+      toast.error(t('photos.noRoom', 'Välj vilket rum fotona är från först'));
+      return;
+    }
+    const n = applyPhotoRows(room, rows);
+    void save();
+    setDrawnCount(n);
+    setRoomsDone((d) => d + 1);
+    setSheet(null);
+    setStep('done');
+  };
+
+  const nextQuestion = () => (qi + 1 < colorQuestions.length ? setQi(qi + 1) : finishRoom());
+  const afterRows = () => (colorQuestions.length ? (setQi(0), setStep('q')) : finishRoom());
+
+  const nextRoom = () => {
+    setFiles([]);
+    setAnswers([]);
+    setProposal(null);
+    setRows([]);
+    setRoomName(null);
+    setStep('camera');
+  };
+
+  const back = () => {
+    if (sheet) return setSheet(null);
+    if (step === 'room') return setStep('camera');
+    if (step === 'rows') return setStep(roomQuestion ? 'room' : 'camera');
+    if (step === 'q') return qi > 0 ? setQi(qi - 1) : setStep('rows');
+  };
+
+  const patchRow = (id: string, patch: Partial<PhotoRow>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch, changed: true } : r)));
+  const toggleRow = (id: string) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, keep: !r.keep } : r)));
+  const removeRow = (id: string) => {
+    setRows((rs) => rs.filter((r) => r.id !== id));
+    setSheet(null);
+  };
+  const addThing = (libraryId: string) => {
+    setRows((rs) => [...rs, { id: `added:${libraryId}:${rs.length}`, kind: 'item', label: libraryId, libraryId, count: 1, hex: null, colorName: null, keep: true, addedByUser: true }]);
+    setSheet(null);
+    setSearch('');
+  };
+
+  // ── Words for a row ───────────────────────────────────────────────────
+  const thingName = (id: string | undefined) => {
+    const def = id ? getUnifiedObjectById(id) : undefined;
+    return def ? t(def.nameKey, def.name) : id ?? '';
+  };
+  const rowWhat = (r: PhotoRow) => {
+    if (r.kind === 'floor') {
+      const m = floorMaterialLabel(r.floorMaterial);
+      const name = m ? t(m.key, m.fallback) : r.floorMaterial ?? '';
+      return r.herringbone ? t('photos.herringbone', '{{name}}, fiskben', { name }) : name;
+    }
+    if (r.kind === 'item') return (r.count ?? 1) > 1 ? `${thingName(r.libraryId)} × ${r.count}` : thingName(r.libraryId);
+    const name = r.colorName ?? r.hex ?? '';
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  };
+  const rowKind = (r: PhotoRow) => {
+    const kind = {
+      floor: t('photos.kind.floor', 'Golv'),
+      walls: t('photos.kind.walls', 'Väggar'),
+      ceiling: t('photos.kind.ceiling', 'Tak'),
+      worktop: t('photos.kind.worktop', 'Bänkskiva'),
+      fronts: t('photos.kind.fronts', 'Köksluckor'),
+      item: r.addedByUser ? t('photos.kind.added', 'Tillagd av dig') : t('photos.kind.item', 'Möbel'),
+    }[r.kind];
+    return r.changed && !r.addedByUser ? t('photos.changed', '{{kind}} · ändrad', { kind }) : kind;
+  };
+  const listNames = (things: { libraryId: string }[]) => things.map((x) => thingName(x.libraryId).toLowerCase()).join(', ');
+
+  const furniture = FURNITURE_OBJECTS.filter((d) => !search.trim() || t(d.nameKey, d.name).toLowerCase().includes(search.trim().toLowerCase()));
+  const kept = rowsToApply(rows).length;
+  const dots: Step[] = ['camera', 'rows', 'q', 'done'];
+  const at = dots.indexOf(step === 'reading' || step === 'room' ? 'camera' : step);
+  const firstStep = step === 'camera' || step === 'reading' || step === 'done';
+  const shownRoom = roomName ?? t('photos.thisRoom', 'Rummet');
+  const changing = sheet?.type === 'change' ? rows.find((r) => r.id === sheet.rowId) : undefined;
+  const q = colorQuestions[qi];
+  const qRow = q ? rows.find((r) => r.id === q.rowId) : undefined;
+
+  // Over everything, the planner's top bar too: the flow has its own way back and out.
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background" data-testid="room-photos-flow">
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
+        <button type="button" onClick={back} aria-label={t('photos.back', 'Tillbaka')} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && 'invisible')} data-testid="room-photos-back">
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        <span className="flex-1 truncate text-center text-sm font-medium">{step === 'camera' || step === 'reading' ? t('photos.title', 'Foton fyller rummet') : shownRoom}</span>
+        <div className="flex w-10 items-center justify-end gap-1" aria-hidden="true">
+          {dots.map((d, i) => (
+            <span key={d} className={cn('h-1.5 rounded-full', i === at ? 'w-4 bg-primary' : i < at ? 'w-1.5 bg-primary' : 'w-1.5 bg-muted')} />
+          ))}
+        </div>
+        <button type="button" onClick={onClose} aria-label={t('photos.close', 'Stäng, det du bekräftat finns kvar')} className="flex h-10 w-10 items-center justify-center text-muted-foreground">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 pt-5">
+        {step === 'camera' && (
+          <>
+            <h2 className="text-xl font-medium">{roomsDone ? t('photos.nextRoomTitle', 'Nästa rum') : t('photos.cameraTitle', 'Fota rummet du står i')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('photos.cameraHint', 'Två till fyra foton, gärna från dörren så golvet syns.')}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {previews.map((src, i) => (
+                <img key={src} src={src} alt={t('photos.photoN', 'Foto {{n}}', { n: i + 1 })} className="aspect-square w-full rounded-md object-cover" />
+              ))}
+              <button type="button" onClick={() => fileInput.current?.click()} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed text-sm text-muted-foreground" data-testid="room-photos-take">
+                <Camera className="h-6 w-6" />
+                {files.length ? t('photos.takeMore', 'Ett till') : t('photos.take', 'Ta foto')}
+              </button>
+            </div>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              multiple
+              className="hidden"
+              data-testid="room-photos-input"
+              onChange={(e) => {
+                const picked = Array.from(e.target.files ?? []);
+                if (picked.length) setFiles((f) => [...f, ...picked].slice(0, 8));
+                e.target.value = '';
+              }}
+            />
+            <div className="mt-auto pt-6">
+              <p className="mb-2 text-center text-xs text-muted-foreground">{t('photos.privacy', 'Fotona läses av en AI och sparas inte. Inget ritas förrän du bekräftat.')}</p>
+              <Button className="h-12 w-full" disabled={!files.length} onClick={read} data-testid="room-photos-read">
+                {t('photos.read', 'Läs {{count}} foton', { count: files.length })}
+              </Button>
+            </div>
+          </>
+        )}
+
+        {step === 'reading' && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-sm">{t('photos.reading', 'Läser fotona, {{done}} av {{count}}', { done: readCount, count: files.length })}</p>
+          </div>
+        )}
+
+        {step === 'room' && roomQuestion && (
+          <>
+            <h2 className="text-xl font-medium">{t('photos.whichRoom', 'Vilket rum är det här?')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('photos.whichRoomHint', 'Fotona passar flera rum i ritningen.')}</p>
+            {previews[0] && <img src={previews[0]} alt="" className="mt-4 aspect-[4/3] w-full rounded-lg object-cover" />}
+            <div className="mt-4 flex flex-col gap-2">
+              {roomQuestion.options.map((o, i) => (
+                <Button key={o.value} variant={i === 0 ? 'default' : 'outline'} className="h-12" onClick={() => pickRoom(o.value)} data-testid="room-photos-room-option">
+                  {o.label}
+                </Button>
+              ))}
+              <button type="button" className="h-10 text-sm font-medium text-primary" onClick={() => setSheet({ type: 'room' })}>
+                {t('photos.otherRoom', 'Ett annat rum')}
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'rows' && (
+          <>
+            <h2 className="text-xl font-medium">{shownRoom}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('photos.rowsHint', 'Tryck på en rad för att ändra den.')}</p>
+            <div className="mt-4 divide-y rounded-lg border">
+              {rows.map((r) => (
+                <div key={r.id} className="flex items-center gap-3 px-3 py-2" data-testid="room-photos-row">
+                  <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setSheet({ type: 'change', rowId: r.id })}>
+                    <span className="h-10 w-10 shrink-0 rounded-md border" style={swatchStyle(r.hex)} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className={cn('truncate text-[15px]', !r.keep && 'text-muted-foreground line-through')}>{rowWhat(r)}</span>
+                      <span className="truncate text-xs text-muted-foreground">{rowKind(r)}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={r.keep}
+                    aria-label={t('photos.keep', 'Ta med')}
+                    onClick={() => toggleRow(r.id)}
+                    className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', r.keep ? 'bg-primary text-primary-foreground' : 'border-2 border-muted')}
+                  >
+                    {r.keep && <Check className="h-4 w-4" />}
+                  </button>
+                </div>
+              ))}
+              {!!proposal?.alreadyDrawn.length && (
+                <p className="px-3 py-2 text-xs text-muted-foreground">{t('photos.alreadyDrawn', 'Finns redan i ritningen: {{names}}', { names: listNames(proposal.alreadyDrawn) })}</p>
+              )}
+              {!!proposal?.forDesktop.length && (
+                <p className="px-3 py-2 text-xs text-muted-foreground">{t('photos.forDesktop', 'Sågs, ritas på datorn: {{names}}', { names: listNames(proposal.forDesktop) })}</p>
+              )}
+              <button type="button" className="flex w-full items-center gap-3 px-3 py-3 text-left text-[15px] text-primary" onClick={() => setSheet({ type: 'add' })} data-testid="room-photos-add">
+                <Plus className="h-5 w-5" />
+                {t('photos.addMissed', 'Lägg till något vi missade')}
+              </button>
+            </div>
+            <div className="mt-auto pt-6">
+              <Button className="h-12 w-full" onClick={afterRows} data-testid="room-photos-keep">
+                {t('photos.keepN', 'Ta med {{count}}', { count: kept })}
+              </Button>
+            </div>
+          </>
+        )}
+
+        {step === 'q' && q && qRow && (
+          <>
+            <h2 className="text-xl font-medium">{rowKind({ ...qRow, changed: false })}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('photos.whiteOrOff', 'Vit eller bruten vit? Det syns inte säkert på ett foto.')}</p>
+            {previews[0] && <img src={previews[0]} alt="" className="mt-4 aspect-[4/3] w-full rounded-lg object-cover" />}
+            <div className="mt-4 flex flex-col gap-2">
+              {q.options.map((o, i) => (
+                <Button
+                  key={o.value}
+                  variant={i === 0 ? 'default' : 'outline'}
+                  className="h-12 gap-3"
+                  onClick={() => {
+                    patchRow(qRow.id, { hex: o.hex ?? o.value, colorName: t(`photos.color.${o.label}`, o.label === 'white' ? 'Vit' : 'Bruten vit') });
+                    nextQuestion();
+                  }}
+                >
+                  <span className="h-5 w-5 rounded-full border" style={swatchStyle(o.hex)} />
+                  {t(`photos.color.${o.label}`, o.label === 'white' ? 'Vit' : 'Bruten vit')}
+                </Button>
+              ))}
+              <div className="flex justify-between">
+                <button type="button" className="h-10 text-sm font-medium text-primary" onClick={() => setSheet({ type: 'other', q })}>
+                  {t('photos.otherColor', 'Annan färg')}
+                </button>
+                <button type="button" className="h-10 text-sm text-muted-foreground" onClick={nextQuestion}>
+                  {t('photos.skip', 'Hoppa över')}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {step === 'done' && (
+          <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Check className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 text-xl font-medium">{t('photos.roomDone', '{{room}} är klart', { room: shownRoom })}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('photos.roomDoneHint', '{{count}} saker i ritningen. Möblerna står mitt i rummet; flytta dem på datorn.', { count: drawnCount })}</p>
+            <div className="mt-8 flex w-full flex-col gap-2">
+              <Button className="h-12" onClick={nextRoom} data-testid="room-photos-next-room">
+                {t('photos.nextRoom', 'Fota nästa rum')}
+              </Button>
+              <Button variant="ghost" className="h-12" onClick={onClose}>
+                {t('photos.later', 'Resten senare')}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {sheet && (
+        <>
+          <div className="fixed inset-0 z-[101] bg-black/30" onClick={() => setSheet(null)} aria-hidden="true" />
+          <div className="fixed inset-x-0 bottom-0 z-[102] max-h-[75vh] overflow-y-auto rounded-t-2xl bg-background p-4" data-testid="room-photos-sheet">
+            <h3 className="mb-3 text-base font-medium">
+              {sheet.type === 'add' ? t('photos.whatsMissing', 'Vad saknas?') : sheet.type === 'room' ? t('photos.whichRoom', 'Vilket rum är det här?') : t('photos.insteadTitle', 'Vad är det i stället?')}
+            </h3>
+
+            {sheet.type === 'room' && (
+              <div className="flex flex-col gap-1">
+                {planRooms.map((r) => (
+                  <button key={r.id} type="button" className="h-11 rounded-md px-3 text-left hover:bg-muted" onClick={() => pickRoom(r.name!.trim())}>
+                    {r.name}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {(sheet.type === 'other' || (changing && changing.kind !== 'floor' && changing.kind !== 'item')) && (
+              <div className="grid grid-cols-4 gap-3">
+                {WALL_PAINT_CHIPS.map((c) => (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    className="flex flex-col items-center gap-1 text-xs"
+                    onClick={() => {
+                      const id = sheet.type === 'other' ? sheet.q.rowId! : changing!.id;
+                      patchRow(id, { hex: c.hex, colorName: t(c.labelKey, c.fallback) });
+                      setSheet(null);
+                      if (sheet.type === 'other') nextQuestion();
+                    }}
+                  >
+                    <span className="h-12 w-12 rounded-lg border" style={swatchStyle(c.hex)} />
+                    {t(c.labelKey, c.fallback)}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {changing?.kind === 'floor' && (
+              <div className="flex flex-col gap-1">
+                {FLOOR_CHOICES.map((c) => (
+                  <button key={c.value} type="button" className="h-11 rounded-md px-3 text-left hover:bg-muted" onClick={() => { patchRow(changing.id, { floorMaterial: c.value, herringbone: false }); setSheet(null); }}>
+                    {t(c.key, c.fallback)}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {(sheet.type === 'add' || changing?.kind === 'item') && (
+              <>
+                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('photos.searchLibrary', 'Sök i biblioteket')} className="mb-2" />
+                <div className="flex max-h-[40vh] flex-col gap-1 overflow-y-auto">
+                  {furniture.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      className="h-11 shrink-0 rounded-md px-3 text-left hover:bg-muted"
+                      onClick={() => {
+                        if (sheet.type === 'add') addThing(d.id);
+                        else {
+                          patchRow(changing!.id, { libraryId: d.id });
+                          setSheet(null);
+                          setSearch('');
+                        }
+                      }}
+                    >
+                      {t(d.nameKey, d.name)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {changing && (
+              <button type="button" className="mt-3 h-11 w-full rounded-md text-sm text-destructive" onClick={() => removeRow(changing.id)}>
+                {t('photos.remove', 'Ta bort, finns inte här')}
+              </button>
+            )}
+            <Button variant="ghost" className="mt-2 h-11 w-full" onClick={() => setSheet(null)}>
+              {t('common.cancel', 'Avbryt')}
+            </Button>
+          </div>
+        </>
+      )}
+    </div>,
+    document.body,
+  );
+}

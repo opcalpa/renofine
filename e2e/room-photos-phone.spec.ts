@@ -1,0 +1,86 @@
+/**
+ * Foton fyller rummet on a phone (BACKLOG photos-fill-the-room-2026-11-26): photograph the room, confirm,
+ * answer, and the room is drawn. The model call is answered by a fixed reply (read-room-photos is gated
+ * by its own eval), so this proves the flow and what lands in the drawing. Always clicks the one primary
+ * button, the way a first-time user goes. Throwaway project on the e2e Pro account, removed after.
+ */
+import { test, expect } from '@playwright/test';
+import { login } from './helpers/auth';
+import { signIn } from '../evals/lib/rag-env.mjs';
+test.use({ viewport: { width: 390, height: 844 } });
+test.skip(!process.env.E2E_PRO_EMAIL || !process.env.E2E_PRO_PASSWORD, 'E2E_PRO_EMAIL / E2E_PRO_PASSWORD not set');
+
+const color = (hex: string, name: string, certainty = 'likely') => ({ hex, name, certainty });
+const ANSWER = {
+  room: { planRoom: 'Sovrum', alternatives: [], use: 'sovrum', why: 'säng' },
+  floor: { material: 'wood_parquet', pattern: 'herringbone', color: color('#C49A66', 'ek'), certainty: 'sure' },
+  walls: { finish: 'paint', height: 'unknown', color: color('#EEEBE3', 'bruten vit', 'guess'), aboveColor: null },
+  ceiling: { color: color('#F6F4EF', 'vit') },
+  worktop: null,
+  cabinetFronts: null,
+  items: [
+    { label: 'dubbelsäng', libraryId: 'furniture_bed_double', count: 1, keep: 'twin' },
+    { label: 'flyttkartong', libraryId: 'none', count: 3, keep: 'clutter' },
+    { label: 'element', libraryId: 'hvac_radiator', count: 1, keep: 'twin' },
+  ],
+  connections: [],
+  questions: [],
+};
+
+test('photos of a room become its floor, paint and bed after one confirm and one question', async ({ page }) => {
+  test.setTimeout(150_000);
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: foton fyller rummet', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const { data: room } = await sb.from('rooms').insert({ project_id: p.id, name: 'Sovrum' }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', room_id: room.id, schema_version: 2, shape_data: { name: 'Sovrum', points: { points } } });
+
+    await page.route('**/functions/v1/read-room-photos', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: ANSWER, model: 'fixed' }) }),
+    );
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+
+    await page.getByTestId('room-photos-open').click({ timeout: 45_000 });
+    await page.getByTestId('room-photos-input').setInputFiles(['public/landing/stage-plan.webp', 'public/landing/stage-plan.webp']);
+    const primary = page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ });
+
+    // Läs 2 foton → the rows: floor, walls, ceiling, the bed; the radiator is left to the desktop, the boxes are out.
+    await expect(primary).toHaveText(/(Läs|Read) 2/);
+    await primary.click();
+    await expect(page.getByTestId('room-photos-row')).toHaveCount(4);
+    await expect(page.getByText(/(ritas på datorn|drawn on a computer)/)).toBeVisible();
+    await page.screenshot({ path: 'test-results/room-photos-rows.png' });
+
+    // Tillbaka keeps the photos; forward again.
+    await page.getByTestId('room-photos-back').click();
+    await expect(primary).toHaveText(/(Läs|Read) 2/);
+    await primary.click();
+    await expect(page.getByTestId('room-photos-row')).toHaveCount(4);
+
+    // Ta med 4 → the near-white question → Bruten vit (primary) → the room is done.
+    await expect(primary).toHaveText(/(Ta med|Include) 4/);
+    await primary.click();
+    await expect(page.getByText(/(Vit eller bruten vit|White or off-white)/)).toBeVisible();
+    await page.screenshot({ path: 'test-results/room-photos-question.png' });
+    await primary.first().click();
+    await expect(page.getByText(/Sovrum (är klart|is done)/)).toBeVisible();
+    await page.screenshot({ path: 'test-results/room-photos-done.png' });
+
+    // What landed: the rooms row has the herringbone parquet, the drawing has the bed.
+    await expect
+      .poll(async () => (await sb.from('rooms').select('floor_spec, wall_spec').eq('id', room.id).single()).data, { timeout: 20_000 })
+      .toMatchObject({ floor_spec: { material: 'parkett', specification: 'fiskben' } });
+    await expect
+      .poll(async () => {
+        const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id).eq('shape_type', 'freehand');
+        return (data ?? []).map((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string } })?.metadata?.unifiedObjectId);
+      }, { timeout: 20_000 })
+      .toEqual(['furniture_bed_double']);
+  } finally {
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});

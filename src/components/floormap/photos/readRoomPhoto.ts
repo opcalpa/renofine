@@ -1,0 +1,53 @@
+/**
+ * One phone photo to read-room-photos: shrunk to 1568 px on its long side (what the model sees anyway,
+ * and what the eval measured), as JPEG, with what the plan holds per room.
+ */
+import { supabase } from '@/integrations/supabase/client';
+import type { PlanRoomForPhotos, RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
+
+const LONG_SIDE = 1568;
+
+async function toJpegBase64(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, LONG_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+}
+
+export async function readRoomPhoto(file: File, rooms: PlanRoomForPhotos[]): Promise<RoomPhotoAnswer> {
+  const image = await toJpegBase64(file);
+  const { data, error } = await supabase.functions.invoke('read-room-photos', { body: { image, rooms } });
+  if (error || !data?.answer) throw error ?? new Error('no answer');
+  return data.answer as RoomPhotoAnswer;
+}
+
+/** Every photo read, four at a time; a photo that fails is left out, not the room. */
+export async function readRoomPhotos(
+  files: File[],
+  rooms: PlanRoomForPhotos[],
+  onProgress: (done: number) => void,
+): Promise<{ answers: RoomPhotoAnswer[]; failed: number }> {
+  const answers: RoomPhotoAnswer[] = [];
+  let failed = 0;
+  let done = 0;
+  const queue = [...files];
+  await Promise.all(
+    Array.from({ length: Math.min(4, files.length) }, async () => {
+      while (queue.length) {
+        const f = queue.shift()!;
+        try {
+          answers.push(await readRoomPhoto(f, rooms));
+        } catch (e) {
+          console.error('Reading a room photo failed:', e);
+          failed++;
+        }
+        onProgress(++done);
+      }
+    }),
+  );
+  return { answers, failed };
+}

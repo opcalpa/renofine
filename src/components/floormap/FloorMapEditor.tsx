@@ -28,6 +28,7 @@ import { useDockInsetMeter, usePanelInsetMeter, useToastsAtTop } from "@/lib/sid
 import { DOCK_HOST_ID } from "./editor/review/ImportDock";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PhoneViewNotice } from "./editor/PhoneViewNotice";
+import { RoomPhotosEntry } from "./photos/RoomPhotosEntry";
 import { HomeTreePanel } from "./editor/layersTree/HomeTreePanel";
 
 // Lazy load the 3D view for code splitting (reduces initial bundle size)
@@ -313,6 +314,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           <main className="flex-1 overflow-hidden relative">
             {/* No PropertyInsightsPanel here: v2's LegendDock holds the area and Visning the grid, in the same corner. */}
             {isPhone && <PhoneViewNotice />}
+            {/* Foton fyller rummet: the one thing a phone adds to the drawing (undantaget i "Mobilen granskar", 26 nov). */}
+            {isPhone && !isReadOnly && !isDemo && <RoomPhotosEntry />}
             <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
             {/* Lager: the home's tree, docked left while the details stand right (one selection, two views). */}
             {!viewOnly && <HomeTreePanel />}

@@ -1,0 +1,148 @@
+/**
+ * Foton fyller rummet: the rows the owner kept are drawn into the plan with the same commands the
+ * room's panels use by hand, in ONE undo step. Floor, walls and ceiling mirror into the rooms row
+ * like a pick in the panel; fronts and worktop go on the room's cabinets; furniture is a library
+ * object placed in a row in the middle of the room, marked as from a photo, to be moved on the desktop.
+ */
+import i18n from '@/i18n/config';
+import { execute, transaction } from '../editor/core/commands';
+import { worldPerMm } from '../editor/core/units';
+import { buildObjectShape } from '../editor/objects/objectModel';
+import { ceilingOf } from '../editor/geometry/roomSurfaces';
+import { pointInPolygon } from '../editor/geometry/pointInPolygon';
+import { ceilingSpecFields } from '../editor/sync/roomSurfaceMirror';
+import { roomPolygonMetrics } from '../editor/sync/roomDrawnMetrics';
+import type { PlanRoomForPhotos } from '../../../../supabase/functions/_shared/roomPhotos';
+import { getUnifiedObjectById } from '../objectLibrary';
+import { useFloorMapStore } from '../store';
+import type { FloorMapShape } from '../types';
+import { polygonCentroid } from '../utils/floorZones';
+import { floorFinishUpdates, saveRoomFinishToDb } from '../utils/roomFinish';
+import { rowsToApply, type PhotoRow } from './photoProposal';
+
+type Pt = { x: number; y: number };
+
+const roomPoints = (room: FloorMapShape): Pt[] => (room.coordinates as { points?: Pt[] } | undefined)?.points ?? [];
+const unifiedId = (s: FloorMapShape) => (s.metadata as { unifiedObjectId?: string } | undefined)?.unifiedObjectId;
+const centerOf = (s: FloorMapShape): Pt => {
+  const m = s.metadata as { placementX?: number; placementY?: number } | undefined;
+  return { x: m?.placementX ?? 0, y: m?.placementY ?? 0 };
+};
+
+/** The plan's rooms on the current plan, by name: what the photos are matched against. */
+export function planRoomsForPhotos(): FloorMapShape[] {
+  const { shapes, currentPlanId } = useFloorMapStore.getState();
+  return shapes.filter((s) => s.type === 'room' && !!s.name?.trim() && (!currentPlanId || s.planId === currentPlanId));
+}
+
+/** The library objects standing in a room, counted by id. */
+export function objectsInRoom(room: FloorMapShape): FloorMapShape[] {
+  const poly = roomPoints(room);
+  if (poly.length < 3) return [];
+  return useFloorMapStore.getState().shapes.filter((s) => s.planId === room.planId && !!unifiedId(s) && pointInPolygon(centerOf(s), poly));
+}
+
+export function drawnCounts(room: FloorMapShape): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const s of objectsInRoom(room)) {
+    const id = unifiedId(s)!;
+    out[id] = (out[id] ?? 0) + 1;
+  }
+  return out;
+}
+
+/** What the plan holds per room, as the model is told: name, area, a floor already set, what stands there. */
+export function planRoomsForPrompt(rooms: FloorMapShape[]): PlanRoomForPhotos[] {
+  return rooms.map((room) => {
+    const names = new Map<string, number>();
+    for (const s of objectsInRoom(room)) {
+      const def = getUnifiedObjectById(unifiedId(s)!);
+      const name = (def ? def.name : s.name ?? '').toLowerCase();
+      if (name) names.set(name, (names.get(name) ?? 0) + 1);
+    }
+    return {
+      name: room.name!.trim(),
+      areaM2: roomPolygonMetrics(roomPoints(room)).areaSqM,
+      ...(room.surfaceLabel ? { floor: room.surfaceLabel } : {}),
+      drawn: [...names].map(([n, c]) => (c > 1 ? `${c} ${n}` : n)),
+    };
+  });
+}
+
+const isCabinet = (id: string | undefined) => !!id && /cabinet/.test(id);
+const isBaseUnit = (id: string | undefined) => id === 'base_cabinet';
+
+/** Draw the kept rows into the room. Returns how many things changed, for the "klart" line. */
+export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[]): number {
+  const kept = rowsToApply(rows);
+  if (!kept.length) return 0;
+  const mirror = (finish: Parameters<typeof saveRoomFinishToDb>[1]) => {
+    if (room.roomId) void saveRoomFinishToDb(room.roomId, finish);
+  };
+  const update = (updates: Partial<FloorMapShape>) => execute('shape.update', { id: room.id, updates });
+
+  return transaction(i18n.t('photos.undoLabel', 'Foton fyller rummet'), () => {
+    let changed = 0;
+    const inRoom = objectsInRoom(room);
+    const z = Math.max(0, ...useFloorMapStore.getState().shapes.map((s) => s.zIndex ?? 0));
+    const furniture: PhotoRow[] = [];
+    for (const row of kept) {
+      if (row.kind === 'floor' && row.floorMaterial) {
+        update({ ...floorFinishUpdates(row.floorMaterial), floorLayout: null, floorPaint: null, ...(row.hex ? { surfaceTint: row.hex } : {}), ...(row.herringbone ? { surfacePattern: 'herringbone' } : {}) });
+        mirror({ floor: { material: row.floorMaterial, specification: row.herringbone ? 'fiskben' : undefined, layout: undefined, color_hex: row.hex ?? undefined, color_paint: undefined } });
+        changed++;
+      } else if (row.kind === 'walls' && row.hex) {
+        update({ wallSurfaceColor: row.hex, wallPaint: null });
+        mirror({ wallColor: row.hex, wallPaint: null });
+        changed++;
+      } else if (row.kind === 'ceiling' && row.hex) {
+        const next = { ...ceilingOf(room), color: row.hex, paint: null };
+        update({ metadata: { ...room.metadata, ceiling: next } });
+        mirror({ ceiling: ceilingSpecFields(next) });
+        changed++;
+      } else if (row.kind === 'fronts' && row.hex) {
+        for (const s of inRoom.filter((x) => isCabinet(unifiedId(x)))) {
+          execute('shape.update', { id: s.id, updates: { color: row.hex, metadata: { ...s.metadata, paint: undefined, finishColor: undefined } } });
+        }
+        changed++;
+      } else if (row.kind === 'worktop' && row.worktopMaterial) {
+        for (const s of inRoom.filter((x) => isBaseUnit(unifiedId(x)))) {
+          const worktop = { ...((s.metadata as { worktop?: object } | undefined)?.worktop ?? {}), material: row.worktopMaterial, ...(row.hex ? { color: row.hex } : {}) };
+          execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, worktop } } });
+        }
+        changed++;
+      } else if (row.kind === 'item' && row.libraryId && row.count) {
+        furniture.push(row);
+      }
+    }
+
+    // Furniture in a row through the room's middle: never guessed onto a wall from a photo.
+    const poly = roomPoints(room);
+    if (furniture.length && poly.length >= 3) {
+      const mid = polygonCentroid(poly);
+      const pxPerMm = worldPerMm();
+      const pieces = furniture.flatMap((row) => {
+        const def = getUnifiedObjectById(row.libraryId!);
+        return def ? Array.from({ length: row.count ?? 1 }, () => def) : [];
+      });
+      const gap = 150;
+      const total = pieces.reduce((s, d) => s + d.dimensions.width, 0) + gap * Math.max(0, pieces.length - 1);
+      let x = mid.x - (total / 2) * pxPerMm;
+      let zi = z;
+      for (const def of pieces) {
+        const center = { x: x + (def.dimensions.width / 2) * pxPerMm, y: mid.y };
+        x += (def.dimensions.width + gap) * pxPerMm;
+        const built = buildObjectShape(def, center, 0, room.planId, null, ++zi);
+        execute('shape.add', {
+          shape: {
+            ...built,
+            name: def.nameKey ? i18n.t(def.nameKey, def.name) : def.name,
+            metadata: { ...built.metadata, source: 'room-photos' },
+          },
+        });
+        changed++;
+      }
+    }
+    return changed;
+  });
+}
