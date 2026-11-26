@@ -83,6 +83,11 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[]): number {
 
   return transaction(i18n.t('photos.undoLabel', 'Foton fyller rummet'), () => {
     let changed = 0;
+    // A floor or paint from the photos must show, as a pick in the room panel does: "Ytor & färg" turns on.
+    const store = useFloorMapStore.getState();
+    if (kept.some((r) => r.kind !== 'item') && store.projectSettings.hiddenObjectCategories.includes('surface')) {
+      store.toggleObjectCategory('surface');
+    }
     const inRoom = objectsInRoom(room);
     const z = Math.max(0, ...useFloorMapStore.getState().shapes.map((s) => s.zIndex ?? 0));
     const furniture: PhotoRow[] = [];
