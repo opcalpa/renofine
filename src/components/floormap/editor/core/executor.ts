@@ -430,6 +430,23 @@ export function undo(): HistoryEntry | null {
   return entry;
 }
 
+/**
+ * Takes back the latest step when it carries this label, and forgets it: a preview drawn into the plan
+ * while something is being confirmed, which neither ⌘Z nor ⌘⇧Z should bring back.
+ */
+export function takeBackPreview(label: string): boolean {
+  const entry = state.undoStack[state.undoStack.length - 1];
+  if (!entry || entry.label !== label) return false;
+  state.undoStack.pop();
+  roomsToName.clear();
+  setShapes(applyPatches(getShapes(), invertPatches(entry.patches)));
+  entry.effects?.slice().reverse().forEach((e) => e.undo());
+  state.fresh = null;
+  useEditorUiStore.getState().markDirty();
+  syncUiFlags();
+  return true;
+}
+
 export function redo(): HistoryEntry | null {
   const entry = state.redoStack.pop();
   if (!entry) return null;

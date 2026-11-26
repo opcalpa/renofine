@@ -30,6 +30,7 @@ import { rasterizePdfPage } from '@/lib/pdfRaster';
 import { readDroppedItems } from '@/lib/dropTree';
 import { isDrawingFile } from './editor/state/drawingHandoff';
 import { isPlannerHome } from './editor/sync/plannerHomeEvents';
+import { ResumePhotos } from './photos/ResumePhotos';
 
 export interface UnderlayCandidate {
   path: string;
@@ -310,6 +311,8 @@ export const UnderlayPicker = ({
               )}
           </DialogDescription>
         </DialogHeader>
+
+        {examples && !pending && !preview && <ResumePhotos onOpen={() => onOpenChange(false)} />}
 
         {examples && !pending && !preview && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="add-examples">

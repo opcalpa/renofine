@@ -255,3 +255,61 @@ test('a failed reading keeps the photos: Försök igen reads them again, and Til
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
+
+test('out of the card before Klart: the plan is as it was, and Fortsätt där du var opens the same rows without reading again', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: fortsätt där du var', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const { data: room } = await sb.from('rooms').insert({ project_id: p.id, name: 'Sovrum' }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', room_id: room.id, schema_version: 2, shape_data: { name: 'Sovrum', points: { points }, floorZones: [{ id: 'z1', points, material: 'klinker', pattern: 'tileGrid', tint: '#e0ddd8' }] } });
+    let calls = 0;
+    await page.route('**/functions/v1/read-room-photos', (route) => {
+      calls++;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: { ...ANSWER, connections: [] } }) });
+    });
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    await page.getByTestId('tool-import-drawing').click({ timeout: 45_000 });
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByTestId('add-tile-photos').click();
+    await (await chooser).setFiles(['e2e/fixtures/kamerafoto-rum.jpg']);
+    await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 45_000 });
+    expect(calls).toBe(1);
+    await page.screenshot({ path: 'test-results/room-photos-preview.png' });
+
+    // Out with the cross: what was shown in the plan leaves it, and the reading waits.
+    await page.getByTestId('room-photos-close').click();
+    await expect(page.getByTestId('room-photos-flow')).toHaveCount(0);
+    await page.getByRole('button', { name: /(Fortsätt där du var|Continue where you were)/ }).click();
+    await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 15_000 });
+    expect(calls).toBe(1);
+    // Nothing reached the room while it was only shown.
+    expect((await sb.from('rooms').select('floor_spec').eq('id', room.id).single()).data?.floor_spec ?? {}).not.toMatchObject({ material: 'parkett' });
+
+    // Lägg in offers it too, until the room is gone through.
+    const primary = page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ });
+    await primary.click();
+    await primary.first().click();
+    await expect(page.getByText(/Sovrum (är klart|is done)/)).toBeVisible();
+    await expect
+      .poll(async () => (await sb.from('rooms').select('floor_spec').eq('id', room.id).single()).data, { timeout: 20_000 })
+      .toMatchObject({ floor_spec: { material: 'parkett', specification: 'fiskben' } });
+    // An import's zone over the whole room is the room's floor: it takes the photos' floor too (Rum 4, 26 nov).
+    await expect
+      .poll(async () => {
+        const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id).eq('shape_type', 'room').single();
+        return (data?.shape_data as { floorZones?: { material?: string }[] })?.floorZones?.map((z) => z.material);
+      }, { timeout: 20_000 })
+      .toEqual(['parkett']);
+    await page.getByTestId('room-photos-finish').click();
+    await page.getByTestId('tool-import-drawing').click();
+    await expect(page.getByTestId('room-photos-resume')).toHaveCount(0);
+  } finally {
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});

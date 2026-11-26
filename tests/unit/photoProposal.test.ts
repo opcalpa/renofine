@@ -167,3 +167,28 @@ test('a question shows the photo where the thing is, not the room\'s first photo
   const p = proposeRoom([noFronts, noFronts, withFronts], {}, ROOMS);
   assert.equal(p.questions.find((q) => q.rowId === 'fronts')!.photo, 2);
 });
+
+test('the same mosaic on floor and walls is one colour with one name, not two shades', () => {
+  const bath = answer({
+    floor: { material: 'mosaic', pattern: 'mosaic', color: c('#CDBBA5', 'gråbeige'), certainty: 'sure' },
+    walls: { finish: 'mosaic', height: 'full', color: c('#D8C8B0', 'varm gråbeige'), aboveColor: null },
+  });
+  const p = proposeRoom([bath], {}, ROOMS);
+  const floor = p.rows.find((r) => r.kind === 'floor')!;
+  const band = p.rows.find((r) => r.kind === 'tiles')!;
+  assert.equal(floor.hex, band.hex);
+  assert.equal(floor.colorName, 'varm gråbeige');
+  assert.equal(band.colorName, 'varm gråbeige');
+});
+
+test('a floor and walls of different tiles, or far apart in colour, keep their own colours', () => {
+  const dark = answer({
+    floor: { material: 'mosaic', pattern: 'mosaic', color: c('#3A3A3A', 'antracit'), certainty: 'sure' },
+    walls: { finish: 'mosaic', height: 'full', color: c('#F2F0EA', 'vit'), aboveColor: null },
+  });
+  const p = proposeRoom([dark], {}, ROOMS);
+  assert.notEqual(p.rows.find((r) => r.kind === 'floor')!.hex, p.rows.find((r) => r.kind === 'tiles')!.hex);
+  const wood = proposeRoom([answer({ walls: { finish: 'tile', height: 'half', color: c('#C49A66', 'ek'), aboveColor: c('#F6F4EF') } })], {}, ROOMS);
+  assert.equal(wood.rows.find((r) => r.kind === 'floor')!.colorName, 'ek');
+  assert.equal(wood.rows.find((r) => r.kind === 'tiles')!.hex, '#C49A66');
+});

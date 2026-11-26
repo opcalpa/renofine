@@ -11871,7 +11871,13 @@
     "read_other": "Read {{count}} photos",
     "finish": "Done, show the drawing",
     "allDone_one": "1 room filled in",
-    "allDone_other": "{{count}} rooms filled in"
+    "allDone_other": "{{count}} rooms filled in",
+    "waiting_one": "The photos are read, 1 room is waiting",
+    "waiting_other": "The photos are read, {{count}} rooms are waiting",
+    "resume": "Continue where you were",
+    "backLeaves": "Close, the reading is kept",
+    "waitingShort_one": "1 room with read photos",
+    "waitingShort_other": "{{count}} rooms with read photos"
   },
   "addSheet": {
     "title": "Add",

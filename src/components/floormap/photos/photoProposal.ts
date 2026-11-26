@@ -130,6 +130,18 @@ export function meanHex(hexes: (string | null | undefined)[]): string | null {
   return '#' + [0, 2, 4].map((i) => ch(i).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
+/** Floor and wall band of the same kind of tile. */
+function sameTiles(floor: string | undefined, band: PhotoRow['bandMaterial']): boolean {
+  return (floor === 'mosaik' && band === 'mosaic') || ((floor === 'klinker' || floor === 'kakel') && band === 'tile');
+}
+
+/** Two readings of one colour: close enough that a person would call them the same. */
+function near(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!hexOk(a) || !hexOk(b)) return false;
+  const d = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16));
+  return Math.hypot(...d) <= 48;
+}
+
 /** Perceived lightness 0–100, for "is this a near-white". */
 function lightness(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92));
@@ -199,6 +211,16 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
   if (band) {
     const c = surface(answers.filter((a) => a.walls?.finish === band).map((a) => a.walls?.color));
     rows.push({ id: 'tiles', kind: 'tiles', label: c.name ?? '', bandMaterial: band, bandFull, hex: c.hex, colorName: c.name, keep: true });
+  }
+  // The same tiles on floor and walls (a bathroom's mosaic) were read twice and came out two shades with two
+  // names (Carl 26 nov): one material, near one colour, is one thing, with one colour and one name.
+  const floorRow = rows.find((r) => r.kind === 'floor');
+  const bandRow = rows.find((r) => r.kind === 'tiles');
+  if (floorRow && bandRow && sameTiles(floorRow.floorMaterial, bandRow.bandMaterial) && near(floorRow.hex, bandRow.hex)) {
+    const hex = meanHex([floorRow.hex, bandRow.hex]);
+    const colorName = bandRow.colorName ?? floorRow.colorName;
+    Object.assign(floorRow, { hex, colorName });
+    Object.assign(bandRow, { hex, colorName, label: colorName ?? '' });
   }
   const walls = surface(answers.map((a) => (band ? a.walls?.aboveColor : a.walls?.finish === 'paint' || !a.walls?.aboveColor ? a.walls?.color : a.walls.aboveColor)));
   if (walls.hex && !(band && bandFull)) {

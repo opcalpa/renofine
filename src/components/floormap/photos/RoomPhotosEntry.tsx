@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRenaidaStore } from '@/stores/renaidaStore';
 import { kindOf } from '../import/sortAdded';
+import { ResumePhotos } from './ResumePhotos';
 
 const RoomPhotosFlow = lazy(() => import('./RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
 
@@ -35,6 +36,7 @@ export function RoomPhotosEntry() {
             <span className="mx-auto h-1.5 w-10 rounded-full bg-muted" />
             <h2 className="font-display text-3xl font-light tracking-tight">{t('addSheet.title', 'Lägg in')}</h2>
             <p className="text-sm text-muted-foreground">{t('addSheet.phoneWhat', 'Foton av ett rum blir golv, färg och möbler. Kvitton läser Renaida in i budgeten.')}</p>
+            <ResumePhotos onOpen={() => setSheet(false)} />
             <Button className="h-12" onClick={() => { setSheet(false); setFlow({}); }} data-testid="add-phone-shoot">
               {t('addSheet.shoot', 'Fota rummet du står i')}
             </Button>

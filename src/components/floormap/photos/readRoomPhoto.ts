@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { heicToJpeg, isHeicFile } from '@/lib/heic';
 import type { PlanRoomForPhotos, RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
+import { rememberReading, rememberedReading } from './photoSession';
 
 const LONG_SIDE = 1568;
 
@@ -42,12 +43,21 @@ export async function readRoomPhotos(
     Array.from({ length: Math.min(4, files.length) }, async () => {
       while (queue.length) {
         const original = queue.shift()!;
+        // Read before while the page has been open: the same answer, no second reading.
+        const known = rememberedReading(original);
+        if (known) {
+          answers.push(known.answer);
+          pairs.push(known);
+          onProgress(++done);
+          continue;
+        }
         try {
           // An iPhone saves HEIC, which Chrome cannot draw: made a JPEG first, and that JPEG is what the steps show.
           const f = isHeicFile(original) ? await heicToJpeg(original) : original;
           const answer = await readRoomPhoto(f, rooms);
           answers.push(answer);
           pairs.push({ file: f, answer });
+          rememberReading(original, f, answer);
         } catch (e) {
           console.error('Reading a room photo failed:', e);
           failed++;

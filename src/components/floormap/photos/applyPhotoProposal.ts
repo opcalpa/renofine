@@ -6,6 +6,7 @@
  */
 import i18n from '@/i18n/config';
 import { execute, transaction } from '../editor/core/commands';
+import { takeBackPreview } from '../editor/core/executor';
 import { worldPerMm } from '../editor/core/units';
 import { buildObjectShape } from '../editor/objects/objectModel';
 import { ceilingOf } from '../editor/geometry/roomSurfaces';
@@ -18,7 +19,8 @@ import type { PlanRoomForPhotos } from '../../../../supabase/functions/_shared/r
 import { getUnifiedObjectById } from '../objectLibrary';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
-import { polygonCentroid } from '../utils/floorZones';
+import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
+import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { floorFinishUpdates, saveRoomFinishToDb } from '../utils/roomFinish';
 import { furnitureRows, rowsToApply, type PhotoRow, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
@@ -101,15 +103,31 @@ export function setPhotoReminders(room: FloorMapShape, reminders: SeenConnection
   execute('shape.update', { id: room.id, updates: { metadata: { ...now.metadata, photoReminders: reminders.length ? reminders : undefined } } });
 }
 
-export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = []): number {
+const PREVIEW = 'room-photos-preview';
+
+/**
+ * The rows drawn into the plan while they are confirmed (Carl 26 nov: see what you accept as you accept it).
+ * One step, replaced on every change and taken back unseen: it never reaches the rooms row or ⌘Z.
+ */
+export function previewPhotoRows(room: FloorMapShape, rows: PhotoRow[]): boolean {
+  takeBackPreview(PREVIEW);
+  return applyPhotoRows(room, rows, [], { preview: true }) > 0;
+}
+
+/** The preview out of the plan again: the room as it was before the photos. */
+export function takeBackPhotoPreview(): void {
+  takeBackPreview(PREVIEW);
+}
+
+export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = [], opts: { preview?: boolean } = {}): number {
   const kept = rowsToApply(rows);
   if (!kept.length && !reminders.length) return 0;
   const mirror = (finish: Parameters<typeof saveRoomFinishToDb>[1]) => {
-    if (room.roomId) void saveRoomFinishToDb(room.roomId, finish);
+    if (room.roomId && !opts.preview) void saveRoomFinishToDb(room.roomId, finish);
   };
   const update = (updates: Partial<FloorMapShape>) => execute('shape.update', { id: room.id, updates });
 
-  return transaction(i18n.t('photos.undoLabel', 'Foton fyller rummet'), () => {
+  return transaction(opts.preview ? PREVIEW : i18n.t('photos.undoLabel', 'Foton fyller rummet'), () => {
     let changed = 0;
     if (reminders.length) {
       setPhotoReminders(room, [...photoReminders(freshRoom(room)), ...reminders]);
@@ -125,7 +143,23 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
     const furniture: PhotoRow[] = [];
     for (const row of kept) {
       if (row.kind === 'floor' && row.floorMaterial) {
-        update({ ...floorFinishUpdates(row.floorMaterial), floorLayout: null, floorPaint: null, ...(row.hex ? { surfaceTint: row.hex } : {}), ...(row.herringbone ? { surfacePattern: 'herringbone' } : {}) });
+        // A zone over (nearly) the whole room is the room's floor, drawn on top of it (an import's): it takes
+        // the photos' floor too, or the plan goes on showing the old one (Rum 4's klinker, Carl 26 nov).
+        const roomM2 = polygonAreaM2(roomPoints(room));
+        const pattern = row.herringbone ? 'herringbone' : resolveFloorPattern(row.floorMaterial);
+        const zones = (freshRoom(room).floorZones ?? []).map((zn) =>
+          roomM2 > 0 && polygonAreaM2(zn.points) >= 0.9 * roomM2
+            ? { ...zn, material: row.floorMaterial, pattern, tint: row.hex ?? zn.tint, layout: null, paint: null }
+            : zn,
+        );
+        update({
+          ...floorFinishUpdates(row.floorMaterial),
+          floorLayout: null,
+          floorPaint: null,
+          ...(row.hex ? { surfaceTint: row.hex } : {}),
+          ...(row.herringbone ? { surfacePattern: 'herringbone' } : {}),
+          ...(freshRoom(room).floorZones?.length ? { floorZones: zones } : {}),
+        });
         mirror({ floor: { material: row.floorMaterial, specification: row.herringbone ? 'fiskben' : undefined, layout: undefined, color_hex: row.hex ?? undefined, color_paint: undefined } });
         changed++;
       } else if (row.kind === 'walls' && row.hex) {

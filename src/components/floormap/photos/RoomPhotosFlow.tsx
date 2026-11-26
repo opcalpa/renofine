@@ -20,7 +20,9 @@ import { useAutosave } from '../editor/sync/useAutosave';
 import { showFinding } from '../editor/review/reviewActions';
 import type { Finding } from '../editor/review/planReview';
 import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
-import { applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt } from './applyPhotoProposal';
+import { applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview } from './applyPhotoProposal';
+import { usePhotoSession, waitingPhotos } from './photoSession';
+import { useAddStore } from '../import/addStore';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
 import { corrections, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
@@ -52,8 +54,20 @@ function groupByRoom(pairs: PhotoGroup['pairs'], names: string[]): PhotoGroup[] 
   return [...groups.values()].sort((a, b) => (a.room === null ? 1 : b.room === null ? -1 : names.indexOf(a.room) - names.indexOf(b.room)));
 }
 
-export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose: () => void; presetRoom?: string; initialFiles?: File[] }) {
+export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { onClose: () => void; presetRoom?: string; initialFiles?: File[] }) {
   const { t } = useTranslation();
+  // Out of the card: what is not yet confirmed leaves the plan, and rooms whose photos are read but not gone
+  // through wait, one tap from where you were (Carl 26 nov: a tap back too early lost the whole reading).
+  const onClose = () => {
+    takeBackPhotoPreview();
+    const waiting = waitingPhotos();
+    leave();
+    if (!waiting) return;
+    toast.info(t('photos.waiting', { count: waiting.rooms, defaultValue_one: 'Fotona är lästa, 1 rum väntar', defaultValue_other: 'Fotona är lästa, {{count}} rum väntar' }), {
+      duration: 10000,
+      action: { label: t('photos.resume', 'Fortsätt där du var'), onClick: () => useAddStore.getState().openPhotos(waiting.files, waiting.room) },
+    });
+  };
   const save = useAutosave({ enabled: true, onFailure: () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')) });
   const fileInput = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<Step>('camera');
@@ -147,6 +161,7 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
     setReadFailed(false);
     if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
     const groups = presetRoom ? [{ room: presetRoom, pairs }] : groupByRoom(pairs, rooms.map((r) => r.name!.trim()));
+    usePhotoSession.getState().setWaiting({ groups: groups.map((g) => g.pairs.map((p) => p.file)), room: presetRoom });
     setQueue(groups.slice(1));
     openGroup(groups[0], rooms);
   };
@@ -183,7 +198,9 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
       toast.error(t('photos.noRoom', 'Välj vilket rum fotona är från först'));
       return;
     }
+    takeBackPhotoPreview();
     const n = applyPhotoRows(room, rowsRef.current, remindersRef.current);
+    usePhotoSession.getState().roomDone(files);
     if (proposal) {
       analytics.capture(AnalyticsEvents.ROOM_PHOTOS_CONFIRMED, {
         photos: files.length,
@@ -199,6 +216,17 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
     setSheet(null);
     setStep('done');
   };
+
+  // What is being confirmed shows in the plan as it is confirmed: a row taken out leaves it, a floor changed
+  // changes there. Before Klart it is a preview: back to the photos or out of the card, and the room is as it was.
+  useEffect(() => {
+    if (step === 'done') return;
+    const room = step === 'rows' || step === 'q' ? roomShape(roomName) : undefined;
+    if (room) previewPhotoRows(room, rows);
+    else takeBackPhotoPreview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, step, roomName, planRooms]);
+  useEffect(() => () => takeBackPhotoPreview(), []);
 
   const questionCount = colorQuestions.length + connQs.length;
   const nextQuestion = () => (qi + 1 < questionCount ? setQi(qi + 1) : finishRoom());
@@ -261,7 +289,9 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
     if (r.kind === 'floor') {
       const m = floorMaterialLabel(r.floorMaterial);
       const name = m ? t(m.key, m.fallback) : r.floorMaterial ?? '';
-      return r.herringbone ? t('photos.herringbone', '{{name}}, fiskben', { name }) : name;
+      const laid = r.herringbone ? t('photos.herringbone', '{{name}}, fiskben', { name }) : name;
+      // The colour by its name, as the walls' row says it: the same mosaic reads the same on both.
+      return [laid, (r.colorName ?? '').trim()].filter(Boolean).join(', ');
     }
     if (r.kind === 'tiles') {
       const m = WALL_BAND_MATERIALS.find((b) => b.value === r.bandMaterial);
@@ -291,6 +321,7 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
   const dots: Step[] = ['camera', 'rows', 'q', 'done'];
   const at = dots.indexOf(step === 'reading' || step === 'room' ? 'camera' : step);
   const firstStep = step === 'camera' || step === 'reading' || step === 'done';
+  const backLeaves = !sheet && step === 'camera' && !!(initialFiles?.length || presetRoom);
   const shownRoom = roomName ?? t('photos.thisRoom', 'Rummet');
   const changing = sheet?.type === 'change' ? rows.find((r) => r.id === sheet.rowId) : undefined;
   const q = colorQuestions[qi];
@@ -303,7 +334,7 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
     <div className="fixed inset-0 z-[99] hidden bg-black/10 md:block" aria-hidden="true" />
     <div className="fixed inset-0 z-[100] flex flex-col bg-background md:inset-auto md:right-6 md:top-1/2 md:h-[min(760px,90vh)] md:w-[420px] md:-translate-y-1/2 md:overflow-hidden md:rounded-xl md:border md:shadow-xl" data-testid="room-photos-flow">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
-        <button type="button" onClick={back} aria-label={t('photos.back', 'Tillbaka')} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && !(step === 'camera' && (initialFiles?.length || presetRoom)) && 'invisible')} data-testid="room-photos-back">
+        <button type="button" onClick={back} aria-label={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : t('photos.back', 'Tillbaka')} title={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : undefined} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && !(step === 'camera' && (initialFiles?.length || presetRoom)) && 'invisible')} data-testid="room-photos-back">
           <ChevronLeft className="h-6 w-6" />
         </button>
         <span className="flex-1 truncate text-center text-sm font-medium">{step === 'camera' || step === 'reading' ? t('photos.title', 'Foton fyller rummet') : shownRoom}</span>
@@ -312,7 +343,7 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
             <span key={d} className={cn('h-1.5 rounded-full', i === at ? 'w-4 bg-primary' : i < at ? 'w-1.5 bg-primary' : 'w-1.5 bg-muted')} />
           ))}
         </div>
-        <button type="button" onClick={onClose} aria-label={t('photos.close', 'Stäng, det du bekräftat finns kvar')} className="flex h-10 w-10 items-center justify-center text-muted-foreground">
+        <button type="button" onClick={onClose} aria-label={t('photos.close', 'Stäng, det du bekräftat finns kvar')} className="flex h-10 w-10 items-center justify-center text-muted-foreground" data-testid="room-photos-close">
           <X className="h-5 w-5" />
         </button>
       </div>

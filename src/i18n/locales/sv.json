@@ -11871,7 +11871,13 @@
     "read_other": "Läs {{count}} foton",
     "finish": "Klart, visa ritningen",
     "allDone_one": "1 rum ifyllt",
-    "allDone_other": "{{count}} rum ifyllda"
+    "allDone_other": "{{count}} rum ifyllda",
+    "waiting_one": "Fotona är lästa, 1 rum väntar",
+    "waiting_other": "Fotona är lästa, {{count}} rum väntar",
+    "resume": "Fortsätt där du var",
+    "backLeaves": "Stäng, tolkningen finns kvar",
+    "waitingShort_one": "1 rum med lästa foton",
+    "waitingShort_other": "{{count}} rum med lästa foton"
   },
   "addSheet": {
     "title": "Lägg in",
