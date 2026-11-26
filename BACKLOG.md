@@ -18961,6 +18961,14 @@ kvitto) eller flera tydliga knappar? Är "Se över ritningen" Renaidas röst, oc
 väntar på dig försvinner när tomt)? Siffra på Renaida-knappen per verktyg, eller bara i listan själv?
 **Förslag först:** vägen in ritas på canvasen innan kod.
 
+### Omdömesmodellens förslag 26 nov (väntar på Carls ja): `docs/beslut-fable-2026-11-26-renaida-vagen-in.md`
+1. **En bild har en väg in:** ett kamerafoto som släpps frågar en gång "Foton av ett rum / En ritning eller skiss";
+   släppt PÅ ett rum hör det till det rummet. PDF och skärmbilder är ritningar som i dag. Samma i Renaida-chatten.
+2. **Knappen "Lägg in"** med två rader som säger utfallet (ritning → väggar och rum; foton → golv, färg, möbler).
+3. **Påminnelsen är en rad i "Se över ritningen"** ("8 rum saknar golv och färg. Fota dem så fylls de i."), ingen siffra på Renaida.
+4. **Renaidas märke** (avatar 16 px + en rad i hennes röst) på de tre ytor där appen föreslår och du bestämmer; aldrig på fakta.
+Ordning 1+2 → 3 → 4, ritas på canvasen före kod (arbetshästen). Measure: blind granskning hittar fotovägen på första försöket.
+
 ---
 id: photos-fill-the-room-2026-11-26
 status: doing
