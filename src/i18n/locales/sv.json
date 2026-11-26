@@ -11862,7 +11862,8 @@
     "glass": "glasparti",
     "balconyDoor": "balkongdörr",
     "nextGroup": "Nästa: {{room}} ({{count}} foton)",
-    "nextUnknown": "Nästa: {{count}} foton utan rum"
+    "nextUnknown": "Nästa: {{count}} foton utan rum",
+    "unopenable": "Fotona gick inte att öppna här. Prova JPEG, eller välj dem direkt från telefonen."
   },
   "addSheet": {
     "title": "Lägg in",

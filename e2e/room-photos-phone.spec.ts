@@ -184,3 +184,34 @@ test('Lägg in: a camera photo and a drawing are sorted, the photo asked once, t
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
+
+test('Lägg in: an iPhone photo (HEIC) is read in Chrome, which cannot draw HEIC itself', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: lägg in heic', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const { data: room } = await sb.from('rooms').insert({ project_id: p.id, name: 'Sovrum' }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', room_id: room.id, schema_version: 2, shape_data: { name: 'Sovrum', points: { points } } });
+    let sentJpeg = false;
+    await page.route('**/functions/v1/read-room-photos', async (route) => {
+      const body = route.request().postDataJSON() as { image: string };
+      sentJpeg = body.image.startsWith('/9j/'); // base64 of a JPEG's first bytes
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: { ...ANSWER, connections: [] } }) });
+    });
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    await page.getByTestId('tool-import-drawing').click({ timeout: 45_000 });
+    // The Foton tile: photos of a room, nothing asked.
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByTestId('add-tile-photos').click();
+    await (await chooser).setFiles(['e2e/fixtures/kamerafoto-rum.heic']);
+    await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 45_000 });
+    expect(sentJpeg).toBe(true);
+  } finally {
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});

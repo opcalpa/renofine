@@ -6,6 +6,7 @@
 import { RenaidaMark } from '@/components/renaida/RenaidaMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { isHeicFile } from '@/lib/heic';
 import { useTranslation } from 'react-i18next';
 import { Camera, Check, ChevronLeft, Loader2, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -124,9 +125,13 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
     setStep('reading');
     setReadCount(0);
     setPlanRooms(rooms);
-    const { pairs, failed } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount);
+    const { pairs, failed, unopenable } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount);
     if (!pairs.length) {
-      toast.error(t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'));
+      toast.error(
+        unopenable === failed
+          ? t('photos.unopenable', 'Fotona gick inte att öppna här. Prova JPEG, eller välj dem direkt från telefonen.')
+          : t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'),
+      );
       setStep('camera');
       return;
     }
@@ -305,9 +310,17 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
             <h2 className="text-xl font-medium">{roomsDone ? t('photos.nextRoomTitle', 'Nästa rum') : t('photos.cameraTitle', 'Fota rummet du står i')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('photos.cameraHint', 'Två till fyra foton, gärna från dörren så golvet syns.')}</p>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              {previews.map((src, i) => (
-                <img key={src} src={src} alt={t('photos.photoN', 'Foto {{n}}', { n: i + 1 })} className="aspect-square w-full rounded-md object-cover" />
-              ))}
+              {previews.map((src, i) =>
+                isHeicFile(files[i]) ? (
+                  // HEIC cannot be drawn in Chrome before it is made a JPEG at reading: a quiet tile, never a broken image.
+                  <span key={src} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md bg-muted text-xs text-muted-foreground">
+                    <Camera className="h-5 w-5" />
+                    {t('photos.photoN', 'Foto {{n}}', { n: i + 1 })}
+                  </span>
+                ) : (
+                  <img key={src} src={src} alt={t('photos.photoN', 'Foto {{n}}', { n: i + 1 })} className="aspect-square w-full rounded-md object-cover" />
+                ),
+              )}
               <button type="button" onClick={() => fileInput.current?.click()} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed text-sm text-muted-foreground" data-testid="room-photos-take">
                 <Camera className="h-6 w-6" />
                 {files.length ? t('photos.takeMore', 'Ett till') : t('photos.take', 'Ta foto')}

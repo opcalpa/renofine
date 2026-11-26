@@ -3,6 +3,7 @@
  * and what the eval measured), as JPEG, with what the plan holds per room.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { heicToJpeg, isHeicFile } from '@/lib/heic';
 import type { PlanRoomForPhotos, RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 
 const LONG_SIDE = 1568;
@@ -30,27 +31,32 @@ export async function readRoomPhotos(
   files: File[],
   rooms: PlanRoomForPhotos[],
   onProgress: (done: number) => void,
-): Promise<{ answers: RoomPhotoAnswer[]; pairs: { file: File; answer: RoomPhotoAnswer }[]; failed: number }> {
+): Promise<{ answers: RoomPhotoAnswer[]; pairs: { file: File; answer: RoomPhotoAnswer }[]; failed: number; unopenable: number }> {
   const answers: RoomPhotoAnswer[] = [];
   const pairs: { file: File; answer: RoomPhotoAnswer }[] = [];
   let failed = 0;
+  let unopenable = 0;
   let done = 0;
   const queue = [...files];
   await Promise.all(
     Array.from({ length: Math.min(4, files.length) }, async () => {
       while (queue.length) {
-        const f = queue.shift()!;
+        const original = queue.shift()!;
         try {
+          // An iPhone saves HEIC, which Chrome cannot draw: made a JPEG first, and that JPEG is what the steps show.
+          const f = isHeicFile(original) ? await heicToJpeg(original) : original;
           const answer = await readRoomPhoto(f, rooms);
           answers.push(answer);
           pairs.push({ file: f, answer });
         } catch (e) {
           console.error('Reading a room photo failed:', e);
           failed++;
+          // The picture itself could not be opened (a format the browser cannot draw): waiting will not help.
+          if (e instanceof DOMException && (e.name === 'InvalidStateError' || e.name === 'EncodingError')) unopenable++;
         }
         onProgress(++done);
       }
     }),
   );
-  return { answers, pairs, failed };
+  return { answers, pairs, failed, unopenable };
 }
