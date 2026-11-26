@@ -18985,6 +18985,29 @@ Ordning 1+2 → 3 → 4, ritas på canvasen före kod (arbetshästen). Measure: 
 - Sett på vägen, äldre fel: e2e planner-plan-review:110 (två rum på varandra, golvytan 21,0 m²) röd även utan dagens ändringar.
 
 ---
+id: photos-confirm-smarter-2026-11-26
+status: todo
+priority: P2
+tags: [floorplanner, import, ai, ux, pelare-smart, reflektion, carl-request]
+created: 2026-11-26
+updated: 2026-11-26
+---
+## Foton fyller rummet: bekräfta smartare (Carls prov 26 nov, frågor för omdömesmodellen)
+
+Rättat samma dag (ea34b24a): rummet ramas in i planen, Skåpluckor, fotona överst, rätt foto per fråga, golvets lista
+och färg, tolkade färger först, Klart-läge. Kvar som designfrågor, i Carls ord:
+1. **Objektet i planen per rad:** klick på en rad markerar ytan eller saken i rummets plan (färg/material syns där).
+2. **"Delat hos" / Övriga rum:** samma egenskap i flera rum (taket samma i hela lägenheten, mattan i båda barnrummen):
+   kunna se och välja Alla eller enskilt redan från ett rum. Bara om det blir sparsmakat och städat.
+3. **Rum som bryts:** ett foto ur korridoren ser in i HALL 1 med stengolvet. Huvudrummet och detaljer till båda?
+4. **Skåpluckor är ett objekt, inte bara en färg:** WC och badrum har en kommod, barnrummen svävande skåp. Ändra själva
+   objektet i steget? Egna typer (kök, badrum, sovrum) eller ett gemensamt?
+5. **Möblerna mitt i rummet:** i dag med flit (ett foto ger inget läge, "en möbel på fel plats är värre"). Carl undrar
+   varför soffan står mitt i vardagsrummet, och en soffa i sovrummet (troligen ett foto grupperat dit; ej utrett).
+6. **Klart-läget:** ett häftigare slut än en bock (hemmet i 3D, före/efter?).
+7. **Renaida börjar med verktygets läge** när hon öppnas i ritverktyget (beslut 26 nov § 4, ej byggt).
+
+---
 id: photos-fill-the-room-2026-11-26
 status: doing
 priority: P2
