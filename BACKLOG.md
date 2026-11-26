@@ -18935,13 +18935,16 @@ redan pilar (10 mm, Shift 100) i `SelectTool.ts`; 3D har inga (pilar = gå, bara
 
 ---
 id: photos-fill-the-room-2026-11-26
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, import, ai, 3d, väggvy, pelare-smart, pelare-visuell, carl-request, reflektion]
 created: 2026-11-26
 updated: 2026-11-26
+owner: renofine-61 [42815f]
+claimed: 2026-11-26 11:58
 ---
 ## Foton fyller rummet: väggfärg, tak, golv och möbler ur mobilbilder, som förslag att bekräfta
+Rör: supabase/functions/read-room-photos/, evals/run-room-photos.mjs, evals/gate.mjs, src/components/floormap/photos/, src/i18n/locales/*.json
 
 Carl 26 nov: den egna ritningen är inte snygg att titta på. Kan AI tolka mobilfoton av miljön (möbler, inredning,
 färg på tak, skåp, golv med mönster, väggfärg) så att plan, väggvy och 3D liknar verkligheten, en digital tvilling?
@@ -19054,6 +19057,21 @@ rum "+ Lägg till något vi missade"; Tillbaka i varje steg, svaren står kvar. 
 bild, PDF, foton): regeln står i ui-proffs logg 2026-11-26. Det som läggs till för hand blir också facit-rader i
 `evals/` (det modellen missade).
 
+### Läge 2026-11-26 kväll (arbetshästen, renofine-61): steg 1 + telefonens flöde BYGGDA, lokalt, EJ PUSHADE
+- **read-room-photos DRIFTSATT** (Carls ja): ett foto per anrop, inloggning krävs, 80/h, sparar inget. Prompt och svarsform
+  bor i `supabase/functions/_shared/roomPhotos.ts`, som evalen läser. Ny regel i prompten: en golvuppgift i planen avgör
+  aldrig rummet ensam. Grinden: sviten `photos` (`node evals/gate.mjs photos`, körs av `npm run deploy:fn -- read-room-photos`),
+  grön: rum 26/28, rätt rum eller bland alternativen 27–28/28, saker 39/39. Fotona är privata: PHOTO_EVAL_DIR i .env.local.
+- **Telefonen** (`src/components/floormap/photos/`): knappen "Fota rummen så fylls de i" på ritningen (ägare/redigerare,
+  aldrig demot) → fota → läs → (vilket rum, om fotona tvekar) → rader (tryck = ändra: färgpalett, golvsort, sök i
+  biblioteket, Ta bort; bock = ta med; Lägg till något vi missade) → vit eller bruten vit → "X är klart" → nästa rum.
+  Tillbaka i varje steg. Skriver golv/väggfärg/tak som rumspanelen, luckor och bänkskiva på rummets skåp, möbler i en rad
+  mitt i rummet (`metadata.source: 'room-photos'`); ett ångra-steg. Det fasta (skåp, vitvaror, badkar, lampor, element)
+  ritas aldrig från foto: en rad "Sågs, ritas på datorn". Unit 1108, e2e `room-photos-phone` grön (fast svar i stället för modellen).
+- **Inte byggt än:** datorns vy per rum (Ändra + Lägg till); kakelväggar (bara färgen ovanför kaklet skrivs); förbindelser
+  (glasparti, balkongdörr) som frågor; modellens fria frågor visas inte; det som läggs till för hand blir inte facit-rader än.
+  Promptens lista har fem id:n ur gamla biblioteket (sofa_3seat m.fl.): översätts i klienten, tas bort ur prompten vid nästa mätning.
+- **Före push:** Carls prov på telefonen mot localhost:5002 (inloggat, ett eget testprojekt), sedan golden + push + CF.
 
 ---
 id: bathroom-wet-room-objects
