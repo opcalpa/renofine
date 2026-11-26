@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { proposeRoom, rowsToApply, meanHex, OFF_WHITE, furnitureRows } from '../../src/components/floormap/photos/photoProposal';
+import { proposeRoom, rowsToApply, meanHex, OFF_WHITE, furnitureRows, corrections } from '../../src/components/floormap/photos/photoProposal';
 import type { RoomPhotoAnswer } from '../../supabase/functions/_shared/roomPhotos';
 
 const c = (hex: string, name = 'vit', certainty: 'sure' | 'likely' | 'guess' = 'likely') => ({ hex, name, certainty });
@@ -145,4 +145,18 @@ test('a glass partition seen in two photos is one; doors and passages are not pr
   ] };
   const p = proposeRoom([answer(seen), answer(seen)], {}, ROOMS);
   assert.deepEqual(p.connections.map((c) => [c.kind, c.toRoom]), [['glass_partition', 'Rum 1'], ['balcony_door', null]]);
+});
+
+test('the corrections say where the model missed, by kind, without any text', () => {
+  const proposed = proposeRoom([answer({ items: [{ label: 'säng', libraryId: 'furniture_bed_double', count: 1, keep: 'twin' }] })], {}, ROOMS).rows;
+  const final = proposed
+    .filter((r) => r.kind !== 'ceiling')
+    .map((r) => (r.kind === 'walls' ? { ...r, changed: true } : r.kind === 'item' ? { ...r, keep: false } : r))
+    .concat({ id: 'added:x', kind: 'item', label: '', libraryId: 'furniture_desk', count: 1, hex: null, colorName: null, keep: true, addedByUser: true });
+  const c = corrections(proposed, final);
+  assert.deepEqual(c.kept, { floor: 1 });
+  assert.deepEqual(c.changed, { walls: 1 });
+  assert.deepEqual(c.unticked, { item: 1 });
+  assert.deepEqual(c.removed, { ceiling: 1 });
+  assert.deepEqual(c.added, ['furniture_desk']);
 });

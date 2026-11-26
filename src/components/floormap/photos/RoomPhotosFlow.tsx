@@ -17,7 +17,8 @@ import { FLOOR_FINISH_CHOICES, WALL_PAINT_CHIPS, floorMaterialLabel } from '../u
 import { useAutosave } from '../editor/sync/useAutosave';
 import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
 import { applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt } from './applyPhotoProposal';
-import { proposeRoom, rowsToApply, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
+import analytics, { AnalyticsEvents } from '@/lib/analytics';
+import { corrections, proposeRoom, rowsToApply, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 
@@ -119,6 +120,14 @@ export function RoomPhotosFlow({ onClose, presetRoom }: { onClose: () => void; p
       return;
     }
     const n = applyPhotoRows(room, rowsRef.current, remindersRef.current);
+    if (proposal) {
+      analytics.capture(AnalyticsEvents.ROOM_PHOTOS_CONFIRMED, {
+        photos: files.length,
+        roomAsked: !!roomQuestion,
+        reminders: remindersRef.current.length,
+        ...corrections(proposal.rows, rowsRef.current),
+      });
+    }
     void save();
     setDrawnCount(n);
     setRoomsDone((d) => d + 1);

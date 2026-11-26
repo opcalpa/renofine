@@ -284,3 +284,21 @@ export function furnitureRows(pieces: { w: number; d: number }[], maxWidthMm: nu
   }
   return out;
 }
+
+/**
+ * What the owner did with the photos' rows, by kind: the signal of where the model misses (a precision it
+ * cannot measure itself). Kinds and library ids only, never text.
+ */
+export function corrections(proposed: PhotoRow[], final: PhotoRow[]) {
+  const count = (rows: PhotoRow[]) => rows.reduce<Record<string, number>>((m, r) => ({ ...m, [r.kind]: (m[r.kind] ?? 0) + 1 }), {});
+  const finalById = new Map(final.map((r) => [r.id, r]));
+  const kept = proposed.filter((r) => finalById.get(r.id)?.keep && !finalById.get(r.id)?.changed);
+  return {
+    proposed: count(proposed),
+    kept: count(kept),
+    unticked: count(proposed.filter((r) => finalById.has(r.id) && !finalById.get(r.id)!.keep)),
+    changed: count(proposed.filter((r) => finalById.get(r.id)?.changed)),
+    removed: count(proposed.filter((r) => !finalById.has(r.id))),
+    added: final.filter((r) => r.addedByUser).map((r) => r.libraryId ?? r.kind),
+  };
+}

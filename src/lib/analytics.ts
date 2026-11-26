@@ -105,6 +105,9 @@ export const AnalyticsEvents = {
   // the address given. The funnel to watch: guest project created → wall shown → email given.
   GUEST_WALL_SHOWN: "guest_wall_shown",
   GUEST_WALL_EMAIL_GIVEN: "guest_wall_email_given",
+  // Foton fyller rummet: per room, how many of the photos' rows were kept, unticked, changed, removed, and
+  // what was added by hand, by kind and library id. Never the photo or any text: where the model misses.
+  ROOM_PHOTOS_CONFIRMED: "room_photos_confirmed",
   RENAIDA_PROJECT_ADDONS_SHOWN: "renaida_project_addons_shown",
   RENAIDA_PROJECT_CRITIC_SHOWN: "renaida_project_critic_shown",
   RENAIDA_PROJECT_COMPLETED: "renaida_project_completed",
