@@ -13,7 +13,10 @@
 // A suite red only on soft thresholds is run up to twice more; it is red when
 // two of three runs are (see judged()). Hard ones are red on the first run.
 //
-// Usage: node evals/gate.mjs [router,extraction,checklist]
+// Usage: node evals/gate.mjs [router,extraction,checklist,photos]
+// With no argument the three text suites run (CI, every deploy). "photos" runs only when named:
+// its photos are private (PHOTO_EVAL_DIR), and a run costs ≈ 0,8 $. evals/deploy-fn.mjs names it
+// for read-room-photos.
 
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -70,7 +73,24 @@ const SUITES = {
       ["verbatim", s.vbRatio, { min: 0.7 }],
     ],
   },
+  // Foton fyller rummet: 28 phone photos of home A against its plan (run-room-photos.mjs).
+  // Measured 26 nov on claude-sonnet-5-5, three runs: room 26/28 every time, the right room
+  // among the alternatives 28/28, things in the library 39/39, floor material 7/8, wall colour 8/8.
+  photos: {
+    script: "run-room-photos.mjs",
+    checks: (s) => [
+      ["structure", s.n >= 28 ? 1 : 0, { min: 1 }],
+      ["room or asked", s.roomOrAsked, { min: 0.95 }],
+      ["room per photo", s.roomPerPhoto, { min: 0.85 }],
+      ["floor material", s.floorMaterial, { min: 0.75 }],
+      ["wall colour", s.wallColor, { min: 0.85 }],
+      ["things found", s.itemsFound, { min: 0.9 }],
+      ["clutter kept out", s.clutterKeptOut, { min: 0.75 }],
+    ],
+  },
 };
+
+const DEFAULT_SUITES = ["router", "extraction", "checklist"];
 
 function runSuite(name) {
   const { script } = SUITES[name];
@@ -120,7 +140,7 @@ function fmt(v) {
 }
 
 async function main() {
-  const wanted = process.argv[2] ? process.argv[2].split(",") : Object.keys(SUITES);
+  const wanted = process.argv[2] ? process.argv[2].split(",") : DEFAULT_SUITES;
   const unknown = wanted.filter((n) => !SUITES[n]);
   if (unknown.length) throw new Error(`unknown suite: ${unknown.join(", ")}`);
   if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not set");

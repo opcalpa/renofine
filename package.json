@@ -17,7 +17,7 @@
     "test:e2e:ui": "npx playwright test --ui",
     "test:unit": "node scripts/unit-test.mjs",
     "eval:gate": "node evals/gate.mjs",
-    "deploy:fn": "node evals/gate.mjs && supabase functions deploy",
+    "deploy:fn": "node evals/deploy-fn.mjs",
     "object:sheet": "node scripts/object-sheet.mjs"
   },
   "dependencies": {
