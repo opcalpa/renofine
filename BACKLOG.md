@@ -18991,6 +18991,18 @@ via MCP utan ny mekanik. Fotoreal rendering är fortsatt inte målet (beslut 13 
 **Utfall:** signalen räcker för steg 1 och 2. Nästa: samma 28 foton genom den riktiga modellen i en edge-funktion
 med fast schema, räknat mot den här listan som facit.
 
+### Carls rättelser till facit, 26 nov (det han själv vet om lägenheten)
+- **Sett rätt:** stengolvet i huvudentrén (HALL 1); det inre glasfönstret mellan entrén och kök/vardagsrum.
+- **Sett men inte rapporterat:** bänkskivan i köket (ljus beige sten med ådring). Den ska vara en egen rad.
+- **Missat:** köksluckorna är en mycket subtil bruten vit/beige, inte vita. Nära-vita går inte att skilja säkert ur
+  foto: raden ska fråga "vit eller bruten vit?" i stället för att påstå.
+- **Missat:** sovrummets varma ljusa beige/greige är SAMMA färg som i Rum 5, som Carl kallar Hall 2 eller studion
+  (rummet med torkställningen), inte en klädkammare. Två lärdomar: samma kulör i olika ljus lästes som två färger
+  (fråga "samma färg som i sovrummet?" när två rum ligger nära i ton), och rummets användning gissades ur möblerna.
+- **Går inte att se:** heltäckningsmattan i studion är ull. Material under ytan är en fråga, aldrig ett påstående.
+**Universellt (Carl):** hans lägenhet är provmiljön, inte målet. Facit behöver fler hem innan trösklar sätts:
+andra golv, andra ljus, stökigare och tommare rum. Reglerna ovan skrivs som regler, aldrig som hans värden.
+
 
 ---
 id: bathroom-wet-room-objects
