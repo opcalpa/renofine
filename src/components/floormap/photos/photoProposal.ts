@@ -1,0 +1,228 @@
+/**
+ * Foton fyller rummet (BACKLOG photos-fill-the-room-2026-11-26): the answers for one room's photos
+ * (read-room-photos, one per photo) become the rows the owner confirms and the questions a photo
+ * cannot settle. Pure: no store, no network, so it is unit tested and the desktop can reuse it.
+ *
+ * What a row may do is bounded by "Import bygger bara det man kan rita själv": the floor, the wall
+ * paint, the ceiling, the kitchen's fronts and worktop are fields the room's panels already set by
+ * hand; a piece of furniture is a library object. Fixed things (cabinets, appliances, the bath) are
+ * never placed from a photo: a fixture in the wrong spot is worse than one drawn on the desktop.
+ */
+import type { RoomPhotoAnswer, PhotoColor } from '../../../../supabase/functions/_shared/roomPhotos';
+
+export type PhotoRowKind = 'floor' | 'walls' | 'ceiling' | 'worktop' | 'fronts' | 'item';
+
+export interface PhotoRow {
+  id: string;
+  kind: PhotoRowKind;
+  /** What the photos say, in the model's Swedish ("fiskbensparkett i ek", "dubbelsäng"). */
+  label: string;
+  hex: string | null;
+  colorName: string | null;
+  /** Floor: the room panel's material value (parkett, klinker …) and whether it is laid in herringbone. */
+  floorMaterial?: string;
+  herringbone?: boolean;
+  /** Worktop: the slab material. */
+  worktopMaterial?: 'stone' | 'wood' | 'laminate' | 'steel';
+  /** Item: the library object and how many to add beyond what the plan already holds. */
+  libraryId?: string;
+  count?: number;
+  /** Ta med, by default for what belongs in a twin. */
+  keep: boolean;
+  /** The owner changed it (Ändra) or added it (Lägg till något vi missade). */
+  changed?: boolean;
+  addedByUser?: boolean;
+}
+
+export interface PhotoQuestionOption {
+  label: string;
+  value: string;
+  hex?: string;
+}
+
+export interface PhotoQuestion {
+  id: string;
+  /** room = which plan room these photos are from; color = a near-white or two close tones. */
+  kind: 'room' | 'color';
+  /** The row a colour question settles. */
+  rowId?: string;
+  options: PhotoQuestionOption[];
+}
+
+export interface SeenThing {
+  libraryId: string;
+  count: number;
+}
+
+export interface RoomProposal {
+  /** The plan room most photos name, or null when none does. */
+  planRoom: string | null;
+  rows: PhotoRow[];
+  questions: PhotoQuestion[];
+  /** Seen, and the plan already holds as many: one summary row, nothing added. */
+  alreadyDrawn: SeenThing[];
+  /** Seen but fixed (cabinets, appliances, the bath, lamps): one summary row, drawn on the desktop. */
+  forDesktop: SeenThing[];
+}
+
+/**
+ * The prompt's list (measured 26 nov) still holds five ids of the old library; they mean these.
+ * Taking them out of the prompt changes what the gate measured, so that waits for a new measurement.
+ */
+const LEGACY: Record<string, string> = {
+  sofa_3seat: 'furniture_sofa_3',
+  table_round: 'furniture_dining_table',
+  stove_4burner: 'cooktop',
+  sink_kitchen: 'kitchen_sink',
+  ceiling_light: 'ceiling_lamp',
+};
+export const libraryIdOf = (id: string) => LEGACY[id] ?? id;
+
+const FLOOR_MATERIAL: Record<string, string | undefined> = {
+  wood_parquet: 'parkett',
+  wood_plank: 'parkett',
+  laminate: 'laminat',
+  carpet: 'matta',
+  stone_tile: 'sten',
+  ceramic_tile: 'klinker',
+  mosaic: 'mosaik',
+  vinyl: 'vinyl',
+  concrete: 'betong',
+};
+
+/** Furniture the phone may place: it stands free in the room and is moved on the desktop. */
+export function isMovable(libraryId: string): boolean {
+  return /^(furniture_|sofa_|table_)/.test(libraryId);
+}
+
+export const WHITE = '#F8F8F6';
+export const OFF_WHITE = '#ECE8DF';
+
+function majority<T>(xs: (T | null | undefined)[]): T | null {
+  const n = new Map<T, number>();
+  for (const x of xs) if (x != null) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+const hexOk = (h: string | undefined | null): h is string => !!h && /^#[0-9a-f]{6}$/i.test(h);
+
+/** The mean of the colours the photos give: one surface seen in several lights. */
+export function meanHex(hexes: (string | null | undefined)[]): string | null {
+  const ok = hexes.filter(hexOk);
+  if (!ok.length) return null;
+  const ch = (i: number) => Math.round(ok.reduce((s, h) => s + parseInt(h.slice(1 + i, 3 + i), 16), 0) / ok.length);
+  return '#' + [0, 2, 4].map((i) => ch(i).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+/** Perceived lightness 0–100, for "is this a near-white". */
+function lightness(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92));
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
+}
+
+function surface(colors: (PhotoColor | null | undefined)[]) {
+  const seen = colors.filter((c): c is PhotoColor => !!c);
+  return {
+    hex: meanHex(seen.map((c) => c.hex)),
+    name: majority(seen.map((c) => c.name)),
+    guess: seen.some((c) => c.certainty === 'guess'),
+  };
+}
+
+/** A near-white the photos are unsure of: white or off-white is the owner's to say. */
+function whiteQuestion(rowId: string, hex: string | null, guess: boolean): PhotoQuestion | null {
+  if (!hex || !guess || lightness(hex) < 88) return null;
+  return {
+    id: `color:${rowId}`,
+    kind: 'color',
+    rowId,
+    options: [
+      { label: 'offWhite', value: OFF_WHITE, hex: OFF_WHITE },
+      { label: 'white', value: WHITE, hex: WHITE },
+    ],
+  };
+}
+
+/**
+ * One room's answers → rows and questions.
+ * `drawn` counts the library objects the plan already has in that room, by library id.
+ */
+export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, number>, planRooms: string[]): RoomProposal {
+  const rows: PhotoRow[] = [];
+  const questions: PhotoQuestion[] = [];
+
+  // Which room: the photos' majority, asked when they disagree or name alternatives.
+  // One photo's passing doubt is not a question; most of them unsure, or not agreeing, is.
+  const named = answers.map((a) => a.room?.planRoom).filter((r): r is string => !!r && planRooms.includes(r));
+  const planRoom = majority(named);
+  const unsure = answers.filter((a) => (a.room?.alternatives ?? []).some((r) => planRooms.includes(r))).length;
+  const agree = named.filter((r) => r === planRoom).length === answers.length;
+  const candidates = [...new Set([planRoom, ...named, ...answers.flatMap((a) => a.room?.alternatives ?? [])])].filter(
+    (r): r is string => !!r && planRooms.includes(r),
+  );
+  if (!planRoom || !agree || (unsure * 2 > answers.length && candidates.length > 1)) {
+    questions.push({ id: 'room', kind: 'room', options: (candidates.length ? candidates : planRooms).map((r) => ({ label: r, value: r })) });
+  }
+
+  // Floor: material and laying by majority, colour as the mean of what the photos saw.
+  const material = majority(answers.map((a) => a.floor?.material));
+  const floorMaterial = material ? FLOOR_MATERIAL[material] : undefined;
+  if (floorMaterial) {
+    const pattern = majority(answers.map((a) => a.floor?.pattern));
+    const c = surface(answers.map((a) => a.floor?.color));
+    rows.push({ id: 'floor', kind: 'floor', label: floorMaterial, floorMaterial, herringbone: pattern === 'herringbone' || pattern === 'chevron', hex: c.hex, colorName: c.name, keep: true });
+  }
+
+  // Walls: the paint (a tiled wall's colour is its tiles until the face finish is drawn on the desktop).
+  const walls = surface(answers.map((a) => (a.walls?.finish === 'paint' || !a.walls?.aboveColor ? a.walls?.color : a.walls.aboveColor)));
+  if (walls.hex) {
+    rows.push({ id: 'walls', kind: 'walls', label: walls.name ?? '', hex: walls.hex, colorName: walls.name, keep: true });
+    const q = whiteQuestion('walls', walls.hex, walls.guess);
+    if (q) questions.push(q);
+  }
+
+  const ceiling = surface(answers.map((a) => a.ceiling?.color));
+  if (ceiling.hex) rows.push({ id: 'ceiling', kind: 'ceiling', label: ceiling.name ?? '', hex: ceiling.hex, colorName: ceiling.name, keep: true });
+
+  const worktops = answers.map((a) => a.worktop).filter((w): w is NonNullable<RoomPhotoAnswer['worktop']> => !!w);
+  const worktopMaterial = majority(worktops.map((w) => w.material));
+  if (worktopMaterial && worktopMaterial !== 'unknown') {
+    const c = surface(worktops.map((w) => w.color));
+    rows.push({ id: 'worktop', kind: 'worktop', label: c.name ?? '', worktopMaterial, hex: c.hex, colorName: c.name, keep: true });
+  }
+
+  const fronts = surface(answers.map((a) => a.cabinetFronts?.color));
+  if (fronts.hex) {
+    rows.push({ id: 'fronts', kind: 'fronts', label: fronts.name ?? '', hex: fronts.hex, colorName: fronts.name, keep: true });
+    const q = whiteQuestion('fronts', fronts.hex, fronts.guess);
+    if (q) questions.push(q);
+  }
+
+  // Things: one row per library object. A thing in several photos is one thing: the count is the most
+  // any one photo shows, never the sum. Loose stuff and what the library lacks stay out.
+  const byId = new Map<string, { count: number; twin: boolean }>();
+  for (const item of answers.flatMap((a) => a.items ?? [])) {
+    if (item.libraryId === 'none' || item.keep === 'clutter') continue;
+    const libraryId = libraryIdOf(item.libraryId);
+    const e = byId.get(libraryId) ?? { count: 0, twin: false };
+    e.count = Math.max(e.count, Math.max(1, item.count || 1));
+    e.twin = e.twin || item.keep === 'twin';
+    byId.set(libraryId, e);
+  }
+  const alreadyDrawn: SeenThing[] = [];
+  const forDesktop: SeenThing[] = [];
+  for (const [libraryId, e] of byId) {
+    const have = drawn[libraryId] ?? 0;
+    if (have >= e.count) alreadyDrawn.push({ libraryId, count: e.count });
+    else if (!isMovable(libraryId)) forDesktop.push({ libraryId, count: e.count - have });
+    else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count: e.count - have, hex: null, colorName: null, keep: e.twin });
+  }
+
+  return { planRoom, rows, questions, alreadyDrawn, forDesktop };
+}
+
+/** The rows that will change the drawing. */
+export function rowsToApply(rows: PhotoRow[]): PhotoRow[] {
+  return rows.filter((r) => r.keep);
+}
