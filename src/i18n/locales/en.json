@@ -11845,6 +11845,7 @@
     "searchLibrary": "Search the library",
     "remove": "Remove, not here",
     "back": "Back",
-    "close": "Close, what you confirmed stays"
+    "close": "Close, what you confirmed stays",
+    "noRooms": "The drawing has no named rooms yet. Draw or import the rooms first, then the photos fill them in."
   }
 }

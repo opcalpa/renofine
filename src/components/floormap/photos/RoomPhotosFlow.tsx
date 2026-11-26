@@ -45,7 +45,8 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
   const [drawnCount, setDrawnCount] = useState(0);
   const [roomsDone, setRoomsDone] = useState(0);
 
-  const planRooms = useMemo(() => planRoomsForPhotos(), []);
+  // Read when the photos are, not when the flow opens: the drawing may still be loading then.
+  const [planRooms, setPlanRooms] = useState<FloorMapShape[]>([]);
   const roomShape = (name: string | null): FloorMapShape | undefined => planRooms.find((r) => r.name?.trim() === name);
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
@@ -63,9 +64,15 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
 
   const read = async () => {
     if (!files.length) return;
+    const rooms = planRoomsForPhotos();
+    if (!rooms.length) {
+      toast.info(t('photos.noRooms', 'Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem.'));
+      return;
+    }
     setStep('reading');
     setReadCount(0);
-    const { answers: read, failed } = await readRoomPhotos(files, planRoomsForPrompt(planRooms), setReadCount);
+    setPlanRooms(rooms);
+    const { answers: read, failed } = await readRoomPhotos(files, planRoomsForPrompt(rooms), setReadCount);
     if (!read.length) {
       toast.error(t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'));
       setStep('camera');
@@ -73,9 +80,9 @@ export function RoomPhotosFlow({ onClose }: { onClose: () => void }) {
     }
     if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
     // Drawn counts depend on the room; a guessed room is replaced if the owner picks another.
-    const names = planRooms.map((r) => r.name!.trim());
+    const names = rooms.map((r) => r.name!.trim());
     const first = proposeRoom(read, {}, names);
-    const room = roomShape(first.planRoom);
+    const room = rooms.find((r) => r.name?.trim() === first.planRoom);
     const p = proposeRoom(read, room ? drawnCounts(room) : {}, names);
     setAnswers(read);
     setProposal(p);

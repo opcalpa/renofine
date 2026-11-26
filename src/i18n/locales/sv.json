@@ -11845,6 +11845,7 @@
     "searchLibrary": "Sök i biblioteket",
     "remove": "Ta bort, finns inte här",
     "back": "Tillbaka",
-    "close": "Stäng, det du bekräftat finns kvar"
+    "close": "Stäng, det du bekräftat finns kvar",
+    "noRooms": "Ritningen har inga rum med namn än. Rita eller importera rummen först, sedan fyller fotona i dem."
   }
 }
