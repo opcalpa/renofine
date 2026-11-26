@@ -11803,7 +11803,6 @@
     "take": "Take photo",
     "takeMore": "One more",
     "privacy": "The photos are read by an AI and not stored. Nothing is drawn until you confirm.",
-    "read": "Read {{count}} photos",
     "reading": "Reading the photos, {{done}} of {{count}}",
     "readFailed": "The photos could not be read. Try again in a moment.",
     "someFailed": "{{count}} photos could not be read and are left out",
@@ -11863,7 +11862,12 @@
     "balconyDoor": "balcony door",
     "nextGroup": "Next: {{room}} ({{count}} photos)",
     "nextUnknown": "Next: {{count}} photos without a room",
-    "unopenable": "The photos could not be opened here. Try JPEG, or choose them straight from your phone."
+    "unopenable": "The photos could not be opened here. Try JPEG, or choose them straight from your phone.",
+    "yourPhotos": "Your photos",
+    "retry_one": "Try again (1 photo)",
+    "retry_other": "Try again ({{count}} photos)",
+    "read_one": "Read 1 photo",
+    "read_other": "Read {{count}} photos"
   },
   "addSheet": {
     "title": "Add",

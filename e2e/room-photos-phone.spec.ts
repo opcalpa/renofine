@@ -215,3 +215,42 @@ test('Lägg in: an iPhone photo (HEIC) is read in Chrome, which cannot draw HEIC
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
+
+test('a failed reading keeps the photos: Försök igen reads them again, and Tillbaka leads out', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: försök igen', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', schema_version: 2, shape_data: { name: 'Sovrum', points: { points } } });
+    let calls = 0;
+    await page.route('**/functions/v1/read-room-photos', (route) =>
+      ++calls === 1
+        ? route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"down"}' })
+        : route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: { ...ANSWER, connections: [] } }) }),
+    );
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    await page.getByTestId('tool-import-drawing').click({ timeout: 45_000 });
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByTestId('add-tile-photos').click();
+    await (await chooser).setFiles(['e2e/fixtures/kamerafoto-rum.jpg']);
+
+    const retry = page.getByTestId('room-photos-read');
+    await expect(retry).toHaveText(/(Försök igen|Try again) \(1/, { timeout: 45_000 });
+    await expect(retry).toBeInViewport();
+    await page.screenshot({ path: 'test-results/room-photos-retry.png' });
+    await retry.click();
+    await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 30_000 });
+
+    // Back to the first step, then Tillbaka there leads out of the flow.
+    await page.getByTestId('room-photos-back').click();
+    await page.getByTestId('room-photos-back').click();
+    await expect(page.getByTestId('room-photos-flow')).toHaveCount(0);
+  } finally {
+    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});

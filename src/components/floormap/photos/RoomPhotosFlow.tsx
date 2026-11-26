@@ -93,6 +93,8 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
   };
 
   const [queue, setQueue] = useState<PhotoGroup[]>([]);
+  // The last reading gave nothing: the button says Försök igen, and the photos stay.
+  const [readFailed, setReadFailed] = useState(false);
 
   /** One room's photos: what the plan already holds there is not proposed again. */
   const openGroup = (group: PhotoGroup, rooms: FloorMapShape[]) => {
@@ -132,9 +134,11 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
           ? t('photos.unopenable', 'Fotona gick inte att öppna här. Prova JPEG, eller välj dem direkt från telefonen.')
           : t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'),
       );
+      setReadFailed(true);
       setStep('camera');
       return;
     }
+    setReadFailed(false);
     if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
     const groups = presetRoom ? [{ room: presetRoom, pairs }] : groupByRoom(pairs, rooms.map((r) => r.name!.trim()));
     setQueue(groups.slice(1));
@@ -216,6 +220,8 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
 
   const back = () => {
     if (sheet) return setSheet(null);
+    // Handed over by Lägg in or the room panel: the first step's way back is out, to where you came from.
+    if (step === 'camera' && (initialFiles?.length || presetRoom)) return onClose();
     if (step === 'room') return setStep('camera');
     if (step === 'rows') return setStep(roomQuestion ? 'room' : 'camera');
     if (step === 'q') {
@@ -290,7 +296,7 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
     <div className="fixed inset-0 z-[99] hidden bg-black/30 md:block" onClick={onClose} aria-hidden="true" />
     <div className="fixed inset-0 z-[100] flex flex-col bg-background md:inset-auto md:left-1/2 md:top-1/2 md:h-[min(760px,90vh)] md:w-[420px] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-hidden md:rounded-xl md:border md:shadow-xl" data-testid="room-photos-flow">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
-        <button type="button" onClick={back} aria-label={t('photos.back', 'Tillbaka')} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && 'invisible')} data-testid="room-photos-back">
+        <button type="button" onClick={back} aria-label={t('photos.back', 'Tillbaka')} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && !(step === 'camera' && (initialFiles?.length || presetRoom)) && 'invisible')} data-testid="room-photos-back">
           <ChevronLeft className="h-6 w-6" />
         </button>
         <span className="flex-1 truncate text-center text-sm font-medium">{step === 'camera' || step === 'reading' ? t('photos.title', 'Foton fyller rummet') : shownRoom}</span>
@@ -307,8 +313,14 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 pt-5">
         {step === 'camera' && (
           <>
-            <h2 className="text-xl font-medium">{roomsDone ? t('photos.nextRoomTitle', 'Nästa rum') : t('photos.cameraTitle', 'Fota rummet du står i')}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t('photos.cameraHint', 'Två till fyra foton, gärna från dörren så golvet syns.')}</p>
+            <h2 className="text-xl font-medium">
+              {initialFiles?.length
+                ? t('photos.yourPhotos', 'Dina foton')
+                : roomsDone
+                  ? t('photos.nextRoomTitle', 'Nästa rum')
+                  : t('photos.cameraTitle', 'Fota rummet du står i')}
+            </h2>
+            {!initialFiles?.length && <p className="mt-1 text-sm text-muted-foreground">{t('photos.cameraHint', 'Två till fyra foton, gärna från dörren så golvet syns.')}</p>}
             <div className="mt-4 grid grid-cols-3 gap-2">
               {previews.map((src, i) =>
                 isHeicFile(files[i]) ? (
@@ -340,10 +352,12 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
                 e.target.value = '';
               }}
             />
-            <div className="mt-auto pt-6">
+            <div className="sticky bottom-0 -mx-4 mt-auto bg-background px-4 pb-1 pt-4">
               <p className="mb-2 text-center text-xs text-muted-foreground">{t('photos.privacy', 'Fotona läses av en AI och sparas inte. Inget ritas förrän du bekräftat.')}</p>
               <Button className="h-12 w-full" disabled={!files.length} onClick={() => void read()} data-testid="room-photos-read">
-                {t('photos.read', 'Läs {{count}} foton', { count: files.length })}
+                {readFailed
+                  ? t('photos.retry', 'Försök igen ({{count}} foton)', { count: files.length })
+                  : t('photos.read', 'Läs {{count}} foton', { count: files.length })}
               </Button>
             </div>
           </>
@@ -414,7 +428,7 @@ export function RoomPhotosFlow({ onClose, presetRoom, initialFiles }: { onClose:
                 {t('photos.addMissed', 'Lägg till något vi missade')}
               </button>
             </div>
-            <div className="mt-auto pt-6">
+            <div className="sticky bottom-0 -mx-4 mt-auto bg-background px-4 pb-1 pt-4">
               <Button className="h-12 w-full" onClick={afterRows} data-testid="room-photos-keep">
                 {t('photos.keepN', 'Ta med {{count}}', { count: kept })}
               </Button>

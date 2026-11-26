@@ -11803,7 +11803,6 @@
     "take": "Ta foto",
     "takeMore": "Ett till",
     "privacy": "Fotona läses av en AI och sparas inte. Inget ritas förrän du bekräftat.",
-    "read": "Läs {{count}} foton",
     "reading": "Läser fotona, {{done}} av {{count}}",
     "readFailed": "Fotona gick inte att läsa. Försök igen om en stund.",
     "someFailed": "{{count}} foton gick inte att läsa och är utelämnade",
@@ -11863,7 +11862,12 @@
     "balconyDoor": "balkongdörr",
     "nextGroup": "Nästa: {{room}} ({{count}} foton)",
     "nextUnknown": "Nästa: {{count}} foton utan rum",
-    "unopenable": "Fotona gick inte att öppna här. Prova JPEG, eller välj dem direkt från telefonen."
+    "unopenable": "Fotona gick inte att öppna här. Prova JPEG, eller välj dem direkt från telefonen.",
+    "yourPhotos": "Dina foton",
+    "retry_one": "Försök igen (1 foto)",
+    "retry_other": "Försök igen ({{count}} foton)",
+    "read_one": "Läs 1 foto",
+    "read_other": "Läs {{count}} foton"
   },
   "addSheet": {
     "title": "Lägg in",
