@@ -45,3 +45,6 @@ evals/lab/
 
 # Claude Code: statusradens progress-fil, runtime-artefakt (Calle 2026-10-20)
 .claude/progress.json
+
+# Room-photo eval answers describe a private home (evals/run-room-photos.mjs): kept local, like the photos.
+evals/results/room-photos-*.json

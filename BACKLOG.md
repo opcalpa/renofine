@@ -19003,6 +19003,29 @@ med fast schema, räknat mot den här listan som facit.
 **Universellt (Carl):** hans lägenhet är provmiljön, inte målet. Facit behöver fler hem innan trösklar sätts:
 andra golv, andra ljus, stökigare och tommare rum. Reglerna ovan skrivs som regler, aldrig som hans värden.
 
+### Facit-provet 26 nov (arbetshästen): `evals/run-room-photos.mjs`, hem A, 28 foton, fast svarsform (`output_config.format`)
+| | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|
+| Rum per foto | 26/28 | 26/28 |
+| Golv material / mönster | 7/8 · 7/8 | 8/8 · 8/8 |
+| Golv- och väggfärg ΔE ≤ 15 | 8/8 · 8/8 | 8/8 · 8/8 |
+| Väggyta, kakelhöjd | 8/8, 2/2 | 8/8, 2/2 |
+| Bänkskiva sedd, sten, färg | ja, ja, ΔE 9 | ja, ja |
+| Frågar: bruten vit på luckor, mattans material, samma färg sovrum/studio | ja, ja, ja | ja, ja, ja |
+| Saker i biblioteket hittade (recall) | 39/39 | 39/39 |
+| Utanför biblioteket sett / stök utanför | 16/16 · 8/8 | 15/16 · 7/8 |
+| Kostnad 28 foton | ≈ 196k in, 42k ut ≈ 0,8 $ | ≈ 196k in, 36k ut ≈ 1,5 $ |
+- **Felet som återstår:** båda barnrummen lades i Rum 5 (studion), för att planen säger att Rum 5 har matta. Ritningens
+  egna uppgifter vägde tyngre än fotot. Rättas i produkten med frågan "vilket av de här rummen?" när två till tre
+  rum passar, och genom att en golvuppgift i planen inte får avgöra ensam.
+- **Ärligt om siffrorna:** facit vidgades EFTER första körningen (synonymer: glaspartiet sågs men kallades
+  "innerfönster med mönsterglas"; konsolbord med korg och badrumsmatta räknades som stök på ett ordord). Rättelsen
+  är rimlig men gjord med svaret framför sig: 100 % på stök och utanför-biblioteket är generöst. Precision på
+  sakerna (felaktiga extra objekt) mäts inte än: nästa skärpning av domaren.
+- **Modellval:** Sonnet 5.5 räcker (samma rum, samma frågor, halva priset). Opus gav inget som ändrar ritningen.
+- **Nästa:** (1) importvyn ritas på canvasen (rad per förslag med bildutsnitt, Ta med / Hoppa över / Ändra);
+  (2) fler hem i facit innan trösklar; (3) domaren mäter precision och falska rum.
+
 
 ---
 id: bathroom-wet-room-objects

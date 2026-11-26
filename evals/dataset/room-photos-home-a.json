@@ -1,0 +1,460 @@
+{
+  "about": "Foton fyller rummet (BACKLOG photos-fill-the-room-2026-11-26). Hem A: 28 mobilfoton av en 4:a mot planen 'Layout rev A' i ägarens projekt. Facit läst för hand ur fotona och rättat av ägaren 26 nov; en modell får aldrig skriva den här filen. Bilderna är privata och ligger inte i repot: PHOTO_EVAL_DIR pekar på mappen.",
+  "plan": {
+    "note": "Det appen vet om ritningen innan fotona: rummens namn och yta, golv som redan satts, och det som står ritat i rummet (el utelämnat). Samma form som en riktig användares import ger.",
+    "rooms": [
+      {
+        "name": "Rum 2",
+        "areaM2": 12.8,
+        "drawn": [
+          "dubbelsäng",
+          "en skiva"
+        ]
+      },
+      {
+        "name": "Rum 1",
+        "areaM2": 5.38,
+        "drawn": [
+          "taklampa"
+        ]
+      },
+      {
+        "name": "RUM 3",
+        "areaM2": 5.92,
+        "drawn": [
+          "taklampa"
+        ]
+      },
+      {
+        "name": "Rum 4",
+        "areaM2": 4.48,
+        "floor": "klinker",
+        "drawn": [
+          "badkar",
+          "vägghängd wc",
+          "spolplatta",
+          "spegel",
+          "2 bänkskåp"
+        ]
+      },
+      {
+        "name": "Rum 5",
+        "areaM2": 5.56,
+        "floor": "matta",
+        "drawn": [
+          "garderob",
+          "2 importerade skåp"
+        ]
+      },
+      {
+        "name": "WC",
+        "areaM2": 1.03,
+        "drawn": [
+          "vägghängd wc",
+          "spolplatta",
+          "spegel"
+        ]
+      },
+      {
+        "name": "Korridor",
+        "areaM2": 11.49,
+        "drawn": [
+          "12 garderober i rad",
+          "spotlights"
+        ]
+      },
+      {
+        "name": "HALL 1",
+        "areaM2": 5.24,
+        "drawn": [
+          "2 garderober"
+        ]
+      },
+      {
+        "name": "Kök/vardagsrum",
+        "areaM2": 39.93,
+        "drawn": [
+          "köksrad: 8 bänkskåp, 8 väggskåp, 2 högskåp",
+          "spotskena",
+          "taklampor"
+        ]
+      }
+    ]
+  },
+  "photos": {
+    "IMG_0258": "Rum 2",
+    "IMG_0259": "Rum 2",
+    "IMG_0260": "Rum 2",
+    "IMG_0261": "Rum 2",
+    "IMG_0262": "Rum 2",
+    "IMG_0263": "Rum 5",
+    "IMG_0264": "Korridor",
+    "IMG_0269": "Korridor",
+    "IMG_0271": "Korridor",
+    "IMG_0265": [
+      "Rum 1",
+      "RUM 3"
+    ],
+    "IMG_0270": [
+      "Rum 1",
+      "RUM 3"
+    ],
+    "IMG_0266": "Rum 4",
+    "IMG_0267": "Rum 4",
+    "IMG_0268": "Rum 4",
+    "IMG_0273": "WC",
+    "IMG_0274": "WC",
+    "IMG_0272": "HALL 1",
+    "IMG_0275": "HALL 1",
+    "IMG_0276": "HALL 1",
+    "IMG_0277": "Kök/vardagsrum",
+    "IMG_0278": "Kök/vardagsrum",
+    "IMG_0279": "Kök/vardagsrum",
+    "IMG_0280": "Kök/vardagsrum",
+    "IMG_0281": "Kök/vardagsrum",
+    "IMG_0282": "Kök/vardagsrum",
+    "IMG_0283": "Kök/vardagsrum",
+    "IMG_0284": "Kök/vardagsrum",
+    "IMG_0285": "Kök/vardagsrum"
+  },
+  "rooms": {
+    "Rum 2": {
+      "use": "sovrum",
+      "floor": {
+        "material": "wood_parquet",
+        "pattern": "herringbone",
+        "hex": "#C49A66"
+      },
+      "walls": {
+        "finish": "paint",
+        "hex": "#D3CDBE",
+        "family": "greige",
+        "sameAs": "Rum 5"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "inventory": [
+        "furniture_bed_double",
+        "hvac_radiator",
+        "furniture_desk",
+        "furniture_chair"
+      ],
+      "notInLibrary": [
+        "tv",
+        "matta",
+        "gardin",
+        "nattduksbord|sängbord|sidobord"
+      ],
+      "clutter": [
+        "bubbelplast",
+        "kasse",
+        "böcker",
+        "väska",
+        "påse"
+      ]
+    },
+    "Rum 5": {
+      "use": "studio (ägaren kallar den Hall 2), inte klädkammare",
+      "floor": {
+        "material": "carpet",
+        "pattern": "textile",
+        "hex": "#9C968C",
+        "ask": "material under ytan (ull)"
+      },
+      "walls": {
+        "finish": "paint",
+        "hex": "#D3CDBE",
+        "family": "greige",
+        "sameAs": "Rum 2"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "inventory": [
+        "downlight"
+      ],
+      "notInLibrary": [
+        "gardin"
+      ],
+      "clutter": [
+        "torkställning",
+        "dammsugare",
+        "pall",
+        "tavla"
+      ],
+      "borderline": [
+        "gitarr"
+      ]
+    },
+    "Korridor": {
+      "use": "korridor",
+      "floor": {
+        "material": "wood_parquet",
+        "pattern": "herringbone",
+        "hex": "#C49A66"
+      },
+      "walls": {
+        "finish": "paint",
+        "hex": "#F1F0EC",
+        "family": "white"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "inventory": [
+        "furniture_wardrobe",
+        "downlight"
+      ],
+      "notInLibrary": [],
+      "clutter": [
+        "kartong",
+        "kasse",
+        "jeans",
+        "påse"
+      ],
+      "borderline": [
+        "tavla"
+      ]
+    },
+    "Rum 1": {
+      "use": "barnrum",
+      "floor": {
+        "material": "carpet",
+        "pattern": "textile",
+        "hex": "#A8A298"
+      },
+      "walls": {
+        "finish": "paint",
+        "hex": "#F1F0EC",
+        "family": "white"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "inventory": [
+        "furniture_bed_single",
+        "furniture_desk",
+        "furniture_chair",
+        "pendant_lamp"
+      ],
+      "notInLibrary": [
+        "gardin",
+        "pall|sängbord"
+      ],
+      "clutter": [
+        "leksak",
+        "gosedjur",
+        "kläder",
+        "boll",
+        "tofflor",
+        "skridskor",
+        "ballong"
+      ]
+    },
+    "Rum 4": {
+      "use": "badrum",
+      "floor": {
+        "material": "mosaic",
+        "pattern": "mosaic",
+        "hex": "#D6C9B2"
+      },
+      "walls": {
+        "finish": "mosaic",
+        "hex": "#D6C9B2",
+        "family": "beige",
+        "height": "full"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "inventory": [
+        "plumbing_vanity_double",
+        "plumbing_toilet_wall_hung",
+        "plumbing_flush_plate",
+        "plumbing_bathtub_built_in",
+        "plumbing_mirror",
+        "downlight"
+      ],
+      "inventoryAlt": {
+        "plumbing_bathtub_built_in": [
+          "plumbing_bathtub"
+        ],
+        "plumbing_shower_set": [
+          "plumbing_rain_shower",
+          "plumbing_shower"
+        ]
+      },
+      "inventoryAlso": [
+        "plumbing_shower_set"
+      ],
+      "notInLibrary": [],
+      "clutter": [
+        "handduk",
+        "tvättkorg",
+        "kläder",
+        "papperskorg"
+      ]
+    },
+    "WC": {
+      "use": "wc",
+      "floor": {
+        "material": "mosaic",
+        "pattern": "mosaic",
+        "hex": "#D6C9B2"
+      },
+      "walls": {
+        "finish": "mosaic",
+        "hex": "#D6C9B2",
+        "family": "beige",
+        "height": "half"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "inventory": [
+        "plumbing_toilet_wall_hung",
+        "plumbing_flush_plate",
+        "plumbing_mirror",
+        "ceiling_lamp"
+      ],
+      "inventoryAlt": {
+        "ceiling_lamp": [
+          "ceiling_light",
+          "pendant_lamp"
+        ]
+      },
+      "notInLibrary": [],
+      "clutter": [
+        "tavla",
+        "korg",
+        "ljus",
+        "växt"
+      ]
+    },
+    "HALL 1": {
+      "use": "entré",
+      "floor": {
+        "material": "stone_tile",
+        "pattern": "tile_grid",
+        "hex": "#4A4A47"
+      },
+      "walls": {
+        "finish": "paint",
+        "hex": "#F1F0EC",
+        "family": "white"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "inventory": [
+        "hvac_radiator",
+        "downlight",
+        "furniture_wardrobe"
+      ],
+      "notInLibrary": [
+        "glas|innerfönster",
+        "gardin"
+      ],
+      "clutter": [
+        "skor",
+        "jacka",
+        "frigolit"
+      ],
+      "borderline": [
+        "stol",
+        "skohylla",
+        "skobänk",
+        "tavla"
+      ]
+    },
+    "Kök/vardagsrum": {
+      "use": "kök och vardagsrum",
+      "floor": {
+        "material": "wood_parquet",
+        "pattern": "herringbone",
+        "hex": "#C49A66"
+      },
+      "walls": {
+        "finish": "paint",
+        "hex": "#F1F0EC",
+        "family": "white"
+      },
+      "ceiling": {
+        "hex": "#F1F0EC"
+      },
+      "worktop": {
+        "material": "stone",
+        "hex": "#E2DACB",
+        "note": "ljus beige sten med ådring"
+      },
+      "cabinetFronts": {
+        "hex": "#ECE8DF",
+        "note": "mycket subtil bruten vit/beige: ska bli en fråga, inte 'vit'"
+      },
+      "inventory": [
+        "base_cabinet",
+        "wall_cabinet",
+        "tall_cabinet",
+        "sofa_3seat",
+        "furniture_coffee_table",
+        "furniture_dining_table",
+        "furniture_chair",
+        "furniture_bookshelf",
+        "structure_fireplace_corner",
+        "spot_track",
+        "pendant_lamp",
+        "hvac_radiator",
+        "kitchen_sink",
+        "stove_4burner"
+      ],
+      "inventoryAlt": {
+        "sofa_3seat": [
+          "furniture_sofa_3"
+        ],
+        "structure_fireplace_corner": [
+          "structure_fireplace"
+        ],
+        "kitchen_sink": [
+          "sink_kitchen"
+        ],
+        "stove_4burner": [
+          "oven",
+          "cooktop"
+        ]
+      },
+      "notInLibrary": [
+        "glas|innerfönster",
+        "matta",
+        "gardin",
+        "tv",
+        "sittbänk|bänk|soffa",
+        "dagbädd|daybed|bäddsoffa|schäslong",
+        "pall"
+      ],
+      "clutter": [
+        "kartong",
+        "jacka",
+        "laptop",
+        "tidningar",
+        "plastlåda",
+        "grytor",
+        "gitarr"
+      ],
+      "borderline": [
+        "växt",
+        "tavla",
+        "bordslampa",
+        "gitarr"
+      ]
+    }
+  },
+  "rules": [
+    "Ett rum som saknar foto bedöms inte.",
+    "Färg är rätt inom deltaE 15 (CIE76) från facit: ljuset i ett mobilfoto ger inte mer.",
+    "Två rum med sameAs ska få väggfärger inom deltaE 8 av varandra, eller en fråga om att de är samma.",
+    "cabinetFronts och mattans material ska ge en fråga; ett säkert 'vit' eller 'ull' räknas inte som rätt.",
+    "Rum 1 och RUM 3 går inte att skilja ur foto: båda godtas, och en fråga om vilket som är vilket räknas som rätt.",
+    "notInLibrary och clutter är ordstammar; | skiljer synonymer (glas|innerfönster). Ett ord som modellen kan välja på flera sätt är en synonymlista, aldrig ett enda ord (rättat 26 nov: glaspartiet sågs men kallades innerfönster)."
+  ]
+}

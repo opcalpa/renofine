@@ -14,6 +14,12 @@ Features covered:
   RECEIPT_EVAL_DIR="/path/to/receipts" node evals/run-receipt-orientation.mjs
   ```
   Ground truth in `dataset/receipt-orientation.json` was read off the images by hand. That is deliberate: a check derived from the same source as the data inherits the source's errors, so a model may not write this file. Grow the set as new failure shapes appear.
+- **Foton fyller rummet** (BACKLOG `photos-fill-the-room-2026-11-26`) — phone photos of a home against the plan already drawn: which room, floor, walls, ceiling, worktop, cabinet fronts, the things in the library's own ids, what the library lacks, the clutter kept out, and the questions a photo cannot settle (off-white vs white, wool vs synthetic, two rooms in the same paint). Runner: `run-room-photos.mjs`, facit `dataset/room-photos-<set>.json` read by hand and corrected by the owner. Photos and answers stay local:
+  ```bash
+  PHOTO_EVAL_DIR="/path/to/photos" node evals/run-room-photos.mjs [--model claude-opus-5-5]
+  node evals/run-room-photos.mjs --rescore          # judge again without calling the model
+  ```
+
 ## Why this exists
 
 Two things you can prove with this:
