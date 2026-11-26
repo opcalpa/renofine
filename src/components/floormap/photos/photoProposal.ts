@@ -49,6 +49,8 @@ export interface PhotoQuestion {
   kind: 'room' | 'color';
   /** The row a colour question settles. */
   rowId?: string;
+  /** The answer (photo) where the thing asked about shows, by index in the room's answers. */
+  photo?: number;
   options: PhotoQuestionOption[];
 }
 
@@ -62,6 +64,8 @@ export interface SeenConnection {
   kind: 'glass_partition' | 'balcony_door';
   toRoom: string | null;
   where: string;
+  /** The photo it was seen in, by index in the room's answers. */
+  photo?: number;
 }
 
 export interface RoomProposal {
@@ -143,12 +147,13 @@ function surface(colors: (PhotoColor | null | undefined)[]) {
 }
 
 /** A near-white the photos are unsure of: white or off-white is the owner's to say. */
-function whiteQuestion(rowId: string, hex: string | null, guess: boolean): PhotoQuestion | null {
+function whiteQuestion(rowId: string, hex: string | null, guess: boolean, photo = 0): PhotoQuestion | null {
   if (!hex || !guess || lightness(hex) < 88) return null;
   return {
     id: `color:${rowId}`,
     kind: 'color',
     rowId,
+    photo,
     options: [
       { label: 'offWhite', value: OFF_WHITE, hex: OFF_WHITE },
       { label: 'white', value: WHITE, hex: WHITE },
@@ -198,7 +203,7 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
   const walls = surface(answers.map((a) => (band ? a.walls?.aboveColor : a.walls?.finish === 'paint' || !a.walls?.aboveColor ? a.walls?.color : a.walls.aboveColor)));
   if (walls.hex && !(band && bandFull)) {
     rows.push({ id: 'walls', kind: 'walls', label: walls.name ?? '', hex: walls.hex, colorName: walls.name, keep: true });
-    const q = whiteQuestion('walls', walls.hex, walls.guess);
+    const q = whiteQuestion('walls', walls.hex, walls.guess, Math.max(0, answers.findIndex((a) => a.walls?.color?.certainty === 'guess')));
     if (q) questions.push(q);
   }
 
@@ -215,7 +220,9 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
   const fronts = surface(answers.map((a) => a.cabinetFronts?.color));
   if (fronts.hex) {
     rows.push({ id: 'fronts', kind: 'fronts', label: fronts.name ?? '', hex: fronts.hex, colorName: fronts.name, keep: true });
-    const q = whiteQuestion('fronts', fronts.hex, fronts.guess);
+    // The photo where the fronts show, and best the one that made the reading unsure.
+    const unsureAt = answers.findIndex((a) => a.cabinetFronts?.color?.certainty === 'guess');
+    const q = whiteQuestion('fronts', fronts.hex, fronts.guess, unsureAt >= 0 ? unsureAt : Math.max(0, answers.findIndex((a) => !!a.cabinetFronts)));
     if (q) questions.push(q);
   }
 
@@ -240,12 +247,14 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
   }
 
   const connections: SeenConnection[] = [];
-  for (const c of answers.flatMap((a) => a.connections ?? [])) {
-    if (c.kind !== 'glass_partition' && c.kind !== 'balcony_door') continue;
-    const toRoom = planRooms.includes(c.toRoom) ? c.toRoom : null;
-    if (connections.some((x) => x.kind === c.kind && x.toRoom === toRoom)) continue;
-    connections.push({ kind: c.kind, toRoom, where: c.where });
-  }
+  answers.forEach((a, photo) => {
+    for (const c of a.connections ?? []) {
+      if (c.kind !== 'glass_partition' && c.kind !== 'balcony_door') continue;
+      const toRoom = planRooms.includes(c.toRoom) ? c.toRoom : null;
+      if (connections.some((x) => x.kind === c.kind && x.toRoom === toRoom)) continue;
+      connections.push({ kind: c.kind, toRoom, where: c.where, photo });
+    }
+  });
 
   return { planRoom, rows, questions, alreadyDrawn, forDesktop, connections };
 }
@@ -301,4 +310,15 @@ export function corrections(proposed: PhotoRow[], final: PhotoRow[]) {
     removed: count(proposed.filter((r) => !finalById.has(r.id))),
     added: final.filter((r) => r.addedByUser).map((r) => r.libraryId ?? r.kind),
   };
+}
+
+/** The colours the photos saw, one per name: offered first when a colour is changed by hand. */
+export function seenColors(answers: RoomPhotoAnswer[]): { hex: string; name: string }[] {
+  const out = new Map<string, string>();
+  for (const a of answers) {
+    for (const c of [a.floor?.color, a.walls?.color, a.walls?.aboveColor, a.ceiling?.color, a.worktop?.color, a.cabinetFronts?.color]) {
+      if (c && hexOk(c.hex) && c.name && !out.has(c.name.toLowerCase())) out.set(c.name.toLowerCase(), c.hex.toUpperCase());
+    }
+  }
+  return [...out].map(([name, hex]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), hex }));
 }

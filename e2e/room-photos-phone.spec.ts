@@ -175,7 +175,8 @@ test('Lägg in: a camera photo and a drawing are sorted, the photo asked once, t
     await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('room-photos-keep').click();
     await page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ }).first().click();
-    await page.getByRole('button', { name: /(Resten senare|The rest later)/ }).click();
+    // The last room handed over ends the flow: Klart, never an empty camera.
+    await page.getByTestId('room-photos-finish').click();
 
     // Then the drawing, down the road it always had.
     await expect(page.getByTestId('vector-import-dialog')).toBeVisible({ timeout: 30_000 });

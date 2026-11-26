@@ -11824,7 +11824,7 @@
       "walls": "Väggar",
       "ceiling": "Tak",
       "worktop": "Bänkskiva",
-      "fronts": "Köksluckor",
+      "fronts": "Skåpluckor",
       "item": "Möbel",
       "added": "Tillagd av dig",
       "tilesFull": "Väggarna, hela höjden",
@@ -11833,7 +11833,8 @@
     "whiteOrOff": "Vit eller bruten vit? Det syns inte säkert på ett foto.",
     "color": {
       "white": "Vit",
-      "offWhite": "Bruten vit"
+      "offWhite": "Bruten vit",
+      "title": "Färg"
     },
     "otherColor": "Annan färg",
     "skip": "Hoppa över",
@@ -11867,7 +11868,10 @@
     "retry_one": "Försök igen (1 foto)",
     "retry_other": "Försök igen ({{count}} foton)",
     "read_one": "Läs 1 foto",
-    "read_other": "Läs {{count}} foton"
+    "read_other": "Läs {{count}} foton",
+    "finish": "Klart, visa ritningen",
+    "allDone_one": "1 rum ifyllt",
+    "allDone_other": "{{count}} rum ifyllda"
   },
   "addSheet": {
     "title": "Lägg in",

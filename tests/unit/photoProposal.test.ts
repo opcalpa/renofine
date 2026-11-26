@@ -144,7 +144,7 @@ test('a glass partition seen in two photos is one; doors and passages are not pr
     { toRoom: 'okänt', kind: 'balcony_door' as const, where: 'i fönstret' },
   ] };
   const p = proposeRoom([answer(seen), answer(seen)], {}, ROOMS);
-  assert.deepEqual(p.connections.map((c) => [c.kind, c.toRoom]), [['glass_partition', 'Rum 1'], ['balcony_door', null]]);
+  assert.deepEqual(p.connections.map((c) => [c.kind, c.toRoom, c.photo]), [['glass_partition', 'Rum 1', 0], ['balcony_door', null, 0]]);
 });
 
 test('the corrections say where the model missed, by kind, without any text', () => {
@@ -159,4 +159,11 @@ test('the corrections say where the model missed, by kind, without any text', ()
   assert.deepEqual(c.unticked, { item: 1 });
   assert.deepEqual(c.removed, { ceiling: 1 });
   assert.deepEqual(c.added, ['furniture_desk']);
+});
+
+test('a question shows the photo where the thing is, not the room\'s first photo', () => {
+  const noFronts = answer();
+  const withFronts = answer({ cabinetFronts: { color: c('#EEEBE3', 'bruten vit', 'guess') } });
+  const p = proposeRoom([noFronts, noFronts, withFronts], {}, ROOMS);
+  assert.equal(p.questions.find((q) => q.rowId === 'fronts')!.photo, 2);
 });

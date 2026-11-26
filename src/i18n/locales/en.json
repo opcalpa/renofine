@@ -11824,7 +11824,7 @@
       "walls": "Walls",
       "ceiling": "Ceiling",
       "worktop": "Worktop",
-      "fronts": "Kitchen fronts",
+      "fronts": "Cabinet fronts",
       "item": "Furniture",
       "added": "Added by you",
       "tilesFull": "Walls, full height",
@@ -11833,7 +11833,8 @@
     "whiteOrOff": "White or off-white? A photo cannot tell for sure.",
     "color": {
       "white": "White",
-      "offWhite": "Off-white"
+      "offWhite": "Off-white",
+      "title": "Colour"
     },
     "otherColor": "Another colour",
     "skip": "Skip",
@@ -11867,7 +11868,10 @@
     "retry_one": "Try again (1 photo)",
     "retry_other": "Try again ({{count}} photos)",
     "read_one": "Read 1 photo",
-    "read_other": "Read {{count}} photos"
+    "read_other": "Read {{count}} photos",
+    "finish": "Done, show the drawing",
+    "allDone_one": "1 room filled in",
+    "allDone_other": "{{count}} rooms filled in"
   },
   "addSheet": {
     "title": "Add",
