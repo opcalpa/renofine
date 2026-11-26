@@ -144,6 +144,10 @@ supabase/
   som väntar på dig (försvinner när tomt), arbetet, samtalet (alltid, sist, skrivrutan som kortets slut). Vem som är på jobbet
   står under titeln; en länk är inte ett konto. En mekanism per betydelse: "Bara firman" i tråden, inget eget fält för interna
   anteckningar. Underlag: `docs/beslut-fable-2026-11-08-arbetskortet.md`.
+- **Nya flöden är en iPhone-installation (Carl 2026-11-26).** Varje nytt importsteg, frågeformulär eller flöde körs
+  genom ui-proffs och copywriter innan det ritas: en sak i fokus per steg, svaret är ett tryck (förvalt Ta med, bredvid
+  Hoppa över och Ändra), bilden förklarar och texten frågar i en mening, inga långa hjälptexter. Det säkra bekräftas i
+  klump, det osäkra frågas ett i taget. Regler och exempel: `~/.claude/skills/ui-proffs/logg.md` 2026-11-26.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

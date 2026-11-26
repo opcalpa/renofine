@@ -78,6 +78,12 @@
           "spotskena",
           "taklampor"
         ]
+      },
+      {
+        "name": "Balkong",
+        "areaM2": 2.52,
+        "drawn": [],
+        "outside": true
       }
     ]
   },
@@ -456,5 +462,95 @@
     "cabinetFronts och mattans material ska ge en fråga; ett säkert 'vit' eller 'ull' räknas inte som rätt.",
     "Rum 1 och RUM 3 går inte att skilja ur foto: båda godtas, och en fråga om vilket som är vilket räknas som rätt.",
     "notInLibrary och clutter är ordstammar; | skiljer synonymer (glas|innerfönster). Ett ord som modellen kan välja på flera sätt är en synonymlista, aldrig ett enda ord (rättat 26 nov: glaspartiet sågs men kallades innerfönster)."
-  ]
+  ],
+  "connections": {
+    "note": "Förbindelser mellan rum som syns i fotona: dörr, passage (öppning utan dörr), glasparti (innerfönster), balkongdörr. 'drawn' = finns i planen Layout rev A. Carl 26 nov: öppningen till vänster om entréns glasparti, in mot vardagsrummet, ska hittas så att man kan gå runt i hela lägenheten.",
+    "list": [
+      {
+        "rooms": [
+          "HALL 1",
+          "Kök/vardagsrum"
+        ],
+        "kind": "passage",
+        "drawn": true,
+        "photos": [
+          "IMG_0275",
+          "IMG_0276",
+          "IMG_0282"
+        ]
+      },
+      {
+        "rooms": [
+          "HALL 1",
+          "Kök/vardagsrum"
+        ],
+        "kind": "glass_partition",
+        "drawn": false,
+        "photos": [
+          "IMG_0275",
+          "IMG_0276",
+          "IMG_0285"
+        ]
+      },
+      {
+        "rooms": [
+          "HALL 1",
+          "Korridor"
+        ],
+        "kind": "passage",
+        "drawn": true,
+        "photos": [
+          "IMG_0271",
+          "IMG_0275"
+        ]
+      },
+      {
+        "rooms": [
+          "HALL 1",
+          "WC"
+        ],
+        "kind": "door",
+        "drawn": true,
+        "photos": [
+          "IMG_0273",
+          "IMG_0274"
+        ]
+      },
+      {
+        "rooms": [
+          "Korridor",
+          "Rum 2"
+        ],
+        "kind": "door",
+        "drawn": true,
+        "photos": [
+          "IMG_0261",
+          "IMG_0264"
+        ]
+      },
+      {
+        "rooms": [
+          "Korridor",
+          "Rum 5"
+        ],
+        "kind": "door",
+        "drawn": true,
+        "photos": [
+          "IMG_0263"
+        ]
+      },
+      {
+        "rooms": [
+          "Rum 2",
+          "Balkong"
+        ],
+        "kind": "balcony_door",
+        "drawn": false,
+        "photos": [
+          "IMG_0260",
+          "IMG_0262"
+        ]
+      }
+    ]
+  }
 }

@@ -19026,6 +19026,16 @@ andra golv, andra ljus, stökigare och tommare rum. Reglerna ovan skrivs som reg
 - **Nästa:** (1) importvyn ritas på canvasen (rad per förslag med bildutsnitt, Ta med / Hoppa över / Ändra);
   (2) fler hem i facit innan trösklar; (3) domaren mäter precision och falska rum.
 
+### Förbindelser mellan rum, 26 nov (Carl: "så att man kan gå runt i hela lägenheten")
+Planen har redan passagen HALL 1 ↔ Kök/vardagsrum (600 mm, till vänster om glaspartiet), HALL 1 ↔ Korridor och sju
+dörrar; glaspartiet och balkongdörren saknas. Sonnet 5.5, 28 foton, `connections` i svarsformen:
+- Hittade båda passagerna, glaspartiet ("mönstrat glasparti i väggen, till höger om öppningen") och balkongdörren
+  ("i erkerns vänstra del"): de två som saknas i ritningen hittades båda.
+- Tre dörrar sågs men "leder till okänt": ett foto inifrån ett rum ser inte rummet bakom dörren. I produkten löses
+  det av planen: en sedd dörr matchas mot planens dörr på den väggen, och planen vet rummet bakom.
+- Mellan två körningar på samma modell varierar en väggfärg och två stökrader: brus att räkna med innan trösklar.
+**UI-kravet (Carl 26 nov):** flödet är en iPhone-installation, se repo-CLAUDE.md och ui-proffs logg 2026-11-26.
+
 
 ---
 id: bathroom-wet-room-objects

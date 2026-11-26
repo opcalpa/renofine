@@ -88,9 +88,22 @@ const TOOL = {
           required: ['label', 'libraryId', 'count', 'keep'],
         },
       },
+      connections: {
+        type: 'array',
+        description: 'Every way out of this room that the photo shows into another room or outside: a door, an open passage without a door (also one with only a curtain), an interior glass partition/window between two rooms, a balcony door. So the plan can be walked through.',
+        items: {
+          type: 'object',
+          properties: {
+            toRoom: { type: 'string', description: 'The plan room it leads to (exact name), or "okänt"' },
+            kind: { enum: ['door', 'passage', 'glass_partition', 'balcony_door'] },
+            where: { type: 'string', description: 'Swedish, where it sits as seen in the photo ("till vänster om glaspartiet")' },
+          },
+          required: ['toRoom', 'kind', 'where'],
+        },
+      },
       questions: { type: 'array', items: { type: 'string' }, description: 'What to ask the owner, in Swedish, for what a photo cannot tell: a near-white that may be off-white, a material under the surface (wool or synthetic carpet), two rooms that look alike, whether two walls in different light are the same paint.' },
     },
-    required: ['room', 'floor', 'walls', 'ceiling', 'worktop', 'cabinetFronts', 'items', 'questions'],
+    required: ['room', 'floor', 'walls', 'ceiling', 'worktop', 'cabinetFronts', 'items', 'connections', 'questions'],
   },
 };
 
@@ -117,6 +130,7 @@ For ONE photo, say which plan room it is taken in and describe what the planner 
 - Match the room by what it holds and its size, not by its name: plan names are often just "Rum 2".
 - Colours: give the colour the surface really has, correcting for warm lamps, daylight and shadow. A photo cannot tell white from a subtle off-white or two close tones apart: then set certainty "guess" and ask.
 - Things: use the library id when the library has that thing; "none" when it does not (a TV on the wall, a rug, a curtain). Mark loose stuff as clutter: a twin holds what stays when you move the boxes out.
+- Openings: list every door, open passage, interior glass partition and balcony door the photo shows, and which room it leads to, so the owner can walk through the whole home in the planner.
 - Never guess measurements. Ask, in Swedish, only what changes the drawing.`;
 
 async function toJpeg(file) {
@@ -302,7 +316,24 @@ for (const [room, t] of Object.entries(facit.rooms)) {
   lines.push(...row);
 }
 
-// 3. The same paint in two rooms.
+// 3. The ways between rooms: each facit connection, found by any photo taken in one of its two rooms.
+if (facit.connections) {
+  lines.push('\n## Förbindelser mellan rum');
+  const said = Object.entries(answers).flatMap(([id, a]) => {
+    const here = [facit.photos[id]].flat()[0];
+    return (a?.connections ?? []).map((c) => ({ id, from: here, to: c.toRoom, kind: c.kind, where: c.where }));
+  });
+  const same = (a, b) => a === b || ((a === 'Rum 1' || a === 'RUM 3') && (b === 'Rum 1' || b === 'RUM 3'));
+  for (const c of facit.connections.list) {
+    const hit = said.find((s) => s.kind === c.kind && ((same(s.from, c.rooms[0]) && same(s.to, c.rooms[1])) || (same(s.from, c.rooms[1]) && same(s.to, c.rooms[0]))));
+    const kindOnly = !hit && said.find((s) => s.kind === c.kind && (same(s.from, c.rooms[0]) || same(s.from, c.rooms[1])));
+    mark('förbindelser hittade', !!hit);
+    if (!c.drawn) mark('förbindelser som saknas i ritningen hittade', !!hit);
+    lines.push(`  ${hit ? '✔' : '✖'} ${c.rooms.join(' ↔ ')} ${c.kind}${c.drawn ? '' : ' (saknas i ritningen)'}${hit ? `: ${hit.id} "${hit.where}"` : kindOnly ? `: sedd som ${kindOnly.kind} mot "${kindOnly.to}" (${kindOnly.id})` : ''}`);
+  }
+}
+
+// 4. The same paint in two rooms.
 for (const [room, t] of Object.entries(facit.rooms)) {
   if (!t.walls.sameAs || room > t.walls.sameAs || !wallsOf[room] || !wallsOf[t.walls.sameAs]) continue;
   const d = dE(wallsOf[room], wallsOf[t.walls.sameAs]);
