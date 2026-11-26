@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: andrej-varje-pixel-och-ritningen-som-guide-2026-11-19
-status: doing
+status: todo
 priority: P1
 tags: [worker, reflektion, omdomesmodellen-forst, carl-request, pelare-smart]
 created: 2026-11-19
 updated: 2026-11-19
-owner: renofine-40 [b1783d]
-claimed: 2026-11-23 13:53
 ---
 ## Andrejs sida: vad hjälper varje pixel, och ska ritningen visa instruktionerna där de hör hemma?
-Rör: src/components/worker (RoomSheetPicture, RoomObjectViews, ZoomPanSvg, wallAlongRoom), export/SheetSvg.tsx, supabase/functions/get-worker-data, BACKLOG.md
 
 Carl 19 nov, när han provade Andrejs sida på localhost (Blindtest A, Piotr):
 
@@ -93,6 +90,10 @@ startsidans kort punkt 1–7; Carl bad uttryckligen om ett demo som är tydligt 
 Ännu ej gjort: "Arbetet"-rutan döljs inte än när den bara är utfyllnad (bara statusraden byggd).
 
 👤 Andrej ska se var saken sitter och vad han ska göra, utan att läsa en ruta som bara säger "se ritningen".
+
+### Läge 2026-11-26
+Punkt 2 live 23 nov (rumsbilden, siffror som öppnar lappen, get-worker-data deployad). Kvar: (1) blind granskning med Erik-länken på demot: 'vilken vägg ska du måla?' från första skärmen; token bf312e44… går ut 7 dec, stäng den efter granskningen. (2) dölj rutan Arbetet när den bara är utfyllnad.
+
 
 ---
 id: startsidan-ritningen-star-kvar-2026-11-18
