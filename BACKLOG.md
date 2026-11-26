@@ -18828,13 +18828,16 @@ Inte byggt (genomlysningen). definitions/custom.ts har bara BOARD_SHELF (en skiv
 
 ---
 id: furniture-focus-mode-2026-11-23
-status: todo
+status: doing
 priority: P3
 tags: [floorplanner, objekt, snickeri, 3d, väggvy, pelare-smart, carl-request]
 created: 2026-11-23
 updated: 2026-11-23
+owner: renofine-61 [42815f]
+claimed: 2026-11-26 09:18
 ---
 ## Möbelläget: rita en möbel av skivor i fokus, se den i rummet
+Rör: src/components/floormap (nytt: furniture/, kopplingar i editor/details), i18n locales, BACKLOG.md
 
 Carl 23 nov: vill skissa ett eget nattduksbord bredvid sängen (restbitar ekfanér på MDF: två sidor som ben,
 hyllplan som binder ihop, bakstycke), dra i mått från olika håll, vrida och se möbeln för sig, och sedan se den
@@ -18895,6 +18898,74 @@ kräver en ny tabell med RLS (ägaren läser och skriver sina egna). Kodläst 26
 mitt i tjockleken) och en borrsida per del. Förlaga, handgjord för Carls nattduksbord: `Nattduksbord - borrschema.html`
 i `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Nattduksbord/`. Skivor har redan genomgående hål
 (`BoardHole`, rund/fyrkant, ø68), men inga hål med djup i kanterna.
+
+
+---
+id: object-move-too-easy-3d-2026-11-26
+status: todo
+priority: P2
+tags: [floorplanner, 3d, objekt, pelare-basal, carl-request]
+created: 2026-11-26
+updated: 2026-11-26
+---
+## Objekt flyttas för lätt i 3D och hamnar inne i varandra; piltangenter saknas där
+
+Carl 26 nov (skärmbild: Skivan inne i sängen i 3D, Furusundsgatan 14): "man råkar ofta flytta runt objekt lite för
+enkelt … nu är mitt skåp låst inne i sängen? vill ha fri rörlighet även i 3d, men tycker objekt flyttas och fastnar
+lite för enkelt". Frågar också om piltangenterna kan flytta det markerade försiktigt.
+
+**Kodläst 26 nov:** `3d/hooks/useObjectDrag.ts` flyttar VILKET objekt som helst som pekaren trycks ner på och rörs
+mer än 4 px (`CLICK_SLOP_PX`), även ett omarkerat: ett försök att vrida kameran som börjar på ett objekt flyttar det.
+Fästet (kant 60 mm, vägg 150/250 mm) känner inga krockar, så ett objekt kan släppas inne i ett annat. Planen har
+redan pilar (10 mm, Shift 100) i `SelectTool.ts`; 3D har inga (pilar = gå, bara i Gå runt).
+
+**Action (omdömesmodellens förslag, väntar på Carls ja):**
+1. I 3D flyttas bara det som redan är markerat: första klicket markerar, ett drag på ett omarkerat objekt vrider kameran.
+2. Ett objekt blir aldrig stående inne i ett annat: krockar lådorna (plan OCH höjd, så en topp får ligga på sina sidor
+   och en hylla får hänga över sängen) glider det till närmaste fria läge kant i kant. Cmd/Ctrl = fritt, som i dag.
+3. Piltangenter i 3D flyttar det markerade 10 mm (Shift 100, Alt 1) längs golvets axel närmast kamerans höger/framåt.
+   Samma Alt = 1 mm i planen. Zoom ligger kvar på scroll.
+**Goal:** Carl vrider och tittar i 3D utan att något flyttar sig, och finjusterar med pilarna i stället för musen.
+**Evidence:** sedd (skärmbilden, koden ovan). Att markera-först räcker är min bedömning.
+**Measure:** en veckas ritande utan "oj, den flyttade sig"; inget objekt inne i ett annat i Furusundsgatan.
+**Plan B:** flyttas saker ändå av misstag: ett lås per objekt i raden ("Lås på plats"), `locked` finns redan på formen.
+
+
+---
+id: photos-fill-the-room-2026-11-26
+status: todo
+priority: P2
+tags: [floorplanner, import, ai, 3d, väggvy, pelare-smart, pelare-visuell, carl-request, reflektion]
+created: 2026-11-26
+updated: 2026-11-26
+---
+## Foton fyller rummet: väggfärg, tak, golv och möbler ur mobilbilder, som förslag att bekräfta
+
+Carl 26 nov: den egna ritningen är inte snygg att titta på. Kan AI tolka mobilfoton av miljön (möbler, inredning,
+färg på tak, skåp, golv med mönster, väggfärg) så att plan, väggvy och 3D liknar verkligheten, en digital tvilling?
+För den som redan ritat en grovskiss, kanske även från noll, med motfrågor som i ritningsimporten och val per möbel
+(ta med / hoppa över). Allt AI gör ska gå att göra för hand, byggas parallellt, och sedan gå via MCP.
+
+**Omdömesmodellens förslag 26 nov (väntar på Carls ja):** börja med ETT redan ritat rum och bara det fotot kan säga säkert.
+1. **Steg 1, ytorna:** 2–4 foton av ett ritat rum ger förslag på väggfärg per vägg, takfärg, golvets material, mönster
+   och läggriktning, snickeriernas kulör. Varje förslag är en rad med bildutsnittet bredvid: Ta med / Hoppa över / Ändra.
+   Fälten finns redan (`wallPaint`, `surfaceTint`, `surfacePattern`, golvläge, zoner, tak), så importen skriver bara
+   det man kan ställa in för hand. Färg ur foto är ungefärlig (ljuset): raden säger "ungefär", aldrig en NCS-kod som fakta.
+2. **Steg 2, möblerna:** fotot ger en lista ("dubbelsäng, garderob 3 dörrar, nattduksbord") matchad mot biblioteket,
+   med bibliotekets mått och en fråga om vilken vägg den står mot. Inga mått eller lägen ur fotot: ett vanligt foto
+   ger inte millimetrar, och en möbel på fel plats är värre än en möbel man ställer ut själv.
+3. **Inte nu, från noll:** rummets form ur foton kräver djupdata (telefonens LiDAR, en egen app). Ritningsimporten
+   och att rita för hand är vägen in tills dess.
+**Det som fattas i verktyget visar sig i första provet** och blir egna manuella kort (t.ex. ett möbelobjekt som saknas,
+en kulör på skåp, ett golvmönster). Kommandona är redan den programmatiska ytan (`commands.ts`), så samma förslag går
+via MCP utan ny mekanik. Fotoreal rendering är fortsatt inte målet (beslut 13 okt): tvillingen är rätt data, ritad i husets linjer.
+
+**Action:** foton av ett ritat rum blir förslag på ytor och möbler som bekräftas rad för rad.
+**Goal:** Carls sovrum ser ut som hans sovrum i väggvy och 3D efter fyra foton och två minuters bekräftande.
+**Evidence:** antagande. Att modellen läser material och möbeltyp ur foto är troligt; hur ofta kulören blir rätt är omätt.
+**Measure:** före bygget: 10 foton ur Carls lägenhet genom modellen, räkna rätt material/möbeltyp/kulörton (mät signalen före grinden).
+**Plan B:** under ~80 % rätt på ytorna: bara möbellistan byggs, ytorna väljs för hand ur en snabbare palett.
+**Förslag först:** importvyn ritas på canvasen innan kod. **Väntar på Carl:** ja till steg 1 + mätningen, och vilka foton.
 
 
 ---
