@@ -19051,6 +19051,13 @@ och färg, tolkade färger först, Klart-läge. Kvar som designfrågor, i Carls 
   rummet det tas i (prompt + grind) · § 4 luckraden heter efter skåpen som finns · § 6 slutet visar hela planen, 3D när
   allt är ifyllt och Carl sett 3D · § 7 står kvar · § 8 klart.
 Ordning för arbetshästen: push → § 5+9 → § 10 → § 3, 4 → § 2, 6 (canvas först) → § 1, 7 → § 11 steg 1.
+**Byggt 27 nov (arbetshästen), lokalt, ej pushat:** § 5+9 möblerna till rummets lista (Ställ ut / Stryk, 2a2cbfab).
+§ 10 på Gotlandsgatan genom appens riktiga väg (bokstäverna lästes redan rätt; dokumentet rättat): ytterdörren hålls
+stängd medan rummen växer (kapprum 1,9 → 4,4 m²; korpusen fönster 53 → 73 %, dörrar 70 → 72 %, rum oförändrat),
+spis ur plattornas ringar, wc bredvid ett handfat med avlopp (bara badrum, wc-storlek), dubbletter i kedja slås ihop,
+bokstav utan ruta blir en sak (hall-G), svart hörn utanför rummen är vägg (ingen murstock), lång ruta med diskho/spis
+= köksbänk. Kvar ur § 10: kontroll (c) antal per sort som fråga i Se över ritningen; Gotlandsgatan som facit i korpusen
+(bilden är mäklarens, ligger utanför repot). Probe-testet och bilden: scratchpad, inte repot.
 
 ---
 id: import-whole-room-zone-2026-11-26
