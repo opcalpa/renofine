@@ -55,7 +55,11 @@
     "selectMenu": "Markera",
     "phaseMenu": "Befintligt, rivs eller nytt",
     "orderMenu": "Ordning: främst eller bakerst",
-    "wallToward": "Vägg mot {{rooms}}"
+    "wallToward": "Vägg mot {{rooms}}",
+    "splitWall": "Dela väggen här",
+    "splitWallAtTee": "Dela väggen här, vid tvärväggen",
+    "splitWallOpening": "Dela väggen: inte genom en dörr eller ett fönster. Klicka bredvid.",
+    "splitWallUndo": "Dela väggen"
   },
   "templates": {
     "tabLabel": "Mallar",

@@ -55,7 +55,11 @@
     "selectMenu": "Select",
     "phaseMenu": "Existing, demolish or new",
     "orderMenu": "Order: front or back",
-    "wallToward": "Wall along {{rooms}}"
+    "wallToward": "Wall along {{rooms}}",
+    "splitWall": "Split the wall here",
+    "splitWallAtTee": "Split the wall here, at the cross wall",
+    "splitWallOpening": "Split the wall: not through a door or window. Click beside it.",
+    "splitWallUndo": "Split the wall"
   },
   "templates": {
     "tabLabel": "Templates",

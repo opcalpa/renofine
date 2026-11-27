@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Stage, Layer, Rect, Line, Text as KonvaText, Group, Path, Circle as KonvaCircle } from 'react-konva';
 import Konva from 'konva';
-import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, Ruler, Undo2, Redo2 } from 'lucide-react';
+import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, Ruler, Undo2, Redo2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -3934,28 +3934,20 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           embedded={embedded}
         />
 
-        {/* Right-click context menu */}
-        {showContextMenu && (
+        {/* Right-click: the arrange choices for a multi-selection. Nothing else yet, so no menu at all for one object
+            (Carl 27 nov: a menu with only Avbryt promised something that was not there; beslut verktyg-och-objektmeny § 5). */}
+        {showContextMenu && elevSel.multiIds.includes(showContextMenu.objectId) && (
           <div
             className="fixed bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-[300] min-w-[240px]"
             style={{ left: showContextMenu.x, top: showContextMenu.y }}
             onClick={(e) => e.stopPropagation()}
           >
-            {elevSel.multiIds.includes(showContextMenu.objectId) && (
-              <div className="px-1">
-                <ArrangeMenuItems
-                  itemClass="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100"
-                  onDone={() => setShowContextMenu(null)}
-                />
-              </div>
-            )}
-            <button
-              className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2 text-gray-500"
-              onClick={() => setShowContextMenu(null)}
-            >
-              <X className="h-4 w-4" />
-              {t('common.cancel', 'Avbryt')}
-            </button>
+            <div className="px-1">
+              <ArrangeMenuItems
+                itemClass="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100"
+                onDone={() => setShowContextMenu(null)}
+              />
+            </div>
           </div>
         )}
 

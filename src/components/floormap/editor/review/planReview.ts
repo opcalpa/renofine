@@ -388,6 +388,8 @@ function rowPairs(shapes: FloorMapShape[], planId: string | null, alike: boolean
       const a = walls[i], b = walls[j];
       const touch = endsOf(a).some((e) => endsOf(b).some((f) => dist(e.at, f.at) < JOINED_WORLD));
       if (!touch || whyNotMergeable(a, b, STRAIGHT_ON_MM)) continue;
+      // Cut by hand (Dela väggen här): two walls because you said so, never offered back as one.
+      if (a.metadata?.cutByHand && b.metadata?.cutByHand) continue;
       const conflict = mergeConflict(a, b);
       if (!!(conflict.thickness || conflict.height) === alike) continue;
       out.push([a, b]);

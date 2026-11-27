@@ -247,3 +247,39 @@ export function splitWallPatches(
   }
   return { patches, pieces };
 }
+
+/** A cut by hand lands on a T this close to the click. */
+const TEE_PULL_MM = 150;
+/** Elsewhere on whole 50 mm from the wall's start. */
+const HAND_STEP_MM = 50;
+
+/** Where "Dela väggen här" cuts the wall, or why it does not (beslut verktyg-och-objektmeny § 2). */
+export type HandCut = { t: number; tee: boolean } | { blocked: 'opening' | 'end' };
+
+/**
+ * The cut for a click on the wall: onto a T within 150 mm, else whole 50 mm along the wall; never through a door or
+ * window, never leaving a piece shorter than 150 mm.
+ */
+export function handCutAt(wall: FloorMapShape, shapes: FloorMapShape[], planId: string | null, at: { x: number; y: number }): HandCut {
+  const c = lineOf(wall);
+  if (!c) return { blocked: 'end' };
+  const dx = c.x2 - c.x1;
+  const dy = c.y2 - c.y1;
+  const L = Math.hypot(dx, dy);
+  if (L === 0) return { blocked: 'end' };
+  const Lmm = worldToMm(L);
+  const clickMm = worldToMm(((at.x - c.x1) * dx + (at.y - c.y1) * dy) / L);
+  const tee = cutPoints(wall, shapes, planId)
+    .map((p) => p.t * Lmm)
+    .filter((mm) => Math.abs(mm - clickMm) <= TEE_PULL_MM)
+    .sort((a, b) => Math.abs(a - clickMm) - Math.abs(b - clickMm))[0];
+  const mm = tee ?? Math.round(clickMm / HAND_STEP_MM) * HAND_STEP_MM;
+  if (mm < MIN_PIECE_MM || mm > Lmm - MIN_PIECE_MM) return { blocked: 'end' };
+  for (const o of shapes) {
+    if (o.type !== 'opening' || o.parentWallId !== wall.id) continue;
+    const centre = (o.positionOnWall ?? 0.5) * Lmm;
+    const half = ((o.metadata?.widthMM as number | undefined) ?? 900) / 2;
+    if (Math.abs(mm - centre) < half) return { blocked: 'opening' };
+  }
+  return { t: mm / Lmm, tee: tee !== undefined };
+}

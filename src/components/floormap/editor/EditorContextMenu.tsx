@@ -19,6 +19,7 @@ import { ChainMissing, chainLabel, chainOf, selectChain } from './SelectChainAct
 import { mergeableRooms } from './geometry/mergeRooms';
 import {
   Layers,
+  Scissors,
   ChevronRight,
   Bookmark,
   AppWindow,
@@ -68,7 +69,8 @@ import { similarShapeIds } from './core/selectSimilar';
 import { nearestRoomCorner, wallCornerTargets } from './geometry/wallCornerTargets';
 import { PhaseMenuItems } from './PhaseQuickActions';
 import { isPhaseable } from './phase';
-import { listNames, wallPartAt, wallRoomNames } from './geometry/wallSplit';
+import { handCutAt, listNames, wallPartAt, wallRoomNames } from './geometry/wallSplit';
+import { splitWallByHand } from './wallHandCut';
 
 interface EditorContextMenuProps {
   x: number;
@@ -132,6 +134,17 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
     () => (singleWall && worldAt ? wallPartAt(selected[0], shapes, useFloorMapStore.getState().currentPlanId, worldAt) : null),
     [singleWall, selected, shapes, worldAt]
   );
+  // Dela väggen här: the click is the place (beslut verktyg-och-objektmeny § 2).
+  const handCut = useMemo(
+    () => (singleWall && worldAt ? handCutAt(selected[0], shapes, useFloorMapStore.getState().currentPlanId, worldAt) : null),
+    [singleWall, selected, shapes, worldAt]
+  );
+  const clickT = useMemo(() => {
+    const c = singleWall ? (selected[0].coordinates as { x1: number; y1: number; x2: number; y2: number }) : null;
+    if (!c || !worldAt) return 0;
+    const dx = c.x2 - c.x1, dy = c.y2 - c.y1;
+    return ((worldAt.x - c.x1) * dx + (worldAt.y - c.y1) * dy) / (dx * dx + dy * dy || 1);
+  }, [singleWall, selected, worldAt]);
   const canTransform = selected.some((s) => s.type !== 'opening' && s.type !== 'image');
   const canReorder = selected.some((s) => s.type !== 'room');
   const singleObject = selected.length === 1 && !!getObjectDef(selected[0]);
@@ -460,6 +473,18 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               <PanelTop className="h-4 w-4" />
               {t('floormap.selection.wallView', 'Väggvy')}
             </button>
+          )}
+          {handCut && 't' in handCut && (
+            <button className={ITEM_CLASS} data-testid="context-split-wall" onClick={run(() => splitWallByHand(selected[0].id, handCut.t, clickT))}>
+              <Scissors className="h-4 w-4" />
+              {handCut.tee ? t('contextMenu.splitWallAtTee', 'Dela väggen här, vid tvärväggen') : t('contextMenu.splitWall', 'Dela väggen här')}
+            </button>
+          )}
+          {handCut && 'blocked' in handCut && handCut.blocked === 'opening' && (
+            <div className={`${ITEM_CLASS} cursor-default text-gray-400 hover:bg-transparent`} data-testid="context-split-wall-blocked">
+              <Scissors className="h-4 w-4" />
+              {t('contextMenu.splitWallOpening', 'Dela väggen: inte genom en dörr eller ett fönster. Klicka bredvid.')}
+            </div>
           )}
           {(singleWall || singleRoom) && (
             <button className={ITEM_CLASS} data-testid="context-rescale-plan" onClick={setTool('calibrate')}>
