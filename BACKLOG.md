@@ -67,6 +67,9 @@ Tre visningar i rad (Väggvy, 3D, Gå runt) kan vara en grupp "Visa rummet". Ing
    stryks valet för rum.
 7. **Samma mönster för vägg, objekt och öppning** (⋯ = högerklick, menyn bara om saken) tas som eget kort när rummet är
    provat. Rita rummet först.
+**Ritat 27 nov (arbetshästen):** artboard "Rummets meny, dator" på https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-RumMeny
+(klickbar: ⋯ fäller menyn, Visa rummet och Ändra fälls ut). Väntar på Carls ja till ritningen, sedan bygget.
+Byggt redan samma dag (fotoflödet): ett markerat rum gäller när fotona läggs in via Lägg in (Byt rum, fråga vid oenighet).
 
 ---
 id: andrej-varje-pixel-och-ritningen-som-guide-2026-11-19
