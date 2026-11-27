@@ -11882,14 +11882,26 @@
     "waitingShort_other": "{{count}} rum med lästa foton",
     "today": "{{kind}} · i dag {{was}}",
     "anotherColor": "en annan färg",
-    "sameAsRoom": "Stämmer redan med ritningen: {{names}}",
     "nothingNew": "Inget nytt, gå vidare",
     "roomDoneListed_one": "{{done}} saker ifyllda. 1 möbel väntar i rummets lista: ställ ut den på datorn, där den står.",
     "roomDoneListed_other": "{{done}} saker ifyllda. {{count}} möbler väntar i rummets lista: ställ ut dem på datorn, där de står.",
     "roomDoneFilled": "{{count}} saker ifyllda i ritningen.",
     "seenThings": "Sågs i fotona, att ställa ut där de står:",
     "setOut": "Ställ ut (klicka i planen där den står)",
-    "strike": "Stryk"
+    "strike": "Stryk",
+    "sameRow": "{{kind}} · stämmer redan",
+    "sameAsWalls": "Samma som väggarna",
+    "sameAsFloor": "Samma som golvet",
+    "addPaint": "Väggfärg",
+    "addTiles": "Kakel eller mosaik på väggarna",
+    "why": {
+      "marked": "Du markerade rummet",
+      "placed": "Fotona hör till rummet du valde",
+      "photos": "Så ser det ut på fotona",
+      "chosen": "Du valde rummet"
+    },
+    "changeRoom": "Byt rum",
+    "whichRoomMarked": "Du markerade {{marked}}. Fotona ser ut som {{seen}}."
   },
   "addSheet": {
     "title": "Lägg in",

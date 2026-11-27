@@ -224,12 +224,18 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     rememberLeftOut([...reading.sheets.filter((s) => !s.goesIn).map((s) => ({ name: s.name, why: s.why, what: sheetWhat(t, s, reading.baseRooms) })), ...notYet]);
   };
   const closeFolder = useCallback(() => useDrawingHandoff.getState().closeFolder(), []);
+  // A room marked on the plan is where photos go, unless they plainly show another (Carl 27 nov).
+  const markedRoom = () => {
+    const { shapes, selectedShapeIds } = useFloorMapStore.getState();
+    const name = selectedShapeIds.length === 1 ? shapes.find((s) => s.id === selectedShapeIds[0] && s.type === 'room')?.name?.trim() : undefined;
+    return name ? { room: name, roomSoft: true } : undefined;
+  };
   // Lägg in: only drawings go the road they always went; photos, receipts or a camera photo open the sheet.
   const routeAdded = async (files: File[], asDrawings: () => void) => {
     const { sorted } = await sortAdded(files);
     if (onlyDrawings(sorted)) return asDrawings();
     onOpenChange(false);
-    useAddStore.getState().open(sorted);
+    useAddStore.getState().open(sorted, markedRoom());
   };
 
   // Stable: the reader restarts its reading when this changes, and the camera now moves while it is open.
@@ -257,7 +263,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
             return;
           }
           onOpenChange(false);
-          useAddStore.getState().open(files.map((file) => ({ file, kind })));
+          useAddStore.getState().open(files.map((file) => ({ file, kind })), markedRoom());
           useAddStore.getState().commit();
         }}
         description={t(

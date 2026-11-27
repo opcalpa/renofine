@@ -13,10 +13,12 @@ interface AddState {
   /** Where on the plan the files were let go (a drawing lands there), and the room they fell on. */
   at?: { x: number; y: number };
   room?: string;
+  /** The room is the one marked on the plan, not the one the files fell on: the photos may still say otherwise. */
+  roomSoft?: boolean;
   /** Photos handed to Foton fyller rummet; drawings wait until it closes, so two dialogs never stack. */
-  photos: { files: File[]; room?: string } | null;
+  photos: { files: File[]; room?: string; roomSoft?: boolean } | null;
   laterDrawings: File[];
-  open: (sorted: AddedFile[], where?: { at?: { x: number; y: number }; room?: string }) => void;
+  open: (sorted: AddedFile[], where?: { at?: { x: number; y: number }; room?: string; roomSoft?: boolean }) => void;
   setSorted: (sorted: AddedFile[]) => void;
   close: () => void;
   /** Lägg in N: each heap to its road. */
@@ -33,11 +35,11 @@ export const useAddStore = create<AddState>((set, get) => ({
   sorted: null,
   photos: null,
   laterDrawings: [],
-  open: (sorted, where) => set({ sorted, at: where?.at, room: where?.room }),
+  open: (sorted, where) => set({ sorted, at: where?.at, room: where?.room, roomSoft: where?.roomSoft }),
   setSorted: (sorted) => set({ sorted }),
   close: () => set({ sorted: null }),
   commit: () => {
-    const { sorted, at, room } = get();
+    const { sorted, at, room, roomSoft } = get();
     if (!sorted) return;
     const of = (k: AddedFile['kind']) => sorted.filter((f) => f.kind === k).map((f) => f.file);
     const drawings = of('drawing');
@@ -49,7 +51,7 @@ export const useAddStore = create<AddState>((set, get) => ({
       useRenaidaStore.getState().setPendingShareFiles(receipts);
       useRenaidaStore.getState().setPanelOpen(true);
     }
-    if (photos.length) set({ photos: { files: photos, room }, laterDrawings: drawings });
+    if (photos.length) set({ photos: { files: photos, room, roomSoft }, laterDrawings: drawings });
     else handDrawings(drawings, at);
   },
   openPhotos: (files, room) => set({ photos: { files, room } }),

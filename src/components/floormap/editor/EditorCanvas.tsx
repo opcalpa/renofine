@@ -58,6 +58,7 @@ import { HIDE_KEYS } from './planLayers';
 import { LegacyShapesLayer } from './render/LegacyShapesLayer';
 import { RoomVertexGrips } from './render/RoomVertexGrips';
 import { RoomSelectionOutline } from './render/RoomSelectionOutline';
+import { PhotoLookLayer } from './render/PhotoLookLayer';
 import { KeyboardShortcutsDialog } from './KeyboardShortcutsDialog';
 import { ObjectsLayer } from './render/ObjectsLayer';
 import { OpeningsLayer } from './render/OpeningsLayer';
@@ -881,6 +882,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
             dimensionReference={projectSettings.dimensionReference}
           />}
           <RevisionCloudsLayer zoom={viewState.zoom} />
+          <PhotoLookLayer shapes={shapes} zoom={viewState.zoom} />
           <OverlayLayer zoom={viewState.zoom} />
         </Layer>
       </Stage>

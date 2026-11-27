@@ -51,3 +51,17 @@ export function waitingPhotos(): { rooms: number; files: File[]; room?: string }
   const w = usePhotoSession.getState().waiting;
   return w ? { rooms: w.groups.length, files: w.groups.flat(), room: w.room } : null;
 }
+
+/**
+ * What the rows being confirmed look like, for the plan (Carl 27 nov: wall tiles and paint only show in the wall
+ * view and 3D, so a ticked wall row changed nothing he could see). Shown while the rows are confirmed, gone at Klart.
+ */
+export interface PhotoLook {
+  roomId: string;
+  walls: string | null;
+}
+
+export const usePhotoLook = create<{ look: PhotoLook | null; setLook: (look: PhotoLook | null) => void }>((set) => ({
+  look: null,
+  setLook: (look) => set({ look }),
+}));

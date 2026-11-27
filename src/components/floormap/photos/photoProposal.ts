@@ -32,6 +32,8 @@ export interface PhotoRow {
   count?: number;
   /** Ta med, by default for what belongs in a twin. */
   keep: boolean;
+  /** The plan already shows it as the photos saw it: unticked, said as already there, still a row to change. */
+  same?: boolean;
   /** What the room holds there today, when the row would change it: said beside the row, never overwritten unseen. */
   before?: { label?: string; hex?: string | null };
   /** The owner changed it (Ändra) or added it (Lägg till något vi missade). */

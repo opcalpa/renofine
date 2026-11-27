@@ -11882,14 +11882,26 @@
     "waitingShort_other": "{{count}} rooms with read photos",
     "today": "{{kind}} · today {{was}}",
     "anotherColor": "another colour",
-    "sameAsRoom": "Already matches the drawing: {{names}}",
     "nothingNew": "Nothing new, go on",
     "roomDoneListed_one": "{{done}} things filled in. 1 piece of furniture waits in the room's list: set it out on a computer, where it stands.",
     "roomDoneListed_other": "{{done}} things filled in. {{count}} pieces of furniture wait in the room's list: set them out on a computer, where they stand.",
     "roomDoneFilled": "{{count}} things filled in on the drawing.",
     "seenThings": "Seen in the photos, to set out where they stand:",
     "setOut": "Set out (click in the plan where it stands)",
-    "strike": "Strike"
+    "strike": "Strike",
+    "sameRow": "{{kind}} · already matches",
+    "sameAsWalls": "Same as the walls",
+    "sameAsFloor": "Same as the floor",
+    "addPaint": "Wall paint",
+    "addTiles": "Tiles or mosaic on the walls",
+    "why": {
+      "marked": "You marked the room",
+      "placed": "The photos belong to the room you chose",
+      "photos": "That is what the photos show",
+      "chosen": "You chose the room"
+    },
+    "changeRoom": "Change room",
+    "whichRoomMarked": "You marked {{marked}}. The photos look like {{seen}}."
   },
   "addSheet": {
     "title": "Add",

@@ -155,7 +155,7 @@ export function AddSheetHost() {
       <AddSheet />
       {photos && (
         <Suspense fallback={null}>
-          <RoomPhotosFlow onClose={() => useAddStore.getState().closePhotos()} presetRoom={photos.room} initialFiles={photos.files} />
+          <RoomPhotosFlow onClose={() => useAddStore.getState().closePhotos()} presetRoom={photos.room} roomSoft={photos.roomSoft} initialFiles={photos.files} />
         </Suspense>
       )}
     </>

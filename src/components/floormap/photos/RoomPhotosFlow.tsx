@@ -21,7 +21,7 @@ import { showFinding } from '../editor/review/reviewActions';
 import type { Finding } from '../editor/review/planReview';
 import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
 import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview } from './applyPhotoProposal';
-import { usePhotoSession, waitingPhotos } from './photoSession';
+import { usePhotoLook, usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
 import { corrections, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
@@ -54,7 +54,7 @@ function groupByRoom(pairs: PhotoGroup['pairs'], names: string[]): PhotoGroup[] 
   return [...groups.values()].sort((a, b) => (a.room === null ? 1 : b.room === null ? -1 : names.indexOf(a.room) - names.indexOf(b.room)));
 }
 
-export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { onClose: () => void; presetRoom?: string; initialFiles?: File[] }) {
+export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roomSoft, initialFiles }: { onClose: () => void; presetRoom?: string; roomSoft?: boolean; initialFiles?: File[] }) {
   const { t } = useTranslation();
   // Out of the card: what is not yet confirmed leaves the plan, and rooms whose photos are read but not gone
   // through wait, one tap from where you were (Carl 26 nov: a tap back too early lost the whole reading).
@@ -76,6 +76,10 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
   const [answers, setAnswers] = useState<RoomPhotoAnswer[]>([]);
   const [proposal, setProposal] = useState<RoomProposal | null>(null);
   const [roomName, setRoomName] = useState<string | null>(null);
+  // Why the photos go to this room, said above the rows with Byt rum beside it (Carl 27 nov: he did not know it guessed).
+  const [roomWhy, setRoomWhy] = useState<'marked' | 'placed' | 'photos' | 'chosen'>('photos');
+  // The room the photos plainly show when another is marked: said in the question.
+  const [seenElsewhere, setSeenElsewhere] = useState<string | null>(null);
   const [rows, setRowsState] = useState<PhotoRow[]>([]);
   // The rows as the last tap left them: the last answer and the drawing happen in the same tap.
   const rowsRef = useRef<PhotoRow[]>([]);
@@ -84,7 +88,6 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
     setRowsState(rowsRef.current);
   };
   const [connQs, setConnQs] = useState<SeenConnection[]>([]);
-  const [sameAsRoom, setSameAsRoom] = useState<PhotoRow['kind'][]>([]);
   const remindersRef = useRef<SeenConnection[]>([]);
   const [qi, setQi] = useState(0);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -108,9 +111,8 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
     // "Rum 4" says little: the room is framed and marked in the plan beside the card (Carl 26 nov).
     const room = name ? planRoomsForPhotos().find((r) => r.name?.trim() === name) : undefined;
     const held = againstTheRoom(p.rows, room);
-    setRows(held.rows);
-    setSameAsRoom(held.same);
-    setProposal({ ...p, rows: held.rows });
+    setRows(held);
+    setProposal({ ...p, rows: held });
     if (room) showFinding({ id: 'photos-room', kind: 'photos', shapeIds: [room.id], text: { key: '', fallback: '' } } as Finding);
     setQi(0);
     setStep('rows');
@@ -122,18 +124,30 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
   const [readFailed, setReadFailed] = useState(false);
 
   /** One room's photos: what the plan already holds there is not proposed again. */
+  // A marked room holds the photos of ONE room; photos that read as several rooms (a folder) go room by room instead.
+  const markIgnored = useRef(false);
   const openGroup = (group: PhotoGroup, rooms: FloorMapShape[]) => {
+    const presetRoom = markIgnored.current ? undefined : presetRoomProp;
     const names = rooms.map((r) => r.name!.trim());
     const read = group.pairs.map((p) => p.answer);
     setFiles(group.pairs.map((p) => p.file));
-    // Opened from a room's panel, or dropped on one, the room is known: the photos' guess is not asked.
-    const roomName0 = presetRoom ?? group.room ?? proposeRoom(read, {}, names).planRoom;
+    const seen = proposeRoom(read, {}, names);
+    // Marked on the plan: that room, unless the photos agree on another; then both are offered, the marked one first.
+    const disagrees = !!presetRoom && roomSoft && !!seen.planRoom && seen.planRoom !== presetRoom && !seen.questions.some((q) => q.kind === 'room');
+    // Dropped on a room or opened from its panel, the room is known: the photos' guess is not asked.
+    const roomName0 = presetRoom ?? group.room ?? seen.planRoom;
     const room = rooms.find((r) => r.name?.trim() === roomName0);
     const proposed = proposeRoom(read, room ? drawnCounts(room) : {}, names);
-    const p = presetRoom ? { ...proposed, planRoom: presetRoom, questions: proposed.questions.filter((q) => q.kind !== 'room') } : proposed;
+    const p = disagrees
+      ? { ...proposed, planRoom: presetRoom!, questions: [{ id: 'room', kind: 'room' as const, options: [presetRoom!, seen.planRoom!].map((r) => ({ label: r, value: r })) }, ...proposed.questions.filter((q) => q.kind !== 'room')] }
+      : presetRoom
+        ? { ...proposed, planRoom: presetRoom, questions: proposed.questions.filter((q) => q.kind !== 'room') }
+        : proposed;
     setAnswers(read);
     setProposal(p);
-    if (!presetRoom && p.questions.some((q) => q.kind === 'room')) {
+    setRoomWhy(presetRoom ? (roomSoft ? 'marked' : 'placed') : 'photos');
+    setSeenElsewhere(disagrees ? seen.planRoom : null);
+    if (p.questions.some((q) => q.kind === 'room')) {
       setRoomName(p.planRoom);
       setStep('room');
     } else startRows(p, p.planRoom);
@@ -165,7 +179,10 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
     }
     setReadFailed(false);
     if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
-    const groups = presetRoom ? [{ room: presetRoom, pairs }] : groupByRoom(pairs, rooms.map((r) => r.name!.trim()));
+    const byRoom = groupByRoom(pairs, rooms.map((r) => r.name!.trim()));
+    markIgnored.current = !!roomSoft && byRoom.filter((g) => g.room).length > 1;
+    const presetRoom = markIgnored.current ? undefined : presetRoomProp;
+    const groups = presetRoom ? [{ room: presetRoom, pairs }] : byRoom;
     usePhotoSession.getState().setWaiting({ groups: groups.map((g) => g.pairs.map((p) => p.file)), room: presetRoom });
     setQueue(groups.slice(1));
     openGroup(groups[0], rooms);
@@ -190,6 +207,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
 
   const pickRoom = (name: string) => {
     if (!proposal) return;
+    setRoomWhy('chosen');
     const room = roomShape(name);
     const p = proposeRoom(answers, room ? drawnCounts(room) : {}, planRooms.map((r) => r.name!.trim()));
     setProposal(p);
@@ -227,13 +245,24 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
   // What is being confirmed shows in the plan as it is confirmed: a row taken out leaves it, a floor changed
   // changes there. Before Klart it is a preview: back to the photos or out of the card, and the room is as it was.
   useEffect(() => {
-    if (step === 'done') return;
+    if (step === 'done') {
+      usePhotoLook.getState().setLook(null);
+      return;
+    }
     const room = step === 'rows' || step === 'q' ? roomShape(roomName) : undefined;
     if (room) previewPhotoRows(room, rows);
     else takeBackPhotoPreview();
+    // The walls show in the plan only in this moment: their finish is drawn in the wall view and 3D.
+    const kept = rowsToApply(rows);
+    const band = kept.find((r) => r.kind === 'tiles' && r.hex);
+    const paint = kept.find((r) => r.kind === 'walls' && r.hex);
+    usePhotoLook.getState().setLook(room && (band || paint) ? { roomId: room.id, walls: (band ?? paint)!.hex } : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, step, roomName, planRooms]);
-  useEffect(() => () => takeBackPhotoPreview(), []);
+  useEffect(() => () => {
+    takeBackPhotoPreview();
+    usePhotoLook.getState().setLook(null);
+  }, []);
 
   const questionCount = colorQuestions.length + connQs.length;
   const nextQuestion = () => (qi + 1 < questionCount ? setQi(qi + 1) : finishRoom());
@@ -263,7 +292,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
   const back = () => {
     if (sheet) return setSheet(null);
     // Handed over by Lägg in or the room panel: the first step's way back is out, to where you came from.
-    if (step === 'camera' && (initialFiles?.length || presetRoom)) return onClose();
+    if (step === 'camera' && (initialFiles?.length || presetRoomProp)) return onClose();
     if (step === 'room') return setStep('camera');
     if (step === 'rows') return setStep(roomQuestion ? 'room' : 'camera');
     if (step === 'q') {
@@ -275,11 +304,17 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
     }
   };
 
-  const patchRow = (id: string, patch: Partial<PhotoRow>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch, changed: true } : r)));
+  // Changing a row is wanting it: a row that was already there (unticked) is ticked by the change.
+  const patchRow = (id: string, patch: Partial<PhotoRow>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch, changed: true, keep: true } : r)));
   const toggleRow = (id: string) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, keep: !r.keep } : r)));
   const removeRow = (id: string) => {
     setRows((rs) => rs.filter((r) => r.id !== id));
     setSheet(null);
+  };
+  // A surface the photos did not see is added by hand, then chosen in the same sheet as a change (Carl 27 nov).
+  const addSurface = (row: PhotoRow) => {
+    setRows((rs) => [...rs, row]);
+    setSheet({ type: 'change', rowId: row.id });
   };
   const addThing = (libraryId: string) => {
     setRows((rs) => [...rs, { id: `added:${libraryId}:${rs.length}`, kind: 'item', label: libraryId, libraryId, count: 1, hex: null, colorName: null, keep: true, addedByUser: true }]);
@@ -320,6 +355,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
       item: r.addedByUser ? t('photos.kind.addedToList', 'Tillagd av dig · till rummets lista') : t('photos.kind.toList', 'Möbel · till rummets lista'),
     }[r.kind];
     if (r.changed && !r.addedByUser) return t('photos.changed', '{{kind}} · ändrad', { kind });
+    if (r.same && !r.keep) return t('photos.sameRow', '{{kind}} · stämmer redan', { kind });
     if (r.before) return t('photos.today', '{{kind}} · i dag {{was}}', { kind, was: r.before.label ?? t('photos.anotherColor', 'en annan färg') });
     return kind;
   };
@@ -327,13 +363,47 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
 
   const furniture = FURNITURE_OBJECTS.filter((d) => !search.trim() || t(d.nameKey, d.name).toLowerCase().includes(search.trim().toLowerCase()));
   const kept = rowsToApply(rows).length;
+  const has = (k: PhotoRow['kind']) => rows.some((r) => r.kind === k);
+  const blank = { label: '', hex: null, colorName: null, keep: false, addedByUser: true };
+  const missingSurfaces: { kind: string; label: string; row: PhotoRow }[] = [];
+  if (!has('floor')) missingSurfaces.push({ kind: 'floor', label: t('photos.kind.floor', 'Golv'), row: { ...blank, id: 'floor', kind: 'floor' } });
+  if (!has('walls')) missingSurfaces.push({ kind: 'walls', label: t('photos.addPaint', 'Väggfärg'), row: { ...blank, id: 'walls', kind: 'walls' } });
+  if (!has('tiles')) missingSurfaces.push({ kind: 'tiles', label: t('photos.addTiles', 'Kakel eller mosaik på väggarna'), row: { ...blank, id: 'tiles', kind: 'tiles', bandMaterial: 'tile', bandFull: true } });
+  if (!has('ceiling')) missingSurfaces.push({ kind: 'ceiling', label: t('photos.kind.ceiling', 'Tak'), row: { ...blank, id: 'ceiling', kind: 'ceiling' } });
   const dots: Step[] = ['camera', 'rows', 'q', 'done'];
   const at = dots.indexOf(step === 'reading' || step === 'room' ? 'camera' : step);
   const firstStep = step === 'camera' || step === 'reading' || step === 'done';
-  const backLeaves = !sheet && step === 'camera' && !!(initialFiles?.length || presetRoom);
+  const backLeaves = !sheet && step === 'camera' && !!(initialFiles?.length || presetRoomProp);
   const shownRoom = roomName ?? t('photos.thisRoom', 'Rummet');
   const changing = sheet?.type === 'change' ? rows.find((r) => r.id === sheet.rowId) : undefined;
   const q = colorQuestions[qi];
+  // The same tiles on floor and walls in one tap (Carl 27 nov: the bathroom's mosaic was read on the walls only).
+  const TILE_FOR_FLOOR: Record<string, string> = { mosaic: 'mosaik', tile: 'klinker' };
+  const BAND_FOR_FLOOR: Record<string, 'mosaic' | 'tile'> = { mosaik: 'mosaic', klinker: 'tile', kakel: 'tile' };
+  const sameAs = (() => {
+    if (!changing) return null;
+    if (changing.kind === 'floor') {
+      const band = rows.find((r) => r.kind === 'tiles' && r.bandMaterial && TILE_FOR_FLOOR[r.bandMaterial]);
+      if (!band) return null;
+      return {
+        title: t('photos.sameAsWalls', 'Samma som väggarna'),
+        what: rowWhat(band),
+        hex: band.hex,
+        patch: { floorMaterial: TILE_FOR_FLOOR[band.bandMaterial!], herringbone: false, hex: band.hex, colorName: band.colorName } as Partial<PhotoRow>,
+      };
+    }
+    if (changing.kind === 'tiles') {
+      const floor = rows.find((r) => r.kind === 'floor' && r.floorMaterial && BAND_FOR_FLOOR[r.floorMaterial]);
+      if (!floor) return null;
+      return {
+        title: t('photos.sameAsFloor', 'Samma som golvet'),
+        what: rowWhat(floor),
+        hex: floor.hex,
+        patch: { bandMaterial: BAND_FOR_FLOOR[floor.floorMaterial!], hex: floor.hex, colorName: floor.colorName } as Partial<PhotoRow>,
+      };
+    }
+    return null;
+  })();
   const qRow = q ? rows.find((r) => r.id === q.rowId) : undefined;
 
   // Over everything, the planner's top bar too: the flow has its own way back and out. On a desktop it is
@@ -343,7 +413,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
     <div className="fixed inset-0 z-[99] hidden bg-black/10 md:block" aria-hidden="true" />
     <div className="fixed inset-0 z-[100] flex flex-col bg-background md:inset-auto md:right-6 md:top-1/2 md:h-[min(760px,90vh)] md:w-[420px] md:-translate-y-1/2 md:overflow-hidden md:rounded-xl md:border md:shadow-xl" data-testid="room-photos-flow">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
-        <button type="button" onClick={back} aria-label={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : t('photos.back', 'Tillbaka')} title={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : undefined} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && !(step === 'camera' && (initialFiles?.length || presetRoom)) && 'invisible')} data-testid="room-photos-back">
+        <button type="button" onClick={back} aria-label={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : t('photos.back', 'Tillbaka')} title={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : undefined} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && !(step === 'camera' && (initialFiles?.length || presetRoomProp)) && 'invisible')} data-testid="room-photos-back">
           <ChevronLeft className="h-6 w-6" />
         </button>
         <span className="flex-1 truncate text-center text-sm font-medium">{step === 'camera' || step === 'reading' ? t('photos.title', 'Foton fyller rummet') : shownRoom}</span>
@@ -420,7 +490,11 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
         {step === 'room' && roomQuestion && (
           <>
             <h2 className="text-xl font-medium">{t('photos.whichRoom', 'Vilket rum är det här?')}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t('photos.whichRoomHint', 'Fotona passar flera rum i ritningen.')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {seenElsewhere
+                ? t('photos.whichRoomMarked', 'Du markerade {{marked}}. Fotona ser ut som {{seen}}.', { marked: roomName, seen: seenElsewhere })
+                : t('photos.whichRoomHint', 'Fotona passar flera rum i ritningen.')}
+            </p>
             {previews[0] && <img src={previews[0]} alt="" className="mt-4 aspect-[4/3] w-full rounded-lg object-cover" />}
             <div className="mt-4 flex flex-col gap-2">
               {roomQuestion.options.map((o, i) => (
@@ -438,6 +512,19 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
         {step === 'rows' && (
           <>
             <h2 className="text-xl font-medium">{shownRoom}</h2>
+            <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground" data-testid="room-photos-why">
+              <span>
+                {{
+                  marked: t('photos.why.marked', 'Du markerade rummet'),
+                  placed: t('photos.why.placed', 'Fotona hör till rummet du valde'),
+                  photos: t('photos.why.photos', 'Så ser det ut på fotona'),
+                  chosen: t('photos.why.chosen', 'Du valde rummet'),
+                }[roomWhy]}
+              </span>
+              <button type="button" className="font-medium text-primary hover:underline" onClick={() => setSheet({ type: 'room' })} data-testid="room-photos-change-room">
+                {t('photos.changeRoom', 'Byt rum')}
+              </button>
+            </p>
             <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1" data-testid="room-photos-strip">
               {previews.map((src) => (
                 <img key={src} src={src} alt="" className="h-20 w-28 shrink-0 rounded-md object-cover" />
@@ -449,11 +536,11 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
             </p>
             <div className="mt-4 divide-y rounded-lg border">
               {rows.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 px-3 py-2" data-testid="room-photos-row">
+                <div key={r.id} className={cn('flex items-center gap-3 px-3 py-2', r.same && !r.keep && 'opacity-70')} data-testid="room-photos-row" data-same={r.same && !r.keep ? 'true' : undefined}>
                   <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setSheet({ type: 'change', rowId: r.id })}>
                     <span className="h-10 w-10 shrink-0 rounded-md border" style={swatchStyle(r.hex)} />
                     <span className="flex min-w-0 flex-col">
-                      <span className={cn('truncate text-[15px]', !r.keep && 'text-muted-foreground line-through')}>{rowWhat(r)}</span>
+                      <span className={cn('truncate text-[15px]', !r.keep && 'text-muted-foreground', !r.keep && !r.same && 'line-through')}>{rowWhat(r)}</span>
                       <span className="truncate text-xs text-muted-foreground">{rowKind(r)}</span>
                     </span>
                   </button>
@@ -469,13 +556,6 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
                   </button>
                 </div>
               ))}
-              {sameAsRoom.length > 0 && (
-                <p className="px-3 py-2 text-xs text-muted-foreground" data-testid="room-photos-same">
-                  {t('photos.sameAsRoom', 'Stämmer redan med ritningen: {{names}}', {
-                    names: sameAsRoom.map((k) => ({ floor: t('photos.kind.floor', 'Golv'), walls: t('photos.kind.walls', 'Väggar'), ceiling: t('photos.kind.ceiling', 'Tak') })[k as 'floor' | 'walls' | 'ceiling']?.toLowerCase()).filter(Boolean).join(', '),
-                  })}
-                </p>
-              )}
               {!!proposal?.alreadyDrawn.length && (
                 <p className="px-3 py-2 text-xs text-muted-foreground">{t('photos.alreadyDrawn', 'Finns redan i ritningen: {{names}}', { names: listNames(proposal.alreadyDrawn) })}</p>
               )}
@@ -625,6 +705,32 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
               </div>
             )}
 
+            {sameAs && (
+              <button
+                type="button"
+                className="mb-3 flex h-14 w-full items-center gap-3 rounded-lg border px-3 text-left hover:bg-muted"
+                onClick={() => {
+                  patchRow(changing!.id, sameAs.patch);
+                  setSheet(null);
+                }}
+                data-testid="room-photos-same-as"
+              >
+                <span className="h-9 w-9 shrink-0 rounded-md border" style={swatchStyle(sameAs.hex)} />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-[15px] font-medium">{sameAs.title}</span>
+                  <span className="truncate text-xs text-muted-foreground">{sameAs.what}</span>
+                </span>
+              </button>
+            )}
+            {changing?.kind === 'tiles' && (
+              <div className="mb-4 flex flex-col gap-1">
+                {WALL_BAND_MATERIALS.filter((m) => m.value === 'tile' || m.value === 'mosaic' || m.value === 'panel').map((m) => (
+                  <button key={m.value} type="button" className={cn('h-11 rounded-md px-3 text-left hover:bg-muted', changing.bandMaterial === m.value && 'bg-muted font-medium')} onClick={() => patchRow(changing.id, { bandMaterial: m.value as PhotoRow['bandMaterial'] })}>
+                    {t(m.labelKey, m.fallback)}
+                  </button>
+                ))}
+              </div>
+            )}
             {changing?.kind === 'floor' && (
               <div className="mb-4 flex flex-col gap-1">
                 {FLOOR_CHOICES.map((c) => (
@@ -663,6 +769,15 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
             )}
 
 
+            {sheet.type === 'add' && missingSurfaces.length > 0 && (
+              <div className="mb-3 flex flex-wrap gap-2" data-testid="room-photos-add-surfaces">
+                {missingSurfaces.map((m) => (
+                  <Button key={m.kind} variant="outline" className="h-10" onClick={() => addSurface(m.row)} data-testid={`room-photos-add-${m.kind}`}>
+                    {m.label}
+                  </Button>
+                ))}
+              </div>
+            )}
             {(sheet.type === 'add' || changing?.kind === 'item') && (
               <>
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('photos.searchLibrary', 'Sök i biblioteket')} className="mb-2" />

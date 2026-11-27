@@ -20,7 +20,7 @@ import type { FloorMapShape } from '../types';
 import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
-import { near, rowsToApply, type PhotoRow, type PhotoRowKind, type SeenConnection } from './photoProposal';
+import { near, rowsToApply, type PhotoRow, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
@@ -134,33 +134,28 @@ export function setPhotoReminders(room: FloorMapShape, reminders: SeenConnection
 }
 
 /**
- * The rows held against what the room already has (Carl 26 nov: the same photos again must not redo, or undo, the
- * work). A surface the room already has as the photos saw it is no row: it is named as already there. A row that
- * would change what is there says what is there today, so a floor set by hand is never written over unseen.
+ * The rows held against what the plan SHOWS in the room (Carl 26–27 nov: the same photos again must not redo or undo the
+ * work, and a floor the plan does not show must not count as there). A surface that already looks as the photos saw it
+ * stays a row, unticked and marked as already there, so it can still be changed; a row that would change what is there
+ * says what is there today. The floor shown is a zone's when one covers the room (an import's), else the room's own.
  */
-export function againstTheRoom(rows: PhotoRow[], room: FloorMapShape | undefined): { rows: PhotoRow[]; same: PhotoRowKind[] } {
-  if (!room) return { rows, same: [] };
+export function againstTheRoom(rows: PhotoRow[], room: FloorMapShape | undefined): PhotoRow[] {
+  if (!room) return rows;
   const now = freshRoom(room);
-  const same: PhotoRowKind[] = [];
-  const out: PhotoRow[] = [];
-  for (const row of rows) {
-    let had: { material?: string | null; hex?: string | null } | null = null;
-    if (row.kind === 'floor') had = now.surfaceLabel ? { material: now.surfaceLabel, hex: now.surfaceTint ?? null } : null;
+  const roomM2 = polygonAreaM2(roomPoints(now));
+  const cover = (now.floorZones ?? []).find((z) => roomM2 > 0 && polygonAreaM2(z.points) >= 0.9 * roomM2);
+  const floorShown = cover?.material ? { material: cover.material, hex: cover.tint ?? null, herringbone: cover.pattern === 'herringbone' } : now.surfaceLabel ? { material: now.surfaceLabel, hex: now.surfaceTint ?? null, herringbone: now.surfacePattern === 'herringbone' } : null;
+  return rows.map((row) => {
+    let had: { material?: string | null; hex?: string | null; herringbone?: boolean } | null = null;
+    if (row.kind === 'floor') had = floorShown;
     else if (row.kind === 'walls') had = now.wallSurfaceColor ? { hex: now.wallSurfaceColor } : null;
     else if (row.kind === 'ceiling') had = ceilingOf(now).color ? { hex: ceilingOf(now).color } : null;
-    if (!had) {
-      out.push(row);
-      continue;
-    }
-    const sameMaterial = row.kind !== 'floor' || (had.material === row.floorMaterial && !!row.herringbone === (now.surfacePattern === 'herringbone'));
-    if (sameMaterial && (!row.hex || near(had.hex, row.hex))) {
-      same.push(row.kind);
-      continue;
-    }
+    if (!had) return row;
+    const sameMaterial = row.kind !== 'floor' || (had.material === row.floorMaterial && !!row.herringbone === !!had.herringbone);
+    if (sameMaterial && (!row.hex || near(had.hex, row.hex))) return { ...row, same: true, keep: false };
     const label = row.kind === 'floor' && had.material !== row.floorMaterial ? floorMaterialLabelText(had.material) : undefined;
-    out.push({ ...row, before: { label, hex: had.hex } });
-  }
-  return { rows: out, same };
+    return { ...row, before: { label, hex: had.hex } };
+  });
 }
 
 const floorMaterialLabelText = (material: string | null | undefined): string | undefined => {

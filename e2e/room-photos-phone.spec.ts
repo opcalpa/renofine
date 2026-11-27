@@ -294,6 +294,10 @@ test('out of the card before Klart: the plan is as it was, and Fortsätt där du
     await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 45_000 });
     expect(calls).toBe(1);
     await page.screenshot({ path: 'test-results/room-photos-preview.png' });
+    // The walls' colour is ticked: it shows in the plan while confirmed (only the wall view and 3D draw it otherwise).
+    await page.getByTestId('room-photos-row').filter({ hasText: /(Väggar|Walls)/ }).first().getByRole('checkbox').click();
+    await page.getByTestId('room-photos-row').filter({ hasText: /(Väggar|Walls)/ }).first().getByRole('checkbox').click();
+    await page.screenshot({ path: 'test-results/room-photos-look.png' });
 
     // Out with the cross: what was shown in the plan leaves it, and the reading waits.
     await page.getByTestId('room-photos-close').click();
@@ -323,16 +327,100 @@ test('out of the card before Klart: the plan is as it was, and Fortsätt där du
     await page.getByTestId('tool-import-drawing').click();
     await expect(page.getByTestId('room-photos-resume')).toHaveCount(0);
 
-    // The same photos again redo nothing: what the room has is named as already there, not proposed again.
+    // The same photos again redo nothing: what the plan shows stays a row, unticked, said as already there.
     const again = page.waitForEvent('filechooser');
     await page.getByTestId('add-tile-photos').click();
     await (await again).setFiles(['e2e/fixtures/kamerafoto-rum.jpg']);
-    await expect(page.getByTestId('room-photos-same')).toContainText(/(golv|floor)/i, { timeout: 30_000 });
-    await expect(page.getByTestId('room-photos-row')).toHaveCount(0);
+    await expect(page.locator('[data-testid="room-photos-row"][data-same="true"]')).toHaveCount(3, { timeout: 30_000 });
+    await expect(page.getByTestId('room-photos-row').first()).toContainText(/(stämmer redan|already matches)/);
     await expect(page.getByTestId('room-photos-keep')).toHaveText(/(Inget nytt|Nothing new)/);
     await page.screenshot({ path: 'test-results/room-photos-again.png' });
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});
+
+test('a room marked on the plan is where the photos go, said with Byt rum; photos that plainly show another ask which', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: markerat rum', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const box = (x: number) => [{ x, y: 0 }, { x: x + 4000, y: 0 }, { x: x + 4000, y: 3000 }, { x, y: 3000 }];
+    for (const [name, x] of [['Sovrum', 0], ['Kök', 5000]] as const) {
+      await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', schema_version: 2, shape_data: { name, points: { points: box(x) } } });
+    }
+    await page.route('**/functions/v1/read-room-photos', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: { ...ANSWER, connections: [] } }) }),
+    );
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    const addPhotosWith = async (room: string) => {
+      const item = page.getByText(room, { exact: true }).first();
+      if (!(await item.isVisible())) await page.getByRole('button', { name: /^(Lager|Layers)$/ }).click({ timeout: 45_000 });
+      await item.click();
+      await page.getByTestId('tool-import-drawing').click();
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByTestId('add-tile-photos').click();
+      await (await chooser).setFiles(['e2e/fixtures/kamerafoto-rum.jpg']);
+    };
+    // Marked and seen alike: no question, and the card says why.
+    await addPhotosWith('Sovrum');
+    await expect(page.getByTestId('room-photos-why')).toContainText(/(Du markerade rummet|You marked the room)/, { timeout: 30_000 });
+    await page.getByTestId('room-photos-close').click();
+    // Marked Kök, the photos plainly show Sovrum: asked, the marked room first.
+    await addPhotosWith('Kök');
+    await expect(page.getByText(/(Vilket rum är det här|Which room is this)/)).toBeVisible({ timeout: 30_000 });
+    const options = page.locator('[data-testid="room-photos-flow"] button').filter({ hasText: /^(Kök|Sovrum)$/ });
+    await expect(options.first()).toHaveText('Kök');
+    await expect(page.getByText(/(Du markerade Kök\. Fotona ser ut som Sovrum|You marked Kök\. The photos look like Sovrum)/)).toBeVisible();
+    await page.screenshot({ path: 'test-results/room-photos-marked-asks.png' });
+  } finally {
+    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});
+
+test('a bathroom: the floor is set to the walls\' mosaic in one tap, and a ceiling the photos missed is added by hand', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: samma mosaik', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 2000, y: 0 }, { x: 2000, y: 2000 }, { x: 0, y: 2000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', schema_version: 2, shape_data: { name: 'Badrum', points: { points } } });
+    const bath = {
+      ...ANSWER,
+      room: { planRoom: 'Badrum', alternatives: [], use: 'badrum', why: 'wc' },
+      floor: { material: 'stone_tile', pattern: 'tile_grid', color: color('#8A8A86', 'grå'), certainty: 'sure' },
+      walls: { finish: 'mosaic', height: 'full', color: color('#CDBBA5', 'varm gråbeige'), aboveColor: null },
+      ceiling: { color: null },
+      items: [],
+      connections: [],
+    };
+    await page.route('**/functions/v1/read-room-photos', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: bath }) }));
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    await page.getByTestId('tool-import-drawing').click({ timeout: 45_000 });
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByTestId('add-tile-photos').click();
+    await (await chooser).setFiles(['e2e/fixtures/kamerafoto-rum.jpg']);
+    const floor = page.getByTestId('room-photos-row').filter({ hasText: /(Golv|Floor)/ }).first();
+    await expect(floor).toBeVisible({ timeout: 30_000 });
+    await floor.locator('button').first().click();
+    await page.getByTestId('room-photos-same-as').click();
+    await expect(floor).toContainText(/(Mosaik|Mosaic)/);
+    // The ceiling the photos did not see: added from Lägg till något vi missade, then its colour chosen.
+    await page.getByTestId('room-photos-add').click();
+    await page.getByTestId('room-photos-add-ceiling').click();
+    await page.getByTestId('room-photos-palette').locator('button').first().click();
+    await expect(page.getByTestId('room-photos-row').filter({ hasText: /(Tak|Ceiling)/ })).toHaveCount(1);
+    await page.screenshot({ path: 'test-results/room-photos-same-as.png' });
+  } finally {
+    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
