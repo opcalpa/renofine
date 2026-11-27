@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { findFixtures, smallCircles, type FixtureInput, type FixtureLine } from '@/lib/vectorPlan/fixtureShapes';
 import { findArches } from '@/lib/vectorPlan/fixtureArches';
 import { hostWall } from '@/lib/vectorPlan/fixtureWall';
-import { classifyFixture, classifyFixtures, readTwice } from '@/lib/vectorPlan/fixtures';
+import { classifyFixture, classifyFixtures, looseCodeFixtures, readTwice } from '@/lib/vectorPlan/fixtures';
 import type { DetectedRoom } from '@/lib/vectorPlan/rooms';
 
 const line = (ax: number, ay: number, bx: number, by: number): FixtureLine => ({ ax, ay, bx, by, len: Math.hypot(bx - ax, by - ay), layer: '' });
@@ -158,4 +158,13 @@ test('one sink read as a chain of three overlapping boxes is one sink, the middl
   // Two boxes side by side (three G wardrobes) are three things.
   const g = { kind: 'wardrobe' as const };
   assert.equal(readTwice([{ x: 0, y: 0, w: 600, h: 700 }, { x: 600, y: 0, w: 600, h: 700 }], [g, g]).size, 0);
+});
+
+test('a code with no box around it stands where it is written, in the room it is in or nearest', () => {
+  // Gotlandsgatan 27 nov: the hall's G is a cupboard walled in, not a box; it was dropped.
+  const rooms = [{ points: [{ x: 0, y: 0 }, { x: 3000, y: 0 }, { x: 3000, y: 3000 }, { x: 0, y: 3000 }] }, { points: [{ x: 4000, y: 0 }, { x: 7000, y: 0 }, { x: 7000, y: 3000 }, { x: 4000, y: 3000 }] }];
+  const boxed = { x: 1000, y: 1000, w: 600, h: 600 };
+  const loose = looseCodeFixtures([{ text: 'G', x: 1000, y: 1000 }, { text: 'G', x: 3400, y: 1500 }, { text: 'KÖK', x: 5000, y: 1000 }], [boxed], rooms);
+  assert.equal(loose.length, 1, 'the boxed G and the room name add nothing');
+  assert.deepEqual([loose[0].x, loose[0].y, loose[0].room], [3400, 1500, 0]);
 });

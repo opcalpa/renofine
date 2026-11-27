@@ -419,7 +419,15 @@ const CHIMNEY_TONE = 80;
  * black. `isKitchen` says it of a room index.
  */
 export function solidFixtures(blocks: { x0: number; y0: number; x1: number; y1: number; tone: number }[], rooms: DetectedRoom[], isKitchen: (room: number) => boolean): Fixture[] {
-  return blocks.flatMap((b) => chimneyFixtures([b], rooms).flatMap(({ part, ...f }): Fixture[] => {
+  // A block past the rooms' outer edge is the outer wall's own corner, black like the rest of it, never a chimney
+  // (Gotlandsgatan 27 nov: the bedroom's corner by the window read as one).
+  const xs = rooms.flatMap((r) => r.points.map((p) => p.x)), ys = rooms.flatMap((r) => r.points.map((p) => p.y));
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const inTheWall = (b: { x0: number; y0: number; x1: number; y1: number }) => {
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    return cx < minX || cx > maxX || cy < minY || cy > maxY;
+  };
+  return blocks.flatMap((b) => (rooms.length && inTheWall(b) ? [] : chimneyFixtures([b], rooms)).flatMap(({ part, ...f }): Fixture[] => {
     // A picture's hob: the wall behind it stays a wall (outlineWalls' nearFixture skips picture furniture).
     if (isKitchen(f.room)) return [{ ...f, inner: true, solid: true, picture: true }];
     return b.tone <= CHIMNEY_TONE ? [{ ...f, part }] : [];

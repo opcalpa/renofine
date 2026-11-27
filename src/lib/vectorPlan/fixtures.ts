@@ -325,3 +325,42 @@ export function readTwice(fixtures: Pick<Fixture, 'x' | 'y' | 'w' | 'h'>[], kind
   }
   return drop;
 }
+
+/** A cupboard's or an appliance's standard module: what a code with no box drawn around it stands in, mm. */
+const LOOSE_CODE_MM = 600;
+
+const inside = (p: { x: number; y: number }, poly: { x: number; y: number }[]) => {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+};
+
+const toEdges = (p: { x: number; y: number }, poly: { x: number; y: number }[]) => {
+  let best = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[j], b = poly[i], dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)));
+  }
+  return best;
+};
+
+/**
+ * A code written where the reader found no box (a cupboard walled in rather than drawn as a box: Gotlandsgatan's
+ * hall G, 27 nov): the thing it names stands where it is written, a standard module, in the room it is in or nearest.
+ * Codes only (G, K/F, TM …), mm.
+ */
+export function looseCodeFixtures(codes: { text: string; x: number; y: number }[], fixtures: Pick<Fixture, 'x' | 'y' | 'w' | 'h'>[], rooms: { points: { x: number; y: number }[] }[]): Fixture[] {
+  const out: Fixture[] = [];
+  for (const c of codes) {
+    if (!isFixtureCode(c.text) || !rooms.length) continue;
+    if (fixtures.some((f) => Math.abs(c.x - f.x) <= f.w / 2 && Math.abs(c.y - f.y) <= f.h / 2)) continue;
+    let room = rooms.findIndex((r) => inside(c, r.points));
+    if (room < 0) room = rooms.reduce((best, r, i) => (toEdges(c, r.points) < toEdges(c, rooms[best].points) ? i : best), 0);
+    out.push({ x: c.x, y: c.y, w: LOOSE_CODE_MM, h: LOOSE_CODE_MM, rotationDeg: 0, layer: '', room, againstWall: true, inner: false, drains: 0, rounded: false, picture: true });
+  }
+  return out;
+}

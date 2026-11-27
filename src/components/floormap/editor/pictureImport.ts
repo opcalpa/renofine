@@ -20,7 +20,7 @@ import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
 import { fixturesInRooms } from '@/lib/vectorPlan/rooms';
-import { classifyFixtures, isFixtureCode, readTwice } from '@/lib/vectorPlan/fixtures';
+import { classifyFixtures, isFixtureCode, looseCodeFixtures, readTwice } from '@/lib/vectorPlan/fixtures';
 import { solidFixtures } from '@/lib/vectorPlan/fixtureShapes';
 import { HOB_BLACK, solidBlocks } from '@/lib/rasterPlan/solidBlocks';
 import { otsu, toGray } from '@/lib/rasterPlan/lines';
@@ -259,7 +259,9 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   fixtures = fixtures.map((f) => ({ ...f, room: renumber[f.room] ?? -1 })).filter((f) => f.room >= 0);
   // Only what the outline says it is: a picture draws beds, sofas and tables too, and a dozen
   // nameless boxes on the plan are noise, not a start (Treor's counter, sink, K/F and wardrobe stay).
-  const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name), codes.map((c) => ({ text: c.text, x: c.x * k, y: c.y * k })));
+  const codesMm = codes.map((c) => ({ text: c.text, x: c.x * k, y: c.y * k }));
+  fixtures = [...fixtures, ...looseCodeFixtures(codesMm, fixtures, rooms)];
+  const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name), codesMm);
   // A nameless area (a stair hall: its treads are boxes too) and a balcony get none of the thin pen's.
   const furnishedRoom = (f: { room: number; picture?: boolean }) => !f.picture || (!!rooms[f.room]?.name && rooms[f.room]?.kind !== 'balcony');
   const twice = readTwice(fixtures, kinds);
