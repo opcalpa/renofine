@@ -13,6 +13,31 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: toolbar-and-object-menu-review-2026-11-27
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, pelare-smart, reflektion]
+created: 2026-11-27
+updated: 2026-11-27
+---
+## Verktygsraden och objektets meny: sax för väggen, hörnhandtag, "lägg till det som hör till"
+
+Carl 27 nov kväll, fyra frågor i en prompt. Svaren ur koden (arbetshästen):
+- **Ändra storlek proportionellt (fåtöljen):** går inte i dag. Handtagen sitter bara mitt på sidorna; Shift håller
+  mitten still och flyttar motsatt sida lika (SelectTool `resizeObject`), Cmd ger fria mm. Inget hörnhandtag, ingen
+  låst proportion.
+- **Dela en vägg där man vill (sax):** finns inte. Väggen delas bara per rumssträcka, inifrån fas-valen i högerklicket
+  (wallPartAt / splitWallPatches). Ingen fri "dela här".
+- **Genomgång av verktygsraden:** öppen fråga, inte dömd.
+- **Smarta val vid högerklick på ett objekt:** "relaterade objekt" (kommod i badrum → handfat och kranar ovanpå).
+  Rör kortet `room-menus-review-2026-11-27` (en meny per sak, två vägar in).
+- Sett i bilden: högerklick på kommoden visade bara "Avbryt" och måtten, alltså en nästan tom meny. Kontrollera om
+  det var ett drag som pågick eller objektets meny.
+
+Tas på omdömesmodellen: vad ska verktygsraden ha, var bor saxen och hörnhandtaget, och hur "lägg till det som hör
+till" fungerar. Ritas på canvasen före bygge.
+
+---
 id: import-beam-split-at-tee-2026-11-27
 status: todo
 priority: P2
