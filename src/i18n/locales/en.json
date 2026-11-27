@@ -10674,7 +10674,11 @@
     "photos": "{{count}} rooms have no floor or colour. Add photos of them and they are filled in.",
     "addPhotos": "Add photos",
     "joint": "Two walls on one line differ in thickness, {{a}} and {{b}} mm. The same wall? Fix makes them one, {{keep}} mm thick like the longer one. If the thickness really changes: Leave it.",
-    "jointHeight": "Two walls on one line differ in height, {{a}} and {{b}} mm. The same wall? Fix makes them one, {{keep}} mm high like the longer one. If the height really changes: Leave it."
+    "jointHeight": "Two walls on one line differ in height, {{a}} and {{b}} mm. The same wall? Fix makes them one, {{keep}} mm high like the longer one. If the height really changes: Leave it.",
+    "gapFix_one": "The walls have a gap, {{mm}} mm, the import closed with an invisible boundary. Fix draws the wall.",
+    "gapFix_other": "The walls have {{count}} gaps, {{mm}} mm, the import closed with invisible boundaries. Fix draws the {{fixable}} that continue a wall.",
+    "gap_one": "The walls have a gap, {{mm}} mm, the import closed with an invisible boundary. Show where and draw the wall, or Leave it.",
+    "gap_other": "The walls have {{count}} gaps, {{mm}} mm, the import closed with invisible boundaries. Show where and draw the walls, or Leave it."
   },
   "floorLegend": {
     "title": "Legend"

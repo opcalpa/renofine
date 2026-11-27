@@ -109,3 +109,35 @@ test('walls on one line alike in thickness stay the inline row, not a joint row'
   const shapes = [wall('upper', 0, 0, 0, 533), wall('lower', 0, 533, 0, 2032), wall('stem', 0, 533, 2000, 533, 250)];
   assert.deepEqual(kinds(shapes).filter((k) => k === 'joint' || k === 'inline'), ['inline']);
 });
+
+test('gaps the import closed with invisible boundaries are one row for the plan; Rätta draws only the piece in line (Carl 27 nov, Rum 5)', () => {
+  const boundary = (id: string, x1: number, y1: number, x2: number, y2: number) =>
+    ({ ...wall(id, x1, y1, x2, y2, 1), metadata: { wallKind: 'boundary' } }) as unknown as FloorMapShape;
+  const room = { id: 'r5', type: 'room', planId: 'p', name: 'Rum 5', coordinates: { points: [{ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 400, y: 300 }, { x: 0, y: 300 }] } } as unknown as FloorMapShape;
+  const shapes = [
+    room,
+    wall('top', 0, 0, 4000, 0),
+    wall('right', 4000, 0, 4000, 2760),
+    boundary('inline', 4000, 2760, 4000, 3000), // the right wall stops 240 short of the bottom
+    wall('bottom', 4000, 3000, 0, 3000),
+    wall('left', 0, 3000, 0, 350),
+    boundary('jog', 0, 350, 150, 0), // a slant across a jog: shown, not drawn
+  ];
+  const rows = planReview(shapes, 'p').filter((f) => f.kind === 'gap');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].text.vars?.fixable, 1);
+  assert.equal(rows[0].text.vars?.count, 2);
+  assert.deepEqual(rows[0].fix?.changes.map((c) => c.id), ['inline']);
+  assert.equal(rows[0].fix?.changes[0].updates.thicknessMM, 100);
+  assert.equal((rows[0].fix?.changes[0].updates.metadata as { wallKind?: string }).wallKind, undefined);
+});
+
+test('a boundary as wide as a door is an opening, not a gap', () => {
+  const shapes = [wall('a', 0, 0, 2000, 0), ({ ...wall('b', 2000, 0, 2900, 0, 1), metadata: { wallKind: 'boundary' } }) as unknown as FloorMapShape, wall('c', 2900, 0, 5000, 0)];
+  assert.ok(!kinds(shapes).includes('gap'));
+});
+
+test('a boundary laid over a wall is no gap', () => {
+  const shapes = [wall('a', 0, 0, 0, 3000), ({ ...wall('b', 0, 1000, 0, 1500, 1), metadata: { wallKind: 'boundary' } }) as unknown as FloorMapShape];
+  assert.ok(!kinds(shapes).includes('gap'));
+});

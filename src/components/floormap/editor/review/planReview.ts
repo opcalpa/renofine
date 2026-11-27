@@ -74,7 +74,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
+export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -482,6 +482,69 @@ function slantFindings(shapes: FloorMapShape[], planId: string | null): Finding[
   ];
 }
 
+/** An invisible boundary shorter than a door, between two walls: a piece of wall the import did not see. */
+const GAP_MM = 600;
+
+/**
+ * Invisible boundaries the import laid to close a room where a piece of wall was missing (Carl 27 nov, Rum 5:
+ * 240 and 350 mm). They make the wall ends count as joined, so no corner row ever asked. ONE row for the plan
+ * (Carl: keep the workspace clean); Rätta draws the pieces that run straight on from a wall they touch. A jog or a
+ * slant is only shown: which wall should grow is not the plan's to say.
+ */
+function gapFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const lines = shapes.filter((s) => isLineWall(s) && onPlan(s, planId) && !s.hidden);
+  const walls = lines.filter((w) => !isBoundary(w));
+  const touching = (p: Point) =>
+    walls.filter((o) => {
+      const c = lineOf(o);
+      const a = { x: c.x1, y: c.y1 }, b = { x: c.x2, y: c.y2 };
+      return dist(p, a) < JOINED_WORLD || dist(p, b) < JOINED_WORLD || project(p, a, b).d < T_WORLD;
+    });
+  const gaps: FloorMapShape[] = [];
+  const mm: number[] = [];
+  const fixes: ShapeUpdateParams[] = [];
+  for (const g of lines) {
+    if (!isBoundary(g)) continue;
+    const c = lineOf(g);
+    const a = { x: c.x1, y: c.y1 }, b = { x: c.x2, y: c.y2 };
+    const L = dist(a, b);
+    if (L < JOINED_WORLD || worldToMm(L) >= GAP_MM) continue;
+    const atA = touching(a), atB = touching(b);
+    if (!atA.length || !atB.length) continue;
+    // Straight on: a wall the boundary touches runs along the boundary's own line.
+    const u = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
+    const along = (o: FloorMapShape) => {
+      const d = lineOf(o);
+      const lv = Math.hypot(d.x2 - d.x1, d.y2 - d.y1) || 1;
+      return Math.abs(u.x * (d.y2 - d.y1) - u.y * (d.x2 - d.x1)) / lv < PARALLEL_SIN;
+    };
+    // Laid over a wall (Carl's plan has two): no gap, and Rätta would draw the wall twice.
+    if (atA.some((o) => atB.includes(o) && along(o))) continue;
+    gaps.push(g);
+    mm.push(Math.round(worldToMm(L)));
+    const inLine = [...atA, ...atB].filter(along);
+    if (!inLine.length) continue;
+    const thicknessMM = Math.min(...inLine.map((o) => o.thicknessMM ?? 100));
+    const heightMM = Math.min(...inLine.map((o) => o.heightMM ?? 2400));
+    fixes.push({ id: g.id, updates: { thicknessMM, heightMM, metadata: { ...g.metadata, wallKind: undefined } } });
+  }
+  if (!gaps.length) return [];
+  const span = Math.min(...mm) === Math.max(...mm) ? `${mm[0]}` : `${Math.min(...mm)}–${Math.max(...mm)}`;
+  const vars = { count: gaps.length, mm: span, fixable: fixes.length };
+  return [
+    {
+      id: `gap:${gaps.map((g) => g.id).sort().join('+')}`,
+      kind: 'gap',
+      shapeIds: gaps.map((g) => g.id),
+      mm: gaps.length,
+      text: fixes.length
+        ? { key: 'planReview.gapFix', fallback: 'Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Rätta ritar de {{fixable}} som fortsätter en vägg.', vars }
+        : { key: 'planReview.gap', fallback: 'Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Visa var och rita väggen, eller Låt vara.', vars },
+      ...(fixes.length ? { fix: { label: 'Rita väggbitarna', changes: fixes } } : {}),
+    },
+  ];
+}
+
 /** Shorter than this, with one end free, is a piece left over rather than a wall. */
 const STUB_MM = 400;
 
@@ -654,6 +717,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...doubleFindings(shapes, planId),
     ...inlineFindings(shapes, planId),
     ...jointFindings(shapes, planId),
+    ...gapFindings(shapes, planId),
     ...slantFindings(shapes, planId),
     ...stubFindings(shapes, planId),
     ...underlayFindings(shapes, planId),
