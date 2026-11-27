@@ -295,6 +295,15 @@ export function classifyFixtures(
     });
     if (drained.length && dry.length) kinds[dry[0]] = as('toilet');
   }
+  // A long box along a kitchen wall with the sink or the hob in it is the counter they sit in (Gotlandsgatan 27 nov:
+  // dropped as an unknown box, its depth read 780 on a guessed scale).
+  fixtures.forEach((f, i) => {
+    if (kinds[i].kind !== 'object' || !f.picture || !f.againstWall) return;
+    const s = Math.min(f.w, f.h), l = Math.max(f.w, f.h);
+    if (l < 1200 || !between(s, 450, 900)) return;
+    const holds = fixtures.some((g, j) => (kinds[j].kind === 'kitchen_sink' || kinds[j].kind === 'stove') && g.room === f.room && Math.abs(g.x - f.x) <= f.w / 2 && Math.abs(g.y - f.y) <= f.h / 2);
+    if (holds) kinds[i] = as('kitchen_unit');
+  });
   return kinds;
 }
 

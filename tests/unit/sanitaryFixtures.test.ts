@@ -168,3 +168,15 @@ test('a code with no box around it stands where it is written, in the room it is
   assert.equal(loose.length, 1, 'the boxed G and the room name add nothing');
   assert.deepEqual([loose[0].x, loose[0].y, loose[0].room], [3400, 1500, 0]);
 });
+
+test('a long box along a kitchen wall holding the sink is the counter, not an unknown box', () => {
+  const pic = { againstWall: true, inner: true, picture: true, rotationDeg: 0 as const, layer: '' };
+  const kinds = classifyFixtures(
+    [
+      { ...pic, x: 1000, y: 0, w: 1631, h: 782, room: 0, drains: 11, rounded: true },
+      { ...pic, x: 1000, y: 0, w: 600, h: 782, room: 0, drains: 1, rounded: true },
+    ],
+    ['Kök'],
+  );
+  assert.deepEqual(kinds.map((k) => k.kind), ['kitchen_unit', 'kitchen_sink']);
+});
