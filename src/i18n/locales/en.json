@@ -11877,7 +11877,11 @@
     "resume": "Continue where you were",
     "backLeaves": "Close, the reading is kept",
     "waitingShort_one": "1 room with read photos",
-    "waitingShort_other": "{{count}} rooms with read photos"
+    "waitingShort_other": "{{count}} rooms with read photos",
+    "today": "{{kind}} · today {{was}}",
+    "anotherColor": "another colour",
+    "sameAsRoom": "Already matches the drawing: {{names}}",
+    "nothingNew": "Nothing new, go on"
   },
   "addSheet": {
     "title": "Add",

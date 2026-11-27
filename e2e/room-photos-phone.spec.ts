@@ -308,6 +308,15 @@ test('out of the card before Klart: the plan is as it was, and Fortsätt där du
     await page.getByTestId('room-photos-finish').click();
     await page.getByTestId('tool-import-drawing').click();
     await expect(page.getByTestId('room-photos-resume')).toHaveCount(0);
+
+    // The same photos again redo nothing: what the room has is named as already there, not proposed again.
+    const again = page.waitForEvent('filechooser');
+    await page.getByTestId('add-tile-photos').click();
+    await (await again).setFiles(['e2e/fixtures/kamerafoto-rum.jpg']);
+    await expect(page.getByTestId('room-photos-same')).toContainText(/(golv|floor)/i, { timeout: 30_000 });
+    await expect(page.getByTestId('room-photos-row')).toHaveCount(0);
+    await expect(page.getByTestId('room-photos-keep')).toHaveText(/(Inget nytt|Nothing new)/);
+    await page.screenshot({ path: 'test-results/room-photos-again.png' });
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);

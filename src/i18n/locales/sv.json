@@ -11877,7 +11877,11 @@
     "resume": "Fortsätt där du var",
     "backLeaves": "Stäng, tolkningen finns kvar",
     "waitingShort_one": "1 rum med lästa foton",
-    "waitingShort_other": "{{count}} rum med lästa foton"
+    "waitingShort_other": "{{count}} rum med lästa foton",
+    "today": "{{kind}} · i dag {{was}}",
+    "anotherColor": "en annan färg",
+    "sameAsRoom": "Stämmer redan med ritningen: {{names}}",
+    "nothingNew": "Inget nytt, gå vidare"
   },
   "addSheet": {
     "title": "Lägg in",

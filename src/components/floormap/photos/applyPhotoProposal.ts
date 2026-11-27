@@ -21,8 +21,8 @@ import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
-import { floorFinishUpdates, saveRoomFinishToDb } from '../utils/roomFinish';
-import { furnitureRows, rowsToApply, type PhotoRow, type SeenConnection } from './photoProposal';
+import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
+import { furnitureRows, near, rowsToApply, type PhotoRow, type PhotoRowKind, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
@@ -102,6 +102,41 @@ export function setPhotoReminders(room: FloorMapShape, reminders: SeenConnection
   const now = freshRoom(room);
   execute('shape.update', { id: room.id, updates: { metadata: { ...now.metadata, photoReminders: reminders.length ? reminders : undefined } } });
 }
+
+/**
+ * The rows held against what the room already has (Carl 26 nov: the same photos again must not redo, or undo, the
+ * work). A surface the room already has as the photos saw it is no row: it is named as already there. A row that
+ * would change what is there says what is there today, so a floor set by hand is never written over unseen.
+ */
+export function againstTheRoom(rows: PhotoRow[], room: FloorMapShape | undefined): { rows: PhotoRow[]; same: PhotoRowKind[] } {
+  if (!room) return { rows, same: [] };
+  const now = freshRoom(room);
+  const same: PhotoRowKind[] = [];
+  const out: PhotoRow[] = [];
+  for (const row of rows) {
+    let had: { material?: string | null; hex?: string | null } | null = null;
+    if (row.kind === 'floor') had = now.surfaceLabel ? { material: now.surfaceLabel, hex: now.surfaceTint ?? null } : null;
+    else if (row.kind === 'walls') had = now.wallSurfaceColor ? { hex: now.wallSurfaceColor } : null;
+    else if (row.kind === 'ceiling') had = ceilingOf(now).color ? { hex: ceilingOf(now).color } : null;
+    if (!had) {
+      out.push(row);
+      continue;
+    }
+    const sameMaterial = row.kind !== 'floor' || (had.material === row.floorMaterial && !!row.herringbone === (now.surfacePattern === 'herringbone'));
+    if (sameMaterial && (!row.hex || near(had.hex, row.hex))) {
+      same.push(row.kind);
+      continue;
+    }
+    const label = row.kind === 'floor' && had.material !== row.floorMaterial ? floorMaterialLabelText(had.material) : undefined;
+    out.push({ ...row, before: { label, hex: had.hex } });
+  }
+  return { rows: out, same };
+}
+
+const floorMaterialLabelText = (material: string | null | undefined): string | undefined => {
+  const m = floorMaterialLabel(material);
+  return m ? i18n.t(m.key, m.fallback) : material ?? undefined;
+};
 
 const PREVIEW = 'room-photos-preview';
 

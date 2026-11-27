@@ -20,7 +20,7 @@ import { useAutosave } from '../editor/sync/useAutosave';
 import { showFinding } from '../editor/review/reviewActions';
 import type { Finding } from '../editor/review/planReview';
 import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
-import { applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview } from './applyPhotoProposal';
+import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview } from './applyPhotoProposal';
 import { usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
@@ -84,6 +84,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
     setRowsState(rowsRef.current);
   };
   const [connQs, setConnQs] = useState<SeenConnection[]>([]);
+  const [sameAsRoom, setSameAsRoom] = useState<PhotoRow['kind'][]>([]);
   const remindersRef = useRef<SeenConnection[]>([]);
   const [qi, setQi] = useState(0);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -103,9 +104,12 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
   /** Rows for a room once it is known: what the plan already holds there is not proposed again. */
   const startRows = (p: RoomProposal, name: string | null) => {
     setRoomName(name);
-    setRows(p.rows);
     // "Rum 4" says little: the room is framed and marked in the plan beside the card (Carl 26 nov).
     const room = name ? planRoomsForPhotos().find((r) => r.name?.trim() === name) : undefined;
+    const held = againstTheRoom(p.rows, room);
+    setRows(held.rows);
+    setSameAsRoom(held.same);
+    setProposal({ ...p, rows: held.rows });
     if (room) showFinding({ id: 'photos-room', kind: 'photos', shapeIds: [room.id], text: { key: '', fallback: '' } } as Finding);
     setQi(0);
     setStep('rows');
@@ -312,7 +316,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
       fronts: t('photos.kind.fronts', 'Skåpluckor'),
       item: r.addedByUser ? t('photos.kind.added', 'Tillagd av dig') : t('photos.kind.item', 'Möbel'),
     }[r.kind];
-    return r.changed && !r.addedByUser ? t('photos.changed', '{{kind}} · ändrad', { kind }) : kind;
+    if (r.changed && !r.addedByUser) return t('photos.changed', '{{kind}} · ändrad', { kind });
+    if (r.before) return t('photos.today', '{{kind}} · i dag {{was}}', { kind, was: r.before.label ?? t('photos.anotherColor', 'en annan färg') });
+    return kind;
   };
   const listNames = (things: { libraryId: string }[]) => things.map((x) => thingName(x.libraryId).toLowerCase()).join(', ');
 
@@ -460,6 +466,13 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
                   </button>
                 </div>
               ))}
+              {sameAsRoom.length > 0 && (
+                <p className="px-3 py-2 text-xs text-muted-foreground" data-testid="room-photos-same">
+                  {t('photos.sameAsRoom', 'Stämmer redan med ritningen: {{names}}', {
+                    names: sameAsRoom.map((k) => ({ floor: t('photos.kind.floor', 'Golv'), walls: t('photos.kind.walls', 'Väggar'), ceiling: t('photos.kind.ceiling', 'Tak') })[k as 'floor' | 'walls' | 'ceiling']?.toLowerCase()).filter(Boolean).join(', '),
+                  })}
+                </p>
+              )}
               {!!proposal?.alreadyDrawn.length && (
                 <p className="px-3 py-2 text-xs text-muted-foreground">{t('photos.alreadyDrawn', 'Finns redan i ritningen: {{names}}', { names: listNames(proposal.alreadyDrawn) })}</p>
               )}
@@ -473,7 +486,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
             </div>
             <div className="sticky bottom-0 -mx-4 mt-auto bg-background px-4 pb-1 pt-4">
               <Button className="h-12 w-full" onClick={afterRows} data-testid="room-photos-keep">
-                {t('photos.keepN', 'Ta med {{count}}', { count: kept })}
+                {kept ? t('photos.keepN', 'Ta med {{count}}', { count: kept }) : t('photos.nothingNew', 'Inget nytt, gå vidare')}
               </Button>
             </div>
           </>

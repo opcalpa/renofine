@@ -32,6 +32,8 @@ export interface PhotoRow {
   count?: number;
   /** Ta med, by default for what belongs in a twin. */
   keep: boolean;
+  /** What the room holds there today, when the row would change it: said beside the row, never overwritten unseen. */
+  before?: { label?: string; hex?: string | null };
   /** The owner changed it (Ändra) or added it (Lägg till något vi missade). */
   changed?: boolean;
   addedByUser?: boolean;
@@ -136,7 +138,7 @@ function sameTiles(floor: string | undefined, band: PhotoRow['bandMaterial']): b
 }
 
 /** Two readings of one colour: close enough that a person would call them the same. */
-function near(a: string | null | undefined, b: string | null | undefined): boolean {
+export function near(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!hexOk(a) || !hexOk(b)) return false;
   const d = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16));
   return Math.hypot(...d) <= 48;
