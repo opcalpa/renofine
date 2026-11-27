@@ -522,25 +522,28 @@ function gapFindings(shapes: FloorMapShape[], planId: string | null): Finding[] 
     if (atA.some((o) => atB.includes(o) && along(o))) continue;
     gaps.push(g);
     mm.push(Math.round(worldToMm(L)));
+    // Drawn along the boundary, as thin and low as the thinner wall it continues, or else the thinner it meets
+    // (Carl 27 nov: a slant or a jog by the door is a gap too, and wants its Rätta).
     const inLine = [...atA, ...atB].filter(along);
-    if (!inLine.length) continue;
-    const thicknessMM = Math.min(...inLine.map((o) => o.thicknessMM ?? 100));
-    const heightMM = Math.min(...inLine.map((o) => o.heightMM ?? 2400));
+    const from = inLine.length ? inLine : [...atA, ...atB];
+    const thicknessMM = Math.min(...from.map((o) => o.thicknessMM ?? 100));
+    const heightMM = Math.min(...from.map((o) => o.heightMM ?? 2400));
     fixes.push({ id: g.id, updates: { thicknessMM, heightMM, metadata: { ...g.metadata, wallKind: undefined } } });
   }
   if (!gaps.length) return [];
   const span = Math.min(...mm) === Math.max(...mm) ? `${mm[0]}` : `${Math.min(...mm)}–${Math.max(...mm)}`;
-  const vars = { count: gaps.length, mm: span, fixable: fixes.length };
   return [
     {
       id: `gap:${gaps.map((g) => g.id).sort().join('+')}`,
       kind: 'gap',
       shapeIds: gaps.map((g) => g.id),
       mm: gaps.length,
-      text: fixes.length
-        ? { key: 'planReview.gapFix', fallback: 'Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Rätta ritar de {{fixable}} som fortsätter en vägg.', vars }
-        : { key: 'planReview.gap', fallback: 'Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Visa var och rita väggen, eller Låt vara.', vars },
-      ...(fixes.length ? { fix: { label: 'Rita väggbitarna', changes: fixes } } : {}),
+      text: {
+        key: 'planReview.gap',
+        fallback: 'Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Rätta ritar väggbitarna där gränserna går.',
+        vars: { count: gaps.length, mm: span },
+      },
+      fix: { label: 'Rita väggbitarna', changes: fixes },
     },
   ];
 }
