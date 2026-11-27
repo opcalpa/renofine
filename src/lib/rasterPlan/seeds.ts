@@ -26,7 +26,7 @@ import { removeFloorGrid } from './floorGrid.ts';
 import { dropThinInk, fillHollowWalls, squareFilter } from './hollowWalls.ts';
 import { roomTypeFromName, type RoomType } from '../../components/floormap/utils/roomType.ts';
 import { closeWindowGaps, lineMarks, type WindowGap } from './windowGaps.ts';
-import { closeSwingDoors, doorsInWalls, doorways, leakedDoors, roomsBeside, type WallGap } from './doorGaps.ts';
+import { closeSwingDoors, doorsInWalls, doorways, leakedDoors, roomsBeside, stillParts, type WallGap } from './doorGaps.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
@@ -583,15 +583,19 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // A doorway is kept shut only where it now parts two rooms; one that cut a room's floor off into
   // nothing (an open plan's pier, sale plan 01) is opened again.
   if (options.shut?.length && !options.shutChecked) {
-    const parts = options.shut.filter((g) => roomsBeside(g, labels, W, H) !== null);
+    const parts = options.shut.filter((g) => stillParts(g, labels, W, H, OUTSIDE));
     if (parts.length < options.shut.length) return seedRooms(img, seeds, { ...options, shut: parts, shutChecked: true });
   }
   const met = meetLines(labels, W, H, Math.round(0.07 * S));
   const passages = met.passages;
   // Doors straight across the walls, and a window with a room on both sides is a door between them.
-  const glass = [...gaps.windows, ...swung.windows];
+  // A gap in the outer wall kept shut while the rooms grew is read as the window reading would have read it open.
+  const toOutside = (options.shut ?? []).filter((g) => roomsBeside(g, labels, W, H) === null).map(({ box: _box, ...g }) => g);
+  const glass = [...gaps.windows, ...swung.windows, ...toOutside];
   // A doorway shut for the second growth is a door between what grew on its two sides.
-  const shut = [...gaps.doors, ...swung.doors, ...(options.shut ?? []).map(({ box: _box, ...g }) => ({ ...g, doorway: true }))];
+  // Only a doorway between two rooms is a door here: one kept shut to the outside held a room in while it grew (the
+  // front door), but a gap in the outer wall is as often a window, and the window reading says which.
+  const shut = [...gaps.doors, ...swung.doors, ...(options.shut ?? []).filter((g) => roomsBeside(g, labels, W, H) !== null).map(({ box: _box, ...g }) => ({ ...g, doorway: true }))];
   const { doors, between } = doorsInWalls(glass, shut, ink, labels, W, H, met.doors);
   const windows = glass.filter((g) => !between.has(g));
   const isNeck = (l: MeetLine) => (l.a >= 0 && rooms[l.a]?.cutFrom === l.b) || (l.b >= 0 && rooms[l.b]?.cutFrom === l.a);

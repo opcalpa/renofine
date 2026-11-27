@@ -153,6 +153,16 @@ export function roomsBeside(g: WindowGap, labels: Int32Array, W: number, H: numb
 }
 
 /**
+ * A shut doorway that still parts something: two rooms, or a room and the outside (the front door: Gotlandsgatan's
+ * kapprum ran out to the stairwell when its door was opened again, 27 nov). Only a gap with no room on either side,
+ * or the same floor on both, cut a floor off into nothing.
+ */
+export function stillParts(g: WindowGap, labels: Int32Array, W: number, H: number, outside: number): boolean {
+  const [a, b] = besides(g, labels, W, H);
+  return a !== b && (a > 0 || b > 0) && (a > 0 || a === outside) && (b > 0 || b === outside);
+}
+
+/**
  * Door lines straight across the walls. A closed window gap with a room on each side is a door
  * between them; a door closed before the growth (its swing drawn) is a door wherever it has a
  * room on one side at least (-1 for outside); and each open gap two rooms meet in replaces the
