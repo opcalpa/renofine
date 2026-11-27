@@ -13,6 +13,24 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: elevation-mirror-thick-outside-2026-11-27
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-basal, bug]
+created: 2026-11-27
+updated: 2026-11-27
+---
+## Väggvyns spegel blir 45 cm tjock och hamnar utanför badrummet
+
+Sett 27 nov i Carls ritning (Furusundsgatan 14, Rum 4): två Spegel (plumbing_mirror) från väggvyimporten
+"Furusundsgatan 14-Bathroom.pdf" (source vector-pdf-elevation). Den synliga (a6dfe30e…) har `customDepthMM: 450`,
+`fixtureKind: 'basin'` och `origin.kind: 'plan'` i metadata, fast `dimensions3D.depth` är 30: planens handfatsruta
+(450 djup) och väggvyns spegel har slagits ihop, och planen ritar djupet ur customDepthMM. Den står dessutom på väggens
+utsida (rotation 180, perpendicularOffset 50), ut i korridoren. Den andra spegeln (6e1c7080…, 22 okt) är en äldre import.
+Att rätta: en sak på väggen från väggvyn tar bibliotekets djup (spegel 30 mm), aldrig en planrutas; den hängs på
+rummets sida av väggen. Kolla var plan- och väggvyobjekt slås ihop (sök fixtureKind + placedInElevation).
+
+---
 id: room-menus-review-2026-11-27
 status: todo
 priority: P2
