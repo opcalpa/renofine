@@ -10672,7 +10672,9 @@
     "fixedAll": "{{count}} saker rättade",
     "underlayHidden": "Ritningen under planen är dold, så rumsnamnen syns. Lager visar den igen.",
     "photos": "{{count}} rum saknar golv och färg. Lägg in foton av dem, så fylls de i.",
-    "addPhotos": "Lägg in foton"
+    "addPhotos": "Lägg in foton",
+    "joint": "Två väggar i samma linje är olika tjocka, {{a}} och {{b}} mm. Samma vägg? Rätta gör dem till en, {{keep}} mm tjock som den längre. Är tjockleken olika på riktigt: Låt vara.",
+    "jointHeight": "Två väggar i samma linje är olika höga, {{a}} och {{b}} mm. Samma vägg? Rätta gör dem till en, {{keep}} mm hög som den längre. Är höjden olika på riktigt: Låt vara."
   },
   "floorLegend": {
     "title": "Teckenförklaring"

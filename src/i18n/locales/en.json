@@ -10672,7 +10672,9 @@
     "fixedAll": "{{count}} things fixed",
     "underlayHidden": "The drawing under the plan is hidden, so the room names show. Layers brings it back.",
     "photos": "{{count}} rooms have no floor or colour. Add photos of them and they are filled in.",
-    "addPhotos": "Add photos"
+    "addPhotos": "Add photos",
+    "joint": "Two walls on one line differ in thickness, {{a}} and {{b}} mm. The same wall? Fix makes them one, {{keep}} mm thick like the longer one. If the thickness really changes: Leave it.",
+    "jointHeight": "Two walls on one line differ in height, {{a}} and {{b}} mm. The same wall? Fix makes them one, {{keep}} mm high like the longer one. If the height really changes: Leave it."
   },
   "floorLegend": {
     "title": "Legend"

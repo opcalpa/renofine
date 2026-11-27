@@ -74,7 +74,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
+export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -88,7 +88,7 @@ export interface Finding {
   fix?: {
     label: string;
     changes: ShapeUpdateParams[];
-    merge?: { ids: [string, string]; asideMm?: number };
+    merge?: { ids: [string, string]; asideMm?: number; thicknessMM?: number; heightMM?: number };
     /** Every pair of walls in a row, merged until none is left (inlinePairs). */
     mergeInline?: boolean;
     /** Every slanted wall turned onto the plan's square, until none is left (slantedWalls). */
@@ -379,21 +379,63 @@ function alongOverlap(a: FloorMapShape, b: FloorMapShape): number {
   return Math.min(L, Math.max(t1, t2)) - Math.max(0, Math.min(t1, t2));
 }
 
-/** Two walls in a row on one line, end on end, alike in all but length: one wall drawn as two. */
-export function inlinePairs(shapes: FloorMapShape[], planId: string | null): [string, string][] {
+/** Two walls in a row on one line, end on end; `alike` = also the same thickness and height. */
+function rowPairs(shapes: FloorMapShape[], planId: string | null, alike: boolean): [FloorMapShape, FloorMapShape][] {
   const walls = shapes.filter((s) => isLineWall(s) && onPlan(s, planId) && !s.hidden && !s.locked);
-  const out: [string, string][] = [];
+  const out: [FloorMapShape, FloorMapShape][] = [];
   for (let i = 0; i < walls.length; i++) {
     for (let j = i + 1; j < walls.length; j++) {
       const a = walls[i], b = walls[j];
       const touch = endsOf(a).some((e) => endsOf(b).some((f) => dist(e.at, f.at) < JOINED_WORLD));
       if (!touch || whyNotMergeable(a, b, STRAIGHT_ON_MM)) continue;
       const conflict = mergeConflict(a, b);
-      if (conflict.thickness || conflict.height) continue;
-      out.push([a.id, b.id]);
+      if (!!(conflict.thickness || conflict.height) === alike) continue;
+      out.push([a, b]);
     }
   }
   return out;
+}
+
+/** Two walls in a row on one line, end on end, alike in all but length: one wall drawn as two. */
+export function inlinePairs(shapes: FloorMapShape[], planId: string | null): [string, string][] {
+  return rowPairs(shapes, planId, true).map(([a, b]) => [a.id, b.id]);
+}
+
+const wallLength = (w: FloorMapShape) => {
+  const c = lineOf(w);
+  return Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+};
+
+/**
+ * Two walls in a row on one line that differ in thickness or height (Carl 27 nov: "vägg 5 och 6" were one side
+ * of the room, split where a wall meets it as a T, read 100 and 150 mm). Maybe one wall read twice, maybe a real
+ * change: a row per pair to confirm, never part of Rätta alla. Rätta makes them one as the longer one is.
+ */
+function jointFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  return rowPairs(shapes, planId, false).map(([a, b]) => {
+    const [longer, shorter] = wallLength(a) >= wallLength(b) ? [a, b] : [b, a];
+    const thickness = longer.thicknessMM ?? 100;
+    const height = longer.heightMM ?? 2400;
+    const sameThickness = thickness === (shorter.thicknessMM ?? 100);
+    const mm = (n: number) => n.toLocaleString('sv-SE');
+    return {
+      id: `joint:${[a.id, b.id].sort().join('+')}`,
+      kind: 'joint' as const,
+      shapeIds: [longer.id, shorter.id],
+      text: sameThickness
+        ? {
+            key: 'planReview.jointHeight',
+            fallback: 'Två väggar i samma linje är olika höga, {{a}} och {{b}} mm. Samma vägg? Rätta gör dem till en, {{keep}} mm hög som den längre. Är höjden olika på riktigt: Låt vara.',
+            vars: { a: mm(shorter.heightMM ?? 2400), b: mm(height), keep: mm(height) },
+          }
+        : {
+            key: 'planReview.joint',
+            fallback: 'Två väggar i samma linje är olika tjocka, {{a}} och {{b}} mm. Samma vägg? Rätta gör dem till en, {{keep}} mm tjock som den längre. Är tjockleken olika på riktigt: Låt vara.',
+            vars: { a: mm(shorter.thicknessMM ?? 100), b: mm(thickness), keep: mm(thickness) },
+          },
+      fix: { label: 'Gör till en vägg', changes: [], merge: { ids: [longer.id, shorter.id], asideMm: STRAIGHT_ON_MM, thicknessMM: thickness, heightMM: height } },
+    };
+  });
 }
 
 /** ONE row for every wall drawn in pieces: an import makes many, and a row each would bury the rest. */
@@ -611,6 +653,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...overlapFindings(shapes, planId),
     ...doubleFindings(shapes, planId),
     ...inlineFindings(shapes, planId),
+    ...jointFindings(shapes, planId),
     ...slantFindings(shapes, planId),
     ...stubFindings(shapes, planId),
     ...underlayFindings(shapes, planId),

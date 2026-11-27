@@ -88,3 +88,24 @@ test('a room boundary drawn on a slant is a line, not a wall askew', () => {
   const boundary = { ...wall('b', 0, 0, 1000, 40), metadata: { wallKind: 'boundary' } } as FloorMapShape;
   assert.ok(!kinds([...box(), boundary]).includes('slant'));
 });
+
+test('a side of a room split at a T and read 100 and 150 mm is one row to confirm, never Rätta alla (Carl 27 nov, vägg 5 och 6)', async () => {
+  const { FIX_ALL_KINDS } = await import('@/components/floormap/editor/review/planReview');
+  const { mergeWalls } = await import('@/components/floormap/editor/geometry/wallMerge');
+  const shapes = [wall('upper', 0, 0, 0, 533, 100), wall('lower', 0, 533, 0, 2032, 150), wall('stem', 0, 533, 2000, 533, 250)];
+  const rows = planReview(shapes, 'p').filter((f) => f.kind === 'joint' || f.kind === 'inline');
+  assert.equal(rows.length, 1);
+  const f = rows[0];
+  assert.equal(f.kind, 'joint');
+  assert.deepEqual(f.text.vars, { a: '100', b: '150', keep: '150' });
+  assert.ok(!FIX_ALL_KINDS.includes('joint'));
+  const plan = mergeWalls(shapes[0], shapes[1], shapes, f.fix!.merge!)!;
+  assert.equal(plan.keepId, 'lower');
+  const kept = plan.changes.find((c) => c.id === 'lower')!.updates;
+  assert.equal(kept.thicknessMM, 150);
+});
+
+test('walls on one line alike in thickness stay the inline row, not a joint row', () => {
+  const shapes = [wall('upper', 0, 0, 0, 533), wall('lower', 0, 533, 0, 2032), wall('stem', 0, 533, 2000, 533, 250)];
+  assert.deepEqual(kinds(shapes).filter((k) => k === 'joint' || k === 'inline'), ['inline']);
+});
