@@ -26,7 +26,7 @@ function input(over: Partial<RevisionDiff> = {}): DiffInput {
     placed,
     flipped: new Set([3]),
     hostOf: new Map(),
-    split: { old: new Set(), pieces: new Set([4, 5]), pieceOf: new Map() },
+    split: { old: new Set(), grown: new Set(), pieces: new Set([4, 5]), pieceOf: new Map() },
     ...over,
   };
   return {

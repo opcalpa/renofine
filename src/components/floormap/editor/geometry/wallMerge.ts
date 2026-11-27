@@ -95,6 +95,27 @@ export function mergeConflict(a: FloorMapShape, b: FloorMapShape): { thickness: 
   return { thickness: ta !== tb ? [ta, tb] : null, height: ha !== hb ? [ha, hb] : null };
 }
 
+type ReadAs = { x1: number; y1: number; x2: number; y2: number; thicknessMM?: number };
+const readAsOf = (w: FloorMapShape) => {
+  const r = w.metadata?.readAs as ReadAs | undefined;
+  return r && typeof r.x1 === 'number' && typeof r.x2 === 'number' ? r : null;
+};
+
+/**
+ * What the drawing said of both walls, as one line: a new version of the drawing is compared with `readAs`, and a
+ * wall merged from two read pieces must remember the whole of what was read, or the next version sees it moved.
+ */
+function readAsOfBoth(keep: FloorMapShape, drop: FloorMapShape): { readAs?: ReadAs } {
+  const k = readAsOf(keep), d = readAsOf(drop);
+  if (!k || !d) return {};
+  const L = Math.hypot(k.x2 - k.x1, k.y2 - k.y1) || 1;
+  const u = { x: (k.x2 - k.x1) / L, y: (k.y2 - k.y1) / L };
+  const t = (x: number, y: number) => (x - k.x1) * u.x + (y - k.y1) * u.y;
+  const ts = [0, L, t(d.x1, d.y1), t(d.x2, d.y2)];
+  const lo = Math.min(...ts), hi = Math.max(...ts);
+  return { readAs: { ...k, x1: k.x1 + u.x * lo, y1: k.y1 + u.y * lo, x2: k.x1 + u.x * hi, y2: k.y1 + u.y * hi } };
+}
+
 /**
  * The changes that make `a` and `b` one wall. Null when they cannot be one.
  * `thicknessMM` / `heightMM` choose when they differ (default: the kept wall's);
@@ -129,7 +150,7 @@ export function mergeWalls(
         coordinates,
         thicknessMM,
         heightMM,
-        metadata: { ...keep.metadata, lengthMM: Math.round(worldToMm(hi - lo)) },
+        metadata: { ...keep.metadata, lengthMM: Math.round(worldToMm(hi - lo)), ...readAsOfBoth(keep, drop) },
         // Only the other wall had paint or tiles: they come along, on the same side of the room.
         ...(!hasSides(keep) && hasSides(drop) ? { sides: sidesAlong(drop, fk) } : {}),
       },

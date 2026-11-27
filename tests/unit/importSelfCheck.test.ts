@@ -75,3 +75,27 @@ test('a wall the drawing hardly draws is asked about before the rooms, removal f
   assert.deepEqual(rows.map((r) => [r.shapeId, r.kind]), [['guessed', 'wall_ink'], ['r', 'room_name']]);
   assert.equal(rows[0].choices[0].id, WALL.remove);
 });
+
+test('the import makes a wall cut at a T one again, remembering the whole read line; a piece hardly drawn keeps its question', async () => {
+  const { tidyImport } = await import('@/components/floormap/editor/importSelfCheck');
+  const read = (x1: number, y1: number, x2: number, y2: number) => ({ importId: 'j', readAs: { x1, y1, x2, y2, thicknessMM: 100 } });
+  useFloorMapStore.setState({
+    currentPlanId: 'p',
+    shapes: [
+      wall('upper', 0, 0, 0, 533, read(0, 0, 0, 53.3)),
+      wall('lower', 0, 533, 0, 2032, read(0, 53.3, 0, 203.2)),
+      wall('stem', 0, 533, 2000, 533, read(0, 53.3, 200, 53.3)),
+      wall('thin1', 5000, 0, 5000, 1000, read(500, 0, 500, 100)),
+      wall('thin2', 5000, 1000, 5000, 2000, { ...read(500, 100, 500, 200), inkShare: 0.2 }),
+    ],
+  });
+  tidyImport('j');
+  const now = useFloorMapStore.getState().shapes;
+  const ids = now.map((s) => s.id).sort();
+  assert.deepEqual(ids, ['lower', 'stem', 'thin1', 'thin2']);
+  const lower = now.find((s) => s.id === 'lower')!;
+  const c = lower.coordinates as { y1: number; y2: number };
+  assert.deepEqual([Math.min(c.y1, c.y2), Math.max(c.y1, c.y2)].map((v) => Math.round(v / K)), [0, 2032]);
+  const r = lower.metadata?.readAs as { y1: number; y2: number };
+  assert.deepEqual([Math.min(r.y1, r.y2), Math.max(r.y1, r.y2)].map((v) => Math.round(v * 10) / 10), [0, 203.2]);
+});

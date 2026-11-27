@@ -54,7 +54,45 @@ async function read(file, scale) {
   };
 }
 
+/** --merged: rev A as the planner holds it after the import (tidyImport): alike walls end to end on one line are one. */
+function mergeRuns(walls) {
+  const parent = walls.map((_, i) => i);
+  const root = (i) => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+  const ends = (w) => [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }];
+  const u = (w) => { const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1; return { x: (w.x2 - w.x1) / L, y: (w.y2 - w.y1) / L }; };
+  for (let i = 0; i < walls.length; i++) for (let j = i + 1; j < walls.length; j++) {
+    const a = walls[i], b = walls[j];
+    if (a.thicknessMM !== b.thicknessMM) continue;
+    const d = u(a);
+    if (Math.abs(d.x * u(b).y - d.y * u(b).x) > Math.sin((5 * Math.PI) / 180)) continue;
+    if (!ends(a).some((p) => ends(b).some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 0.5))) continue;
+    if (ends(b).some((q) => Math.abs((q.x - a.x1) * -d.y + (q.y - a.y1) * d.x) > 1)) continue;
+    parent[root(j)] = root(i);
+  }
+  const runs = new Map();
+  walls.forEach((_, i) => runs.set(root(i), [...(runs.get(root(i)) ?? []), i]));
+  const out = [], indexOf = new Map();
+  for (const run of runs.values()) {
+    const f = walls[run[0]], d = u(f);
+    const ts = run.flatMap((i) => ends(walls[i]).map((p) => (p.x - f.x1) * d.x + (p.y - f.y1) * d.y));
+    const lo = Math.min(...ts), hi = Math.max(...ts);
+    run.forEach((i) => indexOf.set(i, out.length));
+    out.push({ ...f, x1: f.x1 + d.x * lo, y1: f.y1 + d.y * lo, x2: f.x1 + d.x * hi, y2: f.y1 + d.y * hi });
+  }
+  return { walls: out, indexOf };
+}
+
 const a = await read(revA, scale);
+if (args.includes('--merged')) {
+  const m = mergeRuns(a.walls);
+  a.openings = a.openings.map((o) => {
+    const w = a.walls[o.wall], to = m.walls[m.indexOf.get(o.wall)];
+    const at = { x: w.x1 + (w.x2 - w.x1) * o.t, y: w.y1 + (w.y2 - w.y1) * o.t };
+    const L = Math.hypot(to.x2 - to.x1, to.y2 - to.y1) || 1;
+    return { ...o, wall: m.indexOf.get(o.wall), t: ((at.x - to.x1) * (to.x2 - to.x1) + (at.y - to.y1) * (to.y2 - to.y1)) / (L * L) };
+  });
+  a.walls = m.walls;
+}
 const b = await read(revB, scaleB);
 // Rev B lies elsewhere on the sheet: 1 234 mm right, 567 mm up.
 const shifted = b.walls.map((w) => ({ ...w, x1: w.x1 + 123.4, x2: w.x2 + 123.4, y1: w.y1 - 56.7, y2: w.y2 - 56.7 }));

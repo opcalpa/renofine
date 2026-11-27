@@ -149,7 +149,31 @@ function pairUp(O: Info[], N: Info[], wpm: number, loose: boolean, takenO = new 
 }
 
 /** The shift and scale that lay rev B's walls on rev A's: every pair of parallel walls votes. */
-export function alignRevision(old: Seg[], incoming: Seg[], wpm: number): Fit {
+/**
+ * Walls cut where another's end meets them (a T), for laying rev B on rev A only: the import makes a wall cut at a
+ * T whole again, the reader of rev B does not, and the votes below pair walls of the same length.
+ */
+function cutAtTees(segs: Seg[], wpm: number): Seg[] {
+  const tol = SAME_MM * wpm;
+  return segs.flatMap((s) => {
+    const L = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+    if (L === 0) return [s];
+    const u = { x: (s.x2 - s.x1) / L, y: (s.y2 - s.y1) / L };
+    const ts = segs
+      .filter((o) => o !== s)
+      .flatMap((o) => [{ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }])
+      .filter((p) => Math.abs((p.x - s.x1) * -u.y + (p.y - s.y1) * u.x) <= tol)
+      .map((p) => (p.x - s.x1) * u.x + (p.y - s.y1) * u.y)
+      .filter((t) => t > tol && t < L - tol)
+      .sort((a, b) => a - b);
+    const cuts = [0, ...ts.filter((t, i) => i === 0 || t - ts[i - 1] > tol), L];
+    return cuts.slice(1).map((t, i) => ({ ...s, x1: s.x1 + u.x * cuts[i], y1: s.y1 + u.y * cuts[i], x2: s.x1 + u.x * t, y2: s.y1 + u.y * t }));
+  });
+}
+
+export function alignRevision(oldWalls: Seg[], incomingWalls: Seg[], wpm: number): Fit {
+  const old = cutAtTees(oldWalls, wpm);
+  const incoming = cutAtTees(incomingWalls, wpm);
   const O = old.map((s) => info(s, wpm));
   const N = incoming.map((s) => info(s, wpm));
   const minLen = VOTE_MIN_MM * wpm;
@@ -274,7 +298,7 @@ export interface RevisionDiff {
    * Rev A walls rev B only cut in two where a new wall meets them, and the rev B pieces that do
    * it: placed like any change, but said as nothing changed ("1 ny vägg", not "3 väggar ändras").
    */
-  split: { old: ReadonlySet<string>; pieces: ReadonlySet<number>; pieceOf: ReadonlyMap<number, string> };
+  split: { old: ReadonlySet<string>; grown: ReadonlySet<string>; pieces: ReadonlySet<number>; pieceOf: ReadonlyMap<number, string> };
 }
 
 const samePoint = (p: Pt, q: Pt, tol: number) => Math.hypot(p.x - q.x, p.y - q.y) <= tol;
@@ -319,6 +343,8 @@ export function diffPlanRevision(
   }
   for (let n = 0; n < placed.length; n++) if (!takenN.has(n)) walls.added.push(n);
   const split = splitsOf(O, N, oldWalls, tight, walls.added, wpm);
+  // A wall changed by hand that rev B only draws cut in pieces is no clash: rev B says what rev A said.
+  walls.overruled = walls.overruled.filter((id) => !split.old.has(id) || split.grown.has(id));
 
   // Openings: each rev B opening to the rev A one nearest its middle, within half the wider.
   const openings: Outcomes = { same: [], moved: [], added: [], removed: [], kept: [], overruled: [] };
@@ -375,39 +401,47 @@ export function diffPlanRevision(
   return { walls, openings, placed, flipped, hostOf, split };
 }
 
-/** A rev A wall that rev B draws as two or more pieces end to end on its line, together as long as it. */
+/**
+ * A rev A wall that rev B draws as two or more pieces end to end on its line, together at least as long as it:
+ * cut where a new wall meets it (no change), or cut and grown past an end (one wall moved, not new walls). The
+ * import makes such pieces one wall again afterwards (tidyImport), so a merged rev A wall meets rev B's cuts here.
+ */
 function splitsOf(O: Info[], N: Info[], oldWalls: OldWall[], tight: Pair[], added: number[], wpm: number) {
-  const old = new Set<string>(), pieces = new Set<number>();
+  const old = new Set<string>(), grown = new Set<string>(), pieces = new Set<number>();
   const pieceOf = new Map<number, string>();
   const tol = 2 * SAME_MM * wpm;
   for (const { o, n } of tight) {
+    const along = (r: Pt) => (r.x - O[o].a.x) * O[o].ux + (r.y - O[o].a.y) * O[o].uy;
+    const spanOf = (m: number) => {
+      const t0 = along(N[m].a), t1 = along(N[m].b);
+      return [Math.min(t0, t1), Math.max(t0, t1)] as const;
+    };
     const onLine = added.filter((m) => {
       if (pieces.has(m) || !parallel(O[o], N[m])) return false;
       const { overlap, d0, d1 } = against(O[o], N[m]);
-      return Math.max(Math.abs(d0), Math.abs(d1)) <= O[o].half + SLACK_MM * wpm && overlap >= N[m].len - tol;
+      return Math.max(Math.abs(d0), Math.abs(d1)) <= O[o].half + SLACK_MM * wpm && overlap >= -tol;
     });
     if (!onLine.length) continue;
-    const spans = [n, ...onLine]
-      .map((m) => {
-        const along = (r: Pt) => (r.x - O[o].a.x) * O[o].ux + (r.y - O[o].a.y) * O[o].uy;
-        const t0 = along(N[m].a), t1 = along(N[m].b);
-        return [Math.min(t0, t1), Math.max(t0, t1)] as const;
-      })
-      .sort((a, b) => a[0] - b[0]);
-    let reach = spans[0][0];
-    const covered = Math.abs(reach) <= tol && spans.every(([a, b]) => {
-      if (a > reach + tol) return false;
-      reach = Math.max(reach, b);
-      return true;
-    });
-    if (!covered || Math.abs(reach - O[o].len) > tol) continue;
+    // The run through the paired piece, end to end without a gap.
+    const run = [n, ...onLine].map((m) => ({ m, span: spanOf(m) })).sort((a, b) => a.span[0] - b.span[0]);
+    const at = run.findIndex((r) => r.m === n);
+    let lo = at, hi = at;
+    while (lo > 0 && run[lo - 1].span[1] >= run[lo].span[0] - tol) lo--;
+    while (hi < run.length - 1 && run[hi + 1].span[0] <= Math.max(...run.slice(lo, hi + 1).map((r) => r.span[1])) + tol) hi++;
+    const chain = run.slice(lo, hi + 1);
+    if (chain.length < 2) continue;
+    const start = chain[0].span[0];
+    const end = Math.max(...chain.map((r) => r.span[1]));
+    if (start > tol || end < O[o].len - tol) continue;
     old.add(oldWalls[o].id);
-    for (const m of onLine) {
+    if (start < -tol || end > O[o].len + tol) grown.add(oldWalls[o].id);
+    for (const { m } of chain) {
+      if (m === n) continue;
       pieces.add(m);
       pieceOf.set(m, oldWalls[o].id);
     }
   }
-  return { old, pieces, pieceOf };
+  return { old, grown, pieces, pieceOf };
 }
 
 /** Rev B's rooms that are no room of the plan's: neither holds the other's label point. Index into `incoming`. */
@@ -431,11 +465,11 @@ export function newRooms(existing: Pt[][], incoming: Pt[][]): number[] {
   return out;
 }
 
-/** The revision in numbers, as the person is told: a wall only cut in two by a new one is no change. */
+/** The revision in numbers, as the person is told: a wall only cut in two by a new one is no change, one cut and grown is one move. */
 export function changeCounts(diff: RevisionDiff) {
   const { walls, openings, split } = diff;
   return {
-    moved: walls.moved.filter((m) => !split.old.has(m.id)).length,
+    moved: walls.moved.filter((m) => !split.old.has(m.id) || split.grown.has(m.id)).length,
     added: walls.added.filter((n) => !split.pieces.has(n)).length,
     removed: walls.removed.length,
     openingsMoved: openings.moved.length,

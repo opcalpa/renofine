@@ -19,6 +19,7 @@ import { useFloorMapStore } from '../store';
 import { typicalParts } from '@/lib/rasterPlan/picturePlan';
 import { roomTypeFromName } from '../utils/roomType';
 import { execute } from './core/commands';
+import { inlinePairs } from './review/planReview';
 import { mmToWorld } from './core/units';
 import { shapeBounds } from './geometry/bounds';
 import { projectOntoWall, wallFrame, type WallFrame } from './geometry/openingGeometry';
@@ -122,12 +123,41 @@ export function tidyImport(importId: string): void {
   drop.push(...orphans.map((s) => s.id));
   if (changes.length) execute('shapes.update', { label: t('floormap.importChecks.step', 'Rätta importen'), changes });
   if (drop.length) execute('shape.delete', { ids: drop, confirmed: true });
+  joinWallPieces(mine);
   if (!pairs.length && !orphans.length) return;
   const said = [
     pairs.length ? t('floormap.importChecks.doubled', '{{count}} dubbelritade väggar blev en var', { count: pairs.length }) : null,
     orphans.length ? t('floormap.importChecks.orphans', '{{count}} öppningar utan vägg togs bort', { count: orphans.length }) : null,
   ].filter(Boolean);
   toast.info(t('floormap.importChecks.tidied', 'Rättat i importen: {{what}}.', { what: said.join(', ') }));
+}
+
+/** Below this an imported wall is asked about ("Vägg här?", importQuestions WALL_INK): it keeps its own question. */
+const ASKED_INK = 0.6;
+
+/**
+ * The import's walls cut where others meet them, made one again: alike walls end to end on one line are one wall,
+ * and the wall meeting them stays a T (väggmodellen 27 okt; Carl 27 nov: "uppenbarligen en vägg hela sidan").
+ * Silent, like a doubled wall made one: nothing is lost, and Ångra takes the import back whole. A piece the
+ * drawing hardly draws is left alone, so its question stays about that piece. Walls that differ are asked about
+ * in Se över ritningen instead.
+ */
+function joinWallPieces(mine: Set<string>): number {
+  const asked = (s: FloorMapShape | undefined) => typeof s?.metadata?.inkShare === 'number' && (s.metadata.inkShare as number) < ASKED_INK;
+  let joined = 0;
+  const skip = new Set<string>();
+  for (let i = 0; i < 500; i++) {
+    const state = useFloorMapStore.getState();
+    const byId = new Map(state.shapes.map((s) => [s.id, s]));
+    const next = inlinePairs(state.shapes, state.currentPlanId).find(
+      ([a, b]) => mine.has(a) && mine.has(b) && !asked(byId.get(a)) && !asked(byId.get(b)) && !skip.has(`${a}+${b}`),
+    );
+    if (!next) break;
+    const kept = execute('wall.merge', { ids: next, label: t('floormap.importChecks.step', 'Rätta importen') });
+    if (!kept) skip.add(next.join('+'));
+    else joined++;
+  }
+  return joined;
 }
 
 const fmt = (n: number) => n.toLocaleString('sv-SE', { maximumFractionDigits: 1 });

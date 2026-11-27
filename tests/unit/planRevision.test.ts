@@ -14,6 +14,7 @@ import { commit, resetHistory, transaction, undo } from '@/components/floormap/e
 import { alignRevision, diffPlanRevision, scaleFault, type Seg } from '@/components/floormap/editor/planRevision';
 import { applyPlanRevision, planRevision, type IncomingPlan } from '@/components/floormap/editor/planRevisionApply';
 import { stampAsDrawn } from '@/components/floormap/editor/importStamp';
+import { tidyImport } from '@/components/floormap/editor/importSelfCheck';
 import type { FloorMapShape, LineCoordinates } from '@/components/floormap/types';
 
 const memory = new Map<string, string>();
@@ -111,6 +112,8 @@ function importFirst(plan: IncomingPlan, drawingId = 'vector-import-1') {
       execute('shape.update', { id: added.id, updates: { metadata: { ...added.metadata, origin, readAs: { x: w.x1 + (w.x2 - w.x1) * o.t, y: w.y1 + (w.y2 - w.y1) * o.t, widthMM: o.widthMM, kind: o.kind } } } });
       ids.add(added.id);
     }
+    // As the app's import does (finishWalls): a wall cut where another meets it is one again.
+    tidyImport(drawingId);
     stampAsDrawn(ids, 'Läs väggar ur PDF');
   });
 }
@@ -148,7 +151,8 @@ function model() {
 
 test('rev B laid over rev A wherever the sheet sits: the shift comes out of the walls', () => {
   const fit = alignRevision(REV_A.walls, shift(REV_A, 3000, -2000).walls, K);
-  assert.equal(fit.matched, REV_A.walls.length);
+  // Counted in pieces cut at the T's (cutAtTees): every wall of rev A lands, the top one in two.
+  assert.equal(fit.matched, REV_A.walls.length + 1);
   assert.ok(Math.abs(fit.dx + 300) < 0.5 && Math.abs(fit.dy - 200) < 0.5, `shift ${fit.dx}, ${fit.dy}`);
   assert.ok(Math.abs(fit.k - 1) < 1e-6);
 });
@@ -260,4 +264,16 @@ test('"Skala om planen": rev A grows to rev B\'s size, and nothing reads as chan
   assert.deepEqual([done.moved, done.added, done.removed, done.kept], [0, 0, 0, 0]);
   const east = shapes().find((s) => s.id === 'wall-5')!.coordinates as LineCoordinates;
   assert.ok(Math.abs(r(east.x1) - 8960) <= 2, `east wall at ${r(east.x1)}`);
+});
+
+test('the same drawing again after the import made its cut walls whole: nothing changes', () => {
+  reset();
+  importFirst(REV_A);
+  const a = model();
+  assert.ok(a.walls.includes('0,0-8000,0'), 'the top wall, cut at the T in rev A, is one wall');
+  const plan = planRevision('vector-import-1', REV_A, shapes(), 'plan');
+  assert.equal(plan.fits, true);
+  const done = applyPlanRevision({ drawingId: 'vector-import-1', incoming: REV_A, importName: 'plan-rev-a.pdf', undoLabel: 'Ny version av ritningen' });
+  assert.deepEqual([done.moved, done.added, done.removed, done.kept], [0, 0, 0, 0]);
+  assert.deepEqual(model(), a);
 });
