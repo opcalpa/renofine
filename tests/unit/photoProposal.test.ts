@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { proposeRoom, rowsToApply, meanHex, OFF_WHITE, furnitureRows, corrections } from '../../src/components/floormap/photos/photoProposal';
+import { proposeRoom, rowsToApply, meanHex, OFF_WHITE, corrections } from '../../src/components/floormap/photos/photoProposal';
 import type { RoomPhotoAnswer } from '../../supabase/functions/_shared/roomPhotos';
 
 const c = (hex: string, name = 'vit', certainty: 'sure' | 'likely' | 'guess' = 'likely') => ({ hex, name, certainty });
@@ -124,17 +124,6 @@ test('half-height tiles keep the paint above as its own row', () => {
   const p = proposeRoom([answer({ walls: { finish: 'tile', height: 'half', color: c('#FFFFFF', 'vit'), aboveColor: c('#EDE6D6', 'benvit') } })], {}, ROOMS);
   assert.equal(p.rows.find((r) => r.kind === 'tiles')!.bandFull, false);
   assert.equal(p.rows.find((r) => r.kind === 'walls')!.hex, '#EDE6D6');
-});
-
-test('furniture breaks into rows that fit the room, the block centred on its middle', () => {
-  const bed = { w: 1600, d: 2000 }, desk = { w: 1200, d: 600 }, chair = { w: 500, d: 500 };
-  const pieces = [bed, desk, chair];
-  const spots = furnitureRows(pieces, 2400);
-  // The bed fills the first row; desk and chair share the second.
-  assert.deepEqual(spots.map((s) => s.y > 0), [false, true, true]);
-  for (const s of spots) assert.ok(Math.abs(s.x) + pieces[s.i].w / 2 <= 1200 + 1, 'inside the width');
-  // One piece wider than the room still gets a place (its own row).
-  assert.equal(furnitureRows([{ w: 3000, d: 600 }], 2000).length, 1);
 });
 
 test('a glass partition seen in two photos is one; doors and passages are not proposed', () => {

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, MousePointer2 } from 'lucide-react';
+import { getUnifiedObjectById } from '../objectLibrary';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
-import { objectsInRoom, photoReminders, setPhotoReminders } from './applyPhotoProposal';
+import { objectsInRoom, photoReminders, setPhotoReminders, strikePhotoThing, thingsToSetOut } from './applyPhotoProposal';
 
 const RoomPhotosFlow = lazy(() => import('./RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
 
@@ -19,6 +20,11 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
   const fromPhotos = objectsInRoom(room).filter((s) => (s.metadata as { source?: string } | undefined)?.source === 'room-photos');
   const name = room.name?.trim();
   const reminders = photoReminders(room);
+  const toSetOut = thingsToSetOut(room);
+  const thingName = (id: string) => {
+    const def = getUnifiedObjectById(id);
+    return def ? t(def.nameKey, def.name) : id;
+  };
   const what = (k: string) => (k === 'glass_partition' ? t('photos.glass', 'glasparti') : t('photos.balconyDoor', 'balkongdörr'));
   return (
     <div className="flex flex-col gap-1 border-b px-4 py-2.5 text-xs" data-testid="room-photos-section">
@@ -32,6 +38,27 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
           <MousePointer2 className="h-3.5 w-3.5 shrink-0" />
           {t('photos.waitingFurniture', '{{count}} möbler från fotona står mitt i rummet (klicka = markera dem och dra dem på plats)', { count: fromPhotos.length })}
         </button>
+      )}
+      {toSetOut.length > 0 && (
+        <div className="flex flex-col gap-1" data-testid="room-photos-things">
+          <span className="text-gray-500">{t('photos.seenThings', 'Sågs i fotona, att ställa ut där de står:')}</span>
+          {toSetOut.map((thing) => (
+            <div key={thing.libraryId} className="flex items-center gap-2 text-gray-700" data-testid="room-photos-thing">
+              <span className="flex-1 truncate">{thing.count > 1 ? `${thingName(thing.libraryId)} × ${thing.count}` : thingName(thing.libraryId)}</span>
+              <button
+                type="button"
+                className="shrink-0 text-primary hover:underline"
+                onClick={() => useFloorMapStore.getState().setPendingObjectId(thing.libraryId)}
+                data-testid="room-photos-set-out"
+              >
+                {t('photos.setOut', 'Ställ ut (klicka i planen där den står)')}
+              </button>
+              <button type="button" className="shrink-0 text-gray-500 hover:text-gray-900" onClick={() => strikePhotoThing(room, thing.libraryId)} data-testid="room-photos-strike">
+                {t('photos.strike', 'Stryk')}
+              </button>
+            </div>
+          ))}
+        </div>
       )}
       {reminders.map((r, i) => (
         <div key={`${r.kind}:${r.toRoom}`} className="flex items-start gap-2 text-gray-700" data-testid="room-photos-reminder">

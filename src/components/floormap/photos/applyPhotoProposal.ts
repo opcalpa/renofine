@@ -7,8 +7,6 @@
 import i18n from '@/i18n/config';
 import { execute, transaction } from '../editor/core/commands';
 import { takeBackPreview } from '../editor/core/executor';
-import { worldPerMm } from '../editor/core/units';
-import { buildObjectShape } from '../editor/objects/objectModel';
 import { ceilingOf } from '../editor/geometry/roomSurfaces';
 import { pointInPolygon } from '../editor/geometry/pointInPolygon';
 import { ceilingSpecFields } from '../editor/sync/roomSurfaceMirror';
@@ -22,7 +20,7 @@ import type { FloorMapShape } from '../types';
 import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
-import { furnitureRows, near, rowsToApply, type PhotoRow, type PhotoRowKind, type SeenConnection } from './photoProposal';
+import { near, rowsToApply, type PhotoRow, type PhotoRowKind, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
@@ -47,13 +45,45 @@ export function objectsInRoom(room: FloorMapShape): FloorMapShape[] {
   return useFloorMapStore.getState().shapes.filter((s) => s.planId === room.planId && !!unifiedId(s) && pointInPolygon(centerOf(s), poly));
 }
 
+/** What the room has of each thing: drawn in it, or waiting in its list from photos (one bed, not two). */
 export function drawnCounts(room: FloorMapShape): Record<string, number> {
   const out: Record<string, number> = {};
   for (const s of objectsInRoom(room)) {
     const id = unifiedId(s)!;
     out[id] = (out[id] ?? 0) + 1;
   }
+  for (const thing of photoThings(freshRoom(room))) out[thing.libraryId] = Math.max(out[thing.libraryId] ?? 0, thing.count);
   return out;
+}
+
+/**
+ * Furniture the photos saw (beslut 27 nov § 5): a photo tells what is there, never where it stands or which way it
+ * faces, so it is not drawn on a guessed spot. It waits in the room's list until it is set out or struck.
+ */
+export interface PhotoThing {
+  libraryId: string;
+  count: number;
+}
+
+export function photoThings(room: FloorMapShape): PhotoThing[] {
+  const list = (room.metadata as { photoThings?: PhotoThing[] } | undefined)?.photoThings;
+  return Array.isArray(list) ? list : [];
+}
+
+/** What is still to set out: the list less what now stands in the room. Shrinks by itself as things are placed. */
+export function thingsToSetOut(room: FloorMapShape): PhotoThing[] {
+  const there: Record<string, number> = {};
+  for (const s of objectsInRoom(room)) there[unifiedId(s)!] = (there[unifiedId(s)!] ?? 0) + 1;
+  return photoThings(room)
+    .map((t) => ({ libraryId: t.libraryId, count: t.count - (there[t.libraryId] ?? 0) }))
+    .filter((t) => t.count > 0);
+}
+
+/** Struck from the list: it is not in the room after all (a photo in the wrong room's group). */
+export function strikePhotoThing(room: FloorMapShape, libraryId: string): void {
+  const now = freshRoom(room);
+  const left = photoThings(now).filter((t) => t.libraryId !== libraryId);
+  execute('shape.update', { id: room.id, updates: { metadata: { ...now.metadata, photoThings: left.length ? left : undefined } } });
 }
 
 /** What the plan holds per room, as the model is told: name, area, a floor already set, what stands there. */
@@ -174,7 +204,6 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
       store.toggleObjectCategory('surface');
     }
     const inRoom = objectsInRoom(room);
-    const z = Math.max(0, ...useFloorMapStore.getState().shapes.map((s) => s.zIndex ?? 0));
     const furniture: PhotoRow[] = [];
     for (const row of kept) {
       if (row.kind === 'floor' && row.floorMaterial) {
@@ -236,29 +265,15 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
       }
     }
 
-    // Furniture in rows through the room's middle, broken where the room ends: never guessed onto a wall.
-    const poly = roomPoints(room);
-    if (furniture.length && poly.length >= 3) {
-      const pieces = furniture.flatMap((row) => {
-        const def = getUnifiedObjectById(row.libraryId!);
-        return def ? Array.from({ length: row.count ?? 1 }, () => def) : [];
-      });
-      const pxPerMm = worldPerMm();
-      const xs = poly.map((p) => p.x);
-      const roomWidthMm = (Math.max(...xs) - Math.min(...xs)) / pxPerMm;
-      const lines = furnitureRows(pieces.map((d) => ({ w: d.dimensions.width, d: d.dimensions.depth })), roomWidthMm * 0.8);
-      const mid = polygonCentroid(poly);
-      let zi = z;
-      for (const spot of lines) {
-        const def = pieces[spot.i];
-        const center = { x: mid.x + spot.x * pxPerMm, y: mid.y + spot.y * pxPerMm };
-        const built = buildObjectShape(def, center, 0, room.planId, null, ++zi);
-        execute('shape.add', {
-          shape: { ...built, name: def.nameKey ? i18n.t(def.nameKey, def.name) : def.name, metadata: { ...built.metadata, source: 'room-photos' } },
-        });
-        changed++;
-      }
+    // Furniture to the room's list, not onto a guessed spot (beslut 27 nov § 5): set out by hand on the desktop.
+    if (furniture.length) {
+      const now = freshRoom(room);
+      const list = new Map(photoThings(now).map((t) => [t.libraryId, t.count]));
+      for (const row of furniture) list.set(row.libraryId!, (list.get(row.libraryId!) ?? 0) + (row.count ?? 1));
+      update({ metadata: { ...now.metadata, photoThings: [...list].map(([libraryId, count]) => ({ libraryId, count })) } });
+      changed += furniture.length;
     }
+
     return changed;
   });
 }

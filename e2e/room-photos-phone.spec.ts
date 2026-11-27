@@ -90,12 +90,14 @@ test('photos of a room become its floor, paint and bed after one confirm and one
         return [d?.wallSurfaceColor?.toUpperCase(), d?.metadata?.photoReminders?.map((r) => r.kind)];
       }, { timeout: 20_000 })
       .toEqual(['#ECE8DF', ['glass_partition']]);
+    // The bed is not stood on a guessed spot: it waits in the room's list (beslut 27 nov § 5).
     await expect
       .poll(async () => {
-        const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id).eq('shape_type', 'freehand');
-        return (data ?? []).map((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string } })?.metadata?.unifiedObjectId);
+        const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id);
+        const room = data?.find((s) => (s.shape_data as { name?: string }).name === 'Sovrum')?.shape_data as { metadata?: { photoThings?: { libraryId: string }[] } };
+        return [room?.metadata?.photoThings?.map((t) => t.libraryId), data?.filter((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId).length];
       }, { timeout: 20_000 })
-      .toEqual(['furniture_bed_double']);
+      .toEqual([['furniture_bed_double'], 0]);
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
@@ -103,7 +105,7 @@ test('photos of a room become its floor, paint and bed after one confirm and one
 });
 });
 
-test('desktop: the room panel fills that room from photos without asking which, then selects what waits', async ({ page }) => {
+test('desktop: the room panel fills that room from photos without asking which, and the bed is set out by hand', async ({ page }) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const { sb, profileId } = await signIn('pro');
@@ -132,8 +134,20 @@ test('desktop: the room panel fills that room from photos without asking which, 
     await page.getByTestId('room-photos-conn-add').click();
     await page.getByRole('button', { name: /(Resten senare|The rest later)/ }).click();
     await expect(page.getByTestId('room-photos-reminder')).toBeVisible();
-    await expect(page.getByTestId('room-photos-select')).toBeVisible();
-    await page.getByTestId('room-photos-select').click();
+    // The bed waits in the room's list; Ställ ut puts it on the pointer, a click in the plan stands it there.
+    await expect(page.getByTestId('room-photos-thing')).toHaveText(/(Dubbelsäng|Double bed)/i);
+    await page.getByTestId('room-photos-set-out').click();
+    const canvas = page.locator('canvas').first();
+    const box = (await canvas.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5);
+    await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.5);
+    await page.screenshot({ path: 'test-results/room-photos-set-out.png' });
+    await expect
+      .poll(async () => {
+        const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id);
+        return data?.filter((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId === 'furniture_bed_double').length;
+      }, { timeout: 20_000 })
+      .toBe(1);
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);

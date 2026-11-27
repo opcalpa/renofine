@@ -288,36 +288,6 @@ export function rowsToApply(rows: PhotoRow[]): PhotoRow[] {
   return rows.filter((r) => r.keep);
 }
 
-const GAP_MM = 150;
-
-/**
- * Where each piece stands, in mm from the room's middle: left to right, a new row when the next one
- * would pass `maxWidthMm`, the whole block centred. Pure, so it is unit tested.
- */
-export function furnitureRows(pieces: { w: number; d: number }[], maxWidthMm: number): { i: number; x: number; y: number }[] {
-  const rows: { items: number[]; width: number; depth: number }[] = [];
-  pieces.forEach((p, i) => {
-    const row = rows[rows.length - 1];
-    if (row && row.width + GAP_MM + p.w <= maxWidthMm) {
-      row.items.push(i);
-      row.width += GAP_MM + p.w;
-      row.depth = Math.max(row.depth, p.d);
-    } else rows.push({ items: [i], width: p.w, depth: p.d });
-  });
-  const total = rows.reduce((s, r) => s + r.depth, 0) + GAP_MM * Math.max(0, rows.length - 1);
-  const out: { i: number; x: number; y: number }[] = [];
-  let y = -total / 2;
-  for (const row of rows) {
-    let x = -row.width / 2;
-    for (const i of row.items) {
-      out.push({ i, x: x + pieces[i].w / 2, y: y + row.depth / 2 });
-      x += pieces[i].w + GAP_MM;
-    }
-    y += row.depth + GAP_MM;
-  }
-  return out;
-}
-
 /**
  * What the owner did with the photos' rows, by kind: the signal of where the model misses (a precision it
  * cannot measure itself). Kinds and library ids only, never text.

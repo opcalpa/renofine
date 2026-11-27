@@ -90,6 +90,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
   const [sheet, setSheet] = useState<Sheet>(null);
   const [search, setSearch] = useState('');
   const [drawnCount, setDrawnCount] = useState(0);
+  const [listedCount, setListedCount] = useState(0);
   const [roomsDone, setRoomsDone] = useState(0);
 
   // Read when the photos are, not when the flow opens: the drawing may still be loading then.
@@ -214,7 +215,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
       });
     }
     void save();
-    setDrawnCount(n);
+    const listed = rowsToApply(rowsRef.current).filter((r) => r.kind === 'item').length;
+    setListedCount(listed);
+    setDrawnCount(n - listed);
     setRoomsDone((d) => d + 1);
     setDoneRooms((r) => (roomName && !r.includes(roomName) ? [...r, roomName] : r));
     setSheet(null);
@@ -314,7 +317,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
       ceiling: t('photos.kind.ceiling', 'Tak'),
       worktop: t('photos.kind.worktop', 'Bänkskiva'),
       fronts: t('photos.kind.fronts', 'Skåpluckor'),
-      item: r.addedByUser ? t('photos.kind.added', 'Tillagd av dig') : t('photos.kind.item', 'Möbel'),
+      item: r.addedByUser ? t('photos.kind.addedToList', 'Tillagd av dig · till rummets lista') : t('photos.kind.toList', 'Möbel · till rummets lista'),
     }[r.kind];
     if (r.changed && !r.addedByUser) return t('photos.changed', '{{kind}} · ändrad', { kind });
     if (r.before) return t('photos.today', '{{kind}} · i dag {{was}}', { kind, was: r.before.label ?? t('photos.anotherColor', 'en annan färg') });
@@ -563,7 +566,11 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom, initialFiles }: { o
             {initialFiles?.length && !queue.length && doneRooms.length > 1 && (
               <p className="mt-1 text-sm text-muted-foreground">{doneRooms.join(', ')}</p>
             )}
-            <p className="mt-1 text-sm text-muted-foreground">{t('photos.roomDoneHint', '{{count}} saker i ritningen. Möblerna står mitt i rummet; flytta dem på datorn.', { count: drawnCount })}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {listedCount > 0
+                ? t('photos.roomDoneListed', { count: listedCount, done: drawnCount, defaultValue_one: '{{done}} saker ifyllda. 1 möbel väntar i rummets lista: ställ ut den på datorn, där den står.', defaultValue_other: '{{done}} saker ifyllda. {{count}} möbler väntar i rummets lista: ställ ut dem på datorn, där de står.' })
+                : t('photos.roomDoneFilled', '{{count}} saker ifyllda i ritningen.', { count: drawnCount })}
+            </p>
             <div className="mt-8 flex w-full flex-col gap-2">
               {queue.length > 0 ? (
                 <Button
