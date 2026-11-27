@@ -40,6 +40,34 @@ rummet. "Rotera 90°" på ett rum bundet till sina väggar: inte provat vad det 
 Tre visningar i rad (Väggvy, 3D, Gå runt) kan vara en grupp "Visa rummet". Ingen användningsdata att rangordna efter
 (PostHog har för få användare, Modulreglerna).
 
+### Omdömesmodellens förslag 27 nov (väntar på Carls ja, ritas på canvasen före bygge)
+**Action:** rummets rad och högerklick blir en meny med två vägar in, grupperad, med "Lägg in foton av rummet" i raden.
+**Goal:** Carl klickar på ett rum och ser direkt var fotona läggs in; högerklicket ryms utan att läsas uppifrån och ned.
+**Evidence:** sedd: 15 rader i dag, tre av dem gäller inte rummet, två finns dubbelt. Rangordningen är min bedömning (ingen användningsdata).
+**Measure:** blind granskning "du har foton av badrummet, lägg in dem för just det rummet" hittar vägen från ett klick på rummet; högerklicket på ett rum har högst 8 rader.
+**Plan B:** saknar Carl något ur grupperna inom en vecka: det lyfts upp en nivå, inget tas bort.
+
+1. **En meny, två vägar in.** ⋯ i raden och högerklick öppnar SAMMA meny (en mekanism per betydelse, en lista att sköta).
+   Raden är menyns fyra vanligaste val, synliga.
+2. **Menyn handlar bara om det man klickade på.** Ut ur rummets meny: "Hela planen i fel skala?" (planens sak: finns i
+   Kalibrera och i importens fråga), "Runda hörnet" (väggens sak: står kvar på högerklick på en vägg), "Senaste objekt"
+   och "Verktyg" (hör till högerklick på tom yta). Inget raderas ur appen, det står där det hör hemma.
+3. **Raden vid klick:** Detaljer · Lägg in foton · Mängder · Radera · ⋯. "Dela rum" är sällan och flyttar in i menyn.
+4. **Menyn, i grupper med hårfin linje emellan:**
+   - Detaljer · **Lägg in foton av rummet** (fyller i golv, färg och rummets lista)
+   - **Visa rummet ▸** Väggvy · 3D · Gå runt (de långa förklaringarna blir andra raden i liten text)
+   - Mängder · Rumsblad som PDF
+   - Dela rum · **Ändra ▸** Duplicera ⌘D · Kopiera ⌘C · Klistra in ⌘V (om något är kopierat) · Rotera 90° · Spara som mall ·
+     Befintligt, rivs eller nytt
+   - Radera
+5. **"Lägg in foton av rummet"** öppnar Lägg in med rummet förvalt (mekanismen finns: ett släpp på rummet). Andra filer
+   på ett rum får ingen egen väg nu: en PDF "på ett rum" har ingen bestämd betydelse än, och Lägg in sorterar ändå
+   (kvitto till budgeten, ritning till planen). Fotona ska också synas under rummets Foton (blinda granskningens fynd 2).
+6. **Kolla före bygge (arbetshästen):** vad Rotera 90° gör med ett rum som följer sina väggar. Gör det inget rimligt
+   stryks valet för rum.
+7. **Samma mönster för vägg, objekt och öppning** (⋯ = högerklick, menyn bara om saken) tas som eget kort när rummet är
+   provat. Rita rummet först.
+
 ---
 id: andrej-varje-pixel-och-ritningen-som-guide-2026-11-19
 status: todo

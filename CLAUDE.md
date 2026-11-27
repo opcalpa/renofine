@@ -156,6 +156,9 @@ supabase/
   en gissad plats. En kontroll av en tolkning är värd något först när den kommer ur en annan källa än läsningen (bläcket,
   bokstäverna i rutorna, en siffra i annonsen), aldrig samma modell en gång till på samma bild. Underlag:
   `docs/beslut-fable-2026-11-27-foton-import.md`.
+- **En meny per sak, två vägar in (omdömesmodellen 2026-11-27, väntar på Carls ja).** Raden vid ett klick visar sakens
+  vanligaste val; ⋯ och högerklick öppnar samma meny. Menyn handlar bara om det man klickade på: det som gäller planen,
+  en vägg eller verktygen står där det hör hemma. Fler än åtta rader grupperas. Underlag: BACKLOG `room-menus-review-2026-11-27`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
