@@ -45,3 +45,24 @@ test('two cabinets still stop at each other', () => {
   const at = snapAlongWall('b', b.wallRelative!, [wall, a, b], 30);
   assert.ok(at >= 1600 || at + 600 <= 1000);
 });
+
+const stem = (id: string, y2: number) =>
+  ({ id, type: 'wall', coordinates: { x1: 2500 * U, y1: 0, x2: 2500 * U, y2: y2 * U }, thicknessMM: 100 }) as FloorMapShape;
+
+test('a desk stops at a wall meeting its side of the wall, never slides into the next room (Carl 27 nov)', () => {
+  const desk = onWall('desk', 1500, 1200, 740, 0, 600, 'furniture');
+  const at = snapAlongWall('desk', desk.wallRelative!, [wall, stem('t', 2000), desk], 30);
+  assert.equal(at, 2450 - 1200);
+});
+
+test('past the middle of the crossing wall it is in the next room, and stays there', () => {
+  const desk = onWall('desk', 2000, 1200, 740, 0, 600, 'furniture');
+  const at = snapAlongWall('desk', desk.wallRelative!, [wall, stem('t', 2000), desk], 30);
+  assert.equal(at, 2550);
+});
+
+test('a wall meeting the other face is in another room and does not stop it', () => {
+  const desk = onWall('desk', 1500, 1200, 740, 0, 600, 'furniture');
+  const at = snapAlongWall('desk', desk.wallRelative!, [wall, stem('t', -2000), desk], 30);
+  assert.equal(at, 1500);
+});

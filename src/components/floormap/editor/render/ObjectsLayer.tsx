@@ -6,6 +6,7 @@
  * aims. Category visibility follows projectSettings.hiddenObjectCategories.
  */
 
+import { flatOnWall } from '../objects/objectSnap';
 import React from 'react';
 import { Group, Path, Rect, Circle, Text, Line, Shape } from 'react-konva';
 import { FloorMapShape } from '../../types';
@@ -548,13 +549,15 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const wallsById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
   const phaseOfObject = (s: FloorMapShape) => shownPhase(s, phasing, wallsById.get(hostWallId(s) ?? ''));
 
+  const onFace = (s: FloorMapShape) => (s.wallRelative && flatOnWall(s, s.wallRelative) ? 1 : 0);
   const objects = shapes
     .filter((s) => s.metadata?.isUnifiedObject && typeof s.metadata?.unifiedObjectId === 'string')
     .filter((s) => !planId || s.planId === planId || !s.planId)
     // Planritning hides the electrician's points but shows the lights as the fittings they are.
     .filter((s) => !s.hidden && (!isHiddenOnPlan(s, hiddenCategories ?? []) || (onPlanSheet && isLight(s))))
     .filter((s) => !leftOffSheet(s))
-    .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
+    // What sits flat on the wall (an outlet behind the desk) is drawn over what stands before it, so both show.
+    .sort((a, b) => onFace(a) - onFace(b) || (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
   const ghostDef = ghost ? getUnifiedObjectById(ghost.definitionId) : null;
 

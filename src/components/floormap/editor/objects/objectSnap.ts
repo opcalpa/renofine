@@ -15,6 +15,7 @@
 import { FloorMapShape } from '../../types';
 import { SnapGuideLine } from '../state/uiStore';
 import { worldPerMm } from '../core/units';
+import { isBoundary } from '../../utils/wallKind';
 import { housingUnits } from './housing';
 import {
   Point,
@@ -67,10 +68,10 @@ function openingsAsRows(wallId: string, shapes: FloorMapShape[]): WallRel[] {
 /** Deeper than this from the wall's face is standing before the wall; this or less sits on it. */
 const FLAT_ON_WALL_MM = 50;
 
-function flatOnWall(shape: FloorMapShape | undefined, rel: WallRel): boolean {
-  const c = shape?.objectCategory;
+export function flatOnWall(shape: FloorMapShape | undefined, rel: WallRel | undefined): boolean {
+  const c = shape?.objectCategory as string | undefined;
   if (c === 'electrical_outlet' || c === 'electrical_switch') return true;
-  return (rel.depth ?? Infinity) <= FLAT_ON_WALL_MM;
+  return !!rel && rel.depth <= FLAT_ON_WALL_MM;
 }
 
 /**
@@ -111,20 +112,55 @@ interface WallFrame {
   insets: { start: number; end: number };
 }
 
-function wallFrame(wallId: string, shapes: FloorMapShape[]): WallFrame | null {
-  const wall = shapes.find((s) => s.id === wallId && s.type === 'wall');
+function wallFrame(rel: WallRel, shapes: FloorMapShape[]): WallFrame | null {
+  const wall = shapes.find((s) => s.id === rel.wallId && s.type === 'wall');
   const line = wall?.coordinates as Line | undefined;
   if (!wall || typeof line?.x1 !== 'number') return null;
   const L = Math.hypot(line.x2 - line.x1, line.y2 - line.y1);
   if (L === 0) return null;
-  return {
+  const walls = shapes.filter((s) => s.type === 'wall');
+  const f: WallFrame = {
     wall,
     line,
     ux: (line.x2 - line.x1) / L,
     uy: (line.y2 - line.y1) / L,
     lengthMm: L / worldPerMm(),
-    insets: wallEndInsetsMM(wall, shapes.filter((s) => s.type === 'wall')),
+    insets: wallEndInsetsMM(wall, walls),
   };
+  const { lo, hi } = stretchAround(f, rel, walls);
+  return { ...f, insets: { start: lo, end: f.lengthMm - hi } };
+}
+
+/**
+ * The stretch of the wall's face the object stands on, mm along it: from the wall that meets this face before it
+ * to the one after (or the corners). A wall meeting the face in a T ends a room, so nothing slides or jumps past it
+ * (Carl 27 nov: Louisas skrivbord flipped through the wall into the laundry). A room boundary is no wall.
+ */
+function stretchAround(f: WallFrame, rel: WallRel, walls: FloorMapShape[]): { lo: number; hi: number } {
+  const ppm = worldPerMm();
+  const nx = -f.uy, ny = f.ux;
+  const side = Math.sign(rel.perpendicularOffset + rel.depth / 2) || 1;
+  const reach = wallHalfThicknessMM(f.wall) + 5;
+  const frame = (x: number, y: number) => ({
+    a: ((x - f.line.x1) * f.ux + (y - f.line.y1) * f.uy) / ppm,
+    d: ((x - f.line.x1) * nx + (y - f.line.y1) * ny) / ppm,
+  });
+  let lo = f.insets.start;
+  let hi = f.lengthMm - f.insets.end;
+  const mid = rel.distanceFromWallStart + rel.width / 2;
+  for (const o of walls) {
+    if (o.id === f.wall.id || isBoundary(o) || (f.wall.planId && o.planId && o.planId !== f.wall.planId)) continue;
+    const c = o.coordinates as Line | undefined;
+    if (typeof c?.x1 !== 'number') continue;
+    const p = frame(c.x1, c.y1), q = frame(c.x2, c.y2);
+    const [foot, out] = Math.abs(p.d) <= reach ? [p, q] : Math.abs(q.d) <= reach ? [q, p] : [null, null];
+    if (!foot || !out || Math.sign(out.d) !== side || Math.abs(out.d) <= reach) continue;
+    if (foot.a <= 0 || foot.a >= f.lengthMm) continue;
+    const half = wallHalfThicknessMM(o);
+    if (foot.a < mid) lo = Math.max(lo, foot.a + half);
+    else hi = Math.min(hi, foot.a - half);
+  }
+  return { lo, hi };
 }
 
 /** World point at `alongMm` along the wall and `perpMm` out along its left normal. */
@@ -142,7 +178,7 @@ function onWall(f: WallFrame, alongMm: number, perpMm: number): Point {
  * these, so a cabinet grows up to its neighbour, never into it.
  */
 export function wallGapAround(selfId: string, rel: WallRel, shapes: FloorMapShape[]): { lo: number; hi: number } | null {
-  const f = wallFrame(rel.wallId, shapes);
+  const f = wallFrame(rel, shapes);
   if (!f) return null;
   const { left, right } = obstacles(f, wallNeighbours(selfId, rel, shapes), rel.distanceFromWallStart, rel.distanceFromWallStart + rel.width);
   return { lo: left, hi: right };
@@ -182,7 +218,7 @@ export type GapTarget = { kind: 'corner' } | { kind: 'opening' } | { kind: 'obje
  * "Avstånd vänster 450" can say to what (beslut 27 okt: "höger 0" did not say from what).
  */
 export function wallGapTargets(selfId: string, rel: WallRel, shapes: FloorMapShape[]): { lo: GapTarget; hi: GapTarget } | null {
-  const f = wallFrame(rel.wallId, shapes);
+  const f = wallFrame(rel, shapes);
   if (!f) return null;
   const start = rel.distanceFromWallStart;
   const end = start + rel.width;
@@ -239,7 +275,7 @@ function obstacles(f: WallFrame, neighbours: WallRel[], start: number, end: numb
  * the corner face, drawn along the object's front.
  */
 export function alongWallGuides(selfId: string, rel: WallRel, shapes: FloorMapShape[]): SnapGuideLine[] {
-  const f = wallFrame(rel.wallId, shapes);
+  const f = wallFrame(rel, shapes);
   if (!f) return [];
   const start = rel.distanceFromWallStart;
   const end = start + rel.width;
@@ -262,7 +298,7 @@ export function alongWallGuides(selfId: string, rel: WallRel, shapes: FloorMapSh
  * it is never left overlapping one. Returns the start (mm).
  */
 export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShape[], thresholdMm: number): number {
-  const f = wallFrame(rel.wallId, shapes);
+  const f = wallFrame(rel, shapes);
   if (!f) return rel.distanceFromWallStart;
   const start = rel.distanceFromWallStart;
   const w = rel.width;
@@ -301,7 +337,8 @@ export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShap
     const wantAfter = best + w / 2 > mid;
     best = wantAfter ? (fitsAfter ? after : before) : fitsBefore ? before : after;
   }
-  return best;
+  // Never past the stretch's ends, even where no side has room: the object stays in its room.
+  return Math.max(f.insets.start, Math.min(f.lengthMm - f.insets.end - w, best));
 }
 
 /**
@@ -315,7 +352,7 @@ export function snapWallEdge(
   edgeMm: number,
   thresholdMm: number
 ): { edge: number; snapped: boolean } {
-  const f = wallFrame(rel.wallId, shapes);
+  const f = wallFrame(rel, shapes);
   if (!f) return { edge: edgeMm, snapped: false };
   const lo = f.insets.start;
   const hi = f.lengthMm - f.insets.end;
