@@ -40,6 +40,14 @@ Ingen helgenomgång av raden (den skapar, saken ändras där den står). "Dela v
 en handskriven tabell. Väggvyns högerklick visar bara Avbryt: tas bort, sedan samma meny som planen.
 Ordning: § 5, § 2, sedan § 3 och § 4 på canvasen före bygge. Arbetshäst-jobb.
 
+### Läge 2026-11-27 natt (arbetshästen)
+- § 5 klart: väggvyns högerklick med bara Avbryt är borta (b9bebeb4).
+- § 2 klart: "Dela väggen här" i väggens högerklick, fäster vid tvärvägg inom 150 mm, annars 50 mm, aldrig genom en
+  öppning; bitarna bär `cutByHand` och föreslås inte ihop i Se över ritningen (b9bebeb4, e2e planner-wall-hand-cut).
+- § 3 och § 4 ritade på canvasen (ritbladet HornHorTill, version 43), väntar på Carls ja.
+- Rött utanför detta: e2e planner-phasing:34 och planner-plan-review "två rum" hittar inte teckenförklaringen
+  (`phase-legend`, `plan-areas-floor`): troligen samma hopfällda teckenförklaring.
+
 ---
 id: import-beam-split-at-tee-2026-11-27
 status: todo
