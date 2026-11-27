@@ -159,6 +159,10 @@ supabase/
 - **En meny per sak, två vägar in (omdömesmodellen 2026-11-27, väntar på Carls ja).** Raden vid ett klick visar sakens
   vanligaste val; ⋯ och högerklick öppnar samma meny. Menyn handlar bara om det man klickade på: det som gäller planen,
   en vägg eller verktygen står där det hör hemma. Fler än åtta rader grupperas. Underlag: BACKLOG `room-menus-review-2026-11-27`.
+- **En rumssida är en vägg (omdömesmodellen 2026-11-27, väntar på Carls ja).** Det importen säkert läst fel rättar den
+  själv (lika väggar i linje delade vid ett T blir en); det ritningen är otydlig om blir en fråga i "Se över ritningen",
+  en per sak, aldrig i Rätta alla (olika tjocklek i linje, ett glapp importen stängt med en osynlig gräns). Väggvyn visar
+  rummets hela sida, med en tunn lodrät linje bara där något skiljer. Underlag: `docs/beslut-fable-2026-11-27-vaggar-i-linje.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

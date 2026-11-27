@@ -31,7 +31,9 @@ Carl 27 nov (Rum 4, vägg 5 och 6): "när det uppenbarligen är en vägg hela si
 **Gjort 27 nov (arbetshästen):** "Se över ritningen" frågar nu även om par i linje med olika tjocklek eller höjd, en rad
 per par, Rätta = en vägg som den längre, aldrig i Rätta alla (planReview.ts jointFindings).
 
-**Kvar, behöver ett beslut:**
+**Dömt 27 nov (omdömesmodellen, väntar på Carls ja):** `docs/beslut-fable-2026-11-27-vaggar-i-linje.md`. Lika bitar slår importen ihop själv, olika frågas en per par, glapp stängda med osynlig gräns blir en rad (Rum 5: tre gränser, 350/240/240 mm), väggvyn visar hela sidan. Ordning: § 3, § 1, § 4 (canvas först).
+
+**Underlag från arbetshästen:**
 1. Importen slår ihop balkar i linje av sig själv (som tidyImport redan gör med dubbelritade väggar). Hinder: en ny
    revision av samma ritning jämförs vägg för vägg mot `readAs` (planRevisionApply.ts oldParts), och den inkommande
    planen är fortfarande delad vid T. Ihopslagning vid import kräver att revisionen slår ihop sina bitar likadant
