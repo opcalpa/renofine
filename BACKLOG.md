@@ -13,6 +13,33 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: import-beam-split-at-tee-2026-11-27
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-smart, reflektion]
+created: 2026-11-27
+updated: 2026-11-27
+---
+## En vägg längs en hel rumssida blir flera väggobjekt efter importen
+
+Carl 27 nov (Rum 4, vägg 5 och 6): "när det uppenbarligen är en vägg hela sidan". Sett i datan:
+- Vägg 5 och 6 ligger exakt i linje (x 6 732, 90,00°), 100 och 150 mm tjocka, delade där en 250-vägg möter dem som T.
+  Vägg 5 lästes 12 cm vid sidan om linjen (metadata.readAs) och drogs i linje vid en ändring 27 nov 10:50.
+- Allmänt: `splitAtJunctions` i src/lib/vectorPlan/planWalls.ts delar varje balk vid varje T. I Carls plan står 9
+  sådana skarvar kvar (samma tjocklek), som "Se över ritningen" erbjuder att slå ihop (Rätta / Rätta alla).
+
+**Gjort 27 nov (arbetshästen):** "Se över ritningen" frågar nu även om par i linje med olika tjocklek eller höjd, en rad
+per par, Rätta = en vägg som den längre, aldrig i Rätta alla (planReview.ts jointFindings).
+
+**Kvar, behöver ett beslut:**
+1. Importen slår ihop balkar i linje av sig själv (som tidyImport redan gör med dubbelritade väggar). Hinder: en ny
+   revision av samma ritning jämförs vägg för vägg mot `readAs` (planRevisionApply.ts oldParts), och den inkommande
+   planen är fortfarande delad vid T. Ihopslagning vid import kräver att revisionen slår ihop sina bitar likadant
+   innan jämförelsen, annars ser varje skarv ut som en ny vägg. Mät på korpusen först.
+2. Väggvyn visar hela rumssidan i linje som en vägg, med en tunn lodrät linje där tjockleken eller vinkeln byts
+   ("100 | 150 mm"). Ny uppbyggnad av väggvyn: omdömesmodellen + förslags-canvas först (regeln "En vägg längs flera rum").
+
+---
 id: elevation-mirror-thick-outside-2026-11-27
 status: todo
 priority: P2
