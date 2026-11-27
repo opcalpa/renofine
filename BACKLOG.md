@@ -13,6 +13,34 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: room-menus-review-2026-11-27
+status: todo
+priority: P2
+tags: [floorplanner, ux, pelare-basal, reflektion, carl-request]
+created: 2026-11-27
+updated: 2026-11-27
+---
+## Rummets två menyer: lägg in för just det här rummet, och städa (Carl 27 nov)
+
+Carls fråga (skärmbild, Rum 4): borde "Lägg in fil(er)/foton" finnas för just det rummet? Möter alla val UI-kraven, är de
+motiverade, kan de grupperas i underkategorier? Radera inget bra, städa legacy. Ny uppbyggnad av en meny = förslag på
+canvasen före bygge (omdömesmodellen dömer, arbetshästen ritar).
+
+**Nuläge ur koden (arbetshästen 27 nov):**
+- **Raden vid klick** (`FloatingSelectionToolbar.tsx`): Detaljer · Dela rum · Mängder · Radera · ⋯
+- **Högerklick på ett rum** (`EditorContextMenu.tsx`, `singleRoom`), i ordning: Duplicera ⌘D · Kopiera ⌘C · Spara som mall ·
+  Runda hörnet · Väggvy · 3D · Gå runt · Mängder · Rumsblad (PDF) · Rotera 90° · Befintligt/rivs/nytt (om fasbar) ·
+  Hela planen i fel skala? · Ordning (om) · Radera · Senaste objekt · Verktyg · Klistra in.
+- **Rummets foton** finns bara i rumspanelen ("Fyll rummet med foton"), inte i någon av menyerna. Ingen väg att lägga en
+  fil (ritning, kvitto, foto) på just rummet utom att släppa den på rummet (Lägg in, 26 nov).
+
+**Fakta för domen:** samma sak på två ställen (Mängder, Radera i båda; Duplicera/Rotera i högerklick och raden ⋯).
+"Hela planen i fel skala?" gäller planen, inte rummet. "Runda hörnet" gäller ett hörn (pekarens närmaste), visas för hela
+rummet. "Rotera 90°" på ett rum bundet till sina väggar: inte provat vad det gör. "Kopiera" bredvid "Duplicera".
+Tre visningar i rad (Väggvy, 3D, Gå runt) kan vara en grupp "Visa rummet". Ingen användningsdata att rangordna efter
+(PostHog har för få användare, Modulreglerna).
+
+---
 id: andrej-varje-pixel-och-ritningen-som-guide-2026-11-19
 status: todo
 priority: P1
