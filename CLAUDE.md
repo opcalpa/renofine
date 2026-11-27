@@ -151,6 +151,11 @@ supabase/
   genom ui-proffs och copywriter innan det ritas: en sak i fokus per steg, svaret är ett tryck (förvalt Ta med, bredvid
   Hoppa över och Ändra), bilden förklarar och texten frågar i en mening, inga långa hjälptexter. Det säkra bekräftas i
   klump, det osäkra frågas ett i taget. Regler och exempel: `~/.claude/skills/ui-proffs/logg.md` 2026-11-26.
+- **Fotona säger vad, ritningen säger var (omdömesmodellen 2026-11-27, väntar på Carls ja).** Ett foto ger ytor, material
+  och vilka saker som finns, aldrig läge eller riktning: lösa möbler blir rummets lista att ställa ut, de ritas inte ut på
+  en gissad plats. En kontroll av en tolkning är värd något först när den kommer ur en annan källa än läsningen (bläcket,
+  bokstäverna i rutorna, en siffra i annonsen), aldrig samma modell en gång till på samma bild. Underlag:
+  `docs/beslut-fable-2026-11-27-foton-import.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

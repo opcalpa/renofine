@@ -19040,6 +19040,18 @@ och färg, tolkade färger först, Klart-läge. Kvar som designfrågor, i Carls 
     och stil). Exempel: https://tradition.se/bostad/lagenhet/gotlandsgatan-71-stockholm-obj5q465m62gwgcv3r6br
     Frågor: för vem (köpt och ska renovera / funderar på att köpa), rättigheter till mäklarens bilder, var den bor (Lägg in?).
 
+### Omdömesmodellens förslag 27 nov (väntar på Carls ja): `docs/beslut-fable-2026-11-27-foton-import.md`
+- **§ 5+9 Fotona säger vad, aldrig var:** lösa möbler ritas inte ut, de blir rummets lista ("Sågs i fotona: …", samma
+  mekanism som photoReminders) med Ställ ut på datorn.
+- **§ 10 Rita, jämför, rätta:** ja, men ur en annan källa än läsningen: (a) rumsnamnet ligger i rummet, (b) bokstäverna i
+  rutorna (G, SK, K/F, TM, ST …) läses och blir objekt, (c) antal per sort. Sett på Gotlandsgatan 27 nov: 2 av 4
+  garderober, 3 diskhoar, 3 tvättställ, ingen wc, kapprum 2,0 m² avklippt, skala gissad. Längderna = skalan = boarean.
+- **§ 11 Mäklarlänken:** för hand först (systerns annons via Lägg in), fält i Lägg in bara om det imponerar.
+- § 1 pekaren över en rad tänder ytan (dator) · § 2 en fråga i slutet för rum som saknar tak/väggfärg · § 3 fotot hör till
+  rummet det tas i (prompt + grind) · § 4 luckraden heter efter skåpen som finns · § 6 slutet visar hela planen, 3D när
+  allt är ifyllt och Carl sett 3D · § 7 står kvar · § 8 klart.
+Ordning för arbetshästen: push → § 5+9 → § 10 → § 3, 4 → § 2, 6 (canvas först) → § 1, 7 → § 11 steg 1.
+
 ---
 id: import-whole-room-zone-2026-11-26
 status: todo
