@@ -33,6 +33,12 @@ per par, Rätta = en vägg som den längre, aldrig i Rätta alla (planReview.ts 
 
 **Dömt 27 nov (omdömesmodellen, väntar på Carls ja):** `docs/beslut-fable-2026-11-27-vaggar-i-linje.md`. Lika bitar slår importen ihop själv, olika frågas en per par, glapp stängda med osynlig gräns blir en rad (Rum 5: tre gränser, 350/240/240 mm), väggvyn visar hela sidan. Ordning: § 3, § 1, § 4 (canvas först).
 
+### Läge 2026-11-27 kväll (arbetshästen)
+- § 3 byggt: en rad i Se över ritningen för glapp som importen stängt med osynliga gränser (Carls plan: 4 glapp, Rätta ritar 2). Gränser ovanpå en vägg räknas inte.
+- § 1 byggt: importen slår ihop väggar den själv delat vid T (tidyImport, inte bitar med bläckfråga), sammanslagen vägg minns hela readAs, revisionen läggs på plats med väggar delade vid T och räknar bitar som täcker en vägg som samma vägg. Fall A 55 → 46 väggar, i övrigt oförändrat; e2e-revisionen grön. Att ändra läsaren (planWalls) provades och backades: bläckfrågorna ökade 7 → 13.
+- § 4 ritat på canvasen (ritblad VaggSida, 27 nov), väntar på Carls ja.
+- Känt rött utanför detta: e2e planner-plan-review "två rum som ligger på varandra" (teckenförklaringen står hopfälld).
+
 **Underlag från arbetshästen:**
 1. Importen slår ihop balkar i linje av sig själv (som tidyImport redan gör med dubbelritade väggar). Hinder: en ny
    revision av samma ritning jämförs vägg för vägg mot `readAs` (planRevisionApply.ts oldParts), och den inkommande
