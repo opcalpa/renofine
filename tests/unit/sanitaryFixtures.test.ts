@@ -116,3 +116,10 @@ test('a wall-hung toilet is hosted by the wall behind its short side', () => {
   assert.equal(Math.round(host?.depth ?? 0), 459);
   assert.equal(hostWall({ ...toilet, rounded: false }, walls), null, 'a cabinet that size is never hosted across');
 });
+
+test('a code written in one box names that box only, not both halves of a box read as two', () => {
+  // Gotlandsgatan 27 nov: one "ST" over two 300-wide halves became "ST ST".
+  const half = (x: number) => ({ x, y: 300, w: 300, h: 600, room: 0, againstWall: true, picture: true });
+  const kinds = classifyFixtures([half(150), half(450)], ['Kök'], [{ text: 'ST', x: 300, y: 300 }]);
+  assert.equal(kinds.filter((k) => k.objectId === 'cleaning_cupboard').length, 1);
+});

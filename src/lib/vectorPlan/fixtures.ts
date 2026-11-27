@@ -250,13 +250,23 @@ export function classifyFixtures(
     const kind = classifyFixture(f, roomNames[f.room], { kitchenRoom: kitchens.has(f.room) }).kind;
     if (kind === 'bathtub' || kind === 'toilet' || kind === 'basin') wet.add(f.room);
   }
-  return fixtures.map((f) =>
+  // A code is written in ONE box: it belongs to the box it stands in whose middle is nearest, never to both
+  // halves of a box the reader split in two (Gotlandsgatan 27 nov: "ST ST", "SK SK" from one ST and one SK).
+  const said = new Map<number, string[]>();
+  for (const t of texts) {
+    let best = -1, bestD = Infinity;
+    fixtures.forEach((f, i) => {
+      if (Math.abs(t.x - f.x) > f.w / 2 || Math.abs(t.y - f.y) > f.h / 2) return;
+      const d = Math.hypot(t.x - f.x, t.y - f.y);
+      if (d < bestD) (best = i), (bestD = d);
+    });
+    if (best >= 0) said.set(best, [...(said.get(best) ?? []), t.text]);
+  }
+  return fixtures.map((f, i) =>
     classifyFixture(f, roomNames[f.room], {
       wetRoom: wet.has(f.room),
       kitchenRoom: kitchens.has(f.room),
-      text: texts
-        .filter((t) => Math.abs(t.x - f.x) <= f.w / 2 && Math.abs(t.y - f.y) <= f.h / 2)
-        .map((t) => t.text),
+      text: said.get(i) ?? [],
     }),
   );
 }
