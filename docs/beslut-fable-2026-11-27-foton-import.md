@@ -25,21 +25,26 @@ Carls idé: efter tolkningen jämför verktyget det ritade med originalbilden oc
 låter man samma modell titta en gång till på samma bild missar den samma saker (lärdomen från Hornbach-kvittot,
 `feedback_self_verification_has_a_ceiling`). En kontroll är värd något först när den vet något läsningen inte visste.
 
-**Sett 27 nov, Gotlandsgatan-skärmbilden genom läsaren:**
+**Sett 27 nov, Gotlandsgatan-skärmbilden genom appens riktiga bildimport** (rättat samma dag av arbetshästen: första
+tabellen kom ur `evals/run-picture-import.mjs`, som inte frågar efter bokstäverna; appen gör det):
 
-| Vad bilden visar | Vad läsaren gav | Varför |
+| Vad bilden visar | Vad appen gav | Klass av fel |
 |---|---|---|
-| 4 garderober (G), SK, K/F, TM, ST | 2 garderober, 3 diskhoar, 3 tvättställ, ingen wc | Läsaren gissar sort på formen. Bokstäverna i rutorna läses aldrig. |
-| Kapprum hela vägen upp till ytterdörren | Kapprum 2,0 m², avklippt på mitten | En tunn linje (hatthyllan) togs för vägg. Rummets namn står till största delen utanför rummet. |
-| Inga mått, ingen yta | Skala "guess", 13,4 mm per pixel, 65 m² | Bilden har ingen siffra att räkna skalan ur. |
+| G, G, G, SK, K/F, TM, ST | rätt sort på rätt plats (bokstäverna läses och används redan) | inget |
+| G i hallens skåp (mellan badrum och vardagsrum) | saknas | en bokstav utan ruta: skåpet är inritat med väggar, läsaren ser ingen ruta |
+| Spis (fyra plattor) | ingen spis; 3 diskhoar i köket | formgissning |
+| WC och handfat i badrummet (2,8 m²) | 3 handfat, ingen wc | formgissning |
+| Köksbänken längs väggen | ingen bänk | saknas |
+| inget | en murstock i sovrummets hörn | skräp ur ett tjockt väggparti |
+| Kapprum upp till ytterdörren | 1,9 m², avklippt; namnet står ovanför rummet | en tunn linje togs för vägg |
+| Inga mått | skala gissad, ≈ 65 m² | bilden har ingen siffra |
 
 Tre kontroller, var och en ur en egen källa:
 - **a. Namnet ligger i rummet.** Står ett rumsnamn till största delen utanför sitt rum, eller är rummet en bråkdel av vad
   namnets plats antyder, är rummet avklippt. Regel, ingen modell. Rättas genom att rummet växer till nästa riktiga vägg,
   och syns som en rad i "Se över ritningen" om det inte går.
-- **b. Bokstäverna i rutorna är facit.** G, SK, K/F, K, F, TM, TT, DM, ST, U/M, L är ritspråk med en betydelse. Modellen
-  som redan läser rumsnamnen läser dem också, med läge (text är det den kan svara på), och en fast tabell gör dem till
-  bibliotekets objekt på rutans plats. Där en bokstav finns gäller den före formgissningen.
+- **b. Bokstäverna i rutorna är facit.** Görs redan (läses med läge, en fast tabell, gäller före formgissningen). Kvar: en
+  bokstav utan ruta (hallens G) blir ett objekt på bokstavens plats i stället för att tappas.
 - **c. Antalet stämmer.** En wc i badrummet, en diskho i köket. Fler av samma sort i ett litet rum än rimligt blir en
   fråga i "Se över ritningen", aldrig en tyst rättning.
 
