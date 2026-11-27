@@ -19027,6 +19027,18 @@ och färg, tolkade färger först, Klart-läge. Kvar som designfrågor, i Carls 
 8. **Samma sak på flera ytor i ett rum** (Carls prov 26 nov kl 17, badrummets mosaik på golv och väggar): ett val
    "samma som golvet" eller ytor som hör ihop. Byggt samma kväll: samma material med nästan samma färg får samma färg och
    namn av sig själv. Kvar som designfråga: ska man kunna koppla ytor medvetet, och hänger det ihop med punkt 2?
+9. **Möbelplaceringen håller inte (Carl 27 nov):** soffor och stolar i vardagsrummet "helt fel", bara en säng i de små
+   sovrummen och åt fel håll. Carl är inte imponerad. Materialen och färgerna (väggar, tak, luckor, golvmönster, mosaik,
+   kakel, sten) är det som ger värde. Fråga: ska fotona alls placera lösa möbler, eller bara föreslå dem i en lista?
+10. **Rita, jämför, rätta (Carl 27 nov, gäller importen av ritningar):** efter tolkningen jämför verktyget det det ritat med
+    originalbilden (PDF, jpg, skärmbild) rent visuellt: väggars längder i förhållande till varandra, objektens lägen,
+    rumstyperna, och rättar innan det säger klart. Underlag: Carls skärmbild av Gotlandsgatan 71 (Traditionsmäklaren),
+    /Users/calpa/Desktop/Skärmavbild 2026-11-27 kl. 09.40.37.png: "helt ok men lite fel längder på ena rummen, inte
+    klockren placering av garderober och köksbänk", fast de är tydligt utritade (G, SK, K/F, TM, spis, diskho, ST).
+    Kolla mot `feedback_self_verification_has_a_ceiling` (en kontroll ur samma källa ärver källans fel) innan det byggs.
+11. **Mäklarlänken som väg in (Carl 27 nov):** rita upp ett projekt från en mäklarsida (planritning + foton av inredning
+    och stil). Exempel: https://tradition.se/bostad/lagenhet/gotlandsgatan-71-stockholm-obj5q465m62gwgcv3r6br
+    Frågor: för vem (köpt och ska renovera / funderar på att köpa), rättigheter till mäklarens bilder, var den bor (Lägg in?).
 
 ---
 id: import-whole-room-zone-2026-11-26
