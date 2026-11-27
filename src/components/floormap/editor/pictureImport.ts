@@ -20,7 +20,7 @@ import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
 import { fixturesInRooms } from '@/lib/vectorPlan/rooms';
-import { classifyFixtures, isFixtureCode } from '@/lib/vectorPlan/fixtures';
+import { classifyFixtures, isFixtureCode, readTwice } from '@/lib/vectorPlan/fixtures';
 import { solidFixtures } from '@/lib/vectorPlan/fixtureShapes';
 import { HOB_BLACK, solidBlocks } from '@/lib/rasterPlan/solidBlocks';
 import { otsu, toGray } from '@/lib/rasterPlan/lines';
@@ -262,7 +262,8 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name), codes.map((c) => ({ text: c.text, x: c.x * k, y: c.y * k })));
   // A nameless area (a stair hall: its treads are boxes too) and a balcony get none of the thin pen's.
   const furnishedRoom = (f: { room: number; picture?: boolean }) => !f.picture || (!!rooms[f.room]?.name && rooms[f.room]?.kind !== 'balcony');
-  fixtures = fixtures.filter((f, i) => kinds[i].kind !== 'object' && furnishedRoom(f));
+  const twice = readTwice(fixtures, kinds);
+  fixtures = fixtures.filter((f, i) => kinds[i].kind !== 'object' && furnishedRoom(f) && !twice.has(i));
   const indoor = picture.rooms.filter((r, i) => kept[i] && roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);

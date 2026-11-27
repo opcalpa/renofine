@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { findFixtures, smallCircles, type FixtureInput, type FixtureLine } from '@/lib/vectorPlan/fixtureShapes';
 import { findArches } from '@/lib/vectorPlan/fixtureArches';
 import { hostWall } from '@/lib/vectorPlan/fixtureWall';
-import { classifyFixture, classifyFixtures } from '@/lib/vectorPlan/fixtures';
+import { classifyFixture, classifyFixtures, readTwice } from '@/lib/vectorPlan/fixtures';
 import type { DetectedRoom } from '@/lib/vectorPlan/rooms';
 
 const line = (ax: number, ay: number, bx: number, by: number): FixtureLine => ({ ax, ay, bx, by, len: Math.hypot(bx - ax, by - ay), layer: '' });
@@ -122,4 +122,40 @@ test('a code written in one box names that box only, not both halves of a box re
   const half = (x: number) => ({ x, y: 300, w: 300, h: 600, room: 0, againstWall: true, picture: true });
   const kinds = classifyFixtures([half(150), half(450)], ['Kök'], [{ text: 'ST', x: 300, y: 300 }]);
   assert.equal(kinds.filter((k) => k.objectId === 'cleaning_cupboard').length, 1);
+});
+
+test('a broker picture: a hob drawn as its rings is a stove, the WC beside a drained basin is a WC', () => {
+  // Gotlandsgatan 27 nov: 55 small circles in a 780 square read as a sink; the WC's tank and bowl read as a basin.
+  const pic = { againstWall: true, inner: true, picture: true, rotationDeg: 0 as const, layer: '' };
+  const kinds = classifyFixtures(
+    [
+      { ...pic, x: 0, y: 0, w: 782, h: 782, room: 0, drains: 55, rounded: true },
+      { ...pic, x: 1000, y: 0, w: 600, h: 782, room: 0, drains: 1, rounded: true },
+      { ...pic, x: 0, y: 3000, w: 464, h: 371, room: 1 },
+      { ...pic, x: 0, y: 3600, w: 265, h: 570, room: 1, drains: 1, rounded: true },
+    ],
+    ['Kök', 'Badrum'],
+  );
+  assert.deepEqual(kinds.map((k) => k.kind), ['stove', 'kitchen_sink', 'toilet', 'basin']);
+});
+
+test("a laundry's dry sink stays a sink: a WC belongs in a bathroom", () => {
+  const pic = { againstWall: true, inner: true, picture: true, rotationDeg: 0 as const, layer: '' };
+  const kinds = classifyFixtures(
+    [
+      { ...pic, x: 0, y: 0, w: 441, h: 507, room: 0 },
+      { ...pic, x: 0, y: 700, w: 400, h: 500, room: 0, drains: 1 },
+    ],
+    ['Tvättstuga'],
+  );
+  assert.equal(kinds.filter((k) => k.kind === 'toilet').length, 0);
+});
+
+test('one sink read as a chain of three overlapping boxes is one sink, the middle one kept', () => {
+  const box = (x: number) => ({ x, y: 0, w: 600, h: 782 });
+  const sink = { kind: 'kitchen_sink' as const };
+  assert.deepEqual([...readTwice([box(0), box(174), box(348)], [sink, sink, sink])].sort(), [0, 2]);
+  // Two boxes side by side (three G wardrobes) are three things.
+  const g = { kind: 'wardrobe' as const };
+  assert.equal(readTwice([{ x: 0, y: 0, w: 600, h: 700 }, { x: 600, y: 0, w: 600, h: 700 }], [g, g]).size, 0);
 });

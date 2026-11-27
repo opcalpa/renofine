@@ -70,6 +70,8 @@ type RoomKind = 'wet' | 'kitchen' | 'hall' | 'other' | 'unknown';
 const word = (re: string) => new RegExp(`(?<!\\p{L})(?:${re})(?!\\p{L})`, 'iu');
 const WET = word('bad|badrum|wc|toalett|dusch|tvätt|tvättstuga|bathroom|toilet|shower|laundry');
 const KITCHEN = word('kök|kok|kitchen|pentry');
+/** A room a WC belongs in (a laundry is wet too, but has no WC). */
+const BATH = word('bad|badrum|wc|toalett|bathroom|toilet|dusch');
 const HALL = word('hall|hallen|korridor|entré|entre|corridor|hallway|passage|förråd|klädkammare|walk-in');
 
 function roomKind(name: string | undefined): RoomKind {
@@ -132,6 +134,9 @@ function applianceObject(says: string[]): string | undefined {
   return undefined;
 }
 
+/** A hob's rings: four burners drawn as rings are a dozen circles and more; a sink with its tap a handful. */
+const HOB_RINGS = 12;
+
 /** Drawn sizes are nominal; 499.96 mm read off a PDF is a 500 mm module. */
 const between = (v: number, lo: number, hi: number) => {
   const r = Math.round(v / 5) * 5;
@@ -160,6 +165,9 @@ export function classifyFixture(
   const room = named !== 'unknown' ? named : context.kitchenRoom ? 'kitchen' : context.wetRoom ? 'wet' : 'unknown';
   // A broker draws the hob as a black box in the counter (Treor 26 okt): a chimney anywhere else.
   if (f.solid && room === 'kitchen') return as('stove');
+  // A hob drawn as its burners' rings (Gotlandsgatan 27 nov: 55 small circles in a 780 square), never a sink's one
+  // or two drains and the bowl's curves.
+  if (room === 'kitchen' && f.picture && (f.drains ?? 0) >= HOB_RINGS && between(s, 450, 950) && l <= 1000) return as('stove');
   const says = (context.text ?? []).map((t) => t.trim()).filter(Boolean);
   // "Plats för TM" names its appliance in its last word: test each word, not only the whole label.
   const saysAppliance = says.some((t) => APPLIANCE_WORD.test(t) || t.split(/[\s.,:/]+/u).some((w) => APPLIANCE_ABBR.test(w)));
@@ -258,15 +266,62 @@ export function classifyFixtures(
     fixtures.forEach((f, i) => {
       if (Math.abs(t.x - f.x) > f.w / 2 || Math.abs(t.y - f.y) > f.h / 2) return;
       const d = Math.hypot(t.x - f.x, t.y - f.y);
-      if (d < bestD) (best = i), (bestD = d);
+      if (d < bestD) {
+        best = i;
+        bestD = d;
+      }
     });
     if (best >= 0) said.set(best, [...(said.get(best) ?? []), t.text]);
   }
-  return fixtures.map((f, i) =>
+  const kinds = fixtures.map((f, i) =>
     classifyFixture(f, roomNames[f.room], {
       wetRoom: wet.has(f.room),
       kitchenRoom: kitchens.has(f.room),
       text: said.get(i) ?? [],
     }),
   );
+  // A bathroom's basins with and without a drain on a picture: the drained one is the basin, a drainless one beside
+  // it the WC (Gotlandsgatan 27 nov: the WC's tank and bowl read as a third basin, no WC).
+  for (const room of new Set(fixtures.map((f) => f.room))) {
+    const here = fixtures.map((f, i) => i).filter((i) => fixtures[i].room === room && fixtures[i].picture);
+    const basins = here.filter((i) => kinds[i].kind === 'basin');
+    if (here.some((i) => kinds[i].kind === 'toilet')) continue;
+    const drained = basins.filter((i) => (fixtures[i].drains ?? 0) > 0);
+    // Only where a WC belongs (a laundry's dry sink is a sink), and only a WC's size.
+    if (!BATH.test(roomNames[room] ?? '')) continue;
+    const dry = basins.filter((i) => {
+      const f = fixtures[i], s = Math.min(f.w, f.h), l = Math.max(f.w, f.h);
+      return !f.drains && between(s, 300, 450) && between(l, 380, 750);
+    });
+    if (drained.length && dry.length) kinds[dry[0]] = as('toilet');
+  }
+  return kinds;
+}
+
+/**
+ * Boxes the reader found twice over: one sink read as three overlapping outlines in a chain (Gotlandsgatan 27 nov).
+ * Two of the same kind that cover each other for at least half of the smaller are one thing, and so is a chain of
+ * them; the box nearest the chain's middle is kept.
+ */
+export function readTwice(fixtures: Pick<Fixture, 'x' | 'y' | 'w' | 'h'>[], kinds: Pick<FixtureClass, 'kind'>[]): Set<number> {
+  const parent = fixtures.map((_, i) => i);
+  const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+  for (let i = 0; i < fixtures.length; i++)
+    for (let j = i + 1; j < fixtures.length; j++) {
+      if (kinds[i].kind !== kinds[j].kind) continue;
+      const a = fixtures[i], b = fixtures[j];
+      const ox = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2);
+      const oy = Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2);
+      if (ox > 0 && oy > 0 && ox * oy >= 0.5 * Math.min(a.w * a.h, b.w * b.h)) parent[root(j)] = root(i);
+    }
+  const chains = new Map<number, number[]>();
+  fixtures.forEach((_, i) => chains.set(root(i), [...(chains.get(root(i)) ?? []), i]));
+  const drop = new Set<number>();
+  for (const chain of chains.values()) {
+    if (chain.length < 2) continue;
+    const mx = chain.reduce((s, i) => s + fixtures[i].x, 0) / chain.length, my = chain.reduce((s, i) => s + fixtures[i].y, 0) / chain.length;
+    const keep = chain.reduce((best, i) => (Math.hypot(fixtures[i].x - mx, fixtures[i].y - my) < Math.hypot(fixtures[best].x - mx, fixtures[best].y - my) ? i : best));
+    for (const i of chain) if (i !== keep) drop.add(i);
+  }
+  return drop;
 }
