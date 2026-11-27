@@ -16,7 +16,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 id: toolbar-and-object-menu-review-2026-11-27
 status: todo
 priority: P2
-tags: [floorplanner, pelare-basal, pelare-smart, reflektion]
+tags: [floorplanner, pelare-basal, pelare-smart]
 created: 2026-11-27
 updated: 2026-11-27
 ---
@@ -34,8 +34,11 @@ Carl 27 nov kväll, fyra frågor i en prompt. Svaren ur koden (arbetshästen):
 - Sett i bilden: högerklick på kommoden visade bara "Avbryt" och måtten, alltså en nästan tom meny. Kontrollera om
   det var ett drag som pågick eller objektets meny.
 
-Tas på omdömesmodellen: vad ska verktygsraden ha, var bor saxen och hörnhandtaget, och hur "lägg till det som hör
-till" fungerar. Ritas på canvasen före bygge.
+**Dömt 27 nov (omdömesmodellen, väntar på Carls ja):** `docs/beslut-fable-2026-11-27-verktyg-och-objektmeny.md`.
+Ingen helgenomgång av raden (den skapar, saken ändras där den står). "Dela väggen här" byggs i väggens högerklick
+(ändrar § 2 i vaggar-i-linje). Hörnhandtag på fristående objekt håller formen. Gruppen "Hör till" i objektets meny ur
+en handskriven tabell. Väggvyns högerklick visar bara Avbryt: tas bort, sedan samma meny som planen.
+Ordning: § 5, § 2, sedan § 3 och § 4 på canvasen före bygge. Arbetshäst-jobb.
 
 ---
 id: import-beam-split-at-tee-2026-11-27

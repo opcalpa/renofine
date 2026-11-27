@@ -163,6 +163,11 @@ supabase/
   själv (lika väggar i linje delade vid ett T blir en); det ritningen är otydlig om blir en fråga i "Se över ritningen",
   en per sak, aldrig i Rätta alla (olika tjocklek i linje, ett glapp importen stängt med en osynlig gräns). Väggvyn visar
   rummets hela sida, med en tunn lodrät linje bara där något skiljer. Underlag: `docs/beslut-fable-2026-11-27-vaggar-i-linje.md`.
+- **Verktygsraden skapar, saken ändras där den står (omdömesmodellen 2026-11-27, väntar på Carls ja).** Raden till vänster
+  har bara det som ritar något nytt. Det man gör med en sak som finns (dela väggen, ändra storlek, lägga till det som hör
+  till) bor vid saken: raden vid klicket, ⋯ och högerklick, handtagen; samma meny i planen och i väggvyn. Appen delar
+  aldrig en vägg själv, men användaren får ("Dela väggen här"), och en delad vägg föreslås inte ihopslagen. Sidans
+  handtag ändrar ett mått, hörnets håller formen. Underlag: `docs/beslut-fable-2026-11-27-verktyg-och-objektmeny.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

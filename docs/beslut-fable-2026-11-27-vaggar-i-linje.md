@@ -29,6 +29,8 @@ Carls egen regel 27 nov, och den avgör resten:
 - **Dela igen går redan:** ändra tjocklek, höjd, väggtyp eller Rivs/Nytt på en bit ("Bara mot Rum 4") klipper väggen
   där, och Ångra tar tillbaka en ihopslagning. Ett fritt "dela väggen här" byggs inte: en vägg är två först när något
   skiljer dem (beslut 1 nov § 2).
+  **Ändrat samma kväll:** Carl frågade efter saxen igen. "Dela väggen här" byggs, se
+  `docs/beslut-fable-2026-11-27-verktyg-och-objektmeny.md` § 2.
 
 ## § 3 Glapp som importen stängde med en osynlig gräns ska bli en fråga
 Rum 5 i Carls plan: tre osynliga rumsgränser (uppe till vänster en sned på 350 mm, nere två på 240 mm). Importen lade dem
