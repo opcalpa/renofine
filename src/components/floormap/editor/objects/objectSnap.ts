@@ -64,6 +64,15 @@ function openingsAsRows(wallId: string, shapes: FloorMapShape[]): WallRel[] {
     });
 }
 
+/** Deeper than this from the wall's face is standing before the wall; this or less sits on it. */
+const FLAT_ON_WALL_MM = 50;
+
+function flatOnWall(shape: FloorMapShape | undefined, rel: WallRel): boolean {
+  const c = shape?.objectCategory;
+  if (c === 'electrical_outlet' || c === 'electrical_switch') return true;
+  return (rel.depth ?? Infinity) <= FLAT_ON_WALL_MM;
+}
+
 /**
  * What else stands on the same wall at the object's height, on the same face:
  * other units and the openings (which go through both faces). An upper
@@ -79,8 +88,12 @@ export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapSha
   // A unit on the other face of the wall is in another room: never in the
   // way. (It pushed a cabinet 600 mm aside and then blocked it from its corner.)
   const side = (r: WallRel) => (r.perpendicularOffset ?? 0) >= 0;
+  // Something flat on the wall (an outlet, a switch, a picture) and something standing before it pass each other:
+  // a desk goes over the outlet (Carl 27 nov, Louisas skrivbord flipped past a double outlet). Two of a kind still meet.
+  const selfFlat = flatOnWall(shapes.find((s) => s.id === selfId), rel);
   const units = shapes
     .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening')
+    .filter((s) => flatOnWall(s, s.wallRelative!) === selfFlat)
     .map((s) => s.wallRelative!)
     .filter((r) => side(r) === side(rel));
   return [...units, ...openingsAsRows(rel.wallId, shapes)].filter((r) => {
