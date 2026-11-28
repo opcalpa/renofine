@@ -4,7 +4,7 @@
  * line back, and nothing is righted before the person asks.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
 
@@ -109,6 +109,7 @@ async function drawOverlappingRooms(page: Page) {
 
 test('två rum som ligger på varandra: golvytan räknar det en gång, raden säger var, och Rätta klipper bort delen över köket', async ({ page }) => {
   await drawOverlappingRooms(page);
+  await openLegend(page);
   await expect(page.getByTestId('plan-areas-floor')).toHaveText('21,0 m²');
   await expect(page.getByTestId('plan-areas-overlap')).toContainText('6,0 m²');
 

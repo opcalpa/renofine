@@ -5,7 +5,7 @@
  * drawn while it is on is new; the whole thing undoes in one step.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend, openSelectionMore } from './lib/demoPlanner';
 
 const SHOTS = process.env.PHASE_SHOTS; // folder for the before/after pictures
 
@@ -85,6 +85,7 @@ test('fasning: Rivs i väggens detaljer slår på fasning, ritat sedan blir nytt
   const drawn = after.filter((id) => !walls.includes(id));
   expect(await phases(page, drawn)).toEqual(['new']);
   // The customer reads the legend, not Visning: dashed and black are explained there.
+  await openLegend(page);
   await expect(page.getByTestId('phase-legend')).toContainText('streckat: tas bort');
   await canvasShot(page, 'B-1-tre-faser-efter.png');
 

@@ -156,3 +156,10 @@ export async function answerNaming(page: Page): Promise<void> {
     }, { timeout: 8000, intervals: [600] })
     .toBe(true);
 }
+
+/** openDemoPlanner folds the legend away; a test that reads it opens it again, as a person would. */
+export async function openLegend(page: Page): Promise<void> {
+  const toggle = page.getByTestId('legend-dock-toggle');
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
