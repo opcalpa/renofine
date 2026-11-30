@@ -54,6 +54,20 @@ handling i varje vy; att 3D bara går att titta i är det som får ett verktyg a
 4. Hur verifieras pariteten: en checklista "samma handling, tre vyer" i e2e, plus ux-ronden mot listan över vad de
    etablerade verktygen alltid gör.
 
+### Dom 2026-11-30 (omdömesmodellen, förslag, väntar på Carls ja)
+Underlag: `docs/beslut-fable-2026-11-30-paritet-och-verifiering.md`.
+1. Inte full paritet. Det man gör med en sak som finns går i alla tre vyer på samma sätt; väggar, rum och rumsgränser
+   ritas i plan. Telefonen granskar som förut.
+2. Utseende (Färg, Material/Front) överst i menyn, lika i alla vyer; justera-raderna blir en grupp vid flera markerade.
+3. En menykomponent för plan, väggvy och 3D. Bygge: gemensam meny → väggens meny i 3D ("Kulör på den här sidan") →
+   dubbelklick = Detaljer överallt ("Titta närmare" blir en rad) → väggvyn → dörr och fönster i 3D.
+4. Verifiering: `docs/forvantningslistan.md` (handling × tre referensprogram × våra tre vyer, en förväntan = två av
+   tre referenser lika) och provbanan (tolv uppgifter, fyra slags provare, ett fynd är delat när två slag träffar det).
+
+### Läge 2026-11-30
+Inget byggt. Nästa (arbetshästen): förväntningslistan v1 med källänkar, provbanan i `.claude/ux-rond.md`, artboard
+"En meny, tre vyer" på förslags-canvasen. Carl bekräftar referenserna (Floorplanner, SketchUp, Figma/Canva).
+
 ---
 id: toolbar-and-object-menu-review-2026-11-27
 status: todo

@@ -168,6 +168,15 @@ supabase/
   till) bor vid saken: raden vid klicket, ⋯ och högerklick, handtagen; samma meny i planen och i väggvyn. Appen delar
   aldrig en vägg själv, men användaren får ("Dela väggen här"), och en delad vägg föreslås inte ihopslagen. Sidans
   handtag ändrar ett mått, hörnets håller formen. Underlag: `docs/beslut-fable-2026-11-27-verktyg-och-objektmeny.md`.
+- **Vyn är en vinkel, inte ett verktyg (omdömesmodellen 2026-11-30, väntar på Carls ja).** Det man gör med en sak som
+  finns (markera, flytta, storlek, färg, material, det som hör till, ta bort) går i plan, väggvy och 3D med samma meny,
+  samma ord och samma ordning; Utseende står först. Väggar, rum och rumsgränser ritas i plan. Dubbelklick betyder
+  Detaljer i alla vyer. Underlag: `docs/beslut-fable-2026-11-30-paritet-och-verifiering.md` § 4–5.
+- **Provat betyder att någon annan hittade det (omdömesmodellen 2026-11-30, väntar på Carls ja).** Det folk väntar sig
+  står i `docs/forvantningslistan.md`: en förväntan är det två av tre referensprogram gör lika, och varje ruta är grön,
+  röd eller ett undantag med sin regel. Ett fynd är delat när två olika slags provare träffar det (e2e, blind
+  granskare, riktig mus, människa); samma modell flera gånger är en källa. "Bättre än" sägs bara om en uppgift som
+  gjorts i det andra programmet. Underlag: samma dokument § 1–3.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
