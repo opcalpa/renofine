@@ -964,9 +964,9 @@ export class SelectTool extends BaseTool {
         return true;
       }
     }
-    // Arrow keys nudge the selection: 10 mm, Shift = 100 mm
+    // Arrow keys nudge the selection: 10 mm, Shift = 100 mm, Alt = 1 mm (as in 3D)
     if (e.key.startsWith('Arrow') && store.selectedShapeIds.length > 0) {
-      const step = mmToWorld(e.shiftKey ? 100 : 10);
+      const step = mmToWorld(e.altKey ? 1 : e.shiftKey ? 100 : 10);
       const delta: Record<string, { dx: number; dy: number }> = {
         ArrowLeft: { dx: -step, dy: 0 },
         ArrowRight: { dx: step, dy: 0 },

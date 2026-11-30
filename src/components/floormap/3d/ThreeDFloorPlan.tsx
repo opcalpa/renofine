@@ -33,6 +33,8 @@ import { clickSwallowed } from './scene/clickSlop';
 import { ThreeDToolbar } from './ThreeDToolbar';
 import { EditorToolbar } from '../editor/EditorToolbar';
 import { registerLookAt, roomInView3d } from '../editor/viewJump';
+import { arrowDirection, currentViewDir, nudgeStepMM, registerViewDir } from './utils/nudge3d';
+import { mmToWorld } from '../editor/core/units';
 import { furnitureSolids } from '../objectLibrary/grammar/furnitureRules';
 import { redo, undo } from '../editor/core/executor';
 import { execute } from '../editor/core/commands';
@@ -291,6 +293,15 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
 
   // Dev-only: what the scene drew, for e2e (a screenshot cannot say which wall is cut).
   const camera = useThree((st) => st.camera);
+  // Which way the camera looks on the floor, for the arrow keys' nudge.
+  useEffect(() => {
+    const dir = new THREE.Vector3();
+    registerViewDir(() => {
+      camera.getWorldDirection(dir);
+      return { x: dir.x, z: dir.z };
+    });
+    return () => registerViewDir(null);
+  }, [camera]);
   const size = useThree((st) => st.size);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -608,6 +619,18 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         setPlacingId(null);
         return;
       }
+      // Arrows nudge the selection, along the floor as the camera sees it; walking keeps them for its steps.
+      if (!isReadOnly && mode === 'orbit' && e.key.startsWith('Arrow') && !e.metaKey && !e.ctrlKey) {
+        const { shapes, selectedShapeIds } = useFloorMapStore.getState();
+        const ids = shapes.filter((s) => selectedShapeIds.includes(s.id) && isUnifiedObjectShape(s) && !s.locked).map((s) => s.id);
+        const view = currentViewDir();
+        const d = view ? arrowDirection(e.key, view) : null;
+        if (!ids.length || !d) return;
+        e.preventDefault();
+        const step = mmToWorld(nudgeStepMM(e));
+        execute('shape.move', { ids, dx: d.x * step, dy: d.y * step });
+        return;
+      }
       // Delete takes the selected objects (walls and rooms are changed on the plan).
       if (!isReadOnly && (e.key === 'Delete' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey) {
         const { shapes, selectedShapeIds, clearSelection } = useFloorMapStore.getState();
@@ -640,7 +663,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isReadOnly]);
+  }, [isReadOnly, mode]);
 
   return (
     <div

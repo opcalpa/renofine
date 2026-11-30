@@ -1,0 +1,50 @@
+/**
+ * 3D moves (object-move-too-easy-3d-2026-11-26): a box dropped inside another slides out to the nearest free place
+ * edge to edge, a shelf over the bed is no clash, and the arrows follow the camera.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { clearShift, type ClearBox } from '@/components/floormap/editor/objects/objectClearance';
+import { arrowDirection, nudgeStepMM } from '@/components/floormap/3d/utils/nudge3d';
+
+const box = (minX: number, minY: number, maxX: number, maxY: number, bottom = 0, top = 500): ClearBox => ({ minX, minY, maxX, maxY, bottom, top });
+
+test('clear already: no shift', () => {
+  assert.deepEqual(clearShift(box(0, 0, 10, 10), [box(20, 0, 30, 10)]), { dx: 0, dy: 0 });
+});
+
+test('a cupboard dropped into the bed slides out the nearest way, edge to edge', () => {
+  const bed = box(0, 0, 160, 200);
+  const s = clearShift(box(150, 50, 180, 80), [bed]);
+  assert.deepEqual(s, { dx: 10, dy: 0 });
+});
+
+test('a shelf over the bed is no clash, and touching is not either', () => {
+  const bed = box(0, 0, 160, 200, 0, 550);
+  assert.deepEqual(clearShift(box(10, 0, 90, 30, 1200, 1230), [bed]), { dx: 0, dy: 0 });
+  assert.deepEqual(clearShift(box(160, 0, 200, 40), [bed]), { dx: 0, dy: 0 });
+});
+
+test('between two, it finds the side that is free of both', () => {
+  const left = box(0, 0, 50, 50);
+  const right = box(60, 0, 110, 50);
+  const s = clearShift(box(45, 10, 65, 30), [left, right]);
+  const moved = box(45 + s.dx, 10 + s.dy, 65 + s.dx, 30 + s.dy);
+  for (const o of [left, right]) {
+    const overlap = Math.min(moved.maxX, o.maxX) - Math.max(moved.minX, o.minX) > 0.01 && Math.min(moved.maxY, o.maxY) - Math.max(moved.minY, o.minY) > 0.01;
+    assert.equal(overlap, false);
+  }
+});
+
+test('arrows follow the camera: looking along +x, → moves along +y on the plan', () => {
+  assert.deepEqual(arrowDirection('ArrowUp', { x: 1, z: 0.2 }), { x: 1, y: 0 });
+  assert.deepEqual(arrowDirection('ArrowRight', { x: 1, z: 0.2 }), { x: 0, y: 1 });
+  assert.deepEqual(arrowDirection('ArrowRight', { x: 0, z: -1 }), { x: 1, y: 0 });
+  assert.equal(arrowDirection('a', { x: 1, z: 0 }), null);
+});
+
+test('steps: 10 mm, Shift 100, Alt 1', () => {
+  assert.equal(nudgeStepMM({ altKey: false, shiftKey: false }), 10);
+  assert.equal(nudgeStepMM({ altKey: false, shiftKey: true }), 100);
+  assert.equal(nudgeStepMM({ altKey: true, shiftKey: true }), 1);
+});

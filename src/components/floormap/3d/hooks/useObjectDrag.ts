@@ -12,6 +12,9 @@
  * - One of several selected: the others follow by the same distance (a row of
  *   wall cabinets slides along its wall as a row), in the same undo step.
  *
+ * - Only what is selected moves: a drag that starts on anything else turns the camera (Carl 26 nov).
+ * - A standing object never ends inside another: it slides out edge to edge (objectClearance).
+ *
  * The camera's drag-to-turn reads `sceneGesture.objectDragging` and stands still.
  */
 
@@ -36,6 +39,8 @@ import { snapAlongWall, snapFreeObject } from '../../editor/objects/objectSnap';
 import { objectSize } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
+import { clearanceOthers, clearBoxOf, clearShift } from '../../editor/objects/objectClearance';
+import { flatOnWall } from '../../editor/objects/objectSnap';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
 const CAPTURE_MM = 150;
@@ -62,7 +67,7 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
 }
 
 /** One step of a standing object's drag: the plan's wall magnet and edge snap. */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean): boolean {
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, skip: ReadonlySet<string>): boolean {
   const store = useFloorMapStore.getState();
   const def = getObjectDef(shape);
   if (!def) return attached;
@@ -91,8 +96,24 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     return true;
   }
   const at = free ? target : snapFreeObject(shape, target, store.shapes, store.currentPlanId, mmToWorld(EDGE_SNAP_MM)).center;
-  execute('object.moveTo', { id: shape.id, center: at, rotation: shape.rotation ?? 0, wallRelative: null });
+  execute('object.moveTo', { id: shape.id, center: free ? at : clearOfOthers(shape, at, store.shapes, skip), rotation: shape.rotation ?? 0, wallRelative: null });
   return false;
+}
+
+/**
+ * Never left inside another object (Carl 26 nov: the cupboard locked inside the bed): where the box clashes, it
+ * slides to the nearest free place, edge to edge. Cmd/Ctrl moves freely, as before.
+ */
+function clearOfOthers(shape: FloorMapShape, at: { x: number; y: number }, shapes: FloorMapShape[], skip: ReadonlySet<string>): { x: number; y: number } {
+  if (shape.wallRelative && flatOnWall(shape, shape.wallRelative)) return at;
+  const box = clearBoxOf(shape);
+  if (!box) return at;
+  const was = objectPlacement(shape).center;
+  const dx = at.x - was.x;
+  const dy = at.y - was.y;
+  const moved = { ...box, minX: box.minX + dx, maxX: box.maxX + dx, minY: box.minY + dy, maxY: box.maxY + dy };
+  const out = clearShift(moved, clearanceOthers(shape, shapes, skip));
+  return { x: at.x + out.dx, y: at.y + out.dy };
 }
 
 /** One step of a hung object's drag: along its wall, between the corner faces. */
@@ -124,6 +145,9 @@ export function useObjectDrag(readOnly: boolean) {
       const shapes = useFloorMapStore.getState().shapes;
       const shape = shapes.find((s) => s.id === id);
       if (!shape || !isUnifiedObjectShape(shape)) return;
+      // Only what is selected moves (Carl 26 nov: turning the camera moved things): the first click selects,
+      // a drag that starts on anything else turns the camera.
+      if (!useFloorMapStore.getState().selectedShapeIds.includes(id)) return;
       e.stopPropagation();
 
       const ppm = worldPerMm();
@@ -199,7 +223,7 @@ export function useObjectDrag(readOnly: boolean) {
           const alongMm = ((p.x * ppm - wallF.x1) * wallF.ux + (p.z * ppm - wallF.y1) * wallF.uy) / ppm;
           moveAlongWall(current, current.wallRelative ?? hung.rel, hung.wall, alongMm + alongOffset, free);
         } else {
-          attached = moveStanding(current, { x: p.x * ppm + offset.x, y: p.z * ppm + offset.y }, attached, free);
+          attached = moveStanding(current, { x: p.x * ppm + offset.x, y: p.z * ppm + offset.y }, attached, free, new Set(group.map((g) => g.id)));
         }
         if (group.length) {
           const state = useFloorMapStore.getState();
