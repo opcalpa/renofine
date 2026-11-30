@@ -25,7 +25,8 @@ interface WallMeshProps {
   cut?: boolean;
   /** Fasning shown and the wall is torn out: a see-through ghost with its edges inked. */
   demolish?: boolean;
-  onClick?: () => void;
+  /** The face the click landed on: front is the wall's local +z (plan normal side). */
+  onClick?: (side: 'front' | 'back') => void;
   onDoubleClick?: () => void;
 }
 
@@ -61,21 +62,19 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
   // Four material sets: each face either in its band colour (below the band
   // top) or its paint colour. A piece that straddles a band top is split.
   const materials = useMemo(() => {
+    // A selected wall keeps its paint, tinted toward the selection blue: picking a colour for it in 3D
+    // shows the colour at once (Carl 30 nov). Welded walls overlap at corners and coplanar faces flicker
+    // as the camera moves; pulled toward the camera, the selected wall wins every tie.
     const make = (color: string) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...ghostMaterial(demolish) });
-    if (isSelected) {
-      // Welded walls overlap at corners: one wall's end face lies in the other's
-      // long face, and coplanar faces flicker as the camera moves. Pulled toward
-      // the camera, the selected wall wins every tie.
-      const selected = new THREE.MeshStandardMaterial({
-        color: SELECTED_COLOR,
+      new THREE.MeshStandardMaterial({
+        color: isSelected ? new THREE.Color(color).lerp(new THREE.Color(SELECTED_COLOR), 0.35) : color,
         roughness: 0.85,
         metalness: 0,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -4,
+        ...(isSelected ? { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 } : {}),
         ...ghostMaterial(demolish),
       });
+    if (isSelected && glass) {
+      const selected = make(SELECTED_COLOR);
       const all = [selected, selected, selected, selected, selected, selected];
       return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all, runs: undefined };
     }
@@ -182,7 +181,9 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
-        if (!wasDrag(e)) onClick?.();
+        if (wasDrag(e)) return;
+        const local = e.eventObject.worldToLocal(e.point.clone());
+        onClick?.(local.z >= 0 ? 'front' : 'back');
       }}
       // Not prevented: the camera centres on the spot, as a double-click does everywhere in 3D.
       onDoubleClick={(e) => {

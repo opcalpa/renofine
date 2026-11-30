@@ -1,0 +1,76 @@
+/**
+ * Paint the walls from 3D (Carl 30 nov: "måla väggarna i 3D, supersnabbt för alla väggar i rummet"):
+ * a click on a wall from inside a room brings up the room's strip, and one colour paints every wall
+ * in that room. One undo step takes it back.
+ */
+import { test, expect, Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+test.use({ locale: 'sv-SE' });
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+test.use({ viewport: { width: 1400, height: 900 } });
+
+const U = 0.1;
+const O = 100;
+const W = 5000;
+const D = 4000;
+const h = 60;
+
+type Look = { look: (from: [number, number, number], at: [number, number, number]) => void };
+type Scene = { counts: () => { walls: number }; screenAt: (x: number, y: number, z: number) => { x: number; y: number } };
+const look = (page: Page, from: [number, number, number], at: [number, number, number]) =>
+  page.evaluate(({ from, at }) => (window as unknown as { __rf3d: Look }).__rf3d.look(from, at), { from, at });
+const roomColor = (page: Page) =>
+  page.evaluate(() => {
+    const s = (window as unknown as { __rfEditorDebug?: { getShapes: () => { type: string; wallSurfaceColor?: string | null }[] } }).__rfEditorDebug;
+    return s ? s.getShapes().find((x) => x.type === 'room')?.wallSurfaceColor ?? null : 'no-debug';
+  });
+
+test('en vägg klickad inifrån i 3D målar alla rummets väggar med ett val', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120, heightMM: 2500 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Vardagsrum');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+  await page.keyboard.press('Escape');
+  const roomBefore = await roomColor(page);
+
+  await page.getByTestId('view-3d').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: Scene }).__rf3dScene?.counts().walls ?? 0), { timeout: 20000 })
+    .toBe(4);
+  const c = O / U;
+  await look(page, [c + W / 2, 1600, c + D - 300], [c + W / 2, 1500, c]);
+  await page.waitForTimeout(800);
+  const box = (await page.locator('canvas').last().boundingBox())!;
+  const at = await page.evaluate(
+    (p) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(p[0], p[1], p[2]),
+    [c + W / 2 + 400, 1500, c] as [number, number, number],
+  );
+  await page.mouse.click(box.x + at.x, box.y + at.y);
+
+  const strip = page.getByTestId('3d-surface-inspector');
+  await expect(strip).toBeVisible();
+  await expect(strip).toContainText('Vardagsrum');
+  await strip.getByTestId('room-wall-finish').click();
+  await page.getByTestId('wall-paint-salvia').click();
+  await expect(strip.getByTestId('room-wall-finish-chip')).toBeVisible();
+  if (process.env.SHOTS) {
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${process.env.SHOTS}/vaggfarg-3d.png` });
+  }
+
+  // The room's colour is set: every wall in it reads it in 3D and in the plan.
+  await page.getByTestId('view-plan').click();
+  await expect.poll(() => roomColor(page)).toBe('#a8b59b');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => roomColor(page)).toBe(roomBefore);
+  expect(errors).toEqual([]);
+});

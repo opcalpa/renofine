@@ -23,7 +23,7 @@ import { WorktopMesh } from './scene/WorktopMesh';
 import { sceneWorktops } from './utils/sceneWorktops';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
-import { SurfaceInspector3D } from './SurfaceInspector3D';
+import { SurfaceInspector3D, useWallFace3D } from './SurfaceInspector3D';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useCutaway } from './hooks/useCutaway';
 import { useObjectDrag } from './hooks/useObjectDrag';
@@ -420,7 +420,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           isSelected={wall.id === selectedShapeId}
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
-          onClick={() => {
+          onClick={(side) => {
+            useWallFace3D.getState().set({ wallId: wall.id, side });
             // A double-click's second click keeps what the first one found selected.
             const now = performance.now();
             const prior = wallClick.current;
@@ -699,7 +700,7 @@ export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloo
         </div>
       )}
 
-      <SurfaceInspector3D />
+      <SurfaceInspector3D planId={currentPlanId} />
 
       <ThreeDToolbar
         mode={mode}
