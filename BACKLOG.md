@@ -80,14 +80,105 @@ Kvar: sökträffen ställer inte ut bordet redan runt (man väljer Rund efteråt
 Nästa: material på möbler i 3D (pröva Poly Haven), sedan rundade kanter.
 
 ---
-id: build-in-3d-lift-and-boards-2026-11-30
+id: wall-colour-picker-market-2026-11-30
 status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, pelare-visuell, reflektion]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Väggfärg: vitt överallt med ett klick, marknadens vanliga färger, resten bakom ett smart val
+
+Carl 30 nov 23:00: "tycker inte väggfärg vals ändras riktigt, vi har ju några custom färger, är dessa bra verkligen?!
+ifall man snabbt vill rita upp helt vita väggar vilket 95% människor kör i alla rummen, varför är inte det så enkelt,
+vill ha mer alternativ och sådana som är populära val för given marknad, men att vi döljer mer bakom smarta dropdowns".
+
+**Sett i koden (arbetshästen):** `details/WallDetailsPanel.tsx` har en färgrad per väggsida som ärver rummets färg;
+`utils/projectPaints.ts` erbjuder projektets egna kulörer först. Ingen "alla rum vita" och ingen lista per marknad.
+Oklart om "ändras inte riktigt" är ett fel (valet syns inte) eller att valen inte känns riktiga: fråga Carl.
+
+**Frågor till omdömesmodellen:** (1) ett plan-val "Vita väggar i alla rum" (och var det bor: rummets meny, Visa, en
+första fråga vid nytt rum?); (2) vilka vita och populära kulörer per marknad (NCS S 0500-N, S 0502-Y, Alcro/Jotun/
+Beckers mest sålda; källa krävs, inte gissning); (3) väljaren: 4–6 snabba prov + "Fler" med sök på kod/namn.
+Ny uppbyggnad av en kontroll → förslag på canvasen först.
+
+---
+id: draw-walls-in-3d-2026-11-30
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, 3d, reflektion]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Rita väggar direkt i 3D
+
+Carl 30 nov 23:00: "ifall jag vill rita ut en vägg vill jag kunna göra det snabbt i 3d läge också, kan vi lösa?"
+
+**Krockar med** beslutet 30 nov (view-parity § 4): Vägg i 3D byter till Ritning med en rad tillbaka. Carl vill nu
+rita i 3D. **Frågor till omdömesmodellen:** rita på golvplanet i 3D med samma klick-klick som planen (golvet som
+ritbord, längden i siffror, Esc som i planen), eller en kort väg: 3D vrids till ovanifrån medan man ritar och tillbaka
+efter? Vad gör väggen som ritas genom en möbel? Förväntningslistan: gör SketchUp/Floorplanner det?
+
+---
+id: boards-snap-together-2026-11-30
+status: todo
+priority: P2
+tags: [floorplanner, pelare-smart, 3d]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Skivor snäpper mot varandra: kant mot kant och kant mot yta, i plan och 3D
+
+Carl 30 nov 23:00: "rita upp våra custom made hyllor i kök, med vinskåp inbyggt, och tidningshylla eller för brickor
+nedertill, det är egentligen bara massa skivor ... vill förbättra mina möjligheter att snabbt rita ut skivor och att dessa
+kan snappas mot varandra, vridas på och vändas, även från 3d läget".
+
+**Gjort 30 nov (lokalt):** tunna skivor med handtagen (6 mm, 10 mm-steg), Ställ på kant/Lägg ner, Vrid 90° i 3D-menyn,
+lyftpilen landar på ovansidan, skivor knuffas inte ur varandra. **Kvar:** när en skiva dras nära en annan skivas kant
+eller yta lägger den sig kant i kant (sidan mot gaveln, hyllplanet mellan två gavlar), i plan och 3D; ett vinskåp
+(appliance) ska kunna stå inbyggt mellan skivor. Domen 30 nov (kortet build-in-3d) säger hur; detta är exekvering.
+
+---
+id: legend-dock-place-and-rows-2026-11-30
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, pelare-smart, reflektion]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Teckenförklaringen: bättre plats bredvid verktygsraden, och raderna som vägar in i planen
+
+Carl 30 nov 22:41 (skärmbild: teckenförklaringen nere till vänster, öppen, bredvid den lodräta verktygsraden):
+"ska man placera denna teckenförklaring lite bättre jämfört med vänstraste vanliga tool baren? ska den nedre material
+listan där olika ytor kan trackas, gå att dropdown hovra upp listor på ytorna som har dessa? eller att dem kan klickas på
+för att centreras? men också kanske minimeras denna lista?"
+
+**Sett i koden (arbetshästen):** `editor/LegendDock.tsx` står `bottom-4`, 5rem från vänster; verktygsraden
+(`EditorToolbar.tsx`) är lodrätt centrerad 0.75rem från vänster. I ett lågt fönster står de sida vid sida med 1 cm luft
+och olika underkant, och dockan växer upp bredvid raden. Fäll ihop finns redan (pilen och ordet Teckenförklaring) men
+öppnas av sig själv på dator. Golvraderna (`FloorLegend.tsx`) är bara text: ingen hover och inget klick; rumsnamnen står
+redan under varje rad.
+
+**Frågor till omdömesmodellen:**
+1. Var står den: under raden i samma vänsterkant, i hörnet nere till höger, eller ihopfälld till en rad ("Golv 91,7 m²
+   · 7 golv") som öppnas uppåt?
+2. Ska den starta ihopfälld på dator nu när planen har fler paneler?
+3. Raden som väg in: hover tänder ytorna i planen med det golvet, klick ramar in dem (som "Visa i planen"), ett rumsnamn
+   i raden ramar in just det rummet. Vilka av dem, och gäller samma för El- och Rivs/nytt-flikarna?
+4. Hör ihop med "En meny per sak" och view-parity: finns teckenförklaringen i väggvy och 3D?
+
+---
+id: build-in-3d-lift-and-boards-2026-11-30
+status: doing
 priority: P2
 tags: [floorplanner, pelare-basal, pelare-smart, 3d, reflektion]
 created: 2026-11-30
 updated: 2026-11-30
+owner: renofine-61 [42815f]
+claimed: 2026-11-30 22:06
 ---
 ## Bygga i 3D: lyfta en skiva från golvet, och platsbygge (kökssoffan) direkt i 3D
+Rör: 3d/utils/objectGrips.ts 3d/hooks/useObjectResize.ts 3d/scene/* objectClearance.ts FloatingSelectionToolbar.tsx i18n
 
 Carl 30 nov (skärmbild: en Skiva på golvet i 3D): "försöker bygga en platsbyggd kökssoffa, gjorde en skiva men kan inte
 flytta upp den mot väggen, det borde väl gå likt en platsbyggd hylla?! ska sätta liknande tunna skivor som fötter på
@@ -137,6 +228,13 @@ rygg, tre fötter) i 3D utan att öppna Detaljer. **Evidence:** hans eget förs�
 planerare har en lyftpil ovanför saken är ur minnet, inte provat, och ska in i förväntningslistan. **Measure:** han
 bygger soffan på under fem minuter och säger inte "var lyfter jag". **Plan B:** fastnar han ändå på fötterna blir
 "Platsbyggd bänk" en sort i biblioteket (sits, rygg, antal fötter ur måtten, som bastubänken), inget flöde.
+
+### Läge 2026-11-30 kväll
+Byggt lokalt på Carls "kör" (ej pushat): lyftpilen ovanför allt markerat i 3D (även flera, mattan undantagen; handtaget
+under överskåpen borta), landning på ovansida/undersida inom 60 mm (Cmd fritt), skivor knuffas inte ur skivor,
+"Ställ på kant"/"Lägg ner" i planens rad och 3D-menyn. e2e `planner-3d-build-boards`. Kvar: "Ställ på kant" i väggvyns
+rad, "Gör till en möbel" för skivor (gruppering av objekt finns inte än, bara fria former), kant-mot-yta-snäpp mellan
+skivor i planen, blind granskning att pilen hittas på ett överskåp.
 
 ### Läge 2026-11-30
 30 nov: ej byggt, väntar på omdömesmodellen: fråga 1 (var lyfthandtaget sitter när framkantens mitt redan är djupets), 2 (platsbygge som flöde eller skiva + lyft + snäpp mot skivans ovansida), 4 (Ligger/Står/På väggen i raden vid klicket). Fråga 5 klar (Alt-dra och Cmd+C/V i 3D). Nytt sedan dess: 3D flyttar bara det markerade och inget hamnar inne i något annat (fb9d2625).
