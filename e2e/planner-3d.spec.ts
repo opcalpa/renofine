@@ -166,7 +166,7 @@ test('3D: ställ in ett objekt ur biblioteket på golvet, dra det till andra vä
   const box = (await canvas.boundingBox())!;
 
   // The library opens in 3D; a pick says where to click, a click on the floor sets it down.
-  await page.getByTestId('3d-add-object').click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill('Underskåp');
   await page.getByTitle('Underskåp', { exact: true }).first().click();
   await expect(page.getByTestId('3d-place-hint')).toContainText('Underskåp');
@@ -199,7 +199,7 @@ test('3D: ställ in ett objekt ur biblioteket på golvet, dra det till andra vä
   // One Ångra per step, in the history the plan shares: the move, then the placing.
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await objects3d(page))![0]).toEqual(placed);
-  await page.getByTestId('3d-undo').click();
+  await page.getByTestId('tool-undo').click();
   await expect.poll(async () => (await objects3d(page))?.length).toBe(0);
   if (process.env.SHOT_EDIT) await page.screenshot({ path: process.env.SHOT_EDIT });
 });
@@ -249,7 +249,7 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
   // A sofa clicked mid-floor stands where it was clicked, not on a wall metres away (blind review 21 okt).
   const mid: [number, number, number] = [(room.minX + room.maxX) / 2, 0, (room.minZ + room.maxZ) / 2];
   const before = ((await objects3d(page)) ?? []).map((o) => o.id);
-  await page.getByTestId('3d-add-object').click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill('3-sits soffa');
   await page.getByTitle('3-sits soffa', { exact: true }).first().click();
   await expect(page.getByPlaceholder(/Sök objekt/)).toBeHidden();

@@ -38,7 +38,7 @@ test('Esc i väggvyn släpper det valda, nästa Esc stänger väggvyn', async ({
   const wallView = page.locator('[data-elevation-objects]');
   await expect(wallView).toBeVisible();
 
-  const openingTool = page.getByTestId('elevation-tool-opening');
+  const openingTool = page.getByTestId('tool-opening');
   // Several rounds: the old bug depended on listener order, which shifts as
   // the view re-renders between presses.
   for (let round = 0; round < 3; round++) {

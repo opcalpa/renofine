@@ -148,7 +148,7 @@ test('demot: fem vanliga handlingar skickar inget skrivande anrop och ger inga f
   await page.waitForTimeout(1000);
   const canvas = page.locator('canvas[data-engine]');
   const box = (await canvas.boundingBox())!;
-  await page.getByTestId('3d-add-object').click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill('Underskåp');
   await page.getByTitle('Underskåp', { exact: true }).first().click();
   await expect(page.getByTestId('3d-place-hint')).toBeVisible();

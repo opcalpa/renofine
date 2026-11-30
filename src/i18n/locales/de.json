@@ -1781,7 +1781,8 @@
       "stickyNote": "Notizzettel",
       "wall": "Wand",
       "underlay": "Basisebene & Import",
-      "niche": "Nische"
+      "niche": "Nische",
+      "takesYouToPlan": "Wechselt zum Grundriss, wo von oben gezeichnet wird."
     },
     "hoverInfo": {
       "wall": "Wand",
@@ -2261,6 +2262,17 @@
     "sendToWorker": {
       "label": "An Handwerker senden",
       "hint": "Der Handwerker bekommt einen Link zur Zeichnung und deinen Anweisungen, in seiner Sprache, ohne Konto"
+    },
+    "planReturn": {
+      "wall": "Wände werden von oben gezeichnet",
+      "room": "Räume werden von oben gezeichnet",
+      "opening": "Türen und Fenster werden von oben gesetzt",
+      "measure": "Gemessen wird von oben",
+      "text": "Text wird im Grundriss geschrieben",
+      "shapes": "Formen werden von oben gezeichnet",
+      "import": "Zeichnungen werden im Grundriss eingefügt",
+      "back3d": "Zurück zu 3D",
+      "backWall": "Zurück zur Wandansicht"
     }
   },
   "heating": {

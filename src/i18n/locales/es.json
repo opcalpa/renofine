@@ -1781,7 +1781,8 @@
       "stickyNote": "Nota adhesiva",
       "wall": "Pared",
       "underlay": "Capa base e importación",
-      "niche": "Hornacina"
+      "niche": "Hornacina",
+      "takesYouToPlan": "Cambia al plano, donde se dibuja desde arriba."
     },
     "hoverInfo": {
       "wall": "Pared",
@@ -2261,6 +2262,17 @@
     "sendToWorker": {
       "label": "Enviar al operario",
       "hint": "El operario recibe un enlace al plano y tus instrucciones, en su idioma, sin cuenta"
+    },
+    "planReturn": {
+      "wall": "Las paredes se dibujan desde arriba",
+      "room": "Las habitaciones se dibujan desde arriba",
+      "opening": "Puertas y ventanas se colocan desde arriba",
+      "measure": "Se mide desde arriba",
+      "text": "El texto se escribe en el plano",
+      "shapes": "Las formas se dibujan desde arriba",
+      "import": "Los planos se añaden en el plano",
+      "back3d": "Volver a 3D",
+      "backWall": "Volver a la vista de pared"
     }
   },
   "heating": {

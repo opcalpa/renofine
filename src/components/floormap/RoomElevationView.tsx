@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Stage, Layer, Rect, Line, Text as KonvaText, Group, Path, Circle as KonvaCircle } from 'react-konva';
 import Konva from 'konva';
-import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, Ruler, Undo2, Redo2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw, Home, ChevronDown } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,7 +70,6 @@ import { ElevationBandHandle } from './elevation/ElevationBandHandle';
 import { wallJointsInView } from './elevation/wallJoints';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
 import { wheelZoomFactor, zoomAbout } from './editor/core/wheelZoom';
 import { planCeilingMM } from './editor/geometry/wallHeight';
@@ -87,7 +86,8 @@ import { bandMaterial, sideFinish, wallSideOf, type WallSideKey } from './editor
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { WorktopDetailsPanel } from './details/WorktopDetailsPanel';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
-import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
+import { getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
+import { EditorToolbar } from './editor/EditorToolbar';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
 import { ElevationFloorAndCeiling, ElevationSkirting } from './elevation/ElevationRoomSurfaces';
@@ -765,7 +765,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
   // Unified object placement (new SVG-based library)
   const [selectedUnifiedObject, setSelectedUnifiedObject] = useState<UnifiedObjectDefinition | null>(null);
-  const [objectLibraryOpen, setObjectLibraryOpen] = useState(false);
   // v2 shell: compact left tool rail (same look as the floor-plan rail)
   // replaces the amber placement strip.
   useArrangeShortcuts(true);
@@ -796,7 +795,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // v2: opening placement directly in the wall view (door/window/sliding/passage)
   type OpeningKind = 'door' | 'window' | 'sliding' | 'passage';
   const [selectedOpeningKind, setSelectedOpeningKind] = useState<OpeningKind | null>(null);
-  const [openingMenuOpen, setOpeningMenuOpen] = useState(false);
   // v2: text annotations on the wall (sticky-note style, wall-anchored)
   const [textPlacementArmed, setTextPlacementArmed] = useState(false);
   // The chain over the units (F217): on unless switched off from the rail.
@@ -936,8 +934,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const viewedFinish = currentSegment?.wall ? sideFinish(currentSegment.wall, viewedSide, room?.id) : undefined;
   const [elevationImportOpen, setElevationImportOpen] = useState(false);
   const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
-  const historyCanUndoNow = useEditorUiStore((s) => s.canUndo);
-  const historyCanRedoNow = useEditorUiStore((s) => s.canRedo);
   const objectDetailsOpenId = useEditorUiStore((s) => s.objectDetailsId);
   const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string; view?: { x0: number; floorY: number } } | null>(null);
   // A wall view sheet chosen on the plan opens here, on the wall it fits, already read.
@@ -1715,7 +1711,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // (blind review 22 okt: the same words twice, one above the other).
   const handleSelectUnifiedObject = useCallback((definition: UnifiedObjectDefinition) => {
     setSelectedUnifiedObject(definition);
-    setObjectLibraryOpen(false);
   }, []);
 
   /**
@@ -2154,152 +2149,54 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             ui.setElevationRequest({ roomShapeId, facing: { direction: currentSegment?.direction ?? '', at } });
           }}
         />
-        {/* v2 shell: compact left tool rail — Välj / Objekt / Mät, same look
-            as the floor-plan rail. (Öppning/Text kräver elevation-stöd som
-            inte finns än — läggs till med elevation-pariteten.) */}
+        {/* The plan's rail, here too (vyn är en vinkel): Välj, Öppning, Objekt, Mät and Text work on the wall;
+            Vägg, Rum and Former take you to the plan, which opens at this room. */}
         {!viewOnly && (
-          <div
-            className="absolute left-3 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl border bg-white p-1.5 shadow-lg"
-            data-testid="elevation-v2-rail"
-          >
-            <button
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-                !selectedUnifiedObject && !selectedOpeningKind && !isMeasureActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              )}
-              title={t('floormap.tools.select', 'Välj')}
-              onClick={() => {
+          <EditorToolbar
+            projectId={projectId}
+            here={{
+              from: () => ({ view: 'elevation', roomId: room?.id ?? '', wallId: currentSegment?.wall?.id }),
+              selectActive: !selectedUnifiedObject && !selectedOpeningKind && !isMeasureActive && !textPlacementArmed,
+              onSelect: () => {
                 setSelectedUnifiedObject(null);
                 setSelectedOpeningKind(null);
                 setTextPlacementArmed(false);
                 if (isMeasureActive) toggleMeasureTool();
-              }}
-            >
-              <MousePointer2 className="h-5 w-5" />
-            </button>
-            <Popover open={openingMenuOpen} onOpenChange={setOpeningMenuOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  className={cn(
-                    'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-                    selectedOpeningKind
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                  )}
-                  title={t('floormap.tools.opening', 'Öppning')}
-                  data-testid="elevation-tool-opening"
-                >
-                  <DoorOpen className="h-5 w-5" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent side="right" align="start" className="ml-2 w-40 p-1 z-[250]">
-                {([
-                  ['door', t('floormap.tools.door', 'Dörr')],
-                  ['window', t('floormap.tools.window', 'Fönster')],
-                  ['sliding', t('floormap.tools.slidingDoor', 'Skjutdörr')],
-                  ['passage', t('floormap.tools.passage', 'Öppning')],
-                ] as Array<[OpeningKind, string]>).map(([kind, label]) => (
-                  <button
-                    key={kind}
-                    className={cn(
-                      'flex w-full items-center rounded-md px-2 py-1.5 text-sm transition-colors',
-                      selectedOpeningKind === kind ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100'
-                    )}
-                    onClick={() => {
-                      setSelectedOpeningKind(kind);
-                      setSelectedUnifiedObject(null);
-                      setOpeningMenuOpen(false);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </PopoverContent>
-            </Popover>
-            <Popover open={objectLibraryOpen} onOpenChange={setObjectLibraryOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  className={cn(
-                    'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-                    selectedUnifiedObject
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                  )}
-                  title={t('floormap.tools.objects', 'Objekt')}
-                >
-                  <Blocks className="h-5 w-5" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent side="right" align="start" className="ml-2 h-96 w-72 p-0 z-[250]">
-                <ObjectLibraryPanel
-                  onSelectObject={(def) => {
-                    handleSelectUnifiedObject(def);
-                    setObjectLibraryOpen(false);
-                  }}
-                  selectedObjectId={selectedUnifiedObject?.id}
-                  viewMode="elevation"
+              },
+              openings: {
+                items: [
+                  { key: 'door', label: t('floormap.tools.door', 'Dörr') },
+                  { key: 'window', label: t('floormap.tools.window', 'Fönster') },
+                  { key: 'sliding', label: t('floormap.tools.slidingDoor', 'Skjutdörr') },
+                  { key: 'passage', label: t('floormap.tools.passage', 'Öppning') },
+                ],
+                active: selectedOpeningKind,
+                onPick: (kind) => {
+                  setSelectedOpeningKind(kind as OpeningKind);
+                  setSelectedUnifiedObject(null);
+                },
+              },
+              objects: { active: !!selectedUnifiedObject, selectedId: selectedUnifiedObject?.id, viewMode: 'elevation', onPick: handleSelectUnifiedObject },
+              measure: { active: isMeasureActive, onToggle: toggleMeasureTool },
+              text: {
+                active: textPlacementArmed,
+                onToggle: () => {
+                  setTextPlacementArmed((v) => !v);
+                  setSelectedUnifiedObject(null);
+                  setSelectedOpeningKind(null);
+                },
+              },
+              extra: (
+                <ChainToggle
+                  on={showChains}
+                  hasUnits={chains.length > 0}
+                  onToggle={() => setShowChains((v) => !v)}
+                  onNoUnits={() => useEditorUiStore.getState().requestPalette()}
                 />
-              </PopoverContent>
-            </Popover>
-            <button
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-                isMeasureActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              )}
-              title={t('floormap.measureDistance', 'Mät avstånd')}
-              onClick={toggleMeasureTool}
-            >
-              <Ruler className="h-5 w-5" />
-            </button>
-            <ChainToggle
-              on={showChains}
-              hasUnits={chains.length > 0}
-              onToggle={() => setShowChains((v) => !v)}
-              onNoUnits={() => setObjectLibraryOpen(true)}
-            />
-            <button
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-                textPlacementArmed
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              )}
-              title={t('floormap.tools.text', 'Text')}
-              data-testid="elevation-tool-text"
-              onClick={() => {
-                setTextPlacementArmed((v) => !v);
-                setSelectedUnifiedObject(null);
-                setSelectedOpeningKind(null);
-              }}
-            >
-              <span className="text-lg font-serif leading-none">T</span>
-            </button>
-            {/* Ångra and Gör om in the history the plan shares, as on the plan's rail (blind review 4 nov:
-                a cabinet deleted here had no visible way back). */}
-            <div className="my-0.5 h-px w-8 bg-gray-200" />
-            <button
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-              title={`${t('floormap.undo', 'Ångra')} (⌘Z)`}
-              aria-label={t('floormap.undo', 'Ångra')}
-              data-testid="elevation-undo"
-              onClick={() => historyUndo()}
-            >
-              <Undo2 className={cn('h-5 w-5', !historyCanUndoNow && 'opacity-30')} />
-            </button>
-            <button
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-              title={`${t('floormap.redo', 'Gör om')} (⇧⌘Z)`}
-              aria-label={t('floormap.redo', 'Gör om')}
-              data-testid="elevation-redo"
-              onClick={() => historyRedo()}
-            >
-              <Redo2 className={cn('h-5 w-5', !historyCanRedoNow && 'opacity-30')} />
-            </button>
-          </div>
+              ),
+              popoverClassName: 'z-[250]',
+            }}
+          />
         )}
 
         {/* v2: floating hint while a placement is armed */}

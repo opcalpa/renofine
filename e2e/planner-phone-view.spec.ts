@@ -137,8 +137,8 @@ test('on a phone the wall view is for looking too: no tool rail, no library, no 
   await page.getByTestId('view-wall').first().tap();
   await expect(page.getByTestId('view-wall')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
   const shapesBefore = await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()));
-  await expect(page.getByTestId('elevation-v2-rail')).toHaveCount(0);
-  await expect(page.getByTestId('elevation-tool-opening')).toHaveCount(0);
+  await expect(page.getByTestId('editor-v2-toolbar')).toHaveCount(0);
+  await expect(page.getByTestId('tool-opening')).toHaveCount(0);
   await expect(page.getByTitle(/^Spara/)).toHaveCount(0);
   expect(await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()))).toBe(shapesBefore);
 });

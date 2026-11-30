@@ -98,7 +98,7 @@ test('right-click a room: Väggvy opens its wall view', async ({ page }) => {
   await expect(page.getByTestId('context-room-walk')).toBeVisible();
   await page.getByTestId('context-room-wall-view').click();
   // The plan gives way to the room's wall view.
-  await expect(page.getByTestId('elevation-tool-opening')).toBeVisible();
+  await expect(page.getByTestId('tool-opening')).toBeVisible();
   await expect(page.getByTestId('editor-v2-canvas')).toBeHidden();
 });
 

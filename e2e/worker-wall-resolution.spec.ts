@@ -82,7 +82,7 @@ test('wall note + surface finish resolve to the linked room from serialized v2 s
   await page.getByTestId('show-wall-view').click();
   await expect(page.getByText(/Vägg \d+ av 4/)).toBeVisible();
 
-  await page.getByTestId('elevation-tool-text').click();
+  await page.getByTestId('tool-text').click();
   const elevCanvas = page.locator('[data-elevation-objects] .konvajs-content canvas').last();
   const eb = (await elevCanvas.boundingBox())!;
   await elevCanvas.click({ position: { x: eb.width * 0.5, y: eb.height * 0.4 } });

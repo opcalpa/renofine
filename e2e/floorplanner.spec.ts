@@ -735,7 +735,7 @@ test.describe('Floor planner v2', () => {
     await expect(page.getByRole('heading', { name: 'Välj rum för väggvy' })).toHaveCount(0);
 
     // v2 shell: compact left rail replaces the amber placement strip
-    await expect(page.getByTestId('elevation-v2-rail')).toBeVisible();
+    await expect(page.getByTestId('editor-v2-toolbar')).toBeVisible();
     await expect(page.locator('.bg-amber-50')).toHaveCount(0);
 
     // Breadcrumb back returns to the floor plan. The plan PICKER carries the
@@ -922,7 +922,7 @@ test.describe('Floor planner v2', () => {
     await expect(page.getByText(/Vägg \d+ av 4/)).toBeVisible();
 
     // Arm the door tool from the elevation rail and click mid-wall
-    await page.getByTestId('elevation-tool-opening').click();
+    await page.getByTestId('tool-opening').click();
     await page.getByRole('button', { name: 'Dörr', exact: true }).click();
     const elevCanvas = page.locator('[data-elevation-objects] .konvajs-content canvas').last();
     const eb = (await elevCanvas.boundingBox())!;
@@ -971,7 +971,7 @@ test.describe('Floor planner v2', () => {
     await expect(page.getByText(/Vägg \d+ av 4/)).toBeVisible();
 
     // Text note: arm, click the wall, type, Enter
-    await page.getByTestId('elevation-tool-text').click();
+    await page.getByTestId('tool-text').click();
     const elevCanvas = page.locator('[data-elevation-objects] .konvajs-content canvas').last();
     const eb = (await elevCanvas.boundingBox())!;
     await elevCanvas.click({ position: { x: eb.width * 0.5, y: eb.height * 0.4 } });

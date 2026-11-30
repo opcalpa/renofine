@@ -3151,7 +3151,8 @@
       "measureHint": "Click two points to see the distance. Draws nothing.",
       "textHint": "Click where the text goes and type.",
       "shapesHint": "Sketches of your own that are not walls: a line, a rectangle or a circle.",
-      "importHint": "A PDF or picture of the plan. It goes underneath, so you can trace it or read its walls in."
+      "importHint": "A PDF or picture of the plan. It goes underneath, so you can trace it or read its walls in.",
+      "takesYouToPlan": "Switches to the plan, where this is drawn from above."
     },
     "hoverInfo": {
       "wall": "Wall",
@@ -4096,7 +4097,18 @@
       "label": "Send to tradesperson",
       "hint": "The tradesperson gets a link to the drawing and your instructions, in their language, without an account"
     },
-    "guideRoomsDrawnPhone": "Here is {{rooms}}, with the measurements you typed. Pinch to zoom. Drawing and changing it is done on a computer."
+    "guideRoomsDrawnPhone": "Here is {{rooms}}, with the measurements you typed. Pinch to zoom. Drawing and changing it is done on a computer.",
+    "planReturn": {
+      "wall": "Walls are drawn from above",
+      "room": "Rooms are drawn from above",
+      "opening": "Doors and windows are placed from above",
+      "measure": "You measure from above",
+      "text": "Text is written on the plan",
+      "shapes": "Shapes are drawn from above",
+      "import": "Drawings are added on the plan",
+      "back3d": "Back to 3D",
+      "backWall": "Back to the wall view"
+    }
   },
   "canvas": {
     "settings": "Drawing Settings",

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, Suspense, lazy } from "react";
 import { EditorCanvas } from "./editor/EditorCanvas";
 import { EditorToolbar } from "./editor/EditorToolbar";
+import { PlanReturnBar } from "./editor/PlanReturnBar";
 import { ObjectDetailsPanel } from "./details/ObjectDetailsPanel";
 import { WallDetailsPanel } from "./details/WallDetailsPanel";
 import { RoomFloorPanel } from "./details/RoomFloorPanel";
@@ -336,6 +337,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
             {/* Foton fyller rummet: the one thing a phone adds to the drawing (undantaget i "Mobilen granskar", 26 nov). */}
             {isPhone && !isReadOnly && !isDemo && <RoomPhotosEntry />}
             <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
+            {/* Came here with a plan-only tool from 3D or the wall view: why, and the way back. */}
+            {!viewOnly && <PlanReturnBar />}
             {/* Lager: the home's tree, docked left while the details stand right (one selection, two views). */}
             {!viewOnly && <HomeTreePanel />}
           </main>

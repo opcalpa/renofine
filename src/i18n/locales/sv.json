@@ -2490,7 +2490,8 @@
       "measureHint": "Klicka två punkter så visas avståndet. Ritar inget.",
       "textHint": "Klicka där texten ska stå och skriv.",
       "shapesHint": "Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.",
-      "importHint": "En PDF eller bild av planen. Den läggs under, så du kan rita av den eller läsa in väggarna."
+      "importHint": "En PDF eller bild av planen. Den läggs under, så du kan rita av den eller läsa in väggarna.",
+      "takesYouToPlan": "Byter till planen, där det ritas uppifrån."
     },
     "hoverInfo": {
       "wall": "Vägg",
@@ -3435,7 +3436,18 @@
       "label": "Skicka till hantverkare",
       "hint": "Hantverkaren får en länk till ritningen och dina instruktioner, på sitt språk, utan konto"
     },
-    "guideRoomsDrawnPhone": "Här är {{rooms}}, med måtten du skrev. Nyp för att zooma. Rita och ändra gör du på en dator."
+    "guideRoomsDrawnPhone": "Här är {{rooms}}, med måtten du skrev. Nyp för att zooma. Rita och ändra gör du på en dator.",
+    "planReturn": {
+      "wall": "Väggar ritas uppifrån",
+      "room": "Rum ritas uppifrån",
+      "opening": "Dörrar och fönster sätts ut uppifrån",
+      "measure": "Du mäter uppifrån",
+      "text": "Text skrivs i planen",
+      "shapes": "Former ritas uppifrån",
+      "import": "Ritningar läggs in i planen",
+      "back3d": "Tillbaka till 3D",
+      "backWall": "Tillbaka till väggvyn"
+    }
   },
   "canvas": {
     "settings": "Ritinställningar",

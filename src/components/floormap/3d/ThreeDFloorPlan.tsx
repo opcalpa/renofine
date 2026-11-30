@@ -31,6 +31,8 @@ import { PlaceObject3D, placeAt, type FloorPick } from './scene/PlaceObject3D';
 import { shownObjectName } from '../editor/objects/objectName';
 import { clickSwallowed } from './scene/clickSlop';
 import { ThreeDToolbar } from './ThreeDToolbar';
+import { EditorToolbar } from '../editor/EditorToolbar';
+import { registerLookAt, roomInView3d } from '../editor/viewJump';
 import { furnitureSolids } from '../objectLibrary/grammar/furnitureRules';
 import { redo, undo } from '../editor/core/executor';
 import { execute } from '../editor/core/commands';
@@ -259,6 +261,11 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   }, [focusWall?.id, focusRoom?.id]);
   // Where the orbit camera looks; walk mode stands you there (or in the room asked for).
   const targetRef = useRef(new THREE.Vector3());
+  // Where the camera looks, for a plan tool that takes you to the plan: it opens there.
+  useEffect(() => {
+    registerLookAt(() => ({ x: targetRef.current.x, y: targetRef.current.z }));
+    return () => registerLookAt(null);
+  }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per switch into walk mode
   const walkStart = useMemo(() => {
     const things = objects.map((o) => ({ id: o.id, x: o.centerX, y: o.centerY }));
@@ -549,7 +556,7 @@ function SceneReady({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloorPlanProps) {
+export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }: ThreeDFloorPlanProps) {
   const { t } = useTranslation();
   const currentPlanId = useFloorMapStore((state) => state.currentPlanId);
   const [fitRequest, setFitRequest] = useState(0);
@@ -701,6 +708,19 @@ export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloo
       )}
 
       <SurfaceInspector3D planId={currentPlanId} />
+
+      {/* The plan's rail, here too (vyn är en vinkel): Objekt places in 3D, Vägg and Rum take you to the plan. */}
+      {!isReadOnly && !bare && (
+        <EditorToolbar
+          projectId={projectId}
+          here={{
+            from: () => ({ view: '3d', roomId: roomInView3d() }),
+            selectActive: !placingId,
+            onSelect: () => setPlacingId(null),
+            objects: { active: !!placingId, selectedId: placingId ?? undefined, viewMode: 'floorplan', onPick: (def) => setPlacingId(def.id) },
+          }}
+        />
+      )}
 
       <ThreeDToolbar
         mode={mode}

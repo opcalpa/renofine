@@ -70,7 +70,7 @@ test('3D: ett klick på ytterväggen hänger överskåpet på insidan, i rummet'
   const canvas = page.locator('canvas').last();
   const box = (await canvas.boundingBox())!;
 
-  await page.getByTestId('3d-add-object').click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill('Överskåp');
   await page.getByTitle('Överskåp', { exact: true }).first().click();
   await expect(page.getByTestId('3d-place-hint')).toContainText('Överskåp');
@@ -97,7 +97,7 @@ test('3D: ett klick på ytterväggen hänger överskåpet på insidan, i rummet'
   await page.evaluate((m) => (window as unknown as { __rf3d: Look }).__rf3d.look([m.x, 1500, m.minZ + 400], [m.x, 1000, m.z]), r);
   await page.waitForTimeout(500);
   expect(await call<string[]>(page, 'cut')).not.toContain(r.south);
-  await page.getByTestId('3d-add-object').click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill('Överskåp');
   await page.getByTitle('Överskåp', { exact: true }).first().click();
   await expect(page.getByPlaceholder(/Sök objekt/)).toBeHidden();

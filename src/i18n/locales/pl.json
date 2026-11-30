@@ -1961,7 +1961,8 @@
       "line": "Linia",
       "rectangle": "Prostokąt",
       "circle": "Okrąg",
-      "shapes": "Kształty (linia, prostokąt, okrąg)"
+      "shapes": "Kształty (linia, prostokąt, okrąg)",
+      "takesYouToPlan": "Przełącza na rzut, gdzie rysuje się z góry."
     },
     "keyboardShortcuts": "Skróty klawiszowe",
     "keyboardShortcutsDescription": "Szybki przewodnik dla planera przestrzeni",
@@ -2075,6 +2076,17 @@
       "window": "Okno",
       "sliding": "Drzwi przesuwne",
       "passage": "Przejście"
+    },
+    "planReturn": {
+      "wall": "Ściany rysuje się z góry",
+      "room": "Pomieszczenia rysuje się z góry",
+      "opening": "Drzwi i okna wstawia się z góry",
+      "measure": "Mierzy się z góry",
+      "text": "Tekst pisze się na rzucie",
+      "shapes": "Kształty rysuje się z góry",
+      "import": "Rysunki dodaje się na rzucie",
+      "back3d": "Wróć do 3D",
+      "backWall": "Wróć do widoku ściany"
     }
   },
   "files": {

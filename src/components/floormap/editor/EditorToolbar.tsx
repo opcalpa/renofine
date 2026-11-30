@@ -11,7 +11,7 @@
  * view settings), never in the rail.
  */
 
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   Blocks,
   Circle,
@@ -46,6 +46,8 @@ import { OwnTemplatesShelf } from './OwnTemplates';
 import { undo, redo } from './core/executor';
 import { useEditorUiStore } from './state/uiStore';
 import { DrawingImport } from './DrawingImport';
+import type { UnifiedObjectDefinition } from '../objectLibrary/types';
+import { toPlanWith, useViewJump, type JumpReason, type PlanReturn } from './viewJump';
 
 const OPENING_TOOLS: Array<{ tool: Tool; labelKey: string; fallback: string }> = [
   { tool: 'door_line', labelKey: 'floormap.tools.door', fallback: 'Dörr' },
@@ -71,7 +73,7 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
  * icon alone says nothing). A focused button does not open its tip: after a
  * click the old tip stayed up over the next button ("Markera (V)" over Vägg).
  */
-const RailTip = ({ label, shortcut, hint, children }: { label: string; shortcut?: string; hint?: string; children: React.ReactNode }) => (
+const RailTip = ({ label, shortcut, hint, note, children }: { label: string; shortcut?: string; hint?: string; note?: string; children: React.ReactNode }) => (
   <Tooltip disableHoverableContent>
     {children}
     <TooltipContent side="right" className="max-w-64" data-testid="rail-tooltip">
@@ -80,6 +82,7 @@ const RailTip = ({ label, shortcut, hint, children }: { label: string; shortcut?
         {shortcut ? <span className="ml-1.5 font-normal text-gray-400">{shortcut}</span> : null}
       </p>
       {hint ? <p className="mt-0.5 text-xs font-normal text-gray-500">{hint}</p> : null}
+      {note ? <p className="mt-1 text-xs font-medium text-primary" data-testid="rail-tooltip-note">{note}</p> : null}
     </TooltipContent>
   </Tooltip>
 );
@@ -104,6 +107,7 @@ const RailButton = ({
   label,
   shortcut,
   hint,
+  note,
   onClick,
   children,
   testId,
@@ -112,11 +116,12 @@ const RailButton = ({
   label: string;
   shortcut?: string;
   hint?: string;
+  note?: string;
   onClick: () => void;
   children: React.ReactNode;
   testId?: string;
 }) => (
-  <RailTip label={label} shortcut={shortcut} hint={hint}>
+  <RailTip label={label} shortcut={shortcut} hint={hint} note={note}>
     <TooltipTrigger asChild onFocus={noFocusTip}>
       <RailIcon active={active} testId={testId} onClick={onClick} aria-label={shortcut ? `${label} (${shortcut})` : label}>
         {children}
@@ -125,11 +130,32 @@ const RailButton = ({
   </RailTip>
 );
 
-interface EditorToolbarProps {
-  projectId: string;
+/**
+ * The rail outside the plan (wall view, 3D): what that view does itself. A slot left out takes its tool to the plan
+ * (viewJump), so the rail has the same buttons in the same order in every view and nothing is hidden.
+ */
+export interface RailHere {
+  /** Where "Tillbaka" goes: this view, at this room. */
+  from: () => Omit<PlanReturn, 'reason'>;
+  selectActive: boolean;
+  onSelect: () => void;
+  objects: { active: boolean; selectedId?: string; viewMode: 'floorplan' | 'elevation'; onPick: (def: UnifiedObjectDefinition) => void };
+  openings?: { items: { key: string; label: string }[]; active: string | null; onPick: (key: string) => void };
+  measure?: { active: boolean; onToggle: () => void };
+  text?: { active: boolean; onToggle: () => void };
+  /** A view's own extra after Text (the wall view's chains). */
+  extra?: React.ReactNode;
+  /** Over a view's own layers (the wall view's sit high). */
+  popoverClassName?: string;
 }
 
-export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
+interface EditorToolbarProps {
+  projectId: string;
+  /** Set outside the plan: see RailHere. */
+  here?: RailHere;
+}
+
+export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
   const { t } = useTranslation();
   const activeTool = useFloorMapStore((s) => s.activeTool);
   const setActiveTool = useFloorMapStore((s) => s.setActiveTool);
@@ -145,14 +171,35 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
   const [objectsOpen, setObjectsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
 
-  // O on the plan opens the object palette, as the tip says.
+  // O on the plan (or the wall view's chain button with no units) opens the object palette. A rail that
+  // appears later (another view) does not open it for a request made before it was there.
   const paletteRequest = useEditorUiStore((s) => s.paletteRequest);
+  const seenPalette = useRef(paletteRequest);
   useEffect(() => {
-    if (paletteRequest > 0) setObjectsOpen(true);
+    if (paletteRequest === seenPalette.current) return;
+    seenPalette.current = paletteRequest;
+    setObjectsOpen(true);
   }, [paletteRequest]);
 
-  const isOpeningActive = OPENING_TOOLS.some((o) => o.tool === activeTool);
-  const isShapeActive = SHAPE_TOOLS.some((s) => s.tool === activeTool);
+  // "Lägg in" from another view: the plan's rail opens it once the plan is there.
+  const importRequest = useViewJump((s) => s.importRequest);
+  const seenImport = useRef(importRequest);
+  useEffect(() => {
+    if (here || importRequest === seenImport.current) return;
+    seenImport.current = importRequest;
+    setImportOpen(true);
+  }, [importRequest, here]);
+
+  // Outside the plan the plan's tools are never shown as in hand.
+  const isOpeningActive = here ? !!here.openings?.active : OPENING_TOOLS.some((o) => o.tool === activeTool);
+  const isShapeActive = !here && SHAPE_TOOLS.some((s) => s.tool === activeTool);
+  const onPlan = (tool: Tool) => !here && activeTool === tool;
+  /** Pick a tool: in hand here on the plan, or taken to the plan from another view. */
+  const pick = (tool: Tool | null, reason: JumpReason) => {
+    if (here) toPlanWith(tool, { ...here.from(), reason } as PlanReturn);
+    else if (tool) setActiveTool(tool);
+  };
+  const toPlanNote = here ? t('floormap.tools.takesYouToPlan', 'Byter till planen, där det ritas uppifrån.') : undefined;
 
   const viewCenter = () => {
     const { viewState } = useFloorMapStore.getState();
@@ -169,33 +216,35 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
       data-testid="editor-v2-toolbar"
     >
       <RailButton
-        active={activeTool === 'select'}
+        active={here ? here.selectActive : activeTool === 'select'}
         label={t('floormap.tools.select', 'Välj')}
         shortcut="V · M"
         hint={t('floormap.tools.selectHint', 'Klicka på något för att markera det, dra för att flytta det.')}
-        onClick={() => setActiveTool('select')}
+        onClick={() => (here ? here.onSelect() : setActiveTool('select'))}
         testId="tool-select"
       >
         <MousePointer2 className="h-5 w-5" />
       </RailButton>
 
       <RailButton
-        active={activeTool === 'wall'}
+        active={onPlan('wall')}
         label={t('floormap.tools.wall', 'Vägg')}
         shortcut="W"
         hint={t('floormap.tools.wallHint', 'Klicka punkt för punkt. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.')}
-        onClick={() => setActiveTool('wall')}
+        note={toPlanNote}
+        onClick={() => pick('wall', 'wall')}
         testId="tool-wall"
       >
         <PenLine className="h-5 w-5" />
       </RailButton>
 
       <RailButton
-        active={activeTool === 'room'}
+        active={onPlan('room')}
         label={t('floormap.tools.room', 'Rum')}
         shortcut="R"
         hint={t('floormap.tools.roomHint', 'Klicka två hörn eller dra upp ett rum. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.')}
-        onClick={() => setActiveTool('room')}
+        note={toPlanNote}
+        onClick={() => pick('room', 'room')}
         testId="tool-room"
       >
         <Square className="h-5 w-5" />
@@ -203,7 +252,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
 
       {/* Öppning flyout — one slot, four subtypes, last used becomes the face */}
       <Popover open={openingOpen} onOpenChange={setOpeningOpen}>
-        <RailTip label={t('floormap.tools.opening', 'Öppning')} shortcut="D" hint={t('floormap.tools.openingHint', 'Dörr, fönster, skjutdörr, passage eller nisch. Välj sort, klicka sedan på en vägg.')}>
+        <RailTip label={t('floormap.tools.opening', 'Öppning')} shortcut="D" hint={t('floormap.tools.openingHint', 'Dörr, fönster, skjutdörr, passage eller nisch. Välj sort, klicka sedan på en vägg.')} note={here?.openings ? undefined : toPlanNote}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
               <RailIcon testId="tool-opening" active={isOpeningActive} aria-label={`${t('floormap.tools.opening', 'Öppning')} (D)`}>
@@ -212,22 +261,40 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
             </PopoverTrigger>
           </TooltipTrigger>
         </RailTip>
-        <PopoverContent side="right" align="start" className="w-40 p-1 ml-2">
-          {OPENING_TOOLS.map((o) => (
-            <button
-              key={o.tool}
-              className={cn(
-                'flex w-full items-center rounded-md px-2 py-1.5 text-sm transition-colors',
-                activeTool === o.tool ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100'
-              )}
-              onClick={() => {
-                setActiveTool(o.tool);
-                setOpeningOpen(false);
-              }}
-            >
-              {t(o.labelKey, o.fallback)}
-            </button>
-          ))}
+        <PopoverContent side="right" align="start" className={cn('w-40 p-1 ml-2', here?.popoverClassName)}>
+          {here?.openings
+            ? here.openings.items.map((o) => (
+                <button
+                  key={o.key}
+                  data-testid={`tool-opening-${o.key}`}
+                  className={cn(
+                    'flex w-full items-center rounded-md px-2 py-1.5 text-sm transition-colors',
+                    here.openings?.active === o.key ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100'
+                  )}
+                  onClick={() => {
+                    here.openings?.onPick(o.key);
+                    setOpeningOpen(false);
+                  }}
+                >
+                  {o.label}
+                </button>
+              ))
+            : OPENING_TOOLS.map((o) => (
+                <button
+                  key={o.tool}
+                  data-testid={`tool-opening-${o.tool}`}
+                  className={cn(
+                    'flex w-full items-center rounded-md px-2 py-1.5 text-sm transition-colors',
+                    onPlan(o.tool) ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100'
+                  )}
+                  onClick={() => {
+                    pick(o.tool, 'opening');
+                    setOpeningOpen(false);
+                  }}
+                >
+                  {t(o.labelKey, o.fallback)}
+                </button>
+              ))}
         </PopoverContent>
       </Popover>
 
@@ -236,7 +303,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
         <RailTip label={t('floormap.tools.objects', 'Objekt')} shortcut="O" hint={t('floormap.tools.objectsHint', 'Skåp, vitvaror, el, VVS och möbler. Sök, klicka och klicka sedan i planen, eller dra in.')}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
-              <RailIcon testId="tool-objects" active={activeTool === 'object'} aria-label={`${t('floormap.tools.objects', 'Objekt')} (O)`}>
+              <RailIcon testId="tool-objects" active={here ? here.objects.active : activeTool === 'object'} aria-label={`${t('floormap.tools.objects', 'Objekt')} (O)`}>
                 <Blocks className="h-5 w-5" />
               </RailIcon>
             </PopoverTrigger>
@@ -247,49 +314,66 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
           align="start"
           className={cn(
             'ml-2 flex h-96 w-72 flex-col p-0 transition-opacity',
-            paletteDragging && 'palette-dragging pointer-events-none opacity-30'
+            paletteDragging && 'palette-dragging pointer-events-none opacity-30',
+            here?.popoverClassName
           )}
         >
           <div className="min-h-0 flex-1">
-            <ObjectLibraryPanel
-              onSelectObject={(def) => {
-                setPendingObjectId(def.id);
-                setObjectsOpen(false);
-              }}
-              selectedObjectId={pendingObjectId || undefined}
-              viewMode="floorplan"
-              autoFocusSearch
-              onFeature={() => setObjectsOpen(false)}
-              lastShelf={(query) => <OwnTemplatesShelf query={query} onPlaced={() => setObjectsOpen(false)} />}
-            />
+            {here ? (
+              <ObjectLibraryPanel
+                onSelectObject={(def) => {
+                  here.objects.onPick(def);
+                  setObjectsOpen(false);
+                }}
+                selectedObjectId={here.objects.selectedId}
+                viewMode={here.objects.viewMode}
+                autoFocusSearch
+              />
+            ) : (
+              <ObjectLibraryPanel
+                onSelectObject={(def) => {
+                  setPendingObjectId(def.id);
+                  setObjectsOpen(false);
+                }}
+                selectedObjectId={pendingObjectId || undefined}
+                viewMode="floorplan"
+                autoFocusSearch
+                onFeature={() => setObjectsOpen(false)}
+                lastShelf={(query) => <OwnTemplatesShelf query={query} onPlaced={() => setObjectsOpen(false)} />}
+              />
+            )}
           </div>
         </PopoverContent>
       </Popover>
 
       <RailButton
-        active={activeTool === 'measure'}
+        active={here ? !!here.measure?.active : activeTool === 'measure'}
         label={t('floormap.tools.measure', 'Mät')}
         shortcut="T"
         hint={t('floormap.tools.measureHint', 'Klicka två punkter så visas avståndet. Ritar inget.')}
-        onClick={() => setActiveTool('measure')}
+        note={here?.measure ? undefined : toPlanNote}
+        onClick={() => (here?.measure ? here.measure.onToggle() : pick('measure', 'measure'))}
         testId="tool-measure"
       >
         <Ruler className="h-5 w-5" />
       </RailButton>
 
       <RailButton
-        active={activeTool === 'text'}
+        active={here ? !!here.text?.active : activeTool === 'text'}
         label={t('floormap.tools.text', 'Text')}
         hint={t('floormap.tools.textHint', 'Klicka där texten ska stå och skriv.')}
-        onClick={() => setActiveTool('text')}
+        note={here?.text ? undefined : toPlanNote}
+        onClick={() => (here?.text ? here.text.onToggle() : pick('text', 'text'))}
         testId="tool-text"
       >
         <Type className="h-5 w-5" />
       </RailButton>
 
+      {here?.extra}
+
       {/* Former flyout — DIY sketch primitives: line / rectangle / circle */}
       <Popover open={shapesOpen} onOpenChange={setShapesOpen}>
-        <RailTip label={t('floormap.tools.shapes', 'Former (linje, rektangel, cirkel)')} hint={t('floormap.tools.shapesHint', 'Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.')}>
+        <RailTip label={t('floormap.tools.shapes', 'Former (linje, rektangel, cirkel)')} hint={t('floormap.tools.shapesHint', 'Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.')} note={toPlanNote}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
               <RailIcon testId="tool-shapes" active={isShapeActive} aria-label={t('floormap.tools.shapes', 'Former (linje, rektangel, cirkel)')}>
@@ -298,17 +382,17 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
             </PopoverTrigger>
           </TooltipTrigger>
         </RailTip>
-        <PopoverContent side="right" align="start" className="w-40 p-1 ml-2">
+        <PopoverContent side="right" align="start" className={cn('w-40 p-1 ml-2', here?.popoverClassName)}>
           {SHAPE_TOOLS.map((s) => (
             <button
               key={s.tool}
               data-testid={`tool-shape-${s.tool}`}
               className={cn(
                 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors',
-                activeTool === s.tool ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100'
+                onPlan(s.tool) ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100'
               )}
               onClick={() => {
-                setActiveTool(s.tool);
+                pick(s.tool, 'shapes');
                 setShapesOpen(false);
               }}
             >
@@ -325,7 +409,8 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
       <RailButton
         label={t('addSheet.title', 'Lägg in')}
         hint={t('addSheet.toolHint', 'Ritningar, foton av rum, kvitton. Du ser vad som händer innan något läggs in.')}
-        onClick={() => setImportOpen(true)}
+        note={toPlanNote}
+        onClick={() => (here ? pick(null, 'import') : setImportOpen(true))}
         testId="tool-import-drawing"
       >
         <ImagePlus className="h-5 w-5" />
@@ -337,6 +422,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
         label={t('floormap.undo', 'Ångra')}
         shortcut={`${MOD}Z`}
         onClick={() => undo()}
+        testId="tool-undo"
       >
         <Undo2 className={cn('h-5 w-5', !canUndo && 'opacity-30')} />
       </RailButton>
@@ -344,11 +430,12 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
         label={t('floormap.redo', 'Gör om')}
         shortcut={`${MOD}⇧Z`}
         onClick={() => redo()}
+        testId="tool-redo"
       >
         <Redo2 className={cn('h-5 w-5', !canRedo && 'opacity-30')} />
       </RailButton>
 
-      <DrawingImport projectId={projectId} open={importOpen} onOpenChange={setImportOpen} viewCenter={viewCenter} />
+      {!here && <DrawingImport projectId={projectId} open={importOpen} onOpenChange={setImportOpen} viewCenter={viewCenter} />}
     </div>
   );
 };

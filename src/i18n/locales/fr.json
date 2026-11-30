@@ -1781,7 +1781,8 @@
       "stickyNote": "Note autocollante",
       "wall": "Mur",
       "underlay": "Calque de base & import",
-      "niche": "Niche"
+      "niche": "Niche",
+      "takesYouToPlan": "Passe au plan, où l’on dessine vu de dessus."
     },
     "hoverInfo": {
       "wall": "Mur",
@@ -2261,6 +2262,17 @@
     "sendToWorker": {
       "label": "Envoyer à l'artisan",
       "hint": "L'artisan reçoit un lien vers le plan et vos instructions, dans sa langue, sans compte"
+    },
+    "planReturn": {
+      "wall": "Les murs se dessinent vus de dessus",
+      "room": "Les pièces se dessinent vues de dessus",
+      "opening": "Portes et fenêtres se placent vues de dessus",
+      "measure": "On mesure vu de dessus",
+      "text": "Le texte s’écrit sur le plan",
+      "shapes": "Les formes se dessinent vues de dessus",
+      "import": "Les plans s’ajoutent sur le plan",
+      "back3d": "Retour à la 3D",
+      "backWall": "Retour à la vue du mur"
     }
   },
   "heating": {

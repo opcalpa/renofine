@@ -84,7 +84,8 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
               {t('floormap.3dShowCeiling', 'Visa tak')}
             </button>
           )}
-          {!readOnly && (
+          {/* In the planner the rail places and undoes, as in the plan; the landing page's bare scene has no rail. */}
+          {!readOnly && bare && (
             <>
               <span className="mx-1 h-5 w-px bg-border" aria-hidden />
               <Popover open={libraryOpen} onOpenChange={setLibraryOpen}>

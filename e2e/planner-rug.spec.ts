@@ -58,7 +58,7 @@ test('Matta: hittas i sökningen, ligger under bordet och kan bli rund', async (
 
   // The way Carl looked: 3D, "Ställ in ett objekt", "mat".
   await page.getByTestId('view-3d').click();
-  await page.getByTestId('3d-add-object').click();
+  await page.getByTestId('tool-objects').click();
   await page.keyboard.type('mat');
   await expect(page.getByText('Matta', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -73,6 +73,15 @@ test('Matta: hittas i sökningen, ligger under bordet och kan bli rund', async (
     return { x: r.left + wx * v.zoom + v.panX, y: r.top + wy * v.zoom + v.panY };
   }, { wx: O + 2500 * U, wy: O + 2000 * U });
   // The rug was placed last, yet the table stands on it: a click on the table takes the table.
+  // Under load Konva's hit canvas can lag a frame behind the drop: wait until the table is what lies under the point.
+  await expect
+    .poll(() =>
+      page.evaluate(({ x, y }) => {
+        const K = (window as unknown as { Konva: { stages: { container: () => HTMLElement; getIntersection: (p: { x: number; y: number }) => { name: () => string } | null }[] } }).Konva;
+        return K.stages.map((st) => { const r = st.container().getBoundingClientRect(); return st.getIntersection({ x: x - r.left, y: y - r.top })?.name() ?? null; });
+      }, at),
+    )
+    .toContain(table);
   await page.mouse.dblclick(at.x, at.y);
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection())).toEqual([table]);
   await page.keyboard.press('Escape');
