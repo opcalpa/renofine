@@ -3968,8 +3968,8 @@
       "height": "Height",
       "lift": "Drag to raise or lower it. It lands on whatever stands below."
     },
-    "3dSelectedHelp": "Drag the small squares to change the size · Shift-click more objects to select them too · Right-click for more · Double-click for every measure",
-    "3dSeveralHelp": "{{count}} selected · Drag one to move them all · Drag the small square under one to raise or lower them all · Right-click to line them up or change them all at once",
+    "3dSelectedHelp": "Drag the small squares to change the size · Drag the arrow above to lift it · Shift-click more objects to select them too · Right-click for more · Double-click for every measure",
+    "3dSeveralHelp": "{{count}} selected · Drag one to move them all · Drag the arrow above one to raise or lower them all · Right-click to line them up or change them all at once",
     "3dMenu": {
       "details": "Change size, colour and type",
       "detailsAll": "Change all {{count}} at once",
