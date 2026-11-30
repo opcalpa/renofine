@@ -24,7 +24,7 @@ import type { FloorMapShape, LineCoordinates } from '../../types';
 import { beginGesture, endGesture } from '../../editor/core/executor';
 import { execute } from '../../editor/core/commands';
 import { worldPerMm } from '../../editor/core/units';
-import { MIN_OBJECT_MM, objectSize, objectSizeUpdates, type SizeAnchor } from '../../editor/objects/objectSize';
+import { gripLimits, objectSize, objectSizeUpdates, type SizeAnchor } from '../../editor/objects/objectSize';
 import { snapWallEdge, wallGapAround } from '../../editor/objects/objectSnap';
 import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
 import {
@@ -67,6 +67,8 @@ function sideUpdates(
   others: GripBox[]
 ): { updates: Partial<FloorMapShape> | null; mm: number } {
   const raw = spanFromReach(box, edge, reach);
+  const { min, step } = gripLimits(shape);
+  const stepped = stepMM(raw, free, min, step);
   const rel = shape.wallRelative?.wallId ? shape.wallRelative : null;
   const dir = rel ? wallDir(rel, shapes) : null;
   if (edge === 'left' || edge === 'right') {
@@ -80,24 +82,24 @@ function sideUpdates(
       const room = range ? (movesEnd ? range.hi - fixed : fixed - range.lo) : Infinity;
       const width = Math.min(
         room,
-        snapped.snapped ? Math.max(MIN_OBJECT_MM, Math.round(Math.abs(snapped.edge - fixed))) : stepMM(raw, free)
+        snapped.snapped ? Math.max(min, Math.round(Math.abs(snapped.edge - fixed))) : stepped
       );
       return { updates: objectSizeUpdates(shape, { width }, shapes, { along: movesEnd ? 'start' : 'end' }), mm: width };
     }
-    const width = stopAtNeighbour(raw, stepMM(raw, free), spanToNeighbour(box, edge, others), free);
+    const width = stopAtNeighbour(raw, stepped, spanToNeighbour(box, edge, others), free, min);
     return { updates: objectSizeUpdates(shape, { width }, shapes, freeAnchor(box, edge, width)), mm: width };
   }
   // Depth: against a wall the back stays on it (objectSizeUpdates keeps it), free the opposite face stays.
   const room = rel ? Infinity : spanToNeighbour(box, edge, others);
-  const depth = stopAtNeighbour(raw, stepMM(raw, free), room, free);
+  const depth = stopAtNeighbour(raw, stepped, room, free, min);
   return { updates: objectSizeUpdates(shape, { depth }, shapes, rel ? {} : freeAnchor(box, edge, depth)), mm: depth };
 }
 
 /** Free in the room: the side goes flush to the neighbour when it comes this close, and never past it. */
-function stopAtNeighbour(raw: number, stepped: number, room: number, free: boolean): number {
+function stopAtNeighbour(raw: number, stepped: number, room: number, free: boolean, min: number): number {
   if (!Number.isFinite(room)) return stepped;
-  if (!free && raw >= room - EDGE_SNAP_MM) return Math.max(MIN_OBJECT_MM, Math.round(room));
-  return Math.max(MIN_OBJECT_MM, Math.min(Math.round(room), stepped));
+  if (!free && raw >= room - EDGE_SNAP_MM) return Math.max(min, Math.round(room));
+  return Math.max(min, Math.min(Math.round(room), stepped));
 }
 
 /** The other objects of the plan as boxes in scene mm, for the stop at the neighbour. */
@@ -199,7 +201,8 @@ export function useObjectResize() {
         let result: { updates: Partial<FloorMapShape> | null; mm: number };
         if (edge === 'top') {
           const top = p.y + grabOffset;
-          const height = Math.min(Math.max(MIN_OBJECT_MM, ceilingMM - box.bottom), stepMM(top - box.bottom, free));
+          const lim = gripLimits(current);
+          const height = Math.min(Math.max(lim.min, ceilingMM - box.bottom), stepMM(top - box.bottom, free, lim.min, lim.step));
           result = { updates: objectSizeUpdates(current, { height }, shapes), mm: height };
         } else if (edge === 'bottom') {
           const raw = p.y + grabOffset;

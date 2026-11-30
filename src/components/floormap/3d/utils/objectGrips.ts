@@ -85,8 +85,8 @@ const sideSign = (edge: GripEdge) => (edge === 'right' || edge === 'front' ? 1 :
 const isWidth = (edge: GripEdge) => edge === 'left' || edge === 'right';
 
 /** Round to the step unless free, never below `min`. */
-export function stepMM(mm: number, free: boolean, min = GRIP_STEP_MM): number {
-  return Math.max(min, free ? Math.round(mm) : Math.round(mm / GRIP_STEP_MM) * GRIP_STEP_MM);
+export function stepMM(mm: number, free: boolean, min = GRIP_STEP_MM, step = GRIP_STEP_MM): number {
+  return Math.max(min, free ? Math.round(mm) : Math.round(mm / step) * step);
 }
 
 /**

@@ -45,3 +45,15 @@ test('boards are built together: a board keeps clear of a chair but not of anoth
   assert.equal(ids(clearanceOthers(seat, [seat, foot, chair])), 1);
   assert.equal(ids(clearanceOthers(seat, [seat, foot, chair], new Set(), true)), 2);
 });
+
+import { gripLimits } from '@/components/floormap/editor/objects/objectSize';
+import { stepMM } from '@/components/floormap/3d/utils/objectGrips';
+
+test('a board is drawn thin with its grips: 10 mm steps down to 6 mm, a chair keeps 50 (Carl 30 nov)', () => {
+  const board = object('b', 'custom_box', 0, 1200, 400, 18);
+  const lim = gripLimits(board);
+  assert.deepEqual(lim, { min: 6, step: 10 });
+  assert.equal(stepMM(18, false, lim.min, lim.step), 20);
+  assert.equal(stepMM(2, false, lim.min, lim.step), 6);
+  assert.deepEqual(gripLimits(object('c', 'furniture_armchair', 0, 700, 700, 800)), { min: 50, step: 50 });
+});

@@ -11,6 +11,7 @@
  * the plan, the wall view and 3D agree after one undo step.
  */
 
+import { isBoardId } from '../../objectLibrary/boards';
 import { FloorMapShape } from '../../types';
 import {
   isUnifiedObjectShape,
@@ -38,6 +39,15 @@ export interface ObjectSize {
 export const MIN_OBJECT_MM = 50;
 /** The smallest size you may TYPE: a 3 mm hardboard, a 6 mm plywood (diy-object-is-a-board). */
 export const MIN_TYPED_MM = 3;
+
+/**
+ * Where a drag handle stops and how far it steps. A board is cut to the centimetre and can be thin (Carl 30 nov:
+ * "den kan inte vara smalare än 50mm ?!"): 10 mm steps down to 6 mm. Everything else: 50 mm, as the kitchen's modules.
+ * Cmd/Ctrl drags free either way.
+ */
+export function gripLimits(shape: FloorMapShape | undefined): { min: number; step: number } {
+  return isBoardId(shape?.metadata?.unifiedObjectId as string | undefined) ? { min: 6, step: 10 } : { min: MIN_OBJECT_MM, step: 50 };
+}
 
 export function objectSize(shape: FloorMapShape): ObjectSize | null {
   if (isUnifiedObjectShape(shape)) {

@@ -10,7 +10,7 @@ import { execute } from '../core/commands';
 import { deleteWithUndo } from '../core/deleteWithUndo';
 import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
-import { MIN_OBJECT_MM, ObjectSize, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
+import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
 import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
@@ -93,8 +93,6 @@ const EDGE_SNAP_PX = 8;
  * from the corner stayed there (Cowork varv 5, F504). A gap this small is never meant.
  */
 const ALONG_WALL_SNAP_MIN_MM = 30;
-/** Resize steps in mm without Cmd/Ctrl: module sizes and fillers (150, 450) land on it. */
-const RESIZE_STEP_MM = 50;
 
 type WallLine = { x1: number; y1: number; x2: number; y2: number };
 
@@ -576,7 +574,8 @@ export class SelectTool extends BaseTool {
     const zoom = store.viewState.zoom || 1;
     const thresholdMm = EDGE_SNAP_PX / zoom / ppm;
     const objFree = e.metaOrCtrl || !store.projectSettings.objectSnapEnabled;
-    const step = (mm: number) => Math.max(MIN_OBJECT_MM, objFree ? Math.round(mm) : Math.round(mm / RESIZE_STEP_MM) * RESIZE_STEP_MM);
+    const lim = gripLimits(shape);
+    const step = (mm: number) => Math.max(lim.min, objFree ? Math.round(mm) : Math.round(mm / lim.step) * lim.step);
     const rel = shape.wallRelative;
     const wall = rel ? store.shapes.find((s) => s.id === rel.wallId) : undefined;
     const at = wall ? onWallMm(wall, e.world) : null;
@@ -600,7 +599,7 @@ export class SelectTool extends BaseTool {
       const rawD = e.shiftKey ? 2 * sy * ly : sy * ly + d0 / 2;
       const k = Math.max(0, (rawW * w0 + rawD * d0) / (w0 * w0 + d0 * d0));
       const width = step(w0 * k);
-      const depth = Math.max(MIN_OBJECT_MM, Math.round((width * d0) / w0));
+      const depth = Math.max(lim.min, Math.round((width * d0) / w0));
       const cx = e.shiftKey ? 0 : (sx * (width - w0)) / 2;
       const cy = e.shiftKey ? 0 : (sy * (depth - d0)) / 2;
       const moved = { x: center.x + (cx * cos - cy * sin) * ppm, y: center.y + (cx * sin + cy * cos) * ppm };
@@ -625,7 +624,7 @@ export class SelectTool extends BaseTool {
       // Never past the corner face or into the next unit: rounding up stops there.
       const range = wallGapAround(id, rel, store.shapes);
       const room = range ? (wallEnd === 'end' ? range.hi - fixed : fixed - range.lo) : Infinity;
-      const width = Math.min(room, edgeAt.snapped ? Math.max(MIN_OBJECT_MM, Math.round(raw)) : step(raw));
+      const width = Math.min(room, edgeAt.snapped ? Math.max(lim.min, Math.round(raw)) : step(raw));
       next = { width };
       updates = objectSizeUpdates(shape, next, store.shapes, { along: wallEnd === 'end' ? 'start' : 'end' });
     } else if (rel && wall && at) {
@@ -658,7 +657,7 @@ export class SelectTool extends BaseTool {
         ? { edge: raw, snapped: false }
         : snapFreeEdge(shape, axis, fixed, raw, store.shapes, store.currentPlanId, EDGE_SNAP_PX / zoom);
       const mm = ((snappedEdge.edge - fixed) * sign) / ppm;
-      const size = snappedEdge.snapped ? Math.max(MIN_OBJECT_MM, Math.round(mm)) : step(mm);
+      const size = snappedEdge.snapped ? Math.max(lim.min, Math.round(mm)) : step(mm);
       const moved = { ...center, [axis]: fixed + (sign * size * ppm) / 2 };
       next = edge === 'left' || edge === 'right' ? { width: size } : { depth: size };
       updates = objectSizeUpdates(shape, next, store.shapes, { center: moved });

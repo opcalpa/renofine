@@ -13,10 +13,9 @@ import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { beginGesture, endGesture } from '../editor/core/executor';
-import { MIN_OBJECT_MM, objectSize, objectSizeUpdates } from '../editor/objects/objectSize';
+import { gripLimits, objectSize, objectSizeUpdates } from '../editor/objects/objectSize';
 import { snapWallEdge, wallGapAround } from '../editor/objects/objectSnap';
 
-const STEP_MM = 50;
 const SNAP_PX = 8;
 const GRIP = '#22c55e';
 
@@ -57,7 +56,8 @@ export function ElevationResizeHandles({ shape, box, scale, direction, wallHeigh
       const p = layer.getRelativePointerPosition();
       if (!p) return;
       const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
-      const step = (mm: number) => Math.max(MIN_OBJECT_MM, free ? Math.round(mm) : Math.round(mm / STEP_MM) * STEP_MM);
+      const lim = gripLimits(shape);
+      const step = (mm: number) => Math.max(lim.min, free ? Math.round(mm) : Math.round(mm / lim.step) * lim.step);
       const shapes = useFloorMapStore.getState().shapes;
       const current = shapes.find((s) => s.id === shape.id);
       if (!current) return;
@@ -83,7 +83,7 @@ export function ElevationResizeHandles({ shape, box, scale, direction, wallHeigh
       const room = range ? (movesEnd ? range.hi - fixed : fixed - range.lo) : Infinity;
       const width = Math.min(
         room,
-        snapped.snapped ? Math.max(MIN_OBJECT_MM, Math.round(Math.abs(snapped.edge - fixed))) : step(rawWidth)
+        snapped.snapped ? Math.max(lim.min, Math.round(Math.abs(snapped.edge - fixed))) : step(rawWidth)
       );
       const updates = objectSizeUpdates(current, { width }, shapes, { along: movesEnd ? 'start' : 'end' });
       if (updates) execute('shape.update', { id: shape.id, updates });
