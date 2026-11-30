@@ -13,6 +13,30 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: library-shape-variants-2026-11-30
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, pelare-visuell, objektbibliotek, reflektion]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Formvarianter i objektbiblioteket: runt, fyrkantigt, ovalt bord, och mot full realism
+
+Carl 30 nov (skärmbild: Soffbord i panelen, Typ = Soffbord): "ska vi kunna ha lite varianter inom varje sort? typ Runt,
+fyrkantigt, eller bara de mest basala formalternativen, så kan man dra och ändra själv mellan rektangulär eller
+fyrkantig osv? i framtiden vill man ju att det ska se snyggare och snyggare ut, alltså så nära full realism som möjligt."
+
+**Frågor för omdömesmodellen:**
+1. Form som egenskap på objektet (Form: rektangel · rund · oval, raden "Typ" i panelen) eller som egna kort i biblioteket?
+   Rektangel och kvadrat är samma form med olika mått, så det valet görs med handtagen.
+2. Vilka sorter får form först (bord, soffbord, matta, spegel, tvättställ)? Ritas i planen med samma tunna linje.
+3. Vägen mot realism: grammatiken (`furnitureSolids`) eller riktiga modeller (glTF) per sort, och vad det kostar i
+   laddning. Minnet: ingen fotoreal 2026-10-13, så frågan är om beslutet ska ändras.
+
+### Läge 2026-11-30
+Fångat, inte påbörjat. Ska dömas på omdömesmodellen.
+
+---
 id: build-in-3d-lift-and-boards-2026-11-30
 status: todo
 priority: P2
