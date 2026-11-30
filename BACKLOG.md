@@ -112,16 +112,13 @@ soffan, men tror detta är bra område att skapa saker och se direkt i 3D-miljö
 
 ---
 id: furniture-figures-in-3d-2026-11-30
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, pelare-visuell, 3d]
 created: 2026-11-30
 updated: 2026-11-30
-owner: renofine-61 [42815f]
-claimed: 2026-11-30 15:20
 ---
 ## Möbler i 3D är lådor: soffan och matbordet går inte att känna igen
-Rör: src/components/floormap/3d/scene/ObjectMesh.tsx, src/components/floormap/objectLibrary/grammar/furnitureRules.ts, ny furnitureSolids
 
 Carl 30 nov (två skärmbilder, "3-sits soffa" och "Matbord" som släta lådor med namnskylt): "tror vi behöver se över hur
 våra objekt visas i 3D och generellt."
@@ -251,16 +248,13 @@ Ordning: § 5, § 2, sedan § 3 och § 4 på canvasen före bygge. Arbetshäst-j
 
 ---
 id: import-beam-split-at-tee-2026-11-27
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-11-27
 updated: 2026-11-27
-owner: renofine-61 [42815f]
-claimed: 2026-11-28 12:22
 ---
 ## En vägg längs en hel rumssida blir flera väggobjekt efter importen
-Rör: e2e/planner-plan-review*, e2e/planner-phasing*, src/components/floormap/FloorLegend*
 
 Carl 27 nov (Rum 4, vägg 5 och 6): "när det uppenbarligen är en vägg hela sidan". Sett i datan:
 - Vägg 5 och 6 ligger exakt i linje (x 6 732, 90,00°), 100 och 150 mm tjocka, delade där en 250-vägg möter dem som T.
@@ -286,6 +280,10 @@ per par, Rätta = en vägg som den längre, aldrig i Rätta alla (planReview.ts 
    innan jämförelsen, annars ser varje skarv ut som en ny vägg. Mät på korpusen först.
 2. Väggvyn visar hela rumssidan i linje som en vägg, med en tunn lodrät linje där tjockleken eller vinkeln byts
    ("100 | 150 mm"). Ny uppbyggnad av väggvyn: omdömesmodellen + förslags-canvas först (regeln "En vägg längs flera rum").
+
+### Läge 2026-11-30
+Ej påbörjad i renofine-61 efter paxningen 28 nov; kortets frågor står kvar som de skrevs 27 nov. Regeln 'En rumssida är en vägg' (CLAUDE.md, väntar på Carls ja) är domen att bygga efter.
+
 
 ---
 id: elevation-mirror-thick-outside-2026-11-27
