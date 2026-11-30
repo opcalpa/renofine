@@ -8,9 +8,11 @@
  * canvas's own element), so a press on one never reaches the camera or the
  * object under it.
  *
- * Several selected: no name and no grips, except the grip under each one that
- * hangs above the floor: dragging it lifts or lowers them all by as much
- * ("höj alla överskåp lika mycket", blind review 21 okt).
+ * The lift is an arrow over the middle of the top, a little above it on the
+ * screen so it never sits on the depth or height grip (omdömesmodellen 30
+ * nov: lifting is a move, not a measure). Several selected: no name and no
+ * grips but each one's arrow, and dragging one lifts or lowers them all by as
+ * much ("höj alla överskåp lika mycket", blind review 21 okt).
  */
 
 import { useCallback, useState } from 'react';
@@ -30,6 +32,8 @@ interface Props {
   portal: React.MutableRefObject<HTMLElement>;
   /** What the readout calls each measure. */
   words: GripWords;
+  /** False for what lies on the floor (a rug): nothing to lift. */
+  lift?: boolean;
 }
 
 const CURSOR: Record<GripEdge, string> = {
@@ -44,11 +48,14 @@ const CURSOR: Record<GripEdge, string> = {
 /** Above the grips and the canvas, below the toolbar and the panels. */
 const Z_RANGE = [15, 5];
 
-export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words }: Props) {
+export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true }: Props) {
   const startResize = useObjectResize();
   const [active, setActive] = useState<{ edge: GripEdge; mm: number } | null>(null);
   const readout = useCallback((edge: GripEdge | null, mm: number) => setActive(edge ? { edge, mm } : null), []);
-  const grips = gripPoints(object, onWall).filter((g) => shown === 'all' || (shown === 'lift' && g.edge === 'bottom'));
+  const grips = gripPoints(object, onWall)
+    .filter((g) => shown === 'all' || (shown === 'lift' && g.edge === 'bottom'))
+    .filter((g) => lift || g.edge !== 'bottom');
+  const arrow = grips.some((g) => g.edge === 'bottom');
 
   return (
     <>
@@ -60,12 +67,35 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
       >
         <div
           data-testid="3d-selection-name"
-          className="pointer-events-none -translate-x-1/2 -translate-y-[calc(100%+12px)] whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 text-blue-600"
+          className={`pointer-events-none -translate-x-1/2 ${arrow ? '-translate-y-[calc(100%+44px)]' : '-translate-y-[calc(100%+12px)]'} whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 text-blue-600`}
         >
           {name}
         </div>
       </Html>}
-      {grips.map((g) => (
+      {grips.map((g) => g.edge === 'bottom' ? (
+          <Html key={g.edge} position={g.at} portal={portal} zIndexRange={Z_RANGE}>
+            <div
+              data-testid="3d-grip-bottom"
+              title={words.lift}
+              className="pointer-events-auto flex h-6 w-5 -translate-x-1/2 -translate-y-[calc(100%+10px)] touch-none items-center justify-center"
+              style={{ cursor: CURSOR.bottom }}
+              onPointerDown={(e) => startResize(g.edge, e.nativeEvent, object, ceilingMM, readout)}
+            >
+              <svg viewBox="0 0 10 20" className="h-5 w-2.5" aria-hidden>
+                <path d="M5 1 L5 19 M1.5 5 L5 1 L8.5 5 M1.5 15 L5 19 L8.5 15" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M5 1 L5 19 M1.5 5 L5 1 L8.5 5 M1.5 15 L5 19 L8.5 15" fill="none" stroke="#111827" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            {active?.edge === g.edge && (
+              <div
+                data-testid="3d-grip-readout"
+                className="pointer-events-none absolute left-3 top-[-44px] whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 tabular-nums text-gray-900"
+              >
+                {gripLabel(g.edge, active.mm, words)}
+              </div>
+            )}
+          </Html>
+        ) : (
           <Html key={g.edge} position={g.at} portal={portal} zIndexRange={Z_RANGE}>
             <div
               data-testid={`3d-grip-${g.edge}`}

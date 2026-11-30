@@ -9,6 +9,7 @@ import { shapeBounds } from '../geometry/bounds';
 import { flatOnWall } from './objectSnap';
 import { objectHostOf } from './objectHost';
 import { isUnifiedObjectShape, liesOnFloor } from './objectModel';
+import { isBoardId } from '../../objectLibrary/boards';
 import { objectSize } from './objectSize';
 
 export interface ClearBox {
@@ -58,6 +59,34 @@ export function clearShift(moving: ClearBox, others: ClearBox[]): { dx: number; 
   return { dx, dy };
 }
 
+/** Lifting comes this close to a top or an underside and lands on it. */
+export const LAND_SNAP_MM = 60;
+
+/**
+ * The lift lands (omdömesmodellen 30 nov): an object raised or lowered over another goes onto its top, or up
+ * against its underside, when it comes within `snap` mm, edge to edge as in the plan. Only what is over or under
+ * it on the plan counts. `bottom` is the raw underside in mm; the result is where it lands, or `bottom` itself.
+ */
+export function landBottom(bottom: number, height: number, moving: ClearBox, others: ClearBox[], snap = LAND_SNAP_MM): number {
+  let best = bottom;
+  let gap = snap;
+  for (const o of others) {
+    const over = Math.min(moving.maxX, o.maxX) - Math.max(moving.minX, o.minX) > TOUCH && Math.min(moving.maxY, o.maxY) - Math.max(moving.minY, o.minY) > TOUCH;
+    if (!over) continue;
+    for (const at of [o.top, o.bottom - height]) {
+      if (at < 0) continue;
+      const d = Math.abs(at - bottom);
+      if (d <= gap) {
+        gap = d;
+        best = at;
+      }
+    }
+  }
+  return best;
+}
+
+const isBoard = (s: FloorMapShape) => isBoardId(s.metadata?.unifiedObjectId as string | undefined);
+
 /** An object's box for the clearance: its footprint and its height. */
 export function clearBoxOf(shape: FloorMapShape): ClearBox | null {
   const b = shapeBounds(shape);
@@ -68,10 +97,13 @@ export function clearBoxOf(shape: FloorMapShape): ClearBox | null {
 
 /**
  * What `shape` must keep clear of: the other objects on its plan, except what lies on the floor (a rug: a chair
- * stands on it), what sits flat on a wall (a socket behind the sofa), what hangs on it or it hangs on, and `skip`.
+ * stands on it), what sits flat on a wall (a socket behind the sofa), what hangs on it or it hangs on, another
+ * board when it is a board (unless `landing`: a lifted seat lands on the feet), and `skip`.
  */
-export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): ClearBox[] {
+export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set(), landing = false): ClearBox[] {
   const rug = liesOnFloor(shape);
+  // Boards are built together (a seat on its feet, a back against the seat): one never pushes another away.
+  const board = isBoard(shape);
   const hostId = objectHostOf(shape)?.id;
   return shapes
     .filter(
@@ -82,6 +114,7 @@ export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], s
         !s.hidden &&
         (s.planId ?? null) === (shape.planId ?? null) &&
         liesOnFloor(s) === rug &&
+        !(board && isBoard(s) && !landing) &&
         !(s.wallRelative && flatOnWall(s, s.wallRelative)) &&
         s.id !== hostId &&
         objectHostOf(s)?.id !== shape.id,

@@ -2087,6 +2087,9 @@
       "import": "Rysunki dodaje się na rzucie",
       "back3d": "Wróć do 3D",
       "backWall": "Wróć do widoku ściany"
+    },
+    "3dGrip": {
+      "lift": "Przeciągnij, aby podnieść lub obniżyć. Opiera się na tym, co stoi pod spodem."
     }
   },
   "files": {
@@ -8002,5 +8005,11 @@
   "siblings": {
     "paintLabel": "Kolor",
     "paintFollowed": "Ten sam kolor na {{count}} kolejnych w pomieszczeniu"
+  },
+  "boards": {
+    "stand": "Postaw na krawędzi",
+    "layDown": "Połóż",
+    "standTitle": "Postaw płytę na krawędzi, jako bok lub cokół. Długość, szerokość i grubość bez zmian.",
+    "layDownTitle": "Połóż płytę. Długość, szerokość i grubość bez zmian."
   }
 }

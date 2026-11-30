@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-11-30 ──
   {
     date: "2026-11-30",
+    title: "Bygg med skivor i 3D",
+    description: "Allt du markerar i 3D har en liten pil ovanför sig. Dra i den så lyfts saken rakt upp, och nära något annat landar den på dess ovansida, så en sits hamnar på sina fötter. En skiva reses med Ställ på kant i raden vid klicket eller i 3D-menyn, och skivor som byggs ihop knuffar inte bort varandra.",
+    tags: ["Canvas", "3D", "Ny funktion"],
+  },
+  {
+    date: "2026-11-30",
     title: "Samma verktyg i plan, väggvy och 3D",
     description: "Verktygsraden till vänster är nu densamma i alla tre vyer. Objekt ställer in saken där du står, också i 3D. Väljer du Vägg eller Rum i 3D eller väggvyn byter Renofine till planen, vid rummet du tittade på, med verktyget redo. En rad överst säger varför och har knappen Tillbaka till 3D.",
     tags: ["Canvas", "3D", "Förbättring"],

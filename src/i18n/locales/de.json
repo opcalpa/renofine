@@ -2273,6 +2273,9 @@
       "import": "Zeichnungen werden im Grundriss eingefügt",
       "back3d": "Zurück zu 3D",
       "backWall": "Zurück zur Wandansicht"
+    },
+    "3dGrip": {
+      "lift": "Ziehen zum Anheben oder Absenken. Landet auf dem, was darunter steht."
     }
   },
   "heating": {
@@ -9444,7 +9447,11 @@
     "height": "Höhe",
     "addCircle": "Rundes Loch",
     "addRect": "Rechteckiger Ausschnitt",
-    "holesHint": "Mitte des Lochs, vom linken Ende und von der vorderen Kante. Kommt in die Zuschnittliste."
+    "holesHint": "Mitte des Lochs, vom linken Ende und von der vorderen Kante. Kommt in die Zuschnittliste.",
+    "stand": "Hochkant stellen",
+    "layDown": "Hinlegen",
+    "standTitle": "Die Platte hochkant stellen, als Seite oder Sockel. Länge, Breite und Stärke bleiben gleich.",
+    "layDownTitle": "Die Platte hinlegen. Länge, Breite und Stärke bleiben gleich."
   },
   "spots": {
     "row": "Spots",

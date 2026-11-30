@@ -72,6 +72,7 @@ import { isGroupable, STYLABLE_TYPES } from './core/selectionOps';
 import { pointInPolygon } from '../utils/roomItemLink';
 import { getObjectDef } from './objects/objectModel';
 import { ObjectInputs } from './objects/ObjectInputs';
+import { BoardStandButton } from './objects/BoardStandButton';
 import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { RoomTakeoffAction } from './RoomTakeoffAction';
@@ -439,6 +440,7 @@ export const FloatingSelectionToolbar = () => {
       {kind === 'object' && (
         <>
           {detailsId !== selected[0].id && <ObjectInputs shape={selected[0]} part="bar" />}
+          <BoardStandButton selected={selected} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" />
           <SelectionDetailsButton selected={selected} />
           {canTransform && rotateBtn}
           {duplicateBtn}

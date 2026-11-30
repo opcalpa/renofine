@@ -48,3 +48,18 @@ test('steps: 10 mm, Shift 100, Alt 1', () => {
   assert.equal(nudgeStepMM({ altKey: false, shiftKey: true }), 100);
   assert.equal(nudgeStepMM({ altKey: true, shiftKey: true }), 1);
 });
+
+import { landBottom } from '@/components/floormap/editor/objects/objectClearance';
+
+test('the lift lands: a seat lifted near the feet' + "'" + ' tops sits on them, and up against the underside of a shelf', () => {
+  const feet = box(0, 0, 100, 40, 0, 400);
+  const seat = box(0, 0, 100, 40);
+  assert.equal(landBottom(430, 18, seat, [feet]), 400);
+  assert.equal(landBottom(372, 18, seat, [feet]), 400);
+  // Far from it: no landing.
+  assert.equal(landBottom(600, 18, seat, [feet]), 600);
+  const shelf = box(0, 0, 100, 40, 1200, 1218);
+  assert.equal(landBottom(1150, 40, seat, [shelf]), 1160);
+  // Beside it on the plan, nothing to land on.
+  assert.equal(landBottom(430, 18, box(200, 0, 300, 40), [feet]), 430);
+});

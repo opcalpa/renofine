@@ -3304,7 +3304,8 @@
       "aboveFloor": "över golvet",
       "width": "Bredd",
       "depth": "Djup",
-      "height": "Höjd"
+      "height": "Höjd",
+      "lift": "Dra för att lyfta eller sänka. Landar på det som står under."
     },
     "3dSelectedHelp": "Dra i de små rutorna för att ändra storleken · Shift-klicka på fler objekt för att markera dem också · Högerklicka för fler val · Dubbelklicka för alla mått",
     "3dSeveralHelp": "{{count}} markerade · Dra i ett så flyttas alla · Dra i rutan under ett så höjs eller sänks alla · Högerklicka för att ställa dem i rad eller ändra alla på en gång",
@@ -11216,7 +11217,11 @@
     "height": "Höjd",
     "addCircle": "Runt hål",
     "addRect": "Rektangulärt urtag",
-    "holesHint": "Mitten av hålet, mätt från skivans vänstra ände och från kanten närmast dig. Hamnar i kaplistan."
+    "holesHint": "Mitten av hålet, mätt från skivans vänstra ände och från kanten närmast dig. Hamnar i kaplistan.",
+    "stand": "Ställ på kant",
+    "layDown": "Lägg ner",
+    "standTitle": "Res skivan på kant, som en sida eller en sockel. Längd, bredd och tjocklek är desamma.",
+    "layDownTitle": "Lägg skivan ner. Längd, bredd och tjocklek är desamma."
   },
   "spots": {
     "row": "Spottar",

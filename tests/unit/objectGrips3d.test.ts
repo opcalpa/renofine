@@ -23,28 +23,30 @@ import type { FloorMapShape } from '@/components/floormap/types';
 const near = (a: number, b: number, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
 const box = (over: Partial<GripBox> = {}): GripBox => ({ centerX: 1000, centerY: 500, width: 600, depth: 560, height: 800, bottom: 0, rotationDeg: 0, ...over });
 
-test('a standing unit on a wall: sides on the front corners and front at the floor, the top, no back and no underside', () => {
+test('a standing unit on a wall: sides on the front corners and front at the floor, the top, no back, and the lift over the top', () => {
   const grips = gripPoints(box(), true);
-  assert.deepEqual(grips.map((g) => g.edge), ['left', 'right', 'front', 'top']);
+  assert.deepEqual(grips.map((g) => g.edge), ['left', 'right', 'front', 'top', 'bottom']);
   const at = Object.fromEntries(grips.map((g) => [g.edge, g.at]));
   // On the front corners, not mid the sides (seen through the front from above, blind review 21 okt).
   assert.deepEqual(at.left, [700, 0, 780]);
   assert.deepEqual(at.right, [1300, 0, 780]);
   assert.deepEqual(at.front, [1000, 0, 780]);
   assert.deepEqual(at.top, [1000, 800, 780]);
+  // Lifting is a move, not a measure: its own arrow over the middle, never on an edge (30 nov).
+  assert.deepEqual(at.bottom, [1000, 800, 500]);
 });
 
 test('a free sofa gets a back grip too', () => {
-  assert.deepEqual(gripPoints(box(), false).map((g) => g.edge), ['left', 'right', 'front', 'back', 'top']);
+  assert.deepEqual(gripPoints(box(), false).map((g) => g.edge), ['left', 'right', 'front', 'back', 'top', 'bottom']);
 });
 
-test('a wall cabinet hung at 1400: sides at its middle, one under its front, none in the middle of the front', () => {
+test('a wall cabinet hung at 1400: sides at its middle, the lift over its top, none in the middle of the front', () => {
   const hung = box({ bottom: 1400, height: 700, depth: 350 });
   const grips = gripPoints(hung, true);
   assert.deepEqual(grips.map((g) => g.edge), ['left', 'right', 'top', 'bottom']);
   const at = Object.fromEntries(grips.map((g) => [g.edge, g.at]));
   assert.deepEqual(at.right, [1300, 1750, 500]);
-  assert.deepEqual(at.bottom, [1000, 1400, 675]);
+  assert.deepEqual(at.bottom, [1000, 2100, 500]);
   assert.deepEqual(at.top, [1000, 2100, 675]);
 });
 

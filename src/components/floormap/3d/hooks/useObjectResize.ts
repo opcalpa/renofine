@@ -39,6 +39,8 @@ import {
   type GripEdge,
 } from '../utils/objectGrips';
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
+import { clearanceOthers, clearBoxOf, landBottom, LAND_SNAP_MM } from '../../editor/objects/objectClearance';
+import { liesOnFloor } from '../../editor/objects/objectModel';
 
 /** A side this close to the next unit's edge or a corner face goes flush. */
 const EDGE_SNAP_MM = 60;
@@ -161,7 +163,8 @@ export function useObjectResize() {
       if (!first) return;
       const startReach = vertical ? 0 : reachOf(box, edge, { x: first.x, z: first.z });
       const gripReach = vertical ? 0 : (edge === 'left' || edge === 'right' ? box.width : box.depth) / 2;
-      const grabOffset = vertical ? at.y - first.y : gripReach - startReach;
+      // The lift arrow stands over the top but moves the underside.
+      const grabOffset = vertical ? (edge === 'bottom' ? box.bottom : at.y) - first.y : gripReach - startReach;
 
       // Several selected: the others raised above the floor lift with this one.
       const { selectedShapeIds, shapes: all } = useFloorMapStore.getState();
@@ -169,8 +172,11 @@ export function useObjectResize() {
         ? all
             .filter((s) => s.id !== box.id && selectedShapeIds.includes(s.id) && !s.locked)
             .map((s) => ({ id: s.id, size: objectSize(s) }))
-            .filter((x): x is { id: string; size: NonNullable<ReturnType<typeof objectSize>> } => !!x.size && (x.size.bottom ?? 0) > 0)
+            .filter((x): x is { id: string; size: NonNullable<ReturnType<typeof objectSize>> } => !!x.size && !liesOnFloor(all.find((s) => s.id === x.id)!))
         : [];
+      // What it can land on: whatever is over or under it, the rest of the lifted selection aside.
+      const landOn = edge === 'bottom' ? clearanceOthers(stored, all, new Set(lifted.map((l) => l.id)), true) : [];
+      const footprint = edge === 'bottom' ? clearBoxOf(stored) : null;
 
       // Free in the room, a side stops at the neighbour it grows into (read once, at the press).
       const others = stored.wallRelative?.wallId && (edge === 'left' || edge === 'right') ? [] : neighbourBoxes(box.id, all);
@@ -197,7 +203,10 @@ export function useObjectResize() {
           result = { updates: objectSizeUpdates(current, { height }, shapes), mm: height };
         } else if (edge === 'bottom') {
           const raw = p.y + grabOffset;
-          const bottom = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0)));
+          const stepped = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0)));
+          // Near a top or an underside it lands there; otherwise it steps as the other grips do.
+          const landed = !free && footprint ? landBottom(raw, box.height, footprint, landOn, LAND_SNAP_MM) : raw;
+          const bottom = landed !== raw ? Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), Math.round(landed))) : stepped;
           result = { updates: objectSizeUpdates(current, { bottom }, shapes), mm: bottom };
           for (const other of lifted) {
             const was = other.size.bottom ?? 0;

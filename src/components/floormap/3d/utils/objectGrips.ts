@@ -10,10 +10,14 @@
  *   the floor (depth; the back too when the object stands free), mid the
  *   top's front edge (height).
  * - An object hung on a wall above the floor: its side grips at its middle,
- *   where the eye finds them, and one mid the lower edge of its front (the
- *   underside's visible edge) that lifts and lowers it. It has no depth grip:
- *   on a wall cabinet the middle of the front is where you grab it to move
- *   it, and its depth is set in the panel.
+ *   where the eye finds them. It has no depth grip: on a wall cabinet the
+ *   middle of the front is where you grab it to move it, and its depth is set
+ *   in the panel.
+ * - The lift (edge 'bottom'): on everything, an arrow over the middle of the
+ *   top (drawn a little above it on the screen). Lifting changes no measure,
+ *   so it is not one of the squares on the edges, where a thin board already
+ *   has its depth and height grips on top of each other (omdömesmodellen 30
+ *   nov: "lyft är en flytt, inte ett mått").
  */
 
 export type GripEdge = 'left' | 'right' | 'front' | 'back' | 'top' | 'bottom';
@@ -70,9 +74,12 @@ export function gripPoints(box: GripBox, onWall: boolean): Grip[] {
   if (!onWall) grips.push({ edge: 'back', at: at(z, -box.depth / 2) });
   // On the top's front edge, not its middle: seen from above the middle is where a hand grabs to move it.
   grips.push({ edge: 'top', at: at(z, box.depth / 2, box.bottom + box.height) });
-  if (hung) grips.push({ edge: 'bottom', at: at(z, box.depth / 2, box.bottom) });
+  grips.push({ edge: 'bottom', at: liftPoint(box) });
   return grips;
 }
+
+/** Where the lift arrow stands: over the middle of the top. */
+export const liftPoint = (box: GripBox): [number, number, number] => [box.centerX, box.bottom + box.height, box.centerY];
 
 const sideSign = (edge: GripEdge) => (edge === 'right' || edge === 'front' ? 1 : -1);
 const isWidth = (edge: GripEdge) => edge === 'left' || edge === 'right';
@@ -162,6 +169,8 @@ export interface GripWords {
   depth: string;
   height: string;
   aboveFloor: string;
+  /** The lift arrow's tip: what dragging it does. */
+  lift?: string;
 }
 
 /** The text beside the grip while it is dragged: which measure, and how much ("Bredd 900 mm"). */

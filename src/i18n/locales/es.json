@@ -2273,6 +2273,9 @@
       "import": "Los planos se añaden en el plano",
       "back3d": "Volver a 3D",
       "backWall": "Volver a la vista de pared"
+    },
+    "3dGrip": {
+      "lift": "Arrastra para subir o bajar. Se apoya en lo que haya debajo."
     }
   },
   "heating": {
@@ -9444,7 +9447,11 @@
     "height": "Alto",
     "addCircle": "Agujero redondo",
     "addRect": "Recorte rectangular",
-    "holesHint": "El centro del agujero, desde el extremo izquierdo y el borde más cercano. Va a la lista de corte."
+    "holesHint": "El centro del agujero, desde el extremo izquierdo y el borde más cercano. Va a la lista de corte.",
+    "stand": "Poner de canto",
+    "layDown": "Tumbar",
+    "standTitle": "Pon el tablero de canto, como un lateral o un zócalo. Largo, ancho y grosor no cambian.",
+    "layDownTitle": "Tumba el tablero. Largo, ancho y grosor no cambian."
   },
   "spots": {
     "row": "Focos",

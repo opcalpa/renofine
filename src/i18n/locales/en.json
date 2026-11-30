@@ -3965,7 +3965,8 @@
       "aboveFloor": "above the floor",
       "width": "Width",
       "depth": "Depth",
-      "height": "Height"
+      "height": "Height",
+      "lift": "Drag to raise or lower it. It lands on whatever stands below."
     },
     "3dSelectedHelp": "Drag the small squares to change the size · Shift-click more objects to select them too · Right-click for more · Double-click for every measure",
     "3dSeveralHelp": "{{count}} selected · Drag one to move them all · Drag the small square under one to raise or lower them all · Right-click to line them up or change them all at once",
@@ -11216,7 +11217,11 @@
     "height": "Height",
     "addCircle": "Round hole",
     "addRect": "Rectangular cut-out",
-    "holesHint": "The hole's centre, from the board's left end and the edge nearest you. Goes into the cut list."
+    "holesHint": "The hole's centre, from the board's left end and the edge nearest you. Goes into the cut list.",
+    "stand": "Stand on edge",
+    "layDown": "Lay down",
+    "standTitle": "Stand the board on its edge, as a side or a plinth. Length, width and thickness stay the same.",
+    "layDownTitle": "Lay the board down. Length, width and thickness stay the same."
   },
   "spots": {
     "row": "Spots",

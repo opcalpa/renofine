@@ -39,7 +39,7 @@ import { furnitureSolids } from '../objectLibrary/grammar/furnitureRules';
 import { redo, undo } from '../editor/core/executor';
 import { execute } from '../editor/core/commands';
 import { copySelection, cutSelection, pasteClipboard } from '../editor/core/clipboard';
-import { getObjectDef, isUnifiedObjectShape } from '../editor/objects/objectModel';
+import { getObjectDef, isUnifiedObjectShape, liesOnFloor } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
@@ -187,6 +187,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   }, [instructionsShown, objects, rooms, walls, shapes, t, hiddenCategories]);
   const single = selectedIds.length === 1 ? objects.find((o) => o.id === selectedIds[0]) : undefined;
   const singleShape = single ? shapes.find((s) => s.id === single.id) : undefined;
+  // What lies on the floor (a rug) has nothing to lift.
+  const liftless = useMemo(() => new Set(shapes.filter((s) => selectedIds.includes(s.id) && liesOnFloor(s)).map((s) => s.id)), [shapes, selectedIds]);
   const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
   const singleName = shownObjectName(singleShape?.name, singleDef, t);
   const gripWords = useMemo(
@@ -195,6 +197,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       depth: t('floormap.3dGrip.depth', 'Djup'),
       height: t('floormap.3dGrip.height', 'Höjd'),
       aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
+      lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under.'),
     }),
     [t]
   );
@@ -509,12 +512,13 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
           portal={overlay}
           words={gripWords}
+          lift={!liesOnFloor(singleShape)}
         />
       )}
-      {/* Several selected: the grip under each raised one lifts them all. */}
+      {/* Several selected: each one's lift arrow lifts them all. */}
       {!single && !readOnly && !placingId && selectedIds.length > 1 &&
         objects
-          .filter((o) => selectedIds.includes(o.id) && o.bottom > 0 && o.spec?.kind !== 'light')
+          .filter((o) => selectedIds.includes(o.id) && o.spec?.kind !== 'light' && !o.footprint && !liftless.has(o.id))
           .map((o) => (
             <ObjectGrips3D
               key={o.id}

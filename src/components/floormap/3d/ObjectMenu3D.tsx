@@ -15,6 +15,7 @@ import { similarShapeIds } from '../editor/core/selectSimilar';
 import { ArrangeMenuItems } from '../editor/ArrangeMenu';
 import { getObjectDef } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
+import { BoardStandButton } from '../editor/objects/BoardStandButton';
 
 const ITEM_CLASS =
   'flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
@@ -91,6 +92,7 @@ export function ObjectMenu3D({ x, y, onClose }: Props) {
           {t('contextMenu.selectSimilarPlan', 'Markera alla likadana på planen ({{count}})', { count: similar.inPlan.length })}
         </button>
       )}
+      <BoardStandButton selected={selected} className={ITEM_CLASS} onDone={onClose} />
       {selected.length > 1 && <ArrangeMenuItems itemClass={ITEM_CLASS} onDone={onClose} />}
       {allSized && (
         <button

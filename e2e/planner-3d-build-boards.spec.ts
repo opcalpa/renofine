@@ -1,0 +1,109 @@
+/**
+ * Building in 3D (build-in-3d-lift-and-boards-2026-11-30, Carl 30 nov: "gjorde en skiva men kan inte flytta upp den"):
+ * a board stands on edge from the row at the click, and a seat lifted with the arrow over it lands on the foot's top.
+ * One board over another is never pushed off it.
+ */
+import { test, expect, Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+test.use({ locale: 'sv-SE' });
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+test.describe.configure({ timeout: 150_000 });
+
+type P2 = { x: number; y: number };
+type Size = { width: number; depth: number; height: number; bottom: number; x: number; z: number };
+type Grip = { edge: string; at: [number, number, number] };
+
+const call = <T,>(page: Page, method: string, ...args: unknown[]) =>
+  page.evaluate(
+    ([m, a]) => {
+      const s = (window as unknown as { __rf3dScene?: Record<string, (...x: unknown[]) => unknown> }).__rf3dScene;
+      return (s ? s[m as string](...(a as unknown[])) : null) as unknown;
+    },
+    [method, args] as const,
+  ) as Promise<T | null>;
+
+test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 250, y: c.y - 200 }, { x: c.x + 250, y: c.y - 200 }, { x: c.x + 250, y: c.y + 200 }, { x: c.x - 250, y: c.y + 200 }, { x: c.x - 250, y: c.y - 200 }],
+      thicknessMM: 120,
+    });
+  }, c);
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Kök');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+  for (const dx of [-60, 60]) {
+    await page.evaluate(([c, dx]) => {
+      const v = window.__rfEditorDebug!.getView();
+      const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const rect = container.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', 'custom_box');
+      const at = { clientX: rect.left + (c.x + dx) * v.zoom + v.panX, clientY: rect.top + c.y * v.zoom + v.panY };
+      for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+    }, [c, dx] as const);
+  }
+  await page.keyboard.press('Escape');
+  // Two boards 400 × 400 × 18, lying one on the other's place.
+  const ids = await page.evaluate((c) => {
+    const d = window.__rfEditorDebug!;
+    const boards = (d.getShapes() as unknown as { id: string; metadata?: Record<string, unknown> }[]).filter((s) => s.metadata?.unifiedObjectId === 'custom_box');
+    for (const b of boards) {
+      d.execute('shape.update', { id: b.id, updates: { metadata: { ...b.metadata, customWidthMM: 400, customDepthMM: 400, elevationHeight: 18, elevationBottom: 0 } } });
+      d.execute('object.moveTo', { id: b.id, center: { x: c.x, y: c.y }, rotation: 0 });
+    }
+    return { foot: boards[0].id, seat: boards[1].id };
+  }, c);
+
+  // The foot stands on edge from the row at the click: 400 long, 400 high, 18 deep.
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), ids.foot);
+  await expect(page.getByTestId('board-stand')).toHaveText('Ställ på kant');
+  await page.getByTestId('board-stand').click();
+  await expect(page.getByTestId('board-stand')).toHaveText('Lägg ner');
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), ids.seat);
+
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 2 });
+  await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
+  const foot = (await call<Size>(page, 'sizeOf', ids.foot))!;
+  expect([foot.width, foot.height, foot.depth]).toEqual([400, 400, 18]);
+  // Board over board: neither was pushed off.
+  const seat0 = (await call<Size>(page, 'sizeOf', ids.seat))!;
+  expect([Math.round(seat0.x), Math.round(seat0.z)]).toEqual([Math.round(foot.x), Math.round(foot.z)]);
+  await page.evaluate(([f]) => (window as unknown as { __rf3d: { look: (a: number[], b: number[]) => void } }).__rf3d.look([f.x + 900, 900, f.z + 1500], [f.x, 200, f.z]), [foot] as const);
+  await page.waitForTimeout(500);
+
+  // The arrow over the seat: pulled 365 mm up it lands on the foot's top at 400, not on the 50 mm step.
+  const arrow = page.getByTestId('3d-grip-bottom');
+  await expect(arrow).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/lift-arrow.png` });
+  const at = (await call<Grip[]>(page, 'gripsOf', ids.seat))!.find((g) => g.edge === 'bottom')!.at;
+  const a = (await call<P2>(page, 'screenAt', ...at))!;
+  const up = (await call<P2>(page, 'screenAt', at[0], at[1] + 365, at[2]))!;
+  const b = (await arrow.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + up.x - a.x, b.y + b.height / 2 + up.y - a.y, { steps: 12 });
+  await expect(page.getByTestId('3d-grip-readout')).toContainText('över golvet');
+  await page.mouse.up();
+  await expect.poll(async () => (await call<Size>(page, 'sizeOf', ids.seat))!.bottom).toBe(400);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/lift-landed.png` });
+
+  // The 3D menu stands it on edge too, and lays it down again.
+  const box = (await page.locator('canvas').last().boundingBox())!;
+  const s = (await call<P2>(page, 'frontOf', ids.seat))!;
+  await page.mouse.click(box.x + s.x, box.y + s.y, { button: 'right' });
+  await expect(page.getByTestId('3d-object-menu')).toBeVisible();
+  const menuStand = page.getByTestId('3d-object-menu').getByTestId('board-stand');
+  await expect(menuStand).toHaveText('Ställ på kant');
+  await menuStand.click();
+  await expect.poll(async () => { const z = (await call<Size>(page, 'sizeOf', ids.seat))!; return [z.width, z.height, z.depth]; }).toEqual([400, 400, 18]);
+});

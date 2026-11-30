@@ -2273,6 +2273,9 @@
       "import": "Les plans s’ajoutent sur le plan",
       "back3d": "Retour à la 3D",
       "backWall": "Retour à la vue du mur"
+    },
+    "3dGrip": {
+      "lift": "Faites glisser pour monter ou descendre. Se pose sur ce qui est en dessous."
     }
   },
   "heating": {
@@ -9444,7 +9447,11 @@
     "height": "Hauteur",
     "addCircle": "Trou rond",
     "addRect": "Découpe rectangulaire",
-    "holesHint": "Le centre du trou, depuis le bout gauche et le bord le plus proche. Va dans la liste de coupe."
+    "holesHint": "Le centre du trou, depuis le bout gauche et le bord le plus proche. Va dans la liste de coupe.",
+    "stand": "Mettre sur chant",
+    "layDown": "Coucher",
+    "standTitle": "Mettre le panneau sur chant, comme un côté ou une plinthe. Longueur, largeur et épaisseur restent les mêmes.",
+    "layDownTitle": "Coucher le panneau. Longueur, largeur et épaisseur restent les mêmes."
   },
   "spots": {
     "row": "Spots",
