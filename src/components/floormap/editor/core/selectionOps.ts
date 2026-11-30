@@ -16,6 +16,7 @@ import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '..
 import { wallNeighbourSlot, wallRowShift } from '../objects/objectSize';
 import { cornerCopyPlacement } from '../objects/cornerCopy';
 import { besideFreeShift } from '../geometry/besideFree';
+import { nearCopyShift } from './nearCopy';
 import { besideGap } from './clipboard';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
 import { worldToMm } from './units';
@@ -239,8 +240,10 @@ export const selectionOps = {
       .filter((s) => !planNow || !s.planId || s.planId === planNow)
       .map(shapeBounds)
       .filter((b): b is NonNullable<typeof b> => b !== null);
+    const near = params.offset || rowShift ? null : nearCopyShift(roots, getShapes().filter((s) => !planNow || !s.planId || s.planId === planNow));
     const offset =
       params.offset ??
+      near ??
       (beside && beside.maxX > beside.minX ? { x: besideFreeShift(beside, others, besideGap(roots)), y: 0 } : { x: 30, y: 30 });
 
     const patches: Patch[] = [];

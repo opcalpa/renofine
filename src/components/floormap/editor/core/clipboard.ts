@@ -18,6 +18,7 @@ import { commit, getShapes } from './executor';
 import { Patch } from './patches';
 import { mapShapePoints, shapeBounds, unionBounds, type Bounds } from '../geometry/bounds';
 import { besideFreeShift } from '../geometry/besideFree';
+import { nearCopyShift } from './nearCopy';
 import { mmToWorld } from './units';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { remapHost, withHostedDescendants } from '../objects/objectHost';
@@ -68,12 +69,15 @@ export function pasteClipboard(): string[] {
     .filter((s) => (s.planId ?? planId) === planId)
     .map(shapeBounds)
     .filter((b): b is Bounds => b !== null);
-  const dx = !besideOriginal
-    ? 0
-    : bounds && bounds.maxX > bounds.minX
-      ? besideFreeShift(bounds, others, besideGap(clipboard))
-      : PASTE_OFFSET_WORLD;
-  const dy = 0;
+  const near = besideOriginal ? nearCopyShift(clipboard, getShapes().filter((s) => (s.planId ?? planId) === planId)) : null;
+  const dx = near
+    ? near.x
+    : !besideOriginal
+      ? 0
+      : bounds && bounds.maxX > bounds.minX
+        ? besideFreeShift(bounds, others, besideGap(clipboard))
+        : PASTE_OFFSET_WORLD;
+  const dy = near ? near.y : 0;
   const idMap = new Map(clipboard.map((s) => [s.id, uuidv4()]));
 
   const patches: Patch[] = [];
