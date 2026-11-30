@@ -52,6 +52,9 @@ const positive = (v: unknown): number | null =>
  * while dragging above all — then uses the instance's real measurements
  * instead of resetting a 2400 mm bench to the catalog's 600 mm.
  */
+/** A rug lies on the floor under everything else: drawn first, never in the way of what stands on it. */
+export const liesOnFloor = (shape: FloorMapShape): boolean => catalogDef(shape)?.grammar?.kind === 'rug';
+
 export function getObjectDef(shape: FloorMapShape): UnifiedObjectDefinition | null {
   const def = catalogDef(shape);
   if (!def) return null;

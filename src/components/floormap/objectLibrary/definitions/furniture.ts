@@ -64,6 +64,18 @@ export const DINING_TABLE: UnifiedObjectDefinition = grammarObject({
   tags: ['matbord', 'bord', 'table', 'kök', 'matplats', 'möbel', 'runt bord', 'runt matbord', 'ovalt bord', 'round table', 'rund', 'oval'],
 });
 
+/** A rug lies under the furniture: Kantig or Rund like a table, the handles give its size (Carl 30 nov: "inga mattor?!"). */
+export const RUG: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_rug',
+  name: 'Matta',
+  nameKey: 'objects.furniture.rug',
+  category: 'furniture',
+  dimensions: { width: 2400, height: 10, depth: 1700 },
+  grammar: { kind: 'rug' },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
+  tags: ['matta', 'mattor', 'rug', 'carpet', 'gångmatta', 'hallmatta', 'rund matta', 'ryamatta', 'vardagsrum', 'möbel', 'rund', 'oval'],
+});
+
 export const CHAIR: UnifiedObjectDefinition = grammarObject({
   id: 'furniture_chair',
   name: 'Stol',
@@ -170,6 +182,7 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   DINING_TABLE,
   CHAIR,
   COFFEE_TABLE,
+  RUG,
   WARDROBE,
   DESK,
   TV_BENCH,

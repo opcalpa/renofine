@@ -80,6 +80,8 @@ export type GrammarSpec =
   | { kind: 'sofa'; seats?: number }
   | { kind: 'table' }
   | { kind: 'chair' }
+  /** A rug on the floor: a hairline with an inner border, under everything else that stands in the room. */
+  | { kind: 'rug' }
   /** Full-height doors, one code. `doors` omitted = one per ≤ 600 mm. */
   | { kind: 'wardrobe'; doors?: number }
   /** Open shelving. `shelves` omitted = one per ~380 mm of height. */

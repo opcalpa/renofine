@@ -54,5 +54,5 @@ export const lineInk = (line: LineWeight) => (line === 'hidden' ? OBJECT_STYLE.h
 export const lineDashed = (line: LineWeight) => line === 'hidden' || line === 'swing';
 
 /** Loose furniture is drawn on paper; everything built in carries the tone. A stair too is paper: it is walked on, and a light: it is a fitting, not a cabinet. */
-const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair', 'stair', 'light']);
+const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair', 'rug', 'stair', 'light']);
 export const surfaceOf = (spec?: GrammarSpec): Fill => (spec && LOOSE.has(spec.kind) ? 'paper' : 'tone');

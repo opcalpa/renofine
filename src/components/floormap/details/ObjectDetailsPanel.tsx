@@ -558,7 +558,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       <header className="flex items-start gap-3 border-b px-4 py-3.5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-gray-50 p-1.5" style={color ? { backgroundColor: `${color}33` } : undefined}>
           {def ? (
-            <ObjectPreview definition={def} viewMode="elevation" isSelected={false} />
+            <ObjectPreview definition={def} viewMode={def.grammar?.kind === 'rug' ? 'floorplan' : 'elevation'} isSelected={false} />
           ) : (
             <span className="text-lg">📦</span>
           )}

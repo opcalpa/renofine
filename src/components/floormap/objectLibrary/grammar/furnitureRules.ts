@@ -8,7 +8,7 @@
 import { box, handlePrim, seg, sheet } from './prims';
 import type { GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
 
-export type FurnitureSpec = Extract<GrammarSpec, { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'wardrobe' | 'shelf' }>;
+export type FurnitureSpec = Extract<GrammarSpec, { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'rug' | 'wardrobe' | 'shelf' }>;
 
 export const pillowsFor = (w: number, pillows?: number) => pillows ?? (w >= 1200 ? 2 : 1);
 const armFor = (w: number) => Math.min(180, w * 0.12);
@@ -57,6 +57,17 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
       // Rund: the same hairline, a circle or an oval in the size (lika mått = cirkel).
       if (round) return [{ t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2, ry: d / 2, line: 'outline', fill: 'paper' }];
       return [sheet(w, d, { r: Math.min(10, w * 0.02) })];
+    case 'rug': {
+      // An outline with its border a hand inside it; a round rug is an ellipse in an ellipse.
+      const b = Math.min(80, Math.min(w, d) * 0.08);
+      if (round) {
+        return [
+          { t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2, ry: d / 2, line: 'outline', fill: 'paper' },
+          { t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2 - b, ry: d / 2 - b, line: 'hair' },
+        ];
+      }
+      return [sheet(w, d), { t: 'rect', x: b, y: b, w: w - 2 * b, h: d - 2 * b, line: 'hair' }];
+    }
     case 'chair': {
       const back = Math.min(70, d * 0.16);
       return [sheet(w, d, { r: Math.min(30, w * 0.08) }), seg(0, back, w, back)];
@@ -126,6 +137,8 @@ export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims
         { t: 'rect', x: w - inset - leg, y: top, w: leg, h: h - top, line: 'outline', fill: 'paper' },
       ];
     }
+    case 'rug':
+      return [sheet(w, h)];
     case 'chair': {
       const seatY = h * 0.52;
       const seatH = Math.min(40, h * 0.05);
@@ -225,6 +238,8 @@ export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: 
       }
       return [block(0, 0, h - top, w, d, top), ...fourLegs(w, d, leg, inset, h - top)];
     }
+    case 'rug':
+      return [round ? { ...block(0, 0, 0, w, d, h), round: true } : block(0, 0, 0, w, d, h)];
     case 'chair': {
       const seatTop = h * 0.52;
       const seat = Math.min(40, h * 0.05);

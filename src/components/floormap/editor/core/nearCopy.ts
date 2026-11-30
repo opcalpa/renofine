@@ -6,7 +6,7 @@ import type { FloorMapShape, LineCoordinates } from '../../types';
 import { shapeBounds, unionBounds, type Bounds } from '../geometry/bounds';
 import { besideNearShift } from '../geometry/besideFree';
 import { pointInPolygon } from '../geometry/pointInPolygon';
-import { isUnifiedObjectShape } from '../objects/objectModel';
+import { isUnifiedObjectShape, liesOnFloor } from '../objects/objectModel';
 import { mmToWorld } from './units';
 
 const roomPoints = (s: FloorMapShape): { x: number; y: number }[] | null => {
@@ -22,8 +22,10 @@ export function nearCopyShift(roots: FloorMapShape[], shapes: FloorMapShape[]): 
   if (!b) return null;
   const centre = { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
   const room = shapes.map(roomPoints).find((pts) => pts && pointInPolygon(centre, pts)) ?? null;
+  // A rug is in the way only of another rug: a chair's copy may stand on it.
+  const rugs = placed.every(liesOnFloor);
   const objects = shapes
-    .filter((s) => isUnifiedObjectShape(s))
+    .filter((s) => isUnifiedObjectShape(s) && liesOnFloor(s) === rugs)
     .map(shapeBounds)
     .filter((x): x is Bounds => x !== null);
   const walls = shapes

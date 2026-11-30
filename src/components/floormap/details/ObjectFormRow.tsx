@@ -1,5 +1,5 @@
 /**
- * "Form" for a table: Kantig or Rund (library-shape-variants-2026-11-30). A square is Kantig with equal sides and
+ * "Form" for a table or a rug: Kantig or Rund (library-shape-variants-2026-11-30). A square is Kantig with equal sides and
  * an oval is Rund with unequal ones, so the handles do the rest. One pick is one undo step; the size stays.
  */
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ import { Choice, Row } from './panelParts';
 
 type Form = 'square' | 'round';
 
-export const hasForm = (shape: FloorMapShape) => getObjectDef(shape)?.grammar?.kind === 'table';
+export const hasForm = (shape: FloorMapShape) => ['table', 'rug'].includes(getObjectDef(shape)?.grammar?.kind ?? '');
 
 export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
