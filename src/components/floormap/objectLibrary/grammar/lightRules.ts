@@ -59,6 +59,16 @@ export function lightPlan(spec: LightSpec, { w, d }: GrammarDims, ctx: GrammarCo
   }
 }
 
+/** A dome seen from the side: a half ellipse open downwards, as points. */
+function domeOutline(cx: number, top: number, r: number, h: number): number[] {
+  const pts: number[] = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = Math.PI - (Math.PI * i) / 16;
+    pts.push(cx + r * Math.cos(a), top + h - h * Math.sin(a));
+  }
+  return pts;
+}
+
 /** Under a shade: a trapezoid, narrow at the top. */
 const shade = (x: number, y: number, topW: number, botW: number, h: number): Prim => ({
   t: 'poly',
@@ -116,10 +126,25 @@ export function lightElevation(spec: LightSpec, { w, d: h }: GrammarDims, ctx: G
     case 'pendant':
     case 'ceiling': {
       const canopy = Math.min(15, h * 0.12);
+      const look = ctx.lampShade ?? 'cone';
+      if (look === 'plafond') {
+        // Flat under the ceiling: an opal disc seen from the side.
+        return [{ t: 'rect', x: 0, y: 0, w, h: Math.min(h, 120), r: Math.min(40, h * 0.3), line: 'outline', fill: 'paper' }];
+      }
+      const top = h * 0.3;
+      const body = h - top;
+      const head: Prim =
+        look === 'globe'
+          ? { t: 'ellipse', x: cx, y: top + body / 2, rx: w / 2, ry: body / 2, line: 'outline', fill: 'paper' }
+          : look === 'dome'
+            ? { t: 'poly', pts: domeOutline(cx, top, w / 2, body), closed: true, line: 'outline', fill: 'paper' }
+            : look === 'drum'
+              ? { t: 'rect', x: 0, y: top + body * 0.15, w, h: body * 0.7, line: 'outline', fill: 'paper' }
+              : shade(cx, top, w * 0.4, w, body);
       return [
         { t: 'rect', x: cx - Math.min(w * 0.3, 60), y: 0, w: Math.min(w * 0.6, 120), h: canopy, line: 'outline', fill: 'paper' },
-        seg(cx, canopy, cx, h * 0.3, 'hair'),
-        shade(cx, h * 0.3, w * 0.4, w, h * 0.7),
+        seg(cx, canopy, cx, top, 'hair'),
+        head,
       ];
     }
   }

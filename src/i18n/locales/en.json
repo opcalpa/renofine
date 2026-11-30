@@ -10423,7 +10423,16 @@
     "motifAbstract": "Abstract",
     "motifLines": "Lines",
     "motifLandscape": "Landscape",
-    "motifHint": "Shows on the wall and in 3D. Change its size with the handles."
+    "motifHint": "Shows on the wall and in 3D. Change its size with the handles.",
+    "lampModel": "Model",
+    "lampModelHint": "Plafond sits close to the ceiling; the others hang on their cord. Change the size with the handles.",
+    "lampShade": {
+      "plafond": "Flush",
+      "globe": "Globe",
+      "dome": "Dome",
+      "drum": "Drum",
+      "cone": "Cone"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",
@@ -10764,7 +10773,12 @@
     "nicheDepth": "Depth into the wall",
     "nicheSide": "Opens toward",
     "nicheFront": "front",
-    "nicheBack": "outside"
+    "nicheBack": "outside",
+    "glass": "Glass",
+    "glassClear": "Clear",
+    "glassWired": "Wired",
+    "glassFrosted": "Frosted",
+    "glassHint": "Wired glass has a thin steel mesh in it, as in an inner window to the hall."
   },
   "siblings": {
     "objectPaint": "Same colour on {{count}} more {{kind}} in {{room}}?",

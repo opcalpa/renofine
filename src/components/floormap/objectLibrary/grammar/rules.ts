@@ -18,7 +18,7 @@ import { lightElevation, lightPlan } from './lightRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
+import type { ArtMotif, BoxMaterial, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
 import { macroRows, resolveRows } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -74,6 +74,8 @@ export interface GrammarContext {
   round?: boolean;
   /** A painting's motif (`metadata.motif`). */
   motif?: ArtMotif;
+  /** A ceiling lamp's or pendant's shade (`metadata.lampShade`); a cone when unset. */
+  lampShade?: LampShade;
 }
 
 export interface Cutout {

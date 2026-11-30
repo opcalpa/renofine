@@ -6,6 +6,7 @@
  * Passages are a bare hole and draw nothing.
  */
 
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { ResolvedOpening } from '../utils/sceneModel';
 import { wasDrag } from './clickSlop';
@@ -20,6 +21,52 @@ interface OpeningMeshProps {
 }
 
 const FRAME = 50;
+/** Wired glass (armerat): the steel mesh in the glass, drawn at 25 mm so it reads from across the room. */
+const WIRE_MM = 25;
+
+/** One square of the wire mesh, repeated over the pane. */
+function wireTexture(width: number, height: number): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const g = canvas.getContext('2d');
+  if (!g) return null;
+  g.fillStyle = 'rgba(200, 222, 230, 0.5)';
+  g.fillRect(0, 0, 32, 32);
+  g.strokeStyle = 'rgba(55, 62, 68, 1)';
+  g.lineWidth = 3;
+  g.strokeRect(0, 0, 32, 32);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(Math.max(1, width / WIRE_MM), Math.max(1, height / WIRE_MM));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** The pane: clear, wired (the hall's inner window, Carl 30 nov) or frosted. */
+function Pane({ width, height, glass }: { width: number; height: number; glass: ResolvedOpening['glass'] }) {
+  const wired = glass === 'wired';
+  const map = useMemo(() => (wired ? wireTexture(width, height) : null), [wired, width, height]);
+  useEffect(() => () => map?.dispose(), [map]);
+  return (
+    <mesh>
+      <boxGeometry args={[width, height, 10]} />
+      {wired && map ? (
+        <meshStandardMaterial map={map} transparent roughness={0.2} metalness={0} side={THREE.DoubleSide} />
+      ) : (
+        <meshPhysicalMaterial
+          color={glass === 'frosted' ? '#f4f6f6' : '#bfe3f5'}
+          transparent
+          opacity={glass === 'frosted' ? 0.8 : 0.35}
+          roughness={glass === 'frosted' ? 1 : 0}
+          metalness={0}
+          side={THREE.DoubleSide}
+        />
+      )}
+    </mesh>
+  );
+}
 
 export function OpeningMesh({ opening, isSelected, onClick, demolish = false }: OpeningMeshProps) {
   // A passage is a bare hole; a niche is the wall's own recess (WallMesh).
@@ -71,17 +118,7 @@ export function OpeningMesh({ opening, isSelected, onClick, demolish = false }: 
             <boxGeometry args={[width, FRAME, depth]} />
             <meshStandardMaterial color={frameColor} roughness={0.6} {...ghost} />
           </mesh>
-          <mesh>
-            <boxGeometry args={[width - FRAME * 2, height - FRAME * 2, 10]} />
-            <meshPhysicalMaterial
-              color="#bfe3f5"
-              transparent
-              opacity={0.35}
-              roughness={0}
-              metalness={0}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
+          <Pane width={width - FRAME * 2} height={height - FRAME * 2} glass={opening.glass} />
         </>
       )}
     </group>

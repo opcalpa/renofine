@@ -121,6 +121,13 @@ export type GrammarSpec =
 /** `strip`: a light bar on the wall, over or on a mirror (spegellampa). */
 export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'spot' | 'track' | 'wall' | 'strip';
 
+/**
+ * The shade of a ceiling lamp or a pendant (Carl 30 nov: "olika typiska modeller ... och för pendlar"), set on the
+ * lamp (`metadata.lampShade`): a cone, an opal globe, a dome, a fabric drum, or a plafond flat under the ceiling.
+ */
+export type LampShade = 'cone' | 'globe' | 'dome' | 'drum' | 'plafond';
+export const LAMP_SHADES: LampShade[] = ['plafond', 'globe', 'dome', 'drum', 'cone'];
+
 /** Which side a door hangs on, seen from the front: the hinge (gångjärn) is on that side. */
 export type Hinge = 'left' | 'right';
 export const HINGES: Hinge[] = ['left', 'right'];

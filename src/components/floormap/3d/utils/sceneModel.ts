@@ -9,7 +9,7 @@
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial, sideFinish } from '../../editor/geometry/wallSides';
-import { nicheOf, openingHeights } from '../../editor/geometry/openingGeometry';
+import { nicheOf, openingHeights, windowGlassOf, type WindowGlass } from '../../editor/geometry/openingGeometry';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
 import { washRoomColor } from '../../editor/render/roomTone';
 import type { WallBend } from './wallBends';
@@ -54,6 +54,8 @@ export interface ResolvedOpening {
   thickness: number;
   /** A niche: recess depth (mm) and the face it opens on (1 = the wall's normal side). */
   niche?: { depthMM: number; side: 1 | -1 };
+  /** The window's glass when not clear: wired (armerat, the hall's inner window) or frosted. */
+  glass?: WindowGlass;
 }
 
 export interface WallPiece {
@@ -330,6 +332,7 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
       top: Math.min(bottom + height, wallHeight),
       thickness: hostFrame?.thickness ?? DEFAULT_WALL_THICKNESS_MM,
       ...(kind === 'niche' ? { niche: nicheOf({ openingKind: kind, metadata: meta }, hostFrame?.thickness)! } : {}),
+      ...(windowGlassOf(meta) !== 'clear' ? { glass: windowGlassOf(meta) } : {}),
     });
   }
   return result;

@@ -131,11 +131,20 @@ export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, 
         </Part>,
       );
     }
+  } else if (object.grammarCtx?.lampShade === 'plafond') {
+    // A plafond: an opal disc flat under the ceiling, no cord.
+    const disc = Math.min(h, 120);
+    parts.push(
+      <Part key="plafond" position={[0, -disc / 2, 0]} glow ink={ink}>
+        <cylinderGeometry args={[r * 0.92, r, disc, 40]} />
+      </Part>,
+    );
   } else {
     // A pendant on its cord, or a ceiling lamp close under the ceiling: canopy, cord, shade.
     const canopy = 15;
     const cord = drop + h * 0.3;
     const shadeH = h * 0.7;
+    const look = object.grammarCtx?.lampShade ?? 'cone';
     parts.push(
       <Part key="canopy" position={[0, -canopy / 2, 0]} ink={ink}>
         <cylinderGeometry args={[Math.min(60, r * 0.4), Math.min(60, r * 0.4), canopy, 24]} />
@@ -144,9 +153,23 @@ export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, 
         <cylinderGeometry args={[2, 2, Math.max(1, cord - canopy), 6]} />
         <meshStandardMaterial color={ink} />
       </mesh>,
-      <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
-        <cylinderGeometry args={[r * 0.4, r, shadeH, 32]} />
-      </Part>,
+      look === 'globe' ? (
+        <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
+          <sphereGeometry args={[Math.min(r, shadeH / 2), 32, 20]} />
+        </Part>
+      ) : look === 'dome' ? (
+        <Part key="shade" position={[0, -cord - shadeH, 0]} glow ink={ink}>
+          <sphereGeometry args={[r, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        </Part>
+      ) : look === 'drum' ? (
+        <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
+          <cylinderGeometry args={[r, r, shadeH * 0.7, 40]} />
+        </Part>
+      ) : (
+        <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
+          <cylinderGeometry args={[r * 0.4, r, shadeH, 32]} />
+        </Part>
+      ),
     );
   }
   return (

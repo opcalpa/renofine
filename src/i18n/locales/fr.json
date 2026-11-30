@@ -9098,7 +9098,16 @@
     "motifAbstract": "Abstrait",
     "motifLines": "Lignes",
     "motifLandscape": "Paysage",
-    "motifHint": "Visible au mur et en 3D. Changez la taille avec les poignées."
+    "motifHint": "Visible au mur et en 3D. Changez la taille avec les poignées.",
+    "lampModel": "Modèle",
+    "lampModelHint": "Le plafonnier est collé au plafond ; les autres pendent à leur câble. Changez la taille avec les poignées.",
+    "lampShade": {
+      "plafond": "Plafonnier",
+      "globe": "Globe",
+      "dome": "Dôme",
+      "drum": "Tambour",
+      "cone": "Cône"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm dans cette pièce",
@@ -9318,7 +9327,12 @@
     "nicheDepth": "Profondeur dans le mur",
     "nicheSide": "Ouverte vers",
     "nicheFront": "face avant",
-    "nicheBack": "extérieur"
+    "nicheBack": "extérieur",
+    "glass": "Verre",
+    "glassClear": "Clair",
+    "glassWired": "Armé",
+    "glassFrosted": "Dépoli",
+    "glassHint": "Le verre armé contient un fin grillage d’acier, comme une fenêtre intérieure côté entrée."
   },
   "groupCutList": {
     "outer": "Dimensions hors tout",

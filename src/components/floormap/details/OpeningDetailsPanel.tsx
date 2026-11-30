@@ -15,10 +15,10 @@ import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
-import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, hasSill, nicheOf, openingHeights, openingMaxWidthMM } from '../editor/geometry/openingGeometry';
+import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, WINDOW_GLASSES, hasSill, nicheOf, openingHeights, openingMaxWidthMM, windowGlassOf, type WindowGlass } from '../editor/geometry/openingGeometry';
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
-import { Row, useOpenRow } from './panelParts';
+import { Choice, Row, useOpenRow } from './panelParts';
 import { InstructionRow } from './InstructionRow';
 import { PhaseRow } from './PhaseRow';
 import { phaseOf } from '../editor/phase';
@@ -116,6 +116,8 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const disabled = !!isReadOnly;
   const kind = opening.openingKind ?? 'door';
   const isWindow = hasSill(kind);
+  const glassLabel = (g: WindowGlass) =>
+    g === 'wired' ? t('openingDetails.glassWired', 'Armerat') : g === 'frosted' ? t('openingDetails.glassFrosted', 'Frostat') : t('openingDetails.glassClear', 'Klart');
   const swings = kind === 'door' || kind === 'balcony_door';
   const widthMM = Math.round((opening.metadata?.widthMM as number | undefined) ?? OPENING_DEFAULT_WIDTH_MM[kind] ?? 900);
   const { heightMM, sillMM } = openingHeights(opening);
@@ -199,6 +201,26 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             </div>
           )}
         </Row>
+
+        {isWindow && (
+          <Row
+            id="opening-glass"
+            label={t('openingDetails.glass', 'Glas')}
+            value={glassLabel(windowGlassOf(opening.metadata))}
+            open={openId === 'opening-glass'}
+            onToggle={toggle}
+          >
+            <Choice
+              label={t('openingDetails.glass', 'Glas')}
+              options={WINDOW_GLASSES.map((g) => ({ value: g, label: glassLabel(g) }))}
+              value={windowGlassOf(opening.metadata)}
+              hint={t('openingDetails.glassHint', 'Armerat glas har ett tunt stålnät i sig, som i ett innerfönster mot hallen.')}
+              onPick={(g) => execute('shape.update', { id: opening.id, updates: { metadata: { ...opening.metadata, glass: g === 'clear' ? undefined : g } } })}
+              disabled={disabled}
+              testPrefix="opening-glass"
+            />
+          </Row>
+        )}
 
         {niche && (
           <Row

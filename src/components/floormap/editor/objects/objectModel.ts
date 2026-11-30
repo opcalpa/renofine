@@ -9,6 +9,7 @@
  * sync pass re-derives it from wallRelative whenever the host wall moves.
  */
 
+import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { roundPolygon } from '../geometry/roundedCorners';
 import { plinthIsChoice, PLINTH_MM, type GrammarContext } from '../../objectLibrary/grammar/rules';
 import { isSlabMaterial, slabMaterialColor } from '../../canvas/utils/slabMaterials';
@@ -209,6 +210,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     pendantMM: typeof shape.metadata?.pendantMM === 'number' && shape.metadata.pendantMM > 0 ? shape.metadata.pendantMM : undefined,
     board: boardContext(shape),
     round: shape.metadata?.form === 'round' || undefined,
+    lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
     motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,
   };
 }

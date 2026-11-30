@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-11-30 ──
   {
     date: "2026-11-30",
+    title: "Lampmodeller och armerat glas",
+    description: "En taklampa eller pendel får en Modell i panelen: plafond tätt mot taket, glob, kupol, trumma eller kon, i väggvyn och i 3D. Ett fönster får Glas: klart, armerat eller frostat. Armerat glas visar sitt stålnät i 3D, som i ett innerfönster mellan hall och kök. Skivor går nu att göra tunnare med handtagen, ner till 6 mm.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-11-30",
     title: "Vardagsrummet: 2-sits soffa, divan, fotpall, sittbänk, TV och tavla",
     description: "Biblioteket har sex nya saker: 2-sits soffa, divan, fotpall med plymå, sittbänk, TV och tavla. TV:n och tavlan hänger på väggen. Tavlan får sitt motiv i panelen: abstrakt, linjer eller landskap, i dämpade nordiska färger. Allt syns i planen, i väggvyn och i 3D, och sökningen hittar det på vardagsord som puff, poster och kökssoffa.",
     tags: ["Canvas", "3D", "Ny funktion"],

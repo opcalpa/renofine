@@ -9098,7 +9098,16 @@
     "motifAbstract": "Abstrakt",
     "motifLines": "Linien",
     "motifLandscape": "Landschaft",
-    "motifHint": "Sichtbar an der Wand und in 3D. Die Größe änderst du mit den Griffen."
+    "motifHint": "Sichtbar an der Wand und in 3D. Die Größe änderst du mit den Griffen.",
+    "lampModel": "Modell",
+    "lampModelHint": "Die Deckenleuchte sitzt dicht an der Decke; die anderen hängen am Kabel. Die Größe änderst du mit den Griffen.",
+    "lampShade": {
+      "plafond": "Deckenleuchte",
+      "globe": "Kugel",
+      "dome": "Kuppel",
+      "drum": "Trommel",
+      "cone": "Kegel"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in diesem Raum",
@@ -9318,7 +9327,12 @@
     "nicheDepth": "Tiefe in die Wand",
     "nicheSide": "Offen zu",
     "nicheFront": "Vorderseite",
-    "nicheBack": "Außenseite"
+    "nicheBack": "Außenseite",
+    "glass": "Glas",
+    "glassClear": "Klar",
+    "glassWired": "Drahtglas",
+    "glassFrosted": "Satiniert",
+    "glassHint": "Drahtglas hat ein dünnes Stahlnetz, wie in einem Innenfenster zum Flur."
   },
   "groupCutList": {
     "outer": "Außenmaß",

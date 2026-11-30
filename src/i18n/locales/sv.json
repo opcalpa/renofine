@@ -10423,7 +10423,16 @@
     "motifAbstract": "Abstrakt",
     "motifLines": "Linjer",
     "motifLandscape": "Landskap",
-    "motifHint": "Syns på väggen och i 3D. Storleken ändrar du med handtagen."
+    "motifHint": "Syns på väggen och i 3D. Storleken ändrar du med handtagen.",
+    "lampModel": "Modell",
+    "lampModelHint": "Plafond sitter tätt mot taket; de andra hänger i sin sladd. Storleken ändrar du med handtagen.",
+    "lampShade": {
+      "plafond": "Plafond",
+      "globe": "Glob",
+      "dome": "Kupol",
+      "drum": "Trumma",
+      "cone": "Kon"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",
@@ -10764,7 +10773,12 @@
     "nicheDepth": "Djup in i väggen",
     "nicheSide": "Öppen mot",
     "nicheFront": "framsida",
-    "nicheBack": "utsida"
+    "nicheBack": "utsida",
+    "glass": "Glas",
+    "glassClear": "Klart",
+    "glassWired": "Armerat",
+    "glassFrosted": "Frostat",
+    "glassHint": "Armerat glas har ett tunt stålnät i sig, som i ett innerfönster mot hallen."
   },
   "siblings": {
     "objectPaint": "Samma kulör på {{count}} till {{kind}} i {{room}}?",

@@ -7,7 +7,7 @@ import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { getObjectDef } from '../editor/objects/objectModel';
 import { Choice, Row } from './panelParts';
-import { ART_MOTIFS, type ArtMotif } from '../objectLibrary/grammar/types';
+import { ART_MOTIFS, LAMP_SHADES, type ArtMotif, type LampShade } from '../objectLibrary/grammar/types';
 
 type Form = 'square' | 'round';
 
@@ -50,6 +50,28 @@ export function ObjectMotifRow({ shape, disabled, open, onToggle }: { shape: Flo
         onPick={(m) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, motif: m === 'abstract' ? undefined : m } } })}
         disabled={disabled}
         testPrefix="object-motif"
+      />
+    </Row>
+  );
+}
+
+/** "Modell" for a ceiling lamp or a pendant (Carl 30 nov): the typical shades, set on the lamp. */
+export function ObjectLampShadeRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
+  const { t } = useTranslation();
+  const spec = getObjectDef(shape)?.grammar;
+  if (spec?.kind !== 'light' || (spec.form !== 'pendant' && spec.form !== 'ceiling')) return null;
+  const shade: LampShade = (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : 'cone';
+  const label = (s: LampShade) => t(`objectDetails.lampShade.${s}`, { plafond: 'Plafond', globe: 'Glob', dome: 'Kupol', drum: 'Trumma', cone: 'Kon' }[s]);
+  return (
+    <Row id="object-lamp-shade" label={t('objectDetails.lampModel', 'Modell')} value={label(shade)} open={open} onToggle={onToggle}>
+      <Choice
+        label={t('objectDetails.lampModel', 'Modell')}
+        options={LAMP_SHADES.map((s) => ({ value: s, label: label(s) }))}
+        value={shade}
+        hint={t('objectDetails.lampModelHint', 'Plafond sitter tätt mot taket; de andra hänger i sin sladd. Storleken ändrar du med handtagen.')}
+        onPick={(s) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, lampShade: s === 'cone' ? undefined : s } } })}
+        disabled={disabled}
+        testPrefix="object-lamp-shade"
       />
     </Row>
   );

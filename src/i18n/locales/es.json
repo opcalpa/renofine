@@ -9098,7 +9098,16 @@
     "motifAbstract": "Abstracto",
     "motifLines": "Líneas",
     "motifLandscape": "Paisaje",
-    "motifHint": "Se ve en la pared y en 3D. Cambia el tamaño con los tiradores."
+    "motifHint": "Se ve en la pared y en 3D. Cambia el tamaño con los tiradores.",
+    "lampModel": "Modelo",
+    "lampModelHint": "El plafón va pegado al techo; los demás cuelgan de su cable. Cambia el tamaño con los tiradores.",
+    "lampShade": {
+      "plafond": "Plafón",
+      "globe": "Globo",
+      "dome": "Cúpula",
+      "drum": "Tambor",
+      "cone": "Cono"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm en esta estancia",
@@ -9318,7 +9327,12 @@
     "nicheDepth": "Profundidad en la pared",
     "nicheSide": "Abierta hacia",
     "nicheFront": "cara frontal",
-    "nicheBack": "exterior"
+    "nicheBack": "exterior",
+    "glass": "Vidrio",
+    "glassClear": "Transparente",
+    "glassWired": "Armado",
+    "glassFrosted": "Esmerilado",
+    "glassHint": "El vidrio armado lleva una fina malla de acero, como una ventana interior al recibidor."
   },
   "groupCutList": {
     "outer": "Medidas exteriores",

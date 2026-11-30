@@ -274,3 +274,10 @@ export function openingCopySlot(opening: FloorMapShape, shapes: FloorMapShape[])
   }
   return null;
 }
+
+
+/** A window's glass (`metadata.glass`): clear by default. */
+export type WindowGlass = 'clear' | 'wired' | 'frosted';
+export const WINDOW_GLASSES: WindowGlass[] = ['clear', 'wired', 'frosted'];
+export const windowGlassOf = (meta: Record<string, unknown> | undefined): WindowGlass =>
+  meta?.glass === 'wired' || meta?.glass === 'frosted' ? meta.glass : 'clear';

@@ -8011,7 +8011,16 @@
     "motifAbstract": "Abstrakcja",
     "motifLines": "Linie",
     "motifLandscape": "Pejzaż",
-    "motifHint": "Widać go na ścianie i w 3D. Rozmiar zmienisz uchwytami."
+    "motifHint": "Widać go na ścianie i w 3D. Rozmiar zmienisz uchwytami.",
+    "lampModel": "Model",
+    "lampModelHint": "Plafon jest tuż przy suficie; pozostałe wiszą na przewodzie. Rozmiar zmienisz uchwytami.",
+    "lampShade": {
+      "plafond": "Plafon",
+      "globe": "Kula",
+      "dome": "Kopuła",
+      "drum": "Bęben",
+      "cone": "Stożek"
+    }
   },
   "siblings": {
     "paintLabel": "Kolor",
@@ -8022,5 +8031,12 @@
     "layDown": "Połóż",
     "standTitle": "Postaw płytę na krawędzi, jako bok lub cokół. Długość, szerokość i grubość bez zmian.",
     "layDownTitle": "Połóż płytę. Długość, szerokość i grubość bez zmian."
+  },
+  "openingDetails": {
+    "glass": "Szkło",
+    "glassClear": "Przezroczyste",
+    "glassWired": "Zbrojone",
+    "glassFrosted": "Matowe",
+    "glassHint": "Szkło zbrojone ma w sobie cienką siatkę stalową, jak okno wewnętrzne do przedpokoju."
   }
 }
