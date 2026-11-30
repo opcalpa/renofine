@@ -13,6 +13,48 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: view-parity-plan-wall-3d-2026-11-30
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, reflektion]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Samma verktyg i plan, väggvy och 3D: lägga till, markera och ändra på samma sätt oavsett vinkel
+
+Carl 30 nov (skärmbild: 12 överskåp markerade i 3D, menyn har bara justera/fördela, "Ändra alla 12 på en gång" och Radera):
+"kunna byta färger, material/yta, mönster med toolbar-menyn även i 3D ... tillslut hamnar mer i funktions- och
+toolbar-paritet mellan vylägena, så att man kan editera i alla lägen och addera samma sorts objekt, ändra karaktärer
+på samma sätt, oavsett vilken vinkel man ser saker."
+
+Hör ihop med Carls verifieringsfråga samma dag: verktyget ska kännas bättre än de stora äldre ritprogrammen men ha
+deras självklara beteenden (pelare-basal). I SketchUp, Revit och liknande är markera, ändra egenskap och lägga till samma
+handling i varje vy; att 3D bara går att titta i är det som får ett verktyg att kännas som en visare.
+
+### Nuläge ur koden (arbetshästen 30 nov, ej provat klickvis)
+| Handling | Plan | Väggvy | 3D |
+|---|---|---|---|
+| Lägga till objekt | verktygsraden + biblioteket | biblioteket (ObjectLibraryPanel) | "Placera" i 3D-raden (PlaceObject3D) |
+| Rita vägg, rum, dörr/fönster | ja | öppning + text (elevation-tool-*) | nej |
+| Markera objekt, flera | ja | ja | ja, dra och handtag (ObjectGrips3D) |
+| Objektets meny (högerklick) | full meny | meny vid flermarkering | ObjectMenu3D: justera, likadana, detaljer, radera |
+| Färg/material på objekt | i raden och panelen | panelen | bara via "Ändra alla N"/dubbelklick → samma panel |
+| Vägg: klick | markera + rad + meny (Dela väggen här) | väggens sida | markerar, ingen meny, dubbelklick centrerar vyn |
+| Golv/rum: material och väggkulör | rumspanelen | – | SurfaceInspector3D (klick på golvet) + dubbelklick → Golvdetaljer |
+| Dörr/fönster | full | ja | markerar, inget mer |
+| Mönster (golvets läggning) | Golvdetaljer | – | bara via dubbelklick → Golvdetaljer (ej provat) |
+
+### Frågor till omdömesmodellen
+1. Principen: är målet full paritet, eller "allt som ändrar en egenskap går i varje vy, men att rita väggar och rum bara
+   i plan" (en vägg ritas uppifrån i alla verktyg)? Hur stämmer det med "Mobilen granskar, datorn ritar"?
+2. Vilka val ska stå högst upp i menyn vid ett klick (regeln "En meny per sak", väntar på ja): färg och material för skåp,
+   kulör för en vägg, material för ett golv? Vad trängs ut?
+3. En meny och en rad delas mellan vyerna (samma komponent, samma ord), i stället för tre egna (ObjectMenu3D, väggvyns,
+   planens). Ordningen att bygga: väggens meny i 3D först (den saknas helt), sedan färg/material i objektmenyn?
+4. Hur verifieras pariteten: en checklista "samma handling, tre vyer" i e2e, plus ux-ronden mot listan över vad de
+   etablerade verktygen alltid gör.
+
+---
 id: toolbar-and-object-menu-review-2026-11-27
 status: todo
 priority: P2
@@ -50,13 +92,16 @@ Ordning: § 5, § 2, sedan § 3 och § 4 på canvasen före bygge. Arbetshäst-j
 
 ---
 id: import-beam-split-at-tee-2026-11-27
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-11-27
 updated: 2026-11-27
+owner: renofine-61 [42815f]
+claimed: 2026-11-28 12:22
 ---
 ## En vägg längs en hel rumssida blir flera väggobjekt efter importen
+Rör: e2e/planner-plan-review*, e2e/planner-phasing*, src/components/floormap/FloorLegend*
 
 Carl 27 nov (Rum 4, vägg 5 och 6): "när det uppenbarligen är en vägg hela sidan". Sett i datan:
 - Vägg 5 och 6 ligger exakt i linje (x 6 732, 90,00°), 100 och 150 mm tjocka, delade där en 250-vägg möter dem som T.
