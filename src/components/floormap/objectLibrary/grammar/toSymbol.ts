@@ -41,7 +41,9 @@ export function primPath(p: Prim): string | null {
 }
 
 export const fillColor = (fill: Fill | undefined, own?: string | null): string | undefined =>
-  fill === 'tone'
+  fill?.startsWith('#')
+    ? fill
+    : fill === 'tone'
     ? own || OBJECT_STYLE.tone
     : fill === 'paper'
       ? OBJECT_STYLE.paper

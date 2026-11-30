@@ -4346,7 +4346,13 @@
       "wardrobe": "Шафа",
       "desk": "Письмовий стіл",
       "tvBench": "Тумба під телевізор",
-      "bookshelf": "Книжкова полиця"
+      "bookshelf": "Книжкова полиця",
+      "sofa2": "Двомісний диван",
+      "bench": "Лавка",
+      "ottoman": "Пуф",
+      "daybed": "Кушетка",
+      "tv": "Телевізор",
+      "artwork": "Картина"
     },
     "custom": {
       "box": "Власний об'єкт"
@@ -7968,7 +7974,12 @@
   },
   "objectDetails": {
     "look": "Колір і вигляд",
-    "runsInto": "Заходить на {{name}} на {{mm}} мм"
+    "runsInto": "Заходить на {{name}} на {{mm}} мм",
+    "motif": "Мотив",
+    "motifAbstract": "Абстракція",
+    "motifLines": "Лінії",
+    "motifLandscape": "Пейзаж",
+    "motifHint": "Видно на стіні та в 3D. Розмір змінюйте ручками."
   },
   "siblings": {
     "paintLabel": "Колір",

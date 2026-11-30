@@ -6491,7 +6491,13 @@
       "bookshelf": "Bücherregal",
       "cupboard": "Schrank",
       "linen": "Wäscheschrank",
-      "cleaning": "Putzschrank"
+      "cleaning": "Putzschrank",
+      "sofa2": "2-Sitzer-Sofa",
+      "bench": "Sitzbank",
+      "ottoman": "Fußhocker",
+      "daybed": "Tagesbett",
+      "tv": "Fernseher",
+      "artwork": "Bild"
     },
     "custom": {
       "box": "Platte",
@@ -9087,7 +9093,12 @@
     "firstHome": "Wo in der Wohnung",
     "removePhoto": "Foto entfernen",
     "addPhoto": "Foto",
-    "showFirst": "Der Handwerker sieht zuerst:"
+    "showFirst": "Der Handwerker sieht zuerst:",
+    "motif": "Motiv",
+    "motifAbstract": "Abstrakt",
+    "motifLines": "Linien",
+    "motifLandscape": "Landschaft",
+    "motifHint": "Sichtbar an der Wand und in 3D. Die Größe änderst du mit den Griffen."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in diesem Raum",

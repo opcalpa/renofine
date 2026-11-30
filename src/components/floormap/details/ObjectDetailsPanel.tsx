@@ -37,7 +37,7 @@ import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
-import { ObjectFormRow } from './ObjectFormRow';
+import { ObjectFormRow, ObjectMotifRow } from './ObjectFormRow';
 import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow } from './ApplianceRows';
 import { EndPanelRow } from './EndPanelRow';
@@ -791,6 +791,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <PhaseRow shapes={[shape]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <ObjectFormRow shape={shape} disabled={disabled} open={openId === 'object-form'} onToggle={toggle} />
+        <ObjectMotifRow shape={shape} disabled={disabled} open={openId === 'object-motif'} onToggle={toggle} />
 
         {/* The conversation is the task's, not the object's (beslut-fable-2026-11-06): an object with a task opens its thread. */}
         {item?.task_id && field && (

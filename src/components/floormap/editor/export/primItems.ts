@@ -57,6 +57,7 @@ const fillOf = (fill: Fill | undefined, style: PrimStyle): string | undefined =>
   if (!fill || style.asHidden || style.noFill) return undefined;
   if (fill === 'tone') return style.color || INK.tone;
   if (fill === 'paper') return INK.paper;
+  if (fill.startsWith('#')) return fill;
   return INK.cut;
 };
 

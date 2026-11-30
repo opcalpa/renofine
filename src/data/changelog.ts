@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-11-30 ──
   {
     date: "2026-11-30",
+    title: "Vardagsrummet: 2-sits soffa, divan, fotpall, sittbänk, TV och tavla",
+    description: "Biblioteket har sex nya saker: 2-sits soffa, divan, fotpall med plymå, sittbänk, TV och tavla. TV:n och tavlan hänger på väggen. Tavlan får sitt motiv i panelen: abstrakt, linjer eller landskap, i dämpade nordiska färger. Allt syns i planen, i väggvyn och i 3D, och sökningen hittar det på vardagsord som puff, poster och kökssoffa.",
+    tags: ["Canvas", "3D", "Ny funktion"],
+  },
+  {
+    date: "2026-11-30",
     title: "Dra i hörnet så behåller saken sin form",
     description: "En fristående sak i planen har nu en liten ruta i varje hörn. Dra i den så blir saken större eller mindre åt båda hållen lika mycket: ett runt bord förblir runt och ett matbord behåller sina proportioner. Sidornas handtag ändrar som förut bara ett mått. Med Shift står mitten still.",
     tags: ["Canvas", "Förbättring"],

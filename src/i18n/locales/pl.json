@@ -4641,7 +4641,13 @@
       "wardrobe": "Szafa",
       "desk": "Biurko",
       "tvBench": "Szafka RTV",
-      "bookshelf": "Regał na książki"
+      "bookshelf": "Regał na książki",
+      "sofa2": "Sofa 2-osobowa",
+      "bench": "Ławka",
+      "ottoman": "Podnóżek",
+      "daybed": "Leżanka",
+      "tv": "Telewizor",
+      "artwork": "Obraz"
     },
     "custom": {
       "box": "Obiekt niestandardowy"
@@ -8000,7 +8006,12 @@
   },
   "objectDetails": {
     "look": "Kolor i wygląd",
-    "runsInto": "Nachodzi na {{name}} o {{mm}} mm"
+    "runsInto": "Nachodzi na {{name}} o {{mm}} mm",
+    "motif": "Motyw",
+    "motifAbstract": "Abstrakcja",
+    "motifLines": "Linie",
+    "motifLandscape": "Pejzaż",
+    "motifHint": "Widać go na ścianie i w 3D. Rozmiar zmienisz uchwytami."
   },
   "siblings": {
     "paintLabel": "Kolor",

@@ -18,7 +18,7 @@ import { lightElevation, lightPlan } from './lightRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { BoxMaterial, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
+import type { ArtMotif, BoxMaterial, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
 import { macroRows, resolveRows } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -72,6 +72,8 @@ export interface GrammarContext {
   board?: { mount: BoardMount; holes: BoardHole[] };
   /** Form Rund (`metadata.form`): a table drawn as a circle or an oval inside its size. */
   round?: boolean;
+  /** A painting's motif (`metadata.motif`). */
+  motif?: ArtMotif;
 }
 
 export interface Cutout {
@@ -472,6 +474,6 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       if (isBuildingSpec(spec)) return buildingElevation(spec, { w, d: h });
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
-      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round);
+      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif);
   }
 }

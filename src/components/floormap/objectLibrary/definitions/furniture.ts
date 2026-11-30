@@ -171,6 +171,76 @@ export const DRYING_CABINET: UnifiedObjectDefinition = grammarObject({
   tags: ['ts', 'torkskåp', 'tork', 'tvättstuga', 'drying cabinet', 'skåp'],
 });
 
+/** The two-seater: the same sofa, its seats from its width (Carl 30 nov: "borde jag kunna ändra till 2-sits soffa?"). */
+export const SOFA_2SEAT: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_sofa_2',
+  name: '2-sits soffa',
+  nameKey: 'objects.furniture.sofa2',
+  category: 'furniture',
+  dimensions: { width: 1600, height: 850, depth: 900 },
+  grammar: { kind: 'sofa' },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  tags: ['soffa', '2-sits', 'tvåsits', 'sofa', 'loveseat', 'vardagsrum', 'möbel'],
+});
+
+/** Carl 30 nov: "sittbänk, fotpall (med plymå), divan, TV, tv-bänk, tavla". */
+export const BENCH: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_bench',
+  name: 'Sittbänk',
+  nameKey: 'objects.furniture.bench',
+  category: 'furniture',
+  dimensions: { width: 1200, height: 450, depth: 380 },
+  grammar: { kind: 'bench' },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
+  tags: ['sittbänk', 'bänk', 'bench', 'hall', 'hallbänk', 'möbel'],
+});
+
+export const OTTOMAN: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_ottoman',
+  name: 'Fotpall',
+  nameKey: 'objects.furniture.ottoman',
+  category: 'furniture',
+  dimensions: { width: 600, height: 420, depth: 450 },
+  grammar: { kind: 'ottoman' },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
+  tags: ['fotpall', 'pall', 'puff', 'plymå', 'ottoman', 'footstool', 'pouf', 'vardagsrum', 'möbel'],
+});
+
+export const DAYBED: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_daybed',
+  name: 'Divan',
+  nameKey: 'objects.furniture.daybed',
+  category: 'furniture',
+  dimensions: { width: 2000, height: 750, depth: 900 },
+  grammar: { kind: 'daybed' },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  tags: ['divan', 'dagbädd', 'daybed', 'bäddsoffa', 'kökssoffa', 'vardagsrum', 'möbel'],
+});
+
+/** A 55-inch TV on the wall, its underside at 800; set on the bench, it is lowered with the arrow. */
+export const TV: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_tv',
+  name: 'TV',
+  nameKey: 'objects.furniture.tv',
+  category: 'furniture',
+  dimensions: { width: 1230, height: 710, depth: 60 },
+  grammar: { kind: 'tv' },
+  mount: { wall: 800 },
+  tags: ['tv', 'teve', 'television', 'skärm', 'screen', 'vardagsrum'],
+});
+
+/** A painting: its motif (abstract, lines, landscape) is set on the thing, its middle at eye height. */
+export const ARTWORK: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_artwork',
+  name: 'Tavla',
+  nameKey: 'objects.furniture.artwork',
+  category: 'furniture',
+  dimensions: { width: 700, height: 500, depth: 30 },
+  grammar: { kind: 'artwork' },
+  mount: { wall: 1300 },
+  tags: ['tavla', 'tavlor', 'konst', 'poster', 'affisch', 'målning', 'bild', 'art', 'painting', 'print', 'vägg'],
+});
+
 export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   CUPBOARD,
   LINEN_CUPBOARD,
@@ -178,7 +248,11 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   BED_DOUBLE,
   BED_SINGLE,
   SOFA_3SEAT,
+  SOFA_2SEAT,
+  DAYBED,
   ARMCHAIR,
+  OTTOMAN,
+  BENCH,
   DINING_TABLE,
   CHAIR,
   COFFEE_TABLE,
@@ -186,6 +260,8 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   WARDROBE,
   DESK,
   TV_BENCH,
+  TV,
+  ARTWORK,
   BOOKSHELF,
   DRYING_CABINET,
 ];

@@ -209,6 +209,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     pendantMM: typeof shape.metadata?.pendantMM === 'number' && shape.metadata.pendantMM > 0 ? shape.metadata.pendantMM : undefined,
     board: boardContext(shape),
     round: shape.metadata?.form === 'round' || undefined,
+    motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,
   };
 }
 

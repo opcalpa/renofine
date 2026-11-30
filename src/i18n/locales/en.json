@@ -6766,7 +6766,13 @@
       "cupboard": "Cupboard",
       "linen": "Linen cupboard",
       "cleaning": "Broom cupboard",
-      "dryingCabinet": "Drying cabinet"
+      "dryingCabinet": "Drying cabinet",
+      "sofa2": "2-seat sofa",
+      "bench": "Bench",
+      "ottoman": "Footstool",
+      "daybed": "Daybed",
+      "tv": "TV",
+      "artwork": "Painting"
     },
     "custom": {
       "box": "Board",
@@ -10412,7 +10418,12 @@
     "firstHome": "Where in the home",
     "removePhoto": "Remove the photo",
     "addPhoto": "Photo",
-    "showFirst": "The tradesperson sees first:"
+    "showFirst": "The tradesperson sees first:",
+    "motif": "Motif",
+    "motifAbstract": "Abstract",
+    "motifLines": "Lines",
+    "motifLandscape": "Landscape",
+    "motifHint": "Shows on the wall and in 3D. Change its size with the handles."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

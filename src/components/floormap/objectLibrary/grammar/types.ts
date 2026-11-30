@@ -82,6 +82,16 @@ export type GrammarSpec =
   | { kind: 'chair' }
   /** A rug on the floor: a hairline with an inner border, under everything else that stands in the room. */
   | { kind: 'rug' }
+  /** A bench to sit on: a seat on two ends (Sittbänk). */
+  | { kind: 'bench' }
+  /** A footstool with its cushion (Fotpall med plymå). */
+  | { kind: 'ottoman' }
+  /** A divan: a mattress on a frame, back cushions along the wall, no arms. */
+  | { kind: 'daybed' }
+  /** A flat TV, on the wall or on its bench. */
+  | { kind: 'tv' }
+  /** A painting on the wall, its motif set on the thing. */
+  | { kind: 'artwork' }
   /** Full-height doors, one code. `doors` omitted = one per ≤ 600 mm. */
   | { kind: 'wardrobe'; doors?: number }
   /** Open shelving. `shelves` omitted = one per ~380 mm of height. */
@@ -130,7 +140,12 @@ export type LineWeight = 'outline' | 'hair' | 'hidden' | 'swing';
 
 /** `tone` = fixed-furnishing tone (or the object's own colour); `paper` = white inset. */
 /** `cut`: masonry cut by the plan, filled like the walls (a chimney breast). */
-export type Fill = 'tone' | 'paper' | 'cut';
+/** A colour of its own (`#rrggbb`): only what is a picture, a painting's motif or a TV's screen. */
+export type Fill = 'tone' | 'paper' | 'cut' | `#${string}`;
+
+/** A painting's motif (Tavla): set on the thing (`metadata.motif`), not a card of its own. */
+export type ArtMotif = 'abstract' | 'lines' | 'landscape';
+export const ART_MOTIFS: ArtMotif[] = ['abstract', 'lines', 'landscape'];
 
 /** How a door is opened. Drawn only in the wall view — never in plan. */
 export type HandleStyle = 'bar' | 'knob' | 'none';

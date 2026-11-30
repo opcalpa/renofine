@@ -6491,7 +6491,13 @@
       "bookshelf": "Estantería",
       "cupboard": "Armario",
       "linen": "Armario de ropa blanca",
-      "cleaning": "Armario de limpieza"
+      "cleaning": "Armario de limpieza",
+      "sofa2": "Sofá de 2 plazas",
+      "bench": "Banco",
+      "ottoman": "Reposapiés",
+      "daybed": "Diván",
+      "tv": "Televisor",
+      "artwork": "Cuadro"
     },
     "custom": {
       "box": "Tablero",
@@ -9087,7 +9093,12 @@
     "firstHome": "Dónde en la vivienda",
     "removePhoto": "Quitar la foto",
     "addPhoto": "Foto",
-    "showFirst": "El operario ve primero:"
+    "showFirst": "El operario ve primero:",
+    "motif": "Motivo",
+    "motifAbstract": "Abstracto",
+    "motifLines": "Líneas",
+    "motifLandscape": "Paisaje",
+    "motifHint": "Se ve en la pared y en 3D. Cambia el tamaño con los tiradores."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm en esta estancia",

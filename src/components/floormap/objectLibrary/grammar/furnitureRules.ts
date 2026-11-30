@@ -6,9 +6,73 @@
  */
 
 import { box, handlePrim, seg, sheet } from './prims';
-import type { GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
+import type { ArtMotif, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
 
-export type FurnitureSpec = Extract<GrammarSpec, { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'rug' | 'wardrobe' | 'shelf' }>;
+export type FurnitureSpec = Extract<
+  GrammarSpec,
+  { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'rug' | 'wardrobe' | 'shelf' | 'bench' | 'ottoman' | 'daybed' | 'tv' | 'artwork' }
+>;
+
+/**
+ * The few colours a picture may have (Carl 30 nov: "häftiga abstrakta färger/linjer eller miljö"): muted Nordic
+ * pigments, never a screen's saturation, so a painting on the wall reads as art and not as a warning.
+ */
+const ART = {
+  ground: '#efe9df',
+  terracotta: '#c4673f',
+  ochre: '#d6a443',
+  sage: '#8fa58b',
+  moss: '#5f7b5c',
+  dusk: '#5f7d95',
+  sky: '#cddbe1',
+  night: '#2c3a45',
+  frame: '#2a2a2a',
+  screen: '#15181b',
+  bezel: '#2b2f33',
+} as const;
+
+/** The motif inside a painting's frame, in the inner box (x, y, w, h). */
+function motifPrims(motif: ArtMotif, x: number, y: number, w: number, h: number): Prim[] {
+  const r = (fx: number, fy: number, fw: number, fh: number, fill: `#${string}`): Prim => ({ t: 'rect', x: x + fx * w, y: y + fy * h, w: fw * w, h: fh * h, line: 'hair', fill });
+  const poly = (pts: number[], fill: `#${string}`): Prim => ({
+    t: 'poly',
+    pts: pts.map((v, i) => (i % 2 === 0 ? x + v * w : y + v * h)),
+    closed: true,
+    line: 'hair',
+    fill,
+  });
+  const m = Math.min(w, h);
+  switch (motif) {
+    case 'lines':
+      // Three bands of colour falling across the ground, and one dark line through them.
+      return [
+        r(0, 0, 1, 1, ART.ground),
+        poly([0, 0.62, 1, 0.18, 1, 0.34, 0, 0.78], ART.ochre),
+        poly([0, 0.8, 1, 0.36, 1, 0.48, 0, 0.92], ART.terracotta),
+        poly([0, 0.94, 1, 0.5, 1, 0.56, 0, 1], ART.dusk),
+        poly([0.18, 0, 0.22, 0, 0.42, 1, 0.38, 1], ART.night),
+      ];
+    case 'landscape':
+      // Sky, a low sun, far and near hills, a still lake.
+      return [
+        r(0, 0, 1, 1, ART.sky),
+        { t: 'circle', x: x + w * 0.68, y: y + h * 0.36, r: m * 0.12, line: 'hair', fill: ART.ochre },
+        poly([0, 0.62, 0.22, 0.44, 0.45, 0.58, 0.7, 0.4, 1, 0.56, 1, 0.72, 0, 0.72], ART.sage),
+        poly([0, 0.72, 0.3, 0.6, 0.62, 0.74, 1, 0.66, 1, 0.8, 0, 0.8], ART.moss),
+        r(0, 0.8, 1, 0.2, ART.dusk),
+      ];
+    default:
+      // Abstract: a big circle, a half moon, a block and a small dot, Bauhaus by way of Stockholm.
+      return [
+        r(0, 0, 1, 1, ART.ground),
+        r(0.08, 0.52, 0.42, 0.4, ART.sage),
+        { t: 'circle', x: x + w * 0.58, y: y + h * 0.42, r: m * 0.28, line: 'hair', fill: ART.terracotta },
+        poly([0.62, 0.92, 0.62, 0.62, 0.7, 0.64, 0.78, 0.7, 0.83, 0.8, 0.85, 0.92], ART.ochre),
+        { t: 'circle', x: x + w * 0.22, y: y + h * 0.26, r: m * 0.07, line: 'hair', fill: ART.dusk },
+        { t: 'rect', x: x + w * 0.08, y: y + h * 0.18, w: w * 0.003 + 2, h: h * 0.74, line: 'hair', fill: ART.night },
+      ];
+  }
+}
 
 export const pillowsFor = (w: number, pillows?: number) => pillows ?? (w >= 1200 ? 2 : 1);
 const armFor = (w: number) => Math.min(180, w * 0.12);
@@ -72,6 +136,23 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
       const back = Math.min(70, d * 0.16);
       return [sheet(w, d, { r: Math.min(30, w * 0.08) }), seg(0, back, w, back)];
     }
+    case 'bench': {
+      // A seat of three slats from above.
+      return [sheet(w, d, { r: Math.min(10, d * 0.04) }), seg(0, d / 3, w, d / 3), seg(0, (2 * d) / 3, w, (2 * d) / 3)];
+    }
+    case 'ottoman': {
+      const b = Math.min(40, Math.min(w, d) * 0.08);
+      return [sheet(w, d, { r: Math.min(40, Math.min(w, d) * 0.1) }), { t: 'rect', x: b, y: b, w: w - 2 * b, h: d - 2 * b, r: Math.min(60, Math.min(w, d) * 0.15), line: 'hair' }];
+    }
+    case 'daybed': {
+      // The back cushions along the wall, the mattress in front of them.
+      const back = Math.min(200, d * 0.25);
+      const n = Math.max(1, Math.round(w / 650));
+      return [sheet(w, d, { r: Math.min(30, d * 0.04) }), seg(0, back, w, back), ...dividers(n, 0, w, 0, back)];
+    }
+    case 'tv':
+    case 'artwork':
+      return [sheet(w, d)];
     case 'wardrobe': {
       const n = wardrobeDoorsFor(w, spec.doors);
       // The code sits on the first door, never on the seam between two.
@@ -82,7 +163,7 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
   }
 }
 
-export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims, handle?: HandleStyle, round = false): Prim[] {
+export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims, handle?: HandleStyle, round = false, motif: ArtMotif = 'abstract'): Prim[] {
   switch (spec.kind) {
     case 'bed': {
       // Seen from the foot: frame, mattress line, legs.
@@ -139,6 +220,59 @@ export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims
     }
     case 'rug':
       return [sheet(w, h)];
+    case 'bench': {
+      const seat = Math.min(40, h * 0.1);
+      const end = Math.min(40, w * 0.05);
+      return [
+        sheet(w, seat),
+        { t: 'rect', x: end, y: seat, w: end, h: h - seat, line: 'outline', fill: 'paper' },
+        { t: 'rect', x: w - 2 * end, y: seat, w: end, h: h - seat, line: 'outline', fill: 'paper' },
+      ];
+    }
+    case 'ottoman': {
+      const leg = Math.min(60, h * 0.15);
+      const cushion = h * 0.3;
+      return [
+        { t: 'rect', x: 10, y: 0, w: w - 20, h: cushion, r: Math.min(40, cushion * 0.4), line: 'outline', fill: 'paper' },
+        { t: 'rect', x: 0, y: cushion, w, h: h - cushion - leg, r: 6, line: 'outline', fill: 'paper' },
+        { t: 'rect', x: 30, y: h - leg, w: 30, h: leg, line: 'hair' },
+        { t: 'rect', x: w - 60, y: h - leg, w: 30, h: leg, line: 'hair' },
+      ];
+    }
+    case 'daybed': {
+      const leg = Math.min(80, h * 0.12);
+      const frameTop = h * 0.45;
+      const mattress = h * 0.62;
+      const n = Math.max(1, Math.round(w / 650));
+      const gap = 10;
+      const cw = (w - gap * (n - 1)) / n;
+      const out: Prim[] = [
+        { t: 'rect', x: 0, y: mattress, w, h: h - mattress - leg, line: 'outline', fill: 'paper' },
+        { t: 'rect', x: 10, y: frameTop, w: w - 20, h: mattress - frameTop, r: 10, line: 'outline', fill: 'paper' },
+        { t: 'rect', x: 40, y: h - leg, w: 30, h: leg, line: 'hair' },
+        { t: 'rect', x: w - 70, y: h - leg, w: 30, h: leg, line: 'hair' },
+      ];
+      for (let i = 0; i < n; i++) out.push({ t: 'rect', x: i * (cw + gap), y: 0, w: cw, h: frameTop, r: Math.min(50, frameTop * 0.25), line: 'hair', fill: 'paper' });
+      return out;
+    }
+    case 'tv': {
+      // A thin bezel round a dark screen.
+      const b = Math.min(14, Math.min(w, h) * 0.02);
+      return [
+        { t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: ART.bezel },
+        { t: 'rect', x: b, y: b, w: w - 2 * b, h: h - 2 * b, line: 'hair', fill: ART.screen },
+      ];
+    }
+    case 'artwork': {
+      // A thin black frame, a white passe-partout, the motif inside.
+      const f = Math.min(25, Math.min(w, h) * 0.04);
+      const p = Math.min(60, Math.min(w, h) * 0.1);
+      return [
+        { t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: ART.frame },
+        { t: 'rect', x: f, y: f, w: w - 2 * f, h: h - 2 * f, line: 'hair', fill: 'paper' },
+        ...motifPrims(motif, f + p, f + p, w - 2 * (f + p), h - 2 * (f + p)),
+      ];
+    }
     case 'chair': {
       const seatY = h * 0.52;
       const seatH = Math.min(40, h * 0.05);
@@ -268,6 +402,35 @@ export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: 
         block(arm, back, leg, w - 2 * arm, d - back, base - leg),
         ...Array.from({ length: n }, (_, i) => block(arm + i * (cw + gap), back, base, cw, d - back, seatTop - base)),
         ...fourLegs(w, d, Math.min(40, arm * 0.4), Math.min(30, arm * 0.2), leg),
+      ];
+    }
+    case 'bench': {
+      const seat = Math.min(40, h * 0.1);
+      const end = Math.min(40, w * 0.05);
+      return [block(0, 0, h - seat, w, d, seat), block(end, 0, 0, end, d, h - seat), block(w - 2 * end, 0, 0, end, d, h - seat)];
+    }
+    case 'ottoman': {
+      const leg = Math.min(60, h * 0.15);
+      const cushionAt = h * 0.7;
+      return [
+        block(0, 0, leg, w, d, cushionAt - leg),
+        block(10, 10, cushionAt, w - 20, d - 20, h - cushionAt),
+        ...fourLegs(w, d, 30, 30, leg),
+      ];
+    }
+    case 'daybed': {
+      const leg = Math.min(80, h * 0.12);
+      const back = Math.min(200, d * 0.25);
+      const frameTop = h * 0.38;
+      const mattressTop = h * 0.55;
+      const n = Math.max(1, Math.round(w / 650));
+      const gap = 10;
+      const cw = (w - gap * (n - 1)) / n;
+      return [
+        block(0, 0, leg, w, d, frameTop - leg),
+        block(10, back, frameTop, w - 20, d - back - 10, mattressTop - frameTop),
+        ...Array.from({ length: n }, (_, i) => block(i * (cw + gap), 0, frameTop, cw, back, h - frameTop)),
+        ...fourLegs(w, d, 40, 40, leg),
       ];
     }
     case 'bed': {

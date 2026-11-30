@@ -6766,7 +6766,13 @@
       "cupboard": "Skåp",
       "linen": "Linneskåp",
       "cleaning": "Städskåp",
-      "dryingCabinet": "Torkskåp"
+      "dryingCabinet": "Torkskåp",
+      "sofa2": "2-sits soffa",
+      "bench": "Sittbänk",
+      "ottoman": "Fotpall",
+      "daybed": "Divan",
+      "tv": "TV",
+      "artwork": "Tavla"
     },
     "custom": {
       "box": "Skiva",
@@ -10412,7 +10418,12 @@
     "firstHome": "Var i bostaden",
     "removePhoto": "Ta bort fotot",
     "addPhoto": "Foto",
-    "showFirst": "Hantverkaren ser först:"
+    "showFirst": "Hantverkaren ser först:",
+    "motif": "Motiv",
+    "motifAbstract": "Abstrakt",
+    "motifLines": "Linjer",
+    "motifLandscape": "Landskap",
+    "motifHint": "Syns på väggen och i 3D. Storleken ändrar du med handtagen."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

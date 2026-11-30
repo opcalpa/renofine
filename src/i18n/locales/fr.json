@@ -6491,7 +6491,13 @@
       "bookshelf": "Bibliothèque",
       "cupboard": "Placard",
       "linen": "Armoire à linge",
-      "cleaning": "Placard à balais"
+      "cleaning": "Placard à balais",
+      "sofa2": "Canapé 2 places",
+      "bench": "Banc",
+      "ottoman": "Repose-pieds",
+      "daybed": "Lit de repos",
+      "tv": "Télévision",
+      "artwork": "Tableau"
     },
     "custom": {
       "box": "Panneau",
@@ -9087,7 +9093,12 @@
     "firstHome": "Où dans le logement",
     "removePhoto": "Supprimer la photo",
     "addPhoto": "Photo",
-    "showFirst": "L’artisan voit d’abord :"
+    "showFirst": "L’artisan voit d’abord :",
+    "motif": "Motif",
+    "motifAbstract": "Abstrait",
+    "motifLines": "Lignes",
+    "motifLandscape": "Paysage",
+    "motifHint": "Visible au mur et en 3D. Changez la taille avec les poignées."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm dans cette pièce",
