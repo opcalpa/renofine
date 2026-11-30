@@ -13,14 +13,43 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
-id: furniture-figures-in-3d-2026-11-30
+id: build-in-3d-lift-and-boards-2026-11-30
 status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, pelare-smart, 3d, reflektion]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Bygga i 3D: lyfta en skiva från golvet, och platsbygge (kökssoffan) direkt i 3D
+
+Carl 30 nov (skärmbild: en Skiva på golvet i 3D): "försöker bygga en platsbyggd kökssoffa, gjorde en skiva men kan inte
+flytta upp den mot väggen, det borde väl gå likt en platsbyggd hylla?! ska sätta liknande tunna skivor som fötter på
+soffan, men tror detta är bra område att skapa saker och se direkt i 3D-miljö?"
+
+**Sett i koden:** 3D ger lyfthandtaget (`bottom`) bara till det som redan hänger (`isHung`: underkant > 0,
+`3d/utils/objectGrips.ts`). Ett objekt som står på golvet går inte att lyfta i 3D; vägen är dubbelklick → Detaljer →
+"Från golv", därefter finns handtaget. En skiva står på kant när dess tunna mått är bredden eller djupet (`boards.ts`).
+
+**Frågor till omdömesmodellen:**
+1. Lyfta det som står: var sitter handtaget när framkantens mitt redan är djupets handtag (en tunn skiva har allt på
+   samma ställe)? Alternativ: lyfthandtag alltid, men under framkantens mitt en bit ut; eller ↑ under dragningen låser
+   lodrätt (SketchUp-vanan, förväntningslistan).
+2. Platsbygge i 3D: kökssoffan av skivor (sits, rygg, fötter) som ett eget flöde, eller räcker "Skiva" + lyft + "Hör
+   till" + kantsnäpp mot andra skivor? Hur snäpper en skiva mot en annan skivas ovansida i 3D?
+3. Hör ihop med `view-parity-plan-wall-3d-2026-11-30` (vyn är en vinkel) och `furniture-figures-in-3d-2026-11-30`.
+
+---
+id: furniture-figures-in-3d-2026-11-30
+status: doing
 priority: P2
 tags: [floorplanner, pelare-visuell, 3d]
 created: 2026-11-30
 updated: 2026-11-30
+owner: renofine-61 [42815f]
+claimed: 2026-11-30 15:20
 ---
 ## Möbler i 3D är lådor: soffan och matbordet går inte att känna igen
+Rör: src/components/floormap/3d/scene/ObjectMesh.tsx, src/components/floormap/objectLibrary/grammar/furnitureRules.ts, ny furnitureSolids
 
 Carl 30 nov (två skärmbilder, "3-sits soffa" och "Matbord" som släta lådor med namnskylt): "tror vi behöver se över hur
 våra objekt visas i 3D och generellt."
