@@ -175,6 +175,24 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  // A pinch that lands on a label, a grip or a panel instead of the drawing zoomed the whole page, toolbar and all,
+  // with no way back in sight (Carl 30 nov). Inside the planner a pinch never zooms the page; on the drawing the
+  // canvas still zooms it, as before.
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) e.preventDefault();
+    };
+    const onGesture = (e: Event) => e.preventDefault();
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('gesturestart', onGesture);
+    window.addEventListener('gesturechange', onGesture);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('gesturestart', onGesture);
+      window.removeEventListener('gesturechange', onGesture);
+    };
+  }, []);
+
   // Prevent accidental browser back navigation from swipe gestures
   // This pushes a "guard" history state - if user swipes back, they stay on the page
   useEffect(() => {
