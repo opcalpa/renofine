@@ -34,6 +34,7 @@ import { ThreeDToolbar } from './ThreeDToolbar';
 import { furnitureSolids } from '../objectLibrary/grammar/furnitureRules';
 import { redo, undo } from '../editor/core/executor';
 import { execute } from '../editor/core/commands';
+import { copySelection, cutSelection, pasteClipboard } from '../editor/core/clipboard';
 import { getObjectDef, isUnifiedObjectShape } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
@@ -590,7 +591,7 @@ export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloo
   const onReady = useCallback(() => setReady(true), []);
   const onPlaced = useCallback(() => setPlacingId(null), []);
 
-  // The plan's keys for the history, and Esc to put the object back on the shelf.
+  // The plan's keys for the history and the clipboard, and Esc to put the object back on the shelf.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -618,6 +619,15 @@ export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloo
       } else if (key === 'y') {
         e.preventDefault();
         redo();
+      } else if (key === 'c' || key === 'x' || key === 'v' || key === 'd') {
+        // The plan's clipboard in 3D too (Carl 30 nov: copy shelves to make legs): the same commands, the same places.
+        const ids = useFloorMapStore.getState().selectedShapeIds;
+        const done =
+          key === 'c' ? copySelection() > 0
+          : key === 'x' ? cutSelection() > 0
+          : key === 'v' ? pasteClipboard().length > 0
+          : ids.length > 0 && (execute('selection.duplicate', { ids }), true);
+        if (done) e.preventDefault();
       }
     };
     window.addEventListener('keydown', onKey);

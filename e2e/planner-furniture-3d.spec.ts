@@ -66,10 +66,23 @@ test('vardagsrummet i 3D: soffan, borden, stolarna och sängen har sina former',
   await drop(page, 'furniture_bed_double', 4000, 2900);
 
   await page.keyboard.press('Escape');
+  // The sofa is selected on the plan and stays selected in 3D.
+  const sofa = (await shapes(page)).find((x) => x.metadata?.unifiedObjectId === 'furniture_sofa_3')!.id;
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), sofa);
   await page.getByTestId('view-3d').click();
   await expect.poll(() => sceneCount(page), { timeout: 20000 }).toBe(7);
   await page.waitForTimeout(1500);
   expect(errors).toEqual([]);
+
+  // The plan's clipboard in 3D (Carl 30 nov): Cmd+D duplicates the selected sofa, Cmd+C / Cmd+V pastes another, Cmd+Z takes one back.
+  await page.locator('canvas').last().hover();
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect.poll(() => sceneCount(page)).toBe(8);
+  await page.keyboard.press('ControlOrMeta+c');
+  await page.keyboard.press('ControlOrMeta+v');
+  await expect.poll(() => sceneCount(page)).toBe(9);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => sceneCount(page)).toBe(8);
 
   if (process.env.SHOTS) {
     const c = O / U;
