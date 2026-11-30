@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Blocks, Footprints, Maximize2, Orbit, Redo2, PanelTop, Undo2 } from 'lucide-react';
+import { Blocks, Footprints, Info, Maximize2, Orbit, Redo2, PanelTop, Undo2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { ObjectLibraryPanel } from '../objectLibrary/ObjectLibraryPanel';
@@ -61,10 +61,9 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
 
   return (
     <div className="absolute top-4 left-4 right-4 flex flex-col items-start gap-2 pointer-events-none">
-      <div className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 flex flex-col gap-1 text-sm text-muted-foreground">
+      <div className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 text-sm text-muted-foreground">
         <div className="flex flex-wrap items-center gap-2">
-          {!bare && <span className="font-medium">{t('floormap.3dView')}</span>}
-          <button type="button" data-testid="3d-mode-toggle" onClick={onToggleMode} className={cn(BUTTON, !bare && 'ml-1')}>
+          <button type="button" data-testid="3d-mode-toggle" onClick={onToggleMode} className={BUTTON}>
             {mode === 'walk' ? <Orbit className="h-3.5 w-3.5" /> : <Footprints className="h-3.5 w-3.5" />}
             {mode === 'walk' ? t('floormap.3dOrbit') : t('floormap.3dWalk')}
           </button>
@@ -119,12 +118,25 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
               </button>
             </>
           )}
+          {!bare && (
+            // How the mouse works lives behind ⓘ, not as a line across the scene (Carl 30 nov): it follows
+            // what is selected, so the tips are for what the hand is on.
+            <Popover>
+              <PopoverTrigger asChild>
+                <button type="button" data-testid="3d-help-open" className={cn(ICON_BUTTON, 'hidden md:inline-flex')} title={t('floormap.3dHelpTitle', 'Så styr du med musen')} aria-label={t('floormap.3dHelpTitle', 'Så styr du med musen')}>
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent side="bottom" align="start" className="w-72 p-3">
+                <ul data-testid="3d-help" className="flex flex-col gap-1.5 text-xs text-foreground">
+                  {help.split(' · ').map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </PopoverContent>
+            </Popover>
+          )}
         </div>
-        {!bare && (
-          <span data-testid="3d-help" className="hidden md:block px-0.5 text-xs opacity-70">
-            {help}
-          </span>
-        )}
       </div>
       {placing && (
         <div data-testid="3d-place-hint" className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg px-3 py-2 flex items-center gap-3 text-xs text-foreground">

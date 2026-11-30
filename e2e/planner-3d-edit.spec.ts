@@ -110,7 +110,9 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   for (const edge of ['left', 'right', 'front', 'top']) await expect(page.getByTestId(`3d-grip-${edge}`)).toBeVisible();
   await expect(page.getByTestId('3d-grip-back')).toHaveCount(0);
   await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(0);
+  await page.getByTestId('3d-help-open').click();
   await expect(page.getByTestId('3d-help')).toContainText('små rutorna');
+  await page.getByTestId('3d-help-open').click();
 
   // The right grip 300 mm further out: 900 wide, the left side where it was.
   const before = (await sizeOf(page, base1))!;
@@ -166,7 +168,9 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   // Several selected: no grips but the one under each, the help line says what works on all of them.
   await expect(page.getByTestId('3d-grip-top')).toHaveCount(0);
   await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(2);
+  await page.getByTestId('3d-help-open').click();
   await expect(page.getByTestId('3d-help')).toContainText('2 markerade');
+  await page.getByTestId('3d-help-open').click();
   // The grip under one lowers both 200 mm; one Ångra lifts both back.
   const lift1 = (await sizeOf(page, wall1))!, lift2 = (await sizeOf(page, wall2))!;
   const under1 = (await call<Grip[]>(page, 'gripsOf', wall1))!.find((g) => g.edge === 'bottom')!.at;

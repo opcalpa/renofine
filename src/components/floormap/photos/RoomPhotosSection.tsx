@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, MousePointer2 } from 'lucide-react';
+import { Camera, Check, MousePointer2, PenLine } from 'lucide-react';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
@@ -36,7 +36,8 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
           data-testid="room-photos-select"
         >
           <MousePointer2 className="h-3.5 w-3.5 shrink-0" />
-          {t('photos.waitingFurniture', '{{count}} möbler från fotona står mitt i rummet (klicka = markera dem och dra dem på plats)', { count: fromPhotos.length })}
+          <span className="flex-1">{t('photos.waitingFurnitureShort', '{{count}} möbler från fotona står mitt i rummet', { count: fromPhotos.length })}</span>
+          <span className="shrink-0 text-primary">{t('photos.selectThem', 'Markera')}</span>
         </button>
       )}
       {toSetOut.length > 0 && (
@@ -48,10 +49,11 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
               <button
                 type="button"
                 className="shrink-0 text-primary hover:underline"
+                title={t('photos.setOut', 'Ställ ut (klicka i planen där den står)')}
                 onClick={() => useFloorMapStore.getState().setPendingObjectId(thing.libraryId)}
                 data-testid="room-photos-set-out"
               >
-                {t('photos.setOut', 'Ställ ut (klicka i planen där den står)')}
+                {t('photos.setOutShort', 'Ställ ut')}
               </button>
               <button type="button" className="shrink-0 text-gray-500 hover:text-gray-900" onClick={() => strikePhotoThing(room, thing.libraryId)} data-testid="room-photos-strike">
                 {t('photos.strike', 'Stryk')}
@@ -60,22 +62,42 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
           ))}
         </div>
       )}
-      {reminders.map((r, i) => (
-        <div key={`${r.kind}:${r.toRoom}`} className="flex items-start gap-2 text-gray-700" data-testid="room-photos-reminder">
-          <span className="flex-1">
-            {t('photos.reminders', 'Från fotona, att rita in: {{list}}', {
-              list: [what(r.kind), r.toRoom ? t('photos.towards', 'Mot {{room}}', { room: r.toRoom }).toLowerCase() : null, r.where].filter(Boolean).join(', '),
-            })}
-          </span>
-          <button type="button" className="shrink-0 text-gray-500 underline hover:text-gray-900" onClick={() => setPhotoReminders(room, reminders.filter((_, j) => j !== i))}>
-            {t('photos.reminderDone', 'Ritat (klicka = ta bort påminnelsen)')}
-          </button>
+      {reminders.length > 0 && (
+        // One heading, then one line per thing to draw, with a tick to clear it (Carl 30 nov: the sentence
+        // beside a narrow "Ritat" column read badly).
+        <div className="flex flex-col gap-1" data-testid="room-photos-reminders">
+          <span className="text-gray-500">{t('photos.remindersTitle', 'Att rita in, från fotona')}</span>
+          {reminders.map((r, i) => {
+            const line = [what(r.kind), r.toRoom ? t('photos.towards', 'Mot {{room}}', { room: r.toRoom }).toLowerCase() : null, r.where].filter(Boolean).join(', ');
+            return (
+              <div key={`${r.kind}:${r.toRoom}`} className="flex items-start gap-2 text-gray-700" data-testid="room-photos-reminder">
+                <PenLine className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <span className="flex-1">{line.charAt(0).toUpperCase() + line.slice(1)}</span>
+                <button
+                  type="button"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-900"
+                  title={t('photos.reminderDone', 'Ritat (klicka = ta bort påminnelsen)')}
+                  aria-label={t('photos.reminderDone', 'Ritat (klicka = ta bort påminnelsen)')}
+                  onClick={() => setPhotoReminders(room, reminders.filter((_, j) => j !== i))}
+                  data-testid="room-photos-reminder-done"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            );
+          })}
         </div>
-      ))}
+      )}
       {name && (
-        <button type="button" className="flex items-center gap-2 text-left text-primary hover:underline" onClick={() => setOpen(true)} data-testid="room-photos-desktop-open">
+        <button
+          type="button"
+          className="flex items-center gap-2 text-left text-primary hover:underline"
+          title={t('photos.fillThisRoom', 'Fyll rummet med foton: golv, väggar, tak och möbler')}
+          onClick={() => setOpen(true)}
+          data-testid="room-photos-desktop-open"
+        >
           <Camera className="h-3.5 w-3.5 shrink-0" />
-          {t('photos.fillThisRoom', 'Fyll rummet med foton: golv, väggar, tak och möbler')}
+          {t('photos.fillThisRoomShort', 'Fyll rummet med foton')}
         </button>
       )}
       {open && name && (

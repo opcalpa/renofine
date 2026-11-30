@@ -134,6 +134,7 @@ test('desktop: the room panel fills that room from photos without asking which, 
     await page.getByTestId('room-photos-conn-add').click();
     await page.getByRole('button', { name: /(Resten senare|The rest later)/ }).click();
     await expect(page.getByTestId('room-photos-reminder')).toBeVisible();
+    await page.getByTestId('room-photos-section').screenshot({ path: 'test-results/room-photos-section.png' });
     // The bed waits in the room's list; Ställ ut puts it on the pointer, a click in the plan stands it there.
     await expect(page.getByTestId('room-photos-thing')).toHaveText(/(Dubbelsäng|Double bed)/i);
     await page.getByTestId('room-photos-set-out').click();

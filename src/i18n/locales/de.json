@@ -1740,6 +1740,7 @@
     "roomDescription": "Raumbeschreibung",
     "loading3DView": "3D-Ansicht wird geladen...",
     "3dView": "3D-Ansicht",
+    "3dHelpTitle": "So steuerst du mit der Maus",
     "3dViewHelp": "Ziehen zum Drehen · Zwei Finger oder Umschalt+Ziehen zum Verschieben · Pinch oder Mausrad zum Zoomen · Doppelklick zum Zentrieren",
     "3dResetView": "Ansicht zurücksetzen",
     "3dInvertDrag": "Maus umkehren",

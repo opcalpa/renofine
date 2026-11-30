@@ -1740,6 +1740,7 @@
     "roomDescription": "Description de la pièce",
     "loading3DView": "Chargement de la vue 3D...",
     "3dView": "Vue 3D",
+    "3dHelpTitle": "Piloter avec la souris",
     "3dViewHelp": "Glissez pour pivoter · Deux doigts ou Maj+glisser pour déplacer · Pincez ou molette pour zoomer · Double-clic pour centrer",
     "3dResetView": "Réinitialiser la vue",
     "3dInvertDrag": "Inverser la souris",
