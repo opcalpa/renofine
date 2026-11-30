@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-11-30 ──
   {
     date: "2026-11-30",
+    title: "Dra i hörnet så behåller saken sin form",
+    description: "En fristående sak i planen har nu en liten ruta i varje hörn. Dra i den så blir saken större eller mindre åt båda hållen lika mycket: ett runt bord förblir runt och ett matbord behåller sina proportioner. Sidornas handtag ändrar som förut bara ett mått. Med Shift står mitten still.",
+    tags: ["Canvas", "Förbättring"],
+  },
+  {
+    date: "2026-11-30",
     title: "Bygg med skivor i 3D",
     description: "Allt du markerar i 3D har en liten pil ovanför sig. Dra i den så lyfts saken rakt upp, och nära något annat landar den på dess ovansida, så en sits hamnar på sina fötter. En skiva reses med Ställ på kant i raden vid klicket eller i 3D-menyn, och skivor som byggs ihop knuffar inte bort varandra.",
     tags: ["Canvas", "3D", "Ny funktion"],

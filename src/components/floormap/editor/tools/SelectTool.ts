@@ -75,7 +75,15 @@ type DragMode =
       wallEnd: 'start' | 'end' | null;
     };
 
-export type ResizeEdge = 'left' | 'right' | 'front' | 'back';
+export type ResizeEdge = 'left' | 'right' | 'front' | 'back' | 'front-right' | 'front-left' | 'back-right' | 'back-left';
+
+/** A corner grip: which way it points in the object's own frame (x right, y front). */
+const CORNER_SIGNS: Partial<Record<ResizeEdge, [number, number]>> = {
+  'front-right': [1, 1],
+  'front-left': [-1, 1],
+  'back-right': [1, -1],
+  'back-left': [-1, -1],
+};
 
 /** Snap distance for object edges, in screen px. */
 const EDGE_SNAP_PX = 8;
@@ -575,6 +583,33 @@ export class SelectTool extends BaseTool {
 
     let next: Partial<ObjectSize>;
     let updates: ReturnType<typeof objectSizeUpdates>;
+    const corner = CORNER_SIGNS[edge];
+    if (corner) {
+      // A corner keeps the shape: both measures scale alike, the opposite corner (Shift: the centre) stays.
+      const [sx, sy] = corner;
+      const rad = (rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const vx = e.world.x - center.x;
+      const vy = e.world.y - center.y;
+      const lx = (vx * cos + vy * sin) / ppm;
+      const ly = (-vx * sin + vy * cos) / ppm;
+      const w0 = start.width;
+      const d0 = start.depth ?? start.width;
+      const rawW = e.shiftKey ? 2 * sx * lx : sx * lx + w0 / 2;
+      const rawD = e.shiftKey ? 2 * sy * ly : sy * ly + d0 / 2;
+      const k = Math.max(0, (rawW * w0 + rawD * d0) / (w0 * w0 + d0 * d0));
+      const width = step(w0 * k);
+      const depth = Math.max(MIN_OBJECT_MM, Math.round((width * d0) / w0));
+      const cx = e.shiftKey ? 0 : (sx * (width - w0)) / 2;
+      const cy = e.shiftKey ? 0 : (sy * (depth - d0)) / 2;
+      const moved = { x: center.x + (cx * cos - cy * sin) * ppm, y: center.y + (cx * sin + cy * cos) * ppm };
+      next = { width, depth };
+      updates = objectSizeUpdates(shape, next, store.shapes, { center: moved });
+      if (updates) execute('shape.update', { id, updates });
+      ui.setDraft([], e.world, `${Math.round(width).toLocaleString('sv-SE')} × ${Math.round(depth).toLocaleString('sv-SE')} mm`);
+      return;
+    }
     if (rel && wall && at && wallEnd && e.shiftKey) {
       // Shift: the middle stays and both ends move alike, never past the corner or the next unit.
       const mid = rel.distanceFromWallStart + rel.width / 2;

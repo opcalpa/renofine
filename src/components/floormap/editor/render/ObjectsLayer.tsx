@@ -467,6 +467,9 @@ function axisCursor(deg: number): string {
  * Grips on the selected object's edges: sides change the width, the front
  * the depth. A wall-hosted object has no back grip (its back is the wall),
  * and a free one keeps that edge for the rotate grip.
+ * A free object also has a square on each corner: it keeps the shape and
+ * scales both measures, so a round table stays round (beslut 27 nov: "sidans
+ * handtag ändrar ett mått, hörnets håller formen"; Carl 30 nov).
  * A pair of grips hides when its two edges are too close on screen to grab apart.
  */
 const ResizeHandles: React.FC<{
@@ -516,9 +519,35 @@ const ResizeHandles: React.FC<{
             perfectDrawEnabled={false}
           />
         ))}
+      {!onWall && w * zoom >= 18 && d * zoom >= 18 &&
+        CORNERS.map((c) => (
+          <Rect
+            key={c.edge}
+            name={`objresize:${id}:${c.edge}`}
+            x={c.sx * (w / 2 + pad) - short / 2}
+            y={c.sy * (d / 2 + pad) - short / 2}
+            width={short}
+            height={short}
+            fill="#ffffff"
+            stroke={SELECT_COLOR}
+            strokeWidth={1.5 / zoom}
+            hitStrokeWidth={8 / zoom}
+            onMouseEnter={(e) => setCursor(e, axisCursor(rotation + (c.sx * c.sy > 0 ? 45 : 135)))}
+            onMouseLeave={(e) => setCursor(e, '')}
+            perfectDrawEnabled={false}
+          />
+        ))}
     </>
   );
 };
+
+/** The corner grips: x to the right, y to the front, in the object's own frame. */
+const CORNERS = [
+  { edge: 'front-right', sx: 1, sy: 1 },
+  { edge: 'front-left', sx: -1, sy: 1 },
+  { edge: 'back-right', sx: 1, sy: -1 },
+  { edge: 'back-left', sx: -1, sy: -1 },
+] as const;
 
 interface ObjectsLayerProps {
   shapes: FloorMapShape[];
