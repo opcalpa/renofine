@@ -179,6 +179,10 @@ supabase/
   röd eller ett undantag med sin regel. Ett fynd är delat när två olika slags provare träffar det (e2e, blind
   granskare, riktig mus, människa); samma modell flera gånger är en källa. "Bättre än" sägs bara om en uppgift som
   gjorts i det andra programmet. Underlag: samma dokument § 1–3.
+- **Sorten bor i biblioteket, formen på saken (omdömesmodellen 2026-11-30, väntar på Carls ja).** Biblioteket har ett
+  kort per sort; form (Kantig · Rund) är en rad under Typ, och handtagen gör kvadrat och oval. Sökningen hittar former
+  ("runt bord"). Realism byggs genom grammatiken (delar, kanter, material, ljus), aldrig med färdiga modeller som inte
+  går att dra om. Underlag: BACKLOG `library-shape-variants-2026-11-30`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

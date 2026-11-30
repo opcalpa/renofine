@@ -33,8 +33,34 @@ fyrkantig osv? i framtiden vill man ju att det ska se snyggare och snyggare ut, 
 3. Vägen mot realism: grammatiken (`furnitureSolids`) eller riktiga modeller (glTF) per sort, och vad det kostar i
    laddning. Minnet: ingen fotoreal 2026-10-13, så frågan är om beslutet ska ändras.
 
+### Dom (omdömesmodellen 2026-11-30, väntar på Carls ja)
+- **Action:** form blir en egenskap på saken, inte fler kort i biblioteket, och realism byggs genom grammatiken.
+- **Goal:** Carl ställer ut ett matbord, väljer Rund och drar det till rätt mått, i plan och 3D, utan att leta
+  bland tre bordskort; och varje möbel går fortfarande att dra bredare utan att se trasig ut.
+- **Evidence:** sett i koden: sorterna är elva kort (`definitions/furniture.ts`), panelen har redan raden Typ
+  (`ObjectTypeRow`), och formen ritas ur mått (`furnitureSolids`). Resten är min bedömning.
+- **Measure:** en blind granskare gör ett runt matbord för sex på under en minut utan hjälp.
+- **Plan B:** hittar granskaren inte Form i panelen får biblioteket ett kort "Runt bord" som är samma sak med
+  Form förvald. Formvalet ligger kvar.
+
+1. **Två former, handtagen gör resten.** Raden "Form" under Typ: Kantig · Rund. Kvadrat är Kantig med lika mått,
+   oval är Rund med olika mått. Hörnets handtag håller formen, sidans ändrar ett mått (regeln 27 nov), så rund
+   blir oval genom att dra i sidan. Inga fyra val där två räcker.
+2. **Biblioteket visar sorter, sökningen hittar former.** "Runt bord" i sökrutan träffar Matbord och ställer ut
+   det runt. Två vägar in, en sak (regeln en meny per sak).
+3. **Först:** matbord och soffbord. Sedan matta och spegel när de finns som sorter. Stolar, soffor och sängar får
+   inte Form: deras variation är antal sitsar och mått, och det finns redan.
+4. **Runt i ritningen:** samma hårfina linje, en cirkel eller ellips. Avstånd till vägg mäts från kanten. I 3D en
+   rund skiva på ben; ett litet runt bord (under 900 mm) får pelarfot.
+5. **Realism: beslutet 13 okt står, men målet sägs om.** Inte fotoreal, utan "ser ut som saken och är vacker".
+   Vägen dit är grammatiken: fler delar, rundade kanter på dynor, material på möbeln (trä, tyg, kulör), ljus.
+   Skälet: en färdig 3D-modell går inte att dra 400 mm bredare, och allt hos oss ska gå att dra och ändra.
+   Färdiga modeller prövas först om samtal visar att kunder väljer bort oss för utseendet.
+6. **Ordning:** Form på bord (plan + 3D + sök) → material på möbler i 3D → rundade kanter. Varje steg döms i
+   skärmbild av Carl.
+
 ### Läge 2026-11-30
-Fångat, inte påbörjat. Ska dömas på omdömesmodellen.
+Dömd, väntar på Carls ja. Bygget är arbetshäst-jobb.
 
 ---
 id: build-in-3d-lift-and-boards-2026-11-30
