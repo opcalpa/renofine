@@ -329,6 +329,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
         const o = objects.find((x) => x.id === id);
         return o ? gripPoints(o, !!o.wallId) : null;
       },
+      /** An object's turn on the plan as the scene drew it, degrees. */
+      rotationOf: (id: string) => objects.find((x) => x.id === id)?.rotationDeg ?? null,
       /** An object's size as the scene drew it, mm. */
       sizeOf: (id: string) => {
         const o = objects.find((x) => x.id === id);

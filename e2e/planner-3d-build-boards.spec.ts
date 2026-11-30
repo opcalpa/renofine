@@ -84,6 +84,15 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   // The arrow over the seat: pulled 365 mm up it lands on the foot's top at 400, not on the 50 mm step.
   const arrow = page.getByTestId('3d-grip-bottom');
   await expect(arrow).toBeVisible();
+  // The camera eases in after look(): wait until the arrow stands still before measuring.
+  let last = '';
+  await expect.poll(async () => {
+    const b = await arrow.boundingBox();
+    const now = b ? `${Math.round(b.x)},${Math.round(b.y)}` : '';
+    const still = now === last;
+    last = now;
+    return still;
+  }, { intervals: [250] }).toBe(true);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/lift-arrow.png` });
   const at = (await call<Grip[]>(page, 'gripsOf', ids.seat))!.find((g) => g.edge === 'bottom')!.at;
   const a = (await call<P2>(page, 'screenAt', ...at))!;
@@ -106,4 +115,10 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   await expect(menuStand).toHaveText('Ställ på kant');
   await menuStand.click();
   await expect.poll(async () => { const z = (await call<Size>(page, 'sizeOf', ids.seat))!; return [z.width, z.height, z.depth]; }).toEqual([400, 400, 18]);
+
+  // And turned a quarter from the same menu.
+  const turnAt = (await call<P2>(page, 'frontOf', ids.seat))!;
+  await page.mouse.click(box.x + turnAt.x, box.y + turnAt.y, { button: 'right' });
+  await page.getByTestId('3d-menu-rotate').click();
+  await expect.poll(() => page.evaluate((id) => (window as unknown as { __rf3dScene: { rotationOf?: (i: string) => number } }).__rf3dScene.rotationOf?.(id) ?? null, ids.seat)).not.toBe(0);
 });

@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListChecks, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ListChecks, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { execute } from '../editor/core/commands';
@@ -92,6 +92,11 @@ export function ObjectMenu3D({ x, y, onClose }: Props) {
           {t('contextMenu.selectSimilarPlan', 'Markera alla likadana på planen ({{count}})', { count: similar.inPlan.length })}
         </button>
       )}
+      {/* Turn it in 3D too (Carl 30 nov: "vridas på och vändas, även från 3d-läget"): as the plan's row does. */}
+      <button className={ITEM_CLASS} data-testid="3d-menu-rotate" onClick={run(() => execute('selection.rotate', { ids: selected.map((s) => s.id) }))}>
+        <RotateCw className="h-4 w-4" />
+        {t('floormap.selection.rotate90', 'Rotera 90°')}
+      </button>
       <BoardStandButton selected={selected} className={ITEM_CLASS} onDone={onClose} />
       {selected.length > 1 && <ArrangeMenuItems itemClass={ITEM_CLASS} onDone={onClose} />}
       {allSized && (
