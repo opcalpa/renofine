@@ -68,6 +68,7 @@ test('vardagsrummet i 3D: soffan, borden, stolarna och sängen har sina former',
   await page.keyboard.press('Escape');
   // The sofa is selected on the plan and stays selected in 3D.
   const sofa = (await shapes(page)).find((x) => x.metadata?.unifiedObjectId === 'furniture_sofa_3')!.id;
+  const chair = (await shapes(page)).find((x) => x.metadata?.unifiedObjectId === 'furniture_armchair')!.id;
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), sofa);
   await page.getByTestId('view-3d').click();
   await expect.poll(() => sceneCount(page), { timeout: 20000 }).toBe(7);
@@ -83,6 +84,26 @@ test('vardagsrummet i 3D: soffan, borden, stolarna och sängen har sina former',
   await expect.poll(() => sceneCount(page)).toBe(9);
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => sceneCount(page)).toBe(8);
+
+  // Option/Alt-drag on the armchair leaves it where it stood and drags a copy (as on the plan); an Alt-click copies nothing.
+  const scene = <T,>(fn: string, arg?: string) =>
+    page.evaluate(({ fn, arg }) => (window as unknown as { __rf3dScene: Record<string, (a?: string) => unknown> }).__rf3dScene[fn](arg), { fn, arg }) as Promise<T>;
+  await look(page, [O / U + 2900, 3200, O / U + 3600], [O / U + 2900, 300, O / U + 1300]);
+  await page.waitForTimeout(600);
+  const box = (await page.locator('canvas').last().boundingBox())!;
+  const at = (await scene<{ x: number; y: number }>('frontOf', chair))!;
+  const where = async () => (await scene<{ id: string; x: number; z: number }[]>('objects')).find((o) => o.id === chair)!;
+  const start = await where();
+  await page.keyboard.down('Alt');
+  await page.mouse.click(box.x + at.x, box.y + at.y);
+  await expect.poll(() => sceneCount(page)).toBe(8);
+  await page.mouse.move(box.x + at.x, box.y + at.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + at.x - 150, box.y + at.y + 40, { steps: 10 });
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+  await expect.poll(() => sceneCount(page)).toBe(9);
+  expect(await where()).toEqual(start);
 
   if (process.env.SHOTS) {
     const c = O / U;

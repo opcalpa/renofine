@@ -21,6 +21,7 @@ import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import { beginGesture, endGesture } from '../../editor/core/executor';
+import { objectHostOf } from '../../editor/objects/objectHost';
 import { execute } from '../../editor/core/commands';
 import { mmToWorld, worldPerMm } from '../../editor/core/units';
 import {
@@ -109,7 +110,7 @@ function moveAlongWall(shape: FloorMapShape, rel: WallRel, wall: FloorMapShape, 
 
 /**
  * `onPointerDown` for an object mesh. A press that is not an object move
- * (another button, Shift = pan, Alt, read-only, placing) is left to the camera.
+ * (another button, Shift = pan, read-only, placing) is left to the camera. Alt drags a copy.
  */
 export function useObjectDrag(readOnly: boolean) {
   const camera = useThree((s) => s.camera);
@@ -117,7 +118,9 @@ export function useObjectDrag(readOnly: boolean) {
 
   return useCallback(
     (e: ThreeEvent<PointerEvent>, id: string): void => {
-      if (readOnly || sceneGesture.placing || e.button !== 0 || e.shiftKey || e.altKey) return;
+      if (readOnly || sceneGesture.placing || e.button !== 0 || e.shiftKey) return;
+      // Option/Alt-drag copies, as on the plan (Carl 30 nov); the camera never used Alt.
+      const copy = e.altKey;
       const shapes = useFloorMapStore.getState().shapes;
       const shape = shapes.find((s) => s.id === id);
       if (!shape || !isUnifiedObjectShape(shape)) return;
@@ -141,7 +144,7 @@ export function useObjectDrag(readOnly: boolean) {
       const { center } = objectPlacement(shape);
       // The rest of a selection this object belongs to, where each stood at the press.
       const selection = useFloorMapStore.getState().selectedShapeIds;
-      const group: MoveStart[] = selection.includes(id) && selection.length > 1
+      let group: MoveStart[] = selection.includes(id) && selection.length > 1
         ? shapes
             .filter((s) => s.id !== id && selection.includes(s.id) && isUnifiedObjectShape(s) && !s.locked)
             .map((s) => {
@@ -165,6 +168,7 @@ export function useObjectDrag(readOnly: boolean) {
       const startX = e.nativeEvent.clientX;
       const startY = e.nativeEvent.clientY;
       let started = false;
+      let dragId = id;
       let attached = !!shape.wallRelative?.wallId;
       sceneGesture.objectDragging = true;
 
@@ -173,11 +177,22 @@ export function useObjectDrag(readOnly: boolean) {
         if (!started) {
           if (Math.hypot(ev.clientX - startX, ev.clientY - startY) <= CLICK_SLOP_PX) return;
           started = true;
-          beginGesture('Flytta objekt');
-          if (!group.length) useFloorMapStore.getState().setSelectedShapeId(id);
+          beginGesture(copy ? 'Kopiera' : 'Flytta objekt');
+          if (copy) {
+            // Made on the first move, not at the press: an Alt-click leaves nothing on top of the original.
+            const copies = execute('selection.duplicate', { ids: [id], offset: { x: 0, y: 0 } }) ?? [];
+            const now = useFloorMapStore.getState().shapes;
+            const own = copies.find((c) => {
+              const shape = now.find((s) => s.id === c);
+              return shape && !copies.includes(objectHostOf(shape)?.id ?? '');
+            }) ?? copies[0];
+            if (own) dragId = own;
+            group = [];
+          }
+          if (!group.length) useFloorMapStore.getState().setSelectedShapeId(dragId);
         }
         const p = pointerAt(ev);
-        const current = useFloorMapStore.getState().shapes.find((s) => s.id === id);
+        const current = useFloorMapStore.getState().shapes.find((s) => s.id === dragId);
         if (!p || !current) return;
         const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
         if (hung && wallF) {
@@ -188,7 +203,7 @@ export function useObjectDrag(readOnly: boolean) {
         }
         if (group.length) {
           const state = useFloorMapStore.getState();
-          const moved = state.shapes.find((s) => s.id === id);
+          const moved = state.shapes.find((s) => s.id === dragId);
           if (!moved) return;
           const now = objectPlacement(moved).center;
           for (const target of groupMoveTargets(group, { x: now.x - center.x, y: now.y - center.y }, state.shapes)) {
