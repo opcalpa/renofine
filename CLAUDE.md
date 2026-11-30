@@ -183,6 +183,11 @@ supabase/
   kort per sort; form (Kantig · Rund) är en rad under Typ, och handtagen gör kvadrat och oval. Sökningen hittar former
   ("runt bord"). Realism byggs genom grammatiken (delar, kanter, material, ljus), aldrig med färdiga modeller som inte
   går att dra om. Underlag: BACKLOG `library-shape-variants-2026-11-30`.
+- **Lyft är en flytt, inte ett mått (omdömesmodellen 2026-11-30, väntar på Carls ja).** I 3D lyfts en sak med en egen
+  pil ovanför den, aldrig med ett måtthandtag; den landar kant i kant på det som står under. Skivor byggs ihop: en
+  skiva knuffas inte ut ur en annan skiva. Platsbygge är inget eget flöde: skivor + lyft + "Gör till en möbel". Läget
+  (ligger, på väggen) följer av var saken står; bara "Ställ på kant" är ett val, i raden vid klicket. Underlag: BACKLOG
+  `build-in-3d-lift-and-boards-2026-11-30`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

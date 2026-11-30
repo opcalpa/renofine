@@ -110,6 +110,34 @@ soffan, men tror detta är bra område att skapa saker och se direkt i 3D-miljö
 5. Carl: "klick och hålla ned tangent" för att kopiera. Planen har Alt-dra = kopia; 3D släpper Alt till kameran
    (`useObjectDrag`). Cmd+C/X/V/D finns i 3D sedan a10b351b.
 
+### Dom (omdömesmodellen 30 nov kväll, väntar på Carls ja): lyft är en flytt, inte ett mått
+**1. Lyfthandtaget är en egen pil ovanför saken, på allt som går att markera.** Att lyfta ändrar inget mått, så det
+ska inte stå bland måtthandtagen (fyrkanterna på kanterna). En liten lodrät dubbelpil svävar en bit ovanför sakens mitt,
+på fast avstånd på skärmen: den krockar aldrig med Djup och Höjd, som på en 18 mm skiva redan i dag ligger på varandra.
+Dra pilen = saken lyfts rakt upp, raden vid pilen säger "450 mm över golvet". Steg 50 mm, Cmd/Ctrl fritt, som övriga
+handtag. Det hängdas handtag under framkanten tas bort i samma bygge (en mekanism per betydelse); blind granskning
+prövar att pilen hittas på ett överskåp, annars kommer det tillbaka. Avvisat: ↑ under dragningen som låser lodrätt.
+Pilarna knuffar sedan i dag det markerade på golvet, och ett läge man måste känna till hittar ingen.
+**2. Inget eget flöde för platsbygge. Tre små förmågor i stället:**
+- *Lyft* (punkt 1).
+- *Landa:* när pilen dras och saken ligger över eller under något annat fastnar underkanten på det undres ovansida och
+  överkanten mot det övres undersida (samma kant-i-kant som i planen). Så hamnar sitsen på fötterna.
+- *Skivor byggs ihop:* en skiva knuffas aldrig ut ur en annan skiva (regeln från fb9d2625 gäller möbler), den snäpper
+  kant mot kant och kant mot yta. Annars går sitsen inte att dra in över fötterna innan den lyfts.
+- Ingen sak klättrar upp på en annan av sig själv när den dras längs golvet; bara pilen lyfter.
+- Att hålla ihop bygget: markera skivorna → "Gör till en möbel" med namn (samma gruppering som fria former har).
+  Vinsten som gör det smart: möbeln får sin kaplista ur skivorna (`boardCutLine` finns).
+**4. Läget följer av det man gör, raden får en knapp.** En liggande skiva som lyfts intill en vägg ÄR "På väggen"
+(`boardMountOf` räknar redan så), så det valet behöver inte göras. Det enda som kräver ett val är att resa skivan:
+raden vid klicket får "Ställ på kant" / "Lägg ner" för skivor, i plan, väggvy och 3D. Måtten följer med (längd × bredd
+× tjocklek är desamma). Panelens tre val står kvar och visar läget.
+
+**Action:** pilen, landningen, skiva-mot-skiva och "Ställ på kant" i raden. **Goal:** Carl bygger kökssoffan (sits,
+rygg, tre fötter) i 3D utan att öppna Detaljer. **Evidence:** hans eget försök 30 nov (sedd, skärmbild); att andra
+planerare har en lyftpil ovanför saken är ur minnet, inte provat, och ska in i förväntningslistan. **Measure:** han
+bygger soffan på under fem minuter och säger inte "var lyfter jag". **Plan B:** fastnar han ändå på fötterna blir
+"Platsbyggd bänk" en sort i biblioteket (sits, rygg, antal fötter ur måtten, som bastubänken), inget flöde.
+
 ### Läge 2026-11-30
 30 nov: ej byggt, väntar på omdömesmodellen: fråga 1 (var lyfthandtaget sitter när framkantens mitt redan är djupets), 2 (platsbygge som flöde eller skiva + lyft + snäpp mot skivans ovansida), 4 (Ligger/Står/På väggen i raden vid klicket). Fråga 5 klar (Alt-dra och Cmd+C/V i 3D). Nytt sedan dess: 3D flyttar bara det markerade och inget hamnar inne i något annat (fb9d2625).
 
