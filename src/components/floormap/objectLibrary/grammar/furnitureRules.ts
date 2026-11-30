@@ -24,7 +24,7 @@ const dividers = (n: number, x0: number, x1: number, y0: number, y1: number): Pr
     return seg(x, y0, x, y1);
   });
 
-export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims): Prim[] {
+export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round = false): Prim[] {
   switch (spec.kind) {
     case 'bed': {
       const n = pillowsFor(w, spec.pillows);
@@ -54,6 +54,8 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims): Prim[
       ];
     }
     case 'table':
+      // Rund: the same hairline, a circle or an oval in the size (lika mått = cirkel).
+      if (round) return [{ t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2, ry: d / 2, line: 'outline', fill: 'paper' }];
       return [sheet(w, d, { r: Math.min(10, w * 0.02) })];
     case 'chair': {
       const back = Math.min(70, d * 0.16);
@@ -69,7 +71,7 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims): Prim[
   }
 }
 
-export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims, handle?: HandleStyle): Prim[] {
+export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims, handle?: HandleStyle, round = false): Prim[] {
   switch (spec.kind) {
     case 'bed': {
       // Seen from the foot: frame, mattress line, legs.
@@ -108,6 +110,16 @@ export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims
       const top = Math.min(40, h * 0.06);
       const leg = Math.min(60, w * 0.05);
       const inset = Math.min(60, w * 0.05);
+      if (round && pedestalFor(w, w)) {
+        const post = Math.min(90, w * 0.12);
+        const foot = Math.min(w * 0.55, 480);
+        const plate = Math.min(30, h * 0.05);
+        return [
+          sheet(w, top),
+          { t: 'rect', x: (w - post) / 2, y: top, w: post, h: h - top - plate, line: 'outline', fill: 'paper' },
+          { t: 'rect', x: (w - foot) / 2, y: h - plate, w: foot, h: plate, line: 'outline', fill: 'paper' },
+        ];
+      }
       return [
         sheet(w, top),
         { t: 'rect', x: inset, y: top, w: leg, h: h - top, line: 'outline', fill: 'paper' },
@@ -164,7 +176,12 @@ export interface FurnitureSolid {
   w: number;
   d: number;
   h: number;
+  /** Drawn as a cylinder (an oval one when w ≠ d) filling the block: a round top, a post, a foot. */
+  round?: boolean;
 }
+
+/** A round table under this size (both sides) stands on a pedestal, not four legs. */
+export const pedestalFor = (w: number, d: number) => Math.max(w, d) < 900;
 
 const block = (x: number, y: number, z: number, w: number, d: number, h: number): FurnitureSolid => ({ x, y, z, w, d, h });
 
@@ -183,12 +200,29 @@ const fourLegs = (w: number, d: number, leg: number, inset: number, top: number)
  * three cushions in 3D. Everything stays inside w × d × h, so selection and handles keep working on the outer box.
  * Null for what has no figure yet: it stays a box.
  */
-export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: number; h: number }): FurnitureSolid[] | null {
+export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: number; h: number }, round = false): FurnitureSolid[] | null {
   switch (spec.kind) {
     case 'table': {
       const top = Math.min(40, h * 0.06);
       const leg = Math.min(60, w * 0.05, d * 0.1);
       const inset = Math.min(60, w * 0.05, d * 0.08);
+      if (round) {
+        const disc = { ...block(0, 0, h - top, w, d, top), round: true };
+        if (pedestalFor(w, d)) {
+          // A small round table stands on one post and a round foot.
+          const post = Math.min(90, Math.min(w, d) * 0.12);
+          const foot = Math.min(Math.min(w, d) * 0.55, 480);
+          const plate = Math.min(30, h * 0.05);
+          return [
+            disc,
+            { ...block((w - post) / 2, (d - post) / 2, plate, post, post, h - top - plate), round: true },
+            { ...block((w - foot) / 2, (d - foot) / 2, 0, foot, foot, plate), round: true },
+          ];
+        }
+        // Four legs under the round top: on its diagonals, inside the rim.
+        const at = (side: number, sign: number) => side / 2 + (sign * 0.7 * side) / (2 * Math.SQRT2) - leg / 2;
+        return [disc, ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => block(at(w, sx), at(d, sy), 0, leg, leg, h - top))];
+      }
       return [block(0, 0, h - top, w, d, top), ...fourLegs(w, d, leg, inset, h - top)];
     }
     case 'chair': {

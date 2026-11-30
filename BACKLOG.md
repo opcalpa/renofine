@@ -59,8 +59,25 @@ fyrkantig osv? i framtiden vill man ju att det ska se snyggare och snyggare ut, 
 6. **Ordning:** Form på bord (plan + 3D + sök) → material på möbler i 3D → rundade kanter. Varje steg döms i
    skärmbild av Carl.
 
+### Underlag från Carl 30 nov: evolving.ai "Claude turns a floor plan into a furnished 3D home" (16 bilder, Instagram)
+Ett skill (`Nyxera0x/blueprint`) där Claude bygger huset i Blender som ett Python-skript. Det som går att ta hit, utan Blender:
+- **Bygg som en snickare:** varje del är ett eget objekt (reglar, golvbrädor, lister). Samma tanke som vår grammatik
+  (`furnitureSolids`): saken byggs av sina delar ur sina mått. Bekräftar vägen i punkt 5.
+- **Fria CC0-material från Poly Haven** (trä, tyg, sten, kakel som texturer). Kandidat för steget "material på möbler i 3D":
+  licensen tillåter kommersiell användning utan namn; kostnaden är laddning (en textur per material, inte per möbel).
+- **Jämför mot referensbilder i en loop:** rendera samma vinkel, lägg referensen bredvid, lista vad som skiljer
+  (proportioner, material, ljus, vad som saknas, vad som sticker igenom), rätta, rendera igen tills listan är tom.
+  Det är vår tre-kamera-eval i Design/Granskning med en referensbild per vy: en mätbar väg mot "ser verklig ut".
+- **Ljuset som en växel:** dag och skymning från samma kamera. Vi har dagsljus; skymning med rummets lampor tända är ett
+  litet steg som ger mycket känsla.
+- **Filmen (dollhouse, sedan gå igenom rummen):** visningsmaterial för en delningslänk, inte planerarens jobb.
+- Rendering i Blender (8 GB grafikkort, 32 samples) passar inte en webbapp; det är en film, inte ett verktyg man ritar i.
+
 ### Läge 2026-11-30
-Dömd, väntar på Carls ja. Bygget är arbetshäst-jobb.
+Steg 1 byggt (arbetshästen): Form Kantig · Rund på matbord, soffbord och skrivbord, i planen (cirkel/oval), i väggvyn
+(pelarfot under 900 mm) och i 3D (rund skiva, ben innanför kanten, pelarfot); "runt bord" i sökningen hittar Matbord.
+Kvar: sökträffen ställer inte ut bordet redan runt (man väljer Rund efteråt), Avstånd mäts från lådan, inte från kanten.
+Nästa: material på möbler i 3D (pröva Poly Haven), sedan rundade kanter.
 
 ---
 id: build-in-3d-lift-and-boards-2026-11-30

@@ -10326,6 +10326,10 @@
       "none": "Handleless"
     },
     "type": "Type",
+    "form": "Shape",
+    "formSquare": "Square-cornered",
+    "formRound": "Round",
+    "formHint": "Equal sides make a square or a circle; drag a side for a rectangle or an oval.",
     "typeHint": "This is a … Size and place stay, the height becomes the type’s.",
     "undoType": "Change type",
     "front": "Front",

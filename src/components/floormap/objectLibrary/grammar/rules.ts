@@ -70,6 +70,8 @@ export interface GrammarContext {
   cutouts?: Cutout[];
   /** A board's holes and how it lies (boards.ts): drawn through the face each view sees. */
   board?: { mount: BoardMount; holes: BoardHole[] };
+  /** Form Rund (`metadata.form`): a table drawn as a circle or an oval inside its size. */
+  round?: boolean;
 }
 
 export interface Cutout {
@@ -182,7 +184,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
       if (isBuildingSpec(spec)) return buildingPlan(spec, { w, d });
       if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
-      return furniturePlan(spec, { w, d });
+      return furniturePlan(spec, { w, d }, ctx.round);
   }
 }
 
@@ -470,6 +472,6 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       if (isBuildingSpec(spec)) return buildingElevation(spec, { w, d: h });
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
-      return furnitureElevation(spec, { w, d: h }, ctx.handle);
+      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round);
   }
 }

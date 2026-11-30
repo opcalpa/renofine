@@ -205,6 +205,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     spots: typeof shape.metadata?.spots === 'number' ? shape.metadata.spots : undefined,
     pendantMM: typeof shape.metadata?.pendantMM === 'number' && shape.metadata.pendantMM > 0 ? shape.metadata.pendantMM : undefined,
     board: boardContext(shape),
+    round: shape.metadata?.form === 'round' || undefined,
   };
 }
 

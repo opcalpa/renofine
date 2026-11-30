@@ -10326,6 +10326,10 @@
       "none": "Greppfritt"
     },
     "type": "Typ",
+    "form": "Form",
+    "formSquare": "Kantig",
+    "formRound": "Rund",
+    "formHint": "Lika mått ger kvadrat eller cirkel; dra i en sida för rektangel eller oval.",
     "typeHint": "Det här är en … Storlek och plats behålls, höjden blir typens.",
     "undoType": "Byt typ",
     "front": "Front",

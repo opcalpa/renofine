@@ -61,7 +61,7 @@ export const DINING_TABLE: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 1400, height: 740, depth: 900 },
   grammar: { kind: 'table' },
   wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
-  tags: ['matbord', 'bord', 'table', 'kök', 'matplats', 'möbel'],
+  tags: ['matbord', 'bord', 'table', 'kök', 'matplats', 'möbel', 'runt bord', 'runt matbord', 'ovalt bord', 'round table', 'rund', 'oval'],
 });
 
 export const CHAIR: UnifiedObjectDefinition = grammarObject({
@@ -83,7 +83,7 @@ export const COFFEE_TABLE: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 1100, height: 450, depth: 600 },
   grammar: { kind: 'table' },
   wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
-  tags: ['soffbord', 'coffee table', 'vardagsrum', 'möbel'],
+  tags: ['soffbord', 'coffee table', 'vardagsrum', 'möbel', 'runt soffbord', 'rund', 'oval'],
 });
 
 export const WARDROBE: UnifiedObjectDefinition = grammarObject({

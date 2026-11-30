@@ -399,13 +399,19 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
     );
   }
   // Loose furniture as its silhouette (Carl 30 nov: a sofa and a table read as boxes), from the plan's own counts.
-  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(object.spec, { w: width, d: depth, h: height }) : null;
+  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(object.spec, { w: width, d: depth, h: height }, object.grammarCtx?.round) : null;
   if (figure) {
     return (
       <group {...common} position={[centerX, bottom, centerY]}>
         {figure.map((b, i) => (
-          <mesh key={i} position={[b.x + b.w / 2 - width / 2, b.z + b.h / 2, b.y + b.d / 2 - depth / 2]} castShadow={look !== 'demolish'} receiveShadow>
-            <boxGeometry args={[b.w, b.h, b.d]} />
+          <mesh
+            key={i}
+            position={[b.x + b.w / 2 - width / 2, b.z + b.h / 2, b.y + b.d / 2 - depth / 2]}
+            scale={b.round ? [b.w, b.h, b.d] : undefined}
+            castShadow={look !== 'demolish'}
+            receiveShadow
+          >
+            {b.round ? <cylinderGeometry args={[0.5, 0.5, 1, 48]} /> : <boxGeometry args={[b.w, b.h, b.d]} />}
             {face()}
             <Edges threshold={20} color={ink} {...dash} />
           </mesh>
