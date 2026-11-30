@@ -170,7 +170,9 @@ supabase/
   handtag ändrar ett mått, hörnets håller formen. Underlag: `docs/beslut-fable-2026-11-27-verktyg-och-objektmeny.md`.
 - **Vyn är en vinkel, inte ett verktyg (omdömesmodellen 2026-11-30, väntar på Carls ja).** Det man gör med en sak som
   finns (markera, flytta, storlek, färg, material, det som hör till, ta bort) går i plan, väggvy och 3D med samma meny,
-  samma ord och samma ordning; Utseende står först. Väggar, rum och rumsgränser ritas i plan. Dubbelklick betyder
+  samma ord och samma ordning; Utseende står först. Verktygsraden är densamma i alla vyer: ett verktyg som bara går
+  uppifrån (vägg, rum) göms aldrig utan byter själv till Ritning, där man tittade, med en rad som säger det och
+  vägen tillbaka. Dubbelklick betyder
   Detaljer i alla vyer. Underlag: `docs/beslut-fable-2026-11-30-paritet-och-verifiering.md` § 4–5.
 - **Provat betyder att någon annan hittade det (omdömesmodellen 2026-11-30, väntar på Carls ja).** Det folk väntar sig
   står i `docs/forvantningslistan.md`: en förväntan är det två av tre referensprogram gör lika, och varje ruta är grön,

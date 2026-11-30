@@ -65,13 +65,23 @@ också 3D. Full paritet är inte målet; gränsen går så här:
 - **Det man gör med en sak som finns går i alla tre vyer, på samma sätt:** markera, flytta, ändra storlek, byta
   färg, material och typ, lägga till det som hör till, ta bort. Samma meny, samma ord, samma ordning, ett ångra-steg.
 - **Lägga till objekt går i alla tre** (gör det redan).
-- **Det som bygger huset ritas i plan:** väggar, rum, rumsgränser. En vägg ritas uppifrån i alla program, och i
-  perspektiv går det inte att sätta en millimeter. Väggvyn ritar det som sitter i väggens yta (öppningar, redan så).
+- **Det som bygger huset ritas i plan, och verktyget tar dig dit (Carl 30 nov kväll: byt vy i stället för att gömma).**
+  Verktygsraden är densamma i alla tre vyer. Väljer man Vägg, Rum eller ett annat verktyg som bara går uppifrån,
+  byter appen själv till Ritning med verktyget redan i handen. Inget göms och inget gråas.
+  - **Planen öppnas där man tittade.** Rummet som stod mitt i 3D-bilden står mitt i planen, så bytet läses som att
+    kameran lyfter rakt upp. Steg två: kameran lyfter på riktigt (en kort rörelse) innan bladet byts.
+  - **Bytet sägs i en rad, med vägen tillbaka:** "Väggar ritas uppifrån · Tillbaka till 3D". Raden står kvar medan
+    verktyget är i handen och till första klicket efteråt. Esc gör det Esc alltid gör (behåller det färdiga, går
+    till Markera) och byter inte vy: två hopp man inte bett om är ett för mycket (min bedömning, provas blint).
+  - **Verktygets tips säger det innan klicket:** "Vägg · ritas i Ritning".
+  - **Ett verktyg flyttar bara när det inte går i vyn.** Går det (objekt i alla tre, öppning i väggvyn) stannar man.
+    Öppning i 3D byter till planen tills den går att sätta på väggens yta i 3D.
+  - Förväntningslistans rutor får ett fjärde värde: grön, röd, undantag eller **byter vy**.
 - **Telefonen granskar fortfarande.** Pariteten gäller datorn.
 
 ## § 5 En meny, tre vyer
 I dag finns tre menyer (planens, väggvyns, ObjectMenu3D) som glidit isär. De blir en komponent som alla tre vyer
-öppnar, så en ny rad aldrig kan hamna i bara en vy.
+öppnar, så en ny rad aldrig kan hamna i bara en vy. Detsamma gäller verktygsraden: en rad, tre vyer (§ 4).
 
 - **Ordning i menyn, lika överallt:** Utseende (Färg, Material eller Front) · Mått och plats (Detaljer) · Hör till ·
   Markera likadana · Radera. Utseende först för att det är det man vill ändra när man ser saken (min bedömning).
@@ -90,6 +100,6 @@ I dag finns tre menyer (planens, väggvyns, ObjectMenu3D) som glidit isär. De b
 1. Arbetshästen skriver förväntningslistan v1 (40 rader, källänkar) och provbanan, och fyller i Renofines kolumner
    genom att prova, inte ur koden.
 2. Arbetshästen ritar "En meny, tre vyer" på förslags-canvasen (skåp, vägg, golv, flera markerade). Bygge på Carls ja.
-3. Bygge i den här ordningen: gemensam menykomponent med Utseende överst → väggens meny i 3D → dubbelklick =
+3. Bygge i den här ordningen: samma verktygsrad i 3D och väggvyn med vybytet → gemensam menykomponent med Utseende överst → väggens meny i 3D → dubbelklick =
    Detaljer → väggvyn får samma meny → dörr och fönster i 3D.
 4. Första hela provbanan körs på det som väntar på push.

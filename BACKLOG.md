@@ -64,6 +64,10 @@ Underlag: `docs/beslut-fable-2026-11-30-paritet-och-verifiering.md`.
 4. Verifiering: `docs/forvantningslistan.md` (handling × tre referensprogram × våra tre vyer, en förväntan = två av
    tre referenser lika) och provbanan (tolv uppgifter, fyra slags provare, ett fynd är delat när två slag träffar det).
 
+5. Tillägg (Carl 30 nov kväll, ja från omdömesmodellen): inget verktyg göms. Samma verktygsrad i alla vyer; Vägg och
+   Rum valda i 3D eller väggvyn byter själv till Ritning där man tittade, med raden "Väggar ritas uppifrån ·
+   Tillbaka till 3D". Esc byter inte vy. Byggs först i ordningen (§ 4 i dokumentet).
+
 ### Läge 2026-11-30
 Inget byggt. Nästa (arbetshästen): förväntningslistan v1 med källänkar, provbanan i `.claude/ux-rond.md`, artboard
 "En meny, tre vyer" på förslags-canvasen. Carl bekräftar referenserna (Floorplanner, SketchUp, Figma/Canva).
