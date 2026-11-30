@@ -10,6 +10,25 @@ export interface ChangelogEntry {
 export const DEMO_PROJECT_PATH = "/projects/demo";
 
 export const changelog: ChangelogEntry[] = [
+  // ── 2026-11-30 ──
+  {
+    date: "2026-11-30",
+    title: "Samma verktyg i plan, väggvy och 3D",
+    description: "Verktygsraden till vänster är nu densamma i alla tre vyer. Objekt ställer in saken där du står, också i 3D. Väljer du Vägg eller Rum i 3D eller väggvyn byter Renofine till planen, vid rummet du tittade på, med verktyget redo. En rad överst säger varför och har knappen Tillbaka till 3D.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-11-30",
+    title: "Lugnare flytt i 3D, och piltangenterna finjusterar",
+    description: "I 3D flyttas bara det du har markerat: ett drag som börjar på något annat vrider bilden. Släpper du en möbel i en annan glider den ut och ställer sig kant i kant, och piltangenterna flyttar det markerade en centimeter i taget (Shift tio, Alt en millimeter).",
+    tags: ["3D", "Förbättring"],
+  },
+  {
+    date: "2026-11-30",
+    title: "Mattor",
+    description: "Sök på matta i biblioteket. Mattan ligger under möblerna, så ett klick på bordet tar bordet. Den kan vara kantig eller rund, och handtagen ger storleken. I 3D ligger den platt på golvet.",
+    tags: ["Canvas", "Nyhet"],
+  },
   // ── 2026-11-03 ──
   {
     date: "2026-11-03",
