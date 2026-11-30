@@ -13,6 +13,42 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: furniture-figures-in-3d-2026-11-30
+status: todo
+priority: P2
+tags: [floorplanner, pelare-visuell, 3d]
+created: 2026-11-30
+updated: 2026-11-30
+---
+## Möbler i 3D är lådor: soffan och matbordet går inte att känna igen
+
+Carl 30 nov (två skärmbilder, "3-sits soffa" och "Matbord" som släta lådor med namnskylt): "tror vi behöver se över hur
+våra objekt visas i 3D och generellt."
+
+**Sett i koden:** `3d/scene/ObjectMesh.tsx` ritar varje biblioteksobjekt som en låda (bredd × djup × höjd). Egen form
+har bara trappor (`stairSolids`), bastubänk (`benchSolids`), badrummets delar (`wetRoomParts`), lampor och skåpens
+fronter (`frontTexture`). Säng, soffa, bord, stol och hylla har ingen. Planen vet redan mer än 3D: `furnitureRules.ts`
+räknar sitsar, kuddar och hyllplan ur måtten.
+
+### Dom (omdömesmodellen 30 nov, förslag): igenkännbart, inte verklighetstroget
+Svarar också på den parkerade frågan från 26 nov om hur verklighetstrogen 3D ska bli.
+- **Varje möbel är sin silhuett i fem till tio lådor,** aldrig en modell: soffa = sits, rygg, två armstöd, en skåra per
+  sits · bord = skiva på fyra ben (man ser under det) · stol = sits, rygg, ben · säng = ram, madrass, kuddar, gavel ·
+  hylla = gavlar och hyllplan. Raka kanter, inga rundningar, inga tyger, inga skuggor utöver dagsljuset.
+- **Samma ritspråk som resten:** papper för löst, ton för inbyggt, arkitektens bläck på kanterna (beslutet 13 okt: ingen
+  fotoreal står kvar). Vald färg målar hela figuren.
+- **En källa för plan och 3D:** `furnitureSolids(spec, dims)` bredvid `furniturePlan`, så tre sitsar i planen är tre
+  sitsar i 3D och figuren följer måtten när man drar i handtagen.
+- **Markering och handtag sitter kvar på den yttre lådan,** så flytta och ändra storlek är orört.
+- **Namnskylten visas bara på det markerade** (redan så); när figuren går att känna igen behövs den mindre.
+- Bordet först: en sluten kub läses som ett skåp, det är det som ljuger mest. Sedan soffa, säng, stol, hylla.
+- Därefter en genomgång av resten av biblioteket i 3D (vitvaror, toalett, handfat, öppen spis): en bild per sort,
+  Carl säger vilka som inte går att känna igen. Hör till förväntningslistan (kort view-parity-plan-wall-3d).
+
+**Mäts:** Carl känner igen soffa, bord, säng och stol i 3D utan att markera dem. **Plan B:** ser figurerna plottriga ut
+i en möblerad lägenhet (många kanter) dras de ner till tre lådor per möbel.
+
+---
 id: view-parity-plan-wall-3d-2026-11-30
 status: todo
 priority: P2
