@@ -110,6 +110,10 @@ soffan, men tror detta är bra område att skapa saker och se direkt i 3D-miljö
 5. Carl: "klick och hålla ned tangent" för att kopiera. Planen har Alt-dra = kopia; 3D släpper Alt till kameran
    (`useObjectDrag`). Cmd+C/X/V/D finns i 3D sedan a10b351b.
 
+### Läge 2026-11-30
+30 nov: ej byggt, väntar på omdömesmodellen: fråga 1 (var lyfthandtaget sitter när framkantens mitt redan är djupets), 2 (platsbygge som flöde eller skiva + lyft + snäpp mot skivans ovansida), 4 (Ligger/Står/På väggen i raden vid klicket). Fråga 5 klar (Alt-dra och Cmd+C/V i 3D). Nytt sedan dess: 3D flyttar bara det markerade och inget hamnar inne i något annat (fb9d2625).
+
+
 ---
 id: furniture-figures-in-3d-2026-11-30
 status: done
@@ -210,6 +214,10 @@ provas mot referenserna i förväntningslistan innan den byggs.
 Inget byggt. Nästa (arbetshästen): förväntningslistan v1 med källänkar, provbanan i `.claude/ux-rond.md`, artboard
 "En meny, tre vyer" på förslags-canvasen. Carl bekräftar referenserna (Floorplanner, SketchUp, Figma/Canva).
 
+### Läge 2026-11-30
+Steg 1 byggt lokalt (055cd8c9, ej pushat): samma verktygsrad i plan, väggvy och 3D; Vägg/Rum/Mät/Text/Former/Lägg in i 3D och Vägg/Rum/Former i väggvyn byter till planen vid rummet man tittade på, raden 'Väggar ritas uppifrån · Tillbaka till 3D' (PlanReturnBar, viewJump.ts), Esc byter aldrig vy. e2e planner-view-parity-rail 2/2. Kvar ur steg 1: kameran lyfter inte i en rörelse (steg två i § 4); Öppning i 3D byter till planen. Nästa: artboard 'En meny, tre vyer' på förslags-canvasen + förväntningslistan v1, sedan gemensam meny på Carls ja.
+
+
 ---
 id: toolbar-and-object-menu-review-2026-11-27
 status: todo
@@ -283,6 +291,10 @@ per par, Rätta = en vägg som den längre, aldrig i Rätta alla (planReview.ts 
 
 ### Läge 2026-11-30
 Ej påbörjad i renofine-61 efter paxningen 28 nov; kortets frågor står kvar som de skrevs 27 nov. Regeln 'En rumssida är en vägg' (CLAUDE.md, väntar på Carls ja) är domen att bygga efter.
+
+
+### Läge 2026-11-30
+30 nov: inget nytt byggt. § 1 och § 3 klara sedan 27 nov; § 4 (väggvyn visar hela sidan) väntar på Carls ja på canvasens VaggSida (v43).
 
 
 ---
@@ -19254,7 +19266,7 @@ Steg 1–2 byggda och committade lokalt (a1ecfba1), inte pushade: väntar på Ca
 
 ---
 id: object-move-too-easy-3d-2026-11-26
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, 3d, objekt, pelare-basal, carl-request]
 created: 2026-11-26
