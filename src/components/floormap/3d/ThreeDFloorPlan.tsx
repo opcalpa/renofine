@@ -31,6 +31,7 @@ import { PlaceObject3D, placeAt, type FloorPick } from './scene/PlaceObject3D';
 import { shownObjectName } from '../editor/objects/objectName';
 import { clickSwallowed } from './scene/clickSlop';
 import { ThreeDToolbar } from './ThreeDToolbar';
+import { furnitureSolids } from '../objectLibrary/grammar/furnitureRules';
 import { redo, undo } from '../editor/core/executor';
 import { execute } from '../editor/core/commands';
 import { getObjectDef, isUnifiedObjectShape } from '../editor/objects/objectModel';
@@ -337,8 +338,13 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
         const o = objects.find((x) => x.id === id);
         if (!o) return null;
         const th = (-o.rotationDeg * Math.PI) / 180;
-        const r = o.depth / 2 + 5;
-        const v = new THREE.Vector3(o.centerX + Math.sin(th) * r, o.bottom + o.height / 2, o.centerY + Math.cos(th) * r).project(camera);
+        // A figure (sofa, table) is open in places: aim at its biggest block's front, never at air.
+        const blocks = o.spec && !(o.plinthMM ?? 0) && !(o.legsMM ?? 0) ? furnitureSolids(o.spec, { w: o.width, d: o.depth, h: o.height }) : null;
+        const big = blocks?.reduce((a, b) => (b.w * b.d * b.h > a.w * a.d * a.h ? b : a));
+        const r = big ? big.y + big.d - o.depth / 2 + 5 : o.depth / 2 + 5;
+        const side = big ? big.x + big.w / 2 - o.width / 2 : 0;
+        const up = big ? big.z + big.h / 2 : o.height / 2;
+        const v = new THREE.Vector3(o.centerX + Math.sin(th) * r + Math.cos(th) * side, o.bottom + up, o.centerY + Math.cos(th) * r - Math.sin(th) * side).project(camera);
         return { x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height };
       },
     };

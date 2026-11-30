@@ -155,3 +155,91 @@ export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims
     }
   }
 }
+
+/** One block of a piece of furniture in 3D: object-local mm, x along the width, y toward the front, z up from the floor. */
+export interface FurnitureSolid {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  d: number;
+  h: number;
+}
+
+const block = (x: number, y: number, z: number, w: number, d: number, h: number): FurnitureSolid => ({ x, y, z, w, d, h });
+
+/** Four legs inset from the corners, from the floor up to `top`. */
+const fourLegs = (w: number, d: number, leg: number, inset: number, top: number): FurnitureSolid[] =>
+  [
+    [inset, inset],
+    [w - inset - leg, inset],
+    [inset, d - inset - leg],
+    [w - inset - leg, d - inset - leg],
+  ].map(([x, y]) => block(x, y, 0, leg, leg, top));
+
+/**
+ * Loose furniture in 3D as its silhouette in a handful of blocks (Carl 30 nov: a sofa and a table read as boxes),
+ * never a model: the same counts as the plan (seats, pillows) from the same sizes, so a three-seater in the plan is
+ * three cushions in 3D. Everything stays inside w × d × h, so selection and handles keep working on the outer box.
+ * Null for what has no figure yet: it stays a box.
+ */
+export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: number; h: number }): FurnitureSolid[] | null {
+  switch (spec.kind) {
+    case 'table': {
+      const top = Math.min(40, h * 0.06);
+      const leg = Math.min(60, w * 0.05, d * 0.1);
+      const inset = Math.min(60, w * 0.05, d * 0.08);
+      return [block(0, 0, h - top, w, d, top), ...fourLegs(w, d, leg, inset, h - top)];
+    }
+    case 'chair': {
+      const seatTop = h * 0.52;
+      const seat = Math.min(40, h * 0.05);
+      const leg = Math.min(30, w * 0.07);
+      const back = Math.min(40, d * 0.1);
+      return [
+        block(0, 0, seatTop - seat, w, d, seat),
+        block(0, 0, seatTop, w, back, h - seatTop),
+        ...fourLegs(w, d, leg, 0, seatTop - seat),
+      ];
+    }
+    case 'sofa': {
+      const arm = armFor(w);
+      const back = Math.min(220, d * 0.25);
+      const leg = Math.min(70, h * 0.09);
+      const base = h * 0.32;
+      const seatTop = h * 0.5;
+      const armTop = h * 0.72;
+      const n = seatsFor(w, spec.seats);
+      const gap = Math.min(12, (w - 2 * arm) * 0.01);
+      const cw = (w - 2 * arm - gap * (n - 1)) / n;
+      return [
+        block(0, 0, leg, arm, d, armTop - leg),
+        block(w - arm, 0, leg, arm, d, armTop - leg),
+        block(arm, 0, leg, w - 2 * arm, back, h - leg),
+        block(arm, back, leg, w - 2 * arm, d - back, base - leg),
+        ...Array.from({ length: n }, (_, i) => block(arm + i * (cw + gap), back, base, cw, d - back, seatTop - base)),
+        ...fourLegs(w, d, Math.min(40, arm * 0.4), Math.min(30, arm * 0.2), leg),
+      ];
+    }
+    case 'bed': {
+      const leg = Math.min(120, h * 0.22);
+      const head = Math.min(60, d * 0.04);
+      const frameTop = h * 0.5;
+      const mattressTop = h * 0.82;
+      const m = Math.min(30, w * 0.02);
+      const n = pillowsFor(w, spec.pillows);
+      const pm = Math.min(80, w * 0.06);
+      const ph = Math.min(380, d * 0.18);
+      const pw = (w - pm * (n + 1)) / n;
+      return [
+        block(0, 0, 0, w, head, h),
+        block(0, head, leg, w, d - head, frameTop - leg),
+        block(m, head + m, frameTop, w - 2 * m, d - head - 2 * m, mattressTop - frameTop),
+        ...Array.from({ length: n }, (_, i) => block(pm + i * (pw + pm), head + pm, mattressTop, pw, ph, h - mattressTop)),
+        ...fourLegs(w, d, Math.min(60, w * 0.05), Math.min(40, w * 0.03), leg),
+      ];
+    }
+    default:
+      return null;
+  }
+}

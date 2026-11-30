@@ -1,5 +1,6 @@
 /**
- * ObjectMesh - Renders a placed library object as a box, a drawn custom
+ * ObjectMesh - Renders a placed library object as a box, loose furniture
+ * (sofa, table, chair, bed) as its silhouette in blocks, a drawn custom
  * object (L-shaped sofa, corner desk) as its outline extruded to its height,
  * or a stair as its steps.
  *
@@ -26,6 +27,7 @@ import { RAIL_MM, isStairSpec, stairRail, stairSolids } from '../../objectLibrar
 import { railBelow, stairSolidsBelow } from '../utils/stairClip';
 import { LightMesh } from './LightMesh';
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
+import { furnitureSolids } from '../../objectLibrary/grammar/furnitureRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 import { isBathSpec } from '../../objectLibrary/grammar/bathRules';
@@ -394,6 +396,26 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
       <mesh {...common} position={[centerX, bottom, centerY]} geometry={extruded}>
         {material}
       </mesh>
+    );
+  }
+  // Loose furniture as its silhouette (Carl 30 nov: a sofa and a table read as boxes), from the plan's own counts.
+  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(object.spec, { w: width, d: depth, h: height }) : null;
+  if (figure) {
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        {figure.map((b, i) => (
+          <mesh key={i} position={[b.x + b.w / 2 - width / 2, b.z + b.h / 2, b.y + b.d / 2 - depth / 2]} castShadow={look !== 'demolish'} receiveShadow>
+            <boxGeometry args={[b.w, b.h, b.d]} />
+            {face()}
+            <Edges threshold={20} color={ink} {...dash} />
+          </mesh>
+        ))}
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
     );
   }
   const legs = object.legsMM ?? 0;
