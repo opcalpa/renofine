@@ -37,6 +37,11 @@ soffan, men tror detta är bra område att skapa saker och se direkt i 3D-miljö
 2. Platsbygge i 3D: kökssoffan av skivor (sits, rygg, fötter) som ett eget flöde, eller räcker "Skiva" + lyft + "Hör
    till" + kantsnäpp mot andra skivor? Hur snäpper en skiva mot en annan skivas ovansida i 3D?
 3. Hör ihop med `view-parity-plan-wall-3d-2026-11-30` (vyn är en vinkel) och `furniture-figures-in-3d-2026-11-30`.
+4. Carl 30 nov 15:45: hittade "På väggen" + "Höjd över golv" i skivans Mått (Ligger · Står på kant · På väggen) och frågar
+   om det kan gå utan att leta i menyer. Att vrida en skiva till stående är i dag samma val i panelen. Kandidat: valen
+   Ligger/Står/På väggen i raden vid klicket (Utseende-gruppen i "En meny, tre vyer").
+5. Carl: "klick och hålla ned tangent" för att kopiera. Planen har Alt-dra = kopia; 3D släpper Alt till kameran
+   (`useObjectDrag`). Cmd+C/X/V/D finns i 3D sedan a10b351b.
 
 ---
 id: furniture-figures-in-3d-2026-11-30
