@@ -28,6 +28,8 @@ konkurrensjämförelser).
 ## § 2 Förväntningslistan: en tabell, och den är också paritetslistan
 En fil, `docs/forvantningslistan.md`. En rad per handling ("markera flera", "kopiera bredvid", "skriv en längd",
 "byt färg", "ångra"). Kolumner: vad tre referensprogram gör, och vad Renofine gör i Plan, Väggvy och 3D.
+- **Carl 30 nov: Revit läggs till som fjärde referens** (proffsens program). En förväntan är då det flertalet av
+  dem som har handlingen gör lika.
 - **En förväntan är det två av tre referenser gör lika.** Det ett enda program gör är dess egenhet, inte ett krav.
 - **Referenserna (min bedömning, Carl kan byta):** Floorplanner (närmaste konkurrenten i form), SketchUp (det
   3D-program byggfolk har rört) och Figma/Canva (hur alla under femtio väntar sig att markera, dra och kopiera).

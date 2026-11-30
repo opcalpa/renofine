@@ -68,6 +68,10 @@ Underlag: `docs/beslut-fable-2026-11-30-paritet-och-verifiering.md`.
    Rum valda i 3D eller väggvyn byter själv till Ritning där man tittade, med raden "Väggar ritas uppifrån ·
    Tillbaka till 3D". Esc byter inte vy. Byggs först i ordningen (§ 4 i dokumentet).
 
+Carls svar 30 nov kväll: referenserna ja, plus Revit (fyra; en förväntan = det flertalet av dem som har handlingen
+gör lika). Dubbelklick på vägg i 3D = Väggdetaljer: ja, men han är ingen van användare av de programmen, så raden
+provas mot referenserna i förväntningslistan innan den byggs.
+
 ### Läge 2026-11-30
 Inget byggt. Nästa (arbetshästen): förväntningslistan v1 med källänkar, provbanan i `.claude/ux-rond.md`, artboard
 "En meny, tre vyer" på förslags-canvasen. Carl bekräftar referenserna (Floorplanner, SketchUp, Figma/Canva).
