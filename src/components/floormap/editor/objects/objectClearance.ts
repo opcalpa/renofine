@@ -9,7 +9,6 @@ import { shapeBounds } from '../geometry/bounds';
 import { flatOnWall } from './objectSnap';
 import { objectHostOf } from './objectHost';
 import { isUnifiedObjectShape, liesOnFloor } from './objectModel';
-import { isBoardId } from '../../objectLibrary/boards';
 import { objectSize } from './objectSize';
 
 export interface ClearBox {
@@ -33,10 +32,16 @@ const clash = (a: ClearBox, b: ClearBox): boolean =>
 
 const shifted = (b: ClearBox, dx: number, dy: number): ClearBox => ({ ...b, minX: b.minX + dx, maxX: b.maxX + dx, minY: b.minY + dy, maxY: b.maxY + dy });
 
-/** The smallest shift that leaves `moving` clear of every box in `others`; {0, 0} when it already is. */
-export function clearShift(moving: ClearBox, others: ClearBox[]): { dx: number; dy: number } {
+/**
+ * The smallest shift that leaves `moving` clear of every box in `others`; {0, 0} when it already is. `back` is the way
+ * back to where the drag came from: then the way out nearest to that place wins, so a thing pushed against another
+ * stops at its face and never jumps through to the far side (Carl 1 dec: "då ska det väl ta stopp").
+ */
+export function clearShift(moving: ClearBox, others: ClearBox[], back?: { dx: number; dy: number }): { dx: number; dy: number } {
   let dx = 0;
   let dy = 0;
+  // Nearest to where it came from when that is known, else the smallest shift.
+  const cost = (w: { dx: number; dy: number }) => (back ? Math.hypot(dx + w.dx - back.dx, dy + w.dy - back.dy) : Math.hypot(w.dx, w.dy));
   for (let round = 0; round < 6; round++) {
     const at = shifted(moving, dx, dy);
     const hits = others.filter((o) => clash(at, o));
@@ -49,7 +54,7 @@ export function clearShift(moving: ClearBox, others: ClearBox[]): { dx: number; 
         { dx: 0, dy: o.minY - at.maxY },
         { dx: 0, dy: o.maxY - at.minY },
       ])
-      .sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy));
+      .sort((a, b) => cost(a) - cost(b));
     const clear = ways.find((w) => !others.some((o) => clash(shifted(at, w.dx, w.dy), o)));
     const step = clear ?? ways[0];
     dx += step.dx;
@@ -85,8 +90,6 @@ export function landBottom(bottom: number, height: number, moving: ClearBox, oth
   return best;
 }
 
-const isBoard = (s: FloorMapShape) => isBoardId(s.metadata?.unifiedObjectId as string | undefined);
-
 /** An object's box for the clearance: its footprint and its height. */
 export function clearBoxOf(shape: FloorMapShape): ClearBox | null {
   const b = shapeBounds(shape);
@@ -97,13 +100,12 @@ export function clearBoxOf(shape: FloorMapShape): ClearBox | null {
 
 /**
  * What `shape` must keep clear of: the other objects on its plan, except what lies on the floor (a rug: a chair
- * stands on it), what sits flat on a wall (a socket behind the sofa), what hangs on it or it hangs on, another
- * board when it is a board (unless `landing`: a lifted seat lands on the feet), and `skip`.
+ * stands on it), what sits flat on a wall (a socket behind the sofa), what hangs on it or it hangs on, and `skip`.
+ * Boards too: a board stops against a board in the same height (Carl 1 dec), and a seat goes onto its feet by the
+ * lift, which lands from above.
  */
-export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set(), landing = false): ClearBox[] {
+export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): ClearBox[] {
   const rug = liesOnFloor(shape);
-  // Boards are built together (a seat on its feet, a back against the seat): one never pushes another away.
-  const board = isBoard(shape);
   const hostId = objectHostOf(shape)?.id;
   return shapes
     .filter(
@@ -114,7 +116,6 @@ export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], s
         !s.hidden &&
         (s.planId ?? null) === (shape.planId ?? null) &&
         liesOnFloor(s) === rug &&
-        !(board && isBoard(s) && !landing) &&
         !(s.wallRelative && flatOnWall(s, s.wallRelative)) &&
         s.id !== hostId &&
         objectHostOf(s)?.id !== shape.id,

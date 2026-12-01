@@ -180,7 +180,7 @@ export function useObjectResize() {
             .filter((x): x is { id: string; size: NonNullable<ReturnType<typeof objectSize>> } => !!x.size && !liesOnFloor(all.find((s) => s.id === x.id)!))
         : [];
       // What it can land on: whatever is over or under it, the rest of the lifted selection aside.
-      const landOn = edge === 'bottom' ? clearanceOthers(stored, all, new Set(lifted.map((l) => l.id)), true) : [];
+      const landOn = edge === 'bottom' ? clearanceOthers(stored, all, new Set(lifted.map((l) => l.id))) : [];
       const footprint = edge === 'bottom' ? clearBoxOf(stored) : null;
       const beside = edge === 'bottom' && !lifted.length ? boardsBeside(stored, all) : [];
 

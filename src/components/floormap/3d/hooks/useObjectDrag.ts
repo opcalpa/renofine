@@ -113,7 +113,7 @@ function clearOfOthers(shape: FloorMapShape, at: { x: number; y: number }, shape
   const dx = at.x - was.x;
   const dy = at.y - was.y;
   const moved = { ...box, minX: box.minX + dx, maxX: box.maxX + dx, minY: box.minY + dy, maxY: box.maxY + dy };
-  const out = clearShift(moved, clearanceOthers(shape, shapes, skip));
+  const out = clearShift(moved, clearanceOthers(shape, shapes, skip), { dx: -dx, dy: -dy });
   return { x: at.x + out.dx, y: at.y + out.dy };
 }
 

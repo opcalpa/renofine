@@ -37,13 +37,11 @@ test('a chair is no board: no button', () => {
   assert.equal(boardStandOf(object('c', 'furniture_armchair', 0, 700, 700, 800)), null);
 });
 
-test('boards are built together: a board keeps clear of a chair but not of another board, and lands on it', () => {
+test('a board stops against a board as against a chair (Carl 1 dec: "då ska det väl ta stopp")', () => {
   const seat = object('s', 'custom_box', 0, 1200, 400, 18);
   const foot = object('f', 'custom_box', 0, 400, 18, 400);
   const chair = object('c', 'furniture_armchair', 0, 700, 700, 800);
-  const ids = (b: ReturnType<typeof clearanceOthers>) => b.length;
-  assert.equal(ids(clearanceOthers(seat, [seat, foot, chair])), 1);
-  assert.equal(ids(clearanceOthers(seat, [seat, foot, chair], new Set(), true)), 2);
+  assert.equal(clearanceOthers(seat, [seat, foot, chair]).length, 2);
 });
 
 import { gripLimits } from '@/components/floormap/editor/objects/objectSize';

@@ -63,3 +63,11 @@ test('the lift lands: a seat lifted near the feet' + "'" + ' tops sits on them, 
   // Beside it on the plan, nothing to land on.
   assert.equal(landBottom(430, 18, box(200, 0, 300, 40), [feet]), 430);
 });
+
+test('pushed against another it stops at the face, never through to the far side (Carl 1 dec)', () => {
+  const cupboard = box(0, 0, 60, 60);
+  // A board 2 wide driven from the right 40 into the cupboard: without the way back the far side is nearer.
+  const board = box(18, 0, 20, 60);
+  assert.deepEqual(clearShift(board, [cupboard]), { dx: -20, dy: 0 });
+  assert.deepEqual(clearShift(board, [cupboard], { dx: 41, dy: 0 }), { dx: 42, dy: 0 });
+});
