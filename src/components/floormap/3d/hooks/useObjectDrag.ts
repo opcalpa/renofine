@@ -36,6 +36,7 @@ import {
   worldFromWallRelative,
 } from '../../editor/objects/objectModel';
 import { snapAlongWall, snapFreeObject } from '../../editor/objects/objectSnap';
+import { boardFitUpdates } from '../../editor/objects/boardSnap';
 import { objectSize } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
@@ -242,6 +243,12 @@ export function useObjectDrag(readOnly: boolean) {
         window.removeEventListener('pointercancel', onUp);
         sceneGesture.objectDragging = false;
         if (started) {
+          // A board let go between two boards fills the gap (a shelf between its gables).
+          const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
+          const { shapes } = useFloorMapStore.getState();
+          const dropped = !free && !group.length ? shapes.find((s) => s.id === dragId) : undefined;
+          const fit = dropped ? boardFitUpdates(dropped, shapes, mmToWorld(EDGE_SNAP_MM)) : null;
+          if (fit) execute('shape.update', { id: dragId, updates: fit });
           endGesture();
           swallowClick();
         }

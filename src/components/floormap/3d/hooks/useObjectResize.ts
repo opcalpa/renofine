@@ -41,9 +41,12 @@ import {
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
 import { clearanceOthers, clearBoxOf, landBottom, LAND_SNAP_MM } from '../../editor/objects/objectClearance';
 import { liesOnFloor } from '../../editor/objects/objectModel';
+import { alignedBottom, boardsBeside } from '../../editor/objects/boardSnap';
 
 /** A side this close to the next unit's edge or a corner face goes flush. */
 const EDGE_SNAP_MM = 60;
+/** A board this close beside another lines its height up with it when lifted. */
+const BESIDE_MM = 150;
 
 /** What the grip reads while it is dragged: the measure it changes, mm. */
 export type ResizeReadout = (edge: GripEdge | null, mm: number) => void;
@@ -179,6 +182,7 @@ export function useObjectResize() {
       // What it can land on: whatever is over or under it, the rest of the lifted selection aside.
       const landOn = edge === 'bottom' ? clearanceOthers(stored, all, new Set(lifted.map((l) => l.id)), true) : [];
       const footprint = edge === 'bottom' ? clearBoxOf(stored) : null;
+      const beside = edge === 'bottom' && !lifted.length ? boardsBeside(stored, all) : [];
 
       // Free in the room, a side stops at the neighbour it grows into (read once, at the press).
       const others = stored.wallRelative?.wallId && (edge === 'left' || edge === 'right') ? [] : neighbourBoxes(box.id, all);
@@ -208,7 +212,9 @@ export function useObjectResize() {
           const raw = p.y + grabOffset;
           const stepped = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0)));
           // Near a top or an underside it lands there; otherwise it steps as the other grips do.
-          const landed = !free && footprint ? landBottom(raw, box.height, footprint, landOn, LAND_SNAP_MM) : raw;
+          let landed = !free && footprint ? landBottom(raw, box.height, footprint, landOn, LAND_SNAP_MM) : raw;
+          // Beside other boards: the underside or the top lines up with theirs.
+          if (!free && footprint && landed === raw) landed = alignedBottom(raw, box.height, footprint, beside, BESIDE_MM * worldPerMm(), LAND_SNAP_MM);
           const bottom = landed !== raw ? Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), Math.round(landed))) : stepped;
           result = { updates: objectSizeUpdates(current, { bottom }, shapes), mm: bottom };
           for (const other of lifted) {

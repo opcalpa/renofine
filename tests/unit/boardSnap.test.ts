@@ -1,0 +1,58 @@
+/**
+ * Boards snap together (boards-snap-together-2026-11-30, Carl 30 nov: "skivor ... kan snappas mot varandra"): a shelf
+ * let go between two gables fills the gap, and a board lifted beside another lines its top or underside up with it.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { alignedBottom, boardFitUpdates, spanBetween } from '@/components/floormap/editor/objects/boardSnap';
+import type { ClearBox } from '@/components/floormap/editor/objects/objectClearance';
+import { objectSize } from '@/components/floormap/editor/objects/objectSize';
+import { objectPlacement } from '@/components/floormap/editor/objects/objectModel';
+import { useFloorMapStore } from '@/components/floormap/store';
+import type { FloorMapShape } from '@/components/floormap/types';
+
+const box = (minX: number, maxX: number, bottom: number, top: number, minY = 0, maxY = 40): ClearBox => ({ minX, maxX, minY, maxY, bottom, top });
+
+/** An object at (x, 0) in mm, plan units at 0.1 per mm. */
+const object = (id: string, unifiedObjectId: string, x: number, w: number, d: number, h: number, bottom = 0): FloorMapShape =>
+  ({
+    id,
+    type: 'freehand',
+    planId: 'p',
+    coordinates: { points: [{ x: (x - w / 2) / 10, y: -d / 20 }, { x: (x + w / 2) / 10, y: -d / 20 }, { x: (x + w / 2) / 10, y: d / 20 }, { x: (x - w / 2) / 10, y: d / 20 }] },
+    metadata: { isUnifiedObject: true, unifiedObjectId, placementX: x / 10, placementY: 0, scale: 1, rotation: 0, customWidthMM: w, customDepthMM: d, elevationHeight: h, elevationBottom: bottom },
+  }) as unknown as FloorMapShape;
+
+test('a shelf between two gables: both ends near their inner faces, it spans the gap', () => {
+  const gables = [box(0, 1.8, 0, 2000), box(81.8, 83.6, 0, 2000)];
+  assert.deepEqual(spanBetween(box(3, 80, 400, 418), gables, 'x', 6), { lo: 1.8, hi: 81.8 });
+  // Already fitting: nothing to do; one end far off: no fit.
+  assert.equal(spanBetween(box(1.8, 81.8, 400, 418), gables, 'x', 6), null);
+  assert.equal(spanBetween(box(20, 60, 400, 418), gables, 'x', 6), null);
+  // A gable lower than the shelf does not hold it.
+  assert.equal(spanBetween(box(3, 80, 400, 418), [box(0, 1.8, 0, 300), gables[1]], 'x', 6), null);
+});
+
+test('the shelf is cut to fit: width and centre between the gables, in mm', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  const left = object('l', 'custom_box', 9, 18, 400, 2000);
+  const right = object('r', 'custom_box', 827, 18, 400, 2000);
+  const shelf = object('s', 'custom_box', 420, 770, 380, 18, 400);
+  const fit = boardFitUpdates(shelf, [left, right, shelf], 6);
+  assert.ok(fit);
+  const after = { ...shelf, ...fit, metadata: { ...shelf.metadata, ...fit!.metadata } } as FloorMapShape;
+  assert.equal(Math.round(objectSize(after)!.width), 800);
+  assert.equal(Math.round(objectPlacement(after).center.x * 10), 418);
+  // A chair is no board.
+  assert.equal(boardFitUpdates(object('c', 'furniture_armchair', 420, 770, 380, 800), [left, right], 6), null);
+});
+
+test('lifted beside a gable, the top lines up with its top, and the underside with its underside', () => {
+  const gable = box(0, 1.8, 0, 2000);
+  const shelf = box(2, 80, 0, 18);
+  assert.equal(alignedBottom(1960, 18, shelf, [gable], 15, 60), 1982);
+  assert.equal(alignedBottom(40, 18, shelf, [gable], 15, 60), 0);
+  assert.equal(alignedBottom(900, 18, shelf, [gable], 15, 60), 900);
+  // Far away on the plan: no pull.
+  assert.equal(alignedBottom(1960, 18, box(40, 80, 0, 18), [gable], 15, 60), 1960);
+});

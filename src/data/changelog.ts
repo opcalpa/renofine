@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Skivor som passar ihop",
+    description: "Släpper du ett hyllplan mellan två gavlar, och det är nästan rätt längd, kapas det så att det går precis från gavel till gavel, i planen och i 3D. Lyfter du en skiva i 3D bredvid en annan skiva, hamnar ovankanten jäms med den andras ovankant och underkanten jäms med den andras underkant. Håll in Cmd så flyttar du fritt. Ett Ångra tar tillbaka både flytten och kapningen.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-12-01",
     title: "Vrid saker fritt i 3D",
     description: "En markerad möbel eller skiva i 3D har en rund pil på golvet bakom sig. Dra den runt så vrids saken, och vinkeln syns bredvid medan du drar. Den fäster vid var 45°, och med Shift går den i steg om 15°. Allt vridande ångras med ett enda Ångra.",
     tags: ["3D", "Förbättring"],

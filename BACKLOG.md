@@ -121,13 +121,16 @@ efter? Vad gör väggen som ritas genom en möbel? Förväntningslistan: gör Sk
 
 ---
 id: boards-snap-together-2026-11-30
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, pelare-smart, 3d]
 created: 2026-11-30
 updated: 2026-11-30
+owner: renofine-61 [42815f]
+claimed: 2026-12-01 08:55
 ---
 ## Skivor snäpper mot varandra: kant mot kant och kant mot yta, i plan och 3D
+Rör: editor/objects/boardSnap.ts editor/tools/SelectTool.ts 3d/hooks/useObjectMove* objectClearance.ts tests e2e
 
 Carl 30 nov 23:00: "rita upp våra custom made hyllor i kök, med vinskåp inbyggt, och tidningshylla eller för brickor
 nedertill, det är egentligen bara massa skivor ... vill förbättra mina möjligheter att snabbt rita ut skivor och att dessa
@@ -137,6 +140,13 @@ kan snappas mot varandra, vridas på och vändas, även från 3d läget".
 lyftpilen landar på ovansidan, skivor knuffas inte ur varandra. **Kvar:** när en skiva dras nära en annan skivas kant
 eller yta lägger den sig kant i kant (sidan mot gaveln, hyllplanet mellan två gavlar), i plan och 3D; ett vinskåp
 (appliance) ska kunna stå inbyggt mellan skivor. Domen 30 nov (kortet build-in-3d) säger hur; detta är exekvering.
+
+### Läge 2026-12-01
+Byggt (`editor/objects/boardSnap.ts`): ett hyllplan som släpps mellan två gavlar med båda ändarna inom snäppet kapas
+till luckan (plan och 3D, ett Ångra); lyftpilen linjerar en skiva med skivan bredvid (ovankant jäms, underkant jäms).
+Kantsnäppen mot andra sakers kanter fanns redan för alla fristående saker. Ett vinskåp mellan gavlarna står kvar om det
+får plats och glider ut kant i kant om det inte gör det (clearance gäller bara skiva mot skiva). Kvar: inget, utom att
+Carl provar; snäpp för vridna skivor (inte 0/90°) görs inte.
 
 ---
 id: legend-dock-place-and-rows-2026-11-30

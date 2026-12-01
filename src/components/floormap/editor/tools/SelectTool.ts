@@ -11,6 +11,7 @@ import { deleteWithUndo } from '../core/deleteWithUndo';
 import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
 import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
+import { boardFitUpdates } from '../objects/boardSnap';
 import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
@@ -796,6 +797,13 @@ export class SelectTool extends BaseTool {
       this.drag.kind === 'object-rotate' ||
       this.drag.kind === 'object-resize'
     ) {
+      // A board let go between two boards fills the gap (a shelf between its gables).
+      if (this.drag.kind === 'object-move' && !e.metaOrCtrl && store.projectSettings.objectSnapEnabled) {
+        const now = useFloorMapStore.getState().shapes;
+        const dropped = now.find((s) => s.id === (this.drag as { id: string }).id);
+        const fit = dropped ? boardFitUpdates(dropped, now, EDGE_SNAP_PX / zoom) : null;
+        if (fit && dropped) execute('shape.update', { id: dropped.id, updates: fit });
+      }
       endGesture();
       ui.setSnapFeedback([], []);
       ui.setDraft([], null, null);
