@@ -84,3 +84,17 @@ test('the lift stops under a shelf and on a top, never through (Carl 1 dec: "upp
   // Beside it on the plan: free.
   assert.equal(stopVertical(400, 1500, 300, box(200, 0, 300, 40), [shelf]), 1500);
 });
+
+test('a shelf lifted out over its gables comes down again: a sliver of overlap under a millimetre is a touch', async () => {
+  const { useFloorMapStore } = await import('@/components/floormap/store');
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  // Gables 0–1.8 and 73.8–75.6 (plan units, 0.1 per mm); the shelf reaches 0.05 (half a mm) into each.
+  const gables: ClearBox[] = [
+    { minX: 0, maxX: 1.8, minY: 0, maxY: 25.8, bottom: 0, top: 900 },
+    { minX: 73.8, maxX: 75.6, minY: 0, maxY: 25.8, bottom: 0, top: 900 },
+  ];
+  const shelf: ClearBox = { minX: 1.75, maxX: 73.85, minY: 0, maxY: 25.8, bottom: 900, top: 920 };
+  assert.equal(stopVertical(900, 400, 20, shelf, gables), 400);
+  // A real overlap (a top laid over the gables) still lands on them.
+  assert.equal(stopVertical(900, 400, 20, { ...shelf, minX: 0, maxX: 75.6 }, gables), 900);
+});

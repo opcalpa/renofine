@@ -67,6 +67,15 @@ export function clearShift(moving: ClearBox, others: ClearBox[], back?: { dx: nu
 }
 
 /**
+ * Over or under each other on the plan. A sliver under a millimetre is a touch, not an overlap (Carl 1 dec: a shelf
+ * lifted out over the gables it lay tight between could not come down again: the rounding made it overlap them).
+ */
+function overOnPlan(a: ClearBox, b: ClearBox): boolean {
+  const sliver = Math.max(TOUCH, worldPerMm());
+  return Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > sliver && Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > sliver;
+}
+
+/**
  * The lift stops at what is over or under it (Carl 1 dec: "krocka ... golv, tak ... upp och ned"): from `from` toward
  * `to` (undersides, mm), the first top or underside of something over the same footprint that it would pass through
  * holds it there. Only what it was clear of at `from` can stop it.
@@ -74,7 +83,7 @@ export function clearShift(moving: ClearBox, others: ClearBox[], back?: { dx: nu
 export function stopVertical(from: number, to: number, height: number, moving: ClearBox, others: ClearBox[]): number {
   let next = to;
   for (const o of others) {
-    const over = Math.min(moving.maxX, o.maxX) - Math.max(moving.minX, o.minX) > TOUCH && Math.min(moving.maxY, o.maxY) - Math.max(moving.minY, o.minY) > TOUCH;
+    const over = overOnPlan(moving, o);
     if (!over) continue;
     if (next > from && from + height <= o.bottom + TOUCH_MM) next = Math.min(next, o.bottom - height);
     if (next < from && from >= o.top - TOUCH_MM) next = Math.max(next, o.top);
@@ -94,7 +103,7 @@ export function landBottom(bottom: number, height: number, moving: ClearBox, oth
   let best = bottom;
   let gap = snap;
   for (const o of others) {
-    const over = Math.min(moving.maxX, o.maxX) - Math.max(moving.minX, o.minX) > TOUCH && Math.min(moving.maxY, o.maxY) - Math.max(moving.minY, o.minY) > TOUCH;
+    const over = overOnPlan(moving, o);
     if (!over) continue;
     for (const at of [o.top, o.bottom - height]) {
       if (at < 0) continue;
