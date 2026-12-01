@@ -189,18 +189,22 @@ export function useObjectResize() {
 
       const pointerId = e.pointerId;
       let started = false;
+      // Option/Alt on the lift arrow lifts a copy and leaves the original (a shelf more in the same compartment, Carl 1 dec).
+      const copy = edge === 'bottom' && e.altKey && !lifted.length;
+      let targetId = box.id;
       sceneGesture.objectDragging = true;
 
       const onMove = (ev: PointerEvent) => {
         if (ev.pointerId !== pointerId) return;
         const p = pointerAt(ev);
         const shapes = useFloorMapStore.getState().shapes;
-        const current = shapes.find((s) => s.id === box.id);
-        if (!p || !current) return;
         if (!started) {
           started = true;
-          beginGesture('Ändra storlek');
+          beginGesture(copy ? 'Kopiera' : 'Ändra storlek');
+          if (copy) targetId = (execute('selection.duplicate', { ids: [box.id], offset: { x: 0, y: 0 } }) ?? [])[0] ?? box.id;
         }
+        const current = useFloorMapStore.getState().shapes.find((s) => s.id === targetId);
+        if (!p || !current) return;
         const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
         let result: { updates: Partial<FloorMapShape> | null; mm: number };
         if (edge === 'top') {
@@ -233,7 +237,7 @@ export function useObjectResize() {
           // The size is measured from the press-time box, the stored row is the current one.
           result = sideUpdates({ ...current, wallRelative: stored.wallRelative }, box, edge, reach, free, shapes, others);
         }
-        if (result.updates) execute('shape.update', { id: box.id, updates: result.updates });
+        if (result.updates) execute('shape.update', { id: targetId, updates: result.updates });
         readout(edge, result.mm);
       };
       const onUp = (ev: PointerEvent) => {

@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Fler hyllplan i samma fack",
+    description: "Markera ett hyllplan som sitter mellan två gavlar och tryck Cmd+D. Kopian hamnar i samma fack och passar mot båda gavlarna direkt: första gången halvvägs upp i det lediga, sedan med samma avstånd som mellan de två senaste. Vill du välja höjden själv håller du in Alt och drar i lyftpilen, så lyfter du en kopia och originalet står kvar.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-12-01",
     title: "Rätta till: som quantize, fast för skivor och möbler",
     description: "Markera det du har ställt ut och tryck på Rätta till. Glapp och överlapp under 30 mm stängs mot det de står vid: varandra, skåp, väggar och golvet. Ett hyllplan som är nästan rätt mellan sina gavlar kapas så det passar, sneda vinklar inom 5° rätas och måtten blir hela millimeter. Det som ligger längre isär rörs inte, för det ser avsiktligt ut. En rad säger vad som gjordes, och ett Ångra tar tillbaka allt.",
     tags: ["Canvas", "3D", "Ny funktion"],

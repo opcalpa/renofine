@@ -12,12 +12,13 @@ import { FloorMapShape } from '../../types';
 import { commit, getShapes } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '../geometry/bounds';
-import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '../objects/objectModel';
+import { isUnifiedObjectShape, objectPlacement, objectVerticalUpdates, worldFromWallRelative } from '../objects/objectModel';
 import { wallNeighbourSlot, wallRowShift } from '../objects/objectSize';
 import { cornerCopyPlacement } from '../objects/cornerCopy';
 import { besideFreeShift } from '../geometry/besideFree';
 import { nearCopyShift } from './nearCopy';
 import { besideGap } from './clipboard';
+import { stackedCopyBottom } from '../objects/boardSnap';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
 import { worldToMm } from './units';
 import { useFloorMapStore } from '../../store';
@@ -240,9 +241,12 @@ export const selectionOps = {
       .filter((s) => !planNow || !s.planId || s.planId === planNow)
       .map(shapeBounds)
       .filter((b): b is NonNullable<typeof b> => b !== null);
-    const near = params.offset || rowShift ? null : nearCopyShift(roots, getShapes().filter((s) => !planNow || !s.planId || s.planId === planNow));
+    // A shelf tight between two gables: the copy stays in the compartment, higher up (Carl 1 dec).
+    const stackBottom = !params.offset && roots.length === 1 ? stackedCopyBottom(roots[0], getShapes()) : null;
+    const near = params.offset || rowShift || stackBottom !== null ? null : nearCopyShift(roots, getShapes().filter((s) => !planNow || !s.planId || s.planId === planNow));
     const offset =
       params.offset ??
+      (stackBottom !== null ? { x: 0, y: 0 } : null) ??
       near ??
       (beside && beside.maxX > beside.minX ? { x: besideFreeShift(beside, others, besideGap(roots)), y: 0 } : { x: 30, y: 30 });
 
@@ -280,7 +284,7 @@ export const selectionOps = {
       // One wall-hosted object, copied with Cmd+D or Duplicera: the copy is
       // the next unit in the row, edge to edge on the same wall.
       const slot =
-        roots.length === 1 && roots[0] === original && !params.offset && isUnifiedObjectShape(copy)
+        stackBottom === null && roots.length === 1 && roots[0] === original && !params.offset && isUnifiedObjectShape(copy)
           ? wallNeighbourSlot(original, getShapes())
           : rowShift !== null && original.wallRelative && isUnifiedObjectShape(copy)
             ? { ...original.wallRelative, distanceFromWallStart: original.wallRelative.distanceFromWallStart + rowShift }
@@ -289,7 +293,7 @@ export const selectionOps = {
       const placed = slot && wall ? worldFromWallRelative(slot, wall) : null;
       // Its wall is full: round the corner, coupled to the next wall as if placed from the palette (F409).
       const round =
-        !placed && roots.length === 1 && roots[0] === original && !params.offset && isUnifiedObjectShape(copy)
+        !placed && stackBottom === null && roots.length === 1 && roots[0] === original && !params.offset && isUnifiedObjectShape(copy)
           ? cornerCopyPlacement(original, getShapes())
           : null;
       if (round?.wallRelative) {
@@ -320,6 +324,7 @@ export const selectionOps = {
           placementY: ((copy.metadata?.placementY as number) || 0) + offset.y,
         };
         delete copy.wallRelative;
+        if (stackBottom !== null && original === roots[0]) Object.assign(copy, objectVerticalUpdates(copy, { elevationMM: stackBottom }));
       }
       patches.push({ op: 'add', shape: copy });
     }

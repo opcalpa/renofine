@@ -84,3 +84,19 @@ test('"Hyllplan mellan": two gables 800 apart give a shelf 800 long, as deep and
   assert.equal(shelfBetween(left, object('t', 'custom_box', 27, 18, 400, 2000)), null);
   assert.equal(shelfBetween(left, object('c', 'furniture_armchair', 827, 18, 400, 2000)), null);
 });
+
+import { stackedCopyBottom } from '@/components/floormap/editor/objects/boardSnap';
+
+test('a shelf tight between gables is copied up in the same compartment: halfway up, then the same spacing', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  const left = object('l', 'custom_box', 9, 18, 400, 900);
+  const right = object('r', 'custom_box', 827, 18, 400, 900);
+  const low = object('a', 'custom_box', 418, 800, 400, 18, 40);
+  // Nothing above: halfway between its top (58) and the gable tops (900).
+  assert.equal(stackedCopyBottom(low, [left, right, low]), 470);
+  // A shelf at 340 over one at 40: the next goes up by the same 300.
+  const mid = object('b', 'custom_box', 418, 800, 400, 18, 340);
+  assert.equal(stackedCopyBottom(mid, [left, right, low, mid]), 640);
+  // Not tight between gables: no stacking.
+  assert.equal(stackedCopyBottom(object('c', 'custom_box', 418, 700, 400, 18, 40), [left, right]), null);
+});

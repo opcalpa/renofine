@@ -154,3 +154,48 @@ export function shelfBetween(a: FloorMapShape, b: FloorMapShape): ShelfBetween |
   }
   return null;
 }
+
+/**
+ * A shelf copied where it stands (Carl 1 dec: "snabbkopiera fler hyllplan ... inne i hyllan ... lirade precis som den
+ * här mot båda kanterna"): a board lying tight between two boards gets its copy in the same compartment, at the same
+ * place on the plan, so it fits the gables at once. Up by the spacing to the shelf under it when that fits (a run of
+ * shelves continues), else halfway up the free height above, else halfway down the free height below. The bottom in mm,
+ * or null when the board is not a shelf between two boards or there is no room.
+ */
+export function stackedCopyBottom(shape: FloorMapShape, shapes: FloorMapShape[]): number | null {
+  if (!isBoard(shape) || shape.wallRelative?.wallId) return null;
+  const me = clearBoxOf(shape);
+  if (!me) return null;
+  const others = otherBoards(shape, shapes);
+  const near = 1 * worldPerMm();
+  const t = me.top - me.bottom;
+  for (const axis of ['x', 'y'] as const) {
+    const [min, max, oMin, oMax] = axis === 'x' ? (['minX', 'maxX', 'minY', 'maxY'] as const) : (['minY', 'maxY', 'minX', 'maxX'] as const);
+    const standsBy = (o: ClearBox) =>
+      Math.min(me[oMax], o[oMax]) - Math.max(me[oMin], o[oMin]) > TOUCH && o.bottom <= me.bottom + 1 && o.top >= me.top - 1;
+    const lo = others.find((o) => standsBy(o) && Math.abs(o[max] - me[min]) <= near);
+    const hi = others.find((o) => standsBy(o) && Math.abs(o[min] - me[max]) <= near);
+    if (!lo || !hi) continue;
+    const floor = Math.max(lo.bottom, hi.bottom);
+    const ceiling = Math.min(lo.top, hi.top);
+    // The other shelves in this compartment: they cover most of my plan box.
+    const shelves = others.filter(
+      (o) =>
+        o !== lo &&
+        o !== hi &&
+        Math.min(me.maxX, o.maxX) - Math.max(me.minX, o.minX) > (me.maxX - me.minX) / 2 &&
+        Math.min(me.maxY, o.maxY) - Math.max(me.minY, o.minY) > (me.maxY - me.minY) / 2
+    );
+    const above = Math.min(ceiling, ...shelves.filter((o) => o.bottom >= me.top - 1).map((o) => o.bottom));
+    const belowShelf = shelves.filter((o) => o.top <= me.bottom + 1).sort((a, b) => b.bottom - a.bottom)[0];
+    const below = Math.max(floor, ...shelves.filter((o) => o.top <= me.bottom + 1).map((o) => o.top));
+    if (belowShelf) {
+      const step = me.bottom - belowShelf.bottom;
+      if (step > t && me.bottom + step + t <= above) return Math.round(me.bottom + step);
+    }
+    if (above - me.top >= 3 * t) return Math.round((me.top + above) / 2 - t / 2);
+    if (me.bottom - below >= 3 * t) return Math.round((below + me.bottom) / 2 - t / 2);
+    return null;
+  }
+  return null;
+}
