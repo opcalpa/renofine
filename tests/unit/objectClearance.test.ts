@@ -71,3 +71,16 @@ test('pushed against another it stops at the face, never through to the far side
   assert.deepEqual(clearShift(board, [cupboard]), { dx: -20, dy: 0 });
   assert.deepEqual(clearShift(board, [cupboard], { dx: 41, dy: 0 }), { dx: 42, dy: 0 });
 });
+
+import { stopVertical } from '@/components/floormap/editor/objects/objectClearance';
+
+test('the lift stops under a shelf and on a top, never through (Carl 1 dec: "upp och ned")', () => {
+  const shelf = box(0, 0, 100, 40, 1200, 1218);
+  const seat = box(0, 0, 100, 40);
+  // From 400 up to 1500 with a 300 high box: held with its top under the shelf.
+  assert.equal(stopVertical(400, 1500, 300, seat, [shelf]), 900);
+  // From above the shelf down to the floor: held on its top.
+  assert.equal(stopVertical(1400, 0, 300, seat, [shelf]), 1218);
+  // Beside it on the plan: free.
+  assert.equal(stopVertical(400, 1500, 300, box(200, 0, 300, 40), [shelf]), 1500);
+});

@@ -39,7 +39,7 @@ import { furnitureSolids } from '../objectLibrary/grammar/furnitureRules';
 import { redo, undo } from '../editor/core/executor';
 import { execute } from '../editor/core/commands';
 import { copySelection, cutSelection, pasteClipboard } from '../editor/core/clipboard';
-import { getObjectDef, isUnifiedObjectShape, liesOnFloor } from '../editor/objects/objectModel';
+import { getObjectDef, isUnifiedObjectShape, liesOnFloor, objectPlacement } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
@@ -59,6 +59,7 @@ import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
 import { hasTypedSize } from '../editor/ObjectSizeFields';
+import { keepClear } from '../editor/objects/objectClearance';
 import { isStairSpec, stairLayout, stairRail, stairSolids } from '../objectLibrary/grammar/stairRules';
 
 interface ThreeDFloorPlanProps {
@@ -644,7 +645,18 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         if (!ids.length || !d) return;
         e.preventDefault();
         const step = mmToWorld(nudgeStepMM(e));
-        execute('shape.move', { ids, dx: d.x * step, dy: d.y * step });
+        let dx = d.x * step;
+        let dy = d.y * step;
+        // One thing on its own stops against what it meets, as a drag does (Carl 1 dec: "krocka ... åt vilket håll").
+        const one = ids.length === 1 ? shapes.find((s) => s.id === ids[0]) : undefined;
+        if (one && !one.wallRelative?.wallId) {
+          const from = objectPlacement(one).center;
+          const to = keepClear(one, { x: from.x + dx, y: from.y + dy }, shapes);
+          dx = to.x - from.x;
+          dy = to.y - from.y;
+        }
+        if (Math.hypot(dx, dy) < 1e-6) return;
+        execute('shape.move', { ids, dx, dy });
         return;
       }
       // Delete takes the selected objects (walls and rooms are changed on the plan).

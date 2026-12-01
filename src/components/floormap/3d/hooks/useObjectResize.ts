@@ -39,7 +39,7 @@ import {
   type GripEdge,
 } from '../utils/objectGrips';
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
-import { clearanceOthers, clearBoxOf, landBottom, LAND_SNAP_MM } from '../../editor/objects/objectClearance';
+import { clearanceOthers, clearBoxOf, landBottom, LAND_SNAP_MM, stopVertical } from '../../editor/objects/objectClearance';
 import { liesOnFloor } from '../../editor/objects/objectModel';
 import { alignedBottom, boardsBeside } from '../../editor/objects/boardSnap';
 
@@ -215,7 +215,10 @@ export function useObjectResize() {
           let landed = !free && footprint ? landBottom(raw, box.height, footprint, landOn, LAND_SNAP_MM) : raw;
           // Beside other boards: the underside or the top lines up with theirs.
           if (!free && footprint && landed === raw) landed = alignedBottom(raw, box.height, footprint, beside, BESIDE_MM * worldPerMm(), LAND_SNAP_MM);
-          const bottom = landed !== raw ? Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), Math.round(landed))) : stepped;
+          const want = landed !== raw ? Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), Math.round(landed))) : stepped;
+          // Never through what is over or under it: it stops at the underside above, or on the top below.
+          const was = objectSize(current)?.bottom ?? box.bottom;
+          const bottom = !free && footprint ? Math.round(stopVertical(was, want, box.height, footprint, landOn)) : want;
           result = { updates: objectSizeUpdates(current, { bottom }, shapes), mm: bottom };
           for (const other of lifted) {
             const was = other.size.bottom ?? 0;

@@ -66,6 +66,22 @@ export function clearShift(moving: ClearBox, others: ClearBox[], back?: { dx: nu
   return { dx, dy };
 }
 
+/**
+ * The lift stops at what is over or under it (Carl 1 dec: "krocka ... golv, tak ... upp och ned"): from `from` toward
+ * `to` (undersides, mm), the first top or underside of something over the same footprint that it would pass through
+ * holds it there. Only what it was clear of at `from` can stop it.
+ */
+export function stopVertical(from: number, to: number, height: number, moving: ClearBox, others: ClearBox[]): number {
+  let next = to;
+  for (const o of others) {
+    const over = Math.min(moving.maxX, o.maxX) - Math.max(moving.minX, o.minX) > TOUCH && Math.min(moving.maxY, o.maxY) - Math.max(moving.minY, o.minY) > TOUCH;
+    if (!over) continue;
+    if (next > from && from + height <= o.bottom + TOUCH_MM) next = Math.min(next, o.bottom - height);
+    if (next < from && from >= o.top - TOUCH_MM) next = Math.max(next, o.top);
+  }
+  return next;
+}
+
 /** Lifting comes this close to a top or an underside and lands on it. */
 export const LAND_SNAP_MM = 60;
 
