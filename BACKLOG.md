@@ -233,16 +233,13 @@ lyft, vrid, kapa mellan gavlar.
 
 ---
 id: boards-snap-together-2026-11-30
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, pelare-smart, 3d]
 created: 2026-11-30
 updated: 2026-11-30
-owner: renofine-61 [42815f]
-claimed: 2026-12-01 08:55
 ---
 ## Skivor snäpper mot varandra: kant mot kant och kant mot yta, i plan och 3D
-Rör: editor/objects/boardSnap.ts editor/tools/SelectTool.ts 3d/hooks/useObjectMove* objectClearance.ts tests e2e
 
 Carl 30 nov 23:00: "rita upp våra custom made hyllor i kök, med vinskåp inbyggt, och tidningshylla eller för brickor
 nedertill, det är egentligen bara massa skivor ... vill förbättra mina möjligheter att snabbt rita ut skivor och att dessa
@@ -291,16 +288,13 @@ redan under varje rad.
 
 ---
 id: build-in-3d-lift-and-boards-2026-11-30
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, pelare-basal, pelare-smart, 3d, reflektion]
 created: 2026-11-30
 updated: 2026-11-30
-owner: renofine-61 [42815f]
-claimed: 2026-11-30 22:06
 ---
 ## Bygga i 3D: lyfta en skiva från golvet, och platsbygge (kökssoffan) direkt i 3D
-Rör: 3d/utils/objectGrips.ts 3d/hooks/useObjectResize.ts 3d/scene/* objectClearance.ts FloatingSelectionToolbar.tsx i18n
 
 Carl 30 nov (skärmbild: en Skiva på golvet i 3D): "försöker bygga en platsbyggd kökssoffa, gjorde en skiva men kan inte
 flytta upp den mot väggen, det borde väl gå likt en platsbyggd hylla?! ska sätta liknande tunna skivor som fötter på
@@ -360,6 +354,10 @@ skivor i planen, blind granskning att pilen hittas på ett överskåp.
 
 ### Läge 2026-11-30
 30 nov: ej byggt, väntar på omdömesmodellen: fråga 1 (var lyfthandtaget sitter när framkantens mitt redan är djupets), 2 (platsbygge som flöde eller skiva + lyft + snäpp mot skivans ovansida), 4 (Ligger/Står/På väggen i raden vid klicket). Fråga 5 klar (Alt-dra och Cmd+C/V i 3D). Nytt sedan dess: 3D flyttar bara det markerade och inget hamnar inne i något annat (fb9d2625).
+
+
+### Läge 2026-12-01
+Byggt 1 dec: lyft med stopp, hyllplan i fack (Cmd+D, dra upp/ned, Alt-kopia), Fördela jämnt i höjd, fria mått i 3D, Avstånd över/under. Kvar: 'Gör till en möbel' (kortet custom-object-manual-2026-12-01), mät-verktyget yta till yta (förslag på canvasen först), kontroll att kyl/diskmaskin-fronter tar kulören i 3D.
 
 
 ---
