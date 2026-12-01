@@ -103,6 +103,28 @@ Beckers mest sålda; källa krävs, inte gissning); (3) väljaren: 4–6 snabba 
 Ny uppbyggnad av en kontroll → förslag på canvasen först.
 
 ---
+id: smart-shortcuts-build-fast-2026-12-01
+status: todo
+priority: P2
+tags: [floorplanner, pelare-smart, reflektion]
+created: 2026-12-01
+updated: 2026-12-01
+---
+## Fler smarta genvägar: rita upp sitt drömkök eller det man bor i nu på några minuter
+
+Carl 1 dec 13:03: "vill komma på fler sådana här smarta funktioner som gör att det går super fort att rita upp sitt
+drömobjekt eller sitt väldigt realistiska objekt man bor i nu redan".
+
+**Byggt 1 dec som förlagor (arbetshästen):** Samma kulör på alla köksfronter (`utils/siblings.ts` `wearsKitchenFront`),
+Cmd+D på hyllplan i facket, Fördela jämnt i höjd, fria mått mellan hyllplan, Hyllplan mellan, Rätta till.
+Gemensamt mönster: programmet vet vad sakerna är för varandra (fack, köksrad, fronter) och gör nästa steg exakt.
+
+**Frågor till omdömesmodellen:** vilka fler relationer bär samma mönster? Kandidater (antaganden, inte provade):
+handtag och sockel på alla fronter som frågan efter kulör; bänkskiva över hela raden; "samma som i köket" för ett
+nytt rum; luckindelning (dörrar/lådor) på flera; hyllhål med jämn delning; en rad som fyller en vägg med skåp.
+Rangordna mot förväntningslistan (`docs/forvantningslistan.md`) och Carls egen kök-uppgift.
+
+---
 id: draw-walls-in-3d-2026-11-30
 status: todo
 priority: P2
