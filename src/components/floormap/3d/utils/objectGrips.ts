@@ -78,6 +78,33 @@ export function gripPoints(box: GripBox, onWall: boolean): Grip[] {
   return grips;
 }
 
+/** The turn grip stands this far behind a free object's back edge, on the floor (mm). */
+const TURN_OUT_MM = 220;
+
+/**
+ * Where the turn grip stands: behind the middle of the back, on the floor (Carl 30 nov: "vrida ... även i 3d").
+ * On the floor even under a raised object, so it never sits on the lift arrow over the top.
+ */
+export function turnPoint(box: GripBox): [number, number, number] {
+  const { z } = objectAxes(box.rotationDeg);
+  const out = box.depth / 2 + TURN_OUT_MM;
+  return [box.centerX - z.x * out, 0, box.centerY - z.z * out];
+}
+
+/**
+ * The plan's turn rule, in 3D too: the angle follows the pointer round the centre, a soft magnet at every 45°,
+ * Shift steps of 15°. Angles in degrees, the plan's convention (x right, y = scene z).
+ */
+export function turnedRotation(startRotation: number, startPointerDeg: number, pointerDeg: number, shift: boolean): number {
+  let r = startRotation + (pointerDeg - startPointerDeg);
+  if (shift) r = Math.round(r / 15) * 15;
+  else {
+    const near = Math.round(r / 45) * 45;
+    if (Math.abs(r - near) <= 3) r = near;
+  }
+  return ((r % 360) + 360) % 360;
+}
+
 /** Where the lift arrow stands: over the middle of the top. */
 export const liftPoint = (box: GripBox): [number, number, number] => [box.centerX, box.bottom + box.height, box.centerY];
 
@@ -171,6 +198,8 @@ export interface GripWords {
   aboveFloor: string;
   /** The lift arrow's tip: what dragging it does. */
   lift?: string;
+  /** The turn grip's tip. */
+  turn?: string;
 }
 
 /** The text beside the grip while it is dragged: which measure, and how much ("Bredd 900 mm"). */

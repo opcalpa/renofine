@@ -117,8 +117,37 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   await expect.poll(async () => { const z = (await call<Size>(page, 'sizeOf', ids.seat))!; return [z.width, z.height, z.depth]; }).toEqual([400, 400, 18]);
 
   // And turned a quarter from the same menu.
-  const turnAt = (await call<P2>(page, 'frontOf', ids.seat))!;
-  await page.mouse.click(box.x + turnAt.x, box.y + turnAt.y, { button: 'right' });
+  await expect(async () => {
+    const at = (await call<P2>(page, 'frontOf', ids.seat))!;
+    await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+    await expect(page.getByTestId('3d-menu-rotate')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30000 });
   await page.getByTestId('3d-menu-rotate').click();
-  await expect.poll(() => page.evaluate((id) => (window as unknown as { __rf3dScene: { rotationOf?: (i: string) => number } }).__rf3dScene.rotationOf?.(id) ?? null, ids.seat)).not.toBe(0);
+  const rotationOf = () => page.evaluate((id) => (window as unknown as { __rf3dScene: { rotationOf?: (i: string) => number } }).__rf3dScene.rotationOf?.(id) ?? null, ids.seat);
+  await expect.poll(rotationOf).not.toBe(0);
+  const r0 = (await rotationOf())!;
+
+  // The turn grip behind it: dragged a quarter round the centre, it turns 90° more (the 45° magnet holds it there).
+  await page.keyboard.press('Escape');
+  await expect(async () => {
+    const at = (await call<P2>(page, 'frontOf', ids.seat))!;
+    await page.mouse.click(box.x + at.x, box.y + at.y);
+    await expect.poll(() => call(page, 'selectedIds'), { timeout: 2000 }).toEqual([ids.seat]);
+  }).toPass({ timeout: 30000 });
+  const turn = page.getByTestId('3d-grip-turn');
+  await expect(turn).toBeVisible();
+  const z = (await call<Size>(page, 'sizeOf', ids.seat))!;
+  // The camera may still be easing after the click: wait until the grip stands still.
+  let g = (await turn.boundingBox())!;
+  await expect.poll(async () => { const n = (await turn.boundingBox())!; const still = Math.abs(n.x - g.x) < 0.5 && Math.abs(n.y - g.y) < 0.5; g = n; return still; }, { intervals: [150] }).toBe(true);
+  const gx = g.x + g.width / 2, gy = g.y + g.height / 2;
+  const turnGrip = await page.evaluate((id) => (window as unknown as { __rf3dScene: { turnOf?: (i: string) => number[] } }).__rf3dScene.turnOf?.(id) ?? null, ids.seat);
+  const dx = turnGrip![0] - z.x, dz = turnGrip![2] - z.z;
+  const quarter = (await call<P2>(page, 'screenAt', z.x - dz, turnGrip![1], z.z + dx))!;
+  await page.mouse.move(gx, gy);
+  await page.mouse.down();
+  await page.mouse.move(box.x + quarter.x, box.y + quarter.y, { steps: 20 });
+  await expect(page.getByTestId('3d-grip-readout')).toBeVisible();
+  await page.mouse.up();
+  await expect.poll(async () => (((await rotationOf())! - r0) % 360 + 360) % 360).toBe(90);
 });

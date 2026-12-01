@@ -2275,7 +2275,8 @@
       "backWall": "Zurück zur Wandansicht"
     },
     "3dGrip": {
-      "lift": "Ziehen zum Anheben oder Absenken. Landet auf dem, was darunter steht."
+      "lift": "Ziehen zum Anheben oder Absenken. Landet auf dem, was darunter steht.",
+      "turn": "Zum Drehen herumziehen. Rastet alle 45° ein, Umschalt = 15°-Schritte."
     }
   },
   "heating": {

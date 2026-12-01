@@ -43,7 +43,7 @@ import { getObjectDef, isUnifiedObjectShape, liesOnFloor } from '../editor/objec
 import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
-import { gripPoints } from './utils/objectGrips';
+import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
@@ -198,6 +198,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       height: t('floormap.3dGrip.height', 'Höjd'),
       aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
       lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under.'),
+      turn: t('floormap.3dGrip.turn', 'Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.'),
     }),
     [t]
   );
@@ -331,6 +332,11 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       },
       /** An object's turn on the plan as the scene drew it, degrees. */
       rotationOf: (id: string) => objects.find((x) => x.id === id)?.rotationDeg ?? null,
+      /** Where an object's turn grip stands (mm). */
+      turnOf: (id: string) => {
+        const o = objects.find((x) => x.id === id);
+        return o ? turnPoint(o) : null;
+      },
       /** An object's size as the scene drew it, mm. */
       sizeOf: (id: string) => {
         const o = objects.find((x) => x.id === id);
@@ -515,6 +521,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           portal={overlay}
           words={gripWords}
           lift={!liesOnFloor(singleShape)}
+          turn={!!getObjectDef(singleShape)?.wallBehavior.canRotate}
         />
       )}
       {/* Several selected: each one's lift arrow lifts them all. */}

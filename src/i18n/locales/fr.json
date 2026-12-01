@@ -2275,7 +2275,8 @@
       "backWall": "Retour à la vue du mur"
     },
     "3dGrip": {
-      "lift": "Faites glisser pour monter ou descendre. Se pose sur ce qui est en dessous."
+      "lift": "Faites glisser pour monter ou descendre. Se pose sur ce qui est en dessous.",
+      "turn": "Faites glisser autour pour tourner. S’arrête tous les 45°, Maj = pas de 15°."
     }
   },
   "heating": {

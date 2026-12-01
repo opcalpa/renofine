@@ -2275,7 +2275,8 @@
       "backWall": "Volver a la vista de pared"
     },
     "3dGrip": {
-      "lift": "Arrastra para subir o bajar. Se apoya en lo que haya debajo."
+      "lift": "Arrastra para subir o bajar. Se apoya en lo que haya debajo.",
+      "turn": "Arrastra alrededor para girar. Se fija cada 45°, Mayús = pasos de 15°."
     }
   },
   "heating": {

@@ -2089,7 +2089,8 @@
       "backWall": "Wróć do widoku ściany"
     },
     "3dGrip": {
-      "lift": "Przeciągnij, aby podnieść lub obniżyć. Opiera się na tym, co stoi pod spodem."
+      "lift": "Przeciągnij, aby podnieść lub obniżyć. Opiera się na tym, co stoi pod spodem.",
+      "turn": "Przeciągnij wokół, aby obrócić. Zatrzymuje się co 45°, Shift = kroki 15°."
     }
   },
   "files": {

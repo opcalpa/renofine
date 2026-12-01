@@ -150,3 +150,17 @@ test('a free object widened stops at the neighbour beside it, not at one above, 
   // The front grows the depth: a table 200 mm in front of it.
   near(spanToNeighbour(sofa, 'front', [box({ centerX: 1000, centerY: 500 + 450 + 200 + 300, width: 600, depth: 600, height: 450 })]), 1100);
 });
+
+import { turnedRotation, turnPoint } from '@/components/floormap/3d/utils/objectGrips';
+
+test('turning in 3D follows the plan: free, a soft magnet at 45°, Shift 15° steps (Carl 30 nov)', () => {
+  assert.equal(turnedRotation(0, 0, 30, false), 30);
+  assert.equal(turnedRotation(0, 0, 47, false), 45);
+  assert.equal(turnedRotation(0, 0, 37, true), 30);
+  assert.equal(turnedRotation(350, 0, 20, false), 10);
+});
+
+test('the turn grip stands behind the back, on the floor under it', () => {
+  const at = turnPoint(box());
+  assert.deepEqual(at.map(Math.round), [1000, 0, 500 - 280 - 220]);
+});

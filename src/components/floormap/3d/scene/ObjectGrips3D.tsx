@@ -18,8 +18,9 @@
 import { useCallback, useState } from 'react';
 import { Html } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
-import { gripLabel, gripPoints, type GripEdge, type GripWords } from '../utils/objectGrips';
+import { gripLabel, gripPoints, turnPoint, type GripEdge, type GripWords } from '../utils/objectGrips';
 import { useObjectResize } from '../hooks/useObjectResize';
+import { useObjectTurn } from '../hooks/useObjectTurn';
 
 interface Props {
   object: SceneObject;
@@ -34,6 +35,8 @@ interface Props {
   words: GripWords;
   /** False for what lies on the floor (a rug): nothing to lift. */
   lift?: boolean;
+  /** A free object turns by a grip behind it on the floor, as in the plan. */
+  turn?: boolean;
 }
 
 const CURSOR: Record<GripEdge, string> = {
@@ -48,8 +51,10 @@ const CURSOR: Record<GripEdge, string> = {
 /** Above the grips and the canvas, below the toolbar and the panels. */
 const Z_RANGE = [15, 5];
 
-export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true }: Props) {
+export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true, turn = false }: Props) {
   const startResize = useObjectResize();
+  const startTurn = useObjectTurn();
+  const [turning, setTurning] = useState<number | null>(null);
   const [active, setActive] = useState<{ edge: GripEdge; mm: number } | null>(null);
   const readout = useCallback((edge: GripEdge | null, mm: number) => setActive(edge ? { edge, mm } : null), []);
   const grips = gripPoints(object, onWall)
@@ -115,6 +120,26 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
             )}
           </Html>
         ))}
+      {turn && shown === 'all' && !onWall && (
+        <Html position={turnPoint(object)} portal={portal} zIndexRange={Z_RANGE}>
+          <div
+            data-testid="3d-grip-turn"
+            title={words.turn}
+            className="pointer-events-auto flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full border border-gray-900 bg-white"
+            style={{ cursor: 'grab' }}
+            onPointerDown={(e) => startTurn(e.nativeEvent, object, setTurning)}
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+              <path d="M13 8a5 5 0 1 1-1.6-3.7 M13 2.5v2.8h-2.8" fill="none" stroke="#111827" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          {turning !== null && (
+            <div data-testid="3d-grip-readout" className="pointer-events-none absolute left-4 top-[-22px] whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 tabular-nums text-gray-900">
+              {Math.round(turning)}°
+            </div>
+          )}
+        </Html>
+      )}
     </>
   );
 }

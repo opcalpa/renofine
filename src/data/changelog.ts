@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 export const DEMO_PROJECT_PATH = "/projects/demo";
 
 export const changelog: ChangelogEntry[] = [
+  // ── 2026-12-01 ──
+  {
+    date: "2026-12-01",
+    title: "Vrid saker fritt i 3D",
+    description: "En markerad möbel eller skiva i 3D har en rund pil på golvet bakom sig. Dra den runt så vrids saken, och vinkeln syns bredvid medan du drar. Den fäster vid var 45°, och med Shift går den i steg om 15°. Allt vridande ångras med ett enda Ångra.",
+    tags: ["3D", "Förbättring"],
+  },
   // ── 2026-11-30 ──
   {
     date: "2026-11-30",
