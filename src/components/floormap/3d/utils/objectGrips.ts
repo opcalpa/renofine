@@ -111,6 +111,9 @@ export const liftPoint = (box: GripBox): [number, number, number] => [box.center
 const sideSign = (edge: GripEdge) => (edge === 'right' || edge === 'front' ? 1 : -1);
 const isWidth = (edge: GripEdge) => edge === 'left' || edge === 'right';
 
+/** A lift moves in whole centimetres (Carl 1 dec: "hoppar med typ 5cm intervaller ... borde vara hel cm"); a typed figure is exact. */
+export const LIFT_STEP_MM = 10;
+
 /** Round to the step unless free, never below `min`. */
 export function stepMM(mm: number, free: boolean, min = GRIP_STEP_MM, step = GRIP_STEP_MM): number {
   return Math.max(min, free ? Math.round(mm) : Math.round(mm / step) * step);

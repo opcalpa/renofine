@@ -35,6 +35,7 @@ import {
   spanFromReach,
   spanToNeighbour,
   stepMM,
+  LIFT_STEP_MM,
   type GripBox,
   type GripEdge,
 } from '../utils/objectGrips';
@@ -214,7 +215,7 @@ export function useObjectResize() {
           result = { updates: objectSizeUpdates(current, { height }, shapes), mm: height };
         } else if (edge === 'bottom') {
           const raw = p.y + grabOffset;
-          const stepped = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0)));
+          const stepped = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0, LIFT_STEP_MM)));
           // Near a top or an underside it lands there; otherwise it steps as the other grips do.
           let landed = !free && footprint ? landBottom(raw, box.height, footprint, landOn, LAND_SNAP_MM) : raw;
           // Beside other boards: the underside or the top lines up with theirs.

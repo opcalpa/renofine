@@ -13,7 +13,7 @@ import { execute } from '../../editor/core/commands';
 import { objectSize, objectSizeUpdates } from '../../editor/objects/objectSize';
 import { clearanceOthers, landBottom, LAND_SNAP_MM, stopVertical } from '../../editor/objects/objectClearance';
 import { compartmentOf } from '../../editor/objects/boardSnap';
-import { stepMM } from '../utils/objectGrips';
+import { LIFT_STEP_MM, stepMM } from '../utils/objectGrips';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 
 /** Starts the lift when `shape` is a shelf in its compartment; false leaves the press to the ordinary drag. */
@@ -74,7 +74,7 @@ export function startShelfLift(
     if (y === null || !current) return;
     const raw = startBottom + (y - grab.y);
     const landed = landBottom(raw, height, footprint, landOn, LAND_SNAP_MM);
-    const want = Math.min(highest, Math.max(lowest, landed !== raw ? Math.round(landed) : stepMM(raw, false, 0)));
+    const want = Math.min(highest, Math.max(lowest, landed !== raw ? Math.round(landed) : stepMM(raw, false, 0, LIFT_STEP_MM)));
     const was = objectSize(current)?.bottom ?? startBottom;
     const bottom = Math.round(stopVertical(was, want, height, footprint, landOn));
     const updates = objectSizeUpdates(current, { bottom }, shapes);
