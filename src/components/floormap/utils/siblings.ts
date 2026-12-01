@@ -15,6 +15,7 @@ import { transaction } from '../editor/core/executor';
 import { faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish, WALL_SIDE_KEYS, type WallSideKey } from '../editor/geometry/wallSides';
 import { getObjectDef, objectPlacement } from '../editor/objects/objectModel';
 import { shownObjectName } from '../editor/objects/objectName';
+import { isColdSpec } from '../objectLibrary/grammar/applianceRules';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { pointInPolygon, updateRoomItemFinishForShape } from './roomItemLink';
 
@@ -215,6 +216,10 @@ interface ObjectOfferInput {
   shapes: FloorMapShape[];
   colourName: (hex: string | null | undefined, paint: PaintSpec | null | undefined) => string;
   kindName: string;
+  /** "köksfronter": what the question calls them when the change is to a kitchen front. */
+  frontsName: string;
+  /** Names each target by its own kind (a dishwasher among cabinets). */
+  t: (key: string, fallback: string) => string;
 }
 
 const objectHex = (s: FloorMapShape) => (/^#[0-9a-f]{6}$/i.test(s.color ?? '') ? (s.color as string) : null);
@@ -246,19 +251,36 @@ export function paintFollowers(
   );
 }
 
-/** After an object's colour changed: the room's other objects of the same kind with another colour. */
-export function objectPaintOffer({ shape, shapes, colourName, kindName }: ObjectOfferInput): SiblingOffer | null {
+/**
+ * What wears the kitchen's fronts (Carl 1 dec: "ändra på alla skåp och fronter i hela köket ... front lucka på
+ * diskmaskin, kyl och frys"): base, wall and tall cabinets, a dishwasher behind a panel, an integrated fridge or freezer.
+ * A free-standing fridge or an oven has its own face; a wardrobe in an open plan is not the kitchen.
+ */
+export function wearsKitchenFront(shape: FloorMapShape): boolean {
+  const spec = getObjectDef(shape)?.grammar;
+  if (spec?.kind === 'cabinet') return true;
+  if (spec?.kind === 'appliance' && spec.front === 'panel') return true;
+  return isColdSpec(spec) && shape.metadata?.integrated === true;
+}
+
+/**
+ * After an object's colour changed: the room's other objects like it with another colour. Like it is the same kind,
+ * and for a kitchen front every kitchen front in the room, the upper cabinets and the panelled appliances too.
+ */
+export function objectPaintOffer({ shape, shapes, colourName, kindName, frontsName, t }: ObjectOfferInput): SiblingOffer | null {
   const def = getObjectDef(shape);
   const room = roomOf(shape, shapes);
   if (!def || !room) return null;
   const hex = objectHex(shape);
   const paint = (shape.metadata?.paint as PaintSpec | undefined) ?? null;
+  const fronts = wearsKitchenFront(shape);
+  const alike = (s: FloorMapShape) => (fronts ? wearsKitchenFront(s) : getObjectDef(s)?.id === def.id);
   const targets = shapes
-    .filter((s) => s.id !== shape.id && getObjectDef(s)?.id === def.id && roomOf(s, shapes)?.id === room.id)
+    .filter((s) => s.id !== shape.id && alike(s) && roomOf(s, shapes)?.id === room.id)
     .filter((s) => objectHex(s) !== hex || !samePaint(s.metadata?.paint as PaintSpec | undefined, paint))
     .map((s) => ({
       id: s.id,
-      label: shownObjectName(s.name, def, () => kindName),
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
       current: colourName(objectHex(s), s.metadata?.paint as PaintSpec | undefined),
       apply: () => {
         const finishColor = paintLabel(paint) ?? undefined;
@@ -276,7 +298,7 @@ export function objectPaintOffer({ shape, shapes, colourName, kindName }: Object
     anchor: 'paint',
     questionKey: 'siblings.objectPaint',
     questionFallback: 'Samma kulör på {{count}} till {{kind}} i {{room}}?',
-    values: { count: targets.length, kind: kindName.toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
+    values: { count: targets.length, kind: (fronts ? frontsName : kindName).toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
     targets,
   };
 }

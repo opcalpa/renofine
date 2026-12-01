@@ -481,6 +481,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             shape: fresh,
             shapes: shapesNow,
             kindName: def ? t(def.nameKey, def.name) : t('objectDetails.object', 'objekt'),
+            frontsName: t('siblings.kitchenFronts', 'köksfronter'),
+            t: (key, fallback) => t(key, fallback),
             colourName: (hex, p) => {
               const chip = paletteChip(hex);
               return paintLabel(p) ?? (chip ? t(chip.labelKey, chip.fallback) : hex ?? t('siblings.noColour', 'ingen färg'));

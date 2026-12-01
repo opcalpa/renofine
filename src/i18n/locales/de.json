@@ -9634,7 +9634,8 @@
   },
   "siblings": {
     "paintLabel": "Farbe",
-    "paintFollowed": "Gleiche Farbe auf {{count}} weiteren im Raum"
+    "paintFollowed": "Gleiche Farbe auf {{count}} weiteren im Raum",
+    "kitchenFronts": "Küchenfronten"
   },
   "quickSend": {
     "kicker": "An Handwerker",

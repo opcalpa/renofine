@@ -9634,7 +9634,8 @@
   },
   "siblings": {
     "paintLabel": "Couleur",
-    "paintFollowed": "Même couleur sur {{count}} autre(s) dans la pièce"
+    "paintFollowed": "Même couleur sur {{count}} autre(s) dans la pièce",
+    "kitchenFronts": "façades de cuisine"
   },
   "quickSend": {
     "kicker": "À un artisan",

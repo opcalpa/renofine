@@ -10807,7 +10807,8 @@
     "wallHeight_one": "Same height on 1 more wall in {{room}}?",
     "wallHeight_other": "Same height on {{count}} more walls in {{room}}?",
     "paintLabel": "Colour",
-    "paintFollowed": "Same colour on {{count}} more in the room"
+    "paintFollowed": "Same colour on {{count}} more in the room",
+    "kitchenFronts": "kitchen fronts"
   },
   "arrange": {
     "alignLeft": "Same left edge",

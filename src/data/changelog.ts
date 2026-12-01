@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Måla om hela köket på en gång",
+    description: "Byter du kulör på ett köksskåp frågar planeraren om alla köksfronter i rummet ska få samma: underskåp, överskåp, högskåp, en diskmaskin med lucka och en integrerad kyl eller frys. En fristående kyl och ugnen behåller sin egen yta. Välj… låter dig bocka ur det som inte ska med.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-12-01",
     title: "Hyllplan: dra upp och ned, lika fack och måtten syns",
     description: "Ett hyllplan som sitter mellan två gavlar flyttas upp och ned när du drar i det i 3D, och hoppar inte längre iväg åt sidan. Alt-drag lyfter en kopia, och Cmd flyttar fritt. När planet är markerat syns det fria måttet till planet ovanför och under, från yta till yta. Dubbelklicka på siffran och skriv in måttet du vill ha. Markera flera plan över varandra och tryck Fördela jämnt, så blir alla fack lika höga och en rad säger hur högt varje fack är.",
     tags: ["3D", "Förbättring"],
