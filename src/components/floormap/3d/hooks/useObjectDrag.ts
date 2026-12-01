@@ -37,6 +37,7 @@ import {
 } from '../../editor/objects/objectModel';
 import { snapAlongWall, snapFreeObject } from '../../editor/objects/objectSnap';
 import { boardFitUpdates } from '../../editor/objects/boardSnap';
+import { startShelfLift } from './shelfLift';
 import { objectSize } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
@@ -138,6 +139,8 @@ export function useObjectDrag(readOnly: boolean) {
       // a drag that starts on anything else turns the camera.
       if (!useFloorMapStore.getState().selectedShapeIds.includes(id)) return;
       e.stopPropagation();
+      // A shelf tight between its gables goes up and down instead (Carl 1 dec: it flipped away when dragged).
+      if (useFloorMapStore.getState().selectedShapeIds.length === 1 && startShelfLift(e, shape, camera, gl.domElement, copy)) return;
 
       const ppm = worldPerMm();
       const hung = hungOn(shape, shapes);

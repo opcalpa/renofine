@@ -155,6 +155,43 @@ export function shelfBetween(a: FloorMapShape, b: FloorMapShape): ShelfBetween |
   return null;
 }
 
+/** A shelf's compartment: the two boards it lies tight between, their shared height, and the other shelves in it. */
+export interface Compartment {
+  me: ClearBox;
+  /** Bottom and top (mm) of the height the two gables share. */
+  floor: number;
+  ceiling: number;
+  /** The other shelves in the compartment (boxes). */
+  shelves: ClearBox[];
+}
+
+/** The compartment of a board lying tight (within 1 mm) between two boards that stand over its height, or null. */
+export function compartmentOf(shape: FloorMapShape, shapes: FloorMapShape[]): Compartment | null {
+  if (!isBoard(shape) || shape.wallRelative?.wallId) return null;
+  const me = clearBoxOf(shape);
+  if (!me) return null;
+  const others = otherBoards(shape, shapes);
+  const near = 1 * worldPerMm();
+  for (const axis of ['x', 'y'] as const) {
+    const [min, max, oMin, oMax] = axis === 'x' ? (['minX', 'maxX', 'minY', 'maxY'] as const) : (['minY', 'maxY', 'minX', 'maxX'] as const);
+    const standsBy = (o: ClearBox) =>
+      Math.min(me[oMax], o[oMax]) - Math.max(me[oMin], o[oMin]) > TOUCH && o.bottom <= me.bottom + 1 && o.top >= me.top - 1;
+    const lo = others.find((o) => standsBy(o) && Math.abs(o[max] - me[min]) <= near);
+    const hi = others.find((o) => standsBy(o) && Math.abs(o[min] - me[max]) <= near);
+    if (!lo || !hi) continue;
+    // The other shelves: they cover most of my plan box.
+    const shelves = others.filter(
+      (o) =>
+        o !== lo &&
+        o !== hi &&
+        Math.min(me.maxX, o.maxX) - Math.max(me.minX, o.minX) > (me.maxX - me.minX) / 2 &&
+        Math.min(me.maxY, o.maxY) - Math.max(me.minY, o.minY) > (me.maxY - me.minY) / 2
+    );
+    return { me, floor: Math.max(lo.bottom, hi.bottom), ceiling: Math.min(lo.top, hi.top), shelves };
+  }
+  return null;
+}
+
 /**
  * A shelf copied where it stands (Carl 1 dec: "snabbkopiera fler hyllplan ... inne i hyllan ... lirade precis som den
  * här mot båda kanterna"): a board lying tight between two boards gets its copy in the same compartment, at the same
@@ -163,39 +200,18 @@ export function shelfBetween(a: FloorMapShape, b: FloorMapShape): ShelfBetween |
  * or null when the board is not a shelf between two boards or there is no room.
  */
 export function stackedCopyBottom(shape: FloorMapShape, shapes: FloorMapShape[]): number | null {
-  if (!isBoard(shape) || shape.wallRelative?.wallId) return null;
-  const me = clearBoxOf(shape);
-  if (!me) return null;
-  const others = otherBoards(shape, shapes);
-  const near = 1 * worldPerMm();
+  const c = compartmentOf(shape, shapes);
+  if (!c) return null;
+  const { me, floor, ceiling, shelves } = c;
   const t = me.top - me.bottom;
-  for (const axis of ['x', 'y'] as const) {
-    const [min, max, oMin, oMax] = axis === 'x' ? (['minX', 'maxX', 'minY', 'maxY'] as const) : (['minY', 'maxY', 'minX', 'maxX'] as const);
-    const standsBy = (o: ClearBox) =>
-      Math.min(me[oMax], o[oMax]) - Math.max(me[oMin], o[oMin]) > TOUCH && o.bottom <= me.bottom + 1 && o.top >= me.top - 1;
-    const lo = others.find((o) => standsBy(o) && Math.abs(o[max] - me[min]) <= near);
-    const hi = others.find((o) => standsBy(o) && Math.abs(o[min] - me[max]) <= near);
-    if (!lo || !hi) continue;
-    const floor = Math.max(lo.bottom, hi.bottom);
-    const ceiling = Math.min(lo.top, hi.top);
-    // The other shelves in this compartment: they cover most of my plan box.
-    const shelves = others.filter(
-      (o) =>
-        o !== lo &&
-        o !== hi &&
-        Math.min(me.maxX, o.maxX) - Math.max(me.minX, o.minX) > (me.maxX - me.minX) / 2 &&
-        Math.min(me.maxY, o.maxY) - Math.max(me.minY, o.minY) > (me.maxY - me.minY) / 2
-    );
-    const above = Math.min(ceiling, ...shelves.filter((o) => o.bottom >= me.top - 1).map((o) => o.bottom));
-    const belowShelf = shelves.filter((o) => o.top <= me.bottom + 1).sort((a, b) => b.bottom - a.bottom)[0];
-    const below = Math.max(floor, ...shelves.filter((o) => o.top <= me.bottom + 1).map((o) => o.top));
-    if (belowShelf) {
-      const step = me.bottom - belowShelf.bottom;
-      if (step > t && me.bottom + step + t <= above) return Math.round(me.bottom + step);
-    }
-    if (above - me.top >= 3 * t) return Math.round((me.top + above) / 2 - t / 2);
-    if (me.bottom - below >= 3 * t) return Math.round((below + me.bottom) / 2 - t / 2);
-    return null;
+  const above = Math.min(ceiling, ...shelves.filter((o) => o.bottom >= me.top - 1).map((o) => o.bottom));
+  const belowShelf = shelves.filter((o) => o.top <= me.bottom + 1).sort((a, b) => b.bottom - a.bottom)[0];
+  const below = Math.max(floor, ...shelves.filter((o) => o.top <= me.bottom + 1).map((o) => o.top));
+  if (belowShelf) {
+    const step = me.bottom - belowShelf.bottom;
+    if (step > t && me.bottom + step + t <= above) return Math.round(me.bottom + step);
   }
+  if (above - me.top >= 3 * t) return Math.round((me.top + above) / 2 - t / 2);
+  if (me.bottom - below >= 3 * t) return Math.round((below + me.bottom) / 2 - t / 2);
   return null;
 }
