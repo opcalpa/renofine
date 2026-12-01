@@ -2276,7 +2276,8 @@
     },
     "3dGrip": {
       "lift": "Arrastra para subir o bajar. Se apoya en lo que haya debajo.",
-      "turn": "Arrastra alrededor para girar. Se fija cada 45°, Mayús = pasos de 15°."
+      "turn": "Arrastra alrededor para girar. Se fija cada 45°, Mayús = pasos de 15°.",
+      "typeSize": "Haz doble clic para escribir medidas exactas"
     }
   },
   "heating": {
@@ -9675,5 +9676,10 @@
     "firmOnly": "Solo la empresa",
     "placeholder": "Escribir a {{name}}",
     "loadFailed": "No se pudo cargar la conversación"
+  },
+  "objectSize": {
+    "width": "An",
+    "depth": "P",
+    "height": "Al"
   }
 }

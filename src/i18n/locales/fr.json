@@ -2276,7 +2276,8 @@
     },
     "3dGrip": {
       "lift": "Faites glisser pour monter ou descendre. Se pose sur ce qui est en dessous.",
-      "turn": "Faites glisser autour pour tourner. S’arrête tous les 45°, Maj = pas de 15°."
+      "turn": "Faites glisser autour pour tourner. S’arrête tous les 45°, Maj = pas de 15°.",
+      "typeSize": "Double-cliquez pour saisir les mesures exactes"
     }
   },
   "heating": {
@@ -9675,5 +9676,10 @@
     "firmOnly": "Entreprise seulement",
     "placeholder": "Écrire à {{name}}",
     "loadFailed": "Impossible de charger la conversation"
+  },
+  "objectSize": {
+    "width": "L",
+    "depth": "P",
+    "height": "H"
   }
 }

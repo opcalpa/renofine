@@ -58,6 +58,7 @@ import { shapeBounds } from '../editor/geometry/bounds';
 import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
+import { hasTypedSize } from '../editor/ObjectSizeFields';
 import { isStairSpec, stairLayout, stairRail, stairSolids } from '../objectLibrary/grammar/stairRules';
 
 interface ThreeDFloorPlanProps {
@@ -199,6 +200,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
       lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under.'),
       turn: t('floormap.3dGrip.turn', 'Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.'),
+      typeSize: t('floormap.3dGrip.typeSize', 'Dubbelklicka för att skriva in exakta mått'),
     }),
     [t]
   );
@@ -522,6 +524,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           words={gripWords}
           lift={!liesOnFloor(singleShape)}
           turn={!!getObjectDef(singleShape)?.wallBehavior.canRotate}
+          sized={hasTypedSize(singleShape)}
         />
       )}
       {/* Several selected: each one's lift arrow lifts them all. */}

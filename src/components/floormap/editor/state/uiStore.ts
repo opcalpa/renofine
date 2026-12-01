@@ -128,6 +128,9 @@ interface EditorUiState {
   wallLengthEditId: string | null;
   /** The face whose length was clicked (the figure stands beside it); null = the centre line. */
   wallLengthEditFace: 'front' | 'back' | null;
+  /** A custom object (a board, your own box) whose measures are typed in place: double-click on its size. */
+  objectSizeEditId: string | null;
+  setObjectSizeEditId: (id: string | null) => void;
   /**
    * Scale calibration awaiting its real-world length: the two points the person
    * clicked on a background image, and the layer they belong to. Set by the
@@ -303,6 +306,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   importPreview: null,
   wallLengthEditId: null,
   wallLengthEditFace: null,
+  objectSizeEditId: null,
+  setObjectSizeEditId: (id) => set({ objectSizeEditId: id }),
   textEditId: null,
   objectGhost: null,
   elevationRequest: null,

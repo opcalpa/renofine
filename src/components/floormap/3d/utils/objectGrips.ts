@@ -192,6 +192,8 @@ export function gripMovesWallEnd(rotationDeg: number, edge: 'left' | 'right', wa
 
 /** The words that name each grip's measure: "Bredd", "Djup", "Höjd", "över golvet". */
 export interface GripWords {
+  /** The hint on a custom object's size: double-click to type it. */
+  typeSize?: string;
   width: string;
   depth: string;
   height: string;

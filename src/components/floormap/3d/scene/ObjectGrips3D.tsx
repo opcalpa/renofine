@@ -21,6 +21,7 @@ import type { SceneObject } from '../utils/sceneObjects';
 import { gripLabel, gripPoints, turnPoint, type GripEdge, type GripWords } from '../utils/objectGrips';
 import { useObjectResize } from '../hooks/useObjectResize';
 import { useObjectTurn } from '../hooks/useObjectTurn';
+import { ObjectSizeFields } from '../../editor/ObjectSizeFields';
 
 interface Props {
   object: SceneObject;
@@ -37,6 +38,8 @@ interface Props {
   lift?: boolean;
   /** A free object turns by a grip behind it on the floor, as in the plan. */
   turn?: boolean;
+  /** Your own board or box: its size stands under the name, and a double-click there types the measures. */
+  sized?: boolean;
 }
 
 const CURSOR: Record<GripEdge, string> = {
@@ -51,10 +54,11 @@ const CURSOR: Record<GripEdge, string> = {
 /** Above the grips and the canvas, below the toolbar and the panels. */
 const Z_RANGE = [15, 5];
 
-export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true, turn = false }: Props) {
+export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true, turn = false, sized = false }: Props) {
   const startResize = useObjectResize();
   const startTurn = useObjectTurn();
   const [turning, setTurning] = useState<number | null>(null);
+  const [typing, setTyping] = useState(false);
   const [active, setActive] = useState<{ edge: GripEdge; mm: number } | null>(null);
   const readout = useCallback((edge: GripEdge | null, mm: number) => setActive(edge ? { edge, mm } : null), []);
   const grips = gripPoints(object, onWall)
@@ -72,9 +76,27 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
       >
         <div
           data-testid="3d-selection-name"
-          className={`pointer-events-none -translate-x-1/2 ${arrow ? '-translate-y-[calc(100%+44px)]' : '-translate-y-[calc(100%+12px)]'} whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 text-blue-600`}
+          className={`pointer-events-none -translate-x-1/2 ${arrow ? '-translate-y-[calc(100%+44px)]' : '-translate-y-[calc(100%+12px)]'} whitespace-nowrap bg-white/85 px-1 text-center text-[11px] leading-4 text-blue-600`}
         >
           {name}
+          {sized && shown === 'all' && !typing && (
+            <div
+              data-testid="3d-selection-size"
+              title={words.typeSize}
+              className="pointer-events-auto cursor-text tabular-nums text-gray-700 hover:underline"
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                setTyping(true);
+              }}
+            >
+              {Math.round(object.width)} × {Math.round(object.depth)} × {Math.round(object.height)} mm
+            </div>
+          )}
+          {typing && (
+            <div className="pointer-events-auto mt-0.5">
+              <ObjectSizeFields id={object.id} onClose={() => setTyping(false)} />
+            </div>
+          )}
         </div>
       </Html>}
       {grips.map((g) => g.edge === 'bottom' ? (

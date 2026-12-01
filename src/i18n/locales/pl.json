@@ -2090,7 +2090,8 @@
     },
     "3dGrip": {
       "lift": "Przeciągnij, aby podnieść lub obniżyć. Opiera się na tym, co stoi pod spodem.",
-      "turn": "Przeciągnij wokół, aby obrócić. Zatrzymuje się co 45°, Shift = kroki 15°."
+      "turn": "Przeciągnij wokół, aby obrócić. Zatrzymuje się co 45°, Shift = kroki 15°.",
+      "typeSize": "Kliknij dwukrotnie, aby wpisać dokładne wymiary"
     }
   },
   "files": {
@@ -8039,5 +8040,10 @@
     "glassWired": "Zbrojone",
     "glassFrosted": "Matowe",
     "glassHint": "Szkło zbrojone ma w sobie cienką siatkę stalową, jak okno wewnętrzne do przedpokoju."
+  },
+  "objectSize": {
+    "width": "S",
+    "depth": "G",
+    "height": "W"
   }
 }

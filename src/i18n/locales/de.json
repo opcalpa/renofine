@@ -2276,7 +2276,8 @@
     },
     "3dGrip": {
       "lift": "Ziehen zum Anheben oder Absenken. Landet auf dem, was darunter steht.",
-      "turn": "Zum Drehen herumziehen. Rastet alle 45° ein, Umschalt = 15°-Schritte."
+      "turn": "Zum Drehen herumziehen. Rastet alle 45° ein, Umschalt = 15°-Schritte.",
+      "typeSize": "Doppelklicken, um genaue Maße einzugeben"
     }
   },
   "heating": {
@@ -9675,5 +9676,10 @@
     "firmOnly": "Nur die Firma",
     "placeholder": "An {{name}} schreiben",
     "loadFailed": "Gespräch konnte nicht geladen werden"
+  },
+  "objectSize": {
+    "width": "B",
+    "depth": "T",
+    "height": "H"
   }
 }

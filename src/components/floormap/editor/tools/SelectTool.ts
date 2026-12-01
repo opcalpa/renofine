@@ -12,6 +12,8 @@ import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
 import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
 import { boardFitUpdates } from '../objects/boardSnap';
+import { hasTypedSize } from '../ObjectSizeFields';
+import { onSizeLabel } from '../objects/sizeLabel';
 import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
@@ -895,6 +897,11 @@ export class SelectTool extends BaseTool {
     }
     if (e.hitShape?.type === 'text') {
       useEditorUiStore.getState().setTextEditId(e.hitShape.id);
+      return;
+    }
+    // On the size written on your own board or box: type the measures right there (Carl 1 dec).
+    if (e.hitShape && hasTypedSize(e.hitShape) && onSizeLabel(e.hitShape, e.world, useFloorMapStore.getState().viewState.zoom || 1)) {
+      useEditorUiStore.getState().setObjectSizeEditId(e.hitShape.id);
       return;
     }
     if (e.hitShape && isSizedObject(e.hitShape)) {

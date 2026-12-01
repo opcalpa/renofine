@@ -43,6 +43,7 @@ import { instructionsOf, MAX_FREE, SIZES } from './instructions/callouts';
 import { holdScratch } from './sync/projectWrites';
 import { PlanTakeoffDialog } from './PlanTakeoffDialog';
 import { WallLengthEditor } from './WallLengthEditor';
+import { ObjectSizeEditor } from './ObjectSizeEditor';
 import { CalibrationEditor } from './CalibrationEditor';
 import { TraceLayerPanel } from './TraceLayerPanel';
 import { ImportStagesPanel } from './ImportStagesPanel';
@@ -801,6 +802,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
       {!bare && <PlanTakeoffDialog isDemo={isDemo} />}
       {!isReadOnly && <FloatingSelectionToolbar />}
       {!isReadOnly && <WallLengthEditor />}
+      {!isReadOnly && <ObjectSizeEditor />}
       {!isReadOnly && <CalibrationEditor />}
       {!isReadOnly && <TraceLayerPanel />}
       {!isReadOnly && <ImportStagesPanel />}

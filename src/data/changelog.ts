@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Skriv in exakta mått på dina skivor",
+    description: "Dubbelklicka på måttet på en skiva eller en egen låda, alltså raden under namnet i planen eller under namnet ovanför saken i 3D. Då kommer tre rutor: bredd, djup och höjd i millimeter. Enter sparar, Esc släpper, och ett Ångra tar tillbaka det. Ett dubbelklick på resten av saken öppnar detaljerna som förut.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-12-01",
     title: "Skivor som passar ihop",
     description: "Släpper du ett hyllplan mellan två gavlar, och det är nästan rätt längd, kapas det så att det går precis från gavel till gavel, i planen och i 3D. Lyfter du en skiva i 3D bredvid en annan skiva, hamnar ovankanten jäms med den andras ovankant och underkanten jäms med den andras underkant. Håll in Cmd så flyttar du fritt. Ett Ångra tar tillbaka både flytten och kapningen.",
     tags: ["Canvas", "3D", "Förbättring"],

@@ -357,15 +357,17 @@ const ObjectShape: React.FC<{
         // Turned more than a quarter (a box against a south wall): turn the
         // text back half a turn so it never reads upside down.
         const turn = ((rotation % 360) + 360) % 360;
+        const font = Math.min(11 / zoom, w / 6);
         return (
           <Text
             rotation={turn > 90 && turn <= 270 ? 180 : 0}
             offsetX={w / 2}
-            offsetY={11 / zoom}
+            // The name on the middle, the size just under it: a double-click on the size types it (sizeLabel).
+            offsetY={font * 0.6}
             width={w}
             align="center"
             text={`${shape.name || def.name}\n${size}`}
-            fontSize={Math.min(11 / zoom, w / 6)}
+            fontSize={font}
             lineHeight={1.2}
             fill={color && isDark(color) ? '#ffffff' : '#4b5563'}
             listening={false}
