@@ -9058,7 +9058,9 @@
     "gaps": {
       "back": "Hinten",
       "left": "Links",
-      "right": "Rechts"
+      "right": "Rechts",
+      "above": "Oben",
+      "below": "Unten"
     },
     "gapsHint": "Von vorne gesehen. Maß eingeben, das Objekt rückt dorthin.",
     "gapsNone": "nichts daneben",
@@ -9110,7 +9112,11 @@
       "dome": "Kuppel",
       "drum": "Trommel",
       "cone": "Kegel"
-    }
+    },
+    "gapBelowLine": "unten {{mm}} mm",
+    "gapAboveLine": "oben {{mm}} mm",
+    "gapsHintVertical": "Von vorne, Fläche zu Fläche: Oben von der Oberkante bis zum Darüberliegenden, Unten von der Unterkante bis zum Darunterliegenden oder zum Boden. Ein Maß eingeben, und das Objekt wird dorthin verschoben.",
+    "fromFloorUnderside": "Unterkante über Boden"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in diesem Raum",

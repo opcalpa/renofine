@@ -70,7 +70,7 @@ export function clearShift(moving: ClearBox, others: ClearBox[], back?: { dx: nu
  * Over or under each other on the plan. A sliver under a millimetre is a touch, not an overlap (Carl 1 dec: a shelf
  * lifted out over the gables it lay tight between could not come down again: the rounding made it overlap them).
  */
-function overOnPlan(a: ClearBox, b: ClearBox): boolean {
+export function overOnPlan(a: ClearBox, b: ClearBox): boolean {
   const sliver = Math.max(TOUCH, worldPerMm());
   return Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > sliver && Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > sliver;
 }

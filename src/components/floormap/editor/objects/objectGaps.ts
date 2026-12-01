@@ -12,7 +12,8 @@
 
 import type { FloorMapShape } from '../../types';
 import { worldPerMm } from '../core/units';
-import { objectPlacement, wallHalfThicknessMM, worldFromWallRelative, type Point } from './objectModel';
+import { liesOnFloor, objectPlacement, wallHalfThicknessMM, worldFromWallRelative, type Point } from './objectModel';
+import { clearanceOthers, clearBoxOf, overOnPlan } from './objectClearance';
 import { freeGapsWorld, wallGapAround, wallGapTargets, type GapTarget, type WorldDir } from './objectSnap';
 
 export type GapSide = 'back' | 'left' | 'right';
@@ -115,4 +116,32 @@ export function moveForGap(shape: FloorMapShape, side: GapSide, mm: number, shap
   const shift = (current - mm) * worldPerMm();
   const u = UNIT[dirs[side]];
   return { center: { x: center.x + u.x * shift, y: center.y + u.y * shift }, rotation, wallRelative: null };
+}
+
+/**
+ * Over and under (Carl 1 dec: "Avstånd ... men inte vertikalt? ... aldrig mitten av ett hyllplan man kan förhålla sig
+ * till, utan antingen dess underkant eller överkant"): always face to face, never from the middle. Under is from the
+ * underside down to the top of what is under it, or the floor; over is from the top up to the underside of what is
+ * over it (null when nothing is). Millimetres.
+ */
+export function verticalGaps(shape: FloorMapShape, shapes: FloorMapShape[]): { below: number; above: number | null } | null {
+  const me = clearBoxOf(shape);
+  if (!me || liesOnFloor(shape)) return null;
+  const others = clearanceOthers(shape, shapes).filter((o) => overOnPlan(me, o));
+  const floor = Math.max(0, ...others.filter((o) => o.top <= me.bottom + 1).map((o) => o.top));
+  const over = others.filter((o) => o.bottom >= me.top - 1).map((o) => o.bottom);
+  return { below: me.bottom - floor, above: over.length ? Math.min(...over) - me.top : null };
+}
+
+/** The underside (mm) that makes the gap on `side` measure `mm`, kept within what is over and under it. */
+export function bottomForGap(shape: FloorMapShape, side: 'above' | 'below', mm: number, shapes: FloorMapShape[]): number | null {
+  const me = clearBoxOf(shape);
+  const gaps = verticalGaps(shape, shapes);
+  if (!me || !gaps) return null;
+  const height = me.top - me.bottom;
+  const floor = me.bottom - gaps.below;
+  const ceiling = gaps.above === null ? null : me.top + gaps.above;
+  if (side === 'above' && ceiling === null) return null;
+  const want = side === 'below' ? floor + mm : ceiling! - mm - height;
+  return Math.round(Math.max(floor, ceiling === null ? want : Math.min(ceiling - height, want)));
 }

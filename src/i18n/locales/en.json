@@ -10297,7 +10297,7 @@
     "stairWidth": "Width",
     "stairStorey": "Floor to floor",
     "handleValue": "handle {{style}}",
-    "fromFloorShort": "{{mm}} above floor",
+    "fromFloorShort": "underside {{mm}} from floor",
     "planned": "planned",
     "commentsRow": "Comments",
     "needsAccount": "needs an account",
@@ -10375,7 +10375,8 @@
       "back": "Back",
       "left": "Left",
       "right": "Right",
-      "below": "Below"
+      "below": "Below",
+      "above": "Above"
     },
     "gapToLine": "{{side}} {{mm}} mm to {{target}}",
     "gapTo": {
@@ -10435,7 +10436,11 @@
       "dome": "Dome",
       "drum": "Drum",
       "cone": "Cone"
-    }
+    },
+    "gapBelowLine": "below {{mm}} mm",
+    "gapAboveLine": "above {{mm}} mm",
+    "gapsHintVertical": "Seen from the front, surface to surface: Above from the top up to what is over it, Below from the underside down to what is under it or the floor. Type a measure and the object moves there.",
+    "fromFloorUnderside": "Underside from floor"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

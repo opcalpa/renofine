@@ -9058,7 +9058,9 @@
     "gaps": {
       "back": "Arrière",
       "left": "Gauche",
-      "right": "Droite"
+      "right": "Droite",
+      "above": "Au-dessus",
+      "below": "En dessous"
     },
     "gapsHint": "Vu de face. Saisissez une distance et l’objet s’y déplace.",
     "gapsNone": "rien à côté",
@@ -9110,7 +9112,11 @@
       "dome": "Dôme",
       "drum": "Tambour",
       "cone": "Cône"
-    }
+    },
+    "gapBelowLine": "en dessous {{mm}} mm",
+    "gapAboveLine": "au-dessus {{mm}} mm",
+    "gapsHintVertical": "Vu de face, de surface à surface : Au-dessus depuis le dessus jusqu’à ce qui est au-dessus, En dessous depuis le dessous jusqu’à ce qui est en dessous ou le sol. Saisissez une cote et l’objet s’y déplace.",
+    "fromFloorUnderside": "Dessous depuis le sol"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm dans cette pièce",

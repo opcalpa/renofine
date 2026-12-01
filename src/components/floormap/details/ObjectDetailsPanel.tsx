@@ -53,7 +53,7 @@ import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
-import { moveForGap, objectGaps, type GapSide, objectGapTargets } from '../editor/objects/objectGaps';
+import { bottomForGap, moveForGap, objectGaps, type GapSide, objectGapTargets, verticalGaps } from '../editor/objects/objectGaps';
 import { SwitchLinksRow } from './SwitchLinksRow';
 import { HostRow, hostLabel } from './HostRow';
 import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/objectHost';
@@ -194,6 +194,7 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const gaps = useMemo(() => objectGaps(shape, shapes, planId), [shape, shapes, planId]);
   const targets = useMemo(() => objectGapTargets(shape, shapes), [shape, shapes]);
+  const vertical = useMemo(() => verticalGaps(shape, shapes), [shape, shapes]);
   const hosted = useMemo(() => hostGaps(shape, shapes), [shape, shapes]);
   if (hosted) return <HostGapsRow shape={shape} hosted={hosted} disabled={disabled} open={open} onToggle={onToggle} />;
   if (!gaps) return null;
@@ -218,6 +219,19 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
         )
         .join(' · ')
     : t('objectDetails.gapsNone', 'inget intill');
+  // Over and under, face to face: from the top up, from the underside down (Carl 1 dec).
+  const upDown = [
+    vertical && vertical.below > 0.5 ? t('objectDetails.gapBelowLine', 'under {{mm}} mm', { mm: mmText(vertical.below) }) : null,
+    vertical?.above != null ? t('objectDetails.gapAboveLine', 'över {{mm}} mm', { mm: mmText(vertical.above) }) : null,
+  ].filter(Boolean);
+  const shownSummary = said.length || !upDown.length ? [summary, ...upDown].join(' · ') : upDown.join(' · ');
+  const setVertical = (side: 'above' | 'below', mm: number) => {
+    const all = useFloorMapStore.getState().shapes;
+    const current = all.find((x) => x.id === shape.id);
+    const bottom = current ? bottomForGap(current, side, mm, all) : null;
+    const updates = current && bottom !== null ? objectSizeUpdates(current, { bottom }, all) : null;
+    if (updates) execute('shape.update', { id: shape.id, updates });
+  };
   const setGap = (side: GapSide, mm: number) => {
     const s = useFloorMapStore.getState();
     const move = moveForGap(shape, side, mm, s.shapes, s.currentPlanId);
@@ -227,7 +241,7 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
     <Row
       id="object-gaps"
       label={t('objectDetails.gapsTitle', 'Avstånd')}
-      value={summary}
+      value={shownSummary}
       open={open}
       onToggle={onToggle}
     >
@@ -235,8 +249,18 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
         {order.map((side) => (
           <MmField key={side} label={label(side)} value={gaps[side]} min={0} disabled={disabled} testId={`object-gap-${side}`} onCommit={(mm) => setGap(side, mm)} />
         ))}
+        {vertical?.above != null && (
+          <MmField label={t('objectDetails.gaps.above', 'Över')} value={vertical.above} min={0} disabled={disabled} testId="object-gap-above" onCommit={(mm) => setVertical('above', mm)} />
+        )}
+        {vertical && (
+          <MmField label={t('objectDetails.gaps.below', 'Under')} value={vertical.below} min={0} disabled={disabled} testId="object-gap-below" onCommit={(mm) => setVertical('below', mm)} />
+        )}
       </div>
-      <p className="mt-2 text-[11px] text-gray-400">{t('objectDetails.gapsHint', 'Sett framifrån. Skriv ett mått så flyttas objektet dit.')}</p>
+      <p className="mt-2 text-[11px] text-gray-400">
+        {vertical
+          ? t('objectDetails.gapsHintVertical', 'Sett framifrån, från yta till yta: Över från överkanten till det ovanför, Under från underkanten till det under eller golvet. Skriv ett mått så flyttas objektet dit.')
+          : t('objectDetails.gapsHint', 'Sett framifrån. Skriv ett mått så flyttas objektet dit.')}
+      </p>
     </Row>
   );
 };
@@ -284,7 +308,7 @@ const HostGapsRow = ({
         {order.map((side) => (
           <MmField key={side} label={label(side)} value={gaps[side]} min={0} disabled={disabled} testId={`object-gap-${side}`} onCommit={(mm) => setGap(side, mm)} />
         ))}
-        <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={fromFloor} min={0} disabled={disabled} testId="object-gap-floor" onCommit={setFromFloor} />
+        <MmField label={t('objectDetails.fromFloorUnderside', 'Underkant från golv')} value={fromFloor} min={0} disabled={disabled} testId="object-gap-floor" onCommit={setFromFloor} />
       </div>
       <p className="mt-2 text-[11px] text-gray-400">
         {t('objectDetails.gapsInHostHint', 'Mätt mot {{host}}, sett framifrån. Skriv ett mått så flyttas objektet dit.', { host: hostLabel(hosted.host, t) })}
@@ -611,7 +635,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             <MmField label={isStair ? t('objectDetails.stairStorey', 'Golv till golv') : t('objectDetails.height', 'Höjd')} value={size.height} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
             {/* A ceiling object hangs from the ceiling: no height above the floor of its own, a pendant its rod. */}
             {!onCeiling ? (
-              <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
+              <MmField label={t('objectDetails.fromFloorUnderside', 'Underkant från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
             ) : def?.id === 'ceiling_lamp' || def?.id === 'pendant_lamp' ? (
               <MmField
                 label={t('objectDetails.pendant', 'Pendellängd')}

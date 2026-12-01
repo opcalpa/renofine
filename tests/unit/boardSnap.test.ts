@@ -119,3 +119,22 @@ test('"Fördela jämnt" on stacked shelves: ends stay, openings equal whatever t
   // Side by side, not stacked: not this rule.
   assert.equal(stackSpacing([left, right], [left, right]), null);
 });
+
+import { bottomForGap, verticalGaps } from '@/components/floormap/editor/objects/objectGaps';
+
+test('Avstånd over and under: face to face, from the top up and the underside down; a typed gap moves it', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  const low = object('a', 'custom_box', 418, 800, 400, 20, 100);
+  const mid = object('b', 'custom_box', 418, 800, 400, 20, 313);
+  const top = object('c', 'custom_box', 418, 800, 400, 20, 700);
+  const all = [low, mid, top];
+  // Under: 313 − (100 + 20) = 193; over: 700 − 333 = 367.
+  assert.deepEqual(verticalGaps(mid, all), { below: 193, above: 367 });
+  assert.deepEqual(verticalGaps(low, all), { below: 100, above: 193 });
+  assert.equal(verticalGaps(top, all)!.above, null);
+  // 300 under puts its underside at 420; 300 over puts its top at 400.
+  assert.equal(bottomForGap(mid, 'below', 300, all), 420);
+  assert.equal(bottomForGap(mid, 'above', 300, all), 380);
+  // Never through the shelf above.
+  assert.equal(bottomForGap(mid, 'below', 900, all), 680);
+});

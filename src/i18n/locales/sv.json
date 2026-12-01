@@ -10297,7 +10297,7 @@
     "stairWidth": "Bredd",
     "stairStorey": "Golv till golv",
     "handleValue": "handtag {{style}}",
-    "fromFloorShort": "{{mm}} från golv",
+    "fromFloorShort": "underkant {{mm}} från golv",
     "planned": "planerad",
     "commentsRow": "Kommentarer",
     "needsAccount": "kräver konto",
@@ -10375,7 +10375,8 @@
       "back": "Bak",
       "left": "Vänster",
       "right": "Höger",
-      "below": "Under"
+      "below": "Under",
+      "above": "Över"
     },
     "gapToLine": "{{side}} {{mm}} mm till {{target}}",
     "gapTo": {
@@ -10435,7 +10436,11 @@
       "dome": "Kupol",
       "drum": "Trumma",
       "cone": "Kon"
-    }
+    },
+    "gapBelowLine": "under {{mm}} mm",
+    "gapAboveLine": "över {{mm}} mm",
+    "gapsHintVertical": "Sett framifrån, från yta till yta: Över från överkanten till det ovanför, Under från underkanten till det under eller golvet. Skriv ett mått så flyttas objektet dit.",
+    "fromFloorUnderside": "Underkant från golv"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

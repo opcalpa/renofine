@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Avstånd uppåt och nedåt, från yta till yta",
+    description: "Under Avstånd i Detaljer finns nu Över och Under. Över mäts från sakens överkant till det som sitter ovanför, Under från underkanten till det under eller golvet, aldrig från mitten. Skriv ett mått så flyttas saken dit. Höjden från golvet heter nu Underkant från golv, så det syns vad den mäter. Lyftet i 3D går dessutom i hela centimeter.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-12-01",
     title: "Måla om hela köket på en gång",
     description: "Byter du kulör på ett köksskåp frågar planeraren om alla köksfronter i rummet ska få samma: underskåp, överskåp, högskåp, en diskmaskin med lucka och en integrerad kyl eller frys. En fristående kyl och ugnen behåller sin egen yta. Välj… låter dig bocka ur det som inte ska med.",
     tags: ["Canvas", "3D", "Förbättring"],

@@ -9058,7 +9058,9 @@
     "gaps": {
       "back": "Detrás",
       "left": "Izquierda",
-      "right": "Derecha"
+      "right": "Derecha",
+      "above": "Arriba",
+      "below": "Abajo"
     },
     "gapsHint": "Visto de frente. Escribe una distancia y el objeto se mueve allí.",
     "gapsNone": "nada al lado",
@@ -9110,7 +9112,11 @@
       "dome": "Cúpula",
       "drum": "Tambor",
       "cone": "Cono"
-    }
+    },
+    "gapBelowLine": "abajo {{mm}} mm",
+    "gapAboveLine": "arriba {{mm}} mm",
+    "gapsHintVertical": "Visto de frente, de superficie a superficie: Arriba desde el canto superior hasta lo que hay encima, Abajo desde el canto inferior hasta lo que hay debajo o el suelo. Escribe una medida y el objeto se mueve allí.",
+    "fromFloorUnderside": "Canto inferior desde el suelo"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm en esta estancia",
