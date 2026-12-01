@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Allt tar stopp, och i 3D ser du var det hamnar",
+    description: "En möbel eller skiva som du flyttar stannar mot det den möter: skåp, andra skivor och väggar, i planen och i 3D. Den går aldrig igenom och hoppar aldrig över till andra sidan. Lyftpilen stannar under det som står ovanför och på det som står under, och piltangenterna stannar också. När du drar i 3D lyser sidan som saken kommer att lägga sig mot blå innan du släpper, och den väljer det du drar mot. Håll in Cmd så flyttar du fritt.",
+    tags: ["Canvas", "3D", "Förbättring"],
+  },
+  {
+    date: "2026-12-01",
     title: "Skriv in exakta mått på dina skivor",
     description: "Dubbelklicka på måttet på en skiva eller en egen låda, alltså raden under namnet i planen eller under namnet ovanför saken i 3D. Då kommer tre rutor: bredd, djup och höjd i millimeter. Enter sparar, Esc släpper, och ett Ångra tar tillbaka det. Ett dubbelklick på resten av saken öppnar detaljerna som förut.",
     tags: ["Canvas", "3D", "Förbättring"],

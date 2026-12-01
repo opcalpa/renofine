@@ -60,6 +60,7 @@ import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
 import { hasTypedSize } from '../editor/ObjectSizeFields';
 import { keepClear } from '../editor/objects/objectClearance';
+import { SnapFaces3D } from './scene/SnapFaces3D';
 import { isStairSpec, stairLayout, stairRail, stairSolids } from '../objectLibrary/grammar/stairRules';
 
 interface ThreeDFloorPlanProps {
@@ -545,6 +546,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
             />
           ))}
 
+      <SnapFaces3D />
       {/* Täcksidor on the free ends of the kitchen runs, as the wall view draws them */}
       <EndPanelMeshes objects={objects} planId={planId} />
 

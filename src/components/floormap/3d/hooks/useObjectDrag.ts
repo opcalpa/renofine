@@ -41,6 +41,7 @@ import { objectSize } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
 import { keepClear } from '../../editor/objects/objectClearance';
+import { useSnapFaces3D } from '../scene/SnapFaces3D';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
 const CAPTURE_MM = 150;
@@ -67,7 +68,7 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
 }
 
 /** One step of a standing object's drag: the plan's wall magnet and edge snap. */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, skip: ReadonlySet<string>): boolean {
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, skip: ReadonlySet<string>, hand?: { x: number; y: number }): boolean {
   const store = useFloorMapStore.getState();
   const def = getObjectDef(shape);
   if (!def) return attached;
@@ -92,10 +93,14 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
       const placed = worldFromWallRelative(wallRelative, wall);
       if (placed) ({ center, rotation } = placed);
     }
+    useSnapFaces3D.getState().set([]);
     execute('object.moveTo', { id: shape.id, center, rotation, wallRelative });
     return true;
   }
-  const at = free ? target : snapFreeObject(shape, target, store.shapes, store.currentPlanId, mmToWorld(EDGE_SNAP_MM)).center;
+  const snap = free ? null : snapFreeObject(shape, target, store.shapes, store.currentPlanId, mmToWorld(EDGE_SNAP_MM), hand);
+  // The face it will lie against lights up while the hand is down (domen 1 dec).
+  useSnapFaces3D.getState().set(snap?.faces ?? []);
+  const at = snap ? snap.center : target;
   execute('object.moveTo', { id: shape.id, center: free ? at : keepClear(shape, at, store.shapes, skip), rotation: shape.rotation ?? 0, wallRelative: null });
   return false;
 }
@@ -178,6 +183,8 @@ export function useObjectDrag(readOnly: boolean) {
       let started = false;
       let dragId = id;
       let attached = !!shape.wallRelative?.wallId;
+      let lastTarget: { x: number; y: number } | null = null;
+      let hand: { x: number; y: number } | undefined;
       sceneGesture.objectDragging = true;
 
       const onMove = (ev: PointerEvent) => {
@@ -207,7 +214,12 @@ export function useObjectDrag(readOnly: boolean) {
           const alongMm = ((p.x * ppm - wallF.x1) * wallF.ux + (p.z * ppm - wallF.y1) * wallF.uy) / ppm;
           moveAlongWall(current, current.wallRelative ?? hung.rel, hung.wall, alongMm + alongOffset, free);
         } else {
-          attached = moveStanding(current, { x: p.x * ppm + offset.x, y: p.z * ppm + offset.y }, attached, free, new Set(group.map((g) => g.id)));
+          const target = { x: p.x * ppm + offset.x, y: p.z * ppm + offset.y };
+          // The way the hand went since the last step: the snap pulls toward that, never back.
+          const moved = lastTarget ? { x: target.x - lastTarget.x, y: target.y - lastTarget.y } : undefined;
+          if (moved && Math.hypot(moved.x, moved.y) > 0.01) hand = moved;
+          lastTarget = target;
+          attached = moveStanding(current, target, attached, free, new Set(group.map((g) => g.id)), hand);
         }
         if (group.length) {
           const state = useFloorMapStore.getState();
@@ -225,6 +237,7 @@ export function useObjectDrag(readOnly: boolean) {
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
         sceneGesture.objectDragging = false;
+        useSnapFaces3D.getState().set([]);
         if (started) {
           // A board let go between two boards fills the gap (a shelf between its gables).
           const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;

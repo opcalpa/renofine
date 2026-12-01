@@ -390,6 +390,19 @@ export interface Box {
 }
 
 /**
+ * The face a free object snapped to (plan world units across, mm up): on `axis` at `at`, running `from`..`to` across,
+ * `bottom`..`top` high. 3D lights it while the hand is still down, so you see what it will lie against.
+ */
+export interface SnapFace {
+  axis: 'x' | 'y';
+  at: number;
+  from: number;
+  to: number;
+  bottom: number;
+  top: number;
+}
+
+/**
  * Would `a` shifted by (dx, dy) stand inside `b`? A snap never puts a thing in another (Carl 1 dec: a board beside a
  * cupboard went into its side; "dom ska bara ligga mot varandra"). Over or under it is no clash: a shelf over a base unit.
  */
@@ -494,11 +507,15 @@ export function snapFreeObject(
   center: Point,
   shapes: FloorMapShape[],
   planId: string | null,
-  thresholdWorld: number
-): { center: Point; guides: SnapGuideLine[] } {
+  thresholdWorld: number,
+  /** The way the hand is going (3D): it snaps to what it moves toward, not to what lies behind it. */
+  dir?: Point
+): { center: Point; guides: SnapGuideLine[]; faces: SnapFace[] } {
   const box = boxAt(shape, center);
-  if (!box) return { center, guides: [] };
+  if (!box) return { center, guides: [], faces: [] };
   const others = nearbyBoxes(shape, shapes, planId);
+  const faces: SnapFace[] = [];
+  const dirLen = dir ? Math.hypot(dir.x, dir.y) : 0;
 
   // Per axis, the smallest shift that puts one of our edges on one of theirs,
   // among boxes that overlap us on the other axis (beside us, not far away).
@@ -507,23 +524,42 @@ export function snapFreeObject(
     const [min, max, oMin, oMax] = axis === 'x' ? ['minX', 'maxX', 'minY', 'maxY'] as const : ['minY', 'maxY', 'minX', 'maxX'] as const;
     let best = 0;
     let bestD = thresholdWorld;
+    let bestFace: SnapFace | null = null;
+    const along = dir && dirLen > 0 ? (axis === 'x' ? dir.x : dir.y) / dirLen : 0;
     for (const o of others) {
       if (o.facesOn && o.facesOn !== axis) continue;
       if (o[oMax] < box[oMin] - near || o[oMin] > box[oMax] + near) continue;
       for (const mine of [box[min], box[max]]) {
         for (const theirs of [o[min], o[max]]) {
+          const faceToFace = (mine === box[min]) !== (theirs === o[min]);
           // Against a wall only face to face: the same-side pair would put
           // the object inside the wall. Objects also line up front to front.
-          if (o.facesOn && (mine === box[min]) === (theirs === o[min])) continue;
+          if (o.facesOn && !faceToFace) continue;
+          if (faceToFace) {
+            // Only what it can lie against: something in the same height (a shelf above passes over).
+            if (box.bottom != null && box.top != null && o.bottom != null && o.top != null && Math.min(box.top, o.top) - Math.max(box.bottom, o.bottom) <= 1) continue;
+            // Toward the hand: a face behind the way it is going does not pull it back (3D).
+            const ahead = mine === box[max] ? 1 : -1;
+            if (along * ahead < -0.3) continue;
+          }
           const d = theirs - mine;
           if (insideAfter(box, o, axis === 'x' ? d : 0, axis === 'y' ? d : 0)) continue;
           if (Math.abs(d) < bestD) {
             bestD = Math.abs(d);
             best = d;
+            bestFace = {
+              axis,
+              at: theirs,
+              from: Math.max(o[oMin], box[oMin]),
+              to: Math.min(o[oMax], box[oMax]),
+              bottom: o.bottom ?? 0,
+              top: o.top ?? box.top ?? 0,
+            };
           }
         }
       }
     }
+    if (bestFace) faces.push(bestFace);
     return best;
   };
   const dx = shiftFor('x');
@@ -570,6 +606,7 @@ export function snapFreeObject(
   return {
     center: snapped,
     guides: [...keep(byDir[0], byDir[1]), ...keep(byDir[2], byDir[3])].filter((g): g is SnapGuideLine => !!g),
+    faces,
   };
 }
 

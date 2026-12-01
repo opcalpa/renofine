@@ -56,6 +56,7 @@ test('3D: en skiva som dras mot en annan skiva tar stopp mot den', async ({ page
     await page.mouse.move(box.x + from.x + p.x - o.x, box.y + from.y + p.y - o.y);
     const n = await call<Size>(page, 'sizeOf', ids.board);
     gaps.push(Math.round(n.x - 9 - cabRight));
+    if (process.env.SHOTS && mm === 340) await page.screenshot({ path: `${process.env.SHOTS}/snap-face.png` });
   }
   await page.mouse.up();
   // It came up to the side and stopped there: never inside, and at the end against it.
