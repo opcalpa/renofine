@@ -119,18 +119,19 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
   await page.getByTestId('row-object-look-toggle').click();
   await page.getByTestId('object-paint-presets').click();
   await page.getByTestId('object-paint-mörkgrön').click();
-  await expect(offer).toContainText('Samma kulör på 1 till underskåp i Kök?');
+  await expect(offer).toContainText('Samma kulör på 1 till köksfronter i Kök?');
   if (process.env.SHOT) await page.getByTestId('object-details-panel').screenshot({ path: process.env.SHOT });
   await page.getByTestId('sibling-offer-yes').click();
   await expect.poll(async () => new Set(await cabinets()).size).toBe(1);
 
+  // Carl 1 dec: a cabinet's colour reaches every kitchen front in the room, so the question names them.
   // 4. A code asks once; adding the make to that code does not ask again, both cabinets get it (panels, fynd 4).
   const brands = () =>
     page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => (s as { name?: string }).name === 'Underskåp').map((s) => ((s as { metadata?: { paint?: { brand?: string } } }).metadata?.paint?.brand ?? null)));
   const code = page.getByPlaceholder('NCS S 0502-Y, RAL 9010, #e8e4da');
   await code.fill('NCS S 0502-Y');
   await code.press('Enter');
-  await expect(offer).toContainText('Samma kulör på 1 till underskåp i Kök?');
+  await expect(offer).toContainText('Samma kulör på 1 till köksfronter i Kök?');
   await page.getByTestId('sibling-offer-yes').click();
   await page.getByText('Fabrikat, produkt').click();
   const brand = page.getByPlaceholder('Alcro, Beckers…');

@@ -99,7 +99,8 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   await page.mouse.dblclick(inRoom.x, inRoom.y);
   await expect(page.getByTestId('room-floor-panel')).toBeVisible();
   await page.getByTestId('row-room-wall-paint-toggle').click();
-  const recent = page.getByTestId('room-wall-paint-recent');
+  // The demo's Kök brings its own wall paint when the room is named, so pick ours by its exact words.
+  const recent = page.getByTestId('room-wall-paint-recent').filter({ hasText: /^NCS S 0502-Y · Alcro$/ });
   await expect(recent).toHaveText('NCS S 0502-Y · Alcro');
   await recent.click();
   await expect.poll(() => roomOf(page)).toEqual({ hex: '#f4f3ef', paint: { code: 'NCS S 0502-Y', brand: 'Alcro' } });
