@@ -56,3 +56,17 @@ test('lifted beside a gable, the top lines up with its top, and the underside wi
   // Far away on the plan: no pull.
   assert.equal(alignedBottom(1960, 18, box(40, 80, 0, 18), [gable], 15, 60), 1960);
 });
+
+import { flatOnWall, snapFreeObject } from '@/components/floormap/editor/objects/objectSnap';
+
+test('a board beside a cupboard snaps against its side, never into it (Carl 1 dec)', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  // A cupboard 600 wide (x 0..600 mm); a board 18 thick standing on edge, its left face 10 mm into the cupboard.
+  const cupboard = object('c', 'furniture_armchair', 300, 600, 600, 900);
+  const board = object('b', 'custom_box', 599, 18, 600, 900);
+  const { center } = snapFreeObject(board, { x: 59.9, y: 0 }, [cupboard, board], 'p', 6);
+  const left = center.x * 10 - 9;
+  assert.equal(Math.round(left), 600);
+  // On a wall, a board is no socket: it meets what stands there.
+  assert.equal(flatOnWall(board, { depth: 18 } as never), false);
+});

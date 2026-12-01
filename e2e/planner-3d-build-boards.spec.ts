@@ -139,7 +139,13 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   const z = (await call<Size>(page, 'sizeOf', ids.seat))!;
   // The camera may still be easing after the click: wait until the grip stands still.
   let g = (await turn.boundingBox())!;
-  await expect.poll(async () => { const n = (await turn.boundingBox())!; const still = Math.abs(n.x - g.x) < 0.5 && Math.abs(n.y - g.y) < 0.5; g = n; return still; }, { intervals: [150] }).toBe(true);
+  let stillFor = 0;
+  await expect.poll(async () => {
+    const n = (await turn.boundingBox())!;
+    stillFor = Math.abs(n.x - g.x) < 0.5 && Math.abs(n.y - g.y) < 0.5 ? stillFor + 1 : 0;
+    g = n;
+    return stillFor;
+  }, { intervals: [200], timeout: 15000 }).toBeGreaterThanOrEqual(5);
   const gx = g.x + g.width / 2, gy = g.y + g.height / 2;
   const turnGrip = await page.evaluate((id) => (window as unknown as { __rf3dScene: { turnOf?: (i: string) => number[] } }).__rf3dScene.turnOf?.(id) ?? null, ids.seat);
   const dx = turnGrip![0] - z.x, dz = turnGrip![2] - z.z;

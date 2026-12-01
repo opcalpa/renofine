@@ -15,6 +15,8 @@
 import { FloorMapShape } from '../../types';
 import { SnapGuideLine } from '../state/uiStore';
 import { worldPerMm } from '../core/units';
+import { objectSize } from './objectSize';
+import { isBoardId } from '../../objectLibrary/boards';
 import { isBoundary } from '../../utils/wallKind';
 import { housingUnits } from './housing';
 import {
@@ -71,6 +73,8 @@ const FLAT_ON_WALL_MM = 50;
 export function flatOnWall(shape: FloorMapShape | undefined, rel: WallRel | undefined): boolean {
   const c = shape?.objectCategory as string | undefined;
   if (c === 'electrical_outlet' || c === 'electrical_switch') return true;
+  // A board is thin but stands like a unit: it meets the cupboard beside it, never passes into it (Carl 1 dec).
+  if (isBoardId(shape?.metadata?.unifiedObjectId as string | undefined)) return false;
   return !!rel && rel.depth <= FLAT_ON_WALL_MM;
 }
 
@@ -380,6 +384,22 @@ export interface Box {
   maxY: number;
   /** A wall's faces only count across its thickness — its ends are not edges to line up with. */
   facesOn?: 'x' | 'y';
+  /** Underside and top in mm; a wall stands from floor to ceiling. */
+  bottom?: number;
+  top?: number;
+}
+
+/**
+ * Would `a` shifted by (dx, dy) stand inside `b`? A snap never puts a thing in another (Carl 1 dec: a board beside a
+ * cupboard went into its side; "dom ska bara ligga mot varandra"). Over or under it is no clash: a shelf over a base unit.
+ */
+function insideAfter(a: Box, b: Box, dx: number, dy: number): boolean {
+  const TOUCH = 0.01;
+  const across =
+    Math.min(a.maxX + dx, b.maxX) - Math.max(a.minX + dx, b.minX) > TOUCH && Math.min(a.maxY + dy, b.maxY) - Math.max(a.minY + dy, b.minY) > TOUCH;
+  if (!across) return false;
+  if (a.bottom == null || a.top == null || b.bottom == null || b.top == null) return true;
+  return Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom) > 1;
 }
 
 function boxAt(shape: FloorMapShape, center: Point): Box | null {
@@ -390,7 +410,9 @@ function boxAt(shape: FloorMapShape, center: Point): Box | null {
   const sin = Math.abs(Math.sin(rad));
   const hw = (fp.w * cos + fp.d * sin) / 2;
   const hh = (fp.w * sin + fp.d * cos) / 2;
-  return { minX: center.x - hw, minY: center.y - hh, maxX: center.x + hw, maxY: center.y + hh };
+  const size = objectSize(shape);
+  const up = size?.height != null ? { bottom: size.bottom, top: size.bottom + size.height } : {};
+  return { minX: center.x - hw, minY: center.y - hh, maxX: center.x + hw, maxY: center.y + hh, ...up };
 }
 
 /** Wall faces as axis-aligned boxes (only near-axis walls; a slanted wall has no clean face to snap to). */
@@ -494,6 +516,7 @@ export function snapFreeObject(
           // the object inside the wall. Objects also line up front to front.
           if (o.facesOn && (mine === box[min]) === (theirs === o[min])) continue;
           const d = theirs - mine;
+          if (insideAfter(box, o, axis === 'x' ? d : 0, axis === 'y' ? d : 0)) continue;
           if (Math.abs(d) < bestD) {
             bestD = Math.abs(d);
             best = d;
