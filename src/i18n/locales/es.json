@@ -9478,7 +9478,9 @@
     "stand": "Poner de canto",
     "layDown": "Tumbar",
     "standTitle": "Pon el tablero de canto, como un lateral o un zócalo. Largo, ancho y grosor no cambian.",
-    "layDownTitle": "Tumba el tablero. Largo, ancho y grosor no cambian."
+    "layDownTitle": "Tumba el tablero. Largo, ancho y grosor no cambian.",
+    "shelfBetween": "Estante entre",
+    "shelfBetweenTitle": "Añadir un estante que encaja entre los tableros: {{mm}} mm de largo, tan profundo y grueso como ellos. Súbelo o bájalo con la flecha de arriba."
   },
   "spots": {
     "row": "Focos",

@@ -73,6 +73,7 @@ import { pointInPolygon } from '../utils/roomItemLink';
 import { getObjectDef } from './objects/objectModel';
 import { ObjectInputs } from './objects/ObjectInputs';
 import { BoardStandButton } from './objects/BoardStandButton';
+import { ShelfBetweenButton } from './objects/ShelfBetweenButton';
 import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { RoomTakeoffAction } from './RoomTakeoffAction';
@@ -461,6 +462,7 @@ export const FloatingSelectionToolbar = () => {
           {groupLeader && <GroupNameInput leader={groupLeader} />}
           <SelectionDetailsButton selected={selected} />
           {selected.length === 2 && <MergeRoomsAction rooms={selected} />}
+          <ShelfBetweenButton selected={selected} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" />
           {alignMenu}
         </>
       )}

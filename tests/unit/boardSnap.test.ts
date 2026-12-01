@@ -70,3 +70,17 @@ test('a board beside a cupboard snaps against its side, never into it (Carl 1 de
   // On a wall, a board is no socket: it meets what stands there.
   assert.equal(flatOnWall(board, { depth: 18 } as never), false);
 });
+
+import { shelfBetween } from '@/components/floormap/editor/objects/boardSnap';
+
+test('"Hyllplan mellan": two gables 800 apart give a shelf 800 long, as deep and thick as they, halfway up', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  const left = object('l', 'custom_box', 9, 18, 400, 2000);
+  const right = object('r', 'custom_box', 827, 18, 400, 2000);
+  const s = shelfBetween(left, right)!;
+  assert.deepEqual([s.lengthMM, s.depthMM, s.thicknessMM, s.bottomMM, s.rotation], [800, 400, 18, 991, 0]);
+  assert.equal(Math.round(s.center.x * 10), 418);
+  // Touching, or a chair: no shelf.
+  assert.equal(shelfBetween(left, object('t', 'custom_box', 27, 18, 400, 2000)), null);
+  assert.equal(shelfBetween(left, object('c', 'furniture_armchair', 827, 18, 400, 2000)), null);
+});

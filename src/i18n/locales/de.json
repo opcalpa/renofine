@@ -9478,7 +9478,9 @@
     "stand": "Hochkant stellen",
     "layDown": "Hinlegen",
     "standTitle": "Die Platte hochkant stellen, als Seite oder Sockel. Länge, Breite und Stärke bleiben gleich.",
-    "layDownTitle": "Die Platte hinlegen. Länge, Breite und Stärke bleiben gleich."
+    "layDownTitle": "Die Platte hinlegen. Länge, Breite und Stärke bleiben gleich.",
+    "shelfBetween": "Fachboden dazwischen",
+    "shelfBetweenTitle": "Einen Fachboden einsetzen, der zwischen die Platten passt: {{mm}} mm lang, so tief und dick wie sie. Mit dem Pfeil darüber hoch- oder runterschieben."
   },
   "spots": {
     "row": "Spots",

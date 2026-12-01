@@ -107,3 +107,50 @@ export function alignedBottom(bottom: number, height: number, moving: ClearBox, 
 export function boardsBeside(shape: FloorMapShape, shapes: FloorMapShape[]): ClearBox[] {
   return isBoard(shape) ? otherBoards(shape, shapes) : [];
 }
+
+/** A shelf that fits between two boards standing face to face: where it lies and its measures (mm). */
+export interface ShelfBetween {
+  center: { x: number; y: number };
+  rotation: number;
+  lengthMM: number;
+  depthMM: number;
+  thicknessMM: number;
+  bottomMM: number;
+}
+
+/**
+ * "Hyllplan mellan" (domen 1 dec: "det som går att räkna ska inte dras"): two boards standing apart with a gap between
+ * them on the plan and overlapping across it give a shelf that is right from the start: as long as the gap between
+ * their inner faces, as deep as they overlap, as thick as the thinner of them, halfway up what they share. Null when the
+ * two do not face each other.
+ */
+export function shelfBetween(a: FloorMapShape, b: FloorMapShape): ShelfBetween | null {
+  if (!isBoard(a) || !isBoard(b)) return null;
+  const A = clearBoxOf(a);
+  const B = clearBoxOf(b);
+  if (!A || !B) return null;
+  const ppm = worldPerMm();
+  const low = Math.max(A.bottom, B.bottom);
+  const high = Math.min(A.top, B.top);
+  if (high - low < 1) return null;
+  for (const axis of ['x', 'y'] as const) {
+    const [min, max, oMin, oMax] = axis === 'x' ? (['minX', 'maxX', 'minY', 'maxY'] as const) : (['minY', 'maxY', 'minX', 'maxX'] as const);
+    const [first, second] = A[min] <= B[min] ? [A, B] : [B, A];
+    const gap = second[min] - first[max];
+    const across = Math.min(A[oMax], B[oMax]) - Math.max(A[oMin], B[oMin]);
+    if (gap <= TOUCH || across <= TOUCH) continue;
+    const thicknessMM = Math.round(Math.min(A[max] - A[min], B[max] - B[min]) / ppm);
+    const along = (first[max] + second[min]) / 2;
+    const mid = (Math.max(A[oMin], B[oMin]) + Math.min(A[oMax], B[oMax])) / 2;
+    return {
+      center: axis === 'x' ? { x: along, y: mid } : { x: mid, y: along },
+      // A board's width runs along x at 0°: across a gap along y it is turned a quarter.
+      rotation: axis === 'x' ? 0 : 90,
+      lengthMM: Math.round(gap / ppm),
+      depthMM: Math.round(across / ppm),
+      thicknessMM,
+      bottomMM: Math.round((low + high) / 2 - thicknessMM / 2),
+    };
+  }
+  return null;
+}

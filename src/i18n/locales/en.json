@@ -11248,7 +11248,9 @@
     "stand": "Stand on edge",
     "layDown": "Lay down",
     "standTitle": "Stand the board on its edge, as a side or a plinth. Length, width and thickness stay the same.",
-    "layDownTitle": "Lay the board down. Length, width and thickness stay the same."
+    "layDownTitle": "Lay the board down. Length, width and thickness stay the same.",
+    "shelfBetween": "Shelf between",
+    "shelfBetweenTitle": "Add a shelf that fits between the boards: {{mm}} mm long, as deep and thick as they are. Move it up or down with the arrow above."
   },
   "spots": {
     "row": "Spots",

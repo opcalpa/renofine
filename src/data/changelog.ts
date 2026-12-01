@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Hyllplan mellan två skivor med ett klick",
+    description: "Markera två skivor som står mitt emot varandra, till exempel två gavlar, och tryck på Hyllplan mellan i raden eller i 3D-menyn. Då kommer ett hyllplan som passar direkt: lika långt som luckan, lika djupt och tjockt som gavlarna, halvvägs upp. Det är markerat, så du flyttar det till rätt höjd med pilen ovanför.",
+    tags: ["Canvas", "3D", "Ny funktion"],
+  },
+  {
+    date: "2026-12-01",
     title: "Allt tar stopp, och i 3D ser du var det hamnar",
     description: "En möbel eller skiva som du flyttar stannar mot det den möter: skåp, andra skivor och väggar, i planen och i 3D. Den går aldrig igenom och hoppar aldrig över till andra sidan. Lyftpilen stannar under det som står ovanför och på det som står under, och piltangenterna stannar också. När du drar i 3D lyser sidan som saken kommer att lägga sig mot blå innan du släpper, och den väljer det du drar mot. Håll in Cmd så flyttar du fritt.",
     tags: ["Canvas", "3D", "Förbättring"],

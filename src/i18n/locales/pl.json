@@ -8032,7 +8032,9 @@
     "stand": "Postaw na krawędzi",
     "layDown": "Połóż",
     "standTitle": "Postaw płytę na krawędzi, jako bok lub cokół. Długość, szerokość i grubość bez zmian.",
-    "layDownTitle": "Połóż płytę. Długość, szerokość i grubość bez zmian."
+    "layDownTitle": "Połóż płytę. Długość, szerokość i grubość bez zmian.",
+    "shelfBetween": "Półka pomiędzy",
+    "shelfBetweenTitle": "Dodaj półkę pasującą między płyty: {{mm}} mm długości, tak głęboką i grubą jak one. Przesuń ją w górę lub w dół strzałką nad nią."
   },
   "openingDetails": {
     "glass": "Szkło",

@@ -11248,7 +11248,9 @@
     "stand": "Ställ på kant",
     "layDown": "Lägg ner",
     "standTitle": "Res skivan på kant, som en sida eller en sockel. Längd, bredd och tjocklek är desamma.",
-    "layDownTitle": "Lägg skivan ner. Längd, bredd och tjocklek är desamma."
+    "layDownTitle": "Lägg skivan ner. Längd, bredd och tjocklek är desamma.",
+    "shelfBetween": "Hyllplan mellan",
+    "shelfBetweenTitle": "Lägg ett hyllplan som passar mellan skivorna: {{mm}} mm långt, lika djupt och tjockt som de. Flytta det upp eller ner med pilen ovanför."
   },
   "spots": {
     "row": "Spottar",

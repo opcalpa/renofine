@@ -9478,7 +9478,9 @@
     "stand": "Mettre sur chant",
     "layDown": "Coucher",
     "standTitle": "Mettre le panneau sur chant, comme un côté ou une plinthe. Longueur, largeur et épaisseur restent les mêmes.",
-    "layDownTitle": "Coucher le panneau. Longueur, largeur et épaisseur restent les mêmes."
+    "layDownTitle": "Coucher le panneau. Longueur, largeur et épaisseur restent les mêmes.",
+    "shelfBetween": "Tablette entre",
+    "shelfBetweenTitle": "Ajouter une tablette qui tient entre les panneaux : {{mm}} mm de long, aussi profonde et épaisse qu’eux. Montez-la ou descendez-la avec la flèche au-dessus."
   },
   "spots": {
     "row": "Spots",
