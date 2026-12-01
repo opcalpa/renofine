@@ -64,7 +64,7 @@ test('vardagsrummets nya saker: hittas, ställs in, tavlan får motiv, allt syns
 
   // The painting's motif, picked in its panel.
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), art);
-  await page.getByRole('button', { name: 'Detaljer' }).click();
+  await page.getByTestId('open-object-details').click();
   await page.getByTestId('row-object-motif-toggle').click();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/living-motif.png` });
   await page.getByTestId('object-motif-landscape').click();

@@ -12,6 +12,7 @@ import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
 import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
 import { boardFitUpdates } from '../objects/boardSnap';
+import { keepClear } from '../objects/objectClearance';
 import { hasTypedSize } from '../ObjectSizeFields';
 import { onSizeLabel } from '../objects/sizeLabel';
 import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
@@ -551,7 +552,8 @@ export class SelectTool extends BaseTool {
         : snapFreeObject(shape, target, store.shapes, store.currentPlanId, edgeSnapWorld);
       execute('object.moveTo', {
         id: shape.id,
-        center: free.center,
+        // Never into what stands there, walls included (Carl 1 dec: "krocka mot andra utplacerade objekt, skåp, väggar").
+        center: objFree ? free.center : keepClear(shape, free.center, store.shapes),
         rotation: shape.rotation ?? 0,
         wallRelative: null,
       });

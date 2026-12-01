@@ -40,8 +40,7 @@ import { boardFitUpdates } from '../../editor/objects/boardSnap';
 import { objectSize } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
-import { clearanceOthers, clearBoxOf, clearShift } from '../../editor/objects/objectClearance';
-import { flatOnWall } from '../../editor/objects/objectSnap';
+import { keepClear } from '../../editor/objects/objectClearance';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
 const CAPTURE_MM = 150;
@@ -97,24 +96,8 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     return true;
   }
   const at = free ? target : snapFreeObject(shape, target, store.shapes, store.currentPlanId, mmToWorld(EDGE_SNAP_MM)).center;
-  execute('object.moveTo', { id: shape.id, center: free ? at : clearOfOthers(shape, at, store.shapes, skip), rotation: shape.rotation ?? 0, wallRelative: null });
+  execute('object.moveTo', { id: shape.id, center: free ? at : keepClear(shape, at, store.shapes, skip), rotation: shape.rotation ?? 0, wallRelative: null });
   return false;
-}
-
-/**
- * Never left inside another object (Carl 26 nov: the cupboard locked inside the bed): where the box clashes, it
- * slides to the nearest free place, edge to edge. Cmd/Ctrl moves freely, as before.
- */
-function clearOfOthers(shape: FloorMapShape, at: { x: number; y: number }, shapes: FloorMapShape[], skip: ReadonlySet<string>): { x: number; y: number } {
-  if (shape.wallRelative && flatOnWall(shape, shape.wallRelative)) return at;
-  const box = clearBoxOf(shape);
-  if (!box) return at;
-  const was = objectPlacement(shape).center;
-  const dx = at.x - was.x;
-  const dy = at.y - was.y;
-  const moved = { ...box, minX: box.minX + dx, maxX: box.maxX + dx, minY: box.minY + dy, maxY: box.maxY + dy };
-  const out = clearShift(moved, clearanceOthers(shape, shapes, skip), { dx: -dx, dy: -dy });
-  return { x: at.x + out.dx, y: at.y + out.dy };
 }
 
 /** One step of a hung object's drag: along its wall, between the corner faces. */

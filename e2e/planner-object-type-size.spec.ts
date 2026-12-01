@@ -56,6 +56,11 @@ test('skivans mått skrivs in med ett dubbelklick, i planen och i 3D', async ({ 
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await meta(page, id)).customWidthMM).not.toBe(1234);
 
+  // The row at the click takes a board's 19 mm too (Carl 1 dec: "varför kan jag inte spara en skiva som 19mm").
+  await page.getByTestId('object-depth').fill('19');
+  await page.getByTestId('object-depth').press('Enter');
+  await expect.poll(async () => (await meta(page, id)).customDepthMM).toBe(19);
+
   // 3D: the size under the name, a double-click, the same fields.
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });

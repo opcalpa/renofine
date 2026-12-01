@@ -23,7 +23,7 @@ import {
   objectHeightMM,
   objectVerticalUpdates,
 } from './objectModel';
-import { objectSizeUpdates } from './objectSize';
+import { gripLimits, objectSizeUpdates } from './objectSize';
 import { shownObjectName } from './objectName';
 import { useFloorMapStore } from '../../store';
 
@@ -77,7 +77,9 @@ const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
   const commitSize = () => {
     const w = parseInt(width.value, 10);
     const d = parseInt(depth.value, 10);
-    if (!dims || !Number.isFinite(w) || !Number.isFinite(d) || w < 50 || d < 50) {
+    // A board goes down to 6 mm, as its grips do (Carl 1 dec: "varför kan jag inte spara en skiva som 19mm"); the rest 50.
+    const { min } = gripLimits(shape);
+    if (!dims || !Number.isFinite(w) || !Number.isFinite(d) || w < min || d < min) {
       width.reset();
       depth.reset();
       return;
@@ -102,8 +104,8 @@ const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
         type="number"
         className={`${INPUT_CLASS} w-16`}
         value={width.value}
-        min={50}
-        step={10}
+        min={gripLimits(shape).min}
+        step={1}
         title={t('floormap.selection.customWidth', 'Bredd (mm)')}
         data-testid="object-width"
         onChange={(e) => width.setValue(e.target.value)}
@@ -114,8 +116,8 @@ const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
         type="number"
         className={`${INPUT_CLASS} w-16`}
         value={depth.value}
-        min={50}
-        step={10}
+        min={gripLimits(shape).min}
+        step={1}
         title={t('floormap.selection.customDepth', 'Djup (mm)')}
         data-testid="object-depth"
         onChange={(e) => depth.setValue(e.target.value)}
@@ -136,7 +138,7 @@ const HeightAndElevation = ({ shape, labelled }: { shape: FloorMapShape; labelle
 
   const commitHeight = () => {
     const mm = parseInt(height.value, 10);
-    if (!Number.isFinite(mm) || mm < 10) return height.reset();
+    if (!Number.isFinite(mm) || mm < Math.min(10, gripLimits(shape).min)) return height.reset();
     if (mm === currentHeight) return;
     execute('shape.update', { id: shape.id, updates: objectVerticalUpdates(shape, { heightMM: mm }) });
   };
@@ -155,8 +157,8 @@ const HeightAndElevation = ({ shape, labelled }: { shape: FloorMapShape; labelle
         type="number"
         className={`${INPUT_CLASS} w-16`}
         value={height.value}
-        min={10}
-        step={10}
+        min={Math.min(10, gripLimits(shape).min)}
+        step={1}
         title={t('floormap.selection.objectHeight', 'Höjd (mm)')}
         data-testid="object-height"
         onChange={(e) => height.setValue(e.target.value)}

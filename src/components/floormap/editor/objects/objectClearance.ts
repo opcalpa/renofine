@@ -8,7 +8,9 @@ import type { FloorMapShape } from '../../types';
 import { shapeBounds } from '../geometry/bounds';
 import { flatOnWall } from './objectSnap';
 import { objectHostOf } from './objectHost';
-import { isUnifiedObjectShape, liesOnFloor } from './objectModel';
+import { isUnifiedObjectShape, liesOnFloor, objectPlacement, wallHalfThicknessMM } from './objectModel';
+import { isBoundary } from '../../utils/wallKind';
+import { worldPerMm } from '../core/units';
 import { objectSize } from './objectSize';
 
 export interface ClearBox {
@@ -122,4 +124,54 @@ export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], s
     )
     .map(clearBoxOf)
     .filter((b): b is ClearBox => b !== null);
+}
+
+/** A wall without a height of its own stands this high for the clearance: higher than any room. */
+const WALL_TOP_MM = 100_000;
+
+/**
+ * The drawn walls on the plan as boxes to keep clear of (Carl 1 dec: "krocka mot ... skåp, väggar, golv, tak"):
+ * straight along x or y, from the floor to their height; an invisible room boundary is no wall. A slanted wall
+ * has no box and is left out.
+ */
+export function wallClearBoxes(shapes: FloorMapShape[], planId: string | null): ClearBox[] {
+  const ppm = worldPerMm();
+  const out: ClearBox[] = [];
+  for (const s of shapes) {
+    if (s.type !== 'wall' || s.hidden || isBoundary(s)) continue;
+    if (planId && s.planId && s.planId !== planId) continue;
+    const c = s.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
+    if (typeof c?.x1 !== 'number' || typeof c.y1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y2 !== 'number') continue;
+    const half = wallHalfThicknessMM(s) * ppm;
+    const top = s.heightMM ?? WALL_TOP_MM;
+    if (Math.abs(c.y1 - c.y2) < 0.5) {
+      out.push({ minX: Math.min(c.x1, c.x2), maxX: Math.max(c.x1, c.x2), minY: c.y1 - half, maxY: c.y1 + half, bottom: 0, top });
+    } else if (Math.abs(c.x1 - c.x2) < 0.5) {
+      out.push({ minX: c.x1 - half, maxX: c.x1 + half, minY: Math.min(c.y1, c.y2), maxY: Math.max(c.y1, c.y2), bottom: 0, top });
+    }
+  }
+  return out;
+}
+
+/** Everything a free object keeps clear of when it moves: the objects (clearanceOthers) and the walls. */
+export function obstaclesFor(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): ClearBox[] {
+  // What lies on the floor (a rug) goes under the walls' skirting as drawn; it is not stopped by them.
+  const walls = liesOnFloor(shape) ? [] : wallClearBoxes(shapes, shape.planId ?? null);
+  return [...clearanceOthers(shape, shapes, skip), ...walls];
+}
+
+/**
+ * Where a free object dragged to `at` may stand: against what it ran into, never in it, and never through to the far
+ * side (stops at the face it came from). Plan and 3D alike; Cmd/Ctrl skips this in the callers.
+ */
+export function keepClear(shape: FloorMapShape, at: { x: number; y: number }, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): { x: number; y: number } {
+  if (shape.wallRelative && flatOnWall(shape, shape.wallRelative)) return at;
+  const box = clearBoxOf(shape);
+  if (!box) return at;
+  const was = objectPlacement(shape).center;
+  const dx = at.x - was.x;
+  const dy = at.y - was.y;
+  const moved = { ...box, minX: box.minX + dx, maxX: box.maxX + dx, minY: box.minY + dy, maxY: box.maxY + dy };
+  const out = clearShift(moved, obstaclesFor(shape, shapes, skip), { dx: -dx, dy: -dy });
+  return { x: at.x + out.dx, y: at.y + out.dy };
 }

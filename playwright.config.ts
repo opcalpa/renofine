@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 /**
  * Load .env.local into process.env so the auth helper actually sees
@@ -35,6 +35,14 @@ function loadEnvLocal() {
 }
 loadEnvLocal();
 
+/**
+ * The 3D specs (they ask for SwiftShader, WebGL on the CPU) run one at a time in their own project: three of them side
+ * by side starve each other and fail on timeouts that are not in the code (1 dec 2026: 10 of 35 red in parallel).
+ * A spec is 3D when it sets the swiftshader launch flag, so a new one joins by itself.
+ */
+const THREE_D_SPECS = readdirSync('./e2e')
+  .filter((f) => f.endsWith('.spec.ts') && readFileSync(`./e2e/${f}`, 'utf8').includes('swiftshader'));
+
 /** The app under test: 5002 by default, another port for a worktree running beside it. */
 const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:5002';
 
@@ -54,6 +62,13 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: THREE_D_SPECS,
+    },
+    {
+      name: 'chromium-3d',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: THREE_D_SPECS,
+      workers: 1,
     },
   ],
   webServer: {

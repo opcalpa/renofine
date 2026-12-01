@@ -91,7 +91,8 @@ test('vardagsrummet i 3D: soffan, borden, stolarna och sängen har sina former',
   await look(page, [O / U + 2900, 3200, O / U + 3600], [O / U + 2900, 300, O / U + 1300]);
   await page.waitForTimeout(600);
   const box = (await page.locator('canvas').last().boundingBox())!;
-  const at = (await scene<{ x: number; y: number }>('frontOf', chair))!;
+  // The middle of the armchair: its front edge is where the turn grip stands on the floor.
+  const at = (await scene<{ x: number; y: number }>('screenOf', chair))!;
   const where = async () => (await scene<{ id: string; x: number; z: number }[]>('objects')).find((o) => o.id === chair)!;
   const start = await where();
   await page.keyboard.down('Alt');
