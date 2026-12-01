@@ -10820,7 +10820,9 @@
     "notHereHint": "Ordna i rad kräver att alla står på samma vägg eller alla står fritt; fördela kräver minst tre.",
     "fillAbove": "Överskåp över raden",
     "fillAboveNone": "Inget att fylla",
-    "fillAboveNoneHint": "Raden har redan något ovanför, eller markeringen är inga köksskåp mot en vägg."
+    "fillAboveNoneHint": "Raden har redan något ovanför, eller markeringen är inga köksskåp mot en vägg.",
+    "stackSpaced_one": "{{count}} fack, {{mm}} mm fritt i varje",
+    "stackSpaced_other": "{{count}} fack, {{mm}} mm fritt i varje"
   },
   "planLayers": {
     "intro": "Bocka ur det du inte vill se på ritningen. Pilen visar vad som ingår.",

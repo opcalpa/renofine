@@ -100,3 +100,22 @@ test('a shelf tight between gables is copied up in the same compartment: halfway
   // Not tight between gables: no stacking.
   assert.equal(stackedCopyBottom(object('c', 'custom_box', 418, 700, 400, 18, 40), [left, right]), null);
 });
+
+import { stackSpacing } from '@/components/floormap/editor/objects/stackSpacing';
+
+test('"Fördela jämnt" on stacked shelves: ends stay, openings equal whatever the thickness; two in a compartment use its ends', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  const left = object('l', 'custom_box', 9, 18, 400, 1000);
+  const right = object('r', 'custom_box', 827, 18, 400, 1000);
+  const a = object('a', 'custom_box', 418, 800, 400, 20, 40);
+  const b = object('b', 'custom_box', 418, 800, 400, 30, 200);
+  const c = object('c', 'custom_box', 418, 800, 400, 20, 900);
+  // 60 to 900 with 30 in between: two openings of 405.
+  const s = stackSpacing([c, a, b], [left, right, a, b, c])!;
+  assert.deepEqual([s.openings, s.gapMM, s.bottoms.get('b'), s.bottoms.has('a'), s.bottoms.has('c')], [2, 405, 465, false, false]);
+  // Two shelves alone in a 0–1000 compartment: three openings of 320.
+  const two = stackSpacing([a, c], [left, right, a, c])!;
+  assert.deepEqual([two.openings, two.gapMM, two.bottoms.get('a'), two.bottoms.get('c')], [3, 320, 320, 660]);
+  // Side by side, not stacked: not this rule.
+  assert.equal(stackSpacing([left, right], [left, right]), null);
+});

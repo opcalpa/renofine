@@ -9258,7 +9258,9 @@
     "notHereHint": "In einer Reihe anordnen erfordert, dass alle an derselben Wand oder alle frei stehen; Verteilen erfordert mindestens drei.",
     "fillAbove": "Oberschränke über der Reihe",
     "fillAboveNone": "Nichts zu füllen",
-    "fillAboveNoneHint": "Über der Reihe ist schon etwas, oder die Auswahl sind keine Küchenschränke an einer Wand."
+    "fillAboveNoneHint": "Über der Reihe ist schon etwas, oder die Auswahl sind keine Küchenschränke an einer Wand.",
+    "stackSpaced_one": "{{count}} Fach, {{mm}} mm frei",
+    "stackSpaced_other": "{{count}} Fächer, je {{mm}} mm frei"
   },
   "paint": {
     "url": "Produktlink",

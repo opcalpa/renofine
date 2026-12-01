@@ -11,6 +11,9 @@
  * their walls.
  */
 
+import { toast } from 'sonner';
+import i18n from '@/i18n/config';
+import { stackSpacing } from './stackSpacing';
 import { FloorMapShape } from '../../types';
 import { execute } from '../core/commands';
 import { transaction } from '../core/executor';
@@ -46,6 +49,8 @@ export function availableArrange(objects: FloorMapShape[], shapes: FloorMapShape
   if (sized.length < 2 || sized.length !== objects.length) return new Set();
   const out = new Set<ArrangeAction>(['align-bottom', 'align-top', 'match']);
   if (fillAboveSlots(sized, shapes).length > 0) out.add('fill-above');
+  // Shelves over each other spread in height (Carl 1 dec).
+  if (stackSpacing(sized, shapes)) out.add('distribute');
   if (arrangeMode(sized) !== 'mixed') {
     out.add('align-left');
     out.add('align-right');
@@ -177,6 +182,17 @@ export function arrange(action: ArrangeAction, ids: string[], shapes: FloorMapSh
         }
         execute('shape.update', { id: o.id, updates: { ...sized, color: first.color, metadata } });
       }
+      return;
+    }
+
+    const stack = action === 'distribute' ? stackSpacing(objects, shapes) : null;
+    if (stack) {
+      stack.bottoms.forEach((bottom, id) => {
+        const o = objects.find((x) => x.id === id)!;
+        const updates = objectSizeUpdates(o, { bottom }, shapes);
+        if (updates) execute('shape.update', { id, updates });
+      });
+      toast(i18n.t('arrange.stackSpaced', '{{count}} fack, {{mm}} mm fritt i varje', { count: stack.openings, mm: stack.gapMM }));
       return;
     }
 

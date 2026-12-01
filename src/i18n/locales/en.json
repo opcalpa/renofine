@@ -10820,7 +10820,9 @@
     "notHereHint": "Arranging in a row needs all on the same wall or all free-standing; distributing needs at least three.",
     "fillAbove": "Wall cabinets over the row",
     "fillAboveNone": "Nothing to fill",
-    "fillAboveNoneHint": "The row already has something above it, or the selection is not kitchen units against a wall."
+    "fillAboveNoneHint": "The row already has something above it, or the selection is not kitchen units against a wall.",
+    "stackSpaced_one": "{{count}} opening, {{mm}} mm clear",
+    "stackSpaced_other": "{{count}} openings, {{mm}} mm clear in each"
   },
   "planLayers": {
     "intro": "Untick what you don't want to see on the drawing. The arrow shows what each group holds.",
