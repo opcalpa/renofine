@@ -2277,7 +2277,8 @@
     "3dGrip": {
       "lift": "Arrastra para subir o bajar. Se apoya en lo que haya debajo.",
       "turn": "Arrastra alrededor para girar. Se fija cada 45°, Mayús = pasos de 15°.",
-      "typeSize": "Haz doble clic para escribir medidas exactas"
+      "typeSize": "Haz doble clic para escribir medidas exactas",
+      "typeGap": "Altura libre hasta la siguiente superficie. Haz doble clic para escribirla."
     }
   },
   "heating": {

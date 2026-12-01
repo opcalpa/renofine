@@ -43,6 +43,7 @@ import { getObjectDef, isUnifiedObjectShape, liesOnFloor, objectPlacement } from
 import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
+import { ShelfGaps3D } from './scene/ShelfGaps3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { getWallGraph } from '../editor/geometry/wallGraph';
@@ -528,6 +529,10 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           turn={!!getObjectDef(singleShape)?.wallBehavior.canRotate}
           sized={hasTypedSize(singleShape)}
         />
+      )}
+      {/* A shelf in its compartment: the openings over and under it, face to face (Carl 1 dec). */}
+      {single && singleShape && !readOnly && !placingId && (
+        <ShelfGaps3D object={single} portal={overlay} title={t('floormap.3dGrip.typeGap', 'Fritt mått till nästa yta. Dubbelklicka för att skriva in det.')} />
       )}
       {/* Several selected: each one's lift arrow lifts them all. */}
       {!single && !readOnly && !placingId && selectedIds.length > 1 &&

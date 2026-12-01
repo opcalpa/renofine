@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Hyllplan: dra upp och ned, lika fack och måtten syns",
+    description: "Ett hyllplan som sitter mellan två gavlar flyttas upp och ned när du drar i det i 3D, och hoppar inte längre iväg åt sidan. Alt-drag lyfter en kopia, och Cmd flyttar fritt. När planet är markerat syns det fria måttet till planet ovanför och under, från yta till yta. Dubbelklicka på siffran och skriv in måttet du vill ha. Markera flera plan över varandra och tryck Fördela jämnt, så blir alla fack lika höga och en rad säger hur högt varje fack är.",
+    tags: ["3D", "Förbättring"],
+  },
+  {
+    date: "2026-12-01",
     title: "Fler hyllplan i samma fack",
     description: "Markera ett hyllplan som sitter mellan två gavlar och tryck Cmd+D. Kopian hamnar i samma fack och passar mot båda gavlarna direkt: första gången halvvägs upp i det lediga, sedan med samma avstånd som mellan de två senaste. Vill du välja höjden själv håller du in Alt och drar i lyftpilen, så lyfter du en kopia och originalet står kvar.",
     tags: ["Canvas", "3D", "Förbättring"],
