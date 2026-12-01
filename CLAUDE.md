@@ -188,6 +188,12 @@ supabase/
   skiva knuffas inte ut ur en annan skiva. Platsbygge är inget eget flöde: skivor + lyft + "Gör till en möbel". Läget
   (ligger, på väggen) följer av var saken står; bara "Ställ på kant" är ett val, i raden vid klicket. Underlag: BACKLOG
   `build-in-3d-lift-and-boards-2026-11-30`.
+- **Handen säger vad man menar, programmet gör det exakt (omdömesmodellen 2026-12-01, väntar på Carls ja).** Ingen ska
+  behöva träffa en millimeter med musen i 3D. Exakthet kommer ur relationen (det står mot något), sedan siffran, sist
+  handen. Snäppen visar sitt mål innan man släpper och väljer efter dragriktningen; det som går att räkna dras inte
+  ("Hyllplan mellan"); "Rätta till" stänger små glapp inom en tolerans, direkt och med ett Ångra, och säger vad den
+  gjorde. Det som ligger utanför toleransen är en avsikt och rörs aldrig. Underlag: BACKLOG
+  `build-in-3d-feel-quantize-2026-12-01`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

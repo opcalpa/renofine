@@ -120,6 +120,96 @@ ritbord, längden i siffror, Esc som i planen), eller en kort väg: 3D vrids til
 efter? Vad gör väggen som ritas genom en möbel? Förväntningslistan: gör SketchUp/Floorplanner det?
 
 ---
+id: build-in-3d-feel-quantize-2026-12-01
+status: todo
+priority: P1
+tags: [floorplanner, pelare-smart, pelare-basal, 3d, reflektion]
+created: 2026-12-01
+updated: 2026-12-01
+---
+## Bygga i 3D ska kännas lätt: "Rätta till" som Logics quantize, och snäpp man kan styra
+
+Carl 1 dec 10:51 (skärmbild: ett hyllplan mellan två gavlar i 3D, intill ett köksskåp): "kanske någon liknande quantize
+knapp ... som jag brukar använda i Logic för att rätta till utritade midi noter, fast för våra utritade objekt och skivor.
+jag har fortfarande svårt att kontrollera snapping när jag kör 3d-läge, då det ju kan finnas flera olika skivor på varje
+sida som den vill snappa mot ... mitt test är att göra en enkel hylla enbart av skivor, samma tjocklek, sidoskivor,
+hyllplan, som ska stå tätt mot ett vanligt köksskåp ... jämfört med hur min designer fru skulle ritat det i ett av hennes
+program ... snapping och kontroll funkar mycket bättre i floor plan view ... hur kan vi uppnå den känslan och leveransen
+på smart och effektivt sätt?"
+
+**Sett (arbetshästen):** i plan snäpper man i två led mot kanter man ser uppifrån; i 3D drar man på ett golvplan i
+perspektiv, och snäppen väljer bland alla kanter inom 60 mm, även skivor man inte tittar på. Byggt 1 dec: kapa mellan
+gavlar, stopp vid kontakt, exakta mm med dubbelklick, 6 mm-skivor. Ingen av dem säger i förväg VAD den snäpper mot.
+
+**Frågor till omdömesmodellen:**
+1. "Rätta till" (quantize): markera skivor → en knapp lägger dem kant i kant, stänger glapp under X mm, rätar vinklar
+   till 0/90°, avrundar mått till hela mm/5 mm. Vad får den ändra (läge, mått, båda), och visas förändringen före?
+2. Snäpp i 3D man kan styra: visa målkanten (en linje som tänds) innan man släpper; snäppa bara mot det man pekar mot
+   eller det som är markerat; Tab för att byta mål; en axel i taget (Shift låser riktning) som i SketchUp.
+3. Ska 3D vara platsen att bygga, eller platsen att se och justera, med plan/väggvy som byggyta? (Paritetsdomen 30 nov
+   säger samma verktyg i alla vyer.)
+4. Carls övning som facit: en hylla av skivor tätt mot ett köksskåp, tidtagen i Renofine mot hans frus program
+   ("bättre än" sägs bara om en uppgift gjord i båda, beslut 30 nov). Vem gör den i det andra programmet?
+5. Ordningen: vad ger mest känsla för minst bygge?
+
+### Dom 2026-12-01 (omdömesmodellen, väntar på Carls ja)
+**Grundsatsen: handen säger vad man menar, programmet gör det exakt.** En vanlig användare ska aldrig behöva träffa en
+millimeter med musen i perspektiv. Exakthet kommer ur tre källor, i den här ordningen: relationen (det står mot något),
+siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", inte "du kan sikta på millimetern".
+
+1. **"Rätta till" byggs, och den beter sig som quantize: direkt, inom en tolerans, ett Ångra.** Markera två eller fler
+   saker → knappen i raden. Den stänger glapp och överlapp under 30 mm (mellan de markerade och mot det de står mot:
+   skåp, vägg, golv), rätar vinklar inom 5° till 0/90° och avrundar mått till hela mm. Läge ändras först; mått ändras
+   bara på skivor (en skiva kapas, ett katalogskåp ändras aldrig). Ingen förhandsruta: Ångra är förhandsvisningen. Men
+   den säger vad den gjorde ("3 glapp stängda, 1 skiva kapad 4 mm") och vad den lät bli ("hyllplanet är 40 mm för kort,
+   det rörde jag inte"). Det som ligger utanför toleransen rörs aldrig: då är det en avsikt, inte ett slarv.
+2. **Snäppens problem i 3D är att målet är osynligt, inte att den är för stark.** (a) Ytan saken kommer att lägga sig
+   mot tänds innan man släpper. (b) Bara det saken faktiskt kan ligga mot räknas: samma höjd, sidan som vetter mot den.
+   (c) Dragriktningen väljer: den snäpper mot det man drar mot, inte mot det som råkar vara närmast. Ingen Tab, inget
+   nytt tangentspråk: det hittar ingen. Cmd = fritt finns redan och räcker.
+3. **Det som går att räkna ska inte dras.** Två parallella skivor markerade → raden får "Hyllplan mellan": ett plan som
+   är rätt från början (längd = luckan, djup = gavlarnas), på den höjd man släpper eller skriver. Alt-dra på ett
+   hyllplan mellan gavlar ger nästa plan, låst mellan dem. Det tar bort det svåraste dragmomentet helt.
+4. **3D är där man ser och sätter ihop; planen och väggvyn är där man mäter.** Paritetsdomen 30 nov står (allt går i
+   alla vyer), men vägen vi slipar är: ställ ut ungefär → Rätta till → skriv siffran där den spelar roll. En hylla är
+   egentligen en väggvy-sak (planens höjder syns framifrån): övningen ska provas där också.
+5. **Carls hylla är facit.** Två gavlar, tre hyllplan, tätt mot ett köksskåp. Tid och antal rättningar, i Renofine
+   (Carl, och en blind Cowork-provare) och i hans frus program (hon). Den skrivs in i förväntningslistan som uppgift, och
+   körs före och efter bygget. "Bättre än" sägs först när båda är gjorda.
+
+**Ordning:** (1) målytan tänds + dragriktningen väljer [liten, störst känsla], (2) "Hyllplan mellan", (3) "Rätta till",
+(4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
+
+---
+id: custom-object-manual-2026-12-01
+status: todo
+priority: P2
+tags: [floorplanner, pelare-smart, pelare-visuell, 3d, reflektion]
+created: 2026-12-01
+updated: 2026-12-01
+---
+## Eget objekt: gruppera skivorna, se det för sig och skriv ut det som en enkel IKEA-manual
+
+Carl 1 dec: "rita ut ritningar direkt för specifika objekt, på plats i sin miljö, och gruppera objektet, välja att se
+det enskilda objektet i en Custom Object vy, som man även kan printa ut enskilt i snygg presentation, likt en väldigt
+snygg simpel och tydlig Ikea manual med dom olika delarna och dess mått, identiska visas en gång med ett antal till,
+addera skruvhål ska också gå men bara för dom som verkligen vill gå till det lagret. så kan man också lägga till
+kommentar om materialval och annan allmän beskrivning".
+
+**Gjort 1 dec (arbetshästen):** dubbelklick på måttet skriver in exakta mm (plan och 3D), skivor snäpper och tar stopp.
+**Finns redan att bygga på:** "Gör till en möbel" nämns i domen 30 nov (build-in-3d) men är inte byggt; Ställ på kant,
+lyft, vrid, kapa mellan gavlar.
+
+**Frågor till omdömesmodellen (ny vy, förslag först på canvasen):**
+1. Grupp: en ny sak ("Mitt objekt") som håller skivorna, eller en etikett på skivorna? Vad händer vid flytt, kopiera,
+   Ångra, och kan man gå in i gruppen och ändra en skiva?
+2. Objektvyn: egen vy (som väggvyn) med 3D-bild + delarna sprängda, eller ett blad i Mängder?
+3. Manualen: en sida per objekt: bild, dellista (identiska en gång med "×3"), mått per del, material, kommentar.
+   Utskrift som PDF. Vilken ordning, och hur mycket text?
+4. Skruvhål: ett lager man slår på; var sitter hålen (avstånd från kant), och räknas skruvar i listan?
+5. Kommentar/material: fält på gruppen, på varje skiva, eller båda?
+
+---
 id: boards-snap-together-2026-11-30
 status: doing
 priority: P2
