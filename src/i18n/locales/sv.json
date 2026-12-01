@@ -12009,5 +12009,25 @@
     "width": "B",
     "depth": "D",
     "height": "H"
+  },
+  "tidy": {
+    "button": "Rätta till",
+    "title": "Stänger glapp och överlapp under {{mm}} mm, rätar sneda vinklar och avrundar måtten. Ett Ångra tar tillbaka allt.",
+    "closed": "{{count}} glapp stängda",
+    "cut": "{{count}} skivor kapade",
+    "turned": "{{count}} vinklar rätade",
+    "rounded": "{{count}} mått avrundade",
+    "left": "{{count}} glapp större än {{mm}} mm lämnade, de ser avsiktliga ut",
+    "nothing": "Allt låg redan rätt.",
+    "closed_one": "{{count}} glapp stängt",
+    "cut_one": "{{count}} skiva kapad",
+    "turned_one": "{{count}} vinkel rätad",
+    "rounded_one": "{{count}} mått avrundat",
+    "left_one": "{{count}} glapp större än {{mm}} mm lämnat, det ser avsiktligt ut",
+    "closed_other": "{{count}} glapp stängda",
+    "cut_other": "{{count}} skivor kapade",
+    "turned_other": "{{count}} vinklar rätade",
+    "rounded_other": "{{count}} mått avrundade",
+    "left_other": "{{count}} glapp större än {{mm}} mm lämnade, de ser avsiktliga ut"
   }
 }

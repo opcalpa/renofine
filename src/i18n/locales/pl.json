@@ -8047,5 +8047,15 @@
     "width": "S",
     "depth": "G",
     "height": "W"
+  },
+  "tidy": {
+    "button": "Wyrównaj",
+    "title": "Zamyka szczeliny i nakładki poniżej {{mm}} mm, prostuje kąty i zaokrągla wymiary. Jedno Cofnij cofa wszystko.",
+    "closed": "Zamknięte szczeliny: {{count}}",
+    "cut": "Przycięte płyty: {{count}}",
+    "turned": "Wyprostowane kąty: {{count}}",
+    "rounded": "Zaokrąglone wymiary: {{count}}",
+    "left": "Szczeliny ponad {{mm}} mm pozostawione: {{count}}, wyglądają na celowe",
+    "nothing": "Wszystko było już na miejscu."
   }
 }

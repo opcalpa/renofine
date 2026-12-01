@@ -9683,5 +9683,15 @@
     "width": "An",
     "depth": "P",
     "height": "Al"
+  },
+  "tidy": {
+    "button": "Ajustar",
+    "title": "Cierra huecos y solapes de menos de {{mm}} mm, endereza ángulos y redondea medidas. Un Deshacer lo revierte todo.",
+    "closed": "{{count}} huecos cerrados",
+    "cut": "{{count}} tableros cortados",
+    "turned": "{{count}} ángulos enderezados",
+    "rounded": "{{count}} medidas redondeadas",
+    "left": "{{count}} huecos de más de {{mm}} mm sin tocar, parecen intencionados",
+    "nothing": "Todo estaba ya en su sitio."
   }
 }

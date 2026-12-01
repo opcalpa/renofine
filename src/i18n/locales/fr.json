@@ -9683,5 +9683,15 @@
     "width": "L",
     "depth": "P",
     "height": "H"
+  },
+  "tidy": {
+    "button": "Ajuster",
+    "title": "Ferme les jeux et chevauchements de moins de {{mm}} mm, redresse les angles et arrondit les mesures. Une annulation reprend tout.",
+    "closed": "{{count}} jeux fermés",
+    "cut": "{{count}} panneaux recoupés",
+    "turned": "{{count}} angles redressés",
+    "rounded": "{{count}} mesures arrondies",
+    "left": "{{count}} jeux de plus de {{mm}} mm laissés, ils semblent voulus",
+    "nothing": "Tout était déjà en place."
   }
 }

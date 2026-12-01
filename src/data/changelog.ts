@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",
+    title: "Rätta till: som quantize, fast för skivor och möbler",
+    description: "Markera det du har ställt ut och tryck på Rätta till. Glapp och överlapp under 30 mm stängs mot det de står vid: varandra, skåp, väggar och golvet. Ett hyllplan som är nästan rätt mellan sina gavlar kapas så det passar, sneda vinklar inom 5° rätas och måtten blir hela millimeter. Det som ligger längre isär rörs inte, för det ser avsiktligt ut. En rad säger vad som gjordes, och ett Ångra tar tillbaka allt.",
+    tags: ["Canvas", "3D", "Ny funktion"],
+  },
+  {
+    date: "2026-12-01",
     title: "Hyllplan mellan två skivor med ett klick",
     description: "Markera två skivor som står mitt emot varandra, till exempel två gavlar, och tryck på Hyllplan mellan i raden eller i 3D-menyn. Då kommer ett hyllplan som passar direkt: lika långt som luckan, lika djupt och tjockt som gavlarna, halvvägs upp. Det är markerat, så du flyttar det till rätt höjd med pilen ovanför.",
     tags: ["Canvas", "3D", "Ny funktion"],

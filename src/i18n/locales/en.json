@@ -12009,5 +12009,25 @@
     "width": "W",
     "depth": "D",
     "height": "H"
+  },
+  "tidy": {
+    "button": "Tidy up",
+    "title": "Closes gaps and overlaps under {{mm}} mm, squares slightly skewed angles and rounds the measures. One Undo takes it all back.",
+    "closed": "{{count}} gaps closed",
+    "cut": "{{count}} boards cut",
+    "turned": "{{count}} angles squared",
+    "rounded": "{{count}} measures rounded",
+    "left": "{{count}} gaps over {{mm}} mm left, they look intended",
+    "nothing": "Everything was already right.",
+    "closed_one": "{{count}} gap closed",
+    "cut_one": "{{count}} board cut",
+    "turned_one": "{{count}} angle squared",
+    "rounded_one": "{{count}} measure rounded",
+    "left_one": "{{count}} gap over {{mm}} mm left, it looks intended",
+    "closed_other": "{{count}} gaps closed",
+    "cut_other": "{{count}} boards cut",
+    "turned_other": "{{count}} angles squared",
+    "rounded_other": "{{count}} measures rounded",
+    "left_other": "{{count}} gaps over {{mm}} mm left, they look intended"
   }
 }

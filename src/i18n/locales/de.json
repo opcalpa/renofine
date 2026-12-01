@@ -9683,5 +9683,15 @@
     "width": "B",
     "depth": "T",
     "height": "H"
+  },
+  "tidy": {
+    "button": "Ausrichten",
+    "title": "Schließt Lücken und Überlappungen unter {{mm}} mm, richtet schiefe Winkel und rundet Maße. Ein Rückgängig nimmt alles zurück.",
+    "closed": "{{count}} Lücken geschlossen",
+    "cut": "{{count}} Platten zugeschnitten",
+    "turned": "{{count}} Winkel gerichtet",
+    "rounded": "{{count}} Maße gerundet",
+    "left": "{{count}} Lücken über {{mm}} mm belassen, sie wirken gewollt",
+    "nothing": "Alles lag schon richtig."
   }
 }
