@@ -285,6 +285,10 @@ på golv eller ej ... bra om vi tänker igenom vad detta läge har för praktisk
 med väggen som delarna hänger på (`wallRelative`), så väggmonterade delar inte svävar. Frågor: vad är möbelvyn till för
 i praktiken (rita en möbel, visa den för snickaren, manualen), ska värdväggen synas (hel, tonad, bara en skugga, en knapp),
 och golvet? Kameran står nu kvar in och ut ur vyn (byggt samma kväll, kameran mellan vyer).
+Samma kväll, två till: (1) lyftpilarna står på varje markerad del, "blir lite mycket sådana pilar direkt" (förslag:
+pilen bara på delen under pekaren, eller på den man klickat senast); (2) en halvvägg med rundad överkant/ände (Carls skiss):
+i dag lägre höjd i Väggdetaljer, men väggmodellen (27 okt) är rak med rak överkant och rundade hörn finns bara i planen.
+Rundad kant som egenskap på väggen eller som objekt i biblioteket? (importregeln: det som inte är en vägg blir ett objekt.)
 
 ---
 id: boards-snap-together-2026-11-30
