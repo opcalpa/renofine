@@ -231,6 +231,9 @@ lyft, vrid, kapa mellan gavlar.
 4. Skruvhål: ett lager man slår på; var sitter hålen (avstånd från kant), och räknas skruvar i listan?
 5. Kommentar/material: fält på gruppen, på varje skiva, eller båda?
 
+### Läge 2026-12-02
+Steg 1 byggt (004702a6, lokalt): "Gör till en möbel" i 3D-menyn som i planens ⋯ (samma ord: "Gör till en möbel (flyttas och kopieras som en)" när allt markerat är objekt/skivor, annars "eget objekt"), gruppen heter "Egen möbel"; ett klick på en del i 3D markerar hela möbeln, andra klicket går in till delen; "Dela upp möbeln i sina delar". e2e planner-3d-build-boards 2/2. Kvar ur kortet: objektvyn, manualen, skruvhål, kommentar (frågorna 2–5, omdömesmodellen + förslag på canvasen först).
+
 ---
 id: boards-snap-together-2026-11-30
 status: done
@@ -359,6 +362,8 @@ skivor i planen, blind granskning att pilen hittas på ett överskåp.
 ### Läge 2026-12-01
 Byggt 1 dec: lyft med stopp, hyllplan i fack (Cmd+D, dra upp/ned, Alt-kopia), Fördela jämnt i höjd, fria mått i 3D, Avstånd över/under. Kvar: 'Gör till en möbel' (kortet custom-object-manual-2026-12-01), mät-verktyget yta till yta (förslag på canvasen först), kontroll att kyl/diskmaskin-fronter tar kulören i 3D.
 
+### Läge 2026-12-02
+Gör till en möbel byggt (se custom-object-manual). Köksfronternas kulör i 3D kontrollerad: skåp, diskmaskin med lucka och integrerad kyl/frys målas med vald kulör, låst i tests/unit/kitchenFronts.test.ts (22121de9). Mät yta till yta: förslag på canvasen (artboard "2 dec · Mät i 3D"), väntar på Carls ja. Kvar: fast mått i Fördela jämnt, handtagens 50 mm-steg för skivor.
 
 ---
 id: furniture-figures-in-3d-2026-11-30
@@ -463,6 +468,8 @@ Inget byggt. Nästa (arbetshästen): förväntningslistan v1 med källänkar, pr
 ### Läge 2026-11-30
 Steg 1 byggt lokalt (055cd8c9, ej pushat): samma verktygsrad i plan, väggvy och 3D; Vägg/Rum/Mät/Text/Former/Lägg in i 3D och Vägg/Rum/Former i väggvyn byter till planen vid rummet man tittade på, raden 'Väggar ritas uppifrån · Tillbaka till 3D' (PlanReturnBar, viewJump.ts), Esc byter aldrig vy. e2e planner-view-parity-rail 2/2. Kvar ur steg 1: kameran lyfter inte i en rörelse (steg två i § 4); Öppning i 3D byter till planen. Nästa: artboard 'En meny, tre vyer' på förslags-canvasen + förväntningslistan v1, sedan gemensam meny på Carls ja.
 
+### Läge 2026-12-02
+Artboard "2 dec · En meny, tre vyer" på förslags-canvasen (Utseende först, samma rader i Plan/Vägg/3D; 3D-menyn i dag saknar kulör och front). Väntar på Carls ja. Förväntningslistan v1 (med källor) är inte skriven.
 
 ---
 id: toolbar-and-object-menu-review-2026-11-27
