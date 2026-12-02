@@ -169,25 +169,22 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   await page.getByTestId('3d-select-similar-room').click();
   await expect(page.getByTestId('3d-object-menu')).toBeHidden();
   await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual([wall1, wall2].sort());
-  // Several selected: no grips but each one's lift arrow, the help line says what works on all of them.
+  // Several selected: no grips and ONE lift arrow for them all (beslut 2 dec kväll); the help line says what works on all.
   await expect(page.getByTestId('3d-grip-top')).toHaveCount(0);
-  await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(2);
+  await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(1);
   await page.getByTestId('3d-help-open').click();
   await expect(page.getByTestId('3d-help')).toContainText('2 markerade');
   await page.getByTestId('3d-help-open').click();
-  // One arrow lowers both 200 mm; one Ångra lifts both back.
+  // The one arrow lowers both 200 mm; one Ångra lifts both back.
   const lift1 = (await sizeOf(page, wall1))!, lift2 = (await sizeOf(page, wall2))!;
-  const under1 = (await call<Grip[]>(page, 'gripsOf', wall1))!.find((g) => g.edge === 'bottom')!.at;
-  const grip1 = page.getByTestId('3d-grip-bottom').first();
-  const g1 = (await grip1.boundingBox())!;
-  const p1 = (await screenAt(page, under1))!;
-  const cb = (await canvas.boundingBox())!;
-  // .first() may be either cabinet's grip: pull the one sitting on wall1.
-  // The arrow stands a little above its point on the screen: compare across only.
-  const onWall1 = Math.abs(g1.x + g1.width / 2 - (cb.x + p1.x)) < 12;
-  const pulled = onWall1 ? 'first' : 'last';
-  const grip = page.getByTestId('3d-grip-bottom')[pulled]();
+  const grip = page.getByTestId('3d-grip-bottom');
   const gb = (await grip.boundingBox())!;
+  const cb = (await canvas.boundingBox())!;
+  // It stands over one of them (a little above its point on the screen): measure the drag from that one's.
+  const unders = await Promise.all([wall1, wall2].map(async (id) => (await call<Grip[]>(page, 'gripsOf', id))!.find((g) => g.edge === 'bottom')!.at));
+  const points = await Promise.all(unders.map((u) => screenAt(page, u)));
+  const k = Math.abs(gb.x + gb.width / 2 - (cb.x + points[0]!.x)) <= Math.abs(gb.x + gb.width / 2 - (cb.x + points[1]!.x)) ? 0 : 1;
+  const under1 = unders[k], p1 = points[k]!;
   const down = (await screenAt(page, [under1[0], under1[1] - 200, under1[2]]))!;
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
   await page.mouse.down();

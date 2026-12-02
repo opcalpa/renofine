@@ -50,6 +50,7 @@ import { ShelfGaps3D } from './scene/ShelfGaps3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { WallMenu3D, type WallMenuAt } from './WallMenu3D';
+import { WallFootLine } from './scene/WallFootLine';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
 import { withBendPartners } from './utils/cutaway';
@@ -358,6 +359,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
     if (!import.meta.env.DEV) return;
     const w = window as unknown as { __rf3dScene?: unknown };
     w.__rf3dScene = {
+      /** Walls drawn as bodies: none in the möbelvy, where the walls kept are lines on the floor. */
+      wallBodies: () => (isolated ? 0 : walls.length),
       counts: () => ({ walls: walls.length, rooms: rooms.length, openings: resolvedOpenings.length, objects: objects.length, worktops: worktops.length }),
       worktops: () => worktops.map((w) => ({ ids: w.ids, length: Math.round(w.length), depth: Math.round(w.depth), thickness: w.thickness, bottom: w.bottom, color: w.color })),
       /** Fasning as 3D draws it: each wall's, opening's and object's look ('plain' | 'muted' | 'demolish'). */
@@ -436,7 +439,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       },
     };
     return () => { delete w.__rf3dScene; };
-  }, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId, phasing, phases]);
+  }, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId, phasing, phases, isolated]);
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
   // (1 + fadeDistance) — kilometres of triangle in mm units — and the depth it
@@ -497,8 +500,11 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
         followCamera={false}
       />
 
+      {/* Möbelvyn: the wall its parts hang on is a line on the floor, not a body (beslut 2 dec kväll). */}
+      {isolated && walls.map((wall) => <WallFootLine key={wall.id} wall={wall} />)}
+
       {/* Render walls */}
-      {walls.map((wall) => (
+      {!isolated && walls.map((wall) => (
         <WallMesh
           key={wall.id}
           wall={wall}
@@ -598,22 +604,22 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       {single && singleShape && !readOnly && !placingId && (
         <ShelfGaps3D object={single} portal={overlay} title={t('floormap.3dGrip.typeGap', 'Fritt mått till nästa yta. Dubbelklicka för att skriva in det.')} />
       )}
-      {/* Several selected: each one's lift arrow lifts them all. */}
-      {!single && !readOnly && !placingId && selectedIds.length > 1 &&
-        objects
-          .filter((o) => selectedIds.includes(o.id) && o.spec?.kind !== 'light' && !o.footprint && !liftless.has(o.id))
-          .map((o) => (
-            <ObjectGrips3D
-              key={o.id}
-              object={o}
-              onWall={!!o.wallId}
-              name=""
-              grips="lift"
-              ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
-              portal={overlay}
-              words={gripWords}
-            />
-          ))}
+      {/* Several selected: ONE lift arrow lifts them all (one grip per action, beslut 2 dec kväll), on the top of the lot. */}
+      {!single && !readOnly && !placingId && selectedIds.length > 1 && (() => {
+        const o = liftCarrier(objects.filter((x) => selectedIds.includes(x.id) && x.spec?.kind !== 'light' && !x.footprint && !liftless.has(x.id)));
+        return o ? (
+          <ObjectGrips3D
+            key={o.id}
+            object={o}
+            onWall={!!o.wallId}
+            name=""
+            grips="lift"
+            ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
+            portal={overlay}
+            words={gripWords}
+          />
+        ) : null;
+      })()}
 
       <SnapFaces3D />
       {/* Täcksidor on the free ends of the kitchen runs, as the wall view draws them */}
@@ -639,6 +645,16 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
 }
 
 /** A room polygon's box on the floor (mm). */
+/** The one that carries the lift arrow for several: the highest top, then the nearest the middle of them all. */
+function liftCarrier<T extends { centerX: number; centerY: number; height: number; bottom: number }>(things: T[]): T | null {
+  if (!things.length) return null;
+  const mx = things.reduce((a, o) => a + o.centerX, 0) / things.length;
+  const my = things.reduce((a, o) => a + o.centerY, 0) / things.length;
+  const top = Math.max(...things.map((o) => o.bottom + o.height));
+  const high = things.filter((o) => o.bottom + o.height >= top - 1);
+  return high.reduce((best, o) => (Math.hypot(o.centerX - mx, o.centerY - my) < Math.hypot(best.centerX - mx, best.centerY - my) ? o : best));
+}
+
 function roomBox(room: FloorMapShape): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const pts = (room.coordinates as PolygonCoordinates).points;
   const xs = pts.map((p) => p.x), zs = pts.map((p) => p.y);

@@ -234,6 +234,29 @@ siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", int
 (4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
 
 ---
+id: wall-top-profile-2026-12-02
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, vaggar, vaggvy, 3d]
+created: 2026-12-02
+updated: 2026-12-02
+---
+## Väggens överkant: lutande eller rundat hörn, formad i väggvyn
+
+- **Action:** en vägg får tre former på överkanten: Rak (i dag) · Lutande (en höjd i var ände) · Rundat hörn (radie i
+  ett eller båda övre hörnen). Greppen sitter i väggvyn: ett övre hörn dras ner (lutande), hörnets runda grepp ger radien,
+  som rundat hörn i planen. Siffrorna i Väggdetaljer under Höjd; planen skriver "h 1 200–2 400" när den lutar.
+- **Goal:** Carl kan rita sin halvväggsnutt med rundad kant (skiss 2 dec), snedtak och väggen under trappan, som väggar
+  som delar rum, bär saker och ger rätt väggyta i Mängder.
+- **Evidence:** Carls skiss 2 dec kväll ("böjda kanter och former kan ju dyka upp här o där"); domen på kortet
+  custom-object-manual-2026-12-01 (Dom 2 dec kväll § 3). Lutande är min bedömning av vad som är vanligare i svenska hem.
+- **Measure:** ritad på under två minuter utan hjälp i en importerad ritning; väggyta i Mängder = siluettens yta.
+- **Plan B:** blir greppen i väggvyn svåra att hitta (blind granskning): bara fälten i Väggdetaljer, greppen sedan.
+
+Berör: väggens modell (fält för höjd i var ände + radie per övre hörn), väggvyns grepp, 3D-kroppen (WallMesh), mängder,
+planens höjdtext. Efter provbanan. Carl sa kör på domen 2 dec; kortet byggs på arbetshästen när det står först.
+
+---
 id: custom-object-manual-2026-12-01
 status: todo
 priority: P2
@@ -290,7 +313,7 @@ pilen bara på delen under pekaren, eller på den man klickat senast); (2) en ha
 i dag lägre höjd i Väggdetaljer, men väggmodellen (27 okt) är rak med rak överkant och rundade hörn finns bara i planen.
 Rundad kant som egenskap på väggen eller som objekt i biblioteket? (importregeln: det som inte är en vägg blir ett objekt.)
 
-### Dom 2026-12-02 kväll (omdömesmodellen, väntar på Carls ja)
+### Dom 2026-12-02 kväll (omdömesmodellen; Carl: kör, samma kväll)
 **1. Möbelvyn visar bara möbeln. Väggen blir en hårfin linje på golvet, ingen kropp. Ingen knapp för golv eller vägg.**
 - Nyttan, sagd rakt: (a) gå runt möbeln åt alla håll utan att något står i vägen, (b) inget annat fastnar i klick och snäpp
   medan man bygger, (c) bilden av möbeln ensam är den som manualen och kaplistan ska skrivas ut från. En hel grå vägg
