@@ -2293,6 +2293,13 @@
     "appearance": {
       "title": "Aspecto",
       "more": "Más colores, códigos y opciones (Detalles)"
+    },
+    "wallMenu": {
+      "title": "Pared hacia {{room}}",
+      "paintSide": "Color de este lado",
+      "roomColour": "Igual que el resto de la habitación",
+      "details": "Detalles de la pared",
+      "lookCloser": "Mirar más de cerca (centrar aquí)"
     }
   },
   "heating": {

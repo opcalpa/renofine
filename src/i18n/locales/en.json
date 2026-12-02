@@ -4126,6 +4126,13 @@
     "appearance": {
       "title": "Look",
       "more": "More colours, codes and options (Details)"
+    },
+    "wallMenu": {
+      "title": "Wall toward {{room}}",
+      "paintSide": "Colour on this side",
+      "roomColour": "Same as the rest of the room",
+      "details": "Wall details",
+      "lookCloser": "Look closer (move the view here)"
     }
   },
   "canvas": {

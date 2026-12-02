@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import type { ThreeEvent } from '@react-three/fiber';
 import type { FloorMapShape } from '../../types';
 import { getWallGeometry } from '../utils/geometryBuilder';
 import type { WallRenderData, WallRun } from '../utils/sceneModel';
@@ -25,9 +26,17 @@ interface WallMeshProps {
   cut?: boolean;
   /** Fasning shown and the wall is torn out: a see-through ghost with its edges inked. */
   demolish?: boolean;
-  /** The face the click landed on: front is the wall's local +z (plan normal side). */
-  onClick?: (side: 'front' | 'back') => void;
+  /** The face the click landed on (front is the wall's local +z, the plan's normal side) and where along it, 0–1. */
+  onClick?: (side: 'front' | 'back', t: number) => void;
   onDoubleClick?: () => void;
+  /** A right-click: the face, where along it, the spot in the scene and on the screen. */
+  onContextMenu?: (side: 'front' | 'back', t: number, at: THREE.Vector3, clientX: number, clientY: number) => void;
+}
+
+/** The face and the place along the wall (0 at its start) under a pointer event. */
+function faceAt(e: ThreeEvent<MouseEvent>, length: number): { side: 'front' | 'back'; t: number } {
+  const local = e.eventObject.worldToLocal(e.point.clone());
+  return { side: local.z >= 0 ? 'front' : 'back', t: length ? Math.max(0, Math.min(1, local.x / length + 0.5)) : 0.5 };
 }
 
 const EDGE_COLOR = '#d9d5cf';
@@ -44,7 +53,7 @@ type Look = Pick<WallRun, 'frontBand' | 'backBand'> & { frontColor?: string; bac
 const SELECTED_COLOR = '#64B5F6';
 const NICHE_SHADE = '#cfcac2';
 
-export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick, onContextMenu }: WallMeshProps) {
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
   const backColor = renderData?.backColor;
@@ -182,13 +191,20 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
       onClick={(e) => {
         e.stopPropagation();
         if (wasDrag(e)) return;
-        const local = e.eventObject.worldToLocal(e.point.clone());
-        onClick?.(local.z >= 0 ? 'front' : 'back');
+        const f = faceAt(e, length);
+        onClick?.(f.side, f.t);
       }}
-      // Not prevented: the camera centres on the spot, as a double-click does everywhere in 3D.
+      // Not prevented: the camera centres on the spot, as a double-click does in two of three references.
       onDoubleClick={(e) => {
         e.stopPropagation();
         onDoubleClick?.();
+      }}
+      onContextMenu={(e) => {
+        if (!onContextMenu) return;
+        e.stopPropagation();
+        e.nativeEvent.preventDefault();
+        const f = faceAt(e, length);
+        onContextMenu(f.side, f.t, e.point.clone(), e.nativeEvent.clientX, e.nativeEvent.clientY);
       }}
     >
       {pieces.map((piece) => (

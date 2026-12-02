@@ -74,3 +74,66 @@ test('en vägg klickad inifrån i 3D målar alla rummets väggar med ett val', a
   await expect.poll(() => roomColor(page)).toBe(roomBefore);
   expect(errors).toEqual([]);
 });
+
+/** The colours wall faces carry of their own: only the clicked wall's inside should get one. */
+const ownColours = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __rf3dScene: { wallFaceColours: () => string[] } }).__rf3dScene.wallFaceColours());
+
+test('högerklick på en vägg i 3D: kulör på den sidan, Väggdetaljer och Titta närmare', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120, heightMM: 2500 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Vardagsrum');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+  await page.keyboard.press('Escape');
+  const roomBefore = await roomColor(page);
+
+  await page.getByTestId('view-3d').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: Scene }).__rf3dScene?.counts().walls ?? 0), { timeout: 20000 })
+    .toBe(4);
+  const c = O / U;
+  await look(page, [c + W / 2, 1600, c + D - 300], [c + W / 2, 1500, c]);
+  await page.waitForTimeout(800);
+  const box = (await page.locator('canvas').last().boundingBox())!;
+  const at = await page.evaluate(
+    (p) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(p[0], p[1], p[2]),
+    [c + W / 2 + 400, 1500, c] as [number, number, number],
+  );
+  await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+
+  const menu = page.getByTestId('3d-wall-menu');
+  await expect(menu).toBeVisible();
+  await expect(menu).toContainText('Väggen mot Vardagsrum');
+  await expect(menu).toContainText('Kulör på den här sidan');
+  await expect(menu.getByTestId('3d-wall-look-closer')).toBeVisible();
+  await menu.getByRole('button', { name: 'Salvia' }).click();
+  // The menu stays to try another; only this wall's inside face got the colour, the room's own is untouched.
+  await expect(menu).toBeVisible();
+  await expect.poll(() => ownColours(page)).toEqual(['#a8b59b']);
+  await expect(menu.getByTestId('wall-side-room-colour')).toBeVisible();
+  if (process.env.SHOTS) {
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${process.env.SHOTS}/vaggmeny-3d.png` });
+  }
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => ownColours(page)).toEqual([]);
+
+  // Väggdetaljer from the menu, at the face clicked.
+  await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+  await menu.getByTestId('3d-wall-details').click();
+  await expect(page.getByTestId('wall-details-panel')).toBeVisible();
+  // The room's own colour was never touched.
+  await page.getByTestId('view-plan').click();
+  expect(await roomColor(page)).toBe(roomBefore);
+  expect(errors).toEqual([]);
+});

@@ -16,6 +16,8 @@ interface OpeningMeshProps {
   opening: ResolvedOpening;
   isSelected?: boolean;
   onClick?: () => void;
+  /** Öppningsdetaljer, as a double-click opens Detaljer in every view. */
+  onDoubleClick?: () => void;
   /** Fasning shown and the opening is torn out. */
   demolish?: boolean;
 }
@@ -68,7 +70,7 @@ function Pane({ width, height, glass }: { width: number; height: number; glass: 
   );
 }
 
-export function OpeningMesh({ opening, isSelected, onClick, demolish = false }: OpeningMeshProps) {
+export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, demolish = false }: OpeningMeshProps) {
   // A passage is a bare hole; a niche is the wall's own recess (WallMesh).
   if (opening.kind === 'passage' || opening.kind === 'niche') return null;
 
@@ -97,6 +99,12 @@ export function OpeningMesh({ opening, isSelected, onClick, demolish = false }: 
       onClick={(e) => {
         e.stopPropagation();
         if (!wasDrag(e)) onClick?.();
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (!onDoubleClick) return;
+        e.nativeEvent.preventDefault();
+        onDoubleClick();
       }}
     >
       <mesh position={[0, height / 2 - FRAME / 2, 0]}>

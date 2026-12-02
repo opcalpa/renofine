@@ -4,7 +4,6 @@
  * functions as Detaljer (utils/objectLook), so a kitchen front's colour follows to the other fronts here too.
  * More (codes, makes, handles) stays in Detaljer: "Fler kulörer och val" opens it.
  */
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
@@ -14,14 +13,11 @@ import { getObjectDef, objectColor, objectGrammarContext } from './objectModel';
 import { objectSize } from './objectSize';
 import { keepsDoors } from './cabinetDefaults';
 import { applyObjectMaterial, applyObjectPaint, objectPaint } from '../../utils/objectLook';
-import { projectPaints } from '../../utils/projectPaints';
-import { PAINT_PALETTES } from '../../utils/paintPalettes';
 import { BOX_MATERIALS, CABINET_FRONTS } from '../../objectLibrary/grammar/types';
 import { cabinetFront, frontIsChoice } from '../../objectLibrary/grammar/rules';
-import { paintLabel, paintSpecOf } from '@/lib/paintColour';
+import type { PaintSpec } from '@/lib/paintColour';
+import { PaintSwatches } from './PaintSwatches';
 import { cn } from '@/lib/utils';
-
-const CHIPS = 8;
 
 interface Props {
   selected: FloorMapShape[];
@@ -33,13 +29,6 @@ export function AppearanceMenu({ selected, onMore }: Props) {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const objects = selected.filter((s) => !!getObjectDef(s));
-  const swatches = useMemo(() => {
-    const own = projectPaints(shapes, 4).map((p) => ({ hex: p.hex ?? null, spec: paintSpecOf(p), name: paintLabel(p) ?? '', own: true }));
-    const common = PAINT_PALETTES[0].chips
-      .filter((c) => !own.some((o) => o.hex?.toLowerCase() === c.hex.toLowerCase()))
-      .map((c) => ({ hex: c.hex, spec: null, name: t(c.labelKey, c.fallback), own: false }));
-    return [...own, ...common].slice(0, CHIPS);
-  }, [shapes, t]);
   if (!objects.length || objects.length !== selected.length) return null;
 
   const boxes = objects.every((s) => getObjectDef(s)?.grammar?.kind === 'box');
@@ -53,7 +42,7 @@ export function AppearanceMenu({ selected, onMore }: Props) {
   const front = frontChoice && look ? cabinetFront(def?.grammar, dims, look) : null;
   const colour = common(objects.map((s) => objectColor(s)?.toLowerCase() ?? null));
 
-  const paint = (hex: string | null, spec: ReturnType<typeof paintSpecOf> | null) => {
+  const paint = (hex: string | null, spec: PaintSpec | null) => {
     transaction(t('siblings.paintLabel', 'Kulör'), () => {
       // A swatch keeps the code an object carries, as Detaljer's swatches do; a project colour brings its own.
       for (const s of objects) applyObjectPaint(useFloorMapStore.getState().shapes.find((x) => x.id === s.id) ?? s, hex, spec ?? objectPaint(s), t);
@@ -63,23 +52,7 @@ export function AppearanceMenu({ selected, onMore }: Props) {
   return (
     <div className="px-1 pb-1.5 pt-0.5" data-testid="appearance-menu">
       <p className="px-1 pb-1 text-[11px] text-gray-500">{t('floormap.appearance.title', 'Utseende')}</p>
-      <div className="flex flex-wrap gap-1.5 px-1">
-        {swatches.map((c) => (
-          <button
-            key={`${c.hex}|${c.name}`}
-            type="button"
-            title={c.name}
-            aria-label={c.name}
-            aria-pressed={!!c.hex && colour === c.hex.toLowerCase()}
-            data-testid="appearance-swatch"
-            // The project's own colours are named by the user, in their language.
-            data-user-named={c.own ? 'true' : undefined}
-            onClick={() => paint(c.hex, c.spec)}
-            className={cn('h-6 w-6 rounded-full border border-black/15 transition-transform hover:scale-110', c.hex && colour === c.hex.toLowerCase() && 'ring-2 ring-primary ring-offset-1')}
-            style={{ backgroundColor: c.hex ?? '#f3f4f6' }}
-          />
-        ))}
-      </div>
+      <PaintSwatches current={colour} onPick={paint} />
       {boxes && (
         <div className="mt-2 flex flex-wrap gap-1 px-1" data-testid="appearance-materials">
           {BOX_MATERIALS.map((m) => (

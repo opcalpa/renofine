@@ -2293,6 +2293,13 @@
     "appearance": {
       "title": "Aussehen",
       "more": "Mehr Farben, Codes und Optionen (Details)"
+    },
+    "wallMenu": {
+      "title": "Wand zu {{room}}",
+      "paintSide": "Farbe auf dieser Seite",
+      "roomColour": "Wie der Rest des Raums",
+      "details": "Wanddetails",
+      "lookCloser": "Näher ansehen (Ansicht hierher)"
     }
   },
   "heating": {

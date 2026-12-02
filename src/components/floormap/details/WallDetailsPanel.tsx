@@ -17,7 +17,8 @@ import type { FloorMapShape, WallSideFinish } from '../types';
 import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
-import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, faceLengthInRoomMm, faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish } from '../editor/geometry/wallSides';
+import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, faceLengthInRoomMm, faceRooms, roomsBesideWall, sideFinish, sidesPaintLine } from '../editor/geometry/wallSides';
+import { wallSideUpdates } from '../utils/wallLook';
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { wallLengthReadout, wallLengthText } from '../editor/geometry/wallLengthReadout';
@@ -133,14 +134,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   };
   /** A face's finish changed; on a face two rooms share, `roomId` is the room whose part it is. */
   const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>, offerKind?: 'paint' | 'band', roomId: string | null = null, key: string = side) => {
-    const sides = withSideFinish(wall, side, patch, roomId);
     if (roomId) setLastRoomId(roomId);
-    // The wall's one-line colour code (plan label, worker view, 3D) follows the
-    // sides' codes; a code typed there before the sides had any is left alone.
-    const was = sidesPaintLine(wall.sides);
-    const now = sidesPaintLine(sides);
-    const treatmentColor = now ?? (wall.treatmentColor === was ? undefined : wall.treatmentColor);
-    update({ sides, treatmentColor });
+    update(wallSideUpdates(wall, side, patch, roomId));
     if (!offerKind) return;
     const store = useFloorMapStore.getState();
     const fresh = store.shapes.find((x) => x.id === wall.id);

@@ -16,6 +16,7 @@ import type { CameraView } from '../utils/wallView';
 import { dragSign } from '../hooks/useInvertDrag';
 import { sceneGesture } from '../scene/clickSlop';
 import { orbitPivot } from '../utils/orbitPivot';
+import { useLookCloser } from './lookCloser';
 
 // 3/4 view: 42° from vertical, seen from the plan's bottom edge and a
 // little from the left, so the plan keeps its 2D orientation (x right).
@@ -276,19 +277,30 @@ export function CameraControls({
     };
   }, [camera, gl.domElement, pivotAt, minPolarAngle, maxPolarAngle]);
 
-  // Double-click: centre the view on the spot under the cursor (a wall's face, a floor), as SketchUp.
-  const centreOn = useCallback(() => {
+  // Centre the view on a spot: a double-click on a wall or the floor (as SketchUp and Floorplanner), or "Titta närmare" in a menu.
+  const centreAt = useCallback((at: THREE.Vector3) => {
     const controls = controlsRef.current;
     if (!controls) return;
+    const move = at.clone().sub(controls.target).setY(0);
+    camera.position.add(move);
+    controls.target.add(move);
+    controls.update();
+  }, [camera]);
+
+  const centreOn = useCallback(() => {
     raycaster.setFromCamera(pointer, camera);
     const model = modelHit(raycaster, scene);
     const hit = model ? model.point.clone() : new THREE.Vector3();
     if (!model && !raycaster.ray.intersectPlane(floorPlane.current, hit)) return;
-    const move = hit.sub(controls.target).setY(0);
-    camera.position.add(move);
-    controls.target.add(move);
-    controls.update();
-  }, [camera, pointer, raycaster, scene]);
+    centreAt(hit);
+  }, [camera, pointer, raycaster, scene, centreAt]);
+
+  const lookCloser = useLookCloser((s) => s.at);
+  useEffect(() => {
+    if (!lookCloser) return;
+    centreAt(lookCloser);
+    useLookCloser.getState().lookAt(null);
+  }, [lookCloser, centreAt]);
 
   const handleDoubleClick = useCallback((e: MouseEvent) => {
     // The scene's own handlers sit on the canvas's parent and run after this

@@ -3465,6 +3465,13 @@
     "appearance": {
       "title": "Utseende",
       "more": "Fler kulörer, koder och val (Detaljer)"
+    },
+    "wallMenu": {
+      "title": "Väggen mot {{room}}",
+      "paintSide": "Kulör på den här sidan",
+      "roomColour": "Samma som resten av rummet",
+      "details": "Väggdetaljer",
+      "lookCloser": "Titta närmare (flytta vyn hit)"
     }
   },
   "canvas": {

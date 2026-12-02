@@ -48,6 +48,7 @@ import { ObjectGrips3D } from './scene/ObjectGrips3D';
 import { ShelfGaps3D } from './scene/ShelfGaps3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
+import { WallMenu3D, type WallMenuAt } from './WallMenu3D';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
 import { withBendPartners } from './utils/cutaway';
@@ -103,6 +104,8 @@ interface SceneContentProps {
   overlay: React.MutableRefObject<HTMLElement>;
   /** A right-click on an object: open the menu here. */
   onMenu: (x: number, y: number) => void;
+  /** A right-click on a wall: its face's menu. */
+  onWallMenu: (menu: WallMenuAt) => void;
   /** "Visa tak" in orbit; walking round the ceilings are always there. */
   showCeiling: boolean;
   /** In a frame: the plain wheel scrolls the page; pinch and ctrl/cmd + wheel zoom. */
@@ -114,7 +117,7 @@ const COLLAPSE_DELAY_MS = 300;
 /** A second click on a wall within this, ms, is a double-click: it puts the selection back. */
 const DOUBLE_CLICK_MS = 500;
 
-function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
+function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
@@ -340,6 +343,9 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       focusWall: () => focusWallId,
       selectedIds: () => useFloorMapStore.getState().selectedShapeIds,
       /** Which möbel (groupId) each object belongs to, null when loose. */
+      /** The colours wall faces carry of their own (not the room's), as stored. */
+      wallFaceColours: () =>
+        useFloorMapStore.getState().shapes.filter((s) => s.type === 'wall').flatMap((w) => Object.values(w.sides ?? {}).map((f) => f?.color ?? null).filter(Boolean)),
       groupOf: (id: string) => useFloorMapStore.getState().shapes.find((s) => s.id === id)?.groupId ?? null,
       /** An object's colour and material as stored. */
       lookOf: (id: string) => {
@@ -479,12 +485,20 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
             wallClick.current = { before, at: now };
             selectShape(wall.id);
           }}
-          // A double-click centres the view there (CameraControls) and leaves the selection as it was
-          // before its first click: looking closer is not picking the wall (våg 4).
+          // A double-click centres the view there (CameraControls) and leaves the selection as it was before its
+          // first click: looking closer is not picking the wall (våg 4). Kept over "dubbelklick = Väggdetaljer"
+          // (2 dec): two of three references centre the view on a double-click (docs/forvantningslistan-referenser.md);
+          // Väggdetaljer is in the wall's menu.
           onDoubleClick={() => {
             const prior = wallClick.current;
             if (prior && performance.now() - prior.at < DOUBLE_CLICK_MS) useFloorMapStore.getState().setSelectedShapeIds(prior.before);
             wallClick.current = null;
+          }}
+          onContextMenu={readOnly ? undefined : (side, at, point, x, y) => {
+            cancelCollapse();
+            // Not selected: a selected wall is drawn in the selection's blue, and the colour being tried must show.
+            useFloorMapStore.getState().setSelectedShapeIds([]);
+            onWallMenu({ wallId: wall.id, side, t: at, at: point, x, y });
           }}
         />
       ))}
@@ -512,6 +526,10 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           isSelected={opening.id === selectedShapeId}
           demolish={phaseOf(opening.id) === 'demolish'}
           onClick={() => selectShape(opening.id)}
+          onDoubleClick={() => {
+            selectShape(opening.id);
+            useEditorUiStore.getState().setOpeningDetailsId(opening.id);
+          }}
         />
       ))}
 
@@ -644,8 +662,17 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const pickRef = useRef<FloorPick | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const onMenu = useCallback((x: number, y: number) => setMenu({ x, y }), []);
+  const [wallMenu, setWallMenu] = useState<WallMenuAt | null>(null);
+  const onMenu = useCallback((x: number, y: number) => {
+    setWallMenu(null);
+    setMenu({ x, y });
+  }, []);
+  const onWallMenu = useCallback((m: WallMenuAt) => {
+    setMenu(null);
+    setWallMenu(m);
+  }, []);
   const closeMenu = useCallback(() => setMenu(null), []);
+  const closeWallMenu = useCallback(() => setWallMenu(null), []);
   useArrangeShortcuts(!isReadOnly);
   const onReady = useCallback(() => setReady(true), []);
   // The möbel shown alone belongs to this visit to 3D: the plan and the next 3D show everything.
@@ -764,6 +791,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
             focusWallId={focusWallId}
             overlay={overlayRef as React.MutableRefObject<HTMLElement>}
             onMenu={onMenu}
+            onWallMenu={onWallMenu}
             showCeiling={showCeiling}
             wheelScrollsPage={bare}
           />
@@ -775,6 +803,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
       <div ref={overlayRef} className="pointer-events-none absolute inset-0 overflow-hidden" />
       <Instructions3DOverlay />
       {menu && !isReadOnly && <ObjectMenu3D x={menu.x} y={menu.y} onClose={closeMenu} />}
+      {wallMenu && !isReadOnly && <WallMenu3D menu={wallMenu} onClose={closeWallMenu} />}
       <IsolationBar />
 
       {!ready && (

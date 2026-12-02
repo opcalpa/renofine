@@ -19,6 +19,7 @@ import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallE
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
+import { wallSideOf } from '../geometry/wallSides';
 import { openingCornerGuides } from '../geometry/openingGeometry';
 import { resizeOpeningFromEnd } from '../geometry/openingResize';
 import i18n from '@/i18n/config';
@@ -915,7 +916,8 @@ export class SelectTool extends BaseTool {
       return;
     }
     if (e.hitShape?.type === 'wall') {
-      useEditorUiStore.getState().setWallDetailsId(e.hitShape.id);
+      // The face clicked comes first, as from 3D and the wall view.
+      useEditorUiStore.getState().setWallDetailsId(e.hitShape.id, wallSideOf(e.hitShape, e.world));
       return;
     }
     // Rooms open Golvdetaljer beside the canvas, like walls and objects; the
