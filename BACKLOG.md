@@ -524,6 +524,17 @@ projektets egna kulörer + de vanliga (8 rutor), material för skivor/lådor, fr
 dess vanliga tjocklek. e2e planner-3d-build-boards "Utseende först". Kvar ur bygget: väggens meny i 3D ("Kulör på den här
 sidan"), dubbelklick = Detaljer överallt, väggvyns meny, dörr/fönster i 3D. Förväntningslistan v1 ej skriven.
 
+### Läge 2026-12-02 natt
+Steg 2 byggt lokalt (ej pushat): väggens meny i 3D (högerklick, 3d/WallMenu3D.tsx): "Kulör på den här sidan" med samma
+rutor som objektets Utseende (PaintSwatches), "Samma som resten av rummet", Väggdetaljer, Väggvy, Titta närmare, Dela väggen
+här, Rivs/Nytt, Radera. Bara den klickade sidan och rummets del av en delad sida målas (utils/wallLook.ts, samma som
+Väggdetaljer). Högerklicket markerar inte väggen, så kulören syns medan den provas. Dubbelklick på dörr/fönster i 3D öppnar
+Öppningsdetaljer; dubbelklick på en vägg i planen öppnar Väggdetaljer med den klickade sidan först.
+**Inte byggt:** dubbelklick på vägg i 3D = Väggdetaljer. Carl ville det provat mot referenserna först; 2 av 3 centrerar vyn
+på dubbelklick, ingen majoritet för något annat (docs/forvantningslistan-referenser.md). Dubbelklick centrerar som förut.
+Förväntningslistan v1 skriven (docs/forvantningslistan.md, Renofines rutor ur koden, märkta *k*). Kvar: väggvyns meny,
+dörr/fönster-meny i 3D, provbanan som fyller *?*.
+
 ---
 id: toolbar-and-object-menu-review-2026-11-27
 status: todo
