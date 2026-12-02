@@ -2282,6 +2282,13 @@
       "turn": "Arrastra alrededor para girar. Se fija cada 45°, Mayús = pasos de 15°.",
       "typeSize": "Haz doble clic para escribir medidas exactas",
       "typeGap": "Altura libre hasta la siguiente superficie. Haz doble clic para escribirla."
+    },
+    "isolate": {
+      "showingNamed": "{{name}} se muestra solo. Su lugar en el plano se mantiene.",
+      "showing": "Solo se muestra el mueble. Su lugar en el plano se mantiene.",
+      "exit": "Mostrar la habitación otra vez (Esc)",
+      "showFurniture": "Mostrar solo este mueble (girar y construir en 3D)",
+      "buildOn": "Seguir construyendo solo con estos, en 3D"
     }
   },
   "heating": {
@@ -6508,7 +6515,8 @@
     "custom": {
       "box": "Tablero",
       "draw": "Tablero, dibujar la forma",
-      "shelf": "Estante"
+      "shelf": "Estante",
+      "ownFurniture": "Mueble propio"
     },
     "codes": {
       "fridge": "FR",
@@ -9359,7 +9367,8 @@
     "untitled": "Objeto propio",
     "corners": "{{count}} esquinas redondeadas r {{mm}}",
     "block": "bloque",
-    "blockHelp": "Un bloque es más grueso que un tablero ({{mm}} mm). Dibújalo como tableros para tenerlos en la lista de corte."
+    "blockHelp": "Un bloque es más grueso que un tablero ({{mm}} mm). Dibújalo como tableros para tenerlos en la lista de corte.",
+    "loose": "Tableros seleccionados"
   },
   "cornerRadii": {
     "row": "Esquinas redondeadas",

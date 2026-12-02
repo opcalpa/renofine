@@ -133,6 +133,10 @@ export function MultiDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
           {group && groupName && <GroupCutListRows members={group} name={groupName} openId={openId} toggle={toggle} focusable />}
+          {/* Loose boards are as good as a möbel (beslut 2 dec): several selected get their cut list too. */}
+          {!group && kind === 'object' && selected.length > 1 && selected.every((s) => isSizedObject(s) && !s.groupId) && (
+            <GroupCutListRows members={selected} name={t('groupCutList.loose', 'Markerade skivor')} openId={openId} toggle={toggle} />
+          )}
           {kind === 'phase' ? (
             <PhaseRow shapes={selected} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
           ) : kind === 'object' ? (

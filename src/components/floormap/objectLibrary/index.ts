@@ -47,7 +47,7 @@ export { PLUMBING_OBJECTS } from './definitions/plumbing';
 export { FURNITURE_OBJECTS } from './definitions/furniture';
 export { HEATING_OBJECTS } from './definitions/heating';
 export { BUILDING_OBJECTS } from './definitions/building';
-export { CUSTOM_OBJECTS, CUSTOM_BOX } from './definitions/custom';
+export { CUSTOM_OBJECTS, CUSTOM_BOX, OWN_FURNITURE_ID } from './definitions/custom';
 import { IMPORTED_FIXTURE } from './definitions/custom';
 
 // Get all objects

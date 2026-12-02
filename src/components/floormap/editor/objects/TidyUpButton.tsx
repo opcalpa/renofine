@@ -2,6 +2,7 @@
  * "Rätta till" in the row for several selected and in the 3D menu (domen 1 dec): carries out tidyPlan one thing at a
  * time, so each sees where the one before it landed; one undo step; a toast says what it did and what it left.
  */
+import { sceneShapes } from '../../3d/isolate';
 import { useTranslation } from 'react-i18next';
 import { Magnet } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,7 +32,7 @@ export function TidyUpButton({ selected, className, onDone }: Props) {
     const total = { closed: 0, turned: 0, cut: 0, rounded: 0, leftGaps: 0, changed: 0 };
     beginGesture('Rätta till');
     for (const id of ids) {
-      const shapes = useFloorMapStore.getState().shapes;
+      const shapes = sceneShapes(useFloorMapStore.getState().shapes);
       const plan = tidyPlan([id], shapes);
       total.closed += plan.closed;
       total.turned += plan.turned;

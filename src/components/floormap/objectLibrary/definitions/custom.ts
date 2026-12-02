@@ -101,4 +101,29 @@ export const BOARD_SHELF: UnifiedObjectDefinition = grammarObject({
   description: 'En skiva på väggen, på den höjd du väljer',
 });
 
-export const CUSTOM_OBJECTS: UnifiedObjectDefinition[] = [CUSTOM_BOX, CUSTOM_DRAW, BOARD_SHELF];
+export const OWN_FURNITURE_ID = 'own_furniture';
+
+/**
+ * "Egen möbel" (beslut 2 dec): start a möbel from nothing. Placing it puts down an ordinary board and opens the
+ * möbelvy on it (3D, only the möbel shown), so what is built there joins it. Like CUSTOM_DRAW a card, not a kind:
+ * what lands in the plan is a CUSTOM_BOX in a group, the same thing one could draw by hand.
+ */
+export const OWN_FURNITURE: UnifiedObjectDefinition = {
+  ...CUSTOM_BOX,
+  id: OWN_FURNITURE_ID,
+  name: 'Egen möbel',
+  nameKey: 'objects.custom.ownFurniture',
+  grammar: undefined,
+  floorPlanSymbol: {
+    viewBox: '0 0 60 60',
+    paths: [
+      { d: 'M12,6 h4 v48 h-4 z M44,6 h4 v48 h-4 z', fill: '#f1f0eb', stroke: '#1f2328', strokeWidth: 1.2 },
+      { d: 'M16,20 h28 M16,36 h28', fill: 'none', stroke: '#1f2328', strokeWidth: 1.2 },
+    ],
+    defaultStroke: '#1f2328',
+  },
+  tags: ['egen möbel', 'möbel', 'bygg', 'bygga', 'snickra', 'platsbyggd', 'bokhylla', 'hylla', 'skåp', 'diy', 'custom', 'furniture', 'build'],
+  description: 'Börja en möbel av skivor. Den öppnas för sig i 3D, rummet döljs medan du bygger.',
+};
+
+export const CUSTOM_OBJECTS: UnifiedObjectDefinition[] = [CUSTOM_BOX, OWN_FURNITURE, CUSTOM_DRAW, BOARD_SHELF];

@@ -221,3 +221,101 @@ test('3D: två skivor blir en möbel, ett klick markerar hela, och den delas upp
   await page.getByTestId('3d-object-menu').getByTestId('ungroup-shapes').click();
   await expect.poll(groupIdsOf).toEqual([null, null]);
 });
+
+test('Möbelvyn: bara skivorna syns i 3D, en kopia går med i möbeln, Esc visar rummet och planen är orörd', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 250, y: c.y - 200 }, { x: c.x + 250, y: c.y - 200 }, { x: c.x + 250, y: c.y + 200 }, { x: c.x - 250, y: c.y + 200 }, { x: c.x - 250, y: c.y - 200 }],
+      thicknessMM: 120,
+    });
+  }, c);
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Kök');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+  const drop = (kind: string, dx: number) =>
+    page.evaluate(([c, kind, dx]) => {
+      const v = window.__rfEditorDebug!.getView();
+      const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const rect = container.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', kind as string);
+      const at = { clientX: rect.left + (c.x + (dx as number)) * v.zoom + v.panX, clientY: rect.top + c.y * v.zoom + v.panY };
+      for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+    }, [c, kind, dx] as const);
+  await drop('custom_box', -100);
+  await drop('custom_box', 0);
+  await drop('base_cabinet', 150);
+  await page.keyboard.press('Escape');
+  type S = { id: string; metadata?: Record<string, unknown> };
+  const boards = await page.evaluate(() =>
+    (window.__rfEditorDebug!.getShapes() as unknown as S[]).filter((s) => s.metadata?.unifiedObjectId === 'custom_box').map((s) => s.id),
+  );
+  expect(boards).toHaveLength(2);
+  const placeBefore = await page.evaluate((ids) =>
+    (window.__rfEditorDebug!.getShapes() as unknown as S[]).filter((s) => ids.includes(s.id)).map((s) => [s.metadata?.placementX, s.metadata?.placementY]), boards);
+
+  // From the plan's ⋯: "Bygg vidare på bara de här" opens 3D with only them.
+  await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), boards);
+  await page.getByTestId('selection-more').click();
+  await expect(page.getByTestId('show-only')).toContainText('Bygg vidare på bara de här');
+  await page.getByTestId('show-only').click();
+  await expect(page.getByTestId('isolation-bar')).toBeVisible({ timeout: 60000 });
+  await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
+  await expect.poll(() => call(page, 'counts'), { timeout: 30000 }).toMatchObject({ objects: 2, walls: 0, rooms: 0 });
+  if (process.env.SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS}/mobelvy.png` }); }
+  const g = await call<string>(page, 'groupOf', boards[0]);
+  expect(g).toBeTruthy();
+  expect(await call<string>(page, 'groupOf', boards[1])).toBe(g);
+
+  // A copy made here joins the möbel and is shown.
+  await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).length).toBe(2);
+  await page.keyboard.press('Meta+d');
+  await expect.poll(() => call(page, 'counts')).toMatchObject({ objects: 4 });
+  const ids = (await call<string[]>(page, 'selectedIds'))!;
+  for (const id of ids) expect(await call<string>(page, 'groupOf', id)).toBe(g);
+
+  // Esc: the room again, nothing moved in the plan.
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('isolation-bar')).toBeHidden();
+  await expect.poll(() => call(page, 'counts')).toMatchObject({ objects: 5, walls: 4 });
+  await page.getByTestId('view-plan').click();
+  await expect.poll(() => page.evaluate((ids) =>
+    (window.__rfEditorDebug?.getShapes() as unknown as S[] | undefined)?.filter((s) => ids.includes(s.id)).map((s) => [s.metadata?.placementX, s.metadata?.placementY]) ?? null, boards), { timeout: 30000 }).toEqual(placeBefore);
+});
+
+test('Egen möbel i biblioteket: hittas på "bokhylla", ett släpp öppnar möbelvyn med en skiva, nästa skiva går med', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await page.getByTestId('tool-objects').click();
+  await page.getByPlaceholder(/Sök objekt/).fill('bokhylla');
+  await expect(page.getByTitle('Egen möbel', { exact: true }).first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+    const rect = container.getBoundingClientRect();
+    const dt = new DataTransfer();
+    dt.setData('application/x-renofine-object', 'own_furniture');
+    const at = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+    void v;
+    for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+  });
+  await expect(page.getByTestId('isolation-bar')).toBeVisible({ timeout: 60000 });
+  await expect(page.getByTestId('isolation-bar')).toContainText('Egen möbel');
+  await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
+  await expect.poll(() => call(page, 'counts'), { timeout: 30000 }).toMatchObject({ objects: 1 });
+  const first = ((await call<string[]>(page, 'selectedIds')) ?? [])[0];
+  expect(first).toBeTruthy();
+  const g = await call<string>(page, 'groupOf', first);
+  expect(g).toBeTruthy();
+  await page.keyboard.press('Meta+d');
+  await expect.poll(() => call(page, 'counts')).toMatchObject({ objects: 2 });
+  const copy = ((await call<string[]>(page, 'selectedIds')) ?? []).find((id) => id !== first)!;
+  expect(await call<string>(page, 'groupOf', copy)).toBe(g);
+});

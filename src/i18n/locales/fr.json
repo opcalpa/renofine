@@ -2282,6 +2282,13 @@
       "turn": "Faites glisser autour pour tourner. S’arrête tous les 45°, Maj = pas de 15°.",
       "typeSize": "Double-cliquez pour saisir les mesures exactes",
       "typeGap": "Hauteur libre jusqu’à la surface suivante. Double-cliquez pour la saisir."
+    },
+    "isolate": {
+      "showingNamed": "{{name}} est affiché seul. Sa place dans le plan reste.",
+      "showing": "Seul le meuble est affiché. Sa place dans le plan reste.",
+      "exit": "Afficher à nouveau la pièce (Échap)",
+      "showFurniture": "Afficher seulement ce meuble (tourner et construire en 3D)",
+      "buildOn": "Continuer avec seulement ceux-ci, en 3D"
     }
   },
   "heating": {
@@ -6508,7 +6515,8 @@
     "custom": {
       "box": "Panneau",
       "draw": "Panneau, dessiner la forme",
-      "shelf": "Étagère"
+      "shelf": "Étagère",
+      "ownFurniture": "Meuble sur mesure"
     },
     "codes": {
       "fridge": "RÉF",
@@ -9359,7 +9367,8 @@
     "untitled": "Objet personnalisé",
     "corners": "{{count}} coins arrondis r {{mm}}",
     "block": "bloc",
-    "blockHelp": "Un bloc est plus épais qu'un panneau ({{mm}} mm). Dessinez-le en panneaux pour les avoir dans la liste de découpe."
+    "blockHelp": "Un bloc est plus épais qu'un panneau ({{mm}} mm). Dessinez-le en panneaux pour les avoir dans la liste de découpe.",
+    "loose": "Panneaux sélectionnés"
   },
   "cornerRadii": {
     "row": "Coins arrondis",

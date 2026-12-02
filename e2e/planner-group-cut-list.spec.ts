@@ -52,3 +52,29 @@ test('grupp av egna skivor: namn, yttermått och kaplista i panelen', async ({ p
   await page.getByTestId('group-cut-list-copy').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText().then((s) => s.replace(/\u00a0/g, ' ')))).toBe('Ekhylla\nYttermått 1 200 × 300 × 2 000 mm\n2 × 2 000 × 300 × 22 mm\n2 × 1 156 × 300 × 22 mm');
 });
+
+// Beslut 2 dec: loose boards are as good as a möbel; several selected get their cut list without grouping.
+test('lösa skivor: flera markerade får kaplistan utan att grupperas', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    const d = window.__rfEditorDebug!;
+    const out: string[] = [];
+    for (const x of [-58.9, 58.9, 0]) {
+      const s = d.execute('object.place', { definitionId: 'custom_box', center: { x: c.x + x, y: c.y } }) as { id: string; metadata?: Record<string, unknown> };
+      const w = x === 0 ? 1156 : 22;
+      d.execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, customWidthMM: w, customDepthMM: 300, elevationHeight: x === 0 ? 22 : 2000, elevationBottom: 0 } } });
+      out.push(s.id);
+    }
+    d.select(out);
+  }, c);
+  await page.getByTestId('open-multi-details').click();
+  await expect(page.getByTestId('multi-details-panel')).toBeVisible();
+  await expect(page.getByTestId('row-group-cut-list-value')).toHaveText('3 skivor');
+  await page.getByTestId('row-group-cut-list-toggle').click();
+  await expect(page.getByTestId('group-cut-list').locator('li')).toHaveText(['2 × 2 000 × 300 × 22 mm', '1 × 1 156 × 300 × 22 mm']);
+});

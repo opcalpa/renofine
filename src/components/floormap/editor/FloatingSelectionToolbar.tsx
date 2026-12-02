@@ -43,6 +43,7 @@ import {
   Type,
   Ungroup,
   EyeOff,
+  Focus,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -70,6 +71,7 @@ import { hideSelection, isHideable } from './layers';
 import type { AlignMode } from './core/selectionOps';
 import { isGroupable, STYLABLE_TYPES } from './core/selectionOps';
 import { groupLabel as groupLabelOf } from './objects/GroupButton';
+import { isolateOffer, showOnly, showOnlyLabel } from '../3d/isolate';
 import { pointInPolygon } from '../utils/roomItemLink';
 import { getObjectDef } from './objects/objectModel';
 import { ObjectInputs } from './objects/ObjectInputs';
@@ -351,6 +353,15 @@ export const FloatingSelectionToolbar = () => {
   const moreHide = selected.some(isHideable) && (
     <MoreItem icon={EyeOff} testId="selection-hide" label={t('floormap.selection.hideShort', 'Dölj på planen (räknas ändå i mängder)')} shortcut="⌘⇧H" onClick={() => hideSelection()} />
   );
+  const isolate = isolateOffer(selected, shapes);
+  const moreIsolate = isolate && (
+    <MoreItem
+      icon={Focus}
+      testId="show-only"
+      label={showOnlyLabel(isolate, t)}
+      onClick={() => showOnly(ids, t('floormap.selection.furnitureName', 'Egen möbel'))}
+    />
+  );
   const moreGroup = (canGroup || isCoherentGroup) && (
     <MoreItem
       icon={isCoherentGroup ? Ungroup : Group}
@@ -517,6 +528,7 @@ export const FloatingSelectionToolbar = () => {
         {moreRotate}
         {moreMirror}
         {moreDuplicate}
+        {moreIsolate}
         {moreGroup}
         {moreHide}
       </SelectionMore>

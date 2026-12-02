@@ -3454,6 +3454,13 @@
       "import": "Ritningar läggs in i planen",
       "back3d": "Tillbaka till 3D",
       "backWall": "Tillbaka till väggvyn"
+    },
+    "isolate": {
+      "showingNamed": "{{name}} visas för sig. Platsen i planen står kvar.",
+      "showing": "Bara möbeln visas. Platsen i planen står kvar.",
+      "exit": "Visa rummet igen (Esc)",
+      "showFurniture": "Visa bara möbeln (vrid och bygg i 3D)",
+      "buildOn": "Bygg vidare på bara de här, i 3D"
     }
   },
   "canvas": {
@@ -6784,7 +6791,8 @@
       "box": "Skiva",
       "draw": "Skiva, rita formen",
       "importedFixture": "Inredning",
-      "shelf": "Hylla"
+      "shelf": "Hylla",
+      "ownFurniture": "Egen möbel"
     },
     "codes": {
       "fridge": "K",
@@ -11106,7 +11114,8 @@
     "untitled": "Eget objekt",
     "corners": "{{count}} rundade hörn r {{mm}}",
     "block": "kropp",
-    "blockHelp": "En kropp är tjockare än en skiva ({{mm}} mm). Rita den som skivor för att få dem i kaplistan."
+    "blockHelp": "En kropp är tjockare än en skiva ({{mm}} mm). Rita den som skivor för att få dem i kaplistan.",
+    "loose": "Markerade skivor"
   },
   "cornerRadii": {
     "row": "Rundade hörn",

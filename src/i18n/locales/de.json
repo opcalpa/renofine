@@ -2282,6 +2282,13 @@
       "turn": "Zum Drehen herumziehen. Rastet alle 45° ein, Umschalt = 15°-Schritte.",
       "typeSize": "Doppelklicken, um genaue Maße einzugeben",
       "typeGap": "Lichtes Maß bis zur nächsten Fläche. Doppelklicken, um es einzugeben."
+    },
+    "isolate": {
+      "showingNamed": "{{name}} wird allein gezeigt. Der Platz im Plan bleibt.",
+      "showing": "Nur das Möbel wird gezeigt. Der Platz im Plan bleibt.",
+      "exit": "Raum wieder zeigen (Esc)",
+      "showFurniture": "Nur dieses Möbel zeigen (in 3D drehen und bauen)",
+      "buildOn": "Nur hiermit in 3D weiterbauen"
     }
   },
   "heating": {
@@ -6508,7 +6515,8 @@
     "custom": {
       "box": "Platte",
       "draw": "Platte, Form zeichnen",
-      "shelf": "Regalbrett"
+      "shelf": "Regalbrett",
+      "ownFurniture": "Eigenes Möbel"
     },
     "codes": {
       "fridge": "KS",
@@ -9359,7 +9367,8 @@
     "untitled": "Eigenes Objekt",
     "corners": "{{count}} abgerundete Ecken r {{mm}}",
     "block": "Korpus",
-    "blockHelp": "Ein Korpus ist dicker als eine Platte ({{mm}} mm). Zeichne ihn als Platten, um sie in der Zuschnittliste zu haben."
+    "blockHelp": "Ein Korpus ist dicker als eine Platte ({{mm}} mm). Zeichne ihn als Platten, um sie in der Zuschnittliste zu haben.",
+    "loose": "Ausgewählte Platten"
   },
   "cornerRadii": {
     "row": "Abgerundete Ecken",

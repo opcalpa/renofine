@@ -5,6 +5,8 @@
  * Syncs with the Zustand store for bidirectional editing.
  */
 
+import { sceneShapes, showRoomAgain } from './isolate';
+import { IsolationBar } from './IsolationBar';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
@@ -29,7 +31,7 @@ import { useCutaway } from './hooks/useCutaway';
 import { useObjectDrag } from './hooks/useObjectDrag';
 import { PlaceObject3D, placeAt, type FloorPick } from './scene/PlaceObject3D';
 import { shownObjectName } from '../editor/objects/objectName';
-import { clickSwallowed } from './scene/clickSlop';
+import { clickSwallowed, sceneGesture } from './scene/clickSlop';
 import { ThreeDToolbar } from './ThreeDToolbar';
 import { EditorToolbar } from '../editor/EditorToolbar';
 import { registerLookAt, roomInView3d } from '../editor/viewJump';
@@ -115,6 +117,7 @@ const DOUBLE_CLICK_MS = 500;
 function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
+  const isolated = useEditorUiStore((s) => s.isolatedGroupId);
   const { selectedShapeId, selectShape } = useSelectionSync();
   const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
   const startDrag = useObjectDrag(readOnly);
@@ -422,7 +425,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       ) : (
         <CameraControls
           bounds={framed}
-          fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}:${wallView ? focusWall?.id : ''}`}
+          fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}:${wallView ? focusWall?.id : ''}:${isolated ?? ''}`}
           targetRef={targetRef}
           view={wallView}
           wheelScrollsPage={wheelScrollsPage}
@@ -640,6 +643,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const closeMenu = useCallback(() => setMenu(null), []);
   useArrangeShortcuts(!isReadOnly);
   const onReady = useCallback(() => setReady(true), []);
+  // The möbel shown alone belongs to this visit to 3D: the plan and the next 3D show everything.
+  useEffect(() => showRoomAgain, []);
   const onPlaced = useCallback(() => setPlacingId(null), []);
 
   // The plan's keys for the history and the clipboard, and Esc to put the object back on the shelf.
@@ -648,6 +653,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
       const target = e.target as HTMLElement | null;
       if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
       if (e.key === 'Escape') {
+        // Placing first; then out of the möbel shown alone (the bar says Esc).
+        if (!sceneGesture.placing && useEditorUiStore.getState().isolatedGroupId) showRoomAgain();
         setPlacingId(null);
         return;
       }
@@ -666,7 +673,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         const one = ids.length === 1 ? shapes.find((s) => s.id === ids[0]) : undefined;
         if (one && !one.wallRelative?.wallId) {
           const from = objectPlacement(one).center;
-          const to = keepClear(one, { x: from.x + dx, y: from.y + dy }, shapes);
+          const to = keepClear(one, { x: from.x + dx, y: from.y + dy }, sceneShapes(shapes));
           dx = to.x - from.x;
           dy = to.y - from.y;
         }
@@ -763,6 +770,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
       <div ref={overlayRef} className="pointer-events-none absolute inset-0 overflow-hidden" />
       <Instructions3DOverlay />
       {menu && !isReadOnly && <ObjectMenu3D x={menu.x} y={menu.y} onClose={closeMenu} />}
+      <IsolationBar />
 
       {!ready && (
         <div data-testid="3d-loading" className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-sky-100 to-sky-50">

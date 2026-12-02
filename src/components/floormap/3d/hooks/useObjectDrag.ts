@@ -18,6 +18,7 @@
  * The camera's drag-to-turn reads `sceneGesture.objectDragging` and stands still.
  */
 
+import { sceneShapes } from '../isolate';
 import { useCallback } from 'react';
 import * as THREE from 'three';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
@@ -71,6 +72,7 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
 /** One step of a standing object's drag: the plan's wall magnet and edge snap. */
 function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, skip: ReadonlySet<string>, hand?: { x: number; y: number }): boolean {
   const store = useFloorMapStore.getState();
+  const seen = sceneShapes(store.shapes);
   const def = getObjectDef(shape);
   if (!def) return attached;
   const size = objectSize(shape);
@@ -78,7 +80,7 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     ? trySnapObjectToWall(
         def,
         target,
-        store.shapes,
+        seen,
         store.currentPlanId,
         mmToWorld(attached ? RELEASE_MM : CAPTURE_MM),
         shape.wallRelative,
@@ -87,8 +89,8 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     : null;
   if (snapped) {
     let { wallRelative, center, rotation } = snapped;
-    const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, store.shapes, EDGE_SNAP_MM);
-    const wall = store.shapes.find((s) => s.id === wallRelative.wallId);
+    const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, seen, EDGE_SNAP_MM);
+    const wall = seen.find((s) => s.id === wallRelative.wallId);
     if (start !== wallRelative.distanceFromWallStart && wall) {
       wallRelative = { ...wallRelative, distanceFromWallStart: start };
       const placed = worldFromWallRelative(wallRelative, wall);
@@ -98,23 +100,24 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     execute('object.moveTo', { id: shape.id, center, rotation, wallRelative });
     return true;
   }
-  const snap = free ? null : snapFreeObject(shape, target, store.shapes, store.currentPlanId, mmToWorld(EDGE_SNAP_MM), hand);
+  const snap = free ? null : snapFreeObject(shape, target, seen, store.currentPlanId, mmToWorld(EDGE_SNAP_MM), hand);
   // The face it will lie against lights up while the hand is down (domen 1 dec).
   useSnapFaces3D.getState().set(snap?.faces ?? []);
   const at = snap ? snap.center : target;
-  execute('object.moveTo', { id: shape.id, center: free ? at : keepClear(shape, at, store.shapes, skip), rotation: shape.rotation ?? 0, wallRelative: null });
+  execute('object.moveTo', { id: shape.id, center: free ? at : keepClear(shape, at, seen, skip), rotation: shape.rotation ?? 0, wallRelative: null });
   return false;
 }
 
 /** One step of a hung object's drag: along its wall, between the corner faces. */
 function moveAlongWall(shape: FloorMapShape, rel: WallRel, wall: FloorMapShape, start: number, free: boolean): void {
   const store = useFloorMapStore.getState();
+  const seen = sceneShapes(store.shapes);
   const f = wallFrame(wall)!;
-  const walls = store.shapes.filter((s) => s.type === 'wall' && (!store.currentPlanId || s.planId === store.currentPlanId));
+  const walls = seen.filter((s) => s.type === 'wall' && (!store.currentPlanId || s.planId === store.currentPlanId));
   const insets = wallEndInsetsMM(wall, walls);
   const hi = Math.max(insets.start, f.length / worldPerMm() - insets.end - rel.width);
   const clamped = { ...rel, distanceFromWallStart: Math.max(insets.start, Math.min(hi, start)) };
-  const next = free ? clamped : { ...clamped, distanceFromWallStart: snapAlongWall(shape.id, clamped, store.shapes, EDGE_SNAP_MM) };
+  const next = free ? clamped : { ...clamped, distanceFromWallStart: snapAlongWall(shape.id, clamped, seen, EDGE_SNAP_MM) };
   const placed = worldFromWallRelative(next, wall);
   if (placed) execute('object.moveTo', { id: shape.id, center: placed.center, rotation: placed.rotation, wallRelative: next });
 }

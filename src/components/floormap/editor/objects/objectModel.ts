@@ -20,7 +20,7 @@ import {
   UnifiedObjectDefinition,
   getUnifiedObjectById,
 } from '../../objectLibrary';
-import { CUSTOM_BOX, CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
+import { CUSTOM_BOX, CUSTOM_DRAW_ID, OWN_FURNITURE_ID } from '../../objectLibrary/definitions/custom';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { isFrontRows } from '../../objectLibrary/grammar/frontRows';
 import { boardHolesOf, boardMountOf } from '../../objectLibrary/boards';
@@ -39,7 +39,7 @@ function catalogDef(shape: FloorMapShape): UnifiedObjectDefinition | null {
   if (!isUnifiedObjectShape(shape)) return null;
   const id = shape.metadata!.unifiedObjectId as string;
   // The "draw your own" menu entry is not an object of its own.
-  if (id === CUSTOM_DRAW_ID) return CUSTOM_BOX;
+  if (id === CUSTOM_DRAW_ID || id === OWN_FURNITURE_ID) return CUSTOM_BOX;
   return getUnifiedObjectById(id) ?? null;
 }
 

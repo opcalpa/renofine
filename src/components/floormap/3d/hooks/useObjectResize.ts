@@ -16,6 +16,7 @@
  *   each from where it hung, in the same undo step.
  */
 
+import { sceneShapes } from '../isolate';
 import { useCallback } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
@@ -198,7 +199,7 @@ export function useObjectResize() {
       const onMove = (ev: PointerEvent) => {
         if (ev.pointerId !== pointerId) return;
         const p = pointerAt(ev);
-        const shapes = useFloorMapStore.getState().shapes;
+        const shapes = sceneShapes(useFloorMapStore.getState().shapes);
         if (!started) {
           started = true;
           beginGesture(copy ? 'Kopiera' : 'Ändra storlek');

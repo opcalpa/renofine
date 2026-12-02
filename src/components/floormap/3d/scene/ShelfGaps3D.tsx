@@ -4,6 +4,7 @@
  * shelf or the gable tops above, down to the shelf or the gable bottoms below. A double-click on a figure types the
  * opening, and the shelf moves to make it so (one undo step). Units mm, y up.
  */
+import { sceneShapes } from '../isolate';
 import { useState } from 'react';
 import { Html, Line } from '@react-three/drei';
 import { useFloorMapStore } from '../../store';
@@ -44,7 +45,7 @@ export function ShelfGaps3D({ object, portal, title }: { object: SceneObject; po
   const fz = object.centerY + z.z * (object.depth / 2);
 
   const setGap = (side: Gap['side'], mm: number) => {
-    const all = useFloorMapStore.getState().shapes;
+    const all = sceneShapes(useFloorMapStore.getState().shapes);
     const current = all.find((s) => s.id === object.id);
     if (!current) return;
     const want = side === 'above' ? above - mm - object.height : below + mm;

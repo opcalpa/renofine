@@ -259,6 +259,9 @@ interface EditorUiState {
   /** "Gå runt" on a room's menu: the 3D view starts walking inside this room (read by 3d/). */
   walkRoomId: string | null;
   setWalkRoomId: (id: string | null) => void;
+  /** "Visa bara möbeln" (2 dec): 3D shows only this möbel (groupId); its place in the plan never changes. */
+  isolatedGroupId: string | null;
+  setIsolatedGroupId: (id: string | null) => void;
 }
 
 export const useEditorUiStore = create<EditorUiState>((set) => ({
@@ -322,6 +325,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   paletteRequest: 0,
   focusRoomId: null,
   walkRoomId: null,
+  isolatedGroupId: null,
 
   setDraft: (points, cursor, label) =>
     set({ draftPoints: points, draftCursor: cursor, draftLabel: label }),
@@ -403,6 +407,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   requestPalette: () => set((st) => ({ paletteRequest: st.paletteRequest + 1 })),
   setFocusRoomId: (id) => set({ focusRoomId: id }),
   setWalkRoomId: (id) => set({ walkRoomId: id }),
+  setIsolatedGroupId: (id) => set({ isolatedGroupId: id }),
   setDrawingSheet: (s) => set({ drawingSheet: s }),
   setSaveTemplateIds: (ids) => set({ saveTemplateIds: ids }),
   setElevationRequest: (r) =>

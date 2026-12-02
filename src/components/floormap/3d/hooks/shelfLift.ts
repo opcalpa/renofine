@@ -4,6 +4,7 @@
  * sideways, so a drag on it is a lift: it lands on and stops at the other shelves as the lift arrow does. Option/Alt
  * lifts a copy and leaves the original; Cmd at the press moves it freely as any object.
  */
+import { sceneShapes } from '../isolate';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import { useFloorMapStore } from '../../store';
@@ -25,7 +26,7 @@ export function startShelfLift(
   copy: boolean
 ): boolean {
   if (e.metaKey || e.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled) return false;
-  const all = useFloorMapStore.getState().shapes;
+  const all = sceneShapes(useFloorMapStore.getState().shapes);
   const compartment = compartmentOf(shape, all);
   const size = objectSize(shape);
   if (!compartment || !size || size.bottom == null || size.height == null) return false;

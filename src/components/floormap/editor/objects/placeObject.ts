@@ -7,7 +7,9 @@
 
 import { useFloorMapStore } from '../../store';
 import { FloorMapShape } from '../../types';
-import { getUnifiedObjectById } from '../../objectLibrary';
+import { getUnifiedObjectById, CUSTOM_BOX, OWN_FURNITURE_ID } from '../../objectLibrary';
+import { showOnly } from '../../3d/isolate';
+import i18n from '@/i18n/config';
 import type { UnifiedObjectDefinition } from '../../objectLibrary/types';
 import { execute } from '../core/commands';
 import { mmToWorld, worldToMm } from '../core/units';
@@ -107,6 +109,15 @@ export function placeObjectWithLinkage(
   definitionId: string,
   placement: ObjectPlacement
 ): FloorMapShape | null {
+  // "Egen möbel": an ordinary board, made a möbel and opened alone in 3D (beslut 2 dec).
+  if (definitionId === OWN_FURNITURE_ID) {
+    const board = placeObjectWithLinkage(CUSTOM_BOX.id, placement);
+    if (board) {
+      pushRecentObject(OWN_FURNITURE_ID);
+      showOnly([board.id], i18n.t('floormap.selection.furnitureName', 'Egen möbel'));
+    }
+    return board;
+  }
   const store = useFloorMapStore.getState();
   const def = getUnifiedObjectById(definitionId);
   if (!def) return null;

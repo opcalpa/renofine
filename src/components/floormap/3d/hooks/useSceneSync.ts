@@ -8,6 +8,8 @@ import { useStageShapes } from '../../editor/phaseState';
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
 import { standsAsWall3D } from '../utils/sceneWalls';
+import { useEditorUiStore } from '../../editor/state/uiStore';
+import { sceneShapes } from '../isolate';
 
 /**
  * Valid shape types for 3D rendering
@@ -95,7 +97,10 @@ function useStableList<T>(list: T[]): T[] {
 
 export function useSceneShapes(planId: string | null) {
   // The plan's fasning stage (Visning): the 3D shows the same rivningsplan or finished layout as the plan.
-  const shapes = useStageShapes(useFloorMapStore((state) => state.shapes));
+  const staged = useStageShapes(useFloorMapStore((state) => state.shapes));
+  // Möbelvyn: only the möbel shown alone (and the walls its parts hang on).
+  const isolated = useEditorUiStore((state) => state.isolatedGroupId);
+  const shapes = useMemo(() => sceneShapes(staged, isolated), [staged, isolated]);
   const scaleSettings = useFloorMapStore((state) => state.scaleSettings);
   // Converted shapes kept per source shape and scale, so an unchanged wall stays the same object.
   const converted = useRef(new WeakMap<FloorMapShape, { ppm: number; shape: FloorMapShape }>());

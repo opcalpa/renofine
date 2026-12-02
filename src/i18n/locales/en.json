@@ -4115,6 +4115,13 @@
       "import": "Drawings are added on the plan",
       "back3d": "Back to 3D",
       "backWall": "Back to the wall view"
+    },
+    "isolate": {
+      "showingNamed": "{{name}} is shown on its own. Its place in the plan stays.",
+      "showing": "Only the furniture is shown. Its place in the plan stays.",
+      "exit": "Show the room again (Esc)",
+      "showFurniture": "Show only this furniture (turn and build in 3D)",
+      "buildOn": "Build on just these, in 3D"
     }
   },
   "canvas": {
@@ -6784,7 +6791,8 @@
       "box": "Board",
       "draw": "Board, draw the shape",
       "importedFixture": "Fixture",
-      "shelf": "Shelf"
+      "shelf": "Shelf",
+      "ownFurniture": "Own furniture"
     },
     "codes": {
       "fridge": "RF",
@@ -11106,7 +11114,8 @@
     "untitled": "Custom object",
     "corners": "{{count}} rounded corners r {{mm}}",
     "block": "block",
-    "blockHelp": "A block is thicker than a board ({{mm}} mm). Draw it as boards to get them in the cut list."
+    "blockHelp": "A block is thicker than a board ({{mm}} mm). Draw it as boards to get them in the cut list.",
+    "loose": "Selected boards"
   },
   "cornerRadii": {
     "row": "Rounded corners",

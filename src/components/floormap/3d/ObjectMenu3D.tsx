@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListChecks, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Focus, ListChecks, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { execute } from '../editor/core/commands';
@@ -19,6 +19,7 @@ import { BoardStandButton } from '../editor/objects/BoardStandButton';
 import { ShelfBetweenButton } from '../editor/objects/ShelfBetweenButton';
 import { TidyUpButton } from '../editor/objects/TidyUpButton';
 import { GroupButton } from '../editor/objects/GroupButton';
+import { isolateOffer, showOnly, showOnlyLabel } from './isolate';
 
 const ITEM_CLASS =
   'flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
@@ -37,6 +38,8 @@ export function ObjectMenu3D({ x, y, onClose }: Props) {
   const ids = useFloorMapStore((s) => s.selectedShapeIds);
   const selected = useMemo(() => shapes.filter((s) => ids.includes(s.id) && !s.locked), [shapes, ids]);
   const single = selected.length === 1 ? selected[0] : null;
+  const isolated = useEditorUiStore((s) => s.isolatedGroupId);
+  const offer = useMemo(() => isolateOffer(selected, shapes), [selected, shapes]);
 
   const similar = useMemo(() => {
     if (!single) return null;
@@ -103,6 +106,16 @@ export function ObjectMenu3D({ x, y, onClose }: Props) {
       <BoardStandButton selected={selected} className={ITEM_CLASS} onDone={onClose} />
       <ShelfBetweenButton selected={selected} className={ITEM_CLASS} onDone={onClose} />
       <TidyUpButton selected={selected} className={ITEM_CLASS} onDone={onClose} />
+      {offer && !isolated && (
+        <button
+          className={ITEM_CLASS}
+          data-testid="show-only"
+          onClick={run(() => showOnly(selected.map((s) => s.id), t('floormap.selection.furnitureName', 'Egen möbel')))}
+        >
+          <Focus className="h-4 w-4" />
+          {showOnlyLabel(offer, t)}
+        </button>
+      )}
       <GroupButton selected={selected} className={ITEM_CLASS} onDone={onClose} />
       {selected.length > 1 && <ArrangeMenuItems itemClass={ITEM_CLASS} onDone={onClose} />}
       {allSized && (
