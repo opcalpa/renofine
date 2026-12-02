@@ -194,6 +194,11 @@ supabase/
   ("Hyllplan mellan"); "Rätta till" stänger små glapp inom en tolerans, direkt och med ett Ångra, och säger vad den
   gjorde. Det som ligger utanför toleransen är en avsikt och rörs aldrig. Underlag: BACKLOG
   `build-in-3d-feel-quantize-2026-12-01`.
+- **Möbelvyn är valfri, lösa skivor är fullvärdiga (omdömesmodellen 2026-12-02, Carl: kör).** "Visa bara möbeln" är ett
+  filter på 3D som finns, aldrig en egen vy eller ett steg: det dolda är borta även för snäpp och krock, platsen i planen
+  ändras aldrig. Allt som går i möbelvyn går också med lösa skivor i öppna rummet, och inget föreslår gruppering av sig
+  självt. Vägar in: "Egen möbel" i biblioteket, "Bygg vidare på bara de här" på markerade skivor. Underlag: BACKLOG
+  `custom-object-manual-2026-12-01`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

@@ -265,6 +265,20 @@ lyft, vrid, kapa mellan gavlar.
 ### Läge 2026-12-02
 Steg 1 byggt (004702a6, lokalt): "Gör till en möbel" i 3D-menyn som i planens ⋯ (samma ord: "Gör till en möbel (flyttas och kopieras som en)" när allt markerat är objekt/skivor, annars "eget objekt"), gruppen heter "Egen möbel"; ett klick på en del i 3D markerar hela möbeln, andra klicket går in till delen; "Dela upp möbeln i sina delar". e2e planner-3d-build-boards 2/2. Kvar ur kortet: objektvyn, manualen, skruvhål, kommentar (frågorna 2–5, omdömesmodellen + förslag på canvasen först).
 
+### Dom och bygge 2026-12-02 (omdömesmodellen dömde, Carl sa kör, arbetshästen byggde)
+**Möbelvyn är valfri, lösa skivor är fullvärdiga.** Möbelvyn är ett filter på 3D som finns (samma vrid, zoom, lyft,
+snäpp, menyer), inte en egen vy: allt utom möbeln döljs, även för snäpp och krock; rutnätet är golvet; platsen i planen
+ändras aldrig. Tre vägar in, ingen kräver ordet gruppera: (1) "Egen möbel" i biblioteket (sök bokhylla/bygg/platsbyggd)
+lägger en vanlig skiva och öppnar vyn; (2) markerade lösa skivor → "Bygg vidare på bara de här, i 3D" (blir en möbel, ett
+Ångra); (3) en möbel → "Visa bara möbeln". Raden överst: "Egen möbel visas för sig. Platsen i planen står kvar · Visa
+rummet igen (Esc)". Det som görs inne i vyn (placera, kopiera, Hyllplan mellan) går med i möbeln. Lösa skivor får
+kaplistan i panelen för flera markerade. Ingen ruta som föreslår gruppering; "Hör ihop med 4 skivor" byggs bara om en
+granskning visar att folk letar efter vyn utan att hitta den.
+Kod: 3d/isolate.ts (sceneShapes, isolateOffer, showOnly), 3d/IsolationBar.tsx, OWN_FURNITURE i objectLibrary/definitions/custom.ts.
+e2e planner-3d-build-boards (Möbelvyn, Egen möbel), planner-group-cut-list (lösa skivor); unit isolate.test.ts.
+**Kvar:** Carls prov; blind granskning "bygg en hylla av skivor bredvid köksskåpet" i en importerad ritning, godkänd oavsett
+om vyn används (måttet är att hyllan blir klar); manualen, skruvhål, kommentar (frågorna 3–5).
+
 ---
 id: boards-snap-together-2026-11-30
 status: done
