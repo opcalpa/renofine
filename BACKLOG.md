@@ -279,6 +279,13 @@ e2e planner-3d-build-boards (Möbelvyn, Egen möbel), planner-group-cut-list (l�
 **Kvar:** Carls prov; blind granskning "bygg en hylla av skivor bredvid köksskåpet" i en importerad ritning, godkänd oavsett
 om vyn används (måttet är att hyllan blir klar); manualen, skruvhål, kommentar (frågorna 3–5).
 
+### Reflektion till omdömesmodellen 2026-12-02 kväll (Carl, parkerad)
+Carl såg en hel grå vägg bakom en hylla i möbelvyn: "borde det inte vara enbart själva möbelbitarna? kanske kan toggla
+på golv eller ej ... bra om vi tänker igenom vad detta läge har för praktisk nytta verkligen". Orsak: `sceneShapes` tar
+med väggen som delarna hänger på (`wallRelative`), så väggmonterade delar inte svävar. Frågor: vad är möbelvyn till för
+i praktiken (rita en möbel, visa den för snickaren, manualen), ska värdväggen synas (hel, tonad, bara en skugga, en knapp),
+och golvet? Kameran står nu kvar in och ut ur vyn (byggt samma kväll, kameran mellan vyer).
+
 ---
 id: boards-snap-together-2026-11-30
 status: done

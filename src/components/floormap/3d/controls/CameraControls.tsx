@@ -197,6 +197,10 @@ export function CameraControls({
         controls.target.set(...at);
         controls.update();
       },
+      camera: () => {
+        const at = controlsRef.current?.target;
+        return { from: camera.position.toArray(), at: at ? at.toArray() : null };
+      },
     };
     return () => { delete w.__rf3d; };
   }, [camera]);

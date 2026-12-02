@@ -25,6 +25,7 @@ import { WorktopMesh } from './scene/WorktopMesh';
 import { sceneWorktops } from './utils/sceneWorktops';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
+import { keepCamera, keptCamera, onScreenPart, planOnScreenMM } from './controls/cameraMemory';
 import { SurfaceInspector3D, useWallFace3D } from './SurfaceInspector3D';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useCutaway } from './hooks/useCutaway';
@@ -264,8 +265,25 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
     [walls, rooms, objects]
   );
   const focusRoom = focusRoomId ? rooms.find((r) => r.id === focusRoomId) : undefined;
+  // Opening 3D (cameraMemory): where it stood last, else what the plan showed. Read once; "Återställ vy" frames it all.
+  const opening = useMemo(() => {
+    const st = useFloorMapStore.getState();
+    return { selected: st.selectedShapeIds, plan: st.viewState, ppm: st.scaleSettings.pixelsPerMm || 0.1, fit: fitRequest, isolated: !!isolated };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- what the plan showed when 3D opened
+  }, []);
+  const fromOpening = !opening.isolated && fitRequest === opening.fit;
+  const keptView = useMemo(
+    () => (fromOpening ? keptCamera(planId, opening.selected, opening.plan) : null),
+    [fromOpening, planId, opening],
+  );
+  const startBox = useMemo(() => {
+    if (!fromOpening || keptView || !bounds) return null;
+    const things = objects.map((o) => ({ id: o.id, x: o.centerX, y: o.centerY }));
+    const room = walkRoomOf(opening.selected, rooms, things);
+    return room ? roomBox(room) : onScreenPart(bounds, planOnScreenMM(opening.plan, opening.ppm));
+  }, [fromOpening, keptView, bounds, objects, rooms, opening]);
   // Framed on a room: its own box on the floor, the plan's wall height.
-  const framed = focusRoom && bounds ? { ...bounds, ...roomBox(focusRoom) } : bounds;
+  const framed = focusRoom && bounds ? { ...bounds, ...roomBox(focusRoom) } : startBox && bounds ? { ...bounds, ...startBox } : bounds;
   const walkRoom = walkRoomId ? rooms.find((r) => r.id === walkRoomId) : undefined;
   // Vägg → 3D: stand in the room in front of that wall. Read once per request (the key below), not per resize.
   const focusWall = focusWallId ? walls.find((w) => w.id === focusWallId) : undefined;
@@ -314,6 +332,18 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
 
   // Dev-only: what the scene drew, for e2e (a screenshot cannot say which wall is cut).
   const camera = useThree((st) => st.camera);
+  // Leaving 3D: keep where the orbit camera stood, so coming back with nothing new picked stands you there again.
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  useEffect(
+    () => () => {
+      if (!planId || modeRef.current !== 'orbit') return;
+      const st = useFloorMapStore.getState();
+      const at = targetRef.current;
+      keepCamera(planId, { from: [camera.position.x, camera.position.y, camera.position.z], at: [at.x, at.y, at.z] }, st.selectedShapeIds, st.viewState);
+    },
+    [camera, planId],
+  );
   // Which way the camera looks on the floor, for the arrow keys' nudge.
   useEffect(() => {
     const dir = new THREE.Vector3();
@@ -436,9 +466,9 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       ) : (
         <CameraControls
           bounds={framed}
-          fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}:${wallView ? focusWall?.id : ''}:${isolated ?? ''}`}
+          fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}:${wallView ? focusWall?.id : ''}`}
           targetRef={targetRef}
-          view={wallView}
+          view={wallView ?? (focusRoom ? null : keptView)}
           wheelScrollsPage={wheelScrollsPage}
         />
       )}
