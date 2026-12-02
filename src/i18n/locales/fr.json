@@ -1903,7 +1903,10 @@
       "imageLock": "Verrouiller",
       "imageUnlockHint": "Déverrouille pour déplacer l'image et changer sa taille",
       "imageLockHint": "Verrouille l'image pour dessiner dessus sans la déplacer",
-      "deleteWall": "Retirer du plan (Suppr). Mur à démolir : ⋯ → Démolir"
+      "deleteWall": "Retirer du plan (Suppr). Mur à démolir : ⋯ → Démolir",
+      "groupFurniture": "En faire un meuble (se déplace et se copie d'un bloc)",
+      "ungroupFurniture": "Séparer le meuble en ses pièces",
+      "furnitureName": "Meuble sur mesure"
     },
     "view2d": "2D",
     "viewSettings": "Affichage",

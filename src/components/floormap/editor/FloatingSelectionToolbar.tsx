@@ -69,6 +69,7 @@ import { straightRun } from './geometry/wallRun';
 import { hideSelection, isHideable } from './layers';
 import type { AlignMode } from './core/selectionOps';
 import { isGroupable, STYLABLE_TYPES } from './core/selectionOps';
+import { groupLabel as groupLabelOf } from './objects/GroupButton';
 import { pointInPolygon } from '../utils/roomItemLink';
 import { getObjectDef } from './objects/objectModel';
 import { ObjectInputs } from './objects/ObjectInputs';
@@ -234,6 +235,7 @@ export const FloatingSelectionToolbar = () => {
     : null;
   const canGroup = !isCoherentGroup && selected.filter(isGroupable).length >= 2;
 
+  const groupLabel = groupLabelOf(selected, t);
   const canTransform = transformables.length > 0;
   const canAlign = transformables.length >= 2;
   const canDistribute = transformables.length >= 3;
@@ -353,8 +355,8 @@ export const FloatingSelectionToolbar = () => {
     <MoreItem
       icon={isCoherentGroup ? Ungroup : Group}
       testId={isCoherentGroup ? 'ungroup-shapes' : 'group-shapes'}
-      label={isCoherentGroup ? t('floormap.selection.ungroup', 'Dela upp objektet') : t('floormap.selection.groupTitle', 'Gör markeringen till ett eget objekt')}
-      onClick={() => execute(isCoherentGroup ? 'selection.ungroup' : 'selection.group', { ids })}
+      label={isCoherentGroup ? groupLabel.ungroup : groupLabel.title}
+      onClick={() => execute(isCoherentGroup ? 'selection.ungroup' : 'selection.group', isCoherentGroup || !groupLabel.name ? { ids } : { ids, name: groupLabel.name })}
     />
   );
 

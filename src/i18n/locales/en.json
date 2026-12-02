@@ -3293,7 +3293,10 @@
       "wallRunMore": "Select the whole wall ({{n}} pieces)",
       "hideShort": "Hide on the plan (still counted in quantities)",
       "partitionShort": "Partition",
-      "deleteWall": "Remove from the drawing (Delete). To demolish the wall: ⋯ → Demolish"
+      "deleteWall": "Remove from the drawing (Delete). To demolish the wall: ⋯ → Demolish",
+      "groupFurniture": "Make it one piece of furniture (moves and copies as one)",
+      "ungroupFurniture": "Split the furniture into its parts",
+      "furnitureName": "Custom furniture"
     },
     "view2d": "2D",
     "viewSettings": "View",

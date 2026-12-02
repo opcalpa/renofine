@@ -157,3 +157,67 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   await page.mouse.up();
   await expect.poll(async () => (((await rotationOf())! - r0) % 360 + 360) % 360).toBe(90);
 });
+
+test('3D: två skivor blir en möbel, ett klick markerar hela, och den delas upp igen', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  for (const dx of [-80, 80]) {
+    await page.evaluate(([c, dx]) => {
+      const v = window.__rfEditorDebug!.getView();
+      const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const rect = container.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', 'custom_box');
+      const at = { clientX: rect.left + (c.x + dx) * v.zoom + v.panX, clientY: rect.top + c.y * v.zoom + v.panY };
+      for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+    }, [c, dx] as const);
+  }
+  await page.keyboard.press('Escape');
+  const ids = await page.evaluate(() =>
+    (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: Record<string, unknown> }[])
+      .filter((s) => s.metadata?.unifiedObjectId === 'custom_box')
+      .map((s) => s.id),
+  );
+  expect(ids).toHaveLength(2);
+  await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids);
+
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 2 });
+  await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
+  const box = (await page.locator('canvas').last().boundingBox())!;
+  const groupIdsOf = async () => [await call<string>(page, 'groupOf', ids[0]), await call<string>(page, 'groupOf', ids[1])];
+
+  // Right-click on one of the two selected: the menu makes them one möbel.
+  await expect(async () => {
+    const at = (await call<P2>(page, 'frontOf', ids[0]))!;
+    await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+    await expect(page.getByTestId('3d-object-menu').getByTestId('group-shapes')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30000 });
+  await expect(page.getByTestId('3d-object-menu').getByTestId('group-shapes')).toContainText('Gör till en möbel');
+  await page.getByTestId('3d-object-menu').getByTestId('group-shapes').click();
+  await expect.poll(async () => { const g = await groupIdsOf(); return !!g[0] && g[0] === g[1]; }).toBe(true);
+
+  // A plain click on one part selects the whole möbel, and it stays whole.
+  await page.keyboard.press('Escape');
+  await page.mouse.click(box.x + 12, box.y + 12);
+  await expect.poll(() => call<string[]>(page, 'selectedIds')).toEqual([]);
+  const at1 = (await call<P2>(page, 'frontOf', ids[1]))!;
+  await page.mouse.click(box.x + at1.x, box.y + at1.y);
+  await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual(ids.slice().sort());
+  await page.waitForTimeout(800);
+  expect(((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual(ids.slice().sort());
+
+  // And it splits again from the same menu.
+  await expect(async () => {
+    const at = (await call<P2>(page, 'frontOf', ids[1]))!;
+    await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+    await expect(page.getByTestId('3d-object-menu').getByTestId('ungroup-shapes')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30000 });
+  await expect(page.getByTestId('3d-object-menu').getByTestId('ungroup-shapes')).toContainText('Dela upp möbeln');
+  await page.getByTestId('3d-object-menu').getByTestId('ungroup-shapes').click();
+  await expect.poll(groupIdsOf).toEqual([null, null]);
+});

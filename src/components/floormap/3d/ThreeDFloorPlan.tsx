@@ -141,6 +141,12 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       collapse.current = window.setTimeout(() => useFloorMapStore.getState().setSelectedShapeId(id), COLLAPSE_DELAY_MS);
       return;
     }
+    // A part of a möbel selects the whole möbel, as in the plan; a second click goes in to the part.
+    const groupId = store.shapes.find((s) => s.id === id)?.groupId;
+    if (groupId) {
+      store.setSelectedShapeIds(store.shapes.filter((s) => s.groupId === groupId).map((s) => s.id));
+      return;
+    }
     store.setSelectedShapeId(id);
   }, []);
   const openObject = useCallback((id: string) => {
@@ -330,6 +336,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       /** Vägg → 3D: the wall the camera was stood in front of. */
       focusWall: () => focusWallId,
       selectedIds: () => useFloorMapStore.getState().selectedShapeIds,
+      /** Which möbel (groupId) each object belongs to, null when loose. */
+      groupOf: (id: string) => useFloorMapStore.getState().shapes.find((s) => s.id === id)?.groupId ?? null,
       /** Where an object's grips are in the scene (mm), whether or not they are shown. */
       gripsOf: (id: string) => {
         const o = objects.find((x) => x.id === id);

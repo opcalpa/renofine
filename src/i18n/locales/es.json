@@ -1903,7 +1903,10 @@
       "imageLock": "Fijar",
       "imageUnlockHint": "Desbloquea para mover la imagen y cambiar su tamaño",
       "imageLockHint": "Fija la imagen para dibujar encima sin moverla",
-      "deleteWall": "Quitar del plano (Supr). Muro a derribar: ⋯ → Derribo"
+      "deleteWall": "Quitar del plano (Supr). Muro a derribar: ⋯ → Derribo",
+      "groupFurniture": "Convertir en un mueble (se mueve y copia como uno)",
+      "ungroupFurniture": "Separar el mueble en sus piezas",
+      "furnitureName": "Mueble propio"
     },
     "view2d": "2D",
     "viewSettings": "Vista",
