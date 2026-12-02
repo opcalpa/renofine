@@ -516,6 +516,14 @@ Steg 1 byggt lokalt (055cd8c9, ej pushat): samma verktygsrad i plan, väggvy och
 ### Läge 2026-12-02
 Artboard "2 dec · En meny, tre vyer" på förslags-canvasen (Utseende först, samma rader i Plan/Vägg/3D; 3D-menyn i dag saknar kulör och front). Väntar på Carls ja. Förväntningslistan v1 (med källor) är inte skriven.
 
+### Läge 2026-12-02 kväll
+Steg 1 byggt (Carl: "fixa"): Utseende först i 3D-menyn och i planens högerklicksmeny (editor/objects/AppearanceMenu.tsx):
+projektets egna kulörer + de vanliga (8 rutor), material för skivor/lådor, front för ett skåp, "Fler kulörer, koder och val
+(Detaljer)". Menyn står kvar öppen så kulörer kan provas; ett Ångra per val. Samma funktioner som Detaljer
+(utils/objectLook.ts: applyObjectPaint, applyObjectMaterial), så köksfronternas kulör följer med och en skivas material ger
+dess vanliga tjocklek. e2e planner-3d-build-boards "Utseende först". Kvar ur bygget: väggens meny i 3D ("Kulör på den här
+sidan"), dubbelklick = Detaljer överallt, väggvyns meny, dörr/fönster i 3D. Förväntningslistan v1 ej skriven.
+
 ---
 id: toolbar-and-object-menu-review-2026-11-27
 status: todo
