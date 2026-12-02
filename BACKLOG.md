@@ -534,6 +534,11 @@ Väggdetaljer). Högerklicket markerar inte väggen, så kulören syns medan den
 på dubbelklick, ingen majoritet för något annat (docs/forvantningslistan-referenser.md). Dubbelklick centrerar som förut.
 Förväntningslistan v1 skriven (docs/forvantningslistan.md, Renofines rutor ur koden, märkta *k*). Kvar: väggvyns meny,
 dörr/fönster-meny i 3D, provbanan som fyller *?*.
+Steg 3 byggt samma natt: väggvyns högerklick på ett objekt öppnar samma meny som 3D (ObjectMenu3D), Utseende först; ett
+högerklick utanför markeringen markerar objektet först (e2e planner-elevation-menu). Två väggvy-tester hade gamla väljare
+sedan verktygsraden blev gemensam 30 nov (titeln 'Objekt', 'Planritning' två gånger): rättade, gröna. **Rött sedan tidigare,
+inte rört:** planner-elevation-import ×3 (längdfrågan visas när den inte ska) och planner-elevation-multiselect:174 (fönstrets
+nod saknas); samma fel med och utan dagens ändring. Kvar: dörr/fönster-meny i 3D, provbanan.
 
 ---
 id: toolbar-and-object-menu-review-2026-11-27

@@ -92,13 +92,13 @@ async function backToPlan(page: Page) {
     await page.waitForTimeout(200);
   }
   await expect(hint).toHaveCount(0);
-  await page.getByRole('button', { name: 'Planritning', exact: true }).click();
+  await page.getByTestId('view-plan').click();
   await expect(page.locator('[data-elevation-objects]')).toBeHidden();
   await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
 }
 
 async function pickInWallView(page: Page, name: string) {
-  await page.getByTitle('Objekt', { exact: true }).click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill(name);
   await page.getByTitle(name, { exact: true }).first().click();
 }

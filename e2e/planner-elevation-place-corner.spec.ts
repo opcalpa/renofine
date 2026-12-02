@@ -81,7 +81,7 @@ test('väggvyn: ett underskåp klickat vid hörnet hamnar kant i kant i hörnet,
   await openNorthElevation(page);
   const face = await wallFace(page);
 
-  await page.getByTitle('Objekt', { exact: true }).click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill('Underskåp');
   await page.getByTitle('Underskåp', { exact: true }).first().click();
   // A click 100 mm in from the left corner: the 600 cabinet centred there would hang 200 mm past the wall.
@@ -141,7 +141,7 @@ test('väggvyn: på en full vägg läggs inget skåp över ett annat, rutan säg
   await expect.poll(async () => (await dbg(page)).filter((s) => s.wallRelative && s.name === 'Underskåp').length).toBe(2);
   await openNorthElevation(page);
   const face = await wallFace(page);
-  await page.getByTitle('Objekt', { exact: true }).click();
+  await page.getByTestId('tool-objects').click();
   await page.getByPlaceholder(/Sök objekt/).fill('Underskåp');
   await page.getByTitle('Underskåp', { exact: true }).first().click();
   // 1 560 − 2 × 600 leaves 360: a 600 does not fit anywhere.
