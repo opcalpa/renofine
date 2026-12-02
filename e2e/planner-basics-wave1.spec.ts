@@ -57,6 +57,14 @@ test('hover: a cabinet under the pointer is outlined before the click, and nothi
   // Off the cabinet onto empty grid: the outline goes.
   await page.mouse.move(at.x, at.y + 600, { steps: 4 });
   await expect.poll(async () => (await ui(page)).hoverShapeId).toBeNull();
+  // The outlet drawn over the cabinet row (27 nov) is still the outlet when the pointer is on it.
+  const all = await shapes(page);
+  const outlet = all
+    .filter((s) => s.metadata?.unifiedObjectId === 'double_outlet')
+    .sort((a, b) => Math.hypot(centre(a).x - centre(cab).x, centre(a).y - centre(cab).y) - Math.hypot(centre(b).x - centre(cab).x, centre(b).y - centre(cab).y))[0];
+  const on = await toScreen(page, centre(outlet));
+  await page.mouse.move(on.x, on.y, { steps: 4 });
+  await expect.poll(async () => (await ui(page)).hoverShapeId).toBe(outlet.id);
 });
 
 test('snap markers: a wall end shows the square, its middle the triangle', async ({ page }) => {
@@ -92,8 +100,19 @@ test('right-click a room: Väggvy opens its wall view', async ({ page }) => {
   await openDemoPlanner(page);
   const room = (await shapes(page)).find((s) => s.type === 'room' && s.name === 'Sovrum')!;
   const pts = room.coordinates.points!;
-  const c = await toScreen(page, { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length + 40 });
-  await page.mouse.click(c.x, c.y, { button: 'right' });
+  // The demo's bedroom is furnished: find bare floor, where hovering outlines nothing (a bed's menu is the bed's).
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  let c: Pt | null = null;
+  for (let fy = 0.2; fy <= 0.8 && !c; fy += 0.15) {
+    for (let fx = 0.2; fx <= 0.8 && !c; fx += 0.15) {
+      const at = await toScreen(page, { x: Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * fx, y: Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) * fy });
+      await page.mouse.move(at.x, at.y, { steps: 2 });
+      await page.waitForTimeout(60);
+      if ((await ui(page)).hoverShapeId === null) c = at;
+    }
+  }
+  expect(c).not.toBeNull();
+  await page.mouse.click(c!.x, c!.y, { button: 'right' });
   await expect(page.getByTestId('context-room-3d')).toBeVisible();
   await expect(page.getByTestId('context-room-walk')).toBeVisible();
   await page.getByTestId('context-room-wall-view').click();

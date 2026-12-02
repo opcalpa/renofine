@@ -27,6 +27,7 @@ import { FloorZoneTool } from './FloorZoneTool';
 import { undo, redo } from '../core/executor';
 import { execute } from '../core/commands';
 import { mmToWorld } from '../core/units';
+import { standingUnderFlat } from '../objects/flatHit';
 import { copySelection, cutSelection, pasteClipboard } from '../core/clipboard';
 import { RoomSplitTool } from './RoomSplitTool';
 import { calculateFitToContent } from '../../canvas/utils/fitToContent';
@@ -161,6 +162,14 @@ export class ToolController {
     // Inside a wall's thickness the wall wins over an object standing against
     // it (a tub drawn into the wall line covers the whole short wall otherwise),
     // so a click or double-click on the wall body reaches the wall.
+    // An outlet's symbol over a cabinet takes the click only on the outlet itself.
+    if (hitShape) {
+      const standing = standingUnderFlat(world, hitShape, shapes, viewState.zoom, useFloorMapStore.getState().currentPlanId);
+      if (standing) {
+        hitShape = standing;
+        hitName = standing.id;
+      }
+    }
     if (hitShape && hitShape.type !== 'wall' && hitShape.type !== 'opening') {
       const wall = wallBodyAt(world, shapes, viewState.zoom);
       if (wall) {

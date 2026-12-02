@@ -7,6 +7,7 @@
  * through editor commands; history lives in the patch executor.
  */
 
+import { standingUnderFlat } from './objects/flatHit';
 import { pointInPolygon } from './geometry/pointInPolygon';
 import { sortAdded, onlyDrawings } from '../import/sortAdded';
 import { useAddStore } from '../import/addStore';
@@ -155,14 +156,18 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
       const hit = pos ? stage.getIntersection(pos) : null;
       // A room's name is its grip: a right-click on it is a right-click on the room.
       const raw = hit?.name();
-      const name = raw?.startsWith('roomlabel:') ? raw.slice('roomlabel:'.length) : raw;
+      let name = raw?.startsWith('roomlabel:') ? raw.slice('roomlabel:'.length) : raw;
       const store = useFloorMapStore.getState();
+      const { panX, panY, zoom } = store.viewState;
+      world = pos ? { x: (pos.x - panX) / zoom, y: (pos.y - panY) / zoom } : null;
+      // An outlet's symbol over a cabinet is the outlet only on the outlet itself (as a click, ToolController).
+      const hitShape = name ? store.shapes.find((s) => s.id === name) : undefined;
+      const standing = hitShape && world ? standingUnderFlat(world, hitShape, store.shapes, zoom, store.currentPlanId) : null;
+      if (standing) name = standing.id;
       if (name && store.shapes.some((s) => s.id === name) && !store.selectedShapeIds.includes(name)) {
         store.setSelectedShapeIds([name]);
       }
       // A right-click on a wall can set a door or window in at that spot.
-      const { panX, panY, zoom } = store.viewState;
-      world = pos ? { x: (pos.x - panX) / zoom, y: (pos.y - panY) / zoom } : null;
       const near = world ? findNearestWall(world, store.shapes, store.currentPlanId, 8 / zoom + mmToWorld(150)) : null;
       wallAt = near ? { wallId: near.wall.id, t: near.t } : null;
     }
