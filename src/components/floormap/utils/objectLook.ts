@@ -10,9 +10,6 @@ import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { transaction } from '../editor/core/executor';
 import { objectColor } from '../editor/objects/objectModel';
-import { objectSize, objectSizeUpdates } from '../editor/objects/objectSize';
-import { BOARD_THICKNESSES, boardMountOf, isBoardId, sizeForBoard } from '../objectLibrary/boards';
-import { isSlabMaterial } from '../canvas/utils/slabMaterials';
 import { updateRoomItemFinishForShape } from './roomItemLink';
 import { paintFollowers } from './siblings';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
@@ -52,17 +49,10 @@ export function applyObjectPaint(shape: FloorMapShape, hex: string | null, spec:
   return true;
 }
 
-/** A box's material; a board's comes with its usual thickness for that material (edited after, if need be). */
+/**
+ * An object's material. Never its measures (Carl 2 dec: "så ska ju inte materialändringar bete sig"): a board keeps
+ * its thickness, length and place; the material's usual thicknesses are offered next to Tjocklek in Detaljer.
+ */
 export function applyObjectMaterial(shape: FloorMapShape, material: string): void {
-  if (!isBoardId(shape.metadata?.unifiedObjectId as string | undefined)) {
-    execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, material } } });
-    return;
-  }
-  const size = objectSize(shape);
-  if (!size) return;
-  const dims = { width: size.width, depth: size.depth ?? 0, height: size.height ?? 0, bottom: size.bottom ?? 0 };
-  const mount = boardMountOf(shape, dims);
-  const thick = isSlabMaterial(material) ? BOARD_THICKNESSES[material][0] : null;
-  const updates = thick ? objectSizeUpdates(shape, sizeForBoard(mount, { thicknessMM: thick }), useFloorMapStore.getState().shapes) ?? {} : {};
-  execute('shape.update', { id: shape.id, updates: { ...updates, metadata: { ...shape.metadata, ...updates.metadata, material } } });
+  execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, material } } });
 }

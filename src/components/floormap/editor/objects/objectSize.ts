@@ -14,6 +14,7 @@
 import { isBoardId } from '../../objectLibrary/boards';
 import { FloorMapShape } from '../../types';
 import {
+  getObjectDef,
   isUnifiedObjectShape,
   objectDimensionsMM,
   objectElevationMM,
@@ -46,7 +47,10 @@ export const MIN_TYPED_MM = 3;
  * Cmd/Ctrl drags free either way.
  */
 export function gripLimits(shape: FloorMapShape | undefined): { min: number; step: number } {
-  return isBoardId(shape?.metadata?.unifiedObjectId as string | undefined) ? { min: 6, step: 10 } : { min: MIN_OBJECT_MM, step: 50 };
+  if (isBoardId(shape?.metadata?.unifiedObjectId as string | undefined)) return { min: 6, step: 10 };
+  // A rug is a few millimetres thick (Carl 2 dec: "en matta som inte kan vara tunnare än 5cm?!").
+  if (shape && getObjectDef(shape)?.grammar?.kind === 'rug') return { min: MIN_TYPED_MM, step: 10 };
+  return { min: MIN_OBJECT_MM, step: 50 };
 }
 
 export function objectSize(shape: FloorMapShape): ObjectSize | null {

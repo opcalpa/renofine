@@ -1,7 +1,7 @@
 /**
  * Eget objekt är en skiva (diy-object-is-a-board): Objektdetaljer speaks of
- * length × width × thickness and how it lies; a material brings its usual
- * thickness; 7 mm can be typed; a hole goes into the cut list; on the wall it
+ * length × width × thickness and how it lies; a material never changes the
+ * measures, its usual thicknesses are chips by Tjocklek; 7 mm can be typed; a hole goes into the cut list; on the wall it
  * is a shelf at a height. The library offers Skiva, Skiva rita formen, Hylla.
  */
 import { test, expect } from '@playwright/test';
@@ -10,7 +10,7 @@ import { openDemoPlanner } from './lib/demoPlanner';
 const SHOTS = process.env.RF_SHOTS;
 const text = async (page: import('@playwright/test').Page, id: string) => ((await page.getByTestId(id).textContent()) ?? '').replace(/\s/g, ' ');
 
-test('skivan: material ger tjocklek, 7 mm går att skriva, hål i kaplistan, på väggen blir den hylla', async ({ page }) => {
+test('skivan: material behåller måtten, 7 mm går att skriva, hål i kaplistan, på väggen blir den hylla', async ({ page }) => {
   await openDemoPlanner(page, { blank: true });
   const id = await page.evaluate(() => {
     const v = window.__rfEditorDebug!.getView();
@@ -28,11 +28,15 @@ test('skivan: material ger tjocklek, 7 mm går att skriva, hål i kaplistan, på
   await expect(page.getByTestId('object-details-width')).toBeVisible();
   await expect(page.getByTestId('board-thickness')).toBeVisible();
 
-  // Plywood: its usual 18 mm comes with it.
+  // Plywood keeps the board's measures (Carl 2 dec); its usual 18 mm is a chip by Tjocklek.
+  const thickBefore = (await meta()).elevationHeight;
   await page.getByTestId('row-object-look-toggle').click();
   await page.getByTestId('object-material-plywood').click();
-  await expect.poll(async () => (await meta()).elevationHeight).toBe(18);
+  await expect.poll(async () => (await meta()).material).toBe('plywood');
+  expect((await meta()).elevationHeight).toBe(thickBefore);
   await page.getByTestId('row-object-size-toggle').click();
+  await page.getByTestId('board-thickness-chip-18').click();
+  await expect.poll(async () => (await meta()).elevationHeight).toBe(18);
   await expect(page.getByTestId('board-thickness-chip-18')).toHaveAttribute('aria-checked', 'true');
 
   // 7 mm can be typed.
