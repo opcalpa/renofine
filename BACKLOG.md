@@ -290,6 +290,41 @@ pilen bara på delen under pekaren, eller på den man klickat senast); (2) en ha
 i dag lägre höjd i Väggdetaljer, men väggmodellen (27 okt) är rak med rak överkant och rundade hörn finns bara i planen.
 Rundad kant som egenskap på väggen eller som objekt i biblioteket? (importregeln: det som inte är en vägg blir ett objekt.)
 
+### Dom 2026-12-02 kväll (omdömesmodellen, väntar på Carls ja)
+**1. Möbelvyn visar bara möbeln. Väggen blir en hårfin linje på golvet, ingen kropp. Ingen knapp för golv eller vägg.**
+- Nyttan, sagd rakt: (a) gå runt möbeln åt alla håll utan att något står i vägen, (b) inget annat fastnar i klick och snäpp
+  medan man bygger, (c) bilden av möbeln ensam är den som manualen och kaplistan ska skrivas ut från. En hel grå vägg
+  motsäger a och c: den skymmer halva varvet och är inte möbeln.
+- Väggen behövs ändå som läge (en väggfast del sitter på en höjd mot något): därför en linje där väggens fot står, i
+  ritspråket, inte en yta. Rummets golv visas inte; rutnätet är marken.
+- Ingen knapp: möbelvyn ÄR knappen. Sedan kameran står kvar (samma kväll) är Esc och tillbaka ett blink mellan "ensam"
+  och "på plats". En inställning inne i ett filter vore två mekanismer för samma sak.
+- Vad som får vyn att försvinna: den är kvar för att den är ett billigt filter och för att manualen behöver bilden. Använder
+  varken Carl eller den blinda granskningen den för att bygga, tas vägen "Egen möbel öppnar möbelvyn" bort och bara
+  menyraden står kvar.
+- Till byggaren: kontrollera varför `sceneShapes` tar med värdväggen (troligen för att väggfasta delars läge räknas ur
+  väggen). Väggen ska finnas kvar i räkningen men inte ritas som kropp, inte snäppas mot och inte gå att klicka.
+
+**2. Ett handtag per handling: flera markerade har EN lyftpil, över hela markeringens topp.**
+- I dag har varje del sin pil och alla pilar gör samma sak (lyfter allt). Sju pilar för en handling är brus.
+- En sak markerad: dess pil som i dag. En möbel eller flera saker: en pil mitt över alltihop. Vill man lyfta ett hyllplan:
+  andra klicket går in till delen, och då är det delens pil.
+- Inte hover: det som bara syns när man råkar peka hittar ingen, och det fladdrar när pekaren rör sig över en hylla.
+
+**3. En vägg med annan överkant är fortfarande en vägg. Överkanten formas i väggvyn, med samma grepp som hörnen i planen.**
+- Carls snutt ändrar golvet och saker står mot den: alltså vägg, inte objekt (regeln 27 okt). Det som är annorlunda är
+  siluetten sedd från sidan, och den syns i väggvyn.
+- Väggens överkant får tre former: Rak (som i dag) · Lutande (en höjd i var ände: snedtak, under trappan) · Rundat hörn
+  (radie i ena eller båda övre hörnen). Lutande tas med för att den är vanligare i svenska hem än den rundade och är
+  samma mekanism.
+- Greppen: i väggvyn dras ett övre hörn ner (lutande) och hörnets runda grepp ger radien, som rundat hörn i planen. Siffrorna
+  står i Väggdetaljer under Höjd. Planen visar som i dag höjden i tunn text ("h 1 200–2 400" när den lutar).
+- Mängder (väggyta, kakel, färg) räknas ur siluetten. 3D ritar den.
+- Storlek: medel (väggens modell, väggvyns grepp, 3D-kroppen, mängder). Eget kort, `pelare-basal`, efter provbanan; inget
+  förslag på canvasen behövs (ett grepp, ingen ny uppbyggnad), men Carls ja krävs för att väggmodellen ändras.
+
+Ordning: 2 (liten) → 1 (liten) → 3 (eget kort). Byggs på arbetshästen.
+
 ---
 id: boards-snap-together-2026-11-30
 status: done

@@ -199,6 +199,11 @@ supabase/
   ändras aldrig. Allt som går i möbelvyn går också med lösa skivor i öppna rummet, och inget föreslår gruppering av sig
   självt. Vägar in: "Egen möbel" i biblioteket, "Bygg vidare på bara de här" på markerade skivor. Underlag: BACKLOG
   `custom-object-manual-2026-12-01`.
+- **Ett handtag per handling, och väggens siluett formas i väggvyn (omdömesmodellen 2026-12-02, väntar på Carls ja).**
+  Flera markerade saker har en lyftpil över hela markeringen, aldrig en per del; delens egen pil kommer med andra klicket.
+  Möbelvyn visar bara möbeln: väggen den sitter på är en hårfin linje på golvet, och vyn har inga egna knappar (Esc är
+  knappen). En vägg med lutande eller rundad överkant är fortfarande en vägg: överkanten dras i väggvyn med samma grepp
+  som hörnen i planen. Underlag: BACKLOG `custom-object-manual-2026-12-01`, Dom 2 dec kväll.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
