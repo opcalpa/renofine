@@ -3461,6 +3461,10 @@
       "exit": "Visa rummet igen (Esc)",
       "showFurniture": "Visa bara möbeln (vrid och bygg i 3D)",
       "buildOn": "Bygg vidare på bara de här, i 3D"
+    },
+    "appearance": {
+      "title": "Utseende",
+      "more": "Fler kulörer, koder och val (Detaljer)"
     }
   },
   "canvas": {

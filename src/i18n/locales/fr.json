@@ -2289,6 +2289,10 @@
       "exit": "Afficher à nouveau la pièce (Échap)",
       "showFurniture": "Afficher seulement ce meuble (tourner et construire en 3D)",
       "buildOn": "Continuer avec seulement ceux-ci, en 3D"
+    },
+    "appearance": {
+      "title": "Apparence",
+      "more": "Plus de couleurs, codes et options (Détails)"
     }
   },
   "heating": {

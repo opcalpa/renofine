@@ -341,6 +341,11 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       selectedIds: () => useFloorMapStore.getState().selectedShapeIds,
       /** Which möbel (groupId) each object belongs to, null when loose. */
       groupOf: (id: string) => useFloorMapStore.getState().shapes.find((s) => s.id === id)?.groupId ?? null,
+      /** An object's colour and material as stored. */
+      lookOf: (id: string) => {
+        const s = useFloorMapStore.getState().shapes.find((x) => x.id === id);
+        return s ? { color: s.color ?? null, material: (s.metadata?.material as string | undefined) ?? null } : null;
+      },
       /** Where an object's grips are in the scene (mm), whether or not they are shown. */
       gripsOf: (id: string) => {
         const o = objects.find((x) => x.id === id);

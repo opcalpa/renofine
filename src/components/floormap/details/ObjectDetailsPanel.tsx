@@ -46,11 +46,10 @@ import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
 import { isShapeInstalled } from '../utils/installStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { SiblingOfferBar } from './SiblingOfferBar';
-import { objectPaintOffer, paintFollowers, type SiblingOffer } from '../utils/siblings';
-import { transaction } from '../editor/core/executor';
+import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
+import { applyObjectMaterial, applyObjectPaint, objectPaint } from '../utils/objectLook';
 import { paletteChip } from '../utils/paintPalettes';
-import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
-import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
+import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { bottomForGap, moveForGap, objectGaps, type GapSide, objectGapTargets, verticalGaps } from '../editor/objects/objectGaps';
@@ -60,8 +59,7 @@ import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/object
 import { WorktopRow } from './WorktopRow';
 import { PlinthRow } from './PlinthRow';
 import { BoardRows } from './BoardRows';
-import { BOARD_THICKNESSES, boardMountOf, isBoardId, sizeForBoard } from '../objectLibrary/boards';
-import { isSlabMaterial } from '../canvas/utils/slabMaterials';
+import { isBoardId } from '../objectLibrary/boards';
 import { SpotsRow } from './SpotsRow';
 import { BelongsToRow } from './BelongsToRow';
 import { InstructionRow } from './InstructionRow';
@@ -457,13 +455,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
   const isBoard = isBoardId(def?.id);
   // A board's material comes with its usual thickness (edited after, if need be).
-  const setBoardMaterial = (m: string) => {
-    const dims = { width: size.width, depth: size.depth ?? 0, height: size.height ?? 0, bottom: size.bottom ?? 0 };
-    const mount = boardMountOf(shape, dims);
-    const thick = isSlabMaterial(m) ? BOARD_THICKNESSES[m][0] : null;
-    const updates = thick ? objectSizeUpdates(shape, sizeForBoard(mount, { thicknessMM: thick }), useFloorMapStore.getState().shapes) ?? {} : {};
-    execute('shape.update', { id: shape.id, updates: { ...updates, metadata: { ...shape.metadata, ...updates.metadata, material: m } } });
-  };
+  const setBoardMaterial = (m: string) => applyObjectMaterial(shape, m);
   const onCeiling = def?.wallBehavior.mount === 'ceiling';
   const pendantMM = typeof shape.metadata?.pendantMM === 'number' ? (shape.metadata.pendantMM as number) : 0;
   const overlaps = shape.wallRelative ? wallOverlaps(shape.id, shape.wallRelative, allShapes) : [];
@@ -473,30 +465,9 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   };
 
   const color = objectColor(shape);
-  // Older objects carry only the free-text "Kulör/finish": read it as the code.
-  const paint = paintSpecOf(paintFromLegacy(null, shape.metadata?.paint as PaintSpec | undefined)) ??
-    (typeof shape.metadata?.finishColor === 'string' ? paintSpecOf(paintFromLegacy(shape.metadata.finishColor)) : null);
+  const paint = objectPaint(shape);
   const setPaint = (hex: string | null, spec: PaintSpec | null) => {
-    if (color === hex && samePaint(paint, spec)) return;
-    // finishColor stays the one-line instruction the wall view, labels and
-    // room_items read; it is now written from the record.
-    const finishColor = paintLabel(spec) ?? undefined;
-    const ownHex = /^#[0-9a-f]{6}$/i.test(shape.color ?? '') ? (shape.color as string) : null;
-    const followers = paintFollowers(shape, useFloorMapStore.getState().shapes, { hex: ownHex, paint }, spec);
-    transaction(t('siblings.paintLabel', 'Kulör'), () => {
-      for (const s of [shape, ...followers]) {
-        execute('shape.update', {
-          id: s.id,
-          updates: { color: hex ?? 'transparent', metadata: { ...s.metadata, paint: spec ?? undefined, finishColor } },
-        });
-        if ((s.metadata?.finishColor ?? undefined) !== finishColor) {
-          void updateRoomItemFinishForShape(s.id, finishColor ?? '').catch(() => undefined);
-        }
-      }
-    });
-    if (followers.length > 0) {
-      toast.success(t('siblings.paintFollowed', 'Samma kulör på {{count}} till i rummet', { count: followers.length }));
-    }
+    if (!applyObjectPaint(shape, hex, spec, t)) return;
     const shapesNow = useFloorMapStore.getState().shapes;
     const fresh = shapesNow.find((x) => x.id === shape.id);
     setOffer(

@@ -2289,6 +2289,10 @@
       "exit": "Raum wieder zeigen (Esc)",
       "showFurniture": "Nur dieses Möbel zeigen (in 3D drehen und bauen)",
       "buildOn": "Nur hiermit in 3D weiterbauen"
+    },
+    "appearance": {
+      "title": "Aussehen",
+      "more": "Mehr Farben, Codes und Optionen (Details)"
     }
   },
   "heating": {

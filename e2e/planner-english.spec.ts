@@ -42,7 +42,8 @@ async function swedishOnScreen(page: Page, allowed: string[]): Promise<string[]>
       if (v && visible(el) && !ok(v)) found.add(`value=${v}`);
     }
     for (const el of document.querySelectorAll('[title],[aria-label],[placeholder]')) {
-      if (!visible(el)) continue;
+      // A colour the project's user named (in their language) is their data, as a room's name is.
+      if (!visible(el) || el.getAttribute('data-user-named') === 'true') continue;
       for (const attr of ['title', 'aria-label', 'placeholder']) {
         const v = el.getAttribute(attr);
         if (v && !ok(v)) found.add(`${attr}=${v}`);

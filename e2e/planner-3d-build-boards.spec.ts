@@ -319,3 +319,50 @@ test('Egen möbel i biblioteket: hittas på "bokhylla", ett släpp öppnar möbe
   const copy = ((await call<string[]>(page, 'selectedIds')) ?? []).find((id) => id !== first)!;
   expect(await call<string>(page, 'groupOf', copy)).toBe(g);
 });
+
+test('Utseende först i 3D-menyn: material och kulör på en skiva utan Detaljer, ett Ångra per val', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(() => {
+    const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+    const rect = container.getBoundingClientRect();
+    const dt = new DataTransfer();
+    dt.setData('application/x-renofine-object', 'custom_box');
+    const at = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+    for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+  });
+  await page.keyboard.press('Escape');
+  const id = await page.evaluate(() =>
+    (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: Record<string, unknown> }[]).find((s) => s.metadata?.unifiedObjectId === 'custom_box')!.id);
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), id);
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 1 });
+  await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
+  const box = (await page.locator('canvas').last().boundingBox())!;
+  await expect(async () => {
+    const at = (await call<P2>(page, 'frontOf', id))!;
+    await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+    await expect(page.getByTestId('appearance-menu')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30000 });
+  const menu = page.getByTestId('3d-object-menu');
+  // Utseende is the first thing under the name.
+  await expect(menu.locator('[data-testid="appearance-menu"]')).toBeVisible();
+  await menu.getByTestId('appearance-material-plywood').click();
+  await expect.poll(async () => (await call<{ material: string | null }>(page, 'lookOf', id))?.material).toBe('plywood');
+  await expect(menu.getByTestId('appearance-material-plywood')).toHaveAttribute('aria-pressed', 'true');
+  if (process.env.SHOTS) {
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${process.env.SHOTS}/utseende-3d.png` });
+    const f = (await call<P2>(page, 'frontOf', id))!;
+    await page.screenshot({ path: `${process.env.SHOTS}/utseende-skiva.png`, clip: { x: box.x + f.x - 160, y: box.y + f.y - 160, width: 320, height: 320 } });
+  }
+  const before = (await call<{ color: string | null }>(page, 'lookOf', id))?.color ?? null;
+  const swatch = menu.getByTestId('appearance-swatch').nth(2);
+  await swatch.click();
+  await expect.poll(async () => (await call<{ color: string | null }>(page, 'lookOf', id))?.color).not.toBe(before);
+  await expect(swatch).toHaveAttribute('aria-pressed', 'true');
+  // The menu stays open to try another; Ångra takes the colour back and keeps the material.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await call<{ color: string | null }>(page, 'lookOf', id))?.color ?? null).toBe(before);
+  expect((await call<{ material: string | null }>(page, 'lookOf', id))?.material).toBe('plywood');
+});

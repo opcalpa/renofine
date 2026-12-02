@@ -2289,6 +2289,10 @@
       "exit": "Mostrar la habitación otra vez (Esc)",
       "showFurniture": "Mostrar solo este mueble (girar y construir en 3D)",
       "buildOn": "Seguir construyendo solo con estos, en 3D"
+    },
+    "appearance": {
+      "title": "Aspecto",
+      "more": "Más colores, códigos y opciones (Detalles)"
     }
   },
   "heating": {

@@ -4122,6 +4122,10 @@
       "exit": "Show the room again (Esc)",
       "showFurniture": "Show only this furniture (turn and build in 3D)",
       "buildOn": "Build on just these, in 3D"
+    },
+    "appearance": {
+      "title": "Look",
+      "more": "More colours, codes and options (Details)"
     }
   },
   "canvas": {

@@ -11,6 +11,7 @@
  * Plain positioned div (no Radix) so it opens exactly at the pointer and
  * closes on outside click/Escape without stealing canvas focus.
  */
+import { AppearanceMenu } from './objects/AppearanceMenu';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mergeLabel, mergeRooms } from './MergeRoomsAction';
@@ -299,6 +300,15 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                       : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}
           </p>
+          {/* Utseende first, the same rows as in 3D (En meny, tre vyer, 2 dec). */}
+          <AppearanceMenu
+            selected={selected}
+            onMore={run(() => {
+              const ui = useEditorUiStore.getState();
+              if (selected.length === 1) ui.setObjectDetailsId(selected[0].id);
+              else ui.setMultiDetailsOpen(true);
+            })}
+          />
           {merge && merge.onlyBoundaries && (
             <button className={ITEM_CLASS} data-testid="context-merge-rooms" onClick={run(() => mergeRooms(selected, merge, t))}>
               <Combine className="h-4 w-4" />

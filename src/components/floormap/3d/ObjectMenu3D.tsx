@@ -19,6 +19,7 @@ import { BoardStandButton } from '../editor/objects/BoardStandButton';
 import { ShelfBetweenButton } from '../editor/objects/ShelfBetweenButton';
 import { TidyUpButton } from '../editor/objects/TidyUpButton';
 import { GroupButton } from '../editor/objects/GroupButton';
+import { AppearanceMenu } from '../editor/objects/AppearanceMenu';
 import { isolateOffer, showOnly, showOnlyLabel } from './isolate';
 
 const ITEM_CLASS =
@@ -86,6 +87,16 @@ export function ObjectMenu3D({ x, y, onClose }: Props) {
       onContextMenu={(e) => e.preventDefault()}
     >
       <p className="truncate px-2 pb-0.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">{title}</p>
+      {/* Utseende first, as in every view (En meny, tre vyer, 2 dec). */}
+      <AppearanceMenu
+        selected={selected}
+        onMore={run(() => {
+          const ui = useEditorUiStore.getState();
+          if (single) ui.setObjectDetailsId(single.id);
+          else ui.setMultiDetailsOpen(true);
+        })}
+      />
+      <div className="my-1 border-t border-gray-100" />
       {similar && similar.inRoom.length > 1 && (
         <button className={ITEM_CLASS} data-testid="3d-select-similar-room" onClick={run(() => store().setSelectedShapeIds(similar.inRoom))}>
           <ListChecks className="h-4 w-4" />
