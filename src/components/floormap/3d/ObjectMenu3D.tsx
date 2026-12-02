@@ -1,5 +1,5 @@
 /**
- * Right-click on an object in 3D: what the plan's menu offers for objects,
+ * Right-click on an object in 3D and in the wall view (one menu, En meny, tre vyer § 5): what the plan's menu offers for objects,
  * nothing a 3D view cannot do. "Markera likadana" from one object (in its
  * room, on the whole plan), the plan's and wall view's "Ordna" for several,
  * the details panel (one object, or all of them at once), and delete.

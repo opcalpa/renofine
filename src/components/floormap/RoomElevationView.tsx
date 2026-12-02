@@ -103,7 +103,8 @@ import { LengthCompareLines } from './elevation/LengthCompareLines';
 import { useImportDock } from './editor/review/dockState';
 import { segmentForWall } from './elevation/sheetWalls';
 import { ElevationFrontJoints } from './elevation/ElevationFrontJoints';
-import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
+import { useArrangeShortcuts } from './editor/ArrangeMenu';
+import { ObjectMenu3D } from './3d/ObjectMenu3D';
 import { isBoundary } from './utils/wallKind';
 
 interface RoomElevationViewProps {
@@ -911,6 +912,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     [segmentObjects]
   );
   const elevSel = useElevationSelection(segmentObjectIds, selectedObjectId, setSelectedObjectId, currentSegmentIndex);
+  const elevSelRef = useRef(elevSel);
+  elevSelRef.current = elevSel;
   // Selecting a cabinet (or several) leaves the worktop: one thing selected at a time.
   useEffect(() => {
     if (selectedObjectId || elevSel.multiIds.length) useEditorUiStore.getState().setWorktopDetailsIds(null);
@@ -1943,20 +1946,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     screenY: number
   ) => {
     e.evt.preventDefault();
+    // The menu is about what is selected: a right-click outside the selection selects that object first.
+    if (!useFloorMapStore.getState().selectedShapeIds.includes(objectId)) elevSelRef.current?.clickObject(objectId, false);
     setShowContextMenu({ x: screenX, y: screenY, objectId });
   }, []);
 
-
-  // Close context menu when clicking elsewhere
-  useEffect(() => {
-    const handleClickOutside = () => {
-      setShowContextMenu(null);
-    };
-    if (showContextMenu) {
-      window.addEventListener('click', handleClickOutside);
-      return () => window.removeEventListener('click', handleClickOutside);
-    }
-  }, [showContextMenu]);
 
   // The top bar's Plan · Vägg · 3D leaves for the room and wall shown here.
   const lookingWallId = currentSegment?.wall?.id;
@@ -3831,22 +3825,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           embedded={embedded}
         />
 
-        {/* Right-click: the arrange choices for a multi-selection. Nothing else yet, so no menu at all for one object
-            (Carl 27 nov: a menu with only Avbryt promised something that was not there; beslut verktyg-och-objektmeny § 5). */}
-        {showContextMenu && elevSel.multiIds.includes(showContextMenu.objectId) && (
-          <div
-            className="fixed bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-[300] min-w-[240px]"
-            style={{ left: showContextMenu.x, top: showContextMenu.y }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-1">
-              <ArrangeMenuItems
-                itemClass="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100"
-                onDone={() => setShowContextMenu(null)}
-              />
-            </div>
-          </div>
-        )}
+        {/* Right-click: the same menu as 3D (En meny, tre vyer § 5): Utseende first, then likadana, Gör till en möbel,
+            Ordna for several, Detaljer, Radera. */}
+        {showContextMenu && !viewOnly && <ObjectMenu3D x={showContextMenu.x} y={showContextMenu.y} onClose={() => setShowContextMenu(null)} />}
 
         </div>
 
