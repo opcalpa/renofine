@@ -13,6 +13,37 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: photos-blind-review-findings-2026-12-02
+status: todo
+priority: P1
+tags: [floorplanner, import, photos, blind-review, pelare-basal]
+created: 2026-12-02
+updated: 2026-12-02
+---
+## Blind granskning av fotona + PDF:en (2 dec): vägen hittades, men bara den andra vägen
+
+Önskan: "Jag har foton av sovrummet och planritningen som PDF, få in dem." Provare: blind agent, testkontot pmfull
+(engelskt gränssnitt), projekt "Blindtest foton 2 dec", Layout.pdf + 3 foton ur Rum 2. ~30 klick, ~25 min (mest AI-väntan).
+Skärmbilder: scratchpad/blind/ (sessionens, tillfälliga).
+
+**Gick:** Ritning → Upload a drawing → PDF:en gav 11 rum, väggar och 28 saker; "Add photos" sist i Se över ritningen
+lade fotona i RUM 2 av sig själv (fiskbensparkett, väggkulör, tak, dubbelsäng, stol).
+
+**Fynd (en sorts provare, alltså inte delade än):**
+1. **Nytt projekt-släppet tappar filerna.** PDF + 3 foton → "Reading 1 of 3 files" (4 valda) → "Found nothing to add",
+   fotona sparades inte, PDF:en hamnade i Files "To interpret". Inget säger vart man ska i stället. Störst: det är första vägen.
+2. **Add photos göms under Done** i Se över ritningen: liten textlänk under sju väggpunkter, listan klipps vid halva
+   höjden fast det finns plats. Den som klickar den gröna Done missar fotona.
+3. Frågorna efter importen ("What stands here?") zoomar 300 %, man ser inte vad som frågas; provaren tog förvalet 8 ggr.
+4. Kulörnamnen ur fotona ("Bruten vit") syns bara som hex (#EFECE5) i rummets panel.
+5. Golvet syntes i planen och teckenförklaringen innan Include 5 trycktes: oklart om något redan är sparat.
+6. Kök och vardagsrum blev ett rum med röd "doesn't follow the walls" och ett mörkgrått block vid köket (köksregeln 26 okt).
+7. Room page visar "ROOMS · 0 – No rooms yet" bakom sig fast planen har 11 rum.
+8. Rummet heter RUM 2, typen Bedroom bara som gissning (ritningens namn, rimligt).
+
+**Nästa:** 1 och 2 är P1 (förstagångsvägen), bekräfta med en andra sorts provare (Carl eller Cowork) före bygge;
+3–7 småfynd. 1 rör intake (nytt projekt), inte planeraren.
+---
 id: library-shape-variants-2026-11-30
 status: todo
 priority: P2
