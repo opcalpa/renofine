@@ -272,32 +272,6 @@ const OverviewTab = ({
     else onNavigateToPurchases?.(id);
   };
 
-  // ----- Guest: show planning tools (localStorage-backed) -----
-  if (isGuest) {
-    const handleActivateProject = () => {
-      updateGuestProject(project.id, { status: "active" });
-      handleProjectUpdate();
-    };
-
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        <ProjectHeader project={project} onOpenSettings={() => setSettingsOpen(true)} />
-        <GuestPlanningSection
-          projectId={project.id}
-          projectStatus={project.status}
-          onActivate={handleActivateProject}
-        />
-        <ProjectSettingsDialog
-          open={settingsOpen}
-          onOpenChange={setSettingsOpen}
-          project={project}
-          isGuest={isGuest}
-          onProjectUpdate={handleProjectUpdate}
-        />
-      </div>
-    );
-  }
-
   // ----- Contextual tips -----
   const tipContext: TipContext = {
     projectStatus: projectStatus || undefined,
@@ -314,7 +288,8 @@ const OverviewTab = ({
   const { tips, dismiss, isDismissed } = useContextualTips(tipContext);
 
   // ----- Project reminders (grundfunktioner) -----
-  const reminderCtx = useMemo(() => ({
+  // A guest project lives in this browser only: no reminders to look up.
+  const reminderCtx = useMemo(() => isGuest ? null : ({
     projectId: project.id,
     taskCount: taskStats?.total ?? 0,
     completionPct: taskStats?.percentage ?? 0,
@@ -328,7 +303,7 @@ const OverviewTab = ({
     propertyDesignation: project.property_designation,
     rotPersonnummer,
     showTaxDeduction,
-  }), [project, taskStats, budgetStats, hasClient, isPlanning, isHomeowner, rotPersonnummer, showTaxDeduction]);
+  }), [isGuest, project, taskStats, budgetStats, hasClient, isPlanning, isHomeowner, rotPersonnummer, showTaxDeduction]);
 
   const { reminders, dismissReminder, dismissAll: dismissAllReminders } = useProjectReminders(reminderCtx);
 
@@ -370,6 +345,33 @@ const OverviewTab = ({
       window.removeEventListener("renaida-data-changed", dataChangedHandler);
     };
   }, [handleTipAction, dismissReminder, refetch]);
+
+  // Guests get planning tools only; returned after every hook so the hooks run in the same order each render.
+  // ----- Guest: show planning tools (localStorage-backed) -----
+  if (isGuest) {
+    const handleActivateProject = () => {
+      updateGuestProject(project.id, { status: "active" });
+      handleProjectUpdate();
+    };
+
+    return (
+      <div className="space-y-4 sm:space-y-6">
+        <ProjectHeader project={project} onOpenSettings={() => setSettingsOpen(true)} />
+        <GuestPlanningSection
+          projectId={project.id}
+          projectStatus={project.status}
+          onActivate={handleActivateProject}
+        />
+        <ProjectSettingsDialog
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          project={project}
+          isGuest={isGuest}
+          onProjectUpdate={handleProjectUpdate}
+        />
+      </div>
+    );
+  }
 
   const isRfqProject = !!project.source_rfq_project_id;
 

@@ -3,6 +3,7 @@
  * Handles authenticated, guest, and admin project loading + financials.
  */
 
+import { isTaskDone } from "@/lib/taskStatus";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
@@ -126,7 +127,7 @@ export function useProjectsData(): ProjectsDataResult {
       const fin = financials[task.project_id];
       fin.budget += task.budget || 0;
       fin.tasksTotal++;
-      if (task.status === "done") fin.tasksDone++;
+      if (isTaskDone(task.status)) fin.tasksDone++;
       const laborTotal = (task.estimated_hours || 0) * (task.hourly_rate || 0);
       const costPct = task.labor_cost_percent ?? laborCostPercent;
       const laborProfit = laborTotal * (1 - costPct / 100);

@@ -1,3 +1,4 @@
+import { isTaskDone } from "@/lib/taskStatus";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -124,7 +125,7 @@ export function useDashboardData(userId: string | undefined): DashboardData {
       for (const task of data || []) {
         const entry = map.get(task.project_id) || { total: 0, done: 0 };
         entry.total++;
-        if (task.status === "done") entry.done++;
+        if (isTaskDone(task.status)) entry.done++;
         map.set(task.project_id, entry);
 
         // Count tasks with due_date this week (regardless of status)

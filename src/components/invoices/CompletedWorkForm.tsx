@@ -80,6 +80,8 @@ export function CompletedWorkForm({
 
   const getLineAmount = (row: TaskRow): number => {
     const pct = parseFloat(row.percent) || 0;
+    // A task without a cost has nothing to invoice: 0/0 made the row and the total NaN, and Skapa stayed enabled.
+    if (!(row.task.calculatedCost > 0)) return 0;
     const maxPct = (row.task.remainingAmount / row.task.calculatedCost) * 100;
     const effectivePct = Math.min(pct, maxPct);
     return Math.round(row.task.calculatedCost * (effectivePct / 100) * 100) / 100;
@@ -267,7 +269,7 @@ export function CompletedWorkForm({
         </Button>
         <Button
           onClick={handleCreate}
-          disabled={creating || totalAmount <= 0}
+          disabled={creating || !(totalAmount > 0)}
         >
           {creating ? (
             <>

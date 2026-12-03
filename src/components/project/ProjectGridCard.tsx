@@ -1,3 +1,4 @@
+import { isTaskDone } from "@/lib/taskStatus";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -97,7 +98,7 @@ export function ProjectGridCard({
 
       const tasks = tasksRes.data || [];
       const total = tasks.length;
-      const done = tasks.filter((t) => t.status === "done").length;
+      const done = tasks.filter((t) => isTaskDone(t.status)).length;
 
       return {
         totalTasks: total,

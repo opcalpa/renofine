@@ -6881,7 +6881,7 @@ Inte byggt (genomlysningen). supabase/functions/worker-send-report/index.ts:689 
 
 ---
 id: overviewtab-villkorliga-hooks
-status: todo
+status: done
 priority: P2
 tags: [bug, risk, react]
 created: 2026-08-27
@@ -6905,6 +6905,8 @@ efter i en egen komponent. Kör appen efteråt — inte bara bygget.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/project/OverviewTab.tsx:281 guest early return; useContextualTips/useMemo/useEffect/useCallback after it at 313-352. latent crash risk still present
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): gästens tidiga retur ligger efter alla hooks, påminnelserna får null för gäster (ingen uppslagning av ett lokalt projekt). eslint: 0 rules-of-hooks-fel. Gästens projektsida körd i guest-planner-gate och planner-demo-writes-nothing: gröna.
 
 ---
 id: paminnelse-vid-dagens-slut
@@ -15005,7 +15007,7 @@ penningvägarna borde följa.
 
 ---
 id: completed-work-invoice-shows-nan-and-button-stays-enabled
-status: todo
+status: done
 priority: P2
 tags: [bugfix, faktura, nattsvep]
 created: 2026-09-03
@@ -15084,6 +15086,8 @@ rätt sida.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). CompletedWorkForm.tsx:74-79 divides by calculatedCost with no zero guard; :253 totalAmount<=0 lets NaN through
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): en rad utan kostnad ger 0 i stället för 0/0 = NaN, och Skapa är av så länge summan inte är över 0 (NaN räknades som giltig).
 
 ---
 id: verified-task-costs-boundary-is-done-right
@@ -25794,7 +25798,7 @@ Inte byggt (genomlysningen). ViewInvoiceV2.tsx showPaymentBlock = bankgiro||acco
 
 ---
 id: nattprov-arbeten-klara-raknas-aldrig
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, oversikt, start]
 created: 2026-11-03
@@ -25821,6 +25825,8 @@ räknar `completed` och har rätt. Sedan 6 maj (`8d0bd8da`).
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). useProjectsData.ts:129, useDashboardData.ts:127, ProjectGridCard.tsx:100 jämför fortfarande med "done". Enkel fix: completed
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): `isTaskDone` i src/lib/taskStatus.ts (completed, och done för säkerhets skull) i projektlistan, dashboarden och projektkortet.
 
 ---
 id: nattprov-forseningen-syns-inte
