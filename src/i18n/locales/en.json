@@ -7646,7 +7646,9 @@
     "sieEmpty": "No sent invoices for {{year}} to export",
     "sieDone": "SIE4 file created — import it into your accounting software",
     "sieSkipped": "{{count}} invoice without lines could not be exported (VAT unknown): {{numbers}}",
-    "sieSkipped_other": "{{count}} invoices without lines could not be exported (VAT unknown): {{numbers}}"
+    "sieSkipped_other": "{{count}} invoices without lines could not be exported (VAT unknown): {{numbers}}",
+    "sieRefused_one": "{{count}} invoice was left out: its VAT cannot be placed on a VAT account or its sums do not add up. Open it and check the lines: {{numbers}}",
+    "sieRefused_other": "{{count}} invoices were left out: their VAT cannot be placed on a VAT account or their sums do not add up. Open them and check the lines: {{numbers}}"
   },
   "invoiceMethod": {
     "title": "Create Invoice",

@@ -7646,7 +7646,9 @@
     "sieEmpty": "Inga skickade fakturor för {{year}} att exportera",
     "sieDone": "SIE4-fil skapad — importera den i ditt bokföringsprogram",
     "sieSkipped": "{{count}} faktura utan rader kunde inte exporteras (momsen är okänd): {{numbers}}",
-    "sieSkipped_other": "{{count}} fakturor utan rader kunde inte exporteras (momsen är okänd): {{numbers}}"
+    "sieSkipped_other": "{{count}} fakturor utan rader kunde inte exporteras (momsen är okänd): {{numbers}}",
+    "sieRefused_one": "{{count}} faktura kom inte med: momsen går inte att lägga på ett momskonto eller summorna går inte ihop. Öppna den och kontrollera raderna: {{numbers}}",
+    "sieRefused_other": "{{count}} fakturor kom inte med: momsen går inte att lägga på ett momskonto eller summorna går inte ihop. Öppna dem och kontrollera raderna: {{numbers}}"
   },
   "invoiceMethod": {
     "title": "Skapa faktura",

@@ -11,6 +11,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { formatLocalDate } from "@/lib/dateUtils";
+import { inferVatRate } from "@/lib/vat";
 
 // BAS-kontoplan (Swedish standard chart of accounts)
 const ACCOUNTS = {
@@ -115,7 +116,45 @@ function generateVerification(
 
 export interface SieSkippedInvoice {
   invoiceNumber: string;
-  reason: "noLines";
+  /** noLines: no lines, so no known VAT. unknownVat: a VAT the export cannot place on a VAT account (no breakdown and
+   *  no single rate explains it, or a rate without an account). unbalanced: the verification does not add up. */
+  reason: "noLines" | "unknownVat" | "unbalanced";
+}
+
+/**
+ * The rows of an invoice's verification, or why it cannot be written. Never a guess: a missing breakdown is read
+ * from the totals with inferVatRate (12 and 6 % stay 12 and 6 %, not 25), a VAT with no account and a verification
+ * that does not add up to 0 are refused, and the caller names the invoice. A verification that does not balance is
+ * not a poor one: a bookkeeping program refuses it, or worse, reads it.
+ */
+export function invoiceVerificationRows(inv: {
+  totalAmount: number;
+  vatTotal: number;
+  totalRotDeduction: number;
+  reverseCharge: boolean;
+  vatBreakdown: { rate: number; net: number; vat: number }[];
+}): { rows: { account: string; amount: number }[]; rates: number[] } | { reason: "unknownVat" | "unbalanced" } {
+  const netAmount = inv.totalAmount;
+  const vat = inv.vatTotal;
+  const rotDeduction = inv.totalRotDeduction || 0;
+  const customerOwes = netAmount + vat - rotDeduction;
+  let buckets = inv.vatBreakdown;
+  if (!buckets.length) {
+    const rate = vat === 0 ? 0 : inferVatRate(netAmount + vat, vat);
+    if (rate === null) return { reason: "unknownVat" };
+    buckets = [{ rate, net: netAmount, vat }];
+  }
+  if (buckets.some((b) => b.vat !== 0 && !VAT_ACCOUNTS[b.rate])) return { reason: "unknownVat" };
+  const revenueAccount = inv.reverseCharge ? ACCOUNTS.FORSALJNING_OMVAND : ACCOUNTS.FORSALJNING_TJANSTER;
+  const rows: { account: string; amount: number }[] = [{ account: ACCOUNTS.KUNDFORDRINGAR, amount: customerOwes }];
+  if (rotDeduction > 0) rows.push({ account: ACCOUNTS.ROT_FORDRAN, amount: rotDeduction });
+  for (const bucket of buckets) {
+    if (bucket.net !== 0) rows.push({ account: revenueAccount, amount: -bucket.net });
+    if (bucket.vat !== 0) rows.push({ account: VAT_ACCOUNTS[bucket.rate].account, amount: -bucket.vat });
+  }
+  const sum = rows.reduce((s, r) => s + Math.round(r.amount * 100), 0);
+  if (sum !== 0) return { reason: "unbalanced" };
+  return { rows, rates: buckets.filter((b) => b.vat !== 0).map((b) => b.rate) };
 }
 
 export async function generateSie4Export(
@@ -234,12 +273,17 @@ export async function generateSie4Export(
       `#KONTO ${ACCOUNTS.FORSALJNING_OMVAND} ${sieString("Försäljning byggtjänster, omvänd skattskyldighet")}`
     );
   }
-  // Ett momskonto per sats som faktiskt förekommer.
+  // Each invoice's verification first: one that cannot be written is named, never written half.
+  const verified = new Map<string, { account: string; amount: number }[]>();
   const usedRates = new Set<number>();
   for (const inv of sieInvoices) {
-    for (const bucket of inv.vatBreakdown) {
-      if (bucket.vat !== 0 && VAT_ACCOUNTS[bucket.rate]) usedRates.add(bucket.rate);
+    const v = invoiceVerificationRows(inv);
+    if ("reason" in v) {
+      skipped.push({ invoiceNumber: inv.invoiceNumber, reason: v.reason });
+      continue;
     }
+    verified.set(inv.id, v.rows);
+    v.rates.forEach((r) => usedRates.add(r));
   }
   for (const rate of Array.from(usedRates).sort((a, b) => b - a)) {
     const acc = VAT_ACCOUNTS[rate];
@@ -251,43 +295,11 @@ export async function generateSie4Export(
   let verNum = 1;
 
   for (const inv of sieInvoices) {
-    const netAmount = inv.totalAmount; // ex moms
-    // Momsen LÄSES, den räknas inte om. Förut antog exporten 25 % på allt,
-    // vilket gjorde varje 12/6/0 %-faktura och varje omvänd faktura felbokförd.
-    const vat = inv.vatTotal;
-    const grossAmount = netAmount + vat;
+    // Momsen LÄSES, den räknas inte om (invoiceVerificationRows): en rad per momssats, det momsdeklarationen läser.
+    const invoiceRows = verified.get(inv.id);
+    if (!invoiceRows) continue;
     const rotDeduction = inv.totalRotDeduction || 0;
-    const customerOwes = grossAmount - rotDeduction;
-
-    // Verification: Invoice created
-    const invoiceRows: { account: string; amount: number }[] = [
-      { account: ACCOUNTS.KUNDFORDRINGAR, amount: customerOwes },
-    ];
-
-    if (rotDeduction > 0) {
-      invoiceRows.push({ account: ACCOUNTS.ROT_FORDRAN, amount: rotDeduction });
-    }
-
-    // Intäkten: omvänd byggmoms har eget konto, annars vanlig tjänsteförsäljning.
-    const revenueAccount = inv.reverseCharge
-      ? ACCOUNTS.FORSALJNING_OMVAND
-      : ACCOUNTS.FORSALJNING_TJANSTER;
-
-    // En verifikationsrad per momssats — det är vad en verifikation kräver, och
-    // vad momsdeklarationen sedan läser.
-    const buckets = inv.vatBreakdown.length > 0
-      ? inv.vatBreakdown
-      : [{ rate: 25, net: netAmount, vat }];
-
-    for (const bucket of buckets) {
-      if (bucket.net !== 0) {
-        invoiceRows.push({ account: revenueAccount, amount: -bucket.net });
-      }
-      if (bucket.vat !== 0) {
-        const acc = VAT_ACCOUNTS[bucket.rate];
-        if (acc) invoiceRows.push({ account: acc.account, amount: -bucket.vat });
-      }
-    }
+    const customerOwes = inv.totalAmount + inv.vatTotal - rotDeduction;
 
     lines.push("");
     lines.push(generateVerification(
@@ -326,7 +338,7 @@ export async function generateSie4Export(
     }
   }
 
-  const content = sieInvoices.length > 0 ? lines.join("\n") + "\n" : "";
+  const content = verified.size > 0 ? lines.join("\n") + "\n" : "";
   const filename = `SIE4_${company.name.replace(/[^a-zA-Z0-9åäöÅÄÖ]/g, "_")}_${year}.se`;
 
   return { content, filename, skipped };

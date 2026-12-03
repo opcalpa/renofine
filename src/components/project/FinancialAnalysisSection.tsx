@@ -45,27 +45,42 @@ export function FinancialAnalysisSection({
 
       const { generateSie4Export, downloadSieFile } = await import("@/services/sieExportService");
       const { content, filename, skipped } = await generateSie4Export(profile.id, sieYear);
-      if (!content) {
-        toast.info(t("financialAnalysis.sieEmpty", "Inga skickade fakturor för {{year}} att exportera", { year: sieYear }));
-        return;
-      }
-      downloadSieFile(content, filename);
-      toast.success(t("financialAnalysis.sieDone", "SIE4-fil skapad — importera den i ditt bokföringsprogram"));
       // Tyst utelämnande är värre än ett tråkigt meddelande: användaren måste
       // veta att filen inte är komplett innan hen lämnar den till bokföringen.
-      if (skipped.length > 0) {
+      const noLines = skipped.filter((sk) => sk.reason === "noLines");
+      const refused = skipped.filter((sk) => sk.reason !== "noLines");
+      if (noLines.length > 0) {
         toast.warning(
           t("financialAnalysis.sieSkipped", {
             defaultValue:
               "{{count}} faktura utan rader kunde inte exporteras (momsen är okänd): {{numbers}}",
             defaultValue_plural:
               "{{count}} fakturor utan rader kunde inte exporteras (momsen är okänd): {{numbers}}",
-            count: skipped.length,
-            numbers: skipped.map((sk) => sk.invoiceNumber).join(", "),
+            count: noLines.length,
+            numbers: noLines.map((sk) => sk.invoiceNumber).join(", "),
           }),
           { duration: 10000 }
         );
       }
+      if (refused.length > 0) {
+        toast.warning(
+          t("financialAnalysis.sieRefused", {
+            defaultValue:
+              "{{count}} faktura kom inte med: momsen går inte att lägga på ett momskonto eller summorna går inte ihop. Öppna den och kontrollera raderna: {{numbers}}",
+            defaultValue_plural:
+              "{{count}} fakturor kom inte med: momsen går inte att lägga på ett momskonto eller summorna går inte ihop. Öppna dem och kontrollera raderna: {{numbers}}",
+            count: refused.length,
+            numbers: refused.map((sk) => sk.invoiceNumber).join(", "),
+          }),
+          { duration: 12000 }
+        );
+      }
+      if (!content) {
+        if (!skipped.length) toast.info(t("financialAnalysis.sieEmpty", "Inga skickade fakturor för {{year}} att exportera", { year: sieYear }));
+        return;
+      }
+      downloadSieFile(content, filename);
+      toast.success(t("financialAnalysis.sieDone", "SIE4-fil skapad — importera den i ditt bokföringsprogram"));
     } catch (err) {
       console.error("SIE export failed:", err);
       toast.error(err instanceof Error ? err.message : String(err));

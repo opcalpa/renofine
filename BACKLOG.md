@@ -14887,7 +14887,7 @@ Klart (kvalitetspasset, renofine-61): det var sex kopior, inte två. `STANDARD_V
 
 ---
 id: sie4-can-produce-an-unbalanced-verification-silently
-status: todo
+status: done
 priority: P2
 tags: [bugfix, bokforing, sie4, moms, nattsvep]
 created: 2026-09-03
@@ -14978,6 +14978,8 @@ Kör gärna en räkning innan du prioriterar:
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/services/sieExportService.ts no commits since 09-03; VAT_ACCOUNTS lookup at :241/:287 skips unknown rates, no balance check
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): `invoiceVerificationRows` (ren, test i tests/unit/sieVerification.test.ts) härleder satsen med inferVatRate när fördelningen saknas (12 % bokförs på 2620, inte 2610), vägrar en moms utan konto och en verifikation som inte summerar till 0. Sådana fakturor hoppas över och namnges i en egen gul rad i Ekonomi; varningarna syns också när ingen faktura kom med.
 
 ---
 id: verified-reverse-charge-module-is-exemplary
