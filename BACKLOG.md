@@ -297,6 +297,38 @@ siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", int
 (4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
 
 ---
+id: kitchen-parity-2026-12-03
+status: todo
+priority: P1
+tags: [floorplanner, kok, pelare-basal, pelare-smart, export, reflektion, carl-request]
+created: 2026-12-03
+updated: 2026-12-03
+---
+## Köket i nivå med IKEA:s köksplanerare, på vårt sätt
+
+Carl 3 dec: "vill hamna i lite feature parity med ikeas köksplanerare eller ritverktyg, utan att det ska kännas helt
+kopierat eller enbart anpassat efter ikeas produktsortiment, men vill få in alla praktiska funktioner och
+verklighetspraktiska saker som hjälper snabb design men också för projektledare och bygget".
+
+- **Action:** bygg K1 till K9 ur `docs/kok-paritet-2026-12-03/dom.md` (underlag med källor i `underlag.md` bredvid).
+- **Goal:** Carl ritar sitt kök lika fort som i IKEA:s planerare och får ut ritningar som elektriker, rörläggare och
+  snickare bygger efter, och en lista utan fabrikat.
+- **Evidence:** IKEA:s funktioner med källa per rad; Renofine ur koden. Nio IKEA-rader overifierade, och de två andra
+  referenserna är rumsplanerare (sagt i domen).
+- **Measure:** Carls kök tidtaget i båda före K3 och efter K8; en blind provare får ut ett installationsblad.
+- **Plan B:** stanna efter K5 om det blir mer än tre veckor.
+
+### Dom 2026-12-03 natt (omdömesmodellen, väntar på Carls ja)
+I nivå i funktion, aldrig i sortiment: IKEA:s planerare slutar i en varukorg, vår i ett bygge. Kom i nivå på "fyller i
+det tråkiga" (passbit, hörnskåp, Fyll till väggen), gå förbi på "säger till" (geometrikontroller i Se över ritningen)
+och "något att bygga efter" (skåpmått i PDF, anslutningar kopplade till vitvaror, installationsblad, kökets lista).
+**Ordning:** K1 skåpmått i PDF + lodrät kedja · K2 täcksidor/handtag i Mängder · K3 passbit + Fyll till väggen · K4
+geometrikontroller · K5 vatten/avlopp/imkanal + koppling + installationsblad (canvas) · K6 hörnskåp, blandare · K7
+kökets lista (canvas) · K8 "Ställ upp ett kök" (canvas, ui-proffs, copywriter) · K9 rekommendationer med källa.
+Utan kod: Cowork-brief som provar IKEA:s planerare för hand, köket in i förväntningslistan, två frågor till köksfirmorna.
+Hoppas över: inredning i skåp, priskatalog, artikelnummer, designkod, bokad kontroll, skanning, fotoreal.
+
+---
 id: cabinet-front-first-and-ready-kinds-2026-12-03
 status: todo
 priority: P2
@@ -320,13 +352,16 @@ updated: 2026-12-03
 
 ---
 id: plan-vs-3d-2026-12-03
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, pelare-basal, 3d, paritet, reflektion]
 created: 2026-12-03
 updated: 2026-12-03
+owner: renofine-61 [42815f]
+claimed: 2026-12-03 21:06
 ---
 ## Rita och redigera i 3D: det som går i planen men inte i 3D
+Rör: src/components/floormap/3d/**, editor/EditorContextMenu.tsx, details/WorktopDetailsPanel.tsx, BACKLOG.md
 
 - **Action:** inventeringen i `docs/plan-mot-3d-2026-12-03.md` (13 luckor, bedömd ordning) blir bygge eller medvetet
   undantag, rad för rad.

@@ -224,6 +224,11 @@ supabase/
   framräknat (bänkskivans bredd ur skåpen) ändrar draget det som avgör det, och raden säger vad som hände. Varje sorts
   sak beskriver sina mått på ett ställe (`measuresOf`), och ett test kräver skrivkommando och grepp för vart och ett. En
   tangent som inte gör något är ett fel: ⌘C på en bänkskiva ger en lös skiva och säger det. Underlag: samma dokument § 2.
+- **Köket: i nivå i funktion, aldrig i sortiment (omdömesmodellen 2026-12-03 natt, väntar på Carls ja).** Rummet kommer
+  först och köket ställs in i det; orden är branschens (passbit, täcksida, sockel), måtten fria, inget kräver ett fabrikat.
+  Det som går att räkna fylls i av sig självt (passbit, täcksida, sockel, bänkskiva). En kontroll är ren geometri eller en
+  rekommendation med källa, aldrig tycke, och den bor i "Se över ritningen". Köket slutar i dokument för dem som bygger
+  (installationsblad, kökets lista), inte i en beställning. Underlag: `docs/kok-paritet-2026-12-03/dom.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
