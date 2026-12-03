@@ -15,7 +15,8 @@ import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
-import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, WINDOW_GLASSES, hasSill, nicheOf, openingHeights, openingMaxWidthMM, windowGlassOf, type WindowGlass } from '../editor/geometry/openingGeometry';
+import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, WINDOW_GLASSES, goesToCeiling, hasSill, nicheOf, openingHeights, openingMaxWidthMM, windowGlassOf, type WindowGlass } from '../editor/geometry/openingGeometry';
+import { innerWindowLabel, isInnerWindow } from '../editor/geometry/openingName';
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
 import { Choice, Row, useOpenRow } from './panelParts';
@@ -122,7 +123,10 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   // What every view draws: never wider than the wall.
   const widthMM = Math.round(Math.min((opening.metadata?.widthMM as number | undefined) ?? OPENING_DEFAULT_WIDTH_MM[kind] ?? 900, openingMaxWidthMM(opening, shapes) ?? Infinity));
   const { heightMM, sillMM } = openingHeights(opening);
+  const toCeiling = goesToCeiling(opening);
   const kindLabel = OPENING_KINDS.find((k) => k.kind === kind);
+  // A window between two rooms is an Innerfönster: the name follows from where it sits (dom 3 dec).
+  const kindName = isInnerWindow(opening, shapes) ? innerWindowLabel(t) : kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind;
   const wall = shapes.find((s) => s.id === opening.parentWallId);
   const rooms = wall ? roomsBesideWall(wall, shapes, planId) : { front: null, back: null };
   const between = [rooms.front?.name, rooms.back?.name].filter((n): n is string => !!n?.trim());
@@ -151,7 +155,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold text-gray-900" data-testid="opening-details-title">
-            {kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind}
+            {kindName}
           </h3>
           <p className="truncate text-xs text-gray-500">
             {widthMM.toLocaleString('sv-SE')} × {heightMM.toLocaleString('sv-SE')} mm
@@ -190,7 +194,23 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           <Chips values={WIDTHS[kind] ?? []} current={widthMM} onPick={setWidth} disabled={disabled} testPrefix="opening-width-chip" />
           <div className="mt-3">
             <MmField label={t('objectDetails.height', 'Höjd')} value={heightMM} min={200} onCommit={setHeight} disabled={disabled} testId="opening-height" />
-            <Chips values={HEIGHTS[kind] ?? []} current={heightMM} onPick={setHeight} disabled={disabled} testPrefix="opening-height-chip" />
+            <div className="flex flex-wrap items-center gap-1">
+              <Chips values={HEIGHTS[kind] ?? []} current={toCeiling ? -1 : heightMM} onPick={setHeight} disabled={disabled} testPrefix="opening-height-chip" />
+              {!disabled && (
+                <button
+                  type="button"
+                  onClick={() => execute('opening.setHeight', { id: opening.id, toCeiling: true })}
+                  aria-pressed={toCeiling}
+                  data-testid="opening-height-ceiling"
+                  className={cn(
+                    'mt-1.5 h-7 rounded-full border px-2.5 text-xs transition-colors hover:bg-gray-50',
+                    toCeiling && 'border-primary bg-primary/5 text-primary'
+                  )}
+                >
+                  {t('floormap.opening3d.toCeiling', 'Till taket')}
+                </button>
+              )}
+            </div>
           </div>
           {isWindow && (
             <div className="mt-3">
@@ -316,7 +336,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
         <Row
           id="opening-kind"
           label={t('openingDetails.kind', 'Typ')}
-          value={kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind}
+          value={kindName}
           open={openId === 'opening-kind'}
           onToggle={toggle}
         >

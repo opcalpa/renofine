@@ -33,6 +33,7 @@ import { trackSpots } from '../objects/trackSpots';
 import { hostWallId, shownPhase } from '../phase';
 import { wallSideOf, type WallSideKey } from '../geometry/wallSides';
 import { intervalsLength, skirtingSwitchedOff, subtractIntervals } from '../geometry/roomSurfaces';
+import { openingNameKind, type OpeningNameKind } from '../geometry/openingName';
 
 type Pt = { x: number; y: number };
 type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
@@ -103,7 +104,7 @@ export interface RoomTakeoff {
   corniceMm: number;
   /** Railing along the room's outline (mm): counted in running metres, never as wall, skirting or cornice. */
   railingMm: number;
-  openings: Partial<Record<OpeningKind, number>>;
+  openings: Partial<Record<OpeningNameKind, number>>;
   /** The openings counted above: a door between two rooms is in both, so the plan's sum counts ids. */
   openingIds: string[];
   /** The openings torn out (rivning), by id for the same reason. */
@@ -222,7 +223,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   let demolishedObjects = 0;
 
   const faces: FaceTakeoff[] = [];
-  const openingCounts: Partial<Record<OpeningKind, number>> = {};
+  const openingCounts: Partial<Record<OpeningNameKind, number>> = {};
   const counted = new Set<string>();
   let walledMm = 0;
   let skirtingRunMm = 0;
@@ -271,7 +272,8 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
       }
       if (!counted.has(o.id)) {
         counted.add(o.id);
-        openingCounts[kind] = (openingCounts[kind] ?? 0) + 1;
+        const named = openingNameKind(o, shapes);
+        openingCounts[named] = (openingCounts[named] ?? 0) + 1;
       }
     }
     // A sloping or rounded top: the area under its line (beslut 3 dec), not length × height.

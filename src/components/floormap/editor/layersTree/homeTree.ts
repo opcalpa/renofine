@@ -23,6 +23,8 @@ import { planCategory } from '../planLayers';
 import { isBoundary } from '../../utils/wallKind';
 import { displayRoomName } from '../../utils/roomName';
 import { importsOnPlan, type ImportOnPlan } from '../importMerge';
+import { INNER_WINDOW_LABEL, isInnerWindow } from '../geometry/openingName';
+
 
 export type T = (key: string, fallback: string, opts?: Record<string, unknown>) => string;
 
@@ -115,7 +117,9 @@ const OPENING_LABELS: Record<string, [string, string]> = {
   niche: ['floormap.tree.niche', 'Nisch'],
 };
 
-export function openingLabel(s: FloorMapShape, t: T): string {
+/** With the plan's shapes, a window between two rooms is named Innerfönster (dom 3 dec). */
+export function openingLabel(s: FloorMapShape, t: T, shapes?: FloorMapShape[]): string {
+  if (shapes && isInnerWindow(s, shapes)) return t(...INNER_WINDOW_LABEL);
   const [key, fallback] = OPENING_LABELS[s.openingKind ?? 'passage'] ?? OPENING_LABELS.passage;
   return t(key, fallback);
 }
@@ -326,7 +330,7 @@ export function homeTree(shapes: FloorMapShape[], planId: string | null, t: T): 
         const key = `${parent}/w:${w.id}`;
         const kids = openings
           .filter((o) => o.parentWallId === w.id)
-          .map((o) => group('opening', `${key}/o:${o.id}`, openingLabel(o, t), room?.id ?? null, roomName, [], { shapeId: o.id }));
+          .map((o) => group('opening', `${key}/o:${o.id}`, openingLabel(o, t, shapes), room?.id ?? null, roomName, [], { shapeId: o.id }));
         return group('wall', key, wallLabel(w, room, shapes, planId, t), room?.id ?? null, roomName, kids, { note: wallLengthNote(w), shapeId: w.id });
       })
       .sort((a, b) => a.label.localeCompare(b.label, 'sv'));

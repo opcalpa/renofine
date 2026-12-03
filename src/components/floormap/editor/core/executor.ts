@@ -85,6 +85,12 @@ function touchesWalls(patches: Patch[], shapes: FloorMapShape[]): boolean {
   );
 }
 
+/** A wall's height or top changed: openings that go Till taket follow it (dom 3 dec). Rooms are not touched. */
+function touchesWallTops(patches: Patch[], shapes: FloorMapShape[]): boolean {
+  const wallIds = new Set(shapes.filter((s) => s.type === 'wall').map((s) => s.id));
+  return patches.some((p) => p.op === 'update' && wallIds.has(p.id) && ('heightMM' in p.after || 'wallTop' in p.after));
+}
+
 function touchesOpenings(patches: Patch[], shapes: FloorMapShape[]): boolean {
   const openingIds = new Set(shapes.filter((s) => s.type === 'opening').map((s) => s.id));
   return patches.some((p) =>
@@ -140,7 +146,8 @@ export function commit(label: string, patches: Patch[]): Patch[] {
   let all = patches;
   const wallsTouched = !reconciling && touchesWalls(patches, getShapes());
   const openingsTouched = !reconciling && touchesOpenings(patches, getShapes());
-  if (wallsTouched || openingsTouched) {
+  const topsTouched = !reconciling && touchesWallTops(patches, getShapes());
+  if (wallsTouched || openingsTouched || topsTouched) {
     reconciling = true;
     try {
       if (wallsTouched) {

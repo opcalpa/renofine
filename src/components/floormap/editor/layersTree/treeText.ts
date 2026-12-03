@@ -118,7 +118,7 @@ export function deleteWhat(node: HomeNode, shapes: FloorMapShape[], t: T): strin
   const walls = rest.filter((s) => s.type === 'wall').length;
   const openingsByKind = new Map<string, number>();
   for (const o of rest.filter((s) => s.type === 'opening')) {
-    const label = openingLabel(o, t).toLowerCase();
+    const label = openingLabel(o, t, shapes).toLowerCase();
     openingsByKind.set(label, (openingsByKind.get(label) ?? 0) + 1);
   }
   const objs = rest.filter((s) => isUnifiedObjectShape(s)).length;

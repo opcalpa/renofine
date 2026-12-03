@@ -15,8 +15,8 @@ import type { ObjectCategory } from '../../objectLibrary/types';
 import { roomTakeoff } from './roomTakeoff';
 import { worktopTakeoff } from './worktopTakeoff';
 import { overlapExcessM2 } from '../../utils/roomOverlaps';
+import { openingNameKind, type OpeningNameKind } from '../geometry/openingName';
 
-type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
 
 export interface FloorByMaterial {
   /** The stored floor material (room or zone), null when none is chosen. */
@@ -48,7 +48,7 @@ export interface PlanTakeoff {
   worktopPieces: number;
   splashbackMm: number;
   plinthMm: number;
-  openings: Partial<Record<OpeningKind, number>>;
+  openings: Partial<Record<OpeningNameKind, number>>;
   objects: PlanObjectCount[];
   spots: number;
   drawers: number;
@@ -129,7 +129,8 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
   }
 
   for (const id of openingIds) {
-    const kind = byId.get(id)?.openingKind ?? 'door';
+    const o = byId.get(id);
+    const kind = o ? openingNameKind(o, shapes) : 'door';
     out.openings[kind] = (out.openings[kind] ?? 0) + 1;
   }
   out.demolition.openings = goneOpeningIds.size;

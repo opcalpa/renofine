@@ -9,6 +9,7 @@
 
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { formatWorldAsMm, mmToWorld, worldToMm } from '../core/units';
+import { heightAlong, topEdge, wallTopOf } from './wallTop';
 
 export interface Point {
   x: number;
@@ -66,6 +67,30 @@ export function openingHeights(opening: Pick<FloorMapShape, 'openingKind' | 'met
   const defaultSill = kind === 'niche' ? NICHE_DEFAULT_SILL_MM : WINDOW_DEFAULT_SILL_MM;
   const sillMM = hasSill(kind) ? (typeof meta.sillHeightMM === 'number' ? meta.sillHeightMM : defaultSill) : 0;
   return { heightMM, sillMM };
+}
+
+/**
+ * The highest an opening can reach on its wall: the wall's top over the opening's span, its lowest point there
+ * (a sloping or rounded top lowers it). mm from the floor.
+ */
+export function openingCeilingMM(opening: Pick<FloorMapShape, 'positionOnWall' | 'metadata'>, wall: FloorMapShape): number {
+  const top = wallTopOf(wall);
+  const placement = openingPlacement(opening, wall);
+  if (!placement) return Math.max(top.start, top.end);
+  const { frame } = placement;
+  const along = (p: Point) => worldToMm((p.x - frame.a.x) * frame.u.x + (p.y - frame.a.y) * frame.u.y);
+  const lengthMM = worldToMm(frame.length);
+  const edge = topEdge(top, lengthMM);
+  const from = along(placement.edgeStart);
+  const to = along(placement.edgeEnd);
+  let low = Math.min(heightAlong(edge, from), heightAlong(edge, to));
+  for (const [x, y] of edge) if (x > Math.min(from, to) && x < Math.max(from, to)) low = Math.min(low, y);
+  return Math.round(low);
+}
+
+/** "Till taket" is a relation, not a number (dom 3 dec): the opening follows its wall's top. */
+export function goesToCeiling(opening: Pick<FloorMapShape, 'metadata'>): boolean {
+  return opening.metadata?.toCeiling === true;
 }
 
 /** The kinds an opening can be, with their names (plan toolbar, Öppningsdetaljer). */

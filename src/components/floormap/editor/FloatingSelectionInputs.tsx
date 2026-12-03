@@ -8,6 +8,7 @@
  */
 
 import { OPENING_KINDS, openingMaxWidthMM } from './geometry/openingGeometry';
+import { innerWindowLabel, isInnerWindow } from './geometry/openingName';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -102,6 +103,7 @@ export const BUTTON_CLASS =
 /** What the opening is: an import can only guess (a balcony door is drawn as a window). */
 export const OpeningKindSelect = ({ opening }: { opening: FloorMapShape }) => {
   const { t } = useTranslation();
+  const inner = useFloorMapStore((s) => isInnerWindow(opening, s.shapes));
   return (
     <select
       className="h-7 rounded-md border bg-white px-1.5 text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
@@ -123,7 +125,7 @@ export const OpeningKindSelect = ({ opening }: { opening: FloorMapShape }) => {
     >
       {OPENING_KINDS.map((o) => (
         <option key={o.kind} value={o.kind}>
-          {t(o.labelKey, o.fallback)}
+          {o.kind === 'window' && inner ? innerWindowLabel(t) : t(o.labelKey, o.fallback)}
         </option>
       ))}
       {OPENING_SWAP_OBJECTS.map((id) => getUnifiedObjectById(id))

@@ -21,6 +21,7 @@ import { PlanPriceSum } from '../details/PlanPriceSum';
 const OPENING_KEYS = {
   door: ['floormap.opening.door', 'Dörr'],
   window: ['floormap.opening.window', 'Fönster'],
+  inner_window: ['floormap.opening.innerWindow', 'Innerfönster'],
   balcony_door: ['floormap.opening.balconyDoor', 'Balkongdörr'],
   sliding: ['floormap.opening.sliding', 'Skjutdörr'],
   passage: ['floormap.opening.passage', 'Öppning'],

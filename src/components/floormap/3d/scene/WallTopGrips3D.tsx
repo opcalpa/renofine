@@ -26,6 +26,7 @@ import { beginGesture, endGesture } from '../../editor/core/executor';
 import { getWallGeometry } from '../utils/geometryBuilder';
 import { heightAlong, heightText, topEdge, wallTopOf, type WallEnd, type WallTop } from '../../editor/geometry/wallTop';
 import { sceneGesture, swallowClick } from './clickSlop';
+import { RowMeasure } from './RowMeasure3D';
 
 /** Heights step by this, mm (Cmd/Ctrl: free). */
 export const WALL_TOP_STEP_MM = 50;
@@ -357,40 +358,5 @@ export function WallTopHover({ wall, portal }: { wall: FloorMapShape; portal: Re
         </div>
       </Html>
     </>
-  );
-}
-
-/** A measure in the row: "Höjd 1 200", typed after a double-click (Enter keeps it, Esc lets go). */
-function RowMeasure({ label, mm, title, testId, onCommit }: { label: string; mm: number; title: string; testId: string; onCommit: (mm: number) => void }) {
-  const [typing, setTyping] = useState(false);
-  if (typing) {
-    return (
-      <span className="flex items-center gap-1 px-1">
-        <span className="text-gray-500">{label}</span>
-        <input
-          data-testid={`${testId}-input`}
-          autoFocus
-          defaultValue={Math.round(mm)}
-          inputMode="numeric"
-          onFocus={(e) => e.currentTarget.select()}
-          className="w-16 rounded-md border border-gray-300 px-1.5 py-0.5 text-right tabular-nums"
-          onKeyDown={(e) => {
-            e.stopPropagation();
-            if (e.key === 'Escape') setTyping(false);
-            if (e.key === 'Enter') {
-              const v = parseInt(e.currentTarget.value, 10);
-              if (Number.isFinite(v) && v >= 0 && v !== Math.round(mm)) onCommit(v);
-              setTyping(false);
-            }
-          }}
-          onBlur={() => setTyping(false)}
-        />
-      </span>
-    );
-  }
-  return (
-    <button type="button" data-testid={testId} title={title} className="rounded-md px-2 py-1 tabular-nums hover:bg-gray-100" onDoubleClick={() => setTyping(true)}>
-      <span className="text-gray-500">{label}</span> {fmt(mm)}
-    </button>
   );
 }

@@ -28,7 +28,9 @@ import {
   openingPlacement,
   projectOntoWall,
   clampPosition,
+  goesToCeiling,
   hasSill,
+  openingCeilingMM,
   openingHeights,
   OPENING_DEFAULT_WIDTH_MM,
   openingMaxWidthMM,
@@ -476,21 +478,32 @@ export const commands = {
 
   /**
    * Height and sill of an opening (mm). The opening stays inside the wall:
-   * the sill never below the floor, the top never above the wall's height.
+   * the sill never below the floor, the top never above the wall's top over it.
+   * A top at the wall's top is "Till taket" (dom 3 dec): stored as a relation that follows the wall, and a height
+   * below it lets go of the relation, so the lintel comes back.
    */
-  'opening.setHeight'(params: { id: string; heightMM?: number; sillMM?: number }): void {
+  'opening.setHeight'(params: { id: string; heightMM?: number; sillMM?: number; toCeiling?: boolean }): void {
     const shapes = getShapes();
     const shape = shapes.find((s) => s.id === params.id);
     if (!shape || shape.type !== 'opening') return;
     const wall = shapes.find((s) => s.id === shape.parentWallId);
-    const wallHeightMM = wall?.heightMM ?? 2400;
+    const ceilingMM = wall ? openingCeilingMM(shape, wall) : 2400;
     const now = openingHeights(shape);
-    const sillMM = hasSill(shape.openingKind) ? Math.round(Math.max(0, params.sillMM ?? now.sillMM)) : 0;
-    const heightMM = Math.round(Math.max(200, Math.min(params.heightMM ?? now.heightMM, wallHeightMM - sillMM)));
-    if (heightMM === now.heightMM && sillMM === now.sillMM && shape.metadata?.heightMM !== undefined) return;
-    commit('Ändra öppningshöjd', [
+    const sillMM = hasSill(shape.openingKind) ? Math.round(Math.max(0, Math.min(params.sillMM ?? now.sillMM, ceilingMM - 200))) : 0;
+    const room = ceilingMM - sillMM;
+    const wasToCeiling = goesToCeiling(shape);
+    const asked = params.toCeiling ?? (params.heightMM !== undefined ? params.heightMM >= room : wasToCeiling);
+    const heightMM = asked ? room : Math.round(Math.max(200, Math.min(params.heightMM ?? now.heightMM, room)));
+    const toCeiling = asked || heightMM >= room;
+    if (heightMM === now.heightMM && sillMM === now.sillMM && toCeiling === wasToCeiling && shape.metadata?.heightMM !== undefined) return;
+    commit(toCeiling && !wasToCeiling ? 'Öppning till taket' : 'Ändra öppningshöjd', [
       makeUpdatePatch(shape, {
-        metadata: { ...shape.metadata, heightMM, ...(hasSill(shape.openingKind) ? { sillHeightMM: sillMM } : {}) },
+        metadata: {
+          ...shape.metadata,
+          heightMM,
+          toCeiling: toCeiling || undefined,
+          ...(hasSill(shape.openingKind) ? { sillHeightMM: sillMM } : {}),
+        },
       }),
     ]);
   },

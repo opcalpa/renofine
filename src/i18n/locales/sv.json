@@ -2905,7 +2905,8 @@
       "passage": "Öppning",
       "niche": "Nisch",
       "shiftHint": "Shift: mitten står still",
-      "centredHint": "mitten står still"
+      "centredHint": "mitten står still",
+      "innerWindow": "Innerfönster"
     },
     "3dWalk": "Gå runt",
     "3dOrbit": "Översikt",
@@ -3493,6 +3494,13 @@
     },
     "wallDraw3d": {
       "hint": "Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Skriv en längd och tryck Enter för exakt mått. Esc avslutar."
+    },
+    "opening3d": {
+      "toCeiling": "Till taket",
+      "sill": "Bröstning",
+      "sideGrip": "Dra för att ändra bredden",
+      "topGrip": "Dra för att ändra höjden, ända upp till taket",
+      "sillGrip": "Dra för att ändra bröstningen"
     }
   },
   "canvas": {

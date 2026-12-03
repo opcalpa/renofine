@@ -51,7 +51,7 @@ function useRoomJobs(projectId: string | null): RoomJobs {
   return jobs;
 }
 
-function describe(shape: FloorMapShape, jobs: RoomJobs, t: ReturnType<typeof useTranslation>['t']): string[] {
+function describe(shape: FloorMapShape, jobs: RoomJobs, t: ReturnType<typeof useTranslation>['t'], shapes: FloorMapShape[] = []): string[] {
   if (shape.type === 'room') {
     const points = (shape.coordinates as PolygonCoordinates).points ?? [];
     const area = shape.area ?? (points.length >= 3 ? polygonAreaM2(points) : 0);
@@ -75,7 +75,7 @@ function describe(shape: FloorMapShape, jobs: RoomJobs, t: ReturnType<typeof use
   }
   if (shape.type === 'opening') {
     const width = shape.wallRelative?.width;
-    return width ? [openingLabel(shape, t), mm(width)] : [openingLabel(shape, t)];
+    return width ? [openingLabel(shape, t, shapes), mm(width)] : [openingLabel(shape, t, shapes)];
   }
   const size = objectSize(shape);
   if (!size) return [];
@@ -143,7 +143,7 @@ export function HoverRow({ container, roomsToo }: HoverRowProps) {
       const { viewState, currentPlanId } = useFloorMapStore.getState();
       shape = roomAt(shapes, currentPlanId, (at.x - viewState.panX) / viewState.zoom, (at.y - viewState.panY) / viewState.zoom);
     }
-    return shape ? describe(shape, jobs, t) : [];
+    return shape ? describe(shape, jobs, t, shapes) : [];
   }, [hoverId, shapes, jobs, t, roomsToo, at, gestureActive]);
 
   if (!at || parts.length === 0) return null;

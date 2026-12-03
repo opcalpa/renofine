@@ -23,6 +23,8 @@ interface OpeningMeshProps {
 }
 
 const FRAME = 50;
+/** How far in from its edges a bare hole takes a click, mm. */
+const PASSAGE_BAND = 150;
 /** Wired glass (armerat): the steel mesh in the glass, drawn at 25 mm so it reads from across the room. */
 const WIRE_MM = 25;
 
@@ -71,8 +73,8 @@ function Pane({ width, height, glass }: { width: number; height: number; glass: 
 }
 
 export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, demolish = false }: OpeningMeshProps) {
-  // A passage is a bare hole; a niche is the wall's own recess (WallMesh).
-  if (opening.kind === 'passage' || opening.kind === 'niche') return null;
+  // A niche is the wall's own recess (WallMesh).
+  if (opening.kind === 'niche') return null;
 
   const { start, end, bottom, top, thickness, kind } = opening;
   const width = Math.hypot(end.x - start.x, end.y - start.y);
@@ -85,6 +87,48 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, demol
     bottom + height / 2,
     (start.y + end.y) / 2,
   ];
+  // A passage is a bare hole: it draws nothing, but a click in it takes the opening (Carl 3 dec: the click went
+  // through to the wall, so the hole could not be made wider or taller).
+  if (kind === 'passage') {
+    const angle = Math.atan2(end.y - start.y, end.x - start.x);
+    return (
+      <group
+        position={[(start.x + end.x) / 2, bottom + height / 2, (start.y + end.y) / 2]}
+        rotation={[0, -angle, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!wasDrag(e)) onClick?.();
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          if (!onDoubleClick) return;
+          e.nativeEvent.preventDefault();
+          onDoubleClick();
+        }}
+      >
+        {/* An unseen band along the sides and the head, like a door's frame: a click through the middle still
+            reaches what stands beyond the hole. Selected, the hole is tinted. */}
+        {(
+          [
+            [-width / 2 + PASSAGE_BAND / 2, 0, PASSAGE_BAND, height],
+            [width / 2 - PASSAGE_BAND / 2, 0, PASSAGE_BAND, height],
+            [0, height / 2 - PASSAGE_BAND / 2, width, PASSAGE_BAND],
+          ] as const
+        ).map(([x, y, w, h], i) => (
+          <mesh key={i} position={[x, y, 0]}>
+            <boxGeometry args={[w, h, thickness + 10]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        ))}
+        {isSelected && (
+          <mesh raycast={() => null}>
+            <planeGeometry args={[width, height]} />
+            <meshBasicMaterial transparent opacity={0.12} color="#64B5F6" depthWrite={false} side={THREE.DoubleSide} />
+          </mesh>
+        )}
+      </group>
+    );
+  }
   // A balcony door is a door-high window: glass in the frame, no sill.
   const isWindow = kind === 'window' || kind === 'balcony_door';
   const frameColor = isSelected ? '#64B5F6' : isWindow ? '#f7f6f3' : '#e9e4dc';

@@ -10,7 +10,7 @@
 
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { Patch, makeUpdatePatch } from '../core/patches';
-import { openingPlacement } from './openingGeometry';
+import { goesToCeiling, openingCeilingMM, openingHeights, openingPlacement } from './openingGeometry';
 
 const EPSILON = 0.01; // world units
 
@@ -24,19 +24,27 @@ export function buildOpeningSyncPatches(shapes: FloorMapShape[]): Patch[] {
     const placement = openingPlacement(shape, wall);
     if (!placement) continue;
     const { edgeStart, edgeEnd } = placement;
+    // "Till taket" follows the wall: a higher, lower or sloping top takes the opening's top along.
+    const ceilingHeight = goesToCeiling(shape) ? openingCeilingMM(shape, wall) - openingHeights(shape).sillMM : null;
+    const heightPatch =
+      ceilingHeight !== null && ceilingHeight !== shape.metadata?.heightMM && ceilingHeight >= 200
+        ? { metadata: { ...shape.metadata, heightMM: ceilingHeight} }
+        : null;
     const c = shape.coordinates as LineCoordinates;
     if (
       c &&
       Math.abs(c.x1 - edgeStart.x) < EPSILON &&
       Math.abs(c.y1 - edgeStart.y) < EPSILON &&
       Math.abs(c.x2 - edgeEnd.x) < EPSILON &&
-      Math.abs(c.y2 - edgeEnd.y) < EPSILON
+      Math.abs(c.y2 - edgeEnd.y) < EPSILON &&
+      !heightPatch
     ) {
       continue;
     }
     patches.push(
       makeUpdatePatch(shape, {
         coordinates: { x1: edgeStart.x, y1: edgeStart.y, x2: edgeEnd.x, y2: edgeEnd.y },
+        ...(heightPatch ?? {}),
       })
     );
   }

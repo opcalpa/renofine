@@ -47,6 +47,7 @@ import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
 import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
+import { OpeningGrips3D } from './scene/OpeningGrips3D';
 import { WallDraw3D } from './scene/WallDraw3D';
 import { planCeilingMM } from '../editor/geometry/wallHeight';
 import { ShelfGaps3D } from './scene/ShelfGaps3D';
@@ -232,6 +233,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
   );
 
   const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
+  const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
   // Fasning, as the plan draws it: what stays grey, what is torn out a ghost (a door or a cabinet goes with its wall).
   const phasing = usePlanPhasing();
   const phases = useMemo(() => {
@@ -382,6 +384,11 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
       target: () => targetRef.current.toArray(),
       selected: () => useFloorMapStore.getState().selectedShapeId,
       /** A wall's height and shaped top as stored (the plan's debug hook is gone while 3D shows). */
+      /** A stored shape's type and metadata (an opening's height and Till taket). */
+      shape: (id: string) => {
+        const s = useFloorMapStore.getState().shapes.find((x) => x.id === id);
+        return s ? { id: s.id, type: s.type, metadata: s.metadata } : null;
+      },
       wallTop: (id: string) => {
         const w = useFloorMapStore.getState().shapes.find((s) => s.id === id);
         return w ? { heightMM: w.heightMM, wallTop: w.wallTop } : null;
@@ -644,6 +651,9 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
           portal={overlay}
           onDone={onWallDrawn}
         />
+      )}
+      {selectedOpening && !drawingWall && !readOnly && !placingId && mode === 'orbit' && !isolated && (
+        <OpeningGrips3D key={selectedOpening.id} resolved={selectedOpening} portal={overlay} />
       )}
       {selectedWall && !drawingWall && !readOnly && !placingId && mode === 'orbit' && !isolated && (
         <WallTopGrips3D key={selectedWall.id} wall={selectedWall} walls={walls} portal={overlay} />

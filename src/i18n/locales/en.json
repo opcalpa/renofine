@@ -3566,7 +3566,8 @@
       "passage": "Opening",
       "niche": "Niche",
       "shiftHint": "Shift: keep the middle",
-      "centredHint": "the middle stays"
+      "centredHint": "the middle stays",
+      "innerWindow": "Inner window"
     },
     "3dWalk": "Walk around",
     "3dOrbit": "Overview",
@@ -4154,6 +4155,13 @@
     },
     "wallDraw3d": {
       "hint": "Click where the wall starts and where it ends, on a wall or on the floor. Type a length and press Enter for an exact size. Esc finishes."
+    },
+    "opening3d": {
+      "toCeiling": "To the ceiling",
+      "sill": "Sill",
+      "sideGrip": "Drag to change the width",
+      "topGrip": "Drag to change the height, all the way to the ceiling",
+      "sillGrip": "Drag to change the sill"
     }
   },
   "canvas": {
