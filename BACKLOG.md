@@ -20117,7 +20117,7 @@ bokstav utan ruta blir en sak (hall-G), svart hörn utanför rummen är vägg (i
 
 ---
 id: import-whole-room-zone-2026-11-26
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, import, pelare-basal, bug]
 created: 2026-11-26
@@ -20131,6 +20131,9 @@ syntes bara zonens stora plattor. Regeln (CLAUDE.md): en zon är en golvyta som 
 bara när vi vet varför den finns. En zon som täcker ≥ 90 % av rummet ska bli rummets eget golv vid importen.
 Fotona tar hand om sin del (zonen över hela rummet får fotonas golv, 26 nov kväll); importen är kvar.
 Rör: importens golvsteg (sök floorFrom / floorZones i import-koden).
+
+### Läge 2026-12-04
+Klart för nya importer (kvalitetspasset, renofine-61): `promoteWholeRoomZone` i src/lib/vectorPlan/floorLayer.ts gör en zon som täcker minst 90 % av rummet till rummets golv. Troliga vägen in: provpunkternas andel föll under FLOOR_MIN_SHARE (0,4) medan den klippta konturen täckte rummet. Rum 4 i Carls ritning har kvar sin gamla zon; den tas bort för hand (Golvdetaljer) eller av fotona.
 
 ---
 id: photos-fill-the-room-2026-11-26

@@ -167,8 +167,24 @@ export function landFloorLayer(
         zones.push({ ...piece, facts, why: { reason, place: placeIn(piece.points, labels, mmPerPt) } });
       }
     }
-    return { floor, zones };
+    return promoteWholeRoomZone({ floor, zones }, room.points);
   });
+}
+
+/** A zone this much of the room is the room's floor (CLAUDE.md: a zone is a floor that differs from the room's). */
+const WHOLE_ROOM_SHARE = 0.9;
+
+/**
+ * A zone covering (nearly) the whole room is the room's own floor, never a zone over it: the sampled share can fall
+ * under FLOOR_MIN_SHARE while the clipped outline covers the room, and the zone then hid the room's floor (Rum 4,
+ * Furusundsgatan 14, 26 nov: klinker over the whole bathroom, the photos' mosaic invisible under it).
+ */
+export function promoteWholeRoomZone(landed: RoomFloor, roomPoints: Pt[]): RoomFloor {
+  const roomArea = ringArea(roomPoints);
+  if (!(roomArea > 0)) return landed;
+  const whole = landed.zones.find((z) => z.areaMm2 >= WHOLE_ROOM_SHARE * roomArea);
+  if (!whole) return landed;
+  return { floor: whole.facts, zones: landed.zones.filter((z) => z !== whole) };
 }
 
 /** Points on a SAMPLE_MM grid inside the polygon. */

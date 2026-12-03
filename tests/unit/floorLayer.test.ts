@@ -191,3 +191,15 @@ test('a hatch over a small part of a room is not its floor (a tile patch at a do
   assert.equal(small.floor?.kind, 'dots');
   assert.equal(large.floor, null);
 });
+
+test('a zone covering 90 % of the room or more becomes the room floor, never a zone over it (Rum 4, 26 nov)', async () => {
+  const { promoteWholeRoomZone } = await import('@/lib/vectorPlan/floorLayer');
+  const room = [{ x: 0, y: 0 }, { x: 2000, y: 0 }, { x: 2000, y: 2000 }, { x: 0, y: 2000 }];
+  const facts = { material: 'klinker', pattern: 'tileGrid', state: 'new', kind: 'tiles' } as const;
+  const zone = { points: room, facts, areaMm2: 3.8e6, widthMm: 2000, why: { reason: 'differs', place: null } } as const;
+  const out = promoteWholeRoomZone({ floor: null, zones: [zone] } as never, room);
+  assert.equal(out.floor?.material, 'klinker');
+  assert.equal(out.zones.length, 0);
+  const small = { ...zone, areaMm2: 1e6 };
+  assert.equal(promoteWholeRoomZone({ floor: null, zones: [small] } as never, room).zones.length, 1);
+});
