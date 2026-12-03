@@ -34,6 +34,9 @@ interface WallMeshProps {
   onContextMenu?: (side: 'front' | 'back', t: number, at: THREE.Vector3, clientX: number, clientY: number) => void;
   /** The pointer came over the wall's top, or left it (hover shows the top with its height). */
   onTopHover?: (over: boolean) => void;
+  /** The pointer over a face, where along it, and whether Cmd/Ctrl is held: a door or window about to be set in. */
+  onFaceMove?: (side: 'front' | 'back', t: number, free: boolean) => void;
+  onFaceOut?: () => void;
 }
 
 /** The pointer this close under the top is on the top, mm. */
@@ -59,7 +62,7 @@ type Look = Pick<WallRun, 'frontBand' | 'backBand'> & { frontColor?: string; bac
 const SELECTED_COLOR = '#64B5F6';
 const NICHE_SHADE = '#cfcac2';
 
-export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick, onContextMenu, onTopHover }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick, onContextMenu, onTopHover, onFaceMove, onFaceOut }: WallMeshProps) {
   const overTop = useRef(false);
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
@@ -197,7 +200,12 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
       // A wall in front catches the press as it catches the click: a cabinet behind it is not grabbed
       // and dragged (våg 4). The camera's own drag listens on the canvas and still turns.
       onPointerDown={(e) => e.stopPropagation()}
-      onPointerMove={onTopHover ? (e) => {
+      onPointerMove={onTopHover || onFaceMove ? (e) => {
+        if (onFaceMove) {
+          const f = faceAt(e, length);
+          onFaceMove(f.side, f.t, e.nativeEvent.metaKey || e.nativeEvent.ctrlKey);
+        }
+        if (!onTopHover) return;
         const local = e.eventObject.worldToLocal(e.point.clone());
         const topY = edge ? heightAlong(edge, local.x + length / 2) : height;
         const over = !cut && local.y > topY - TOP_HOVER_MM;
@@ -206,7 +214,9 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
           onTopHover(over);
         }
       } : undefined}
-      onPointerOut={onTopHover ? () => {
+      onPointerOut={onTopHover || onFaceOut ? () => {
+        onFaceOut?.();
+        if (!onTopHover) return;
         if (overTop.current) onTopHover(false);
         overTop.current = false;
       } : undefined}

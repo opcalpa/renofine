@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as THREE from 'three';
-import { Eye, PanelTop, Scissors, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { AppWindow, DoorOpen, Eye, PanelTop, Scissors, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { execute } from '../editor/core/commands';
@@ -19,6 +19,7 @@ import { paintWallSide } from '../utils/wallLook';
 import { isGlassWall } from '../utils/wallGlass';
 import { useLookCloser } from './controls/lookCloser';
 import { faceRoomAt, planPointAt } from './wallFace';
+import { openingGhost } from './utils/openingGhost';
 
 const ITEM_CLASS =
   'flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
@@ -81,6 +82,14 @@ export function WallMenu3D({ menu, onClose }: { menu: WallMenuAt; onClose: () =>
   const paintable = !isGlassWall(wall) && !wall.locked;
   const top = Math.max(8, Math.min(menu.y, window.innerHeight - 360));
 
+  // Where the right-click was, in steps of 50 from the wall's start, as the tool sets it (dom 3 dec § 1.1).
+  const insertAt = (kind: 'door' | 'window') => {
+    const ghost = openingGhost(wall, kind, menu.t);
+    if (!ghost) return;
+    const placed = execute('opening.add', { wallId: wall.id, t: ghost.t, kind });
+    if (placed) useFloorMapStore.getState().setSelectedShapeIds([placed.id]);
+  };
+
   const paint = (hex: string | null, spec: Parameters<typeof paintWallSide>[3]) => {
     const fresh = useFloorMapStore.getState().shapes.find((s) => s.id === wall.id);
     if (!fresh) return;
@@ -115,6 +124,19 @@ export function WallMenu3D({ menu, onClose }: { menu: WallMenuAt; onClose: () =>
           )}
           <div className="my-1 border-t border-gray-100" />
         </div>
+      )}
+      {!wall.locked && (
+        <>
+          <button className={ITEM_CLASS} data-testid="3d-wall-insert-door" onClick={run(() => insertAt('door'))}>
+            <DoorOpen className="h-4 w-4" />
+            {t('contextMenu.insertDoor', 'Sätt in en dörr här')}
+          </button>
+          <button className={ITEM_CLASS} data-testid="3d-wall-insert-window" onClick={run(() => insertAt('window'))}>
+            <AppWindow className="h-4 w-4" />
+            {t('contextMenu.insertWindow', 'Sätt in ett fönster här')}
+          </button>
+          <div className="my-1 h-px bg-gray-100" />
+        </>
       )}
       <button
         className={ITEM_CLASS}

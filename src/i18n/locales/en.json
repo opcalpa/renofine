@@ -4162,6 +4162,9 @@
       "sideGrip": "Drag to change the width",
       "topGrip": "Drag to change the height, all the way to the ceiling",
       "sillGrip": "Drag to move the bottom edge"
+    },
+    "openingPlace3d": {
+      "hint": "Click a wall where it should go. It lands in steps of 50 mm, Cmd for free. Esc ends."
     }
   },
   "canvas": {

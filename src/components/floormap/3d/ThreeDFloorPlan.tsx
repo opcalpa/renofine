@@ -50,6 +50,8 @@ import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
 import { OpeningGrips3D } from './scene/OpeningGrips3D';
 import { useOpeningMove } from './hooks/useOpeningMove';
 import { WallDraw3D } from './scene/WallDraw3D';
+import { OpeningPlace3D } from './scene/OpeningPlace3D';
+import { openingGhost, type OpeningKind } from './utils/openingGhost';
 import { planCeilingMM } from '../editor/geometry/wallHeight';
 import { ShelfGaps3D } from './scene/ShelfGaps3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
@@ -97,6 +99,9 @@ interface SceneContentProps {
   /** The wall tool in hand in 3D (beslut 3 dec): a wall is drawn on the floor. */
   drawingWall?: boolean;
   onWallDrawn?: () => void;
+  /** Dörr, Fönster or Öppning in hand in 3D (dom 3 dec § 1.1): a click on a wall sets one there. */
+  placingOpening?: OpeningKind | null;
+  onOpeningPlaced?: () => void;
   fitRequest: number;
   mode: ViewMode;
   readOnly: boolean;
@@ -126,7 +131,7 @@ const COLLAPSE_DELAY_MS = 300;
 /** A second click on a wall within this, ms, is a double-click: it puts the selection back. */
 const DOUBLE_CLICK_MS = 500;
 
-function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
+function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening = null, onOpeningPlaced, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
@@ -136,6 +141,28 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
   const moveOpening = useOpeningMove(readOnly);
   /** The wall whose top the pointer is over (hover shows the top with its height). */
   const [topHover, setTopHover] = useState<string | null>(null);
+  /** Where the door or window in hand would land: the wall under the pointer and the spot along it. */
+  const [openingAt, setOpeningAt] = useState<{ wallId: string; side: 'front' | 'back'; t: number; free: boolean } | null>(null);
+  useEffect(() => {
+    if (!placingOpening) setOpeningAt(null);
+  }, [placingOpening]);
+  // The scene's walls are copies in mm; the opening is measured and stored on the plan's own wall.
+  const planWall = (id: string) => useFloorMapStore.getState().shapes.find((s) => s.id === id && s.type === 'wall');
+  const placeOpening = (sceneWall: FloorMapShape, side: 'front' | 'back', t: number, free: boolean) => {
+    const wall = planWall(sceneWall.id);
+    if (!placingOpening || !wall) return;
+    const ghost = openingGhost(wall, placingOpening, t, free);
+    if (!ghost) return;
+    const placed = execute('opening.add', {
+      wallId: wall.id,
+      t: ghost.t,
+      kind: placingOpening,
+      ...(placingOpening === 'niche' ? { nicheSide: side } : {}),
+    });
+    if (placed) useFloorMapStore.getState().setSelectedShapeIds([placed.id]);
+    setOpeningAt(null);
+    onOpeningPlaced?.();
+  };
   /** What was selected before a wall's click, so the double-click that follows can put it back. */
   const wallClick = useRef<{ before: string[]; at: number } | null>(null);
   const collapse = useRef<number | null>(null);
@@ -391,6 +418,9 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
         const s = useFloorMapStore.getState().shapes.find((x) => x.id === id);
         return s ? { id: s.id, type: s.type, positionOnWall: s.positionOnWall, metadata: s.metadata } : null;
       },
+      /** The openings as stored: kind and wall (the plan's debug hook is gone while 3D shows). */
+      openings: () =>
+        useFloorMapStore.getState().shapes.filter((s) => s.type === 'opening').map((s) => ({ id: s.id, type: s.type, openingKind: s.openingKind, parentWallId: s.parentWallId })),
       wallTop: (id: string) => {
         const w = useFloorMapStore.getState().shapes.find((s) => s.id === id);
         return w ? { heightMM: w.heightMM, wallTop: w.wallTop } : null;
@@ -536,7 +566,13 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
           onTopHover={readOnly || mode !== 'orbit' ? undefined : (over) => setTopHover((h) => (over ? wall.id : h === wall.id ? null : h))}
-          onClick={(side) => {
+          onFaceMove={placingOpening && !readOnly ? (side, t, free) => setOpeningAt({ wallId: wall.id, side, t, free }) : undefined}
+          onFaceOut={placingOpening ? () => setOpeningAt((a) => (a?.wallId === wall.id ? null : a)) : undefined}
+          onClick={(side, t) => {
+            if (placingOpening && !readOnly) {
+              placeOpening(wall, side, openingAt?.wallId === wall.id ? openingAt.t : t, openingAt?.free ?? false);
+              return;
+            }
             useWallFace3D.getState().set({ wallId: wall.id, side });
             // A double-click's second click keeps what the first one found selected.
             const now = performance.now();
@@ -655,6 +691,12 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
           onDone={onWallDrawn}
         />
       )}
+      {placingOpening && openingAt && (() => {
+        const wall = walls.find((w) => w.id === openingAt.wallId);
+        const stored = wall ? planWall(wall.id) : undefined;
+        const ghost = stored ? openingGhost(stored, placingOpening, openingAt.t, openingAt.free) : null;
+        return wall && ghost ? <OpeningPlace3D wall={wall} ghost={ghost} portal={overlay} /> : null;
+      })()}
       {selectedOpening && !drawingWall && !readOnly && !placingId && mode === 'orbit' && !isolated && (
         <OpeningGrips3D key={selectedOpening.id} resolved={selectedOpening} portal={overlay} />
       )}
@@ -722,6 +764,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const [placingId, setPlacingId] = useState<string | null>(null);
   const [drawingWall, setDrawingWall] = useState(false);
   const wallDrawn = useCallback(() => setDrawingWall(false), []);
+  const [placingOpening, setPlacingOpening] = useState<OpeningKind | null>(null);
+  const openingPlaced = useCallback(() => setPlacingOpening(null), []);
   // Set from the Visa menu in the top bar (or the bare scene's own button): one place per setting.
   const showCeiling = useEditorUiStore((s) => s.showCeiling3d);
   // The room menu's requests, taken once: the store is cleared, so the next 3D opens as usual.
@@ -778,6 +822,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         // Placing first; then out of the möbel shown alone (the bar says Esc).
         if (!sceneGesture.placing && useEditorUiStore.getState().isolatedGroupId) showRoomAgain();
         setPlacingId(null);
+        setPlacingOpening(null);
         return;
       }
       // Arrows nudge the selection, along the floor as the camera sees it; walking keeps them for its steps.
@@ -872,6 +917,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
             planId={currentPlanId}
             drawingWall={drawingWall}
             onWallDrawn={wallDrawn}
+            placingOpening={placingOpening}
+            onOpeningPlaced={openingPlaced}
             fitRequest={fitRequest}
             mode={mode}
             readOnly={isReadOnly}
@@ -908,6 +955,11 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
       )}
 
       <SurfaceInspector3D planId={currentPlanId} />
+      {placingOpening && (
+        <div data-testid="3d-opening-place-hint" className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-gray-900/85 px-3 py-1.5 text-[12px] text-white">
+          {t('floormap.openingPlace3d.hint', 'Klicka på en vägg där den ska sitta. Den hamnar i steg om 50 mm, Cmd för fritt. Esc avslutar.')}
+        </div>
+      )}
       {drawingWall && (
         <div data-testid="3d-wall-draw-hint" className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-gray-900/85 px-3 py-1.5 text-[12px] text-white">
           {t('floormap.wallDraw3d.hint', 'Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.')}
@@ -920,10 +972,27 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
           projectId={projectId}
           here={{
             from: () => ({ view: '3d', roomId: roomInView3d() }),
-            selectActive: !placingId && !drawingWall,
+            selectActive: !placingId && !drawingWall && !placingOpening,
             onSelect: () => {
               setPlacingId(null);
               setDrawingWall(false);
+              setPlacingOpening(null);
+            },
+            openings: {
+              items: [
+                { key: 'door', label: t('floormap.tools.door', 'Dörr') },
+                { key: 'window', label: t('floormap.tools.window', 'Fönster') },
+                { key: 'sliding', label: t('floormap.tools.slidingDoor', 'Skjutdörr') },
+                { key: 'passage', label: t('floormap.tools.passage', 'Öppning') },
+                { key: 'niche', label: t('floormap.tools.niche', 'Nisch') },
+              ],
+              active: placingOpening,
+              onPick: (key) => {
+                setPlacingId(null);
+                setDrawingWall(false);
+                setMode('orbit');
+                setPlacingOpening(key as OpeningKind);
+              },
             },
             objects: {
               active: !!placingId,
@@ -931,6 +1000,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
               viewMode: 'floorplan',
               onPick: (def) => {
                 setDrawingWall(false);
+                setPlacingOpening(null);
                 setPlacingId(def.id);
               },
             },
@@ -938,6 +1008,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
               active: drawingWall,
               onToggle: () => {
                 setPlacingId(null);
+                setPlacingOpening(null);
                 setMode('orbit');
                 setDrawingWall((on) => !on);
               },
