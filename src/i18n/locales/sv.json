@@ -12107,5 +12107,9 @@
     "sideGrip": "Dra för att ändra hur långt skivan sticker ut här",
     "frontGrip": "Dra för att ändra överhänget fram",
     "copied": "Kopierad som lös skiva. Klistra in med ⌘V. Skivan över skåpen följer skåpen."
+  },
+  "documentEmail": {
+    "quoteNotSent": "Offerten står som skickad, men mejlet till kunden gick inte iväg. Skicka offerten igen om en stund.",
+    "invoiceNotSent": "Fakturan står som skickad, men mejlet till kunden gick inte iväg. Skicka fakturan igen om en stund."
   }
 }

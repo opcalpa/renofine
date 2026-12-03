@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { calculateRotDeduction, recalculateQuoteTotals, rotCapacityOf } from "./quoteService";
 import { REVERSE_CHARGE_NOTE } from "@/lib/reverseCharge";
+import { sendDocumentEmail } from "@/lib/sendDocumentEmail";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { formatLocalDate } from "@/lib/dateUtils";
 
@@ -490,13 +491,8 @@ export async function shareInvoiceWithCustomer(
   }
 
   // Send the invoice email via edge function
-  try {
-    await supabase.functions.invoke("send-invoice-email", {
-      body: { invitationId, invoiceId },
-    });
-  } catch (sendError) {
-    console.error("Failed to send invoice email:", sendError);
-  }
+  // The invoice is sent either way (the invitation and its link exist); a failed e-mail is said, not swallowed.
+  await sendDocumentEmail("send-invoice-email", { invitationId, invoiceId });
 
   return true;
 }

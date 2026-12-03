@@ -9057,7 +9057,7 @@ Delvis byggt (genomlysningen). ConfirmDiff.tsx:164 uses proposal confidence for 
 
 ---
 id: email-delivery-silent-failure
-status: todo
+status: done
 priority: P1
 tags: [agent-proposed, sil-förslag, bugfix, observability, felhantering]
 created: 2026-07-17
@@ -9088,6 +9088,8 @@ returnera faktiskt utfall, och `captureException` på failväg.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). quoteService.ts send-quote-email: invoke result unchecked, return true; same for send-invoice-email
 
+### Läge 2026-12-04
+Lagat (kvalitetspasset, renofine-61): `src/lib/sendDocumentEmail.ts` läser `error` från invoke, skickar felet till Sentry (första captureException i src) och säger det i en gul rad: dokumentet står som skickat, mejlet gick inte, skicka igen. Ingen "dela länken" finns, så raden lovar inte det.
 
 ---
 id: dead-code-v1-quote-pages

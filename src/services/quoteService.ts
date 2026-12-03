@@ -6,6 +6,7 @@ import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { splitTaskCostFields, saveTaskCosts, fetchTaskCosts } from "@/lib/taskCosts";
 import { capRot, DEFAULT_ROT_CAPACITY, type RotCapacity } from "@/lib/rot";
 import { fetchRotCapacity } from "./rotCapacityService";
+import { sendDocumentEmail } from "@/lib/sendDocumentEmail";
 
 const ROT_RATE = 0.3;
 const VAT_RATE = 0.25;
@@ -387,14 +388,8 @@ export async function shareQuoteWithCustomer(
   }
 
   // 6. Send the quote email via edge function
-  try {
-    await supabase.functions.invoke("send-quote-email", {
-      body: { invitationId, quoteId },
-    });
-  } catch (sendError) {
-    console.error("Failed to send quote email:", sendError);
-    // Don't fail — invitation is created, email just didn't send
-  }
+  // The quote is sent either way (the invitation and its link exist); a failed e-mail is said, not swallowed.
+  await sendDocumentEmail("send-quote-email", { invitationId, quoteId });
 
   return true;
 }
