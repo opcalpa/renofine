@@ -12111,5 +12111,11 @@
   "documentEmail": {
     "quoteNotSent": "The quote is marked as sent, but the e-mail to the customer did not go out. Send the quote again in a moment.",
     "invoiceNotSent": "The invoice is marked as sent, but the e-mail to the customer did not go out. Send the invoice again in a moment."
+  },
+  "pendingInvitations": {
+    "toProject": "You are invited to {{project}}",
+    "toAProject": "You are invited to a project",
+    "from": "from {{name}}",
+    "open": "Open the invitation"
   }
 }

@@ -25121,7 +25121,7 @@ utloggade till inloggning med redirect, och sluta dela `common.notFound` mellan 
 
 ---
 id: nattprov-accept-ra-databasfel
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, inbjudan, i18n]
 created: 2026-11-03
@@ -25151,6 +25151,8 @@ startsidan "Du är inbjuden till <projekt>, öppna" medan en inbjudan till ens a
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 66dc0810 svensk felrad (InvitationResponse.tsx acceptFailed/wrongAccount); 7e27ab3e välkomstrutan sätts separat. Kvar: Ingen yta visar väntande inbjudan för inloggad (inga project_invitations-läsningar på startsidorna). Kvar enligt status: startsidans rad om väntande inbjudan
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): `src/components/start/PendingInvitations.tsx` visar "Du är inbjuden till <projekt> · från <namn> · Öppna inbjudan" överst på startsidan, på OwnerStart och ContractorStart (där den inbjudna utan projekt hamnar), medan en inbjudan till ens egen adress väntar. RLS släpper bara egna inbjudningar; namnet kommer ur get_invitation_by_token. Försvinner när ingen väntar. Inte provad inloggad med en riktig väntande inbjudan: står i provlistan.
 
 ---
 id: nattprov-inbjudningsmejl-engelska

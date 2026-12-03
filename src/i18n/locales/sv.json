@@ -12111,5 +12111,11 @@
   "documentEmail": {
     "quoteNotSent": "Offerten står som skickad, men mejlet till kunden gick inte iväg. Skicka offerten igen om en stund.",
     "invoiceNotSent": "Fakturan står som skickad, men mejlet till kunden gick inte iväg. Skicka fakturan igen om en stund."
+  },
+  "pendingInvitations": {
+    "toProject": "Du är inbjuden till {{project}}",
+    "toAProject": "Du är inbjuden till ett projekt",
+    "from": "från {{name}}",
+    "open": "Öppna inbjudan"
   }
 }

@@ -7,6 +7,7 @@
  * the contractor. A secondary link seeds/opens the personal demo project.
  */
 
+import { PendingInvitations } from "@/components/start/PendingInvitations";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -101,6 +102,7 @@ export default function OwnerStart() {
       />
 
       <main className="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[980px] mx-auto">
+        <PendingInvitations />
         <div className="py-8 sm:py-12 md:py-16">
           <span className="kicker">
             {t("ownerStart.welcomeKicker", "Välkommen, {{name}} · Inga projekt ännu", { name: firstName || t("ownerStart.defaultName", "du") })}

@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo, Suspense } from "react";
+import { PendingInvitations } from "@/components/start/PendingInvitations";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
@@ -586,6 +587,8 @@ const Projects = () => {
             </p>
           </section>
         )}
+
+        {!isGuest && <PendingInvitations />}
 
         {/* Pipeline Section - Leads & Quotes (hidden in guest mode, for homeowners, or when quotes module disabled) */}
         {!isGuest && isSectionEnabled("pipeline") && (
