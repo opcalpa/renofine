@@ -266,7 +266,7 @@ väga: "Vyn är en vinkel" (vägg och rum ritas uppifrån, verktyget byter till 
 (ingen ska träffa en millimeter med musen i 3D). Frågor: väggritande i 3D (på golvplanet, med planens snäpp?), höjdgrepp
 och hörnrundning direkt på väggen i 3D i stället för bara väggvyn, och en enhetlig hover-grammatik med menynivåer för alla vyer.
 
-### Dom 3 dec (omdömesmodellen, väntar på Carls ja)
+### Dom 3 dec (omdömesmodellen; Carl: kör, samma kväll)
 
 **§ 1 Väggen formas där man ser den (rättar domen 2 dec § 3).** I går lade jag överkantens grepp bara i väggvyn. Det
 bryter mot "Vyn är en vinkel": det man gör med en sak som finns ska gå i alla vyer. Höjd och övre hörn får samma grepp
@@ -293,6 +293,9 @@ uppslaget: två rader förs in i förväntningslistan (Rita vägg i 3D, Ändra v
 före kod. (1) modellen + § 1 + § 2 för väggen. (2) § 3. **Measure:** en blind provare ritar halvväggen med rundat hörn i
 3D på under en minut. **Plan B för § 3:** missar provaren golvet (mer än 1 av 3 försök) börjar en vägg i 3D bara från
 en vägg; fri start byter till Ritning som i dag.
+
+**Skiss 3 dec (steg 0):** artboard "3 dec · Halvvägg i 3D" på Renofine-canvasen
+(https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-VaggI3D). Väntar på Carls dom innan steg 1 byggs.
 
 ---
 id: custom-object-manual-2026-12-01

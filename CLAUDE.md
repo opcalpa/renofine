@@ -204,7 +204,7 @@ supabase/
   Möbelvyn visar bara möbeln: väggen den sitter på är en hårfin linje på golvet, och vyn har inga egna knappar (Esc är
   knappen). En vägg med lutande eller rundad överkant är fortfarande en vägg: överkanten dras i väggvyn med samma grepp
   som hörnen i planen. Underlag: BACKLOG `custom-object-manual-2026-12-01`, Dom 2 dec kväll.
-- **Hover visar, klick väljer, raden är menyn (omdömesmodellen 2026-12-03, väntar på Carls ja).** Samma grammatik i
+- **Hover visar, klick väljer, raden är menyn (omdömesmodellen 2026-12-03, Carl: kör).** Samma grammatik i
   alla vyer: hover tänder delen under musen med sin siffra och ändrar aldrig något; klick markerar saken, ett klick till
   går in till delen (överkant, hörn); raden vid klicket handlar om det man klickade på. Inga menyer som fälls ut av hover.
   En väggs höjd och övre hörn dras i väggvyn och i 3D med samma grepp (rättar 2 dec: inte bara väggvyn). Väggverktyget
