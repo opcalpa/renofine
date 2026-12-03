@@ -287,6 +287,28 @@ siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", int
 (4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
 
 ---
+id: plan-vs-3d-2026-12-03
+status: todo
+priority: P1
+tags: [floorplanner, pelare-basal, 3d, paritet, reflektion]
+created: 2026-12-03
+updated: 2026-12-03
+---
+## Rita och redigera i 3D: det som går i planen men inte i 3D
+
+- **Action:** inventeringen i `docs/plan-mot-3d-2026-12-03.md` (13 luckor, bedömd ordning) blir bygge eller medvetet
+  undantag, rad för rad.
+- **Goal:** Carl ritar och redigerar helst i 3D (3 dec); han ska kunna rita en hall med halvvägg, dörr och innerfönster
+  utan att byta vy.
+- **Evidence:** koden, 3 dec; tre rader stickprovade.
+- **Measure:** hallen ritas helt i 3D av Carl och av en blind provare.
+- **Plan B:** det som inte byggs får en rad i förväntningslistan som undantag med sin regel.
+
+### Väntar på omdömesmodellen
+Ordningen, och vad som bara går uppifrån. Arbetshästens förslag: (1) Sätt in dörr/fönster från väggmenyn och
+verktygsraden, (2) Delete och Esc som i planen, (3) väggritning i följd, (4) flytta vägg och väggände.
+
+---
 id: measures-everywhere-2026-12-03
 status: todo
 priority: P2
