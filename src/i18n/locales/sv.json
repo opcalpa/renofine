@@ -5779,7 +5779,8 @@
     "timeGreeting": {
       "morning": "God morgon",
       "afternoon": "Hej",
-      "evening": "God kväll"
+      "evening": "God kväll",
+      "night": "God natt"
     },
     "roleIntro": {
       "homeowner": "Jag är din personliga renoveringskompis — här för att hjälpa med allt från planering till slutbesiktning.",

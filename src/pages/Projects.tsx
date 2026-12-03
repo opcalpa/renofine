@@ -1,3 +1,4 @@
+import { timeOfDay } from "@/lib/timeOfDay";
 import { useEffect, useState, useCallback, useMemo, Suspense } from "react";
 import { PendingInvitations } from "@/components/start/PendingInvitations";
 import { useNavigate } from "react-router-dom";
@@ -574,8 +575,7 @@ const Projects = () => {
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-tight leading-[1.05] mb-2.5">
               {(() => {
-                const h = new Date().getHours();
-                const key = h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+                const key = timeOfDay();
                 const firstName = (profile.name as string | null)?.split(" ")[0];
                 return firstName ? `${t(`dashboard.greeting.${key}`)}, ${firstName}.` : `${t(`dashboard.greeting.${key}`)}.`;
               })()}

@@ -1,17 +1,11 @@
+import { timeOfDay } from "@/lib/timeOfDay";
+import { useTranslation } from "react-i18next";
 import type { DashboardStats } from "@/hooks/useDashboardData";
 
 interface GreetingBlockProps {
   userName: string;
   stats: DashboardStats;
   onNewProject: () => void;
-}
-
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 5) return "God natt";
-  if (hour < 12) return "God morgon";
-  if (hour < 17) return "God eftermiddag";
-  return "God kväll";
 }
 
 function formatDate(): string {
@@ -24,13 +18,14 @@ function formatDate(): string {
 }
 
 export function GreetingBlock({ userName, stats, onNewProject }: GreetingBlockProps) {
+  const { t } = useTranslation();
   const firstName = userName.split(" ")[0] || "";
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-6 md:mb-8 pb-5 md:pb-6 border-b" style={{ borderColor: "var(--hairline)" }}>
       <div>
         <div className="kicker mb-3">
-          Min start · {formatDate()}
+          {t("dashboard.myStart", "Min start")} · {formatDate()}
         </div>
         <h1 className="font-display text-3xl sm:text-4xl md:text-5xl" style={{
           fontWeight: 400,
@@ -38,7 +33,7 @@ export function GreetingBlock({ userName, stats, onNewProject }: GreetingBlockPr
           margin: 0,
           lineHeight: 1.05,
         }}>
-          {getGreeting()}, {firstName}.
+          {t(`dashboard.greeting.${timeOfDay()}`)}, {firstName}.
         </h1>
         <p className="text-sm md:text-[15px] mt-2.5 max-w-[540px] leading-relaxed" style={{ color: "var(--fg-muted)" }}>
           Du har{" "}

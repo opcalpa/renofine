@@ -1,3 +1,4 @@
+import { timeOfDay } from "@/lib/timeOfDay";
 import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import { Send, X, Lightbulb, BookOpen, Wrench, FileText, ArrowLeft, Mic, Sparkles, ChevronDown, MessageCircle, Square, Loader2, Paperclip, Camera, Clock, StickyNote, ListChecks, ShoppingCart, MoreHorizontal, Map as MapIcon } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -229,12 +230,7 @@ function MessageContent({ content, onNavigate, onDismiss }: {
   );
 }
 
-function getTimeOfDayKey(): "morning" | "afternoon" | "evening" {
-  const h = new Date().getHours();
-  if (h < 12) return "morning";
-  if (h < 18) return "afternoon";
-  return "evening";
-}
+
 
 function getPageContext(): "projects" | "project" | "auth" | "other" {
   const path = window.location.pathname;
@@ -499,10 +495,10 @@ export function Renaida() {
   }, []);
 
   const buildGreeting = useCallback(() => {
-    const timeKey = getTimeOfDayKey();
+    const timeKey = timeOfDay();
     const nameGreeting = userName ? `, ${userName}` : "";
     const hello = t(`helpBot.timeGreeting.${timeKey}`, {
-      defaultValue: timeKey === "morning" ? "God morgon" : timeKey === "afternoon" ? "Hej" : "God kväll",
+      defaultValue: timeKey === "night" ? "God natt" : timeKey === "morning" ? "God morgon" : timeKey === "afternoon" ? "Hej" : "God kväll",
     });
     // One warm line, name included. Reminders + actions live below as chips (progressive disclosure).
     return {

@@ -13740,7 +13740,7 @@ Inte byggt (genomlysningen). src/components/Renaida.tsx:1598-1601 plain div, no 
 
 ---
 id: three-greetings-disagree-about-the-time
-status: todo
+status: done
 priority: P3
 tags: [bugfix, i18n, nattsvep]
 created: 2026-09-03
@@ -13780,6 +13780,8 @@ fingret på den: appen verkar inte veta vad klockan är.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). Renaida.tsx:231 (<12 morning, no night), Projects.tsx:566 (<5 night), GreetingBlock.tsx:10: still three implementations
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): `timeOfDay()` i src/lib/timeOfDay.ts (natt före 5, morgon till 12, eftermiddag till 17, kväll) läses av startsidan, dashboardens GreetingBlock (nu via t(), "Min start" också) och Renaida (som fick natt). Test i tests/unit/timeOfDay.test.ts.
 
 ---
 id: findpros-lists-test-accounts-publicly

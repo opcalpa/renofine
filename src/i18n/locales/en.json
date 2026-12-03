@@ -5779,7 +5779,8 @@
     "timeGreeting": {
       "morning": "Good morning",
       "afternoon": "Hey",
-      "evening": "Good evening"
+      "evening": "Good evening",
+      "night": "Good night"
     },
     "roleIntro": {
       "homeowner": "I'm your personal renovation sidekick — here to help with everything from planning to punch list.",
