@@ -256,6 +256,16 @@ updated: 2026-12-02
 Berör: väggens modell (fält för höjd i var ände + radie per övre hörn), väggvyns grepp, 3D-kroppen (WallMesh), mängder,
 planens höjdtext. Efter provbanan. Carl sa kör på domen 2 dec; kortet byggs på arbetshästen när det står först.
 
+**Reflektion 3 dec (parkerad till omdömesmodellen, Carl):** "kan du klura ut hur vi kan snabbt dra ut en sådan halvvägg
+direkt i 3d läge, markera den eller hörnet och ändra till runt? ... vill därmed kunna rita ut nya väggar direkt i 3d
+också, kanske en snabb vägg kan dras ut några cm, sen kan en sån där höjd indikator visas vid hover och markering, och så
+kan man snabbt dra ned höjden på den väggen, och likaså hover eller markering på spetsiga hörn så kan man snabbt ändra om
+till mjuka rundade? ifall vi har smart hover indikativa funktioner, som kan vidare populeras i hierarkiska dropdown nivåer?
+såvida vi gör det både snyggt och övergripande enhetligt över ritverktyget". Krockar med två domar som omdömesmodellen ska
+väga: "Vyn är en vinkel" (vägg och rum ritas uppifrån, verktyget byter till Ritning) och "Handen säger vad man menar"
+(ingen ska träffa en millimeter med musen i 3D). Frågor: väggritande i 3D (på golvplanet, med planens snäpp?), höjdgrepp
+och hörnrundning direkt på väggen i 3D i stället för bara väggvyn, och en enhetlig hover-grammatik med menynivåer för alla vyer.
+
 ---
 id: custom-object-manual-2026-12-01
 status: todo
