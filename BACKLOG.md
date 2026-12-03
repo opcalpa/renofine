@@ -25892,7 +25892,7 @@ Inte byggt (genomlysningen). TasksTab.tsx:1043 och PurchaseRequestsTab.tsx:1055 
 
 ---
 id: nattprov-offertens-bottenrad-genomskinlig
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, offert, faktura, visuellt, mobil]
 created: 2026-11-03
@@ -25920,6 +25920,8 @@ inte granskat.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). ViewQuoteV2.tsx:1087 och ViewInvoiceV2.tsx:751 var(--rf-surface) utanför .rf-paper; index.css:28 enda definitionen. Kundens knapprad på offert/faktura
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): offertens rad hade redan rf-paper (ux-rond 13 nov); fakturans kundrad (ViewInvoiceV2) fick samma, så bakgrunden är hel.
 
 ---
 id: nattprov-offertchatten-tappar-sammanhang

@@ -746,7 +746,8 @@ export default function ViewInvoiceV2() {
       {/* Customer sticky-bar — payment status + chat */}
       {showCustomerActions && (
         <div
-          className="sticky bottom-0 z-40 border-t"
+          // Inside .rf-paper so its tokens resolve: outside it the bar was see-through over the sums (nattprov 3 nov).
+          className="rf-paper sticky bottom-0 z-40 border-t"
           style={{
             background: "var(--rf-surface)",
             borderColor: "var(--rf-hairline)",
