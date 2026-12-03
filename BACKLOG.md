@@ -266,6 +266,34 @@ väga: "Vyn är en vinkel" (vägg och rum ritas uppifrån, verktyget byter till 
 (ingen ska träffa en millimeter med musen i 3D). Frågor: väggritande i 3D (på golvplanet, med planens snäpp?), höjdgrepp
 och hörnrundning direkt på väggen i 3D i stället för bara väggvyn, och en enhetlig hover-grammatik med menynivåer för alla vyer.
 
+### Dom 3 dec (omdömesmodellen, väntar på Carls ja)
+
+**§ 1 Väggen formas där man ser den (rättar domen 2 dec § 3).** I går lade jag överkantens grepp bara i väggvyn. Det
+bryter mot "Vyn är en vinkel": det man gör med en sak som finns ska gå i alla vyer. Höjd och övre hörn får samma grepp
+i väggvyn och i 3D. En markerad vägg i 3D har tre: ett på överkantens mitt (höjden, dras i steg om 50 mm, fastnar på
+grannväggarnas höjd, dubbelklick på siffran skriver) och ett i vart övre hörn (dra ner = lutande, hörnets runda prick =
+radie). Höjden är ett mått, så det är ett måtthandtag; "Lyft är en flytt" gäller saker, inte väggar.
+
+**§ 2 Hover visar, klick väljer, raden är menyn.** En grammatik i alla vyer, ingen ny menytyp. Hover: delen under musen
+(överkant, hörn) tänds som hårfin linje med sin siffra ("h 2 400"), och bara den delens grepp syns; hover ändrar aldrig
+något. Klick: väggen markeras, ett klick till på en del går in till delen (som delen i en möbel). Raden vid klicket
+handlar om det man klickade på: väggen (Höjd, Dela här, ⋯), hörnet (Spetsigt · Rundat · Lutande, radie). Carls
+"hierarkiska nivåer" är alltså sak → del → val i samma rad, och ⋯ öppnar Väggdetaljer som förut. Inga menyer som fälls
+ut av hover: de flimrar och ger felklick. Gäller det nya först; lyftpil och måtthandtag rättas in när de rörs.
+
+**§ 3 Väggverktyget ritar i 3D, med husets riktningar.** "Vyn är en vinkel" sa att vägg bara går uppifrån. Det stämmer
+för fri hand, inte när programmet håller riktningen: det är "Handen säger vad man menar" tillämpad. I 3D (inte i
+gå-läget) ritar Vägg på golvet: start på en väggs sida, ände eller hörn (annars rutnätet), riktning låst längs eller
+vinkelrätt mot närmaste vägg, längd i steg om 50 mm eller skriven siffra, målet visas innan man släpper. Ny vägg får
+rummets höjd och är markerad, så höjdgreppet står redo att dras ner. Rum byter fortfarande till Ritning (kräver
+överblick). Evidence: Carls önskan 3 dec (upplevd); att SketchUp och Revit ritar väggar i 3D är ur mitt minne, inte
+uppslaget: två rader förs in i förväntningslistan (Rita vägg i 3D, Ändra vägghöjd i 3D) före bygget.
+
+**Ordning:** (0) en artboard på Renofine-canvasen: markerad vägg i 3D med greppen och raden, så Carl dömer det snygga
+före kod. (1) modellen + § 1 + § 2 för väggen. (2) § 3. **Measure:** en blind provare ritar halvväggen med rundat hörn i
+3D på under en minut. **Plan B för § 3:** missar provaren golvet (mer än 1 av 3 försök) börjar en vägg i 3D bara från
+en vägg; fri start byter till Ritning som i dag.
+
 ---
 id: custom-object-manual-2026-12-01
 status: todo
