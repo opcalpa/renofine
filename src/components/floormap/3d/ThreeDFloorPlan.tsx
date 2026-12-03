@@ -905,6 +905,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         }
         if (letter === 'd') {
           e.preventDefault();
+          // A door goes in a wall of the room: the möbel shown alone lets the room back first (review 3 dec, fynd 5).
+          showRoomAgain();
           setPlacingId(null);
           setDrawingWall(false);
           setPlacingOpening('door');
@@ -1053,6 +1055,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
               ],
               active: placingOpening,
               onPick: (key) => {
+                // Walls and doors belong to the room: drawn while a möbel is shown alone they were saved but hidden.
+                showRoomAgain();
                 setPlacingId(null);
                 setDrawingWall(false);
                 setMode('orbit');
@@ -1072,6 +1076,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
             wall: {
               active: drawingWall,
               onToggle: () => {
+                if (!drawingWall) showRoomAgain();
                 setPlacingId(null);
                 setPlacingOpening(null);
                 setMode('orbit');

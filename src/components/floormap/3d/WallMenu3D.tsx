@@ -61,7 +61,10 @@ export function WallMenu3D({ menu, onClose }: { menu: WallMenuAt; onClose: () =>
       if (!ref.current?.contains(e.target as Node)) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      // Esc closes the menu and nothing else: the scene's Esc would let go of the selection or the möbelvy too.
+      e.stopPropagation();
+      onClose();
     };
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('keydown', onKey, true);
@@ -95,7 +98,9 @@ export function WallMenu3D({ menu, onClose }: { menu: WallMenuAt; onClose: () =>
     const fresh = useFloorMapStore.getState().shapes.find((s) => s.id === wall.id);
     if (!fresh) return;
     // A common swatch keeps the code the face carries, as Väggdetaljer's swatches do; a project colour brings its own.
-    paintWallSide(fresh, menu.side, hex, spec ?? sideFinish(fresh, menu.side, face.roomId)?.paint ?? null, face.roomId);
+    // "Samma som resten av rummet" clears the code too, or the label would go on naming the old colour.
+    const code = hex === null ? null : (spec ?? sideFinish(fresh, menu.side, face.roomId)?.paint ?? null);
+    paintWallSide(fresh, menu.side, hex, code, face.roomId);
   };
 
   return (

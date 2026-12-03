@@ -24,12 +24,9 @@ export function buildOpeningSyncPatches(shapes: FloorMapShape[]): Patch[] {
     const placement = openingPlacement(shape, wall);
     if (!placement) continue;
     const { edgeStart, edgeEnd } = placement;
-    // "Till taket" follows the wall: a higher, lower or sloping top takes the opening's top along.
-    const ceilingHeight = goesToCeiling(shape) ? openingCeilingMM(shape, wall) - openingHeights(shape).sillMM : null;
-    const heightPatch =
-      ceilingHeight !== null && ceilingHeight !== shape.metadata?.heightMM && ceilingHeight >= 200
-        ? { metadata: { ...shape.metadata, heightMM: ceilingHeight} }
-        : null;
+    // "Till taket" follows the wall: a higher, lower or sloping top takes the opening's top along. A wall lowered
+    // to under 200 above the sill takes the sill down with it, so the window never stands up over the wall.
+    const heightPatch = goesToCeiling(shape) ? ceilingFit(shape, openingCeilingMM(shape, wall)) : null;
     const c = shape.coordinates as LineCoordinates;
     if (
       c &&
@@ -49,6 +46,16 @@ export function buildOpeningSyncPatches(shapes: FloorMapShape[]): Patch[] {
     );
   }
   return patches;
+}
+
+/** The metadata that makes a "Till taket" opening reach the ceiling, or null when it already does. */
+function ceilingFit(shape: FloorMapShape, ceilingMM: number): { metadata: FloorMapShape['metadata'] } | null {
+  const { sillMM } = openingHeights(shape);
+  const sill = ceilingMM - sillMM >= 200 ? sillMM : Math.max(0, ceilingMM - 200);
+  const heightMM = Math.round(ceilingMM - sill);
+  const sillChanged = sill !== sillMM;
+  if (heightMM === shape.metadata?.heightMM && !sillChanged) return null;
+  return { metadata: { ...shape.metadata, heightMM, ...(sillChanged ? { sillHeightMM: Math.round(sill) } : {}) } };
 }
 
 const KIND_TO_LEGACY: Partial<Record<string, FloorMapShape['type']>> = {

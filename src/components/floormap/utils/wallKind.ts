@@ -59,20 +59,21 @@ const OWN_SIZE: Partial<Record<WallKind, { thicknessMM: number; heightMM?: numbe
  * and height again.
  */
 export function wallKindUpdates(wall: FloorMapShape, kind: WallKind): Partial<FloorMapShape> {
-  const from = wall.metadata?.railingFrom as { thicknessMM?: number; heightMM?: number } | undefined;
+  const from = wall.metadata?.railingFrom as { thicknessMM?: number; heightMM?: number; wallTop?: FloorMapShape['wallTop'] } | undefined;
   const sized = !!OWN_SIZE[wallKindOf(wall)];
-  const restore = sized && from ? { thicknessMM: from.thicknessMM, heightMM: from.heightMM } : {};
+  const restore = sized && from ? { thicknessMM: from.thicknessMM, heightMM: from.heightMM, wallTop: from.wallTop } : {};
   const material = isGlassWall({ material: wall.material }) ? undefined : wall.material;
   const own = OWN_SIZE[kind];
   if (own) {
     return {
       material,
       thicknessMM: own.thicknessMM,
-      ...(own.heightMM ? { heightMM: own.heightMM } : sized && from?.heightMM ? { heightMM: from.heightMM } : {}),
+      // A railing has its own height, straight: the wall's sloping top waits in railingFrom until it is a wall again.
+      ...(own.heightMM ? { heightMM: own.heightMM, wallTop: undefined } : sized && from?.heightMM ? { heightMM: from.heightMM, wallTop: from.wallTop } : {}),
       metadata: {
         ...wall.metadata,
         wallKind: kind,
-        railingFrom: sized ? from : { thicknessMM: wall.thicknessMM, heightMM: wall.heightMM },
+        railingFrom: sized ? from : { thicknessMM: wall.thicknessMM, heightMM: wall.heightMM, wallTop: wall.wallTop },
       },
     };
   }

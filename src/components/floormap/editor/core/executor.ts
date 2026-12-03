@@ -138,7 +138,22 @@ export function withRoomsStaying<T>(fn: () => T): T {
  * loops) inside the same undo entry, so undo is always atomic.
  * Returns the patches for callers that need the result (e.g. created ids).
  */
+/** How deep in commit() we are: shapes that appear now are made by a command, not brought back by Ångra or a load. */
+let committing = 0;
+
+/** True while a command is writing: what appears now is new, not undone, redone or loaded (möbelvyn reads it). */
+export const isCommitting = (): boolean => committing > 0;
+
 export function commit(label: string, patches: Patch[]): Patch[] {
+  committing++;
+  try {
+    return commitPatches(label, patches);
+  } finally {
+    committing--;
+  }
+}
+
+function commitPatches(label: string, patches: Patch[]): Patch[] {
   state.fresh = null;
   if (patches.length === 0) return patches;
   setShapes(applyPatches(getShapes(), patches));

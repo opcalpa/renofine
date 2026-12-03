@@ -56,6 +56,20 @@ export function wallTopFields(top: WallTop): { heightMM: number; wallTop: FloorM
   };
 }
 
+/**
+ * The top of the piece t0–t1 (0–1 along the wall) of a cut wall: the slope's heights at the cuts, and a rounded
+ * corner only on a piece that keeps the wall's own end (the cuts are straight).
+ */
+export function pieceTop(top: WallTop, t0: number, t1: number): WallTop {
+  const at = (t: number) => top.start + (top.end - top.start) * t;
+  return {
+    start: at(t0),
+    end: at(t1),
+    startRadius: t0 <= 1e-6 ? top.startRadius : 0,
+    endRadius: t1 >= 1 - 1e-6 ? top.endRadius : 0,
+  };
+}
+
 type Pt = [number, number];
 
 /**

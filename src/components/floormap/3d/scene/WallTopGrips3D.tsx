@@ -159,9 +159,11 @@ export function WallTopGrips3D({ wall, walls, portal }: Props) {
       }
       const free = ev.metaKey || ev.ctrlKey;
       if (grip === 'height') {
-        const h = Math.max(100, stepHeight(raw, free, catchAt));
-        execute('wall.setHeight', { ids: [wall.id], heightMM: h });
-        setActive({ grip, mm: h });
+        // The grip sits at the middle of the top; wall.setHeight takes the highest point. On a sloping top the two
+        // differ, so the drag moves the top by as much as the middle moved, never sets the middle as the highest.
+        const mid = Math.max(100, stepHeight(raw, free, catchAt));
+        execute('wall.setHeight', { ids: [wall.id], heightMM: Math.max(from.start, from.end) + mid - at.y });
+        setActive({ grip, mm: mid });
       } else if (grip === 'radius' && end) {
         const h = end === 'start' ? from.start : from.end;
         const r = Math.max(0, stepHeight((h - raw) / (1 - Math.SQRT1_2), free, []));

@@ -15,6 +15,7 @@ import type { Patch } from '../core/patches';
 import { makeUpdatePatch } from '../core/patches';
 import { mmToWorld, worldToMm } from '../core/units';
 import { roomsBesideWall, wallSideOf, type WallSideKey } from './wallSides';
+import { pieceTop, wallTopFields, wallTopOf } from './wallTop';
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
 
@@ -224,11 +225,13 @@ export function splitWallPatches(
     else delete meta.cornerRadiiMM;
     return meta as FloorMapShape['metadata'];
   };
+  // A shaped top: each piece gets the slope's heights at its cuts, a rounded corner only at the wall's own ends.
+  const topFor = (i: number) => (wall.wallTop ? wallTopFields(pieceTop(wallTopOf(wall), pieces[i].t0, pieces[i].t1)) : {});
   const patches: Patch[] = [];
   pieces.forEach((p, i) => {
     const coordinates = pieceOf(wall, c, p.t0, p.t1).coordinates;
-    if (i === 0) patches.push(makeUpdatePatch(wall, { coordinates, metadata: metaFor(0) }));
-    else patches.push({ op: 'add', shape: { ...wall, id: p.id, coordinates, metadata: metaFor(i) } });
+    if (i === 0) patches.push(makeUpdatePatch(wall, { coordinates, metadata: metaFor(0), ...topFor(0) }));
+    else patches.push({ op: 'add', shape: { ...wall, id: p.id, coordinates, metadata: metaFor(i), ...topFor(i) } });
   });
   const pieceAt = (t: number) => pieces.find((p) => t < p.t1) ?? pieces[pieces.length - 1];
   for (const s of shapes) {

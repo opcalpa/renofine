@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { joinNewParts, showRoomAgain } from './isolate';
+import { isCommitting } from '../editor/core/executor';
 
 export function IsolationBar() {
   const { t } = useTranslation();
@@ -22,7 +23,8 @@ export function IsolationBar() {
     if (!groupId) return;
     let known = new Set(useFloorMapStore.getState().shapes.map((s) => s.id));
     return useFloorMapStore.subscribe((state) => {
-      const fresh = joinNewParts(known, state.shapes, groupId, state.currentPlanId);
+      // Only what a command makes now joins: a board brought back by Ångra or Gör om, or loaded, stays where it was.
+      const fresh = isCommitting() ? joinNewParts(known, state.shapes, groupId, state.currentPlanId) : [];
       known = new Set(state.shapes.map((s) => s.id));
       if (fresh.length) state.updateShapes(fresh.map((id) => ({ id, updates: { groupId, isGroupLeader: false } })));
     });

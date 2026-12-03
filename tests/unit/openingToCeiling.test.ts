@@ -71,6 +71,22 @@ test('under a sloping top, Till taket reaches the lowest point of the top over t
   assert.equal(opening().metadata?.heightMM, 1900);
 });
 
+test('a window to the ceiling on a wall lowered to a half wall: the sill comes down, the window never stands over the top', () => {
+  fresh([wall('w', 0, 0, 4000, 0)]);
+  execute('opening.add', { wallId: 'w', t: 0.5, kind: 'window' });
+  execute('opening.setHeight', { id: opening().id, sillMM: 900, toCeiling: true });
+  execute('wall.setHeight', { ids: ['w'], heightMM: 1000 });
+  assert.equal(opening().metadata?.sillHeightMM, 800);
+  assert.equal(opening().metadata?.heightMM, 200);
+});
+
+test('an opening is never lower than 200: typed 0 it stands 200 high', () => {
+  fresh([wall('w', 0, 0, 4000, 0)]);
+  execute('opening.add', { wallId: 'w', t: 0.5, kind: 'door' });
+  execute('opening.setHeight', { id: opening().id, heightMM: 0 });
+  assert.equal(opening().metadata?.heightMM, 200);
+});
+
 test('a window between two rooms is an Innerfönster; on an outer wall a Fönster', () => {
   const hall = room('hall', [[0, 0], [2000, 0], [2000, 2000], [0, 2000]]);
   const kitchen = room('kitchen', [[2000, 0], [4000, 0], [4000, 2000], [2000, 2000]]);

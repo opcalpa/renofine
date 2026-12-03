@@ -18,6 +18,7 @@ import { mmToWorld, worldToMm } from '../core/units';
 import { worldFromWallRelative } from '../objects/objectModel';
 import { WALL_WELD_MM } from './wallGraph';
 import { phaseOf } from '../phase';
+import { hasShapedTop } from './wallTop';
 
 type Point = { x: number; y: number };
 
@@ -66,8 +67,10 @@ export function whyNotMergeable(
   a: FloorMapShape | undefined,
   b: FloorMapShape | undefined,
   asideMm?: number
-): 'not-walls' | 'not-parallel' | 'aside' | 'apart' | 'kind' | 'phase' | 'finish' | null {
+): 'not-walls' | 'not-parallel' | 'aside' | 'apart' | 'kind' | 'phase' | 'finish' | 'top' | null {
   if (!isLine(a) || !isLine(b) || a.id === b.id) return 'not-walls';
+  // A sloping or rounded top belongs to its own wall's length: merged, it would stretch over the other.
+  if (hasShapedTop(a) || hasShapedTop(b)) return 'top';
   if ((a.metadata?.wallKind ?? null) !== (b.metadata?.wallKind ?? null)) return 'kind';
   // A wall partly torn out is two walls on purpose (Rivs på en del av en lång vägg).
   if (phaseOf(a) !== phaseOf(b)) return 'phase';

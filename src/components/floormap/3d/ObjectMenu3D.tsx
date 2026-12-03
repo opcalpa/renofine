@@ -55,7 +55,10 @@ export function ObjectMenu3D({ x, y, onClose }: Props) {
       if (!ref.current?.contains(e.target as Node)) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      // Esc closes the menu and nothing else: the scene's Esc would let go of the selection or the möbelvy too.
+      e.stopPropagation();
+      onClose();
     };
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('keydown', onKey, true);

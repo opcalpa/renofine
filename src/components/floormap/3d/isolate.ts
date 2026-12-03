@@ -27,6 +27,8 @@ export function isolateOffer(selected: FloorMapShape[], shapes: FloorMapShape[])
   const groups = new Set(things.map((s) => s.groupId ?? ''));
   // A part of a möbel (the second click goes in to it) shows the whole möbel, never breaks it out of it.
   if (groups.size === 1 && things[0].groupId && shapes.some((s) => s.groupId === things[0].groupId)) return 'möbel';
+  // Parts of two möbler, or a part and a loose board: grouping them would break a möbel up. Nothing is offered.
+  if (things.some((s) => s.groupId)) return null;
   return things.every(isGroupable) ? 'loose' : null;
 }
 

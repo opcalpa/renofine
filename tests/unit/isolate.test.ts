@@ -27,3 +27,27 @@ test('isolateOffer: a whole möbel or a part of it, loose things, and nothing fo
   assert.equal(isolateOffer([c, wall('w')], shapes), null);
   assert.equal(isolateOffer([], shapes), null);
 });
+
+test('isolateOffer: parts of two möbler, or a part and a loose board, offer nothing (grouping would break a möbel up)', () => {
+  const a = obj('a', { groupId: 'g' }), b = obj('b', { groupId: 'h' }), c = obj('c');
+  const shapes = [a, b, c];
+  assert.equal(isolateOffer([a, b], shapes), null);
+  assert.equal(isolateOffer([a, c], shapes), null);
+});
+
+test('isCommitting: true while a command writes, false when Ångra brings a shape back', async () => {
+  const { useFloorMapStore } = await import('@/components/floormap/store');
+  const { commit, isCommitting, undo, resetHistory } = await import('@/components/floormap/editor/core/executor');
+  resetHistory();
+  useFloorMapStore.setState({ shapes: [] });
+  const seen: boolean[] = [];
+  const stop = useFloorMapStore.subscribe(() => seen.push(isCommitting()));
+  commit('Lägg till', [{ op: 'add', shape: obj('x') }]);
+  commit('Ta bort', [{ op: 'remove', shape: obj('x') }]);
+  seen.length = 0;
+  undo();
+  stop();
+  assert.ok(seen.length > 0);
+  assert.ok(seen.every((v) => v === false));
+  assert.equal(isCommitting(), false);
+});
