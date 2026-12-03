@@ -481,6 +481,9 @@ one. Detection comes from not knowing the answer, not from being human.
   stability guards (first click, Esc, duplicate, palette drop, save drawing,
   core editor). A red one that also fails alone is a regression; one that only
   fails in a long serial run is a known flake (re-run it alone, then decide).
+- **`.claude/provlista.md` must be empty or ticked off by Carl before every push** (2026-12-03). The quality
+  session (`.claude/KVALITETSFIL-BRIEF.md`) commits visible fixes to `main` without pushing; whoever pushes next
+  would otherwise ship them unseen. Unticked rows join the same "prova på localhost:5002" stop as your own changes.
 - **Deploys are gated on unit tests:** `npm run build` runs `test:unit` (fuzz +
   property tests, ~10 s) before `vite build`, so Cloudflare ships nothing that
   breaks them. Keep unit tests free of network, browser APIs and flakes.

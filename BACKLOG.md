@@ -13,6 +13,51 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: quality-lanes-2026-12-03
+status: todo
+priority: P2
+tags: [kvalitet, process, nattvandrare, kvalitetsfil]
+created: 2026-12-03
+updated: 2026-12-03
+---
+## Kvalitet bredvid bygget: en fil som lagar, en vandrare som hittar
+
+- **Action:** två rutiner bredvid bygget. Kvalitetsfilen är en egen session på arbetshästen som lagar kort som redan
+  finns och aldrig bygger nytt. Nattvandraren är en blind agent som varje natt går en uppgift som förstagångsanvändare
+  och skriver kort.
+- **Goal:** kön av kända fel krymper varje vecka utan Carl; en yta bygget släppt provas av någon som inte vet svaret
+  inom ett dygn; det Carl måste se samlas i en provlista.
+- **Evidence:** 3 dec: 217 todo-kort, 147 commits på en vecka, ingen paxning i bruk trots två levande sessioner (sett).
+  Blindgranskningen 2 dec hittade två P1 i förstagångsvägen som e2e missat (sett).
+- **Measure:** antalet todo-kort med `bugfix`/`nattsvep*`/`vandrare-*`/`blind-review` går ner varje vecka;
+  noll krockar; över hälften av vandrarfynden bekräftas.
+- **Plan B:** krymper kön inte på två veckor, eller krockar det: lägg ner kvalitetsfilen och kör en kvalitetsnatt
+  i veckan i stället.
+
+**Instruktionerna:** /Users/calpa/Developer/Renofine/.claude/KVALITETSFIL-BRIEF.md ·
+/Users/calpa/Developer/Renofine/.claude/NATTVANDRARE-BRIEF.md · provlistan /Users/calpa/Developer/Renofine/.claude/provlista.md
+
+**Fyra rutiner, en uppgift var (omdömesmodellen 3 dec):**
+
+| Rutin | Gör | Rullar |
+|---|---|---|
+| Bygget | nya funktioner | hela tiden (finns) |
+| Kvalitetsfilen | lagar det som finns i kön | hela tiden, egen session |
+| Nattvandraren | hittar, blind, en uppgift per natt | varje natt |
+| Förväntningslistan + SIL Scout/Audit | säger vad som saknas | en gång i veckan; listan breddas från planeraren till offert, budget, inbjudan och arbetarvyn |
+
+"Vad saknas"-rutinen körs inte varje natt: det som förväntas ändras inte från dag till dag, och en nattlig sådan fyller
+kön med gissningar. Det som saknas på riktigt kommer ur samtal med riktiga användare, och dem ersätter ingen rutin.
+
+**Villkor för att det inte krockar:** bygget paxar sitt kort med `Rör:` (används inte i dag); en e2e-körare åt gången;
+hela sviten bara nattetid (Supabase Nano).
+
+### Kvar
+1. Carl: starta kvalitetsfilen i en egen session med "läs .claude/KVALITETSFIL-BRIEF.md och kör".
+2. Bestämma hur nattvandraren startar (inget i repot startas av sig självt i dag; SIL Scout/Audit körs bara på begäran).
+3. Bredda `docs/forvantningslistan.md` till appens andra flikar (eget kort när det tas).
+4. Efter två veckor: läs loggarna i båda briefarna mot Measure, behåll eller Plan B.
+---
 id: photos-blind-review-findings-2026-12-02
 status: todo
 priority: P1
