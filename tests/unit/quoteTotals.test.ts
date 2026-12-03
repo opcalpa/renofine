@@ -21,3 +21,10 @@ test('omvänd skattskyldighet: a line at 0 % adds no VAT; a stored vat_amount wi
   assert.equal(recalculateQuoteTotals([{ total_price: 10000, is_rot_eligible: false, rot_deduction: 0, vat_rate: 0 }]).total_after_rot, 10000);
   assert.equal(recalculateQuoteTotals([{ total_price: 10000, is_rot_eligible: false, rot_deduction: 0, vat_amount: 1200 }]).vat_total, 1200);
 });
+
+test('the stored ROT is capped at the household: one person 50 000, two persons 100 000, never the raw sum', () => {
+  const labour = { total_price: 400000, is_rot_eligible: true, rot_deduction: calculateRotDeduction(400000, true) };
+  assert.equal(recalculateQuoteTotals([labour]).total_rot_deduction, 50000);
+  assert.equal(recalculateQuoteTotals([labour]).total_after_rot, 400000 + 100000 - 50000);
+  assert.equal(recalculateQuoteTotals([labour], { totalLimit: 100000, personCount: 2 }).total_rot_deduction, 100000);
+});

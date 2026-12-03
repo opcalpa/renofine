@@ -21,6 +21,7 @@ import { ImportRoomDialog } from "@/components/quotes/ImportRoomDialog";
 import { CreateClientDialog, type Client } from "@/components/quotes/CreateClientDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { fetchRotCapacity } from "@/services/rotCapacityService";
 import { createQuote, addQuoteItem, updateQuoteDraft, replaceQuoteItems, generateQuoteNumber, recalculateQuoteTotals, calculateRotDeduction } from "@/services/quoteService";
 import { TASK_COSTS_EMBED, flattenTaskCostRows } from "@/lib/taskCosts";
 import { explainNeedsAccount } from '@/lib/needsAccount';
@@ -806,7 +807,7 @@ export default function CreateQuote() {
           vat_rate: item.vat_rate ?? 25,
         };
       });
-      const totals = recalculateQuoteTotals(computedItems);
+      const totals = recalculateQuoteTotals(computedItems, await fetchRotCapacity(projectId));
       await supabase.from("quotes").update(totals).eq("id", quote.id);
       setSaving(false);
       toast.success(t("quotes.saveDraft"));

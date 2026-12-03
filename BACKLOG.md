@@ -16150,7 +16150,7 @@ sidan och ar kandidater for `loading="lazy"`.
 
 ---
 id: stored-quote-totals-still-ignore-the-rot-cap
-status: todo
+status: done
 priority: P1
 tags: [bugfix, rot, offert, faktura]
 created: 2026-09-03
@@ -16196,6 +16196,8 @@ select count(*) from invoices where total_rot_deduction > 50000;
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/services/quoteService.ts:31-46 recalculateQuoteTotals sums rot_deduction with no capRot
 
+### Läge 2026-12-03
+Lagat (kvalitetspasset, renofine-61): `recalculateQuoteTotals` tar hushållets ROT-utrymme och lägger `capRot` på summan; offerter och fakturor slår upp projektets personer (`rotCapacityOf`), okänt hushåll = en person. Räknat i prod före: 0 av 19 offerter och 0 av 9 fakturor över 50 000, inget att skriva om. Test i tests/unit/quoteTotals.test.ts.
 
 ---
 id: html-lang-never-follows-the-chosen-language

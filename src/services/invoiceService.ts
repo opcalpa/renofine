@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { calculateRotDeduction, recalculateQuoteTotals } from "./quoteService";
+import { calculateRotDeduction, recalculateQuoteTotals, rotCapacityOf } from "./quoteService";
 import { REVERSE_CHARGE_NOTE } from "@/lib/reverseCharge";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { formatLocalDate } from "@/lib/dateUtils";
@@ -234,7 +234,10 @@ export async function recalculateInvoiceTotals(invoiceId: string) {
     .eq("invoice_id", invoiceId);
 
   if (allItems) {
-    const totals = recalculateQuoteTotals(allItems as { total_price: number; is_rot_eligible: boolean; rot_deduction: number; vat_amount: number | null; vat_rate: number | null }[]);
+    const totals = recalculateQuoteTotals(
+      allItems as { total_price: number; is_rot_eligible: boolean; rot_deduction: number; vat_amount: number | null; vat_rate: number | null }[],
+      await rotCapacityOf("invoices", invoiceId)
+    );
     await supabase.from("invoices").update(totals).eq("id", invoiceId);
   }
 }

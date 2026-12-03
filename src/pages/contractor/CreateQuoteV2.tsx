@@ -1000,7 +1000,7 @@ export default function CreateQuoteV2() {
           vat_rate: item.vat_rate ?? 25,
         };
       });
-      const totals = recalculateQuoteTotals(computedItems);
+      const totals = recalculateQuoteTotals(computedItems, rotCapacityForProject);
       await supabase.from("quotes").update(totals).eq("id", quote.id);
       if (reverseCharge) {
         const { error: rcErr } = await supabase

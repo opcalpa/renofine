@@ -4,6 +4,8 @@ import { lockProject, unlockProject } from "./projectLockService";
 import { inviteCustomerAsClient } from "./intakeService";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { splitTaskCostFields, saveTaskCosts, fetchTaskCosts } from "@/lib/taskCosts";
+import { capRot, DEFAULT_ROT_CAPACITY, type RotCapacity } from "@/lib/rot";
+import { fetchRotCapacity } from "./rotCapacityService";
 
 const ROT_RATE = 0.3;
 const VAT_RATE = 0.25;
@@ -29,10 +31,13 @@ export function calculateRotDeduction(totalPrice: number, isEligible: boolean): 
  * 25 % unless the line says otherwise (0 % under omvänd skattskyldighet).
  */
 export function recalculateQuoteTotals(
-  items: { total_price: number; is_rot_eligible: boolean; rot_deduction: number; vat_amount?: number | null; vat_rate?: number | null }[]
+  items: { total_price: number; is_rot_eligible: boolean; rot_deduction: number; vat_amount?: number | null; vat_rate?: number | null }[],
+  capacity: RotCapacity = DEFAULT_ROT_CAPACITY
 ) {
   const totalAmount = items.reduce((sum, i) => sum + (i.total_price ?? 0), 0);
-  const totalRotDeduction = items.reduce((sum, i) => sum + (i.rot_deduction ?? 0), 0);
+  // The household's yearly cap is on the sum, never a line (src/lib/rot.ts): the stored total is what the ten
+  // surfaces that read it without recounting show. Unknown household: one person's cap, never more.
+  const totalRotDeduction = capRot(items.reduce((sum, i) => sum + (i.rot_deduction ?? 0), 0), capacity).deduction;
   const vatTotal = items.reduce(
     (sum, i) => sum + (i.vat_amount ?? (i.total_price ?? 0) * ((i.vat_rate ?? VAT_RATE * 100) / 100)),
     0
@@ -44,6 +49,12 @@ export function recalculateQuoteTotals(
     vat_total: round(vatTotal),
     total_after_rot: round(totalAmount + vatTotal - totalRotDeduction),
   };
+}
+
+/** The ROT room of the household a stored document belongs to (its project's persons and the year's cap). */
+export async function rotCapacityOf(table: "quotes" | "invoices", id: string): Promise<RotCapacity> {
+  const { data } = await supabase.from(table).select("project_id").eq("id", id).maybeSingle();
+  return fetchRotCapacity((data as { project_id?: string | null } | null)?.project_id);
 }
 
 export async function generateQuoteNumber(creatorId: string): Promise<string> {
@@ -166,7 +177,7 @@ export async function replaceQuoteItems(quoteId: string, items: { description: s
     .eq("quote_id", quoteId);
 
   if (allItems) {
-    const totals = recalculateQuoteTotals(allItems);
+    const totals = recalculateQuoteTotals(allItems, await rotCapacityOf("quotes", quoteId));
     await supabase.from("quotes").update(totals).eq("id", quoteId);
   }
 
@@ -484,7 +495,7 @@ export async function reviseQuote(originalQuoteId: string): Promise<string | nul
     .eq("quote_id", newQuote.id);
 
   if (allItems) {
-    const totals = recalculateQuoteTotals(allItems);
+    const totals = recalculateQuoteTotals(allItems, await rotCapacityOf("quotes", newQuote.id));
     await supabase.from("quotes").update(totals).eq("id", newQuote.id);
   }
 
