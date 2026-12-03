@@ -215,6 +215,15 @@ supabase/
   överstycket tillbaka. "Till taket" sparas som en relation, inte en siffra, och följer väggens höjd och överkant. Två
   väggar med glapp är det när bitarna skiljer sig eller någon ritat det så. Ett fönster med rum på båda sidor heter
   Innerfönster av sig självt; inget eget objekt. Underlag: BACKLOG `opening-size-in-3d-2026-12-03`.
+- **3D gör allt som handlar om en sak man ser; en linje på golvet ritas uppifrån (omdömesmodellen 2026-12-03 kväll, väntar
+  på Carls ja).** Dörr, fönster och öppning sätts in i 3D, väggar ritas i följd, Delete och Esc gör som i planen. En vägg
+  flyttas med ett pilpar vid foten, aldrig med ett drag i väggens yta. Rummets hörn, Dela rum, zoner, rundat planhörn,
+  text och import går bara uppifrån, och verktyget byter själv dit. Menyns rader beskrivs en gång och ritas i alla vyer.
+  Underlag: `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 1.
+- **Ett mått som syns går att dra och skriva (omdömesmodellen 2026-12-03 kväll, väntar på Carls ja).** Är måttet
+  framräknat (bänkskivans bredd ur skåpen) ändrar draget det som avgör det, och raden säger vad som hände. Varje sorts
+  sak beskriver sina mått på ett ställe (`measuresOf`), och ett test kräver skrivkommando och grepp för vart och ett. En
+  tangent som inte gör något är ett fel: ⌘C på en bänkskiva ger en lös skiva och säger det. Underlag: samma dokument § 2.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

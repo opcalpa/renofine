@@ -186,6 +186,11 @@ första fråga vid nytt rum?); (2) vilka vita och populära kulörer per marknad
 Beckers mest sålda; källa krävs, inte gissning); (3) väljaren: 4–6 snabba prov + "Fler" med sök på kod/namn.
 Ny uppbyggnad av en kontroll → förslag på canvasen först.
 
+### Dom 2026-12-03 kväll (omdömesmodellen, väntar på Carls ja): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 5
+Vitt är planens utgångsläge (ett arvsled till: plan → rum → väggsida), ingen knapp. "Samma väggfärg i alla rum" är
+syskonfrågan vi redan har. Väljaren (egna först, 4–6 vita, Fler med sök) ritas på canvasen först. Kulörer per marknad
+bara med källa. **Fråga till Carl:** syns inte färgen du väljer (fel), eller känns valen inte riktiga?
+
 ---
 id: smart-shortcuts-build-fast-2026-12-01
 status: todo
@@ -207,6 +212,11 @@ Gemensamt mönster: programmet vet vad sakerna är för varandra (fack, köksrad
 handtag och sockel på alla fronter som frågan efter kulör; bänkskiva över hela raden; "samma som i köket" för ett
 nytt rum; luckindelning (dörrar/lådor) på flera; hyllhål med jämn delning; en rad som fyller en vägg med skåp.
 Rangordna mot förväntningslistan (`docs/forvantningslistan.md`) och Carls egen kök-uppgift.
+
+### Dom 2026-12-03 kväll (omdömesmodellen, väntar på Carls ja): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 4
+Ordning: (1) "Fyll till väggen" på ett markerat skåp (standardbredder + passbit, räknat, inte gissat), (2) handtag och
+sockel på alla fronter (samma fråga som kulören), (3) Front på flera markerade, (4) "Väggskåp ovanför raden" (antagande).
+Struket: bänkskiva över raden (finns). Parkerat: "samma som i köket", hyllhål. Measure: Carls kök tidtaget före och efter.
 
 ---
 id: draw-walls-in-3d-2026-11-30
@@ -287,6 +297,28 @@ siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", int
 (4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
 
 ---
+id: cabinet-front-first-and-ready-kinds-2026-12-03
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, objekt, kok]
+created: 2026-12-03
+updated: 2026-12-03
+---
+## Skåpet: Front direkt under Mått, färdiga fronter som bilder, och "lådskåp" i sökningen
+
+- **Action:** Front blir en egen rad under Mått i Objektdetaljer för skåp, med färdiga val som små bilder; sökord som
+  "lådskåp" och "underskåp med lådor" ställer ut Underskåp med lådorna redan valda.
+- **Goal:** Carl får ett underskåp med tre lådor på två klick, utan att leta i Färg och utseende.
+- **Evidence:** Front ligger i dag inne i "Färg och utseende" efter sex andra rader (sett i `ObjectDetailsPanel`, 3 dec).
+  Önskan själv kommer ur minnesraden "skåpets Mått/Front högre upp + färdiga sorter": Carls egna ord saknas, antagande.
+- **Measure:** en blind provare gör ett lådskåp utan att fråga.
+- **Plan B:** menade Carl egna kort i biblioteket: två kort till, inte fler.
+
+### Dom 2026-12-03 kväll (omdömesmodellen): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 3
+**Carl bekräftar först** att det var det här han menade. Lådor eller luckor är skåpets front, som Rund är bordets form
+(regeln 30 nov), så inget nytt kort per variant. Hör ihop med `cabinet-front-drawers` och `cabinet-front-as-rows`.
+
+---
 id: plan-vs-3d-2026-12-03
 status: todo
 priority: P1
@@ -307,6 +339,14 @@ updated: 2026-12-03
 ### Väntar på omdömesmodellen
 Ordningen, och vad som bara går uppifrån. Arbetshästens förslag: (1) Sätt in dörr/fönster från väggmenyn och
 verktygsraden, (2) Delete och Esc som i planen, (3) väggritning i följd, (4) flytta vägg och väggände.
+
+### Dom 2026-12-03 kväll (omdömesmodellen, väntar på Carls ja): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 1
+3D gör allt som handlar om en sak man ser; det som är en linje på golvet ritas uppifrån. Rad 8, 10, 11 och 12 är samma
+lucka (två menyer): menyn beskrivs en gång och ritas i alla vyer. **Ordning:** (1) Sätt in dörr/fönster/öppning i 3D +
+öppningens meny, (2) Delete/Esc/Shift/⌘A/R/F/O, (3) en menybeskrivning, (4) väggar i följd + "+" på fri ände,
+(5) flytta vägg med ett pilpar vid foten (aldrig drag i väggens yta), väggändens grepp. **Undantag uppifrån:**
+rutmarkering, rummets hörn/Dela/Slå ihop/zoner, hörn där väggar möts, rundat planhörn, Rum-verktyget, text/former/
+import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
 
 ---
 id: measures-everywhere-2026-12-03
@@ -336,6 +376,13 @@ updated: 2026-12-03
    bli en lös skiva?
 3. Avstånden i 3D (och planens guider) mäts från väggens mittlinje; regeln "insidan" säger att de ska mätas från
    hörnets insida eller säga vad de är.
+
+### Dom 2026-12-03 kväll (omdömesmodellen, väntar på Carls ja): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 2
+(1) Registret ja, som beskrivning (`measuresOf`): raden och rubriken ritas ur den, greppen som finns skrivs inte om, ett
+enhetstest kräver skrivkommando + grepp för varje mått. (2) Bänkskivan: kanten man drar säger sidan; skriven Bredd går
+till den fria sidan (båda fria: höger) och raden säger det; Djup blir överhäng; under skåpens mått går inte. (3) ⌘C på
+bänkskivan ger en lös skiva med samma mått och material, och säger det. (4) Avstånd från mittlinjen är ett fel mot regeln
+27 okt: mät från insidan (3D: sidan kameran ser; planen: samma sida som väggens längd i raden).
 
 ---
 id: opening-size-in-3d-2026-12-03
@@ -533,6 +580,11 @@ Rundad kant som egenskap på väggen eller som objekt i biblioteket? (importrege
 
 Ordning: 2 (liten) → 1 (liten) → 3 (eget kort). Byggs på arbetshästen.
 
+### Dom 2026-12-03 kväll, frågorna 3–5 (omdömesmodellen, väntar på Carls ja): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 7
+Första versionen är en kaplista med bild på en A4 (bilden ur möbelvyn, delarna märkta, lika delar "× 3", material,
+kommentar), inga monteringssteg. Väg in: möbelns meny och raden vid kaplistan, "Skriv ut bygglistan (PDF)". Material per
+skiva, kommentar på möbeln. Skruvhål parkeras tills någon byggt efter en utskrift. Ritas på canvasen före bygget.
+
 ---
 id: boards-snap-together-2026-11-30
 status: done
@@ -587,6 +639,11 @@ redan under varje rad.
 3. Raden som väg in: hover tänder ytorna i planen med det golvet, klick ramar in dem (som "Visa i planen"), ett rumsnamn
    i raden ramar in just det rummet. Vilka av dem, och gäller samma för El- och Rivs/nytt-flikarna?
 4. Hör ihop med "En meny per sak" och view-parity: finns teckenförklaringen i väggvy och 3D?
+
+### Dom 2026-12-03 kväll (omdömesmodellen, väntar på Carls ja): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 6
+Står kvar nere till vänster som en rad ("Golv 91,7 m² · 7 golv"), öppnas uppåt, startar ihopfälld på dator, minns läget.
+Raderna: hover tänder ytorna, klick markerar och ramar in dem, rumsnamnet ramar in rummet; samma i El och Rivs/nytt.
+Inte i väggvy/3D (undantag i förväntningslistan). Byggs direkt; greppa e2e som läser förklaringen öppen först.
 
 ---
 id: build-in-3d-lift-and-boards-2026-11-30
