@@ -13864,6 +13864,8 @@ en.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). bb1efb77 + migrations/20261020120060 professional_cards: WHERE is_professional OR own; no test-account filter
 
+### Läge 2026-12-04
+Inte byggt, ett val för Carl (kvalitetspasset, renofine-61). Prod: sju har listningen på; bara en (Marek Lewandowski, nattprovens testperson) har både företagsnamn och yrke. Att kräva namn och yrke i katalogen (samma regel som Profil nu sparar efter) skulle tömma den och tyst ta bort två riktiga användare (Edward, Anders). Alternativ: säg till de två att fylla i, eller dölj bara kända testkonton. Profil slår numera av listningen när namn eller yrke saknas, så nya ofullständiga hamnar inte där.
 
 ---
 id: verified-changelog-clean
