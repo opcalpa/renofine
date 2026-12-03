@@ -1807,7 +1807,9 @@
     "defaultMarkupPercentHint": "Markup on subcontractor/labor cost when none is set per task.",
     "defaultMaterialMarkupPercent": "Default markup materials (%)",
     "defaultMaterialMarkupPercentHint": "Markup on material cost when none is set per line.",
-    "defaultMarkupPlaceholder": "e.g. 10"
+    "defaultMarkupPlaceholder": "e.g. 10",
+    "listingHeldBackTitle": "You are not shown in Find Pros yet",
+    "listingHeldBack": "Everything else is saved. Fill in the company name and trade and turn on \"Show me in Find Pros\" again."
   },
   "languages": {
     "en": "English",

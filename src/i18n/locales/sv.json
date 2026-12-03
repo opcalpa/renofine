@@ -1781,7 +1781,9 @@
     "defaultMarkupPercentHint": "Påslag på UE-/arbetskostnad när inget anges per arbete.",
     "defaultMaterialMarkupPercent": "Standardpåslag material (%)",
     "defaultMaterialMarkupPercentHint": "Påslag på materialkostnad när inget anges per rad.",
-    "defaultMarkupPlaceholder": "t.ex. 10"
+    "defaultMarkupPlaceholder": "t.ex. 10",
+    "listingHeldBackTitle": "Du visas inte i Hitta Proffs än",
+    "listingHeldBack": "Resten är sparat. Fyll i företagsnamn och yrke och slå på \"Visa mig i Hitta Proffs\" igen."
   },
   "languages": {
     "en": "Engelska",

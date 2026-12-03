@@ -24814,7 +24814,7 @@ Inte byggt (genomlysningen). ContractorStart.tsx:223 'Skapa offert med AI' kör 
 
 ---
 id: nattprov-foretagsuppgifter-sparas-inte
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, proffs, profil]
 created: 2026-11-03
@@ -24841,6 +24841,8 @@ kategori bara när listningen slås på, med en felrad vid fältet.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). Profile.tsx:359 avbryter fortfarande när isProfessional && kategori saknas; ingen commit
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): Profil sparar alltid; saknas företagsnamn eller yrke sparas listningen i Hitta Proffs som av och en rad säger "Resten är sparat. Fyll i företagsnamn och yrke och slå på … igen." Att Contractor-valet slår på listningen av sig självt (WelcomeModal, guestAccount) är inte ändrat: det är ett produktval, kvar på kortet om någon vill ta det.
 
 ---
 id: nattprov-offertrader-utan-rot

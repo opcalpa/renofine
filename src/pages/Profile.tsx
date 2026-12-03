@@ -355,16 +355,10 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
     try {
       const isContractor = userType === "contractor";
 
-      // Validate pro fields if enabling professional mode
-      if (isProfessional && (!companyName.trim() || !contractorCategory)) {
-        toast({
-          title: t('errors.generic'),
-          description: t('profile.proFieldsRequired'),
-          variant: "destructive",
-        });
-        setSaving(false);
-        return;
-      }
+      // "Visa mig i Hitta Proffs" needs a company name and a trade. Without them everything else is still saved and
+      // the listing stays off: a missing trade used to stop the whole save, the company's details with it (nattprov).
+      const listed = isProfessional && !!companyName.trim() && !!contractorCategory;
+      const listingHeldBack = isProfessional && !listed;
 
       // Geocode address if contractor and address fields present
       let lat: number | null = null;
@@ -393,7 +387,7 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
         language_preference: languagePreference,
         measurement_system: measurementSystem,
         onboarding_user_type: userType,
-        is_professional: isProfessional,
+        is_professional: listed,
         // Only update contractor fields when in contractor mode — preserve existing values when switching to homeowner
         ...(isContractor ? {
           company_name: companyName,
@@ -466,6 +460,13 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
         title: t('profile.profileUpdated'),
         description: t('profile.profileUpdatedDescription'),
       });
+      if (listingHeldBack) {
+        setIsProfessional(false);
+        toast({
+          title: t('profile.listingHeldBackTitle', 'Du visas inte i Hitta Proffs än'),
+          description: t('profile.listingHeldBack', 'Resten är sparat. Fyll i företagsnamn och yrke och slå på "Visa mig i Hitta Proffs" igen.'),
+        });
+      }
 
       fetchProfile();
     } catch (error: unknown) {
