@@ -180,7 +180,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           label={t('objectDetails.size', 'Mått')}
           value={
             `${widthMM.toLocaleString('sv-SE')} × ${heightMM.toLocaleString('sv-SE')} mm` +
-            (isWindow ? ` · ${t('openingDetails.sillShort', 'bröstning {{mm}}', { mm: sillMM.toLocaleString('sv-SE') })}` : '')
+            (isWindow ? ` · ${t('openingDetails.sillShort', 'underkant {{mm}}', { mm: sillMM.toLocaleString('sv-SE') })}` : '')
           }
           open={openId === 'opening-size'}
           onToggle={toggle}
@@ -214,7 +214,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           </div>
           {isWindow && (
             <div className="mt-3">
-              <MmField label={t('openingDetails.sill', 'Bröstning (från golv)')} value={sillMM} min={0} onCommit={setSill} disabled={disabled} testId="opening-sill" />
+              <MmField label={t('openingDetails.sill', 'Underkant från golv (bröstningshöjd)')} value={sillMM} min={0} onCommit={setSill} disabled={disabled} testId="opening-sill" />
               <Chips values={SILLS} current={sillMM} onPick={setSill} disabled={disabled} testPrefix="opening-sill-chip" />
               <p className="mt-1.5 text-[11px] text-gray-500">
                 {t('openingDetails.top', 'Överkant {{mm}} mm från golv', { mm: (sillMM + heightMM).toLocaleString('sv-SE') })}

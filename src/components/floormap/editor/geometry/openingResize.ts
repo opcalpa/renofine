@@ -49,3 +49,26 @@ export function resizeOpeningFromEnd(
   if (width < MIN_OPENING_MM || L <= 0) return null;
   return { positionOnWall: centre / L, widthMM: Math.round(width) };
 }
+
+/** The gaps from the wall's ends to the opening's sides, mm along the wall (as the plan's guides measure them). */
+export function openingGaps(opening: FloorMapShape, wall: FloorMapShape): { startMM: number; endMM: number; widthMM: number; lengthMM: number } | null {
+  const frame = wallFrame(wall);
+  const placement = openingPlacement(opening, wall);
+  if (!frame || !placement) return null;
+  const lengthMM = worldToMm(frame.length);
+  const widthMM = worldToMm(placement.widthWorld);
+  const centre = worldToMm(Math.hypot(placement.center.x - frame.a.x, placement.center.y - frame.a.y));
+  return { startMM: centre - widthMM / 2, endMM: lengthMM - centre - widthMM / 2, widthMM, lengthMM };
+}
+
+/**
+ * An opening slid along its wall so its start side is `startGapMM` from the wall's start: in steps of 50 mm unless
+ * free, never past either end. Returns the new positionOnWall.
+ */
+export function slideOpeningTo(opening: FloorMapShape, wall: FloorMapShape, startGapMM: number, free: boolean): number | null {
+  const gaps = openingGaps(opening, wall);
+  if (!gaps || gaps.lengthMM <= 0) return null;
+  const stepped = free ? startGapMM : Math.round(startGapMM / STEP_MM) * STEP_MM;
+  const gap = Math.max(0, Math.min(gaps.lengthMM - gaps.widthMM, stepped));
+  return (gap + gaps.widthMM / 2) / gaps.lengthMM;
+}

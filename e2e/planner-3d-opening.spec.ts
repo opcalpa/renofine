@@ -10,10 +10,10 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 test.use({ viewport: { width: 1400, height: 900 } });
 test.describe.configure({ timeout: 180_000 });
 
-type Shape = { id: string; type: string; metadata?: { heightMM?: number; widthMM?: number; toCeiling?: boolean }; coordinates?: { x1: number; y1: number; x2: number; y2: number } };
+type Shape = { id: string; type: string; positionOnWall?: number; metadata?: { heightMM?: number; widthMM?: number; toCeiling?: boolean }; coordinates?: { x1: number; y1: number; x2: number; y2: number } };
 type Scene = { screenAt: (x: number, y: number, z: number) => { x: number; y: number }; counts: () => { walls: number; openings: number } };
 
-test('3D: ett klick i öppningens kant tar öppningen, den dras till taket och tillbaka, bredden skrivs', async ({ page }) => {
+test('3D: ett klick i öppningens kant tar öppningen, den dras till taket och tillbaka, bredden skrivs, den dras längs väggen och avståndet skrivs', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openDemoPlanner(page, { blank: true });
@@ -83,5 +83,22 @@ test('3D: ett klick i öppningens kant tar öppningen, den dras till taket och t
   await page.getByTestId('3d-opening-width-input').fill('1200');
   await page.getByTestId('3d-opening-width-input').press('Enter');
   await expect.poll(async () => (await stored()).metadata?.widthMM).toBe(1200);
+
+  // The selected opening dragged along its wall: it slides, the camera stands still.
+  const before = (await stored()).positionOnWall!;
+  const q = await page.evaluate(({ x, z }) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(x, 1500, z), { x: c.x / 0.1 - 600 + 60, z: (c.y - 200) / 0.1 });
+  await page.mouse.move(canvas.x + q.x, canvas.y + q.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(canvas.x + q.x + i * 10, canvas.y + q.y);
+  await page.mouse.up();
+  await expect.poll(async () => (await stored()).positionOnWall!).toBeGreaterThan(before + 0.01);
+
+  // The gap to the wall's start, typed: 300 from the end of a 6 000 wall, the opening 1 200 wide.
+  await page.getByTestId('3d-opening-gap-start').dblclick();
+  await page.getByTestId('3d-opening-gap-start-input').fill('300');
+  await page.getByTestId('3d-opening-gap-start-input').press('Enter');
+  await expect.poll(async () => Math.round((await stored()).positionOnWall! * 6000 - 600)).toBe(300);
+  await expect(page.getByTestId('3d-opening-gap-start')).toContainText('300');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/oppning-flyttad.png` });
   expect(errors).toEqual([]);
 });

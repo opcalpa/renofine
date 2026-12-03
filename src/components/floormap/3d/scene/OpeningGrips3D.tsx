@@ -7,7 +7,9 @@
  *   taket", a relation that follows the wall. Dragged down again, the lintel comes back.
  * - A window's bottom grip moves the sill with the top standing still.
  * - The row at the click: the opening's name (Innerfönster when it sits between two rooms), Bredd, Höjd and, on a
- *   window, Bröstning, each typed after a double-click.
+ *   window, Underkant, each typed after a double-click.
+ * - The gaps to the wall's ends stand beside it, as the plan's guides do; a double-click types one and the opening
+ *   slides to it. The opening itself is dragged along the wall (useOpeningMove).
  *
  * DOM over the canvas, as the wall's grips are. One drag is one undo step.
  */
@@ -15,7 +17,7 @@
 import { useState } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { Html, Line } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../../types';
 import { execute } from '../../editor/core/commands';
@@ -23,7 +25,7 @@ import { beginGesture, endGesture } from '../../editor/core/executor';
 import { worldPerMm } from '../../editor/core/units';
 import { useFloorMapStore } from '../../store';
 import { goesToCeiling, hasSill, openingCeilingMM, openingHeights } from '../../editor/geometry/openingGeometry';
-import { resizeOpeningFromEnd } from '../../editor/geometry/openingResize';
+import { openingGaps, resizeOpeningFromEnd, slideOpeningTo } from '../../editor/geometry/openingResize';
 import { openingLabel } from '../../editor/layersTree/homeTree';
 import type { ResolvedOpening } from '../utils/sceneModel';
 import { sceneGesture, swallowClick } from './clickSlop';
@@ -126,7 +128,7 @@ export function OpeningGrips3D({ resolved, portal }: Props) {
         const sillMM = Math.max(0, Math.min(step(p.y + grab), fixedTop - 200));
         if (goesToCeiling(now.opening)) execute('opening.setHeight', { id: now.opening.id, sillMM });
         else execute('opening.setHeight', { id: now.opening.id, sillMM, heightMM: fixedTop - sillMM });
-        setActive({ grip, text: `${t('floormap.opening3d.sill', 'Bröstning')} ${fmt(sillMM)}` });
+        setActive({ grip, text: `${t('floormap.opening3d.sill', 'Underkant')} ${fmt(sillMM)}` });
       }
     };
     const onUp = (ev: PointerEvent) => {
@@ -160,6 +162,14 @@ export function OpeningGrips3D({ resolved, portal }: Props) {
     </Html>
   );
   const mid = (bottom + top) / 2;
+  const gaps = openingGaps(opening, wall);
+  const slideTo = (startGapMM: number) => {
+    const now = fresh();
+    const t = now ? slideOpeningTo(now.opening, now.wall, startGapMM, true) : null;
+    if (now && t !== null) execute('shape.update', { id: now.opening.id, updates: { positionOnWall: t } });
+  };
+  // The gap lines run at the opening's middle height, from the wall's end to its side.
+  const gapLine = (from: number, to: number): [number, number, number][] => [at(from, mid), at(to, mid)];
   const typeTitle = t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet');
   const widthMM = Math.round(width);
 
@@ -168,7 +178,25 @@ export function OpeningGrips3D({ resolved, portal }: Props) {
       {grip('start', at(0, mid), 'ew-resize', t('floormap.opening3d.sideGrip', 'Dra för att ändra bredden'))}
       {grip('end', at(width, mid), 'ew-resize', t('floormap.opening3d.sideGrip', 'Dra för att ändra bredden'))}
       {grip('top', at(width / 2, top), 'ns-resize', t('floormap.opening3d.topGrip', 'Dra för att ändra höjden, ända upp till taket'))}
-      {sill && grip('sill', at(width / 2, bottom), 'ns-resize', t('floormap.opening3d.sillGrip', 'Dra för att ändra bröstningen'))}
+      {sill && grip('sill', at(width / 2, bottom), 'ns-resize', t('floormap.opening3d.sillGrip', 'Dra för att flytta underkanten'))}
+      {gaps && !active &&
+        (
+          [
+            ['start', -gaps.startMM, 0, gaps.startMM, (mm: number) => slideTo(mm)],
+            ['end', width, width + gaps.endMM, gaps.endMM, (mm: number) => slideTo(gaps.lengthMM - gaps.widthMM - mm)],
+          ] as const
+        ).map(([side, from, to, mm, onCommit]) =>
+          mm < 1 ? null : (
+            <group key={side}>
+              <Line points={gapLine(from, to)} color="#6b7280" lineWidth={1} dashed dashSize={40} gapSize={30} depthTest={false} raycast={() => null} />
+              <Html position={at((from + to) / 2, mid)} portal={portal} zIndexRange={Z_RANGE}>
+                <div className="pointer-events-auto -translate-x-1/2 -translate-y-1/2 rounded bg-white/90 text-[11px]" onPointerDown={(e) => e.stopPropagation()}>
+                  <RowMeasure testId={`3d-opening-gap-${side}`} label="" mm={mm} title={typeTitle} onCommit={onCommit} />
+                </div>
+              </Html>
+            </group>
+          )
+        )}
       <Html position={at(width / 2, sill ? bottom : 0)} portal={portal} zIndexRange={Z_RANGE}>
         <div
           data-testid="3d-opening-row"
@@ -194,7 +222,7 @@ export function OpeningGrips3D({ resolved, portal }: Props) {
           {sill && (
             <RowMeasure
               testId="3d-opening-sill"
-              label={t('floormap.opening3d.sill', 'Bröstning')}
+              label={t('floormap.opening3d.sill', 'Underkant')}
               mm={heights.sillMM}
               title={typeTitle}
               onCommit={(mm) => execute('opening.setHeight', { id: opening.id, sillMM: mm })}

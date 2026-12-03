@@ -3497,10 +3497,10 @@
     },
     "opening3d": {
       "toCeiling": "Till taket",
-      "sill": "Bröstning",
+      "sill": "Underkant",
       "sideGrip": "Dra för att ändra bredden",
       "topGrip": "Dra för att ändra höjden, ända upp till taket",
-      "sillGrip": "Dra för att ändra bröstningen"
+      "sillGrip": "Dra för att flytta underkanten"
     }
   },
   "canvas": {
@@ -10820,10 +10820,10 @@
     "titleOff": "Snäpp av · klicka för att slå på"
   },
   "openingDetails": {
-    "sillShort": "bröstning {{mm}}",
+    "sillShort": "underkant {{mm}}",
     "title": "Öppningsdetaljer",
     "kind": "Typ",
-    "sill": "Bröstning (från golv)",
+    "sill": "Underkant från golv (bröstningshöjd)",
     "top": "Överkant {{mm}} mm från golv",
     "swing": "Gångjärn",
     "left": "Vänster",

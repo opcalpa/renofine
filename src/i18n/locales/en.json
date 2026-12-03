@@ -4158,10 +4158,10 @@
     },
     "opening3d": {
       "toCeiling": "To the ceiling",
-      "sill": "Sill",
+      "sill": "Bottom edge",
       "sideGrip": "Drag to change the width",
       "topGrip": "Drag to change the height, all the way to the ceiling",
-      "sillGrip": "Drag to change the sill"
+      "sillGrip": "Drag to move the bottom edge"
     }
   },
   "canvas": {
@@ -10820,10 +10820,10 @@
     "titleOff": "Snapping off · click to turn on"
   },
   "openingDetails": {
-    "sillShort": "sill {{mm}}",
+    "sillShort": "bottom edge {{mm}}",
     "title": "Opening details",
     "kind": "Type",
-    "sill": "Sill (from floor)",
+    "sill": "Bottom edge from floor (sill height)",
     "top": "Top {{mm}} mm from floor",
     "swing": "Hinges",
     "left": "Left",

@@ -64,3 +64,12 @@ test('an opening wider than its wall can still be dragged narrower', () => {
   assert.equal(r.widthMM, 700);
   assert.equal(Math.round(r.positionOnWall * 1000 - r.widthMM / 2), 0);
 });
+
+test('sliding a door along its wall: steps of 50 from the start, never past an end', async () => {
+  const { openingGaps, slideOpeningTo } = await import('@/components/floormap/editor/geometry/openingResize');
+  assert.deepEqual(openingGaps(door, wall), { startMM: 1550, endMM: 1550, widthMM: 900, lengthMM: 4000 });
+  assert.equal(Math.round(slideOpeningTo(door, wall, 322, false)! * 4000 - 450), 300);
+  assert.equal(Math.round(slideOpeningTo(door, wall, 322, true)! * 4000 - 450), 322);
+  assert.equal(Math.round(slideOpeningTo(door, wall, -500, false)! * 4000 - 450), 0);
+  assert.equal(Math.round(slideOpeningTo(door, wall, 9000, false)! * 4000 + 450), 4000);
+});

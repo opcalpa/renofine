@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import type { ThreeEvent } from '@react-three/fiber';
 import type { ResolvedOpening } from '../utils/sceneModel';
 import { wasDrag } from './clickSlop';
 import { ghostMaterial } from '../utils/phase3d';
@@ -15,6 +16,8 @@ import { ghostMaterial } from '../utils/phase3d';
 interface OpeningMeshProps {
   opening: ResolvedOpening;
   isSelected?: boolean;
+  /** A press on the selected opening slides it along its wall (useOpeningMove). */
+  onPointerDown?: (e: ThreeEvent<PointerEvent>) => void;
   onClick?: () => void;
   /** Öppningsdetaljer, as a double-click opens Detaljer in every view. */
   onDoubleClick?: () => void;
@@ -72,7 +75,7 @@ function Pane({ width, height, glass }: { width: number; height: number; glass: 
   );
 }
 
-export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, demolish = false }: OpeningMeshProps) {
+export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPointerDown, demolish = false }: OpeningMeshProps) {
   // A niche is the wall's own recess (WallMesh).
   if (opening.kind === 'niche') return null;
 
@@ -95,6 +98,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, demol
       <group
         position={[(start.x + end.x) / 2, bottom + height / 2, (start.y + end.y) / 2]}
         rotation={[0, -angle, 0]}
+        onPointerDown={onPointerDown}
         onClick={(e) => {
           e.stopPropagation();
           if (!wasDrag(e)) onClick?.();
@@ -140,6 +144,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, demol
     <group
       position={position}
       rotation={[0, -angle, 0]}
+      onPointerDown={onPointerDown}
       onClick={(e) => {
         e.stopPropagation();
         if (!wasDrag(e)) onClick?.();

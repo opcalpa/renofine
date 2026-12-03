@@ -13,7 +13,7 @@ export function RowMeasure({ label, mm, title, testId, onCommit, text }: { label
   if (typing) {
     return (
       <span className="flex items-center gap-1 px-1">
-        <span className="text-gray-500">{label}</span>
+        {label && <span className="text-gray-500">{label}</span>}
         <input
           data-testid={`${testId}-input`}
           autoFocus
@@ -37,7 +37,7 @@ export function RowMeasure({ label, mm, title, testId, onCommit, text }: { label
   }
   return (
     <button type="button" data-testid={testId} title={title} className="rounded-md px-2 py-1 tabular-nums hover:bg-gray-100" onDoubleClick={() => setTyping(true)}>
-      <span className="text-gray-500">{label}</span> {text ?? fmt(mm)}
+      {label && <span className="text-gray-500">{label} </span>}{text ?? fmt(mm)}
     </button>
   );
 }

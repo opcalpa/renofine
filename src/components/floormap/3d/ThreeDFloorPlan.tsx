@@ -48,6 +48,7 @@ import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
 import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
 import { OpeningGrips3D } from './scene/OpeningGrips3D';
+import { useOpeningMove } from './hooks/useOpeningMove';
 import { WallDraw3D } from './scene/WallDraw3D';
 import { planCeilingMM } from '../editor/geometry/wallHeight';
 import { ShelfGaps3D } from './scene/ShelfGaps3D';
@@ -132,6 +133,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
   const { selectedShapeId, selectShape } = useSelectionSync();
   const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
   const startDrag = useObjectDrag(readOnly);
+  const moveOpening = useOpeningMove(readOnly);
   /** The wall whose top the pointer is over (hover shows the top with its height). */
   const [topHover, setTopHover] = useState<string | null>(null);
   /** What was selected before a wall's click, so the double-click that follows can put it back. */
@@ -387,7 +389,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
       /** A stored shape's type and metadata (an opening's height and Till taket). */
       shape: (id: string) => {
         const s = useFloorMapStore.getState().shapes.find((x) => x.id === id);
-        return s ? { id: s.id, type: s.type, metadata: s.metadata } : null;
+        return s ? { id: s.id, type: s.type, positionOnWall: s.positionOnWall, metadata: s.metadata } : null;
       },
       wallTop: (id: string) => {
         const w = useFloorMapStore.getState().shapes.find((s) => s.id === id);
@@ -583,6 +585,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
           opening={opening}
           isSelected={opening.id === selectedShapeId}
           demolish={phaseOf(opening.id) === 'demolish'}
+          onPointerDown={mode === 'orbit' ? (e) => moveOpening(e, opening) : undefined}
           onClick={() => selectShape(opening.id)}
           onDoubleClick={() => {
             selectShape(opening.id);
