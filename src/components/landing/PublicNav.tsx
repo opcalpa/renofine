@@ -1,3 +1,4 @@
+import { useSetLanguage } from "@/hooks/useSetLanguage";
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu, X, Globe } from "lucide-react";
@@ -33,6 +34,7 @@ function BetaLabel() {
 
 export function PublicNav({ onCta, onLogin }: PublicNavProps) {
   const { t, i18n } = useTranslation();
+  const setLanguage = useSetLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
@@ -91,7 +93,7 @@ export function PublicNav({ onCta, onLogin }: PublicNavProps) {
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang.code}
-                    onClick={() => { i18n.changeLanguage(lang.code); setLangOpen(false); }}
+                    onClick={() => { void setLanguage(lang.code); setLangOpen(false); }}
                     className="w-full text-left bg-transparent border-none cursor-pointer flex items-center gap-2 hover:bg-black/5 transition-colors"
                     style={{
                       padding: "8px 14px",
@@ -174,7 +176,7 @@ export function PublicNav({ onCta, onLogin }: PublicNavProps) {
             {LANGUAGES.slice(0, 6).map((lang) => (
               <button
                 key={lang.code}
-                onClick={() => i18n.changeLanguage(lang.code)}
+                onClick={() => void setLanguage(lang.code)}
                 className="bg-transparent border-none cursor-pointer"
                 style={{
                   fontSize: 13,

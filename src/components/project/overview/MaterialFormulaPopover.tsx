@@ -1,3 +1,4 @@
+import { STANDARD_VAT_FRACTION } from "@/lib/vat";
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -21,7 +22,7 @@ interface MaterialItem {
   formula: string | null;
 }
 
-const VAT_RATE = 0.25;
+const VAT_RATE = STANDARD_VAT_FRACTION;
 
 interface MaterialFormulaPopoverProps {
   taskId: string;

@@ -4,6 +4,7 @@
  * then creates the project with everything pre-filled.
  */
 
+import { STANDARD_VAT_FRACTION } from '@/lib/vat';
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -55,7 +56,7 @@ import {
   TASK_CATEGORY_TO_COST_CENTER,
 } from '@/services/aiDocumentService.types';
 
-const VAT_RATE = 0.25;
+const VAT_RATE = STANDARD_VAT_FRACTION;
 
 function formatCostNum(amount: number, sourceIsIncVat: boolean, displayIncVat: boolean): number {
   if (sourceIsIncVat === displayIncVat) return Math.round(amount);

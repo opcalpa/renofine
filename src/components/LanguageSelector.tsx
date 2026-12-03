@@ -1,6 +1,5 @@
+import { useSetLanguage } from "@/hooks/useSetLanguage";
 import { useTranslation } from "react-i18next";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuthSession } from "@/hooks/useAuthSession";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,26 +18,10 @@ const LANGUAGES = [
 
 export const LanguageSelector = () => {
   const { i18n, t } = useTranslation();
-  const { user } = useAuthSession();
 
   const currentLanguage = LANGUAGES.find(lang => lang.code === i18n.language) || LANGUAGES[0];
 
-  const handleLanguageChange = async (langCode: string) => {
-    // Change language in i18n
-    await i18n.changeLanguage(langCode);
-    
-    // Update user profile if logged in
-    if (user) {
-      try {
-        await supabase
-          .from("profiles")
-          .update({ language_preference: langCode })
-          .eq("user_id", user.id);
-      } catch (error) {
-        console.error("Error updating language preference:", error);
-      }
-    }
-  };
+  const handleLanguageChange = useSetLanguage();
 
   return (
     <DropdownMenu>

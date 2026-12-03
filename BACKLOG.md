@@ -12483,7 +12483,7 @@ koden → ta bort anon-policyn pa tabellen.
 
 ---
 id: legal-pages-fake-last-updated
-status: todo
+status: done
 priority: P2
 tags: [bugfix, juridik, nattsvep]
 created: 2026-09-02
@@ -12509,6 +12509,8 @@ uppdateras när texten ändras), och formatera det deterministiskt.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/pages/Terms.tsx:27 and Privacy.tsx:27 still new Date().toLocaleDateString(appLocale())
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): Villkor och Integritet visar ett fast datum, "April 13, 2026", när texten senast ändrades enligt git (supportadressen), i en konstant bredvid texten.
 
 ---
 id: overview-chat-renders-duplicate-comments
@@ -12702,7 +12704,7 @@ Inte byggt (genomlysningen). ro/lt/et 1113 keys vs en 10145 (11%); still listed 
 
 ---
 id: language-choice-silently-reverts
-status: todo
+status: done
 priority: P2
 tags: [bugfix, i18n, nattsvep]
 created: 2026-09-03
@@ -12732,6 +12734,8 @@ byta språk).
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). SpacePlannerTopBar.tsx:78 and PublicNav.tsx:101,197 still only i18n.changeLanguage, no profile write
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): `useSetLanguage` (i18n + profiles.language_preference) är enda vägen; LanguageSelector, Space Planners toppfält och publika navet går genom den.
 
 ---
 id: eleven-keys-fall-back-to-swedish-for-everyone
@@ -14845,7 +14849,7 @@ levde.
 Kvar: se `stored-quote-totals-still-ignore-the-rot-cap`.
 ---
 id: two-surfaces-hardcode-their-own-vat-rate
-status: todo
+status: done
 priority: P2
 tags: [bugfix, moms, nattsvep]
 created: 2026-09-03
@@ -14878,6 +14882,8 @@ Fix: importera `vat.ts` i stället. Ingen ny logik behövs — funktionerna finn
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). AIProjectImportModal.tsx:58 and MaterialFormulaPopover.tsx:24 still const VAT_RATE = 0.25
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): det var sex kopior, inte två. `STANDARD_VAT_FRACTION` i src/lib/vat.ts är enda källan för ytor utan egen sats (AI-uppskattning, materialformel, planering, offertens standardsats). Ytorna avrundar fortfarande till hela kronor där de visar uppskattningar; en 12 %-rad finns inte där, de har ingen sats per rad att läsa.
 
 ---
 id: sie4-can-produce-an-unbalanced-verification-silently

@@ -1,3 +1,4 @@
+import { STANDARD_VAT_FRACTION } from "@/lib/vat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { lockProject, unlockProject } from "./projectLockService";
@@ -9,7 +10,7 @@ import { fetchRotCapacity } from "./rotCapacityService";
 import { sendDocumentEmail } from "@/lib/sendDocumentEmail";
 
 const ROT_RATE = 0.3;
-const VAT_RATE = 0.25;
+const VAT_RATE = STANDARD_VAT_FRACTION;
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   draft: ["sent"],

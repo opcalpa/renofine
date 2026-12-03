@@ -1,3 +1,4 @@
+import { STANDARD_VAT_FRACTION } from "@/lib/vat";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -39,7 +40,7 @@ import {
   type TaskCategory,
 } from "@/services/aiDocumentService.types";
 
-const VAT_RATE = 0.25;
+const VAT_RATE = STANDARD_VAT_FRACTION;
 
 // Reverse map: cost_center value → Swedish label
 const COST_CENTER_LABELS: Record<string, string> = Object.entries(TASK_CATEGORY_TO_COST_CENTER).reduce(

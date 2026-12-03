@@ -5,6 +5,7 @@
  * as AIProjectImportModal, but targets an existing project in planning phase.
  */
 
+import { STANDARD_VAT_FRACTION } from "@/lib/vat";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -105,7 +106,7 @@ function ConfidenceIndicator({ confidence }: { confidence: number }) {
 // Price helpers
 // ---------------------------------------------------------------------------
 
-const VAT_RATE = 0.25;
+const VAT_RATE = STANDARD_VAT_FRACTION;
 
 /** Convert a cost to the display mode (inc/ex VAT) */
 function convertVat(amount: number, sourceIsIncVat: boolean, displayIncVat: boolean): number {

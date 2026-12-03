@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/Footer";
-import { appLocale } from '@/lib/appLocale';
 
 const Terms = () => {
   const navigate = useNavigate();
@@ -24,7 +23,7 @@ const Terms = () => {
       <main className="flex-1 container mx-auto px-4 py-12">
         <div className="max-w-3xl mx-auto">
           <h1 className="text-4xl font-bold mb-6">Terms of Service</h1>
-          <p className="text-sm text-muted-foreground mb-8">Last updated: {new Date().toLocaleDateString(appLocale())}</p>
+          <p className="text-sm text-muted-foreground mb-8">Last updated: {LAST_UPDATED}</p>
           
           <div className="prose prose-lg max-w-none space-y-6 text-muted-foreground">
             <h2 className="text-2xl font-semibold text-foreground mt-8 mb-4">1. Acceptance of Terms</h2>
@@ -87,4 +86,7 @@ const Terms = () => {
   );
 };
 
+
+/** When the wording last changed (git: 2026-04-13, the support address). Change it with the text, never today's date. */
+const LAST_UPDATED = "April 13, 2026";
 export default Terms;

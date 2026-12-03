@@ -1,3 +1,4 @@
+import { useSetLanguage } from '@/hooks/useSetLanguage';
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -76,8 +77,9 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
     navigate('/');
   };
 
+  const setLanguage = useSetLanguage();
   const handleLanguageChange = (lang: string) => {
-    i18n.changeLanguage(lang);
+    void setLanguage(lang);
     setCurrentLanguage(lang);
   };
   const {

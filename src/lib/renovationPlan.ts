@@ -21,6 +21,7 @@
  * built to earn.
  */
 
+import { STANDARD_VAT_FRACTION } from "./vat";
 import type { WorkType } from '@/services/workTypeUtils';
 
 // ---------------------------------------------------------------------------
@@ -192,7 +193,7 @@ const DEFAULT_CEILING_MM = 2400;
 
 /** ROT: 30 % of labour INC VAT, capped per person and year (Skatteverket). */
 const ROT_RATE = 0.3;
-const VAT_RATE = 0.25;
+const VAT_RATE = STANDARD_VAT_FRACTION;
 const ROT_CAP_PER_PERSON = 50000;
 
 /** ROT does not apply to these — new-build-ish or outside the home. */

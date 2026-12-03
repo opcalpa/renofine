@@ -14,6 +14,12 @@
 export const VAT_RATES = [25, 12, 6, 0] as const;
 export type VatRate = (typeof VAT_RATES)[number];
 
+/**
+ * The standard rate as a fraction, for surfaces that have no rate of their own to read (an AI estimate, a material
+ * formula, a planned cost): 25 %. One source, so a change of the standard rate is one line.
+ */
+export const STANDARD_VAT_FRACTION = 0.25;
+
 export interface VatSplit {
   /** Momsunderlag — beloppet exklusive moms. */
   net: number;
