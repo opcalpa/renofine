@@ -12150,5 +12150,22 @@
     "toAProject": "You are invited to a project",
     "from": "from {{name}}",
     "open": "Open the invitation"
+  },
+  "agentActions": {
+    "add_note": "Internal note, the customer does not see it",
+    "assign_task": "Assigns",
+    "create_checklist": "Checklist",
+    "create_plan_sketch": "Sketch",
+    "create_purchase": "Purchase",
+    "create_task": "New task",
+    "log_time": "Time",
+    "open_feature": "Opens the page",
+    "remove_checklist_item": "Removes from the checklist",
+    "set_default_rate": "Your hourly rate",
+    "set_progress": "Progress",
+    "toggle_checklist": "Ticks off",
+    "update_task": "Changes the task",
+    "import_purchase": "Receipt",
+    "unknown": "Suggestion"
   }
 }

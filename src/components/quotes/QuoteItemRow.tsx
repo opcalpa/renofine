@@ -175,15 +175,6 @@ export function QuoteItemRow({ item, onChange, onDelete, onImportRoom, showRot =
         />
       </div>
 
-      {showComment && (
-        <Input
-          placeholder={t("quotes.commentPlaceholder", "Add a note for this line...")}
-          value={item.comment || ""}
-          onChange={(e) => onChange(item.id, { comment: e.target.value })}
-          className="min-h-[40px] text-sm text-muted-foreground"
-        />
-      )}
-
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-4">
           {item.source !== "material" && showRot && (
@@ -208,6 +199,16 @@ export function QuoteItemRow({ item, onChange, onDelete, onImportRoom, showRot =
           </Button>
         </div>
       </div>
+      {/* Last in the row: shown on focus, it must not push down what the click is landing on (the ROT box lost its
+          first click when the comment opened above it between mousedown and mouseup, nattprov 3 nov). */}
+      {showComment && (
+        <Input
+          placeholder={t("quotes.commentPlaceholder", "Add a note for this line...")}
+          value={item.comment || ""}
+          onChange={(e) => onChange(item.id, { comment: e.target.value })}
+          className="min-h-[40px] text-sm text-muted-foreground"
+        />
+      )}
     </div>
   );
 }

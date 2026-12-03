@@ -427,7 +427,8 @@ export function ConfirmDiff({ proposals, applying = false, projectId, onConfirm,
               <div className="flex-1">
                 <label htmlFor={`prop-${p.id}`} className="cursor-pointer leading-snug">
                   <span>{p.summary}</span>
-                  <Badge variant="secondary" className="ml-2 align-middle text-[10px]">{p.action.type}</Badge>
+                  {/* What the proposal does, in everyday words (the raw action name read "add_note"; nattprov 3 nov). */}
+                  <Badge variant="secondary" className="ml-2 align-middle text-[10px]">{t(`agentActions.${p.action.type}`, t("agentActions.unknown", "Förslag"))}</Badge>
                   {overriddenTitle && (
                     <span className="ml-1 text-xs font-medium text-primary">→ {overriddenTitle}</span>
                   )}

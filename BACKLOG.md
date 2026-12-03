@@ -25460,7 +25460,7 @@ Inte byggt (genomlysningen). QuickActionsRow.tsx:20 fortfarande Offert/Ny offert
 
 ---
 id: nattprov-rot-rutan-tappar-klick
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, rot, offert, faktura]
 created: 2026-11-03
@@ -25490,10 +25490,12 @@ arbetsrader" vid summan.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). QuoteItemRow.tsx:78-90 expand-on-focus oförändrad; ingen commit. Rotorsak var 'trolig', ej bevisad
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): kommentarsfältet som fälls ut vid fokus ligger sist i raden, under ROT-rutan, så inget flyttas mellan mousedown och mouseup. Gäller offert, ÄTA och faktura (samma QuoteItemRow). Raden "ROT gäller 1 av 2 arbetsrader" vid summan är inte byggd.
 
 ---
 id: nattprov-renaida-lagesrapport-nar-inte-kunden
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, renaida, kundvy, copy]
 created: 2026-11-03
@@ -25521,6 +25523,8 @@ anteckning"), och ersätt brickan med vardagsord ("Anteckning", "Öppnar sidan",
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). applyProposals.ts:391 visible_to_client: false kvar; ConfirmDiff.tsx:373 rå {p.action.type}-bricka (cbfecb23 rörde filerna men inte detta)
 
+### Läge 2026-12-04
+Klart med kortets andra väg (kvalitetspasset, renofine-61): brickan säger vad förslaget gör med vardagsord (agentActions.*), och en anteckning heter "Intern anteckning, kunden ser den inte". Att skriva den kundsynlig kräver ett fält i routerns schema och går genom eval-grinden: inte gjort.
 
 ---
 id: nattprov-vantande-inbjudan-visar-fel-behorighet

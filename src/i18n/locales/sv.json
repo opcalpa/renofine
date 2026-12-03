@@ -12150,5 +12150,22 @@
     "toAProject": "Du är inbjuden till ett projekt",
     "from": "från {{name}}",
     "open": "Öppna inbjudan"
+  },
+  "agentActions": {
+    "add_note": "Intern anteckning, kunden ser den inte",
+    "assign_task": "Tilldelar",
+    "create_checklist": "Checklista",
+    "create_plan_sketch": "Skiss",
+    "create_purchase": "Inköp",
+    "create_task": "Nytt arbete",
+    "log_time": "Tid",
+    "open_feature": "Öppnar sidan",
+    "remove_checklist_item": "Tar bort ur checklistan",
+    "set_default_rate": "Ditt timpris",
+    "set_progress": "Framsteg",
+    "toggle_checklist": "Bockar av",
+    "update_task": "Ändrar arbetet",
+    "import_purchase": "Kvitto",
+    "unknown": "Förslag"
   }
 }
