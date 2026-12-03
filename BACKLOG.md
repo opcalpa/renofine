@@ -25504,7 +25504,7 @@ Inte byggt (genomlysningen). applyProposals.ts:391 visible_to_client: false kvar
 
 ---
 id: nattprov-vantande-inbjudan-visar-fel-behorighet
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, inbjudan, team, kund]
 created: 2026-11-03
@@ -25536,6 +25536,8 @@ skrivs till inbjudan, och ge kundraden "Skicka igen" och "Kopiera länk".
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). submitInvite.ts:138-157 skriver bara permissions_snapshot; TeamManagement läser kolumner. 66dc0810 lade customer_view_access så pennan sparar. Kvar: Listan visar fortfarande kolumnernas default i stället för snapshot; ingen skicka igen/kopiera länk. Pennan troligen hel sedan kolumnen kom (jobb 1 nämner Team-pennan); ej provat
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): listan läser permissions_snapshot över kolumnerna, så en väntande kundinbjudan visar den åtkomst personen får; pennan behåller rollen när åtkomsten är anpassad (kunden blir inte "viewer"); raden har "Skicka inbjudan igen" (handleResendInvitation fanns men var inte inkopplad) och "Kopiera länken till inbjudan". Står i provlistan.
 
 ---
 id: nattprov-arbetsdatum-slut-fore-start

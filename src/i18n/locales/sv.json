@@ -2052,7 +2052,9 @@
     "company": "Företag",
     "personnummer": "Personnummer",
     "homeowner": "Hemägare",
-    "contractor": "Entreprenör"
+    "contractor": "Entreprenör",
+    "copyInvitationLink": "Kopiera länken till inbjudan",
+    "invitationLinkCopied": "Länken är kopierad. Skicka den till personen själv."
   },
   "timeline": {
     "unscheduledTasks": "{{count}} oschemalagda arbeten",

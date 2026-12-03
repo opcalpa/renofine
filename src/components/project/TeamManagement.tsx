@@ -535,14 +535,20 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
             `id, email, invited_name, phone, delivery_method, role, role_type, status, created_at, token, contractor_role, expires_at,
             timeline_access, tasks_access, tasks_scope, space_planner_access,
             purchases_access, purchases_scope, overview_access, teams_access,
-            budget_access, files_access`
+            budget_access, files_access, customer_view_access, permissions_snapshot`
           )
           .eq("project_id", projectId)
           .eq("status", "pending")
           .order("created_at", { ascending: false });
 
         if (invitesError) throw invitesError;
-        setInvitations((invitesData || []) as unknown as Invitation[]);
+        // The invite wizard writes the access only in permissions_snapshot (what the accept applies); the columns keep
+        // the table's defaults. Read the snapshot over them, or the list shows access the person will not get.
+        setInvitations(
+          ((invitesData || []) as unknown as (Invitation & { permissions_snapshot?: Record<string, unknown> | null })[]).map(
+            ({ permissions_snapshot, ...row }) => ({ ...row, ...(permissions_snapshot ?? {}) }) as Invitation
+          )
+        );
       }
       // Fetch worker tokens
       if (canManageTeam) {
@@ -635,7 +641,8 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
 
     try {
       const permDb = accessToDb(featureAccess);
-      const role = selectedTemplate !== "custom" ? selectedTemplate : "viewer";
+      // A custom set of access keeps the person's role (a customer stays a customer); only a template sets one.
+      const role = selectedTemplate !== "custom" ? selectedTemplate : ((editTarget.data as { role?: string | null }).role || "viewer");
 
       const contractorRole = selectedTemplate === "contractor" ? inviteProfession : "other";
 
@@ -1104,6 +1111,13 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
             onCopyLink={handleCopyWorkerLink}
             onDm={(profileId, name) => setDmRecipient({ id: profileId, name })}
             onReinviteWorker={handleReinviteWorker}
+            onResendInvitation={(row) => handleResendInvitation(row.id)}
+            onCopyInvitationLink={(row) => {
+              const token = invitations.find((i) => i.id === row.id)?.token;
+              if (!token) return;
+              void navigator.clipboard.writeText(`${window.location.origin}/invitation?token=${token}`);
+              toast({ title: t("roles.invitationLinkCopied", "Länken är kopierad. Skicka den till personen själv.") });
+            }}
           />
         </CardContent>
       </Card>

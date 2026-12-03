@@ -68,6 +68,9 @@ interface TeamTableProps {
   onCopyLink: (token: string) => void;
   onDm: (profileId: string, name: string) => void;
   onReinviteWorker?: (row: TeamRow) => void;
+  /** A pending invitation: send its e-mail again, or copy its link to send yourself. */
+  onResendInvitation?: (row: TeamRow) => void;
+  onCopyInvitationLink?: (row: TeamRow) => void;
 }
 
 // v2 persona/mode pills — derived from data already on the row (no pipeline
@@ -236,6 +239,8 @@ export function TeamTable({
   isOwner,
   onEdit,
   onDelete,
+  onResendInvitation,
+  onCopyInvitationLink,
   onCopyLink,
   onDm,
   onReinviteWorker,
@@ -408,6 +413,16 @@ export function TeamTable({
                         {row.type === "worker" && isInactive && onReinviteWorker && (
                           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onReinviteWorker(row)} title={t("teamWorker.reinvite", "Bjud in igen")}>
                             <Send className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {row.type === "invitation" && row.status === "pending" && onResendInvitation && (
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onResendInvitation(row)} title={t("roles.resendInvitation", "Skicka inbjudan igen")}>
+                            <Send className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {row.type === "invitation" && row.status === "pending" && onCopyInvitationLink && (
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onCopyInvitationLink(row)} title={t("roles.copyInvitationLink", "Kopiera länken till inbjudan")}>
+                            <Copy className="h-4 w-4" />
                           </Button>
                         )}
                         {isOwner && (
@@ -619,6 +634,16 @@ export function TeamTable({
                         {row.type === "worker" && isInactive && onReinviteWorker && (
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onReinviteWorker(row)} title={t("teamWorker.reinvite", "Bjud in igen")}>
                             <Send className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                        {row.type === "invitation" && row.status === "pending" && onResendInvitation && (
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onResendInvitation(row)} title={t("roles.resendInvitation", "Skicka inbjudan igen")}>
+                            <Send className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                        {row.type === "invitation" && row.status === "pending" && onCopyInvitationLink && (
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onCopyInvitationLink(row)} title={t("roles.copyInvitationLink", "Kopiera länken till inbjudan")}>
+                            <Copy className="h-3.5 w-3.5" />
                           </Button>
                         )}
                         {isOwner && (

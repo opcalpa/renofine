@@ -2052,7 +2052,9 @@
     "company": "Company",
     "personnummer": "Personal number",
     "homeowner": "Homeowner",
-    "contractor": "Contractor"
+    "contractor": "Contractor",
+    "copyInvitationLink": "Copy the link to the invitation",
+    "invitationLinkCopied": "The link is copied. Send it to the person yourself."
   },
   "propertyPanel": {
     "objectDetails": "Object Details",
