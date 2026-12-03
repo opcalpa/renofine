@@ -78,13 +78,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const disabled = !!isReadOnly;
 
   const set = (patch: Partial<WorktopSpec>) =>
-    transaction(t('worktopDetails.undo', 'Ändra bänkskiva'), () => {
-      const next: WorktopSpec = { ...spec, ...patch };
-      for (const id of groupIds) {
-        const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
-        if (shape) execute('shape.update', { id, updates: { metadata: { ...shape.metadata, worktop: next } } });
-      }
-    });
+    execute('worktop.setSpec', { ids: groupIds, spec: { ...spec, ...patch }, label: t('worktopDetails.undo', 'Ändra bänkskiva') });
 
   const materialName = (m: string) => t(`worktopDetails.materials.${m}`, m);
   const hex = worktopColor(spec);

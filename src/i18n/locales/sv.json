@@ -3500,7 +3500,8 @@
       "sill": "Underkant",
       "sideGrip": "Dra för att ändra bredden",
       "topGrip": "Dra för att ändra höjden, ända upp till taket",
-      "sillGrip": "Dra för att flytta underkanten"
+      "sillGrip": "Dra för att flytta underkanten",
+      "gap": "Avstånd till hörnet"
     },
     "openingPlace3d": {
       "hint": "Klicka på en vägg där den ska sitta. Den hamnar i steg om 50 mm, Cmd för fritt. Esc avslutar."
@@ -12095,5 +12096,16 @@
     "turned_other": "{{count}} vinklar rätade",
     "rounded_other": "{{count}} mått avrundade",
     "left_other": "{{count}} glapp större än {{mm}} mm lämnade, de ser avsiktliga ut"
+  },
+  "worktop3d": {
+    "outLeft": "Sticker ut {{mm}} åt vänster",
+    "outRight": "Sticker ut {{mm}} åt höger",
+    "outFront": "Överhäng fram {{mm}}",
+    "minWidth": "Skivan följer skåpen: {{mm}} är minst. Ta bort ett skåp för en kortare skiva.",
+    "noFreeEnd": "Båda ändarna står mot en vägg eller ett högt skåp. Lägg till ett skåp för en längre skiva.",
+    "minDepth": "Skivan följer skåpen: {{mm}} är minst.",
+    "sideGrip": "Dra för att ändra hur långt skivan sticker ut här",
+    "frontGrip": "Dra för att ändra överhänget fram",
+    "copied": "Kopierad som lös skiva. Klistra in med ⌘V. Skivan över skåpen följer skåpen."
   }
 }

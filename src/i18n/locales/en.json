@@ -4161,7 +4161,8 @@
       "sill": "Bottom edge",
       "sideGrip": "Drag to change the width",
       "topGrip": "Drag to change the height, all the way to the ceiling",
-      "sillGrip": "Drag to move the bottom edge"
+      "sillGrip": "Drag to move the bottom edge",
+      "gap": "Distance to the corner"
     },
     "openingPlace3d": {
       "hint": "Click a wall where it should go. It lands in steps of 50 mm, Cmd for free. Esc ends."
@@ -12095,5 +12096,16 @@
     "turned_other": "{{count}} angles squared",
     "rounded_other": "{{count}} measures rounded",
     "left_other": "{{count}} gaps over {{mm}} mm left, they look intended"
+  },
+  "worktop3d": {
+    "outLeft": "Sticks out {{mm}} to the left",
+    "outRight": "Sticks out {{mm}} to the right",
+    "outFront": "Front overhang {{mm}}",
+    "minWidth": "The worktop follows the cabinets: {{mm}} is the least. Remove a cabinet for a shorter worktop.",
+    "noFreeEnd": "Both ends stand against a wall or a tall cabinet. Add a cabinet for a longer worktop.",
+    "minDepth": "The worktop follows the cabinets: {{mm}} is the least.",
+    "sideGrip": "Drag to change how far the worktop sticks out here",
+    "frontGrip": "Drag to change the front overhang",
+    "copied": "Copied as a loose board. Paste with ⌘V. The worktop over the cabinets keeps following them."
   }
 }

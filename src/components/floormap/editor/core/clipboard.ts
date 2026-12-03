@@ -40,6 +40,12 @@ export function copySelection(): number {
   return clipboard.length;
 }
 
+/** Put shapes made for the occasion on the clipboard (a worktop copied as a loose board, dom 3 dec § 2.3). */
+export function copyShapes(shapes: FloorMapShape[]): number {
+  clipboard = structuredClone(shapes);
+  return clipboard.length;
+}
+
 export function cutSelection(): number {
   const count = copySelection();
   if (count > 0) {

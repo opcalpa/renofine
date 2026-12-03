@@ -22,6 +22,7 @@ import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretc
 import { thicknessShift } from '../geometry/wallThickness';
 import { wallTopFields, wallTopOf, type WallTop } from '../geometry/wallTop';
 import { faceToCentreMm } from '../geometry/faceLength';
+import type { WorktopSpec } from '../../elevation/worktops';
 import { RESCALE_MAX, RESCALE_MIN, rescalePatches } from './planRescale';
 import {
   wallFrame,
@@ -655,6 +656,21 @@ export const commands = {
   },
 
   /** Several shapes changed as one step: one Cmd+Z takes them all back. */
+  /**
+   * What a worktop is, written to every cabinet of it as one undo step (it is counted from them): material, colour,
+   * the overhangs that make its Bredd and Djup (elevation/worktopMeasures.ts).
+   */
+  'worktop.setSpec'(params: { ids: string[]; spec: Partial<WorktopSpec>; label?: string }): void {
+    const ids = new Set(params.ids);
+    const patches = getShapes()
+      .filter((s) => ids.has(s.id))
+      .map((s) => {
+        const now = (s.metadata?.worktop ?? {}) as WorktopSpec;
+        return makeUpdatePatch(s, { metadata: { ...s.metadata, worktop: { ...now, ...params.spec } } });
+      });
+    if (patches.length) commit(params.label ?? 'Ändra bänkskiva', patches);
+  },
+
   'shapes.update'(params: { label: string; changes: ShapeUpdateParams[] }): void {
     const shapes = getShapes();
     const patches = params.changes.flatMap((c) => {
