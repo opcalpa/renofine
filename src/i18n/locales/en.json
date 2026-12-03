@@ -401,7 +401,8 @@
     "exclVat": "excl. VAT",
     "noResults": "No matches",
     "showLess": "Show fewer",
-    "and": "and"
+    "and": "and",
+    "selectStatus": "Choose a status"
   },
   "beta": {
     "title": "Public Beta",
@@ -1286,7 +1287,17 @@
     "materialBudget": "Material budget",
     "task": "Task",
     "photos": "Photos",
-    "costCentersOptional": "What kind of work? (optional)"
+    "costCentersOptional": "What kind of work? (optional)",
+    "clearFilters": "Clear the filters",
+    "clickToRename": "Click to rename",
+    "dependencyAdded": "The dependency is added",
+    "dependencyAddedDescription": "The task now waits for the other one before it can start.",
+    "dependencyRemoved": "The dependency is removed",
+    "dependencyRemovedDescription": "The task no longer waits for the other one.",
+    "noTasksMatchFilters": "No tasks match the filters",
+    "statusUpdated": "The status is changed",
+    "taskUpdated": "The task is saved",
+    "tryAdjustingFilters": "Change or clear the filters to see more."
   },
   "tasksTable": {
     "columns": "Columns",
@@ -4505,7 +4516,15 @@
       "savedAs": "Saved as “{{name}}” — å, ä, ö and special characters are not allowed in folder names.",
       "invalidName": "The name needs at least one letter or digit."
     },
-    "drawingOnComputer": "The drawing stays here in Files. Open the planner on a computer to add it."
+    "drawingOnComputer": "The drawing stays here in Files. Open the planner on a computer to add it.",
+    "createNewFolder": "New folder",
+    "deleteError": "Could not delete. Try again.",
+    "errorCreatingFolder": "The folder could not be created. Try again.",
+    "errorDeletingFile": "The file could not be deleted. Try again.",
+    "errorDownloadingFile": "The file could not be downloaded. Try again.",
+    "errorPreviewingFile": "The file could not be shown. Download it instead.",
+    "errorUploadingFiles": "The files could not be uploaded. Try again.",
+    "imagePreview": "Image preview"
   },
   "fileStats": {
     "quote": "Quotes",
@@ -4852,7 +4871,8 @@
     "noOrdersMatch": "No purchases match your search.",
     "purchases": "Purchases",
     "unlinkedSpend": "{{amount}} of the purchases is not linked to a row in the material budget and is not counted here.",
-    "declinedCount": "{{count}} declined"
+    "declinedCount": "{{count}} declined",
+    "orderUpdatedSuccess": "The order is saved"
   },
   "overview": {
     "messagesHeading": "Messages",
@@ -7149,7 +7169,14 @@
     "viewQuote": "View quote",
     "noCustomerName": "Unknown customer",
     "noAddress": "No address",
-    "quickQuote": "Quick quote"
+    "quickQuote": "Quick quote",
+    "quickQuoteFile": {
+      "extractionFailed": "The text in the file could not be read. Write the description yourself.",
+      "fileTooLarge": "The file is too large. It can be at most 10 MB.",
+      "noTextFound": "No text was found in the file. Write the description yourself.",
+      "textExtracted": "The text from the file is now in the description",
+      "unsupportedFileType": "That file type cannot be read. Choose a PDF, an image or a text file."
+    }
   },
   "planningTasks": {
     "title": "Tasks",

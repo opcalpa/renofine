@@ -401,7 +401,8 @@
     "exclVat": "exkl. moms",
     "noResults": "Inga träffar",
     "showLess": "Visa färre",
-    "and": "och"
+    "and": "och",
+    "selectStatus": "Välj status"
   },
   "beta": {
     "title": "Publik beta",
@@ -1286,7 +1287,17 @@
     "materialBudget": "Materialbudget",
     "task": "Arbete",
     "photos": "Foton",
-    "costCentersOptional": "Vilket slags arbete? (valfritt)"
+    "costCentersOptional": "Vilket slags arbete? (valfritt)",
+    "clearFilters": "Rensa filtren",
+    "clickToRename": "Klicka för att byta namn",
+    "dependencyAdded": "Beroendet är tillagt",
+    "dependencyAddedDescription": "Arbetet väntar nu på det andra innan det kan börja.",
+    "dependencyRemoved": "Beroendet är borttaget",
+    "dependencyRemovedDescription": "Arbetet väntar inte längre på det andra.",
+    "noTasksMatchFilters": "Inga arbeten passar filtren",
+    "statusUpdated": "Statusen är ändrad",
+    "taskUpdated": "Arbetet är sparat",
+    "tryAdjustingFilters": "Ändra eller rensa filtren för att se fler."
   },
   "tasksTable": {
     "columns": "Kolumner",
@@ -3844,7 +3855,15 @@
       "savedAs": "Sparas som ”{{name}}” — å, ä, ö och specialtecken går inte i mappnamn.",
       "invalidName": "Namnet behöver minst en bokstav eller siffra."
     },
-    "drawingOnComputer": "Ritningen ligger kvar här i Filer. Öppna planeraren på en dator för att lägga in den."
+    "drawingOnComputer": "Ritningen ligger kvar här i Filer. Öppna planeraren på en dator för att lägga in den.",
+    "createNewFolder": "Ny mapp",
+    "deleteError": "Kunde inte ta bort. Försök igen.",
+    "errorCreatingFolder": "Mappen kunde inte skapas. Försök igen.",
+    "errorDeletingFile": "Filen kunde inte tas bort. Försök igen.",
+    "errorDownloadingFile": "Filen kunde inte laddas ner. Försök igen.",
+    "errorPreviewingFile": "Filen kunde inte visas. Ladda ner den i stället.",
+    "errorUploadingFiles": "Filerna kunde inte laddas upp. Försök igen.",
+    "imagePreview": "Förhandsvisning av bild"
   },
   "fileStats": {
     "quote": "Offerter",
@@ -4191,7 +4210,8 @@
     "noOrdersMatch": "Inga inköp matchar din sökning.",
     "purchases": "Inköp",
     "unlinkedSpend": "{{amount}} av inköpen är inte kopplade till en rad i materialbudgeten och räknas inte här.",
-    "declinedCount": "{{count}} nekade"
+    "declinedCount": "{{count}} nekade",
+    "orderUpdatedSuccess": "Beställningen är sparad"
   },
   "overview": {
     "messagesHeading": "Meddelanden",
@@ -7149,7 +7169,14 @@
     "viewQuote": "Visa offert",
     "noCustomerName": "Okänd kund",
     "noAddress": "Ingen adress",
-    "quickQuote": "Snabboffert"
+    "quickQuote": "Snabboffert",
+    "quickQuoteFile": {
+      "extractionFailed": "Texten i filen kunde inte läsas. Skriv beskrivningen själv.",
+      "fileTooLarge": "Filen är för stor. Den får vara högst 10 MB.",
+      "noTextFound": "Ingen text hittades i filen. Skriv beskrivningen själv.",
+      "textExtracted": "Texten från filen står nu i beskrivningen",
+      "unsupportedFileType": "Den filtypen går inte att läsa. Välj en PDF, en bild eller en textfil."
+    }
   },
   "planningTasks": {
     "title": "Arbeten",

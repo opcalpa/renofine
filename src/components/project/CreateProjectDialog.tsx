@@ -247,7 +247,7 @@ export function CreateProjectDialog({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      toast({ title: t("common.error"), description: t("pipeline.quickQuote.fileTooLarge"), variant: "destructive" });
+      toast({ title: t("common.error"), description: t("pipeline.quickQuoteFile.fileTooLarge"), variant: "destructive" });
       return;
     }
     if (isGuest) {
@@ -259,7 +259,7 @@ export function CreateProjectDialog({
       if (file.type === "text/plain") {
         const text = await file.text();
         setDescription((prev) => prev ? `${prev}\n\n${text}` : text);
-        toast({ title: t("pipeline.quickQuote.textExtracted") });
+        toast({ title: t("pipeline.quickQuoteFile.textExtracted") });
       } else if (file.type === "application/pdf" || file.type.startsWith("image/")) {
         const base64 = await new Promise<string>((resolve) => {
           const reader = new FileReader();
@@ -270,20 +270,20 @@ export function CreateProjectDialog({
           body: { fileBase64: base64, mimeType: file.type, fileName: file.name },
         });
         if (error) {
-          toast({ title: t("pipeline.quickQuote.extractionFailed"), variant: "destructive" });
+          toast({ title: t("pipeline.quickQuoteFile.extractionFailed"), variant: "destructive" });
         } else if (data?.text) {
           setDescription((prev) => prev ? `${prev}\n\n${data.text}` : data.text);
           if (!name.trim()) setName(file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "));
-          toast({ title: t("pipeline.quickQuote.textExtracted") });
+          toast({ title: t("pipeline.quickQuoteFile.textExtracted") });
         } else {
-          toast({ title: t("pipeline.quickQuote.noTextFound"), variant: "destructive" });
+          toast({ title: t("pipeline.quickQuoteFile.noTextFound"), variant: "destructive" });
         }
       } else {
-        toast({ title: t("pipeline.quickQuote.unsupportedFileType"), variant: "destructive" });
+        toast({ title: t("pipeline.quickQuoteFile.unsupportedFileType"), variant: "destructive" });
         setUploadedFile(null);
       }
     } catch {
-      toast({ title: t("pipeline.quickQuote.extractionFailed"), variant: "destructive" });
+      toast({ title: t("pipeline.quickQuoteFile.extractionFailed"), variant: "destructive" });
     } finally {
       setExtracting(false);
     }

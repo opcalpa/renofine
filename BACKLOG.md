@@ -12514,7 +12514,7 @@ Klart (kvalitetspasset, renofine-61): Villkor och Integritet visar ett fast datu
 
 ---
 id: overview-chat-renders-duplicate-comments
-status: todo
+status: done
 priority: P2
 tags: [bugfix, oversikt, nattsvep]
 created: 2026-09-02
@@ -12585,6 +12585,8 @@ Test) som `carl.palmquist+pmfull@gmail.com`.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/project/feed/utils.ts:25-86 four queries still results.push with no dedup on id
 
+### Läge 2026-12-04
+Redan lagat före kvalitetspasset: src/components/project/feed/utils.ts:91 slår ihop på id och behåller den första (uppgiftens) varianten. Stängt efter kontroll mot koden 2026-12-04.
 
 ---
 id: findpros-gates-on-is-professional
@@ -13585,7 +13587,7 @@ Sidan som sådan är alltså inte det som är fel med tratten. Se
 
 ---
 id: thirtyfour-raw-i18n-keys-render-literally
-status: todo
+status: done
 priority: P2
 tags: [bugfix, i18n, nattsvep]
 created: 2026-09-03
@@ -13646,6 +13648,8 @@ fallbacken men den är svensk; här finns ingen fallback alls.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). TasksTab.tsx:1417 t('tasks.costCentersOptional') with no fallback; key missing in en/sv; same for tasks.noTasksMatchFilters/clearFilters
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): en sökning över src (t("nyckel") utan fallback, nyckeln saknas i en eller sv) gav 25 kvar; alla har text nu, och sökningen ger 0. Snabboffertens fem nycklar låg under `pipeline.quickQuote`, som redan är en text: de heter nu `pipeline.quickQuoteFile.*`.
 
 ---
 id: renaida-panel-has-no-dialog-semantics
