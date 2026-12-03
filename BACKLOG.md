@@ -14436,7 +14436,7 @@ Delvis byggt (genomlysningen). 47939dba proxy-image: verifiedCaller + callerHasP
 
 ---
 id: isvisible-timeout-trap-is-back-in-floorplanner-spec
-status: todo
+status: done
 priority: P2
 tags: [e2e, bugfix, nattsvep]
 created: 2026-09-03
@@ -14494,6 +14494,8 @@ mönstret kunde återkomma.
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 14449a73 removed one; e2e/floorplanner.spec.ts:915 and :964 still use isVisible({timeout:1500}). Kvar: two occurrences remain in floorplanner.spec.ts
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): de två kvarvarande `isVisible({ timeout })` i floorplanner.spec.ts är `waitFor`. Fällan dolde ett fel: namndialogen har ingen Avbryt längre, så testerna namnger rummet och sparar. Båda gröna. Inga fler träffar i e2e/.
 
 ---
 id: e2e-suite-not-run-tonight

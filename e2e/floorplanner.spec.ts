@@ -913,8 +913,11 @@ test.describe('Floor planner v2', () => {
     await click(300, 300);
     // Dismiss the naming dialog if it opened for the new auto-room
     const dialog = page.getByRole('dialog');
-    if (await dialog.isVisible({ timeout: 1500 }).catch(() => false)) {
-      await dialog.getByRole('button', { name: 'Avbryt' }).click();
+    // isVisible() looks once and ignores a timeout: wait for the dialog instead (feedback: isvisible-never-waits).
+    if (await dialog.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) {
+      // The naming card has no Avbryt: name the room and save, as the other specs do.
+      await dialog.getByPlaceholder(/Vardagsrum/).fill('Rum');
+      await dialog.getByRole('button', { name: 'Spara' }).click();
     }
     await page.keyboard.press('v');
     await click(450, 300);
@@ -962,8 +965,11 @@ test.describe('Floor planner v2', () => {
     await click(300, 500);
     await click(300, 300);
     const dialog = page.getByRole('dialog');
-    if (await dialog.isVisible({ timeout: 1500 }).catch(() => false)) {
-      await dialog.getByRole('button', { name: 'Avbryt' }).click();
+    // isVisible() looks once and ignores a timeout: wait for the dialog instead (feedback: isvisible-never-waits).
+    if (await dialog.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) {
+      // The naming card has no Avbryt: name the room and save, as the other specs do.
+      await dialog.getByPlaceholder(/Vardagsrum/).fill('Rum');
+      await dialog.getByRole('button', { name: 'Spara' }).click();
     }
     await page.keyboard.press('v');
     await click(450, 300);
