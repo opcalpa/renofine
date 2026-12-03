@@ -210,6 +210,11 @@ supabase/
   En väggs höjd och övre hörn dras i väggvyn och i 3D med samma grepp (rättar 2 dec: inte bara väggvyn). Väggverktyget
   ritar också i 3D, på golvet, med riktningen låst mot husets väggar och längden i steg eller som siffra; Rum byter
   fortfarande till Ritning. Underlag: BACKLOG `wall-top-profile-2026-12-02`, Dom 3 dec.
+- **En öppning är en öppning hela vägen upp (omdömesmodellen 2026-12-03, väntar på Carls ja).** Ett grepp byter aldrig
+  sort på saken i sitt ändläge: en öppning dragen upp till taket är fortfarande en öppning, och dras den ner kommer
+  överstycket tillbaka. "Till taket" sparas som en relation, inte en siffra, och följer väggens höjd och överkant. Två
+  väggar med glapp är det när bitarna skiljer sig eller någon ritat det så. Ett fönster med rum på båda sidor heter
+  Innerfönster av sig självt; inget eget objekt. Underlag: BACKLOG `opening-size-in-3d-2026-12-03`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

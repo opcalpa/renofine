@@ -300,7 +300,23 @@ updated: 2026-12-03
 Arbetshästens förslag 3 dec: den förblir en öppning. Den dras bredare som en sak, tröskellinjen delar rummen
 (ett glapp utan tröskel är en yta, 19 okt), och importen och den som ritar själv hamnar i samma sak. Två väggar med glapp
 finns redan som eget val (rita två, eller "Dela väggen här"), och appen gör aldrig om det ena till det andra.
-Carl: "vi sparar det" (3 dec). Dom väntar.
+Carl: "vi sparar det" (3 dec), sedan "kör fable".
+
+### Dom 3 dec (omdömesmodellen, väntar på Carls ja)
+1. **En öppning upp till taket är fortfarande en öppning.** Avgörande skäl: greppet ska gå att dra tillbaka. Dras
+   överkanten upp till taket och ner igen ska överstycket komma tillbaka; ett grepp som byter sort på saken i sitt
+   ändläge är en fälla. Övriga skäl: väggen förblir rummets sida (en rumssida är en vägg, 27 nov), tröskellinjen delar
+   rummen, bredden dras som en sak, och appen delar aldrig en vägg själv.
+2. **"Till taket" är en relation, inte en siffra.** Öppningen sparar att den går till taket, inte 2 400. Höjs taket eller
+   lutar väggens överkant följer öppningen med. Raden och panelen skriver "Till taket" i stället för höjden; greppet
+   fastnar där och släpper när man drar ner.
+3. **Två väggar med glapp är det när bitarna skiljer sig** (tjocklek, höjd, inte i linje) eller när någon ritat det så.
+   Ingen omvandling åt något håll av sig själv. Importen ändras inte: streckad linje över hålet = öppning med överstycke.
+4. **Innerfönster är ett fönster; namnet följer av var det sitter.** Ett fönster med rum på båda sidor heter
+   "Innerfönster" i raden, panelen och Mängder, av sig självt (läget följer av var saken står, 30 nov). Inget eget
+   objekt i biblioteket; sökningen hittar Fönster på "innerfönster" och "glasparti". Gränsen: hål med bröstning och glas
+   = fönster; glas från golv till tak = glasvägg (finns).
+5. **Ordning:** (a) raden "Öppning · Bredd · Höjd" i 3D + grepp, (b) "Till taket" som relation, (c) namnet Innerfönster.
 
 ---
 id: wall-top-profile-2026-12-02
