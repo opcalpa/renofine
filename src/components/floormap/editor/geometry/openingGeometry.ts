@@ -153,7 +153,8 @@ export function openingPlacement(
 ): OpeningPlacement | null {
   const frame = wallFrame(wall);
   if (!frame) return null;
-  const widthWorld = mmToWorld((opening.metadata?.widthMM as number) ?? 900);
+  // Never wider than its wall: every view (plan, wall view, 3D) shows the same width.
+  const widthWorld = Math.min(mmToWorld((opening.metadata?.widthMM as number) ?? 900), frame.length);
   const t = clampPosition(opening.positionOnWall ?? 0.5, widthWorld, frame);
   const center = {
     x: frame.a.x + frame.u.x * t * frame.length,

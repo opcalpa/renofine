@@ -119,7 +119,8 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const glassLabel = (g: WindowGlass) =>
     g === 'wired' ? t('openingDetails.glassWired', 'Armerat') : g === 'frosted' ? t('openingDetails.glassFrosted', 'Frostat') : t('openingDetails.glassClear', 'Klart');
   const swings = kind === 'door' || kind === 'balcony_door';
-  const widthMM = Math.round((opening.metadata?.widthMM as number | undefined) ?? OPENING_DEFAULT_WIDTH_MM[kind] ?? 900);
+  // What every view draws: never wider than the wall.
+  const widthMM = Math.round(Math.min((opening.metadata?.widthMM as number | undefined) ?? OPENING_DEFAULT_WIDTH_MM[kind] ?? 900, openingMaxWidthMM(opening, shapes) ?? Infinity));
   const { heightMM, sillMM } = openingHeights(opening);
   const kindLabel = OPENING_KINDS.find((k) => k.kind === kind);
   const wall = shapes.find((s) => s.id === opening.parentWallId);

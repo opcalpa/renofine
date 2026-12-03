@@ -355,7 +355,8 @@ export const commands = {
     if (!wall) return null;
     const frame = wallFrame(wall);
     if (!frame) return null;
-    const widthMM = params.widthMM ?? OPENING_DEFAULT_WIDTH_MM[params.kind] ?? 900;
+    // A window dropped on a short wall gets the wall's length, not a width that hangs past it.
+    const widthMM = Math.round(Math.min(params.widthMM ?? OPENING_DEFAULT_WIDTH_MM[params.kind] ?? 900, worldToMm(frame.length)));
     const t = clampPosition(params.t, mmToWorld(widthMM), frame);
     const shape: FloorMapShape = {
       id: uuidv4(),

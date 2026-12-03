@@ -279,6 +279,30 @@ siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", int
 (4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
 
 ---
+id: opening-size-in-3d-2026-12-03
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, oppningar, 3d, reflektion]
+created: 2026-12-03
+updated: 2026-12-03
+---
+## Öppningens storlek där man ser den: bredare, högre, ända upp till taket
+
+- **Action:** ett klick på en öppning i 3D ger raden "Öppning · Bredd · Höjd" (dubbelklick skriver måttet, som väggens
+  rad), grepp på sidorna och överkanten (överkanten fastnar vid väggens höjd), och snabbvalet "Till taket" i Öppningsdetaljer.
+- **Goal:** Carl kan göra öppningen hall → kök bredare eller upp till taket där han ser den, i en importerad ritning lika
+  väl som i en han ritar själv, utan att leta upp panelen.
+- **Evidence:** Carl 3 dec (skärmbild): klicket hamnade på väggen, och raden visade bara väggens mått. Sett.
+- **Measure:** en blind provare gör öppningen 1 200 bred och upp till taket i 3D på under en minut.
+- **Plan B:** bara snabbvalet "Till taket" i panelen; greppen väntar.
+
+### Öppen fråga (omdömesmodellen): öppning upp till taket, eller två väggar med glapp?
+Arbetshästens förslag 3 dec: den förblir en öppning. Den dras bredare som en sak, tröskellinjen delar rummen
+(ett glapp utan tröskel är en yta, 19 okt), och importen och den som ritar själv hamnar i samma sak. Två väggar med glapp
+finns redan som eget val (rita två, eller "Dela väggen här"), och appen gör aldrig om det ena till det andra.
+Carl: "vi sparar det" (3 dec). Dom väntar.
+
+---
 id: wall-top-profile-2026-12-02
 status: todo
 priority: P2

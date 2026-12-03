@@ -46,3 +46,21 @@ test('the widest a door can be is its wall: what the field explains as "högst 4
   assert.equal(openingMaxWidthMM(door, [wall, door]), 4000);
   assert.equal(openingMaxWidthMM({ ...door, parentWallId: 'gone' } as FloorMapShape, [wall]), null);
 });
+
+// Carl 3 dec: a 1 200 window on a 1 000 wall stuck out past it in the wall view, and its ends could not be dragged.
+const shortWall = { ...wall, id: 's', coordinates: { x1: 0, y1: 0, x2: 1000 * K, y2: 0 } } as unknown as FloorMapShape;
+const wide = { ...door, parentWallId: 's', metadata: { widthMM: 1200 } } as unknown as FloorMapShape;
+
+test('an opening wider than its wall is drawn as wide as the wall in every view', async () => {
+  const { openingPlacement } = await import('@/components/floormap/editor/geometry/openingGeometry');
+  const p = openingPlacement(wide, shortWall)!;
+  assert.equal(Math.round(p.edgeStart.x / K), 0);
+  assert.equal(Math.round(p.edgeEnd.x / K), 1000);
+});
+
+test('an opening wider than its wall can still be dragged narrower', () => {
+  const r = resizeOpeningFromEnd(wide, shortWall, 'end', at(700), { centred: false, free: false });
+  assert.ok(r);
+  assert.equal(r.widthMM, 700);
+  assert.equal(Math.round(r.positionOnWall * 1000 - r.widthMM / 2), 0);
+});
