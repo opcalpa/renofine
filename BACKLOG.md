@@ -25575,7 +25575,7 @@ Klart (kvalitetspasset, renofine-61): listan läser permissions_snapshot över k
 
 ---
 id: nattprov-arbetsdatum-slut-fore-start
-status: todo
+status: done
 priority: P3
 tags: [nattprov-2026-11-03, bugfix, tidsplan, i18n]
 created: 2026-11-03
@@ -25599,6 +25599,8 @@ att felraden är rå. Det som ändrar mig: inget.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). TaskEditDialog.tsx saknar finish>=start-kontroll (grep tom); ecb53afb ändrade bara RLS-nekande
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61): flyttas startdatumet flyttas slutdatumet lika många dagar (taskDates.ts, test); Spara stoppar slut före start med en svensk rad; ett annat sparfel säger "Arbetet kunde inte sparas" i stället för databasens engelska text.
 
 ---
 id: nattprov-kunden-far-firmans-arbetsdialog

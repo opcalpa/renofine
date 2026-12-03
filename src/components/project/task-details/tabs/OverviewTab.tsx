@@ -1,3 +1,4 @@
+import { finishAfterNewStart } from "../taskDates";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Info, Clock, Camera } from "lucide-react";
@@ -346,7 +347,10 @@ export function OverviewTab({
               <Label className="rf-section-label">{t("tasks.startDate")}</Label>
               <DatePicker
                 date={task.start_date ? parseLocalDate(task.start_date) : undefined}
-                onDateChange={(date) => patch({ start_date: date ? formatLocalDate(date) : null })}
+                onDateChange={(date) => {
+                  const start = date ? formatLocalDate(date) : null;
+                  patch({ start_date: start, finish_date: finishAfterNewStart(task.start_date, start, task.finish_date) });
+                }}
                 placeholder={t("tasks.startDate")}
                 className="h-9"
               />

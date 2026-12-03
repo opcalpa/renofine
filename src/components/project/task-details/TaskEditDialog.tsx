@@ -5,6 +5,7 @@
  * each tab renders a slice. Section bodies moved verbatim from the previous
  * single-file dialog — behaviour is unchanged unless noted.
  */
+import { finishBeforeStart } from "./taskDates";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
@@ -543,6 +544,10 @@ export const TaskEditDialog = ({
     e.preventDefault();
     if (readOnly) return;
     if (!task) return;
+    if (finishBeforeStart(task.start_date, task.finish_date)) {
+      toast({ title: t("tasks.finishBeforeStart", "Slutdatumet ligger före startdatumet. Flytta något av dem och spara igen."), variant: "destructive" });
+      return;
+    }
 
     setSaving(true);
     try {
@@ -666,8 +671,8 @@ export const TaskEditDialog = ({
       onOpenChange(false);
       onSaved?.();
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Failed to update";
-      toast({ title: t("common.error"), description: msg, variant: "destructive" });
+      console.error("Task save failed:", error);
+      toast({ title: t("common.error"), description: t("tasks.saveFailed", "Arbetet kunde inte sparas. Försök igen om en stund."), variant: "destructive" });
     } finally {
       setSaving(false);
     }

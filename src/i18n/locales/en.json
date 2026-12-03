@@ -1297,7 +1297,9 @@
     "noTasksMatchFilters": "No tasks match the filters",
     "statusUpdated": "The status is changed",
     "taskUpdated": "The task is saved",
-    "tryAdjustingFilters": "Change or clear the filters to see more."
+    "tryAdjustingFilters": "Change or clear the filters to see more.",
+    "finishBeforeStart": "The finish date is before the start date. Move one of them and save again.",
+    "saveFailed": "The task could not be saved. Try again in a moment."
   },
   "tasksTable": {
     "columns": "Columns",

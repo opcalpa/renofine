@@ -1297,7 +1297,9 @@
     "noTasksMatchFilters": "Inga arbeten passar filtren",
     "statusUpdated": "Statusen är ändrad",
     "taskUpdated": "Arbetet är sparat",
-    "tryAdjustingFilters": "Ändra eller rensa filtren för att se fler."
+    "tryAdjustingFilters": "Ändra eller rensa filtren för att se fler.",
+    "finishBeforeStart": "Slutdatumet ligger före startdatumet. Flytta något av dem och spara igen.",
+    "saveFailed": "Arbetet kunde inte sparas. Försök igen om en stund."
   },
   "tasksTable": {
     "columns": "Kolumner",
