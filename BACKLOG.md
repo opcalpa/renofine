@@ -287,6 +287,35 @@ siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", int
 (4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
 
 ---
+id: measures-everywhere-2026-12-03
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, 3d, objekt, reflektion]
+created: 2026-12-03
+updated: 2026-12-03
+---
+## Varje mått som syns går att dra och skriva, även bänkskivans
+
+- **Action:** en regel för alla saker i alla vyer: ett mått som står i raden eller rubriken har ett grepp där det mäts
+  och skrivs efter ett dubbelklick. Är måttet framräknat (bänkskivans bredd och djup ur skåpen) ändrar draget och siffran
+  det som avgör det (utstick vänster/höger, överhäng fram), och raden säger det.
+- **Goal:** Carl behöver inte be om grepp och skrivbara mått för varje ny sorts sak; bänkskivan görs 1 000 bred genom
+  att dra kanten eller skriva 1 000.
+- **Evidence:** Carl 3 dec (skärmbild): Bänkskiva 800 × 720 × 30 i rubriken, men Mått har bara Tjocklek, Överhäng och
+  Sticker ut; Kopiera/Klistra in gav ingenting (bänkskivan är ingen egen sak, den räknas ur skåpen). Sett i koden:
+  WorktopDetailsPanel, clipboard.ts nämner inte bänkskivan.
+- **Measure:** en blind provare gör bänkskivan 1 000 bred och 650 djup i 3D utan att leta.
+- **Plan B:** bara skrivbara Bredd/Djup i panelen, översatta till utstick och överhäng.
+
+### Öppet för omdömesmodellen
+1. Regeln som mekanism: ett register över varje saks mått (vad det heter, var greppet sitter, vilket kommando det
+   ändrar), så en ny sort får grepp och skrivfält av sig själv, i stället för en komponent per sort.
+2. Bänkskivans kopiering: ska Kopiera på en bänkskiva kopiera skåpen under den, säga att den följer skåpen, eller
+   bli en lös skiva?
+3. Avstånden i 3D (och planens guider) mäts från väggens mittlinje; regeln "insidan" säger att de ska mätas från
+   hörnets insida eller säga vad de är.
+
+---
 id: opening-size-in-3d-2026-12-03
 status: todo
 priority: P2
