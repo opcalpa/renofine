@@ -19,6 +19,8 @@ interface TaskRow {
   task: InvoiceableTask;
   selected: boolean;
   percent: string;
+  /** ROT on this row: from the task, changeable here (as on a quote row). */
+  rot: boolean;
 }
 
 interface CompletedWorkFormProps {
@@ -44,6 +46,7 @@ export function CompletedWorkForm({
           task,
           selected: task.status === "completed",
           percent: task.status === "completed" ? "100" : "0",
+          rot: task.isRotEligible,
         }))
       );
       setLoading(false);
@@ -61,6 +64,10 @@ export function CompletedWorkForm({
       next[idx] = row;
       return next;
     });
+  };
+
+  const toggleRot = (idx: number) => {
+    setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, rot: !r.rot } : r)));
   };
 
   const updatePercent = (idx: number, value: string) => {
@@ -93,7 +100,7 @@ export function CompletedWorkForm({
         taskId: r.task.id,
         percent: parseFloat(r.percent) || 0,
         amount: getLineAmount(r),
-        isRotEligible: r.task.isRotEligible,
+        isRotEligible: r.rot,
       }));
 
     if (selections.length === 0) return;
@@ -201,6 +208,16 @@ export function CompletedWorkForm({
                         ? t("statuses.completed", "Completed")
                         : t("statuses.inProgress", "In progress")}
                     </span>
+                    <label className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Checkbox
+                        checked={row.rot}
+                        onCheckedChange={() => toggleRot(idx)}
+                        disabled={!row.selected}
+                        className="h-3.5 w-3.5"
+                        data-testid={`completed-work-rot-${row.task.id}`}
+                      />
+                      {t("invoiceMethod.rotEligible", "ROT-berättigad")}
+                    </label>
                   </td>
                   <td className="py-2 px-2 text-right whitespace-nowrap">
                     {formatCurrency(row.task.calculatedCost)}

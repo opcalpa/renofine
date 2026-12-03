@@ -610,7 +610,8 @@ export default function CreateQuoteV2() {
                   quantity: 1,
                   unit: "st",
                   unitPrice: total,
-                  isRotEligible: applyRot && (hasLabor || hasSub),
+                  // Work on a fixed price or a budget alone is still work: only a material-only line goes without ROT.
+                  isRotEligible: applyRot && !(hasMat && !hasLabor && !hasSub),
                   roomId: task.room_id || undefined,
                   roomName,
                   source: "fixed",

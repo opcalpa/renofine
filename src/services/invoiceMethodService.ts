@@ -137,7 +137,7 @@ export async function fetchInvoiceableTasks(
   const { data: tasks, error } = await supabase
     .from("tasks")
     .select(
-      `id, title, status, budget, task_cost_type, estimated_hours, hourly_rate, invoiced_amount, invoiced_percent, ${TASK_COSTS_EMBED}`
+      `id, title, status, budget, task_cost_type, estimated_hours, hourly_rate, invoiced_amount, invoiced_percent, rot_eligible, ${TASK_COSTS_EMBED}`
     )
     .eq("project_id", projectId)
     .in("status", ["completed", "in_progress"]);
@@ -168,7 +168,8 @@ export async function fetchInvoiceableTasks(
         invoicedAmount,
         invoicedPercent,
         remainingAmount: Math.max(0, remainingAmount),
-        isRotEligible: false,
+        // The task's own ROT flag; the form lets each row be changed before the invoice is made.
+        isRotEligible: t.rot_eligible === true,
       };
     })
     .filter((t): t is InvoiceableTask => t !== null && t.remainingAmount > 0);

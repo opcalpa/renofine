@@ -15135,7 +15135,7 @@ granskning (kostnadsdata + RLS) och inte behöver granskas om.
 
 ---
 id: completed-work-invoices-can-never-be-rot-eligible
-status: todo
+status: done
 priority: P1
 tags: [bugfix, rot, faktura, nattsvep]
 created: 2026-09-03
@@ -15216,6 +15216,8 @@ blir ROT en sak i stället för tre.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/services/invoiceMethodService.ts:171 isRotEligible: false still hardcoded
 
+### Läge 2026-12-03
+Lagat (kvalitetspasset, renofine-61). `tasks.rot_eligible` finns i databasen (kontrollerat), sammanställningen läser den, och varje rad i Utfört arbete har en egen ROT-ruta som går att ändra innan fakturan skapas. Kortets "kolumnen saknas" stämde inte längre.
 
 ---
 id: nattsvep-2026-09-03-index
@@ -24820,7 +24822,7 @@ Inte byggt (genomlysningen). Profile.tsx:359 avbryter fortfarande när isProfess
 
 ---
 id: nattprov-offertrader-utan-rot
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, offert, rot]
 created: 2026-11-03
@@ -24848,6 +24850,8 @@ befintliga rader i stället).
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). CreateQuoteV2.tsx:613 isRotEligible: applyRot && (hasLabor || hasSub) kvar
 
+### Läge 2026-12-03
+Lagat (kvalitetspasset, renofine-61): en rad med bara fast pris eller budget följer huvudbocken; bara en rad som enbart är material blir utan ROT. Sidoobservationen (effekten med applyRot i beroendena skriver över inskrivna priser) är inte rörd: den kräver ett eget prov i inloggad offert.
 
 ---
 id: nattprov-skickad-forfragan-syns-inte
