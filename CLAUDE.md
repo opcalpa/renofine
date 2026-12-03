@@ -633,4 +633,4 @@ Renofine kör Calles portfölj-loop (full modell: ~/.claude/skills/starta-projek
 2. **Alla förslag → denna BACKLOG.md** (format: /Users/calpa/Developer/PA/BACKLOG_FORMAT.md), aldrig tysta refaktorer.
 3. **Shippa bakom eval-gate** (bygg + klara eval-tröskel → deploy, annars block).
 
-Veckovis Scout+Audit-rutin (cron, måndag morgon) skriver backlog-kort; Calle triagerar i pappens Developer-flik. Agenter FÖRESLÅR alltid, applicerar aldrig auto på prod.
+Scout+Audit-rutinen (`.claude/sil-scout-audit-workflow.js`) körs på begäran, inget schema finns (kontrollerat 2026-12-03), och skriver backlog-kort; Calle triagerar i pappens Developer-flik. Agenter FÖRESLÅR alltid, applicerar aldrig auto på prod.

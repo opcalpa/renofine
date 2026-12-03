@@ -57,6 +57,14 @@ hela sviten bara nattetid (Supabase Nano).
 2. Bestämma hur nattvandraren startar (inget i repot startas av sig självt i dag; SIL Scout/Audit körs bara på begäran).
 3. Bredda `docs/forvantningslistan.md` till appens andra flikar (eget kort när det tas).
 4. Efter två veckor: läs loggarna i båda briefarna mot Measure, behåll eller Plan B.
+
+**Starta:** `/kvalitetsfil` och `/nattvandrare` i en ny Renofine-session (lokala skills i `.claude/skills/`).
+
+**Andra leverantörer (omdömesmodellen 3 dec):** byt inte. Grok Build och Metas Muse Code är terminalagenter som
+Claude Code; autonomin sitter i det agenten når (repo, paxning, testkonton, regler), och det följer inte med.
+Molnkörning när datorn sover finns redan i `/schedule`. Efter två veckor, om vandraren ger fynd: en natt i veckan
+på en annan modell via Codex CLI, för att en annan modell är en andra sorts provare; fynd båda träffar går före i kön.
+Ger den inget eget på tre nätter: sluta.
 ---
 id: photos-blind-review-findings-2026-12-02
 status: todo
