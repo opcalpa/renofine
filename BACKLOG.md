@@ -15476,7 +15476,7 @@ Inte byggt (genomlysningen). src/lib/rot.ts (09-03) has capRot, but quoteService
 
 ---
 id: undo-restores-a-whole-row-snapshot-up-to-48h-later
-status: todo
+status: done
 priority: P2
 tags: [bugfix, renaida, dataforlust, nattsvep]
 created: 2026-09-03
@@ -15559,6 +15559,8 @@ skada, men det är samma antagande överallt: att ingen annan hann emellan.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/services/agent/applyProposals.ts:600-611 still writes the whole before-snapshot matched on id only
 
+### Läge 2026-12-04
+Klart (kvalitetspasset, renofine-61), fixens nivå 1: UndoOp task_fields sparar `after` (det Renaida skrev); Ångra läser raden och återställer bara de fälten, och bara där de fortfarande står som Renaida lämnade dem (`restorableFields`, test i tests/unit/undoTaskFields.test.ts). En op sparad före ändringen (högst 48 h efter deploy) återställer inget hellre än att gissa.
 
 ---
 id: offline-stodet-gar-varken-att-na-eller-se

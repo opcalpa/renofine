@@ -191,7 +191,7 @@ async function applyOne(
       if (error) throw new Error(error.message);
 
       logActivity(projectId, profileId, "renaida_task_update", "task", taskId, prev?.title ?? "", { before: prev, after: changes });
-      return { kind: "task_fields", taskId, before: prev ?? {} };
+      return { kind: "task_fields", taskId, before: prev ?? {}, after: changes as Record<string, unknown> };
     }
 
     case "create_task": {
@@ -597,19 +597,13 @@ export async function undoProposals(undo: UndoOp[], projectId?: string, undoStac
   for (const op of undo) {
     try {
       switch (op.kind) {
-        case "task_fields":
-          await supabase.from("tasks").update({
-            status: op.before.status ?? null,
-            progress: op.before.progress ?? null,
-            title: op.before.title ?? undefined,
-            description: op.before.description ?? null,
-            due_date: op.before.due_date ?? null,
-            start_date: op.before.start_date ?? null,
-            finish_date: op.before.finish_date ?? null,
-            budget: op.before.budget ?? null,
-            priority: op.before.priority ?? null,
-          }).eq("id", op.taskId);
+        case "task_fields": {
+          // Only what Renaida wrote, and only where it still stands: undo offered two days later used to write the
+          // whole snapshot back, over a rename, a reported progress or a date set since (nattsvep).
+          const restore = await taskFieldsToRestore(op);
+          if (Object.keys(restore).length) await supabase.from("tasks").update(restore).eq("id", op.taskId);
           break;
+        }
         case "noop":
           // A merged room wrote nothing, so there is nothing to undo.
           break;
@@ -704,4 +698,31 @@ export async function undoProposals(undo: UndoOp[], projectId?: string, undoStac
       .then(() => {}, () => {});
   }
   return { total: undo.length, reverted, failed };
+}
+
+/**
+ * The fields an undo of a task change may write back: those Renaida wrote (`after`) that still hold its value, each
+ * to what it was before. An op saved before `after` was recorded restores nothing rather than guess.
+ */
+export async function taskFieldsToRestore(op: Extract<UndoOp, { kind: "task_fields" }>): Promise<Record<string, unknown>> {
+  if (!op.after) return {};
+  const keys = Object.keys(op.after);
+  if (!keys.length) return {};
+  const { data } = await supabase.from("tasks").select(keys.join(", ")).eq("id", op.taskId).maybeSingle();
+  if (!data) return {};
+  return restorableFields(op.after, op.before as Record<string, unknown>, data as unknown as Record<string, unknown>);
+}
+
+/** Pure: of the fields written, those still as written, each back to its value before. */
+export function restorableFields(
+  after: Record<string, unknown>,
+  before: Record<string, unknown>,
+  now: Record<string, unknown>,
+): Record<string, unknown> {
+  const same = (a: unknown, b: unknown) => (a ?? null) === (b ?? null) || (a != null && b != null && String(a) === String(b));
+  const out: Record<string, unknown> = {};
+  for (const [key, written] of Object.entries(after)) {
+    if (same(now[key], written)) out[key] = before[key] ?? null;
+  }
+  return out;
 }

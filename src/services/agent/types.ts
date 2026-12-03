@@ -225,7 +225,7 @@ export interface AgentProposal {
 export type UndoOp =
   /** Nothing was written (e.g. a room the person merged into an existing one). */
   | { kind: "noop" }
-  | { kind: "task_fields"; taskId: string; before: { status?: string | null; progress?: number | null; title?: string | null; description?: string | null; due_date?: string | null; start_date?: string | null; finish_date?: string | null; budget?: number | null; priority?: string | null } }
+  | { kind: "task_fields"; taskId: string; before: { status?: string | null; progress?: number | null; title?: string | null; description?: string | null; due_date?: string | null; start_date?: string | null; finish_date?: string | null; budget?: number | null; priority?: string | null }; /** What was written: undo restores only these, and only while they still hold. */ after?: Record<string, unknown> }
   | { kind: "delete_task"; taskId: string }
   | { kind: "delete_room"; roomId: string }
   | { kind: "delete_purchase"; purchaseOrderId: string; materialId: string }
