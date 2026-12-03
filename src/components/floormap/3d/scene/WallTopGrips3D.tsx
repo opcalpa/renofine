@@ -12,13 +12,16 @@
  * the camera. One drag is one undo step.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import { execute } from '../../editor/core/commands';
+import { useFloorMapStore } from '../../store';
+import { roomsBesideWall, type WallSideKey } from '../../editor/geometry/wallSides';
+import { wallLengthReadout, wallLengthText } from '../../editor/geometry/wallLengthReadout';
 import { beginGesture, endGesture } from '../../editor/core/executor';
 import { getWallGeometry } from '../utils/geometryBuilder';
 import { heightAlong, heightText, topEdge, wallTopOf, type WallEnd, type WallTop } from '../../editor/geometry/wallTop';
@@ -73,11 +76,22 @@ export function WallTopGrips3D({ wall, walls, portal }: Props) {
   const gl = useThree((s) => s.gl);
   const [corner, setCorner] = useState<WallEnd | null>(null);
   const [active, setActive] = useState<{ grip: Grip; mm: number } | null>(null);
-  const [typing, setTyping] = useState(false);
   useEffect(() => {
     setCorner(null);
-    setTyping(false);
   }, [wall.id]);
+
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const inside = useFloorMapStore((s) => s.projectSettings.dimensionReference) === 'inside';
+  const length3d = useMemo(() => {
+    const stored = shapes.find((s) => s.id === wall.id);
+    if (!stored) return null;
+    const readout = wallLengthReadout(shapes, stored, inside ? 'inside' : 'centre', null);
+    if (!readout) return null;
+    const beside = roomsBesideWall(stored, shapes, stored.planId ?? null);
+    const face: WallSideKey | null = inside ? (beside.front ? 'front' : beside.back ? 'back' : null) : null;
+    const mm = readout.kind === 'twoRooms' ? readout.sides[0].mm : readout.mm;
+    return { mm, face, title: wallLengthText(readout, t) };
+  }, [shapes, wall.id, inside, t]);
 
   const g = getWallGeometry(wall);
   const top = wallTopOf(wall);
@@ -277,42 +291,41 @@ export function WallTopGrips3D({ wall, walls, portal }: Props) {
                 </button>
               ))}
               {cornerKind(corner) === 'round' && (
-                <span className="px-2 tabular-nums text-gray-500">r {fmt(corner === 'start' ? top.startRadius : top.endRadius)}</span>
+                <RowMeasure
+                  testId="3d-wall-radius"
+                  label={t('floormap.wallTop.radius', 'Radie')}
+                  mm={corner === 'start' ? top.startRadius : top.endRadius}
+                  title={t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet')}
+                  onCommit={(mm) => execute('wall.setTop', { id: wall.id, top: corner === 'start' ? { startRadius: mm } : { endRadius: mm } })}
+                />
               )}
             </>
           ) : (
             <>
               <span className="px-2 text-[11px] text-gray-500">{t('floormap.wallTop.wall', 'Vägg')}</span>
-              {typing ? (
-                <input
-                  data-testid="3d-wall-height-input"
-                  autoFocus
-                  defaultValue={Math.round(Math.max(top.start, top.end))}
-                  inputMode="numeric"
-                  className="w-20 rounded-md border border-gray-300 px-2 py-0.5 tabular-nums"
-                  onKeyDown={(e) => {
-                    e.stopPropagation();
-                    if (e.key === 'Escape') setTyping(false);
-                    if (e.key === 'Enter') {
-                      const mm = parseInt(e.currentTarget.value, 10);
-                      if (Number.isFinite(mm) && mm >= 100) execute('wall.setHeight', { ids: [wall.id], heightMM: mm });
-                      setTyping(false);
-                    }
-                  }}
-                  onBlur={() => setTyping(false)}
+              {length3d && (
+                <RowMeasure
+                  testId="3d-wall-length"
+                  label={t('wallLengthButton.label', 'Längd')}
+                  mm={length3d.mm}
+                  title={length3d.title}
+                  onCommit={(mm) => execute('wall.typeLength', { id: wall.id, lengthMM: mm, ...(length3d.face ? { face: length3d.face } : {}) })}
                 />
-              ) : (
-                <button
-                  type="button"
-                  data-testid="3d-wall-height"
-                  title={t('floormap.wallTop.typeHeight', 'Dubbelklicka för att skriva höjden')}
-                  className="rounded-md bg-gray-100 px-2.5 py-1 tabular-nums"
-                  onDoubleClick={() => setTyping(true)}
-                >
-                  {t('floormap.wallTop.height', 'Höjd {{value}}', { value: fmt(Math.max(top.start, top.end)) })}
-                </button>
               )}
-              <span className="px-2 text-[11px] text-gray-400">{t('floormap.wallTop.cornerHint', 'klicka ett övre hörn för dess form')}</span>
+              <RowMeasure
+                testId="3d-wall-thickness"
+                label={t('wallDetails.thickness', 'Tjocklek')}
+                mm={wall.thicknessMM ?? 150}
+                title={t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet')}
+                onCommit={(mm) => mm >= 20 && execute('wall.setThickness', { ids: [wall.id], thicknessMM: mm })}
+              />
+              <RowMeasure
+                testId="3d-wall-height"
+                label={t('objectDetails.height', 'Höjd')}
+                mm={Math.max(top.start, top.end)}
+                title={t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet')}
+                onCommit={(mm) => mm >= 100 && execute('wall.setHeight', { ids: [wall.id], heightMM: mm })}
+              />
             </>
           )}
         </div>
@@ -344,5 +357,40 @@ export function WallTopHover({ wall, portal }: { wall: FloorMapShape; portal: Re
         </div>
       </Html>
     </>
+  );
+}
+
+/** A measure in the row: "Höjd 1 200", typed after a double-click (Enter keeps it, Esc lets go). */
+function RowMeasure({ label, mm, title, testId, onCommit }: { label: string; mm: number; title: string; testId: string; onCommit: (mm: number) => void }) {
+  const [typing, setTyping] = useState(false);
+  if (typing) {
+    return (
+      <span className="flex items-center gap-1 px-1">
+        <span className="text-gray-500">{label}</span>
+        <input
+          data-testid={`${testId}-input`}
+          autoFocus
+          defaultValue={Math.round(mm)}
+          inputMode="numeric"
+          onFocus={(e) => e.currentTarget.select()}
+          className="w-16 rounded-md border border-gray-300 px-1.5 py-0.5 text-right tabular-nums"
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key === 'Escape') setTyping(false);
+            if (e.key === 'Enter') {
+              const v = parseInt(e.currentTarget.value, 10);
+              if (Number.isFinite(v) && v >= 0 && v !== Math.round(mm)) onCommit(v);
+              setTyping(false);
+            }
+          }}
+          onBlur={() => setTyping(false)}
+        />
+      </span>
+    );
+  }
+  return (
+    <button type="button" data-testid={testId} title={title} className="rounded-md px-2 py-1 tabular-nums hover:bg-gray-100" onDoubleClick={() => setTyping(true)}>
+      <span className="text-gray-500">{label}</span> {fmt(mm)}
+    </button>
   );
 }

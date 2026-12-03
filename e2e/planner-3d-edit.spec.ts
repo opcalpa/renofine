@@ -110,7 +110,9 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
     await page.mouse.click(box.x + front.x, box.y + front.y);
     await expect.poll(() => call(page, 'selectedIds'), { timeout: 2000 }).toEqual([base1]);
   }).toPass({ timeout: 30000 });
-  await expect(page.getByTestId('3d-selection-name')).toHaveText('Underskåp');
+  // The name, and under it the measures every sized thing has in 3D (Carl 3 dec: "bredd och alla justerbara dimensioner").
+  await expect(page.getByTestId('3d-selection-name')).toContainText('Underskåp');
+  await expect(page.getByTestId('3d-selection-size')).toContainText(' × ');
   for (const edge of ['left', 'right', 'front', 'top']) await expect(page.getByTestId(`3d-grip-${edge}`)).toBeVisible();
   await expect(page.getByTestId('3d-grip-back')).toHaveCount(0);
   await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(1);

@@ -67,7 +67,6 @@ import { shapeBounds } from '../editor/geometry/bounds';
 import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
-import { hasTypedSize } from '../editor/ObjectSizeFields';
 import { keepClear } from '../editor/objects/objectClearance';
 import { SnapFaces3D } from './scene/SnapFaces3D';
 import { isStairSpec, stairLayout, stairRail, stairSolids } from '../objectLibrary/grammar/stairRules';
@@ -613,7 +612,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mo
           words={gripWords}
           lift={!liesOnFloor(singleShape)}
           turn={!!getObjectDef(singleShape)?.wallBehavior.canRotate}
-          sized={hasTypedSize(singleShape)}
+          sized={isSizedObject(singleShape)}
         />
       )}
       {/* A shelf in its compartment: the openings over and under it, face to face (Carl 1 dec). */}

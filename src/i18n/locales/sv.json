@@ -3483,14 +3483,13 @@
       "radiusGrip": "Dra för att runda hörnet",
       "corner": "Hörnet",
       "wall": "Vägg",
-      "typeHeight": "Dubbelklicka för att skriva höjden",
-      "height": "Höjd {{value}}",
-      "cornerHint": "klicka ett övre hörn för dess form",
       "top": "Överkant",
       "startHeight": "Höjd vid början",
       "endHeight": "Höjd vid slutet",
       "startRadius": "Rundat hörn vid början",
-      "endRadius": "Rundat hörn vid slutet"
+      "endRadius": "Rundat hörn vid slutet",
+      "radius": "Radie",
+      "typeMeasure": "Dubbelklicka för att skriva måttet"
     },
     "wallDraw3d": {
       "hint": "Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Skriv en längd och tryck Enter för exakt mått. Esc avslutar."

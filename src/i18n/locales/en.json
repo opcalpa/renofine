@@ -4144,14 +4144,13 @@
       "radiusGrip": "Drag to round the corner",
       "corner": "Corner",
       "wall": "Wall",
-      "typeHeight": "Double-click to type the height",
-      "height": "Height {{value}}",
-      "cornerHint": "click a top corner for its shape",
       "top": "Top",
       "startHeight": "Height at the start",
       "endHeight": "Height at the end",
       "startRadius": "Rounded corner at the start",
-      "endRadius": "Rounded corner at the end"
+      "endRadius": "Rounded corner at the end",
+      "radius": "Radius",
+      "typeMeasure": "Double-click to type the measure"
     },
     "wallDraw3d": {
       "hint": "Click where the wall starts and where it ends, on a wall or on the floor. Type a length and press Enter for an exact size. Esc finishes."

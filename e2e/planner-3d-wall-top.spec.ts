@@ -49,7 +49,14 @@ test('3D: halvväggen sänks, hörnet rundas och lutas, ett drag är ett Ångra'
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-wall-grip-height')).toBeVisible({ timeout: 60000 });
   const row = page.getByTestId('3d-wall-row');
+  // The wall's measures, as the plan's row has them: length, thickness, height.
   await expect(row).toContainText('Höjd 2 400');
+  await expect(page.getByTestId('3d-wall-length')).toContainText('Längd');
+  await page.getByTestId('3d-wall-thickness').dblclick();
+  await page.getByTestId('3d-wall-thickness-input').fill('100');
+  await page.getByTestId('3d-wall-thickness-input').press('Enter');
+  await expect(page.getByTestId('3d-wall-thickness')).toContainText('100');
+  if (process.env.SHOTS) await page.getByTestId('3d-wall-row').screenshot({ path: `${process.env.SHOTS}/vagg-rad.png` });
 
   // The height, typed: a double-click on it.
   await page.getByTestId('3d-wall-height').dblclick();
@@ -80,6 +87,12 @@ test('3D: halvväggen sänks, hörnet rundas och lutas, ett drag är ett Ångra'
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
   await expect.poll(async () => (await wallOf(page, stub)).wallTop?.startMM ?? 1200).toBe(1200);
   expect((await wallOf(page, stub)).wallTop?.endRadiusMM).toBe(400);
+
+  // The radius typed in the row: a double-click on it.
+  await page.getByTestId('3d-wall-radius').dblclick();
+  await page.getByTestId('3d-wall-radius-input').fill('250');
+  await page.getByTestId('3d-wall-radius-input').press('Enter');
+  await expect.poll(async () => (await wallOf(page, stub)).wallTop?.endRadiusMM).toBe(250);
 
   // Spetsigt takes the corner back to sharp: a straight wall stores no top.
   await expect(row).toContainText('Hörnet');
