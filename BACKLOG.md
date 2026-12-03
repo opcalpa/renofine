@@ -983,6 +983,9 @@ utsida (rotation 180, perpendicularOffset 50), ut i korridoren. Den andra spegel
 Att rätta: en sak på väggen från väggvyn tar bibliotekets djup (spegel 30 mm), aldrig en planrutas; den hängs på
 rummets sida av väggen. Kolla var plan- och väggvyobjekt slås ihop (sök fixtureKind + placedInElevation).
 
+### Läge 2026-12-04
+Delvis (kvalitetspasset, renofine-61): djupet lagat. `takeOver` i importMerge.ts tar inte med den gamla sakens customDepthMM/customWidthMM/footprint/fixtureKind/origin när sorten byts, så en spegel som landar på planens handfatsruta får bibliotekets djup (test i importMerge.test.ts). Kvar: att den hängdes på väggens utsida (rotation 180, perpendicularOffset 50) kommer ur väggvyns hostAt i ElevationImportDialog, inte ur sammanslagningen; behöver provas på Carls ritning. Spegeln som redan står fel rättas för hand.
+
 ---
 id: room-menus-review-2026-11-27
 status: todo

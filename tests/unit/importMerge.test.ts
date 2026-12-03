@@ -109,3 +109,15 @@ test('imports are listed newest first, with their name, time, shapes and zones',
   assert.deepEqual(list[0].zoneRooms, ['r1']);
   assert.ok(list[1].at instanceof Date);
 });
+
+test("a wall view's mirror landing on the plan's basin box takes nothing of the box's size or kind (Rum 4, 27 nov)", () => {
+  const basin = onWall('b1', 0, 600, 0, 'plumbing_basin', 'plumbing');
+  basin.metadata = { ...basin.metadata, customDepthMM: 450, fixtureKind: 'basin', origin: { kind: 'plan' } };
+  const mirror = onWall('m', 0, 600, 0, 'plumbing_mirror', 'plumbing');
+  const { update } = landOnWall([mirror], [basin]);
+  assert.equal(update.length, 1);
+  const meta = update[0].updates.metadata as Record<string, unknown>;
+  assert.equal(meta.customDepthMM, undefined);
+  assert.equal(meta.fixtureKind, undefined);
+  assert.equal(meta.productUrl, 'kept');
+});

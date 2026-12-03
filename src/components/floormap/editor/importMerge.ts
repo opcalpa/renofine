@@ -66,7 +66,13 @@ const hung = (s: FloorMapShape) => (s.wallRelative?.elevationBottom ?? 0) >= HUN
 /** The incoming object as an update of the one already there: the drawing's size and sort, the user's own data kept. */
 function takeOver(existing: FloorMapShape, incoming: FloorMapShape): Partial<FloorMapShape> {
   const { id: _id, ...rest } = incoming;
-  return { ...rest, roomId: existing.roomId ?? incoming.roomId, metadata: { ...existing.metadata, ...incoming.metadata } };
+  const kept = { ...existing.metadata };
+  // A different kind takes nothing of the old one's size or kind: a plan's basin box (450 deep, fixtureKind basin)
+  // that a wall view's mirror landed on drew a 450 mm mirror (Rum 4, 27 nov). The mirror has the library's depth.
+  if (existing.metadata?.unifiedObjectId !== incoming.metadata?.unifiedObjectId) {
+    for (const key of ['customDepthMM', 'customWidthMM', 'footprint', 'fixtureKind', 'origin']) delete kept[key];
+  }
+  return { ...rest, roomId: existing.roomId ?? incoming.roomId, metadata: { ...kept, ...incoming.metadata } };
 }
 
 /** Wall-hosted objects (a wall view's cabinets): same wall, same tier, overlapping ≥ half along the wall. */
