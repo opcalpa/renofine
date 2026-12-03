@@ -10491,7 +10491,9 @@
     "gapBelowLine": "below {{mm}} mm",
     "gapAboveLine": "above {{mm}} mm",
     "gapsHintVertical": "Seen from the front, surface to surface: Above from the top up to what is over it, Below from the underside down to what is under it or the floor. Type a measure and the object moves there.",
-    "fromFloorUnderside": "Underside from floor"
+    "fromFloorUnderside": "Underside from floor",
+    "typeSearch": "Search another kind, e.g. dishwasher",
+    "typeNone": "No kind by that name"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

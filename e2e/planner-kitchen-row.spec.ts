@@ -79,6 +79,12 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
   await page.mouse.dblclick(midOnPage.x, midOnPage.y);
   await expect(page.getByTestId('object-details-panel')).toBeVisible();
   await page.getByTestId('row-object-type-toggle').click();
+  // Only the cabinet's own group shows; the bathroom's sorts are found by searching (Carl 3 dec).
+  await expect(page.getByTestId('object-type-plumbing_toilet')).toHaveCount(0);
+  await page.getByTestId('object-type-search').fill('toa');
+  await expect(page.getByTestId('object-type-plumbing_toilet')).toBeVisible();
+  await expect(page.getByTestId('object-type-dishwasher')).toHaveCount(0);
+  await page.getByTestId('object-type-search').fill('');
   await page.getByTestId('object-type-dishwasher').click();
   await expect.poll(async () => (await meta(page, ids[1])).unifiedObjectId).toBe('dishwasher');
   const dw = await meta(page, ids[1]);

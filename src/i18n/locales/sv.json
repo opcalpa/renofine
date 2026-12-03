@@ -10491,7 +10491,9 @@
     "gapBelowLine": "under {{mm}} mm",
     "gapAboveLine": "över {{mm}} mm",
     "gapsHintVertical": "Sett framifrån, från yta till yta: Över från överkanten till det ovanför, Under från underkanten till det under eller golvet. Skriv ett mått så flyttas objektet dit.",
-    "fromFloorUnderside": "Underkant från golv"
+    "fromFloorUnderside": "Underkant från golv",
+    "typeSearch": "Sök annan sort, t.ex. diskmaskin",
+    "typeNone": "Ingen sort heter så"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",
