@@ -20,6 +20,7 @@ import { isGlassWall } from '../utils/wallGlass';
 import { useLookCloser } from './controls/lookCloser';
 import { faceRoomAt, planPointAt } from './wallFace';
 import { openingGhost } from './utils/openingGhost';
+import { planWalls } from './utils/openingFace';
 
 const ITEM_CLASS =
   'flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
@@ -84,7 +85,7 @@ export function WallMenu3D({ menu, onClose }: { menu: WallMenuAt; onClose: () =>
 
   // Where the right-click was, in steps of 50 from the wall's start, as the tool sets it (dom 3 dec § 1.1).
   const insertAt = (kind: 'door' | 'window') => {
-    const ghost = openingGhost(wall, kind, menu.t);
+    const ghost = openingGhost(wall, kind, menu.t, false, { side: menu.side, walls: planWalls(wall) });
     if (!ghost) return;
     const placed = execute('opening.add', { wallId: wall.id, t: ghost.t, kind });
     if (placed) useFloorMapStore.getState().setSelectedShapeIds([placed.id]);

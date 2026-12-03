@@ -53,6 +53,7 @@ import { useOpeningMove } from './hooks/useOpeningMove';
 import { WallDraw3D } from './scene/WallDraw3D';
 import { OpeningPlace3D } from './scene/OpeningPlace3D';
 import { openingGhost, type OpeningKind } from './utils/openingGhost';
+import { planWalls } from './utils/openingFace';
 import { planCeilingMM } from '../editor/geometry/wallHeight';
 import { ShelfGaps3D } from './scene/ShelfGaps3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
@@ -152,7 +153,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening
   const placeOpening = (sceneWall: FloorMapShape, side: 'front' | 'back', t: number, free: boolean) => {
     const wall = planWall(sceneWall.id);
     if (!placingOpening || !wall) return;
-    const ghost = openingGhost(wall, placingOpening, t, free);
+    const ghost = openingGhost(wall, placingOpening, t, free, { side, walls: planWalls(wall) });
     if (!ghost) return;
     const placed = execute('opening.add', {
       wallId: wall.id,
@@ -699,7 +700,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening
       {placingOpening && openingAt && (() => {
         const wall = walls.find((w) => w.id === openingAt.wallId);
         const stored = wall ? planWall(wall.id) : undefined;
-        const ghost = stored ? openingGhost(stored, placingOpening, openingAt.t, openingAt.free) : null;
+        const ghost = stored ? openingGhost(stored, placingOpening, openingAt.t, openingAt.free, { side: openingAt.side, walls: planWalls(stored) }) : null;
         return wall && ghost ? <OpeningPlace3D wall={wall} ghost={ghost} portal={overlay} /> : null;
       })()}
       {selectedOpening && !drawingWall && !readOnly && !placingId && mode === 'orbit' && !isolated && (

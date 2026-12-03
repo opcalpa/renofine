@@ -13,11 +13,11 @@ import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import {
   findNearestWall,
-  openingCornerGuides,
   openingPlacement,
   OPENING_DEFAULT_WIDTH_MM,
   wallFrame,
 } from '../geometry/openingGeometry';
+import { openingFaceGuides, planFaceOf } from '../geometry/openingResize';
 import { useEditorUiStore } from '../state/uiStore';
 import { takesNoOpenings } from '../../utils/wallKind';
 
@@ -58,7 +58,7 @@ export class OpeningTool extends BaseTool {
       .getState()
       .setOpeningGhost(placement ? { rect: placement.rect, valid: true } : null);
     // Live corner distances while aiming, same readout as when sliding
-    useEditorUiStore.getState().setSnapFeedback([], openingCornerGuides(ghost, hit.wall));
+    useEditorUiStore.getState().setSnapFeedback([], openingFaceGuides(ghost, hit.wall, planFaceOf(hit.wall, store.shapes, store.currentPlanId, e.world)));
   }
 
   onPointerDown(e: ToolPointerEvent): void {

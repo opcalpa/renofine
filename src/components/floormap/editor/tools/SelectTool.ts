@@ -20,8 +20,7 @@ import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
 import { wallSideOf } from '../geometry/wallSides';
-import { openingCornerGuides } from '../geometry/openingGeometry';
-import { resizeOpeningFromEnd } from '../geometry/openingResize';
+import { openingFaceGuides, planFaceOf, resizeOpeningFromEnd } from '../geometry/openingResize';
 import i18n from '@/i18n/config';
 import { toast } from 'sonner';
 import { releaseRoomShape } from '../roomShapeRelease';
@@ -727,12 +726,12 @@ export class SelectTool extends BaseTool {
   /** Corner-distance readout while a single opening slides along its wall. */
   private updateOpeningGuides(ids: string[]): void {
     if (ids.length !== 1) return;
-    const shapes = useFloorMapStore.getState().shapes;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
     const opening = shapes.find((s) => s.id === ids[0]);
     if (opening?.type !== 'opening' || !opening.parentWallId) return;
     const wall = shapes.find((s) => s.id === opening.parentWallId);
     if (!wall) return;
-    useEditorUiStore.getState().setSnapFeedback([], openingCornerGuides(opening, wall));
+    useEditorUiStore.getState().setSnapFeedback([], openingFaceGuides(opening, wall, planFaceOf(wall, shapes, currentPlanId)));
   }
 
   onPointerUp(e: ToolPointerEvent): void {

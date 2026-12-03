@@ -8,7 +8,7 @@
 import type { FloorMapShape } from '../../types';
 import { worldToMm, mmToWorld } from '../../editor/core/units';
 import { OPENING_DEFAULT_WIDTH_MM, clampPosition, openingHeights, wallFrame } from '../../editor/geometry/openingGeometry';
-import { openingGaps, slideOpeningTo } from '../../editor/geometry/openingResize';
+import { openingGaps, slideOpeningTo, type OpeningFace } from '../../editor/geometry/openingResize';
 
 export type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
 
@@ -24,7 +24,7 @@ export interface OpeningGhost {
   rightMM: number;
 }
 
-export function openingGhost(wall: FloorMapShape, kind: OpeningKind, t: number, free = false): OpeningGhost | null {
+export function openingGhost(wall: FloorMapShape, kind: OpeningKind, t: number, free = false, face?: OpeningFace): OpeningGhost | null {
   const frame = wallFrame(wall);
   if (!frame) return null;
   const widthMM = Math.round(Math.min(OPENING_DEFAULT_WIDTH_MM[kind] ?? 900, worldToMm(frame.length)));
@@ -37,16 +37,17 @@ export function openingGhost(wall: FloorMapShape, kind: OpeningKind, t: number, 
     coordinates: { x1: 0, y1: 0, x2: 0, y2: 0 },
     metadata: { widthMM },
   };
-  const rough = openingGaps(probe, wall);
+  const rough = openingGaps(probe, wall, face);
   if (!rough) return null;
-  const stepped = slideOpeningTo(probe, wall, rough.startMM, free) ?? probe.positionOnWall!;
+  const stepped = slideOpeningTo(probe, wall, rough.startMM, free, face) ?? probe.positionOnWall!;
   const placed = { ...probe, positionOnWall: stepped };
-  const gaps = openingGaps(placed, wall);
-  if (!gaps) return null;
+  const gaps = openingGaps(placed, wall, face);
+  const whole = openingGaps(placed, wall);
+  if (!gaps || !whole) return null;
   const { heightMM, sillMM } = openingHeights(placed);
   return {
     t: stepped,
-    startMM: gaps.startMM,
+    startMM: whole.startMM,
     widthMM: gaps.widthMM,
     bottomMM: sillMM,
     heightMM,

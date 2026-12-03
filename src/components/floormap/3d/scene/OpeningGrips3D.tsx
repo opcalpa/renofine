@@ -26,6 +26,7 @@ import { worldPerMm } from '../../editor/core/units';
 import { useFloorMapStore } from '../../store';
 import { goesToCeiling, hasSill, openingCeilingMM, openingHeights } from '../../editor/geometry/openingGeometry';
 import { openingGaps, resizeOpeningFromEnd, slideOpeningTo } from '../../editor/geometry/openingResize';
+import { faceSeenBy } from '../utils/openingFace';
 import { openingLabel } from '../../editor/layersTree/homeTree';
 import type { ResolvedOpening } from '../utils/sceneModel';
 import { sceneGesture, swallowClick } from './clickSlop';
@@ -162,10 +163,12 @@ export function OpeningGrips3D({ resolved, portal }: Props) {
     </Html>
   );
   const mid = (bottom + top) / 2;
-  const gaps = openingGaps(opening, wall);
+  // Read on the face you look at, from its inside corner (dom 3 dec § 2.4).
+  const face = faceSeenBy(wall, camera);
+  const gaps = openingGaps(opening, wall, face);
   const slideTo = (startGapMM: number) => {
     const now = fresh();
-    const t = now ? slideOpeningTo(now.opening, now.wall, startGapMM, true) : null;
+    const t = now ? slideOpeningTo(now.opening, now.wall, startGapMM, true, face) : null;
     if (now && t !== null) execute('shape.update', { id: now.opening.id, updates: { positionOnWall: t } });
   };
   // The gap lines run at the opening's middle height, from the wall's end to its side.

@@ -11,6 +11,7 @@ import { useFloorMapStore } from '../../store';
 import { execute } from '../../editor/core/commands';
 import { beginGesture, endGesture } from '../../editor/core/executor';
 import { openingGaps, slideOpeningTo } from '../../editor/geometry/openingResize';
+import { faceSeenBy } from '../utils/openingFace';
 import type { ResolvedOpening } from '../utils/sceneModel';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 
@@ -25,7 +26,8 @@ export function useOpeningMove(readOnly: boolean) {
       const shapes = useFloorMapStore.getState().shapes;
       const opening = shapes.find((s) => s.id === resolved.id);
       const wall = opening?.parentWallId ? shapes.find((s) => s.id === opening.parentWallId) : undefined;
-      const gaps = opening && wall ? openingGaps(opening, wall) : null;
+      const face = wall ? faceSeenBy(wall, camera) : undefined;
+      const gaps = opening && wall ? openingGaps(opening, wall, face) : null;
       if (!opening || !wall || !gaps) return;
       e.stopPropagation();
 
@@ -61,7 +63,7 @@ export function useOpeningMove(readOnly: boolean) {
         const delta = alongAt(ev);
         const now = useFloorMapStore.getState().shapes.find((s) => s.id === resolved.id);
         if (delta === null || !now) return;
-        const t = slideOpeningTo(now, wall, gaps.startMM + delta, ev.metaKey || ev.ctrlKey);
+        const t = slideOpeningTo(now, wall, gaps.startMM + delta, ev.metaKey || ev.ctrlKey, face);
         if (t !== null && Math.abs(t - (now.positionOnWall ?? 0.5)) > 1e-6) {
           execute('shape.update', { id: now.id, updates: { positionOnWall: t } });
         }

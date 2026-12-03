@@ -93,11 +93,12 @@ test('3D: ett klick i öppningens kant tar öppningen, den dras till taket och t
   await page.mouse.up();
   await expect.poll(async () => (await stored()).positionOnWall!).toBeGreaterThan(before + 0.01);
 
-  // The gap to the wall's start, typed: 300 from the end of a 6 000 wall, the opening 1 200 wide.
+  // The gap to the wall's start, typed: 300 from the inside corner (dom 3 dec § 2.4), what a tape measure reads. The
+  // walls are 120 thick, so the opening sits 360 from the centre line's end of the 6 000 wall.
   await page.getByTestId('3d-opening-gap-start').dblclick();
   await page.getByTestId('3d-opening-gap-start-input').fill('300');
   await page.getByTestId('3d-opening-gap-start-input').press('Enter');
-  await expect.poll(async () => Math.round((await stored()).positionOnWall! * 6000 - 600)).toBe(300);
+  await expect.poll(async () => Math.round((await stored()).positionOnWall! * 6000 - 600)).toBe(360);
   await expect(page.getByTestId('3d-opening-gap-start')).toContainText('300');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/oppning-flyttad.png` });
   expect(errors).toEqual([]);

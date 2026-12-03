@@ -59,9 +59,10 @@ test('3D: Öppning → Dörr i raden, dörren syns på väggen med avstånden, e
   const gaps = page.getByTestId('3d-opening-place-gaps');
   await expect(gaps).toBeVisible();
   await expect(gaps).toContainText('890');
-  // The three numbers add up to the wall (6 000 mm): the door is measured on the plan's wall, not the scene's copy.
+  // The three numbers add up to the wall's inside (6 000 between centre lines, less two half walls of 60): the door is
+  // measured on the plan's wall, not the scene's copy, and from the inside corners (dom 3 dec § 2.4).
   const parts = ((await gaps.textContent()) ?? '').replace(/\s/g, '').match(/\d+/g)!.map(Number);
-  expect(parts.reduce((a, b) => a + b, 0)).toBe(6000);
+  expect(parts.reduce((a, b) => a + b, 0)).toBe(5880);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dorr-pa-vaggen.png` });
 
   await page.mouse.click(canvas.x + p.x, canvas.y + p.y);

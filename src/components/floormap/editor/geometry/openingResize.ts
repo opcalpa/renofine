@@ -4,9 +4,11 @@
  * or with Shift the middle stays and both ends move alike.
  */
 
-import { FloorMapShape } from '../../types';
-import { worldToMm } from '../core/units';
+import type { FloorMapShape, LineCoordinates } from '../../types';
+import { formatWorldAsMm, mmToWorld, worldToMm } from '../core/units';
 import { openingPlacement, wallFrame } from './openingGeometry';
+import { faceEnds } from './faceLength';
+import { roomsBesideWall, type WallSideKey } from './wallSides';
 
 interface Point {
   x: number;
@@ -51,24 +53,100 @@ export function resizeOpeningFromEnd(
 }
 
 /** The gaps from the wall's ends to the opening's sides, mm along the wall (as the plan's guides measure them). */
-export function openingGaps(opening: FloorMapShape, wall: FloorMapShape): { startMM: number; endMM: number; widthMM: number; lengthMM: number } | null {
+/**
+ * The wall free on each side of an opening, mm. Without `face`, from the centre line's ends; with it, from the ends of
+ * that face (its inside where a corner stands: what a tape measure reads, dom 3 dec § 2.4). `insetMM` is where the face
+ * starts, measured in from the centre line's start; `lengthMM` is the face's length.
+ */
+export function openingGaps(
+  opening: FloorMapShape,
+  wall: FloorMapShape,
+  face?: OpeningFace
+): { startMM: number; endMM: number; widthMM: number; lengthMM: number; insetMM: number } | null {
   const frame = wallFrame(wall);
   const placement = openingPlacement(opening, wall);
   if (!frame || !placement) return null;
   const lengthMM = worldToMm(frame.length);
   const widthMM = worldToMm(placement.widthWorld);
   const centre = worldToMm(Math.hypot(placement.center.x - frame.a.x, placement.center.y - frame.a.y));
-  return { startMM: centre - widthMM / 2, endMM: lengthMM - centre - widthMM / 2, widthMM, lengthMM };
+  const inset = face ? faceInsetsMm(wall, face) : { a: 0, b: 0 };
+  return {
+    startMM: centre - widthMM / 2 - inset.a,
+    endMM: lengthMM - centre - widthMM / 2 - inset.b,
+    widthMM,
+    lengthMM: lengthMM - inset.a - inset.b,
+    insetMM: inset.a,
+  };
+}
+
+/** The face an opening's gaps are read on: its side, and the plan's walls that make its corners. */
+export interface OpeningFace {
+  side: WallSideKey;
+  walls: FloorMapShape[];
+}
+
+/** How far in from the centre line's ends the face starts and stops, mm (inside a corner; 0 at a free end). */
+function faceInsetsMm(wall: FloorMapShape, face: OpeningFace): { a: number; b: number } {
+  const c = wall.coordinates as LineCoordinates | undefined;
+  if (typeof c?.x1 !== 'number') return { a: 0, b: 0 };
+  const ends = faceEnds({ ids: [wall.id], a: { x: c.x1, y: c.y1 }, b: { x: c.x2, y: c.y2 } }, face.walls)[face.side];
+  // Outside a corner the face runs past the end, where no opening can go: the gap is still read from the end.
+  return { a: Math.max(0, worldToMm(ends.a)), b: Math.max(0, worldToMm(ends.b)) };
+}
+
+/** The side of a wall a point looks at it from (plan world units): the face the user sees. */
+export function sideSeenFrom(wall: FloorMapShape, point: { x: number; y: number }): WallSideKey {
+  const c = wall.coordinates as LineCoordinates;
+  const ux = c.x2 - c.x1;
+  const uy = c.y2 - c.y1;
+  return (point.x - c.x1) * -uy + (point.y - c.y1) * ux >= 0 ? 'front' : 'back';
 }
 
 /**
  * An opening slid along its wall so its start side is `startGapMM` from the wall's start: in steps of 50 mm unless
  * free, never past either end. Returns the new positionOnWall.
  */
-export function slideOpeningTo(opening: FloorMapShape, wall: FloorMapShape, startGapMM: number, free: boolean): number | null {
-  const gaps = openingGaps(opening, wall);
-  if (!gaps || gaps.lengthMM <= 0) return null;
+export function slideOpeningTo(opening: FloorMapShape, wall: FloorMapShape, startGapMM: number, free: boolean, face?: OpeningFace): number | null {
+  const gaps = openingGaps(opening, wall, face);
+  const whole = openingGaps(opening, wall);
+  if (!gaps || !whole || whole.lengthMM <= 0) return null;
   const stepped = free ? startGapMM : Math.round(startGapMM / STEP_MM) * STEP_MM;
-  const gap = Math.max(0, Math.min(gaps.lengthMM - gaps.widthMM, stepped));
-  return (gap + gaps.widthMM / 2) / gaps.lengthMM;
+  const gap = Math.max(0, Math.min(Math.max(0, gaps.lengthMM - gaps.widthMM), stepped));
+  return (gap + gaps.insetMM + gaps.widthMM / 2) / whole.lengthMM;
+}
+
+/**
+ * The face an opening's gaps are read on in the plan (dom 3 dec § 2.4): the side a room lies on, as the wall's length
+ * in the row; with rooms on both sides or none, the side the pointer is on.
+ */
+export function planFaceOf(
+  wall: FloorMapShape,
+  shapes: FloorMapShape[],
+  planId: string | null,
+  pointer?: { x: number; y: number }
+): OpeningFace {
+  const walls = shapes.filter((s) => s.type === 'wall' && (!wall.planId || !s.planId || s.planId === wall.planId));
+  const beside = roomsBesideWall(wall, shapes, planId);
+  const side: WallSideKey =
+    beside.front && !beside.back ? 'front' : beside.back && !beside.front ? 'back' : pointer ? sideSeenFrom(wall, pointer) : 'front';
+  return { side, walls };
+}
+
+/** The plan's guides from the face's inside corners to the opening's edges, with the gap written on each. */
+export function openingFaceGuides(
+  opening: Pick<FloorMapShape, 'positionOnWall' | 'metadata'>,
+  wall: FloorMapShape,
+  face: OpeningFace
+): { from: { x: number; y: number }; to: { x: number; y: number }; distanceLabel: string }[] {
+  const placement = openingPlacement(opening, wall);
+  const gaps = openingGaps(opening as FloorMapShape, wall, face);
+  if (!placement || !gaps) return [];
+  const { frame, edgeStart, edgeEnd } = placement;
+  const u = { x: (frame.b.x - frame.a.x) / frame.length, y: (frame.b.y - frame.a.y) / frame.length };
+  const along = (p: { x: number; y: number }, mm: number) => ({ x: p.x + u.x * mmToWorld(mm), y: p.y + u.y * mmToWorld(mm) });
+  const endInset = gaps.lengthMM + gaps.insetMM;
+  return [
+    { from: along(frame.a, gaps.insetMM), to: edgeStart, distanceLabel: formatWorldAsMm(mmToWorld(gaps.startMM)) },
+    { from: edgeEnd, to: along(frame.a, endInset), distanceLabel: formatWorldAsMm(mmToWorld(gaps.endMM)) },
+  ];
 }
