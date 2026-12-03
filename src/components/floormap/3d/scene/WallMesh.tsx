@@ -6,7 +6,7 @@
  * on that side.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import type { FloorMapShape } from '../../types';
@@ -17,6 +17,7 @@ import { CUT_HEIGHT_MM } from '../utils/cutaway';
 import { isGlassWall } from '../../utils/wallGlass';
 import { bendSurfaces, toLocal, type WallBend } from '../utils/wallBends';
 import { DEMOLISH_INK_3D, ghostMaterial } from '../utils/phase3d';
+import { hasShapedTop, heightAlong, topEdge, wallTopOf } from '../../editor/geometry/wallTop';
 
 interface WallMeshProps {
   wall: FloorMapShape;
@@ -31,7 +32,12 @@ interface WallMeshProps {
   onDoubleClick?: () => void;
   /** A right-click: the face, where along it, the spot in the scene and on the screen. */
   onContextMenu?: (side: 'front' | 'back', t: number, at: THREE.Vector3, clientX: number, clientY: number) => void;
+  /** The pointer came over the wall's top, or left it (hover shows the top with its height). */
+  onTopHover?: (over: boolean) => void;
 }
+
+/** The pointer this close under the top is on the top, mm. */
+const TOP_HOVER_MM = 200;
 
 /** The face and the place along the wall (0 at its start) under a pointer event. */
 function faceAt(e: ThreeEvent<MouseEvent>, length: number): { side: 'front' | 'back'; t: number } {
@@ -53,7 +59,8 @@ type Look = Pick<WallRun, 'frontBand' | 'backBand'> & { frontColor?: string; bac
 const SELECTED_COLOR = '#64B5F6';
 const NICHE_SHADE = '#cfcac2';
 
-export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick, onContextMenu }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick, onContextMenu, onTopHover }: WallMeshProps) {
+  const overTop = useRef(false);
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
   const backColor = renderData?.backColor;
@@ -132,6 +139,8 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
 
   if (!geometry) return null;
   const { length, height, thickness, centerX, centerZ, angle } = geometry;
+  // A sloping or rounded top (beslut 3 dec): each piece is cut to the top's line.
+  const edge = !glass && hasShapedTop(wall) ? topEdge(wallTopOf(wall), length) : null;
   const solid = renderData?.pieces ?? [{ start: 0, end: length, bottom: 0, top: height }];
   const basePieces = cut
     ? solid.filter((p) => p.bottom < CUT_HEIGHT_MM).map((p) => ({ ...p, top: Math.min(p.top, CUT_HEIGHT_MM) }))
@@ -188,6 +197,19 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
       // A wall in front catches the press as it catches the click: a cabinet behind it is not grabbed
       // and dragged (våg 4). The camera's own drag listens on the canvas and still turns.
       onPointerDown={(e) => e.stopPropagation()}
+      onPointerMove={onTopHover ? (e) => {
+        const local = e.eventObject.worldToLocal(e.point.clone());
+        const topY = edge ? heightAlong(edge, local.x + length / 2) : height;
+        const over = !cut && local.y > topY - TOP_HOVER_MM;
+        if (over !== overTop.current) {
+          overTop.current = over;
+          onTopHover(over);
+        }
+      } : undefined}
+      onPointerOut={onTopHover ? () => {
+        if (overTop.current) onTopHover(false);
+        overTop.current = false;
+      } : undefined}
       onClick={(e) => {
         e.stopPropagation();
         if (wasDrag(e)) return;
@@ -207,7 +229,17 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
         onContextMenu(f.side, f.t, e.point.clone(), e.nativeEvent.clientX, e.nativeEvent.clientY);
       }}
     >
-      {pieces.map((piece) => (
+      {pieces.map((piece) => edge && piece.top > Math.min(...edge.map((p) => p[1])) ? (
+        <ProfiledPiece
+          key={`${piece.start}-${piece.end}-${piece.bottom}`}
+          piece={piece}
+          edge={edge}
+          length={length}
+          depth={piece.thickness ?? thickness}
+          materials={materialFor(piece)}
+          shadows={!demolish}
+        />
+      ) : (
         <mesh
           key={`${piece.start}-${piece.end}-${piece.bottom}`}
           position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, piece.offset ?? 0]}
@@ -240,6 +272,49 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
       )}
     </group>
   );
+}
+
+/**
+ * A piece of a wall whose top slopes or rounds: the piece's rectangle cut by the top's line, stood up through the
+ * wall. Faces as the box's: the front (+z) and back (−z) in their colours, the cut edges in the edge tone.
+ */
+function ProfiledPiece({
+  piece,
+  edge,
+  length,
+  depth,
+  materials,
+  shadows,
+}: {
+  piece: { start: number; end: number; bottom: number; top: number; offset?: number };
+  edge: [number, number][];
+  length: number;
+  depth: number;
+  materials: THREE.Material[];
+  shadows: boolean;
+}) {
+  const geometry = useMemo(() => {
+    const xs = [piece.start, ...edge.map((p) => p[0]).filter((x) => x > piece.start && x < piece.end), piece.end];
+    const shape = new THREE.Shape();
+    shape.moveTo(piece.start - length / 2, piece.bottom);
+    shape.lineTo(piece.end - length / 2, piece.bottom);
+    for (let i = xs.length - 1; i >= 0; i--) {
+      const y = Math.max(piece.bottom, Math.min(piece.top, heightAlong(edge, xs[i])));
+      shape.lineTo(xs[i] - length / 2, y);
+    }
+    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 });
+    g.translate(0, 0, -depth / 2 + (piece.offset ?? 0));
+    // The lid group holds the back cap (z = 0) then the front cap (z = depth), in equal halves.
+    const [lids, sides] = g.groups;
+    const half = lids.count / 2;
+    g.clearGroups();
+    g.addGroup(lids.start, half, 0);
+    g.addGroup(lids.start + half, half, 1);
+    if (sides) g.addGroup(sides.start, sides.count, 2);
+    return g;
+  }, [piece.start, piece.end, piece.bottom, piece.top, piece.offset, edge, length, depth]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh geometry={geometry} material={[materials[5], materials[4], materials[2]]} castShadow={shadows} receiveShadow />;
 }
 
 /** One wall's half of a rounded corner, between two heights: its two face arcs stood up, with caps. */

@@ -20,6 +20,7 @@ import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { mergeWalls, straightOnFrom } from '../geometry/wallMerge';
 import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn, wallsDragged } from '../geometry/wallStretch';
 import { thicknessShift } from '../geometry/wallThickness';
+import { wallTopFields, wallTopOf, type WallTop } from '../geometry/wallTop';
 import { faceToCentreMm } from '../geometry/faceLength';
 import { RESCALE_MAX, RESCALE_MIN, rescalePatches } from './planRescale';
 import {
@@ -777,15 +778,41 @@ export const commands = {
 
   /**
    * Set wall height (mm) on one or more walls — one undo step. Drives the
-   * elevation/wall view. Clamped to a sane 500–6000 mm range.
+   * elevation/wall view. Clamped to 100–6000 mm (a low half wall or a kerb is still a wall).
    */
   'wall.setHeight'(params: { ids: string[]; heightMM: number }): void {
     const ids = new Set(params.ids);
-    const heightMM = Math.round(Math.max(500, Math.min(params.heightMM, 6000)));
+    const heightMM = Math.round(Math.max(100, Math.min(params.heightMM, 6000)));
     const patches: Patch[] = getShapes()
       .filter((s) => ids.has(s.id) && isWall(s) && s.heightMM !== heightMM)
-      .map((s) => makeUpdatePatch(s, { heightMM }));
+      .map((s) => {
+        if (!s.wallTop) return makeUpdatePatch(s, { heightMM });
+        // A shaped top moves as one: the highest point goes to the new height, the slope and the corners keep.
+        const top = wallTopOf(s);
+        const d = heightMM - Math.max(top.start, top.end);
+        return makeUpdatePatch(s, wallTopFields({ ...top, start: Math.max(100, top.start + d), end: Math.max(100, top.end + d) }));
+      });
     if (patches.length) commit('Ändra vägghöjd', patches);
+  },
+
+  /**
+   * Shape a wall's top (omdömesmodellen 3 dec): the height at either end (a slope) and the radius of either top
+   * corner. Heights are kept 100–6000 mm; a straight result stores no top at all. One undo step.
+   */
+  'wall.setTop'(params: { id: string; top: Partial<WallTop>; label?: string }): void {
+    const wall = getShapes().find((s) => s.id === params.id && isWall(s));
+    if (!wall) return;
+    const now = wallTopOf(wall);
+    const clampH = (v: number) => Math.max(100, Math.min(6000, v));
+    const next: WallTop = {
+      start: clampH(params.top.start ?? now.start),
+      end: clampH(params.top.end ?? now.end),
+      startRadius: Math.max(0, params.top.startRadius ?? now.startRadius),
+      endRadius: Math.max(0, params.top.endRadius ?? now.endRadius),
+    };
+    const fields = wallTopFields(next);
+    if (fields.heightMM === wall.heightMM && JSON.stringify(fields.wallTop) === JSON.stringify(wall.wallTop)) return;
+    commit(params.label ?? 'Ändra väggens överkant', [makeUpdatePatch(wall, fields)]);
   },
 
   /**

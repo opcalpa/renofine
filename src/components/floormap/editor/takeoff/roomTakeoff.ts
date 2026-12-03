@@ -16,6 +16,7 @@
  * not counted to buy. Both are counted on their own, as rivning.
  */
 
+import { areaUnder, hasShapedTop, topEdge, wallTopOf } from '../geometry/wallTop';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import type { ObjectCategory } from '../../objectLibrary/types';
 import { wallFrame, openingHeights } from '../geometry/openingGeometry';
@@ -241,7 +242,9 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     const lengthMm = face.toMm - face.fromMm;
     if (goes(face.wall)) {
       // The wall goes, its doors with it: rivning, not a face of the finished room.
-      let goneMm2 = lengthMm * heightMm;
+      let goneMm2 = hasShapedTop(face.wall)
+        ? areaUnder(topEdge(wallTopOf(face.wall), worldToMm(wallFrame(face.wall)!.length)), face.fromMm, face.toMm)
+        : lengthMm * heightMm;
       for (const o of faceOpenings(face, openings, points)) {
         if ((o.openingKind ?? 'door') !== 'niche') goneMm2 -= ((o.metadata?.widthMM as number | undefined) ?? 900) * Math.min(openingHeights(o).heightMM, heightMm);
         demolishedOpenings.add(o.id);
@@ -271,7 +274,10 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
         openingCounts[kind] = (openingCounts[kind] ?? 0) + 1;
       }
     }
-    const grossMm2 = lengthMm * heightMm;
+    // A sloping or rounded top: the area under its line (beslut 3 dec), not length × height.
+    const grossMm2 = hasShapedTop(face.wall)
+      ? areaUnder(topEdge(wallTopOf(face.wall), wallLengthMm), face.fromMm, face.toMm)
+      : lengthMm * heightMm;
     const hidden = faceHidden(face, objects, points, heightMm);
     const hiddenMm2 = Math.min(hidden.mm2, grossMm2 - openingsMm2);
     skirtingBehindMm += Math.min(hidden.skirtingMm, lengthMm);

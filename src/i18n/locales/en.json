@@ -4133,6 +4133,28 @@
       "roomColour": "Same as the rest of the room",
       "details": "Wall details",
       "lookCloser": "Look closer (move the view here)"
+    },
+    "wallTop": {
+      "undoCorner": "Wall corner",
+      "sharp": "Sharp",
+      "round": "Rounded",
+      "slope": "Sloping",
+      "heightGrip": "Drag to change the height",
+      "cornerGrip": "Drag down to slope the top, click for the corner's shape",
+      "radiusGrip": "Drag to round the corner",
+      "corner": "Corner",
+      "wall": "Wall",
+      "typeHeight": "Double-click to type the height",
+      "height": "Height {{value}}",
+      "cornerHint": "click a top corner for its shape",
+      "top": "Top",
+      "startHeight": "Height at the start",
+      "endHeight": "Height at the end",
+      "startRadius": "Rounded corner at the start",
+      "endRadius": "Rounded corner at the end"
+    },
+    "wallDraw3d": {
+      "hint": "Click where the wall starts and where it ends, on a wall or on the floor. Type a length and press Enter for an exact size. Esc finishes."
     }
   },
   "canvas": {

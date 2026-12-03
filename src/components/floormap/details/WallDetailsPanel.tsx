@@ -8,6 +8,7 @@
  * repaint from the same fields.
  */
 
+import { hasShapedTop, heightText, wallTopOf } from '../editor/geometry/wallTop';
 import { useEffect, useRef, useState } from 'react';
 import { BelongsToRow } from './BelongsToRow';
 import { useTranslation } from 'react-i18next';
@@ -217,7 +218,11 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           <Row
             id="wall-size"
             label={t('objectDetails.size', 'Mått')}
-            value={`${(wall.thicknessMM ?? 150).toLocaleString('sv-SE')} × ${(wall.heightMM ?? 2400).toLocaleString('sv-SE')} mm`}
+            value={
+              hasShapedTop(wall)
+                ? `${(wall.thicknessMM ?? 150).toLocaleString('sv-SE')} mm · ${heightText(wallTopOf(wall))}`
+                : `${(wall.thicknessMM ?? 150).toLocaleString('sv-SE')} × ${(wall.heightMM ?? 2400).toLocaleString('sv-SE')} mm`
+            }
             open={openId === 'wall-size'}
             onToggle={toggle}
           >
@@ -241,6 +246,28 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                   offerHeight();
                 }}
               />
+            </div>
+            {/* The top: a height at each end (sloping) and a radius in each top corner, also dragged in 3D (beslut 3 dec). */}
+            <p className="mb-1.5 mt-3 text-[11px] font-medium uppercase tracking-wide text-gray-400">{t('floormap.wallTop.top', 'Överkant')}</p>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+              {(
+                [
+                  ['start', 'floormap.wallTop.startHeight', 'Höjd vid början', 100],
+                  ['end', 'floormap.wallTop.endHeight', 'Höjd vid slutet', 100],
+                  ['startRadius', 'floormap.wallTop.startRadius', 'Rundat hörn vid början', 0],
+                  ['endRadius', 'floormap.wallTop.endRadius', 'Rundat hörn vid slutet', 0],
+                ] as const
+              ).map(([key, labelKey, fallback, min]) => (
+                <MmField
+                  key={key}
+                  label={t(labelKey, fallback)}
+                  value={Math.round(wallTopOf(wall)[key])}
+                  min={min}
+                  disabled={disabled}
+                  testId={`wall-details-top-${key}`}
+                  onCommit={(mm) => execute('wall.setTop', { id: wall.id, top: { [key]: mm } })}
+                />
+              ))}
             </div>
             {offer?.anchor === 'height' && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           </Row>

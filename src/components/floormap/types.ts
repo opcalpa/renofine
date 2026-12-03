@@ -194,6 +194,8 @@ export interface FloorMapShape {
   coordinates: LineCoordinates | RectangleCoordinates | CircleCoordinates | PolygonCoordinates | SymbolCoordinates | TextCoordinates | BezierCoordinates;
   heightMM?: number; // Wall height for elevation/3D view (for walls/lines)
   thicknessMM?: number; // Wall thickness (for walls/lines)
+  /** A wall's top when it is not straight: the height at each end and the radius of each top corner (editor/geometry/wallTop.ts). heightMM stays the highest point. */
+  wallTop?: { startMM?: number; endMM?: number; startRadiusMM?: number; endRadiusMM?: number };
   /** Per-face finish of a wall (kitchen side tiled, hall side painted); see editor/geometry/wallSides.ts. */
   sides?: { front?: WallSideFinish; back?: WallSideFinish };
 

@@ -6,6 +6,7 @@
  * highlight plus endpoint handles (dragged via junction.move upstream).
  */
 
+import { hasShapedTop, heightText, wallTopOf } from '../geometry/wallTop';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Line, Circle, Rect, Text, Group, Shape } from 'react-konva';
@@ -534,12 +535,13 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           const fallback = getAdminDefaults().wallHeightMM;
           const ceiling = planCeilingMM(shapes, planId, fallback);
           return drawnWalls.map((wall) => {
-            if (isBoundary(wall) || wall.hidden || gapUnderCeilingMM(wall, ceiling, fallback) === null) return null;
+            // A shaped top (sloping, rounded) always says its heights: the plan cannot show it otherwise.
+            if (isBoundary(wall) || wall.hidden || (gapUnderCeilingMM(wall, ceiling, fallback) === null && !hasShapedTop(wall))) return null;
             const c = wall.coordinates as LineCoordinates;
             if (Math.hypot(c.x2 - c.x1, c.y2 - c.y1) * zoom < 40) return null;
             let angle = (Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI;
             if (angle > 90 || angle < -90) angle += 180;
-            const text = `h ${(wall.heightMM ?? fallback).toLocaleString('sv-SE')}`;
+            const text = heightText(wallTopOf({ ...wall, heightMM: wall.heightMM ?? fallback }));
             const width = text.length * 5.2;
             return (
               <Text

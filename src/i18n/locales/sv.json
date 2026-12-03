@@ -3472,6 +3472,28 @@
       "roomColour": "Samma som resten av rummet",
       "details": "Väggdetaljer",
       "lookCloser": "Titta närmare (flytta vyn hit)"
+    },
+    "wallTop": {
+      "undoCorner": "Väggens hörn",
+      "sharp": "Spetsigt",
+      "round": "Rundat",
+      "slope": "Lutande",
+      "heightGrip": "Dra för att ändra höjden",
+      "cornerGrip": "Dra ner för att luta överkanten, klicka för hörnets form",
+      "radiusGrip": "Dra för att runda hörnet",
+      "corner": "Hörnet",
+      "wall": "Vägg",
+      "typeHeight": "Dubbelklicka för att skriva höjden",
+      "height": "Höjd {{value}}",
+      "cornerHint": "klicka ett övre hörn för dess form",
+      "top": "Överkant",
+      "startHeight": "Höjd vid början",
+      "endHeight": "Höjd vid slutet",
+      "startRadius": "Rundat hörn vid början",
+      "endRadius": "Rundat hörn vid slutet"
+    },
+    "wallDraw3d": {
+      "hint": "Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Skriv en längd och tryck Enter för exakt mått. Esc avslutar."
     }
   },
   "canvas": {

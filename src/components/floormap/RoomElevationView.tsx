@@ -21,6 +21,7 @@
  * - Works correctly for L-shaped and complex room shapes
  */
 
+import { ElevationWallTop } from './elevation/ElevationWallTop';
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { useRoomItemsByShape } from './hooks/useRoomItemsByShape';
 import { isShapeInstalled } from './utils/installStatus';
@@ -2455,6 +2456,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   onDblTap={currentSegment.wall ? openWallDetails : undefined}
                   name="elevation-wall-face"
                 />
+                {visualization.hasWall && (
+                  <ElevationWallTop edge={currentSegment.edge} walls={currentSegment.walls} frame={visualization} pixelsPerMm={pixelsPerMm} background="#f3f4f6" zoom={zoom} />
+                )}
                 {visualization.hasWall && isGlassWall(currentSegment?.wall) && (
                   <GlassFace x={visualization.wallX} y={visualization.wallY} width={visualization.wallWidth} height={visualization.wallHeight} zoom={zoom} />
                 )}

@@ -1,7 +1,8 @@
 /**
  * The view is an angle, not a tool (beslut-fable-2026-11-30 § 4, view-parity-plan-wall-3d-2026-11-30): the plan's
- * rail stands in 3D and in the wall view too. Vägg and Rum there take you to the plan with the tool in hand, a line
- * says why with the way back, and Esc puts the tool down without changing the view. Objekt stays where you are.
+ * rail stands in 3D and in the wall view too. Rum there takes you to the plan with the tool in hand, a line says why
+ * with the way back, and Esc puts the tool down without changing the view. Objekt stays where you are, and since
+ * beslut 3 dec so does Vägg in 3D: it draws on the floor there (e2e/planner-3d-wall-top.spec.ts).
  */
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
@@ -32,7 +33,7 @@ async function room(page: Page) {
   return c;
 }
 
-test('Vägg i 3D tar dig till planen med verktyget i handen, och tillbaka', async ({ page }) => {
+test('Vägg ritar i 3D, Rum i 3D tar dig till planen med verktyget i handen, och tillbaka', async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -50,11 +51,18 @@ test('Vägg i 3D tar dig till planen med verktyget i handen, och tillbaka', asyn
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('editor-v2-canvas')).toHaveCount(0);
 
+  // Vägg stays in 3D: it draws on the floor, and Esc puts it down.
   await page.getByTestId('tool-wall').click();
+  await expect(page.getByTestId('3d-wall-draw-hint')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('3d-wall-draw-hint')).toBeHidden();
+  await expect(page.getByTestId('editor-v2-canvas')).toHaveCount(0);
+
+  await page.getByTestId('tool-room').click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible();
-  await expect.poll(() => tool(page)).toBe('wall');
+  await expect.poll(() => tool(page)).toBe('room');
   const bar = page.getByTestId('plan-return-bar');
-  await expect(bar).toContainText('Väggar ritas uppifrån');
+  await expect(bar).toContainText('Rum ritas uppifrån');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rail-plan-bar.png` });
   // Esc puts the tool down and stays on the plan; the way back stays until the next click.
   await page.keyboard.press('Escape');

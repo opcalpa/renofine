@@ -142,6 +142,8 @@ export interface RailHere {
   objects: { active: boolean; selectedId?: string; viewMode: 'floorplan' | 'elevation'; onPick: (def: UnifiedObjectDefinition) => void };
   openings?: { items: { key: string; label: string }[]; active: string | null; onPick: (key: string) => void };
   measure?: { active: boolean; onToggle: () => void };
+  /** The wall tool drawn in this view (3D, beslut 3 dec); left out, Vägg takes you to the plan. */
+  wall?: { active: boolean; onToggle: () => void };
   text?: { active: boolean; onToggle: () => void };
   /** A view's own extra after Text (the wall view's chains). */
   extra?: React.ReactNode;
@@ -227,12 +229,12 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
       </RailButton>
 
       <RailButton
-        active={onPlan('wall')}
+        active={here?.wall ? here.wall.active : onPlan('wall')}
         label={t('floormap.tools.wall', 'Vägg')}
         shortcut="W"
         hint={t('floormap.tools.wallHint', 'Klicka punkt för punkt. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.')}
-        note={toPlanNote}
-        onClick={() => pick('wall', 'wall')}
+        note={here?.wall ? undefined : toPlanNote}
+        onClick={() => (here?.wall ? here.wall.onToggle() : pick('wall', 'wall'))}
         testId="tool-wall"
       >
         <PenLine className="h-5 w-5" />

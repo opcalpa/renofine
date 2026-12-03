@@ -46,6 +46,9 @@ import { getObjectDef, isUnifiedObjectShape, liesOnFloor, objectPlacement } from
 import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
+import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
+import { WallDraw3D } from './scene/WallDraw3D';
+import { planCeilingMM } from '../editor/geometry/wallHeight';
 import { ShelfGaps3D } from './scene/ShelfGaps3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
@@ -90,6 +93,9 @@ type ViewMode = 'orbit' | 'walk';
 
 interface SceneContentProps {
   planId: string | null;
+  /** The wall tool in hand in 3D (beslut 3 dec): a wall is drawn on the floor. */
+  drawingWall?: boolean;
+  onWallDrawn?: () => void;
   fitRequest: number;
   mode: ViewMode;
   readOnly: boolean;
@@ -119,13 +125,15 @@ const COLLAPSE_DELAY_MS = 300;
 /** A second click on a wall within this, ms, is a double-click: it puts the selection back. */
 const DOUBLE_CLICK_MS = 500;
 
-function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
+function SceneContent({ planId, drawingWall = false, onWallDrawn, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
   const { selectedShapeId, selectShape } = useSelectionSync();
   const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
   const startDrag = useObjectDrag(readOnly);
+  /** The wall whose top the pointer is over (hover shows the top with its height). */
+  const [topHover, setTopHover] = useState<string | null>(null);
   /** What was selected before a wall's click, so the double-click that follows can put it back. */
   const wallClick = useRef<{ before: string[]; at: number } | null>(null);
   const collapse = useRef<number | null>(null);
@@ -176,6 +184,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
     onMenu(x, y);
   }, [onMenu]);
 
+  const selectedWall = selectedIds.length === 1 ? walls.find((w) => w.id === selectedIds[0]) ?? null : null;
+  const hoveredWall = topHover ? walls.find((w) => w.id === topHover) ?? null : null;
   // The one selected object gets its name and, when it may change, its grips.
   const shapes = useFloorMapStore((s) => s.shapes);
   // Instruktioner (Visning): each object's written note, anchored at its middle.
@@ -372,6 +382,11 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       /** Where the orbit camera looks (mm). */
       target: () => targetRef.current.toArray(),
       selected: () => useFloorMapStore.getState().selectedShapeId,
+      /** A wall's height and shaped top as stored (the plan's debug hook is gone while 3D shows). */
+      wallTop: (id: string) => {
+        const w = useFloorMapStore.getState().shapes.find((s) => s.id === id);
+        return w ? { heightMM: w.heightMM, wallTop: w.wallTop } : null;
+      },
       /** Vägg → 3D: the wall the camera was stood in front of. */
       focusWall: () => focusWallId,
       selectedIds: () => useFloorMapStore.getState().selectedShapeIds,
@@ -512,6 +527,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           isSelected={wall.id === selectedShapeId}
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
+          onTopHover={readOnly || mode !== 'orbit' ? undefined : (over) => setTopHover((h) => (over ? wall.id : h === wall.id ? null : h))}
           onClick={(side) => {
             useWallFace3D.getState().set({ wallId: wall.id, side });
             // A double-click's second click keeps what the first one found selected.
@@ -621,6 +637,20 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
         ) : null;
       })()}
 
+      {/* A selected wall is shaped where you see it: height, sloping or rounded top (beslut 3 dec). */}
+      {drawingWall && onWallDrawn && !readOnly && mode === 'orbit' && (
+        <WallDraw3D
+          walls={walls}
+          heightMM={planCeilingMM(shapes, planId, DEFAULT_WALL_HEIGHT_MM)}
+          portal={overlay}
+          onDone={onWallDrawn}
+        />
+      )}
+      {selectedWall && !drawingWall && !readOnly && !placingId && mode === 'orbit' && !isolated && (
+        <WallTopGrips3D key={selectedWall.id} wall={selectedWall} walls={walls} portal={overlay} />
+      )}
+      {hoveredWall && hoveredWall.id !== selectedWall?.id && !isolated && <WallTopHover wall={hoveredWall} portal={overlay} />}
+
       <SnapFaces3D />
       {/* Täcksidor on the free ends of the kitchen runs, as the wall view draws them */}
       <EndPanelMeshes objects={objects} planId={planId} />
@@ -678,6 +708,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const [mode, setMode] = useState<ViewMode>('orbit');
   const [ready, setReady] = useState(false);
   const [placingId, setPlacingId] = useState<string | null>(null);
+  const [drawingWall, setDrawingWall] = useState(false);
+  const wallDrawn = useCallback(() => setDrawingWall(false), []);
   // Set from the Visa menu in the top bar (or the bare scene's own button): one place per setting.
   const showCeiling = useEditorUiStore((s) => s.showCeiling3d);
   // The room menu's requests, taken once: the store is cleared, so the next 3D opens as usual.
@@ -826,6 +858,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         <Suspense fallback={null}>
           <SceneContent
             planId={currentPlanId}
+            drawingWall={drawingWall}
+            onWallDrawn={wallDrawn}
             fitRequest={fitRequest}
             mode={mode}
             readOnly={isReadOnly}
@@ -862,6 +896,11 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
       )}
 
       <SurfaceInspector3D planId={currentPlanId} />
+      {drawingWall && (
+        <div data-testid="3d-wall-draw-hint" className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-gray-900/85 px-3 py-1.5 text-[12px] text-white">
+          {t('floormap.wallDraw3d.hint', 'Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.')}
+        </div>
+      )}
 
       {/* The plan's rail, here too (vyn är en vinkel): Objekt places in 3D, Vägg and Rum take you to the plan. */}
       {!isReadOnly && !bare && (
@@ -869,9 +908,28 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
           projectId={projectId}
           here={{
             from: () => ({ view: '3d', roomId: roomInView3d() }),
-            selectActive: !placingId,
-            onSelect: () => setPlacingId(null),
-            objects: { active: !!placingId, selectedId: placingId ?? undefined, viewMode: 'floorplan', onPick: (def) => setPlacingId(def.id) },
+            selectActive: !placingId && !drawingWall,
+            onSelect: () => {
+              setPlacingId(null);
+              setDrawingWall(false);
+            },
+            objects: {
+              active: !!placingId,
+              selectedId: placingId ?? undefined,
+              viewMode: 'floorplan',
+              onPick: (def) => {
+                setDrawingWall(false);
+                setPlacingId(def.id);
+              },
+            },
+            wall: {
+              active: drawingWall,
+              onToggle: () => {
+                setPlacingId(null);
+                setMode('orbit');
+                setDrawingWall((on) => !on);
+              },
+            },
           }}
         />
       )}
