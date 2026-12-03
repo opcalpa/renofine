@@ -79,5 +79,31 @@ test('3D: Öppning → Dörr i raden, dörren syns på väggen med avstånden, e
   await expect.poll(async () => (await openings()).filter((o) => o.openingKind === 'window').length).toBe(1);
   await expect(page.getByTestId('3d-opening-row')).toContainText('Fönster');
 
+  // The plan's keys (dom 3 dec § 1.2): Esc lets go of the selection first, D puts a door in hand, Esc lets go of it,
+  // Shift-click adds the wall to the window, Delete takes both, ⌘A selects everything the view shows.
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene: { selectedIds: () => string[] } }).__rf3dScene.selectedIds())).toEqual([]);
+  await page.keyboard.press('d');
+  await expect(page.getByTestId('3d-opening-place-hint')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('3d-opening-place-hint')).toHaveCount(0);
+
+  const win = (await openings()).find((o) => o.openingKind === 'window')!;
+  const w = await page.evaluate(({ x, z }) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(x, 1400, z), { x: c.x / 0.1 + 1500, z: (c.y - 200) / 0.1 + 70 });
+  await page.mouse.click(canvas.x + w.x, canvas.y + w.y);
+  const side = await page.evaluate(({ x, z }) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(x, 1000, z), { x: c.x / 0.1 + 3000 - 70, z: c.y / 0.1 });
+  await page.keyboard.down('Shift');
+  await page.mouse.click(canvas.x + side.x, canvas.y + side.y);
+  await page.keyboard.up('Shift');
+  const selected = () => page.evaluate(() => (window as unknown as { __rf3dScene: { selectedIds: () => string[] } }).__rf3dScene.selectedIds());
+  await expect.poll(async () => (await selected()).length).toBe(2);
+  expect(await selected()).toContain(win.id);
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await openings()).some((o) => o.id === win.id)).toBe(false);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.counts().walls)).toBe(3);
+
+  await page.keyboard.press('Meta+a');
+  await expect.poll(async () => (await selected()).length).toBe(4);
+
   expect(errors).toEqual([]);
 });

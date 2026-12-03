@@ -18,7 +18,8 @@ interface OpeningMeshProps {
   isSelected?: boolean;
   /** A press on the selected opening slides it along its wall (useOpeningMove). */
   onPointerDown?: (e: ThreeEvent<PointerEvent>) => void;
-  onClick?: () => void;
+  /** A click; true when Shift was held (adds to the selection). */
+  onClick?: (adding: boolean) => void;
   /** Öppningsdetaljer, as a double-click opens Detaljer in every view. */
   onDoubleClick?: () => void;
   /** Fasning shown and the opening is torn out. */
@@ -101,7 +102,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
         onPointerDown={onPointerDown}
         onClick={(e) => {
           e.stopPropagation();
-          if (!wasDrag(e)) onClick?.();
+          if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey);
         }}
         onDoubleClick={(e) => {
           e.stopPropagation();
@@ -147,7 +148,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
       onPointerDown={onPointerDown}
       onClick={(e) => {
         e.stopPropagation();
-        if (!wasDrag(e)) onClick?.();
+        if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey);
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();

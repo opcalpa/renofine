@@ -31,8 +31,10 @@ glöms i den ena. Lagas menyn en gång försvinner fyra rader, och nästa menyva
    sätter den, och den står markerad med sina grepp. Samma steg om 50 och samma regler som flytten (aldrig bredare
    än väggen, Innerfönster av sig självt). Öppningen får samtidigt planens meny på högerklick och ⋯, med Typ och
    Vänd i raden. Först, för att hallen i Measure inte går utan den.
-2. **Tangenterna som i planen.** Delete tar det som är markerat: möbel, öppning, vägg. Esc släpper det innersta
-   först: det man håller på att ställa ut eller rita, sedan markeringen, sist möbelvyn. Shift-klick lägger till
+2. **Tangenterna som i planen.** Delete tar det som är markerat: möbel, öppning, vägg. Esc släpper en sak i taget:
+   det man håller på att ställa ut eller rita, sedan möbelvyn, sist markeringen. (Rättat samma natt: möbelvyn före
+   markeringen, för att raden säger "Visa rummet igen (Esc)" och möbeln nästan alltid är markerad där. Ett tryck
+   ska hålla det löftet, och markeringen står kvar.) Shift-klick lägger till
    väggar och öppningar i markeringen, inte bara möbler. ⌘A markerar allt som syns. R vrider 90°, F vänder en
    dörr, O öppnar biblioteket, bara i vridläget (kontrollera att gå-läget inte använder samma tangenter).
 3. **En meny, skriven en gång.** Menyns rader per sorts sak (vägg, öppning, möbel, golv) beskrivs på ett ställe

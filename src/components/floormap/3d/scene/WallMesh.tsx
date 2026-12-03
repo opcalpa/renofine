@@ -28,7 +28,7 @@ interface WallMeshProps {
   /** Fasning shown and the wall is torn out: a see-through ghost with its edges inked. */
   demolish?: boolean;
   /** The face the click landed on (front is the wall's local +z, the plan's normal side) and where along it, 0–1. */
-  onClick?: (side: 'front' | 'back', t: number) => void;
+  onClick?: (side: 'front' | 'back', t: number, adding: boolean) => void;
   onDoubleClick?: () => void;
   /** A right-click: the face, where along it, the spot in the scene and on the screen. */
   onContextMenu?: (side: 'front' | 'back', t: number, at: THREE.Vector3, clientX: number, clientY: number) => void;
@@ -224,7 +224,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
         e.stopPropagation();
         if (wasDrag(e)) return;
         const f = faceAt(e, length);
-        onClick?.(f.side, f.t);
+        onClick?.(f.side, f.t, e.nativeEvent.shiftKey);
       }}
       // Not prevented: the camera centres on the spot, as a double-click does in two of three references.
       onDoubleClick={(e) => {

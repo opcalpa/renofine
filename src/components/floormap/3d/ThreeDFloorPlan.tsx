@@ -41,6 +41,7 @@ import { mmToWorld } from '../editor/core/units';
 import { furnitureSolids } from '../objectLibrary/grammar/furnitureRules';
 import { redo, undo } from '../editor/core/executor';
 import { execute } from '../editor/core/commands';
+import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { copySelection, cutSelection, pasteClipboard } from '../editor/core/clipboard';
 import { getObjectDef, isUnifiedObjectShape, liesOnFloor, objectPlacement } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
@@ -562,15 +563,19 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening
           key={wall.id}
           wall={wall}
           renderData={wallRenderData.get(wall.id)}
-          isSelected={wall.id === selectedShapeId}
+          isSelected={selectedIds.includes(wall.id)}
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
           onTopHover={readOnly || mode !== 'orbit' ? undefined : (over) => setTopHover((h) => (over ? wall.id : h === wall.id ? null : h))}
           onFaceMove={placingOpening && !readOnly ? (side, t, free) => setOpeningAt({ wallId: wall.id, side, t, free }) : undefined}
           onFaceOut={placingOpening ? () => setOpeningAt((a) => (a?.wallId === wall.id ? null : a)) : undefined}
-          onClick={(side, t) => {
+          onClick={(side, t, adding) => {
             if (placingOpening && !readOnly) {
               placeOpening(wall, side, openingAt?.wallId === wall.id ? openingAt.t : t, openingAt?.free ?? false);
+              return;
+            }
+            if (adding) {
+              clickObject(wall.id, true);
               return;
             }
             useWallFace3D.getState().set({ wallId: wall.id, side });
@@ -619,10 +624,10 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening
         <OpeningMesh
           key={opening.id}
           opening={opening}
-          isSelected={opening.id === selectedShapeId}
+          isSelected={selectedIds.includes(opening.id)}
           demolish={phaseOf(opening.id) === 'demolish'}
           onPointerDown={mode === 'orbit' ? (e) => moveOpening(e, opening) : undefined}
-          onClick={() => selectShape(opening.id)}
+          onClick={(adding) => (adding ? clickObject(opening.id, true) : selectShape(opening.id))}
           onDoubleClick={() => {
             selectShape(opening.id);
             useEditorUiStore.getState().setOpeningDetailsId(opening.id);
@@ -766,6 +771,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const wallDrawn = useCallback(() => setDrawingWall(false), []);
   const [placingOpening, setPlacingOpening] = useState<OpeningKind | null>(null);
   const openingPlaced = useCallback(() => setPlacingOpening(null), []);
+  // What is in hand, read by the keys without re-binding them on every change.
+  const tools = useRef({ placingId: null as string | null, placingOpening: null as OpeningKind | null, drawingWall: false });
   // Set from the Visa menu in the top bar (or the bare scene's own button): one place per setting.
   const showCeiling = useEditorUiStore((s) => s.showCeiling3d);
   // The room menu's requests, taken once: the store is cleared, so the next 3D opens as usual.
@@ -812,17 +819,30 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   // The möbel shown alone belongs to this visit to 3D: the plan and the next 3D show everything.
   useEffect(() => showRoomAgain, []);
   const onPlaced = useCallback(() => setPlacingId(null), []);
+  tools.current = { placingId, placingOpening, drawingWall };
 
   // The plan's keys for the history and the clipboard, and Esc to put the object back on the shelf.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+      // Esc lets go of one thing at a time (dom 3 dec § 1.2, rättad samma natt): what is being placed or drawn, then
+      // the möbel shown alone, last the selection. The möbel view comes before the selection because its bar says
+      // "Visa rummet igen (Esc)" and the möbel is nearly always selected there: one press must keep that promise,
+      // and the selection stays so Esc and back is a blink (dom 2 dec). The wall tool takes its own Esc.
       if (e.key === 'Escape') {
-        // Placing first; then out of the möbel shown alone (the bar says Esc).
-        if (!sceneGesture.placing && useEditorUiStore.getState().isolatedGroupId) showRoomAgain();
-        setPlacingId(null);
-        setPlacingOpening(null);
+        const held = tools.current;
+        if (held.drawingWall) return;
+        if (held.placingId || held.placingOpening || sceneGesture.placing) {
+          setPlacingId(null);
+          setPlacingOpening(null);
+          return;
+        }
+        if (useEditorUiStore.getState().isolatedGroupId) {
+          showRoomAgain();
+          return;
+        }
+        useFloorMapStore.getState().clearSelection();
         return;
       }
       // Arrows nudge the selection, along the floor as the camera sees it; walking keeps them for its steps.
@@ -848,14 +868,58 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         execute('shape.move', { ids, dx, dy });
         return;
       }
-      // Delete takes the selected objects (walls and rooms are changed on the plan).
+      // Delete takes what is selected, as on the plan: objects, doors and windows, walls (dom 3 dec § 1.2). A room is
+      // not deleted from 3D: a click on its floor is about the floor.
       if (!isReadOnly && (e.key === 'Delete' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey) {
         const { shapes, selectedShapeIds, clearSelection } = useFloorMapStore.getState();
-        const ids = shapes.filter((s) => selectedShapeIds.includes(s.id) && isUnifiedObjectShape(s) && !s.locked).map((s) => s.id);
+        const ids = shapes
+          .filter((s) => selectedShapeIds.includes(s.id) && !s.locked && (isUnifiedObjectShape(s) || s.type === 'opening' || s.type === 'wall'))
+          .map((s) => s.id);
         if (!ids.length) return;
         e.preventDefault();
-        execute('shape.delete', { ids });
+        deleteWithUndo(ids);
         clearSelection();
+        return;
+      }
+      // The plan's letters, in orbit only (walking keeps its keys): R turns an object 90°, F flips a door,
+      // O opens the library, D puts a door in hand.
+      if (!isReadOnly && mode === 'orbit' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const letter = e.key.toLowerCase();
+        const store = useFloorMapStore.getState();
+        const one = store.selectedShapeIds.length === 1 ? store.shapes.find((s) => s.id === store.selectedShapeIds[0]) : undefined;
+        if (letter === 'r' && one && isUnifiedObjectShape(one) && !one.locked) {
+          e.preventDefault();
+          execute('object.rotate', { id: one.id, degrees: 90 });
+          return;
+        }
+        if (letter === 'f' && one?.type === 'opening' && !one.locked) {
+          e.preventDefault();
+          execute('opening.flip', { id: one.id });
+          return;
+        }
+        if (letter === 'o') {
+          e.preventDefault();
+          useEditorUiStore.getState().requestPalette();
+          return;
+        }
+        if (letter === 'd') {
+          e.preventDefault();
+          setPlacingId(null);
+          setDrawingWall(false);
+          setPlacingOpening('door');
+          return;
+        }
+      }
+      // ⌘A selects everything the view shows: walls, doors and windows, objects (in the möbel view, the möbel).
+      if (!isReadOnly && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+        const { shapes, currentPlanId, setSelectedShapeIds } = useFloorMapStore.getState();
+        const isolatedId = useEditorUiStore.getState().isolatedGroupId;
+        const ids = sceneShapes(shapes)
+          .filter((s) => (!currentPlanId || !s.planId || s.planId === currentPlanId) && !s.locked)
+          .filter((s) => (isolatedId ? s.groupId === isolatedId : isUnifiedObjectShape(s) || s.type === 'opening' || s.type === 'wall'))
+          .map((s) => s.id);
+        e.preventDefault();
+        setSelectedShapeIds(ids);
         return;
       }
       if (isReadOnly || !(e.metaKey || e.ctrlKey)) return;
