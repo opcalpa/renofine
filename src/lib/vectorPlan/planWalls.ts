@@ -18,6 +18,7 @@
  */
 
 import type { Point, WallStrip } from './rooms.ts';
+import { tableRows } from './tableRows.ts';
 import type { Fixture } from './fixtureShapes.ts';
 import { outlineWalls } from './outlineWalls.ts';
 import { inkShares } from './inkShare.ts';
@@ -696,6 +697,8 @@ export function toPlanWalls(
   /** A read picture's windows (the gaps it closed): the wall runs on straight and the window is set in it. */
   glass: LineMm[] = [],
 ): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number; inkShare: number[] } {
+  const table = tableRows(strips);
+  if (table.size) strips = strips.filter((s) => !table.has(s));
   // Glass toward a balcony looks out like glass toward the street.
   const indoor = rooms.filter((r) => !balconies.includes(r));
   // A wall stub between two built-in cabinets has no room on either side, yet
