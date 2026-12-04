@@ -169,7 +169,7 @@ export function WallShift3D({ wall, walls, portal, onDrawOn }: Props) {
           testId={`3d-wall-gap-${side === 1 ? 'a' : 'b'}`}
           label=""
           mm={gap.mm}
-          title={t('floormap.wallShift.gapTitle', 'Rummets innermått hit. Dubbelklicka och skriv ett mått, så flyttas väggen.')}
+          title={t('floormap.wallShift.gapTitle', 'Rummets innermått hit. Klicka och skriv ett mått, så flyttas väggen.')}
           onCommit={(mm) => {
             const d = shiftForGap(gap, mm);
             if (d) {

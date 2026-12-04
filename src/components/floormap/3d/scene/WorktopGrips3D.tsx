@@ -172,7 +172,7 @@ export function WorktopGrips3D({ worktop: w, walls, standing, portal }: Props) {
       )}
     </Html>
   );
-  const typeTitle = t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet');
+  const typeTitle = t('floormap.wallTop.typeMeasure', 'Klicka för att skriva måttet');
   const sideTitle = t('worktop3d.sideGrip', 'Dra för att ändra hur långt skivan sticker ut här');
 
   return (

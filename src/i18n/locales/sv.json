@@ -3507,7 +3507,7 @@
       "startRadius": "Rundat hörn vid början",
       "endRadius": "Rundat hörn vid slutet",
       "radius": "Radie",
-      "typeMeasure": "Dubbelklicka för att skriva måttet"
+      "typeMeasure": "Klicka för att skriva måttet"
     },
     "wallDraw3d": {
       "hint": "Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Nästa vägg börjar där den förra slutade. Skriv en längd och tryck Enter för exakt mått. Esc avslutar."
@@ -3529,7 +3529,7 @@
     "wallShift": {
       "undo": "Flytta väggen",
       "undoLength": "Ändra väggens längd",
-      "gapTitle": "Rummets innermått hit. Dubbelklicka och skriv ett mått, så flyttas väggen.",
+      "gapTitle": "Rummets innermått hit. Klicka och skriv ett mått, så flyttas väggen.",
       "title": "Dra för att flytta väggen rakt ut. Väggarna den möter följer med.",
       "endTitle": "Dra för att göra väggen längre eller kortare här"
     }

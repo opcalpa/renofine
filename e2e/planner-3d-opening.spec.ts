@@ -87,11 +87,14 @@ test('3D: ett klick i öppningens kant tar öppningen, den dras till taket och t
   // The selected opening dragged along its wall: it slides, the camera stands still.
   const before = (await stored()).positionOnWall!;
   const q = await page.evaluate(({ x, z }) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(x, 1500, z), { x: c.x / 0.1 - 600 + 60, z: (c.y - 200) / 0.1 });
-  await page.mouse.move(canvas.x + q.x, canvas.y + q.y);
-  await page.mouse.down();
-  for (let i = 1; i <= 10; i++) await page.mouse.move(canvas.x + q.x + i * 10, canvas.y + q.y);
-  await page.mouse.up();
-  await expect.poll(async () => (await stored()).positionOnWall!).toBeGreaterThan(before + 0.01);
+  // The scene redraws the wider opening a frame after the store has it: the drag is tried again until it lands.
+  await expect(async () => {
+    await page.mouse.move(canvas.x + q.x, canvas.y + q.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(canvas.x + q.x + i * 10, canvas.y + q.y);
+    await page.mouse.up();
+    expect((await stored()).positionOnWall!).toBeGreaterThan(before + 0.01);
+  }).toPass({ timeout: 10000 });
 
   // The gap to the wall's start, typed: 300 from the inside corner (dom 3 dec § 2.4), what a tape measure reads. The
   // walls are 120 thick, so the opening sits 360 from the centre line's end of the 6 000 wall.

@@ -173,7 +173,7 @@ export function OpeningGrips3D({ resolved, portal }: Props) {
   };
   // The gap lines run at the opening's middle height, from the wall's end to its side.
   const gapLine = (from: number, to: number): [number, number, number][] => [at(from, mid), at(to, mid)];
-  const typeTitle = t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet');
+  const typeTitle = t('floormap.wallTop.typeMeasure', 'Klicka för att skriva måttet');
   const widthMM = Math.round(width);
 
   return (

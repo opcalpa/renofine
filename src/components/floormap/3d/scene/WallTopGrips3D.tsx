@@ -298,7 +298,7 @@ export function WallTopGrips3D({ wall, walls, portal }: Props) {
                   testId="3d-wall-radius"
                   label={t('floormap.wallTop.radius', 'Radie')}
                   mm={corner === 'start' ? top.startRadius : top.endRadius}
-                  title={t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet')}
+                  title={t('floormap.wallTop.typeMeasure', 'Klicka för att skriva måttet')}
                   onCommit={(mm) => execute('wall.setTop', { id: wall.id, top: corner === 'start' ? { startRadius: mm } : { endRadius: mm } })}
                 />
               )}
@@ -319,14 +319,14 @@ export function WallTopGrips3D({ wall, walls, portal }: Props) {
                 testId="3d-wall-thickness"
                 label={t('wallDetails.thickness', 'Tjocklek')}
                 mm={wall.thicknessMM ?? 150}
-                title={t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet')}
+                title={t('floormap.wallTop.typeMeasure', 'Klicka för att skriva måttet')}
                 onCommit={(mm) => mm >= 20 && execute('wall.setThickness', { ids: [wall.id], thicknessMM: mm })}
               />
               <RowMeasure
                 testId="3d-wall-height"
                 label={t('objectDetails.height', 'Höjd')}
                 mm={Math.max(top.start, top.end)}
-                title={t('floormap.wallTop.typeMeasure', 'Dubbelklicka för att skriva måttet')}
+                title={t('floormap.wallTop.typeMeasure', 'Klicka för att skriva måttet')}
                 onCommit={(mm) => mm >= 100 && execute('wall.setHeight', { ids: [wall.id], heightMM: mm })}
               />
             </>
