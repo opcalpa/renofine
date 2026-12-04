@@ -11,6 +11,7 @@ import { FloorMapShape, ImageCoordinates, LineCoordinates } from '../../types';
 import { getAdminDefaults } from '../../canvas/constants';
 import { commit, getShapes, transaction, withRoomsStaying } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
+import { isOpeningType } from '../../utils/wallSnap';
 import { mmToWorld, worldToMm } from './units';
 import { checkLengthMm } from './lengthGuard';
 import { wallUnder } from '../geometry/wallOverlap';
@@ -158,6 +159,17 @@ export function isHungOnWall(shape: FloorMapShape, wallIds: Set<string>): boolea
     (shape.attachedToWall !== undefined && wallIds.has(shape.attachedToWall)) ||
     (shape.wallRelative?.wallId !== undefined && wallIds.has(shape.wallRelative.wallId))
   );
+}
+
+/**
+ * Hung on a removed wall only by its place along it (a cabinet, a bed, a radiator set against it): it has its
+ * own place on the floor and stays. Openings and what is drawn on the wall itself go with the wall.
+ */
+export function standsWithoutWall(shape: FloorMapShape, wallIds: Set<string>): boolean {
+  if (isOpeningType(shape.type) || ['opening', 'door', 'window'].includes(shape.type)) return false;
+  if (shape.parentWallId !== undefined && wallIds.has(shape.parentWallId)) return false;
+  if (shape.attachedToWall !== undefined && wallIds.has(shape.attachedToWall)) return false;
+  return shape.wallRelative?.wallId !== undefined && wallIds.has(shape.wallRelative.wallId);
 }
 
 export interface ShapeAddParams {
@@ -615,14 +627,16 @@ export const commands = {
     // opening or a wall-mounted object without its wall is invisible but would
     // still be saved and counted.
     const removedWallIds = new Set(targeted.filter((s) => s.type === 'wall').map((s) => s.id));
-    const onWalls =
-      removedWallIds.size === 0
-        ? []
-        : shapes.filter((s) => !ids.has(s.id) && isHungOnWall(s, removedWallIds));
+    const hung = removedWallIds.size === 0 ? [] : shapes.filter((s) => !ids.has(s.id) && isHungOnWall(s, removedWallIds));
+    // Cabinets and furniture stand on the floor: they stay where they are, let go of the wall
+    // (UX-rond 4 Dec: removing a wall took the whole kitchen row with it).
+    const standing = hung.filter((s) => standsWithoutWall(s, removedWallIds));
+    const onWalls = hung.filter((s) => !standing.includes(s));
     // The oven goes with its housing, the lamps with the mirror.
     const going = withHostedDescendants([...targeted, ...onWalls].map((s) => s.id), shapes);
     const dependents = shapes.filter((s) => going.has(s.id) && !targeted.includes(s));
     const patches: Patch[] = [...targeted, ...dependents].map((s) => ({ op: 'remove' as const, shape: s }));
+    patches.push(...standing.filter((s) => !going.has(s.id)).map((s) => makeUpdatePatch(s, { wallRelative: undefined })));
     commit('Radera', patches);
     useFloorMapStore.getState().clearSelection();
   },
