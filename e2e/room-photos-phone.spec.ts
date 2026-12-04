@@ -4,6 +4,7 @@
  * by its own eval), so this proves the flow and what lands in the drawing. Always clicks the one primary
  * button, the way a first-time user goes. Throwaway project on the e2e Pro account, removed after.
  */
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { login } from './helpers/auth';
 import { signIn } from '../evals/lib/rag-env.mjs';
@@ -149,6 +150,48 @@ test('desktop: the room panel fills that room from photos without asking which, 
         return data?.filter((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId === 'furniture_bed_double').length;
       }, { timeout: 20_000 })
       .toBe(1);
+  } finally {
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});
+
+test('desktop: after Fota nästa rum the photos decide the room, not the room the flow was opened from', async ({ page }) => {
+  // UX-rond 4 Dec: opened from Sovrum's panel, the next room's photos landed in Sovrum four times out of four.
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: foton, nästa rum', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    for (const [name, x] of [['Sovrum', 0], ['Kök', 5000]] as const) {
+      const { data: room } = await sb.from('rooms').insert({ project_id: p.id, name }).select('id').single();
+      const points = [{ x, y: 0 }, { x: x + 4000, y: 0 }, { x: x + 4000, y: 3000 }, { x, y: 3000 }];
+      await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', room_id: room.id, schema_version: 2, shape_data: { name, points: { points } } });
+    }
+    const kitchen = { ...ANSWER, room: { planRoom: 'Kök', alternatives: [], use: 'kök', why: 'bänkskiva' }, items: [], connections: [] };
+    let secondRoom = false;
+    await page.route('**/functions/v1/read-room-photos', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: secondRoom ? kitchen : ANSWER }) }),
+    );
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    await page.getByRole('button', { name: /^(Lager|Layers)$/ }).click({ timeout: 45_000 });
+    await page.getByText('Sovrum', { exact: true }).last().click();
+    await page.getByTestId('room-photos-desktop-open').click();
+    await page.getByTestId('room-photos-input').setInputFiles(['public/landing/stage-plan.webp']);
+    await page.getByTestId('room-photos-read').click();
+    await expect(page.getByTestId('room-photos-row')).toHaveCount(4);
+    await page.getByTestId('room-photos-keep').click();
+    await page.locator('[data-testid="room-photos-flow"] .bg-primary').filter({ hasText: /\S/ }).first().click();
+    await page.getByTestId('room-photos-conn-add').click();
+    secondRoom = true;
+    await page.getByTestId('room-photos-next-room').click();
+    // Another file name: a photo already read is kept by name and not read again.
+    await page.getByTestId('room-photos-input').setInputFiles({ name: 'kok.webp', mimeType: 'image/webp', buffer: readFileSync('public/landing/stage-plan.webp') });
+    await page.getByTestId('room-photos-read').click();
+    await expect(page.getByTestId('room-photos-why')).not.toHaveText(/(Fotona hör till rummet du valde|room you chose)/);
+    await expect(page.locator('[data-testid="room-photos-flow"] h2').first()).toHaveText('Kök');
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);

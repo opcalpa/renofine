@@ -126,8 +126,11 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   /** One room's photos: what the plan already holds there is not proposed again. */
   // A marked room holds the photos of ONE room; photos that read as several rooms (a folder) go room by room instead.
   const markIgnored = useRef(false);
+  // The room the flow was opened from holds the first photos only: after "Fota nästa rum" the photos decide again.
+  const pastFirstRoom = useRef(false);
+  const presetFor = () => (markIgnored.current || pastFirstRoom.current ? undefined : presetRoomProp);
   const openGroup = (group: PhotoGroup, rooms: FloorMapShape[]) => {
-    const presetRoom = markIgnored.current ? undefined : presetRoomProp;
+    const presetRoom = presetFor();
     const names = rooms.map((r) => r.name!.trim());
     const read = group.pairs.map((p) => p.answer);
     setFiles(group.pairs.map((p) => p.file));
@@ -181,7 +184,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
     const byRoom = groupByRoom(pairs, rooms.map((r) => r.name!.trim()));
     markIgnored.current = !!roomSoft && byRoom.filter((g) => g.room).length > 1;
-    const presetRoom = markIgnored.current ? undefined : presetRoomProp;
+    const presetRoom = presetFor();
     const groups = presetRoom ? [{ room: presetRoom, pairs }] : byRoom;
     usePhotoSession.getState().setWaiting({ groups: groups.map((g) => g.pairs.map((p) => p.file)), room: presetRoom });
     setQueue(groups.slice(1));
@@ -281,6 +284,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     c.kind === 'glass_partition' ? t('photos.addGlass', 'Lägga till glaspartiet?') : t('photos.addBalconyDoor', 'Lägga till balkongdörren?');
 
   const nextRoom = () => {
+    pastFirstRoom.current = true;
     setFiles([]);
     setAnswers([]);
     setProposal(null);
