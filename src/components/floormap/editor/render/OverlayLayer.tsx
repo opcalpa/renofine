@@ -278,6 +278,14 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
     return shape ? hoverOutline(shape, hoverPool) : null;
   }, [hoverId, hoverSelected, hoverPool]);
 
+  // A legend row under the pointer: what it is about, lit (Teckenförklaringen § 6.3).
+  const litIds = useEditorUiStore((s) => s.litShapeIds);
+  const litPool = useFloorMapStore((s) => (litIds.length ? s.shapes : NO_SHAPES));
+  const litOutlines = useMemo(
+    () => litIds.map((id) => litPool.find((sh) => sh.id === id)).filter(Boolean).map((sh) => shapeOutline(sh!)).filter((o) => o && o.length >= 2) as { x: number; y: number }[][],
+    [litIds, litPool]
+  );
+
   const px = (n: number) => n / zoom;
 
   const committedFlat = draftPoints.flatMap((p) => [p.x, p.y]);
@@ -314,6 +322,19 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
           name="hover-outline"
         />
       )}
+
+      {litOutlines.map((o, i) => (
+        <Line
+          key={`legend-lit-${i}`}
+          points={o.flatMap((p) => [p.x, p.y])}
+          closed
+          stroke={HOVER_COLOR}
+          strokeWidth={px(1.5)}
+          listening={false}
+          perfectDrawEnabled={false}
+          name="legend-lit"
+        />
+      ))}
 
       {/* Laid-down measurements */}
       {measurements.map((m, i) => (

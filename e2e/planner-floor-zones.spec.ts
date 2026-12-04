@@ -5,7 +5,7 @@
  * in the legend under the room's name, and one undo step each.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 type Zone = { id: string; points: { x: number; y: number }[]; label?: string | null; material?: string | null; state?: string | null; heating?: boolean };
 const zonesOf = (page: Page) =>
@@ -81,6 +81,7 @@ test('golvzon: rita rektangel och polygon i ett rum, klinker + golvvärme, legen
   // The room itself kept its parquet.
   expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'room')?.surfaceLabel)).toBe('parkett');
 
+  await openLegend(page);
   const legend = page.getByTestId('floor-legend');
   await expect(legend.getByTestId('floor-legend-row-klinker|new')).toContainText('Vardagsrum · Köksdel');
   await expect(legend.getByTestId('floor-legend-row-parkett|-')).toContainText('Vardagsrum');

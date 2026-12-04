@@ -7,21 +7,41 @@
  * something the planner can now do better (review/).
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useFloorLegend } from './FloorLegend';
+import { useFloorLegend, useFloorSummary } from './FloorLegend';
 import { useElectricalLegend } from './ElectricalLegend';
 import { usePhaseLegend } from './PhaseLegend';
 import { PlanReviewRow, usePlanReview } from './review/PlanReviewRow';
 import { useEditorUiStore } from './state/uiStore';
 
-const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
+/**
+ * Folded to one line from the start (dom 3 dec § 6.2, Modulreglerna: läget krymper till en rad); opened, it stays open
+ * the next time, as the person left it.
+ */
+const OPEN_KEY = 'rf.legendOpen';
+const startsOpen = () => {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 export function LegendDock({ canEdit = false }: { canEdit?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(startsOpen);
   const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(OPEN_KEY, open ? '1' : '0');
+    } catch {
+      /* private mode: it starts folded next time */
+    }
+  }, [open]);
+  const summary = useFloorSummary();
+  const dec = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const floor = useFloorLegend();
   const el = useElectricalLegend();
   const phase = usePhaseLegend();
@@ -50,10 +70,19 @@ export function LegendDock({ canEdit = false }: { canEdit?: boolean }) {
       {active && (
       <div className="flex items-center gap-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
         {/* The title opens it too: on a phone the word is what people tap (blind review 21 okt). */}
-        <button type="button" onClick={() => setOpen((o) => !o)} className="mr-2 uppercase hover:text-gray-900" data-testid="legend-dock-title">
-          {t('floorLegend.title', 'Teckenförklaring')}
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className={`mr-2 hover:text-gray-900 ${open || !summary ? 'uppercase' : 'normal-case tracking-normal text-gray-700 tabular-nums'}`}
+          data-testid="legend-dock-title"
+        >
+          {open || !summary
+            ? t('floorLegend.title', 'Teckenförklaring')
+            : summary.kinds > 0
+              ? t('floorLegend.summary', 'Golv {{m2}} m² · {{count}} golv', { m2: dec(summary.m2), count: summary.kinds })
+              : t('floorLegend.summaryArea', 'Golv {{m2}} m²', { m2: dec(summary.m2) })}
         </button>
-        {tabs.length > 1 &&
+        {open && tabs.length > 1 &&
           tabs.map((tab) => (
             <button
               key={tab.id}

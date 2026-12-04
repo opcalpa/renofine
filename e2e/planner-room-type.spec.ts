@@ -5,7 +5,7 @@
  * naming dialog chooses the type the same way.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 async function drawRoom(page: Page) {
   const c = await page.evaluate(() => {
@@ -30,6 +30,7 @@ test('rumstyp: namnet gissar, ett val i Golvdetaljer vinner och en balkong räkn
   await naming.getByRole('button', { name: 'Spara' }).click();
   await expect(naming).toBeHidden();
 
+  await openLegend(page);
   const floor = page.getByTestId('plan-areas-floor');
   await expect(floor).not.toHaveText('0,0 m²');
   await expect(page.getByTestId('plan-areas-outdoor')).toHaveCount(0);
@@ -49,6 +50,7 @@ test('rumstyp: namnet gissar, ett val i Golvdetaljer vinner och en balkong räkn
   await page.getByTestId('room-type-balcony').click();
 
   await expect(page.getByTestId('room-type-counts-as')).toHaveText('Räknas som uteyta, aldrig som boarea');
+  await openLegend(page);
   await expect(page.getByTestId('plan-areas-outdoor')).toBeVisible();
   await expect(floor).toHaveCount(0);
   // The pick is the user's own: no "gissat" any more.
@@ -65,6 +67,7 @@ test('rumstyp: ett tryck på Balkong i namndialogen väljer typen', async ({ pag
   await naming.getByTestId('name-room-preset-balcony').click();
   // One click on the chip names the room and closes (beslut 27 okt).
   await expect(naming).toBeHidden();
+  await openLegend(page);
   await expect(page.getByTestId('plan-areas-outdoor')).toBeVisible();
   await expect(page.getByTestId('plan-areas-floor')).toHaveCount(0);
   const room = await page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'room'));

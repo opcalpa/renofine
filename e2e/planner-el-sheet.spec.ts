@@ -5,7 +5,7 @@
  * with the lights no switch turns on.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 const U = 0.1;
 const O = 100;
@@ -88,6 +88,7 @@ test('el-bladet: koppla brytare till lampor, El & tak visar symboler och okoppla
   // El & tak: the legend counts the symbols; the downlight no switch turns on is marked.
   await page.getByTestId('sheet-picker').click();
   await page.getByTestId('sheet-electrical').click();
+  await openLegend(page);
   const legend = page.getByTestId('el-legend');
   await expect(legend).toBeVisible();
   await expect(legend.getByTestId('el-legend-row-double_outlet')).toContainText('1');

@@ -21,6 +21,7 @@ import { HIDE_KEYS } from './planLayers';
 import { planReview } from './review/planReview';
 import { showFinding } from './review/reviewActions';
 import { useMeasuresGuessed } from './measuresGuessed';
+import { REACH_CLASS, reachProps } from './legendReach';
 
 const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
   const piece = floorPatternFor(row.look.pattern, row.material);
@@ -50,6 +51,19 @@ function zoneName(zone: FloorZone, room: FloorMapShape, rooms: FloorMapShape[]):
   return label && room.name ? `${room.name} · ${label}` : label || room.name;
 }
 
+/** The legend folded to one line (dom 3 dec § 6.1): the plan's floor area and how many kinds of floor it has. */
+export function useFloorSummary(): { m2: number; kinds: number } | null {
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const planId = useFloorMapStore((s) => s.currentPlanId);
+  return useMemo(() => {
+    const areas = planAreas(shapes, planId);
+    if (!areas.rooms) return null;
+    const rooms = shapes.filter((s) => s.type === 'room' && (s.planId === planId || !s.planId));
+    const floors = rooms.flatMap((r) => [r, ...(r.floorZones ?? []).map((z) => ({ ...r, ...zoneAsFloor(z), id: z.id }) as FloorMapShape)]);
+    return { m2: areas.floorM2, kinds: floorLegendRows(floors).length };
+  }, [shapes, planId]);
+}
+
 /** The floor legend's rows, or null when the plan has nothing to list. */
 export function useFloorLegend(): ReactNode {
   const { t } = useTranslation();
@@ -72,6 +86,9 @@ export function useFloorLegend(): ReactNode {
     [rooms]
   );
   const rows = useMemo(() => floorLegendRows(floors), [floors]);
+  // A zone is a floor of its own, but what a click selects is the room it lies in.
+  const roomOfFloor = useMemo(() => new Map(rooms.flatMap((r) => [[r.id, r.id] as const, ...(r.floorZones ?? []).map((z) => [z.id, r.id] as const)])), [rooms]);
+  const roomIds = (ids: string[]) => [...new Set(ids.map((id) => roomOfFloor.get(id)).filter((id): id is string => !!id))];
   const heated = useMemo(() => floors.filter((r) => r.floorHeating), [floors]);
   const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
   // The plan's quantities beside its area (beslut 4 nov § 2): what the drawing adds up to, without opening a room.
@@ -183,7 +200,7 @@ export function useFloorLegend(): ReactNode {
         </li>
       )}
       {rows.map((row) => (
-        <li key={row.key} className="flex items-start gap-2" data-testid={`floor-legend-row-${row.key}`}>
+        <li key={row.key} className={`flex items-start gap-2 ${REACH_CLASS}`} {...reachProps(() => roomIds(row.ids), `floor-legend-row-${row.key}`)}>
           <RowSwatch row={row} />
           <span className="min-w-0">
             <span className="block text-gray-900">{label(row)}</span>
@@ -192,7 +209,7 @@ export function useFloorLegend(): ReactNode {
         </li>
       ))}
       {heated.length > 0 && (
-        <li className="flex items-start gap-2" data-testid="floor-legend-heating">
+        <li className={`flex items-start gap-2 ${REACH_CLASS}`} {...reachProps(() => roomIds(heated.map((r) => r.id)), 'floor-legend-heating')}>
           <span className="mt-px inline-block h-5 w-8 shrink-0 rounded-[3px] border-2 border-dashed" style={{ borderColor: HEATING_STROKE }} />
           <span className="min-w-0">
             <span className="block text-gray-900">{t('floorDetails.heating', 'Golvvärme')}</span>

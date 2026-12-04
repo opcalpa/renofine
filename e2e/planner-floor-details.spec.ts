@@ -4,7 +4,7 @@
  * heating. Every pick is one undo step and undo keeps the panel open.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 type Floor = { surfaceLabel?: string | null; surfacePattern?: string | null; floorState?: string | null; floorHeating?: boolean };
 const floorOf = (page: Page) =>
@@ -59,6 +59,7 @@ test('dubbelklick på ett rum: golvmaterial, fiskben, slipas och lackas, golvvä
   await expect.poll(() => floorOf(page)).toMatchObject({ floorHeating: true });
   await expect(panel.locator('header')).toContainText('Golvvärme');
   // The legend lists what the plan uses, nothing else.
+  await openLegend(page);
   const legend = page.getByTestId('floor-legend');
   await expect(legend.getByTestId('floor-legend-row-parkett|refinish')).toContainText('Parkett · befintligt, slipas och lackas');
   await expect(legend.getByTestId('floor-legend-row-parkett|refinish')).toContainText('Badrum');

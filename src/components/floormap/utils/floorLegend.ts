@@ -87,6 +87,8 @@ export interface FloorLegendRow {
   materialLabel: { key: string; fallback: string } | null;
   stateLabel: { key: string; fallback: string } | null;
   rooms: string[];
+  /** The floors' ids (a room, or a zone): what the row lights and selects. */
+  ids: string[];
 }
 
 /**
@@ -105,6 +107,7 @@ export function floorLegendRows(rooms: FloorMapShape[]): FloorLegendRow[] {
     const existing = rows.get(key);
     if (existing) {
       if (room.name) existing.rooms.push(room.name);
+      existing.ids.push(room.id);
       continue;
     }
     const opt = floorStateOption(state);
@@ -117,6 +120,7 @@ export function floorLegendRows(rooms: FloorMapShape[]): FloorLegendRow[] {
       materialLabel: floorMaterialLabel(material),
       stateLabel: opt ? { key: opt.labelKey, fallback: opt.fallback } : null,
       rooms: room.name ? [room.name] : [],
+      ids: [room.id],
     });
   }
   const order: (FloorState | null)[] = ['keep', 'refinish', null, 'new', 'newMatching'];

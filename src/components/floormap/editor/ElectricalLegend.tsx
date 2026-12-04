@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { REACH_CLASS, reachProps } from './legendReach';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import type { UnifiedObjectDefinition } from '../objectLibrary/types';
@@ -43,6 +44,12 @@ const SymbolSwatch = ({ def }: { def: UnifiedObjectDefinition }) => {
 };
 
 /** The El & tak legend's rows, or null off that sheet or with no electrical objects. */
+/** The plan's symbols of one sort: the row's way in. */
+const symbolsOf = (defId: string) => {
+  const s = useFloorMapStore.getState();
+  return s.shapes.filter((x) => (!s.currentPlanId || !x.planId || x.planId === s.currentPlanId) && getObjectDef(x)?.id === defId).map((x) => x.id);
+};
+
 export function useElectricalLegend(): ReactNode {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -70,7 +77,7 @@ export function useElectricalLegend(): ReactNode {
   return (
     <ul className="space-y-1.5 px-3 py-2.5" data-testid="el-legend">
       {rows.map(({ def, n }) => (
-        <li key={def.id} className="flex items-center gap-2" data-testid={`el-legend-row-${def.id}`}>
+        <li key={def.id} className={`flex items-center gap-2 ${REACH_CLASS}`} {...reachProps(() => symbolsOf(def.id), `el-legend-row-${def.id}`)}>
           <SymbolSwatch def={def} />
           <span className="flex-1 text-gray-900">{t(def.nameKey, def.name)}</span>
           <span className="tabular-nums text-gray-500">{n}</span>

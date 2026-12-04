@@ -5,6 +5,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { REACH_CLASS, reachProps } from './legendReach';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { PHASE_STYLE, isPhaseable, phaseOf, type Phase } from './phase';
@@ -34,6 +35,12 @@ const Swatch = ({ phase }: { phase: Phase }) => (
   </svg>
 );
 
+/** What on the plan is in a phase: the row's way in. */
+const shapesInPhase = (phase: Phase) => {
+  const s = useFloorMapStore.getState();
+  return s.shapes.filter((x) => (!s.currentPlanId || !x.planId || x.planId === s.currentPlanId) && isPhaseable(x) && phaseOf(x) === phase).map((x) => x.id);
+};
+
 export function usePhaseLegend(): ReactNode {
   const { t } = useTranslation();
   const phasing = usePlanPhasing();
@@ -53,7 +60,7 @@ export function usePhaseLegend(): ReactNode {
   return (
     <ul className="space-y-1.5 px-3 py-2.5" data-testid="phase-legend">
       {rows.map((r) => (
-        <li key={r.phase} className="flex items-start gap-2" data-testid={`phase-legend-${r.phase}`}>
+        <li key={r.phase} className={`flex items-start gap-2 ${REACH_CLASS}`} {...reachProps(() => shapesInPhase(r.phase), `phase-legend-${r.phase}`)}>
           <Swatch phase={r.phase} />
           <span className="text-gray-900">
             {r.label} <span className="text-gray-500">· {r.hint}</span>

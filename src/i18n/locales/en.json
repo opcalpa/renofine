@@ -10833,7 +10833,9 @@
     "gap_other": "The walls have {{count}} gaps, {{mm}} mm, the import closed with invisible boundaries. Fix draws the wall pieces where the boundaries run."
   },
   "floorLegend": {
-    "title": "Legend"
+    "title": "Legend",
+    "summary": "Floor {{m2}} m² · {{count}} floors",
+    "summaryArea": "Floor {{m2}} m²"
   },
   "paint": {
     "custom": "Custom colour",

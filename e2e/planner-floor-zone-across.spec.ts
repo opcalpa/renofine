@@ -5,7 +5,7 @@
  * 5,3 m²" in the panel and the legend (Carl 2026-10-13).
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 type Room = { id: string; name?: string; floorZones?: { id: string }[] };
 const rooms = (page: Page) => page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room') as unknown as Room[]);
@@ -65,5 +65,6 @@ test('golvzon över två rum: hittas från båda, m² per rum i panel och tecken
   await expect(panel).toContainText(/Kök [\d,]+ \+ Vardagsrum [\d,]+ = [\d,]+ m²/);
 
   // The legend lists the zone as the floor in both rooms, with the m² in each.
+  await openLegend(page);
   await expect(page.getByTestId('floor-legend-row-klinker|new')).toContainText(/Kök [\d,]+ \+ Vardagsrum [\d,]+ = [\d,]+ m²/);
 });

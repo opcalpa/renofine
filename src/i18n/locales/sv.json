@@ -10833,7 +10833,9 @@
     "gap_other": "Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Rätta ritar väggbitarna där gränserna går."
   },
   "floorLegend": {
-    "title": "Teckenförklaring"
+    "title": "Teckenförklaring",
+    "summary": "Golv {{m2}} m² · {{count}} golv",
+    "summaryArea": "Golv {{m2}} m²"
   },
   "paint": {
     "custom": "Egen kulör",

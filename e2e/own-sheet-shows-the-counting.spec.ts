@@ -4,6 +4,7 @@
  * as kronor for the whole home and comes along when the drawing is saved. Before: the room gave a toast and
  * "Golvyta 11,2 m²", and the name "Kök" linked her room to the example's kitchen.
  */
+import { openLegend } from './lib/demoPlanner';
 import { test, expect, type Page } from '@playwright/test';
 
 async function drawAndName(page: Page, name: string) {
@@ -47,6 +48,7 @@ test('her own sheet: the named room shows its quantities, the legend sums the pl
   const floor = page.getByTestId('room-article-work-floor_sqm');
   await expect(floor).toContainText('m²');
   // The legend sums the plan.
+  await openLegend(page);
   await expect(page.getByTestId('plan-areas-wall')).toContainText('m²');
   await expect(page.getByTestId('plan-areas-skirting')).toContainText('m');
 

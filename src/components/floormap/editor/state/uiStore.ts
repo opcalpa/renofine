@@ -247,6 +247,9 @@ interface EditorUiState {
   /** The object, wall or opening under the pointer in select: a hairline outline before the click. */
   hoverShapeId: string | null;
   setHoverShapeId: (id: string | null) => void;
+  /** What a legend row under the pointer is about (rooms, walls, symbols): lit as hairlines, nothing changed. */
+  litShapeIds: string[];
+  setLitShapeIds: (ids: string[]) => void;
   /** The room tool's inside face while drawing: the outline the typed measure is about. */
   draftFace: Point[] | null;
   setDraftFace: (face: Point[] | null) => void;
@@ -321,6 +324,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   saveTemplateIds: null,
   pendingWallImport: null,
   hoverShapeId: null,
+  litShapeIds: [],
   draftFace: null,
   paletteRequest: 0,
   focusRoomId: null,
@@ -403,6 +407,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   // 2026-10-11: Esc did nothing in the wall view).
   setPendingWallImport: (p) => set({ pendingWallImport: p }),
   setHoverShapeId: (id) => set((st) => (st.hoverShapeId === id ? st : { hoverShapeId: id })),
+  setLitShapeIds: (ids) => set((st) => (st.litShapeIds.length === 0 && ids.length === 0 ? st : { litShapeIds: ids })),
   setDraftFace: (face) => set({ draftFace: face }),
   requestPalette: () => set((st) => ({ paletteRequest: st.paletteRequest + 1 })),
   setFocusRoomId: (id) => set({ focusRoomId: id }),

@@ -5,7 +5,7 @@
  * flipped by hand turns the picker into "Eget urval".
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 /** Pick a sheet and wait for the menu to close, so the next open is a fresh one. */
 async function pick(page: Page, id: string) {
@@ -23,6 +23,7 @@ test('blad: Golv, Planritning och Eget urval över demots plan', async ({ page }
 
   await pick(page, 'floor');
   await expect(picker).toContainText('Golv');
+  await openLegend(page);
   await expect(page.getByTestId('floor-legend')).toBeVisible();
 
   await pick(page, 'plan');
