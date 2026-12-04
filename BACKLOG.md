@@ -513,7 +513,10 @@ import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
 - **Steg 11 (köksdomens A3):** "Fyll till väggen (N skåp)" i skåpets meny i alla vyer: egen bredd, sedan 800/600/500/
   400/300/200/150, åt båda hållen till vägg, dörr eller skåp (även runt hörnet); minst 40 mm passbit mot vägg; ett Ångra.
   Passbiten är bara ett glapp som toasten nämner: A1 (passbit som ritad, räknad sak) väntar på Carls ja.
-- Kvar: 13 kulörlistan med källor, 14 förväntningslistan + blind granskning; 10 och 12 väntar på Carls ja.
+- **Steg 13:** `docs/kulorlista-vita-2026-12-04.md` (Beckers Äggskal/Kokos/Snö med källa, Jotun Eggvit svag, Alcro och
+  Nordsjö utan säljuppgift). **Steg 14:** undantagen uppifrån i `docs/forvantningslistan.md`; blind granskning i 3D gjord,
+  fynden på kortet `blind-3d-hall-findings-2026-12-04`.
+- Kvar: 10 och 12 väntar på Carls ja; köksdomens A1 (passbit som egen sak) väntar på ja.
 
 ---
 id: measures-everywhere-2026-12-03
@@ -26264,3 +26267,32 @@ created: 2026-11-16
 ---
 ## /embed/stage tar ?lng=en, så carlpalmquist.com kan visa scenen på engelska
 carlpalmquist.com byter sin snabbt rullande Renaida-video mot Renofines interaktiva scen (granskningen 2026-11-16 i carlpalmquistdotcom/GRANSKNING-2026-11-16.md). Scenen visades på svenska även med ?lng=en. Samma klonade i18n-instans som /embed/renaida. Rumsnamnen i exempelprojektet är data och förblir svenska.
+
+---
+id: blind-3d-hall-findings-2026-12-04
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, pelare-visuell, 3d, reflektion]
+created: 2026-12-04
+updated: 2026-12-04
+---
+## Blind granskning 4 dec: hallen i 3D (halvvägg, dörr, innerfönster), fyra fynd
+
+Blind provare, bara önskan och appen (demots ritning, inte en import: en import kräver PDF och AI-tolkning).
+Halvvägg och innerfönster gick helt i 3D; dörren fanns redan. Skärmbilder:
+/private/tmp/claude-501/-Users-calpa-Developer-Renofine/69e73a60-980d-45dc-a1b4-1c797d9f931f/scratchpad/blind3d/
+(scratch, rensas vid omstart). Lagat samma dag: ett klick på ett mått i 3D-raden öppnar fältet (förut bara dubbelklick).
+
+1. **En dörr i 3D är bara en karm, inget dörrblad** (sett i koden: `3d/scene/OpeningMesh.tsx` ritar karm för dörrar,
+   glas bara för fönster). Provaren såg inte att dörren till sovrummet fanns och satte en till. Fråga till
+   omdömesmodellen: bladet öppet 90° som planen ritar det (samma ritspråk), eller stängt? `pelare-basal`.
+2. **En dörr på 2 100 står kvar i en vägg sänkt till 1 100**, och inget säger till ("Se över ritningen" oförändrad).
+   Geometri, inte tycke: en kontroll i Se över ritningen ("Dörren är högre än väggen"), eller blir öppningen en passage
+   när väggen sänks under dess överkant? Fråga till omdömesmodellen (rör "En öppning är en öppning hela vägen upp").
+3. **Två rader samtidigt i 3D:** klick på en vägg inifrån visar väggens rad (Längd · Tjocklek · Höjd) och rummets
+   rad längst ner (30 nov: "Måla rummets väggar från 3D"). Provaren visste inte vad som var markerat. Två beslut
+   krockar ("raden vid klicket handlar om det man klickade på" mot 30 nov) → omdömesmodellen.
+4. **Öppningsverktyget i 3D träffar en vägg bakom den man menar**: förhandsvisningen låg på väggen bakom, syntes inte i
+   förväg. Inte reproducerat ännu; först en e2e som visar det.
+
+Också sett i planen: Sovrums namn syns inte (etiketten ligger troligen under sängen). Prövas innan eget kort.
