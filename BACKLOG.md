@@ -66,6 +66,119 @@ Molnkörning när datorn sover finns redan i `/schedule`. Efter två veckor, om 
 på en annan modell via Codex CLI, för att en annan modell är en andra sorts provare; fynd båda träffar går före i kön.
 Ger den inget eget på tre nätter: sluta.
 ---
+id: import-title-block-becomes-walls-2026-12-04
+status: todo
+priority: P1
+tags: [floorplanner, import, ux-rond-2026-12-04, pelare-smart]
+created: 2026-12-04
+updated: 2026-12-04
+---
+## Ritningens textruta blir väggar, och listan säger inget om det
+
+UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen, väntar på Carls håller med/inte).
+**Syntes:** Efter importen ligger ett mörkt block under köket och köksväggen är 1 040 mm tjock. Det är ritningens titelruta och revisionstabell som lästs som väggar. "Se över ritningen" har nio rader om millimeter och grader, ingen om blocket. Båda testarna (nybörjaren och arkitekten) fick samma fel.
+**Bedömning:** Det största felet i importen: det syns direkt, och det ser ut som att verktyget inte förstår en ritning. Orsak (hypotes): importen känner titelrutan för symboler (sheetRole, fixtureShapes) men inte för väggar. Ska mätas genom att köra den här PDF:en i importens facit.
+**Ändring:** Linjer i titelrutans hörn blir aldrig väggar. En vägg som blir tjockare än 600 mm blir en fråga överst i listan: "Den här väggen blev en meter tjock. Stämmer det?"
+**Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
+**Bilder:** 1-block.png, 1-lista.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
+👤 Den som lägger in sin planritning får inte ett svart block och en meterjock vägg att städa bort först.
+---
+id: wall-fix-moves-other-things-2026-12-04
+status: todo
+priority: P1
+tags: [floorplanner, import, bugfix, ux-rond-2026-12-04, pelare-basal]
+created: 2026-12-04
+updated: 2026-12-04
+---
+## Rättar man en vägg flyttar sig annat
+
+UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen, väntar på Carls håller med/inte).
+**Syntes:** När köksväggen görs tunnare hoppar badkaret från badrummet upp i korridoren (två gånger av två). Tas väggen bort försvinner hela köksraden med den. Hos arkitekten stod fyra skåp kvar en bit från väggen efter ändringen. Ångra-knappen i notisen hann försvinna.
+**Bedömning:** Det här är efterarbetet som ska bevisa importen, och det straffar den som rättar. Orsak, delvis mätt: wall.setThickness flyttar väggen och det som möter den (stretchMove), och borttagning tar allt som hör till väggen (isHungOnWall). Varför just badkaret följer med är en hypotes: mät vilken vägg badkaret hör till efter importen.
+**Ändring:** Ändrad tjocklek flyttar bara väggen och det som står mot just den sidan. En borttagen vägg tar sina dörrar och fönster, men skåp och möbler står kvar. Notisen säger vad som följde med ("8 skåp följde med") och Ångra ligger kvar tills nästa handling.
+**Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
+**Bilder:** 2-fore.png, 2-efter.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
+👤 Den som rättar en vägg efter importen behöver inte leta upp badkaret eller ställa tillbaka köket.
+---
+id: photos-next-room-lands-in-previous-2026-12-04
+status: todo
+priority: P1
+tags: [floorplanner, photos, bugfix, ux-rond-2026-12-04, pelare-smart]
+created: 2026-12-04
+updated: 2026-12-04
+---
+## "Fota nästa rum" lägger fotot i förra rummet
+
+UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen, väntar på Carls håller med/inte).
+**Syntes:** Fyra gånger av fyra hamnade nästa rums foto i rummet före: köksfotot i vardagsrummet, sovrumsfotot i köket. Raden säger "Fotona hör till rummet du valde", fast inget valdes. "Byt rum" rättar med två tryck.
+**Bedömning:** Läsningen är nästan felfri (27 av 28 rader), så det här är det som står mellan fotona och ett bra resultat. Missar man det skrivs förra rummets golv över. Orsak, delvis mätt: nextRoom nollställer rummet men förvalet från första rummet lever kvar; exakt var ska mätas.
+**Ändring:** Efter "Fota nästa rum" avgör fotot rummet (som i första steget), och är det osäkert frågas det med ett tryck: "Vilket rum är det här?"
+**Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
+**Bilder:** 3-rum.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
+👤 Den som fotar rum efter rum får varje foto i rätt rum utan att rätta det själv.
+---
+id: review-list-speaks-millimetres-2026-12-04
+status: todo
+priority: P2
+tags: [floorplanner, import, ux-rond-2026-12-04, pelare-smart]
+created: 2026-12-04
+updated: 2026-12-04
+---
+## "Se över ritningen" talar millimeter, och frågorna visar en låda utan rum
+
+UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen, väntar på Carls håller med/inte).
+**Syntes:** Listan börjar med "två väggar ligger på varandra, 790 mm" och "6 väggar står lite snett, 4,8°". Nybörjaren lät allt vara. Frågorna "Vad står här?" zoomar till 300 % på en låda, och efter sista frågan står man kvar inzoomad. Hos arkitekten växte listan när hon rättade, och bara tre rader syntes.
+**Bedömning:** Listan är ordnad efter vad koden hittade, inte efter vad användaren ser. Det säkra borde rättas i klump och det synliga komma först (regeln 26 nov: det säkra i klump, det osäkra ett i taget). Sett på bild, ingen kodorsak behövs.
+**Ändring:** Överst det som syns och är stort. Små säkra rättningar (snett under 5°, dubbla väggar) samlas i en rad: "12 småsaker rättade · Visa". Frågan om en sak visar rummet runt den, och efter sista frågan visas hela ritningen.
+**Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
+**Bilder:** 1-lista.png, 5-zoom.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
+👤 Den som inte läser ritningar förstår vad listan vill och ser det viktiga först.
+---
+id: click-place-lands-off-preview-2026-12-04
+status: todo
+priority: P2
+tags: [floorplanner, onboarding, ux-rond-2026-12-04, pelare-basal]
+created: 2026-12-04
+updated: 2026-12-04
+---
+## Möbeln hamnar inte där förhandsvisningen visade (hypotes)
+
+UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen, väntar på Carls håller med/inte).
+**Syntes:** Soffan visades liggande i vardagsrummet. Efter klicket stod den på högkant över kökets vägg. Sängen, där musen stod still mellan förhandsvisning och klick, hamnade rätt.
+**Bedömning:** En provare, en gång av två: en hypotes, inte ett bevisat fel. Men det är nybörjarens första möbel. Mät: flytta musen 20 px mellan förhandsvisning och klick nära en vägg och se om snäppet byter vägg.
+**Ändring:** Saken ställs där förhandsvisningen stod när man klickade. Snäppet får aldrig byta vägg mellan det man såg och det man fick.
+**Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
+**Bilder:** 4-fore.png, 4-efter.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
+👤 Den första möbeln hamnar där man såg att den skulle hamna.
+---
+id: ux-rond-small-findings-2026-12-04
+status: todo
+priority: P3
+tags: [floorplanner, import, photos, ux-rond-2026-12-04, pelare-basal]
+created: 2026-12-04
+updated: 2026-12-04
+---
+## Småskav ur UX-ronden 4 dec (samlingskort)
+
+Sett av testarna på bild, inte prövat mot koden (rapport-a…e.md i rondmappen). Verifiera före lagning.
+**Importen:** namnet KORRIDOR hamnar på tvättnischen och korridoren frågas "kunde inte läsa något namn" · kök och vardagsrum
+blir ett rum (regeln "Köket är ett eget rum") · tvättmaskin och torktumlare blir garderober · fönster saknas på sneda
+fasader, dörrbågar på balkongerna · badrummet utan dörr och utan dubbla tvättställ · ingen förhandsbild medan ritningen
+läses · ritningen under planen göms av sig själv (arkitekten vill jämföra) · "Dela rum" saknas i rummets högerklick.
+**Fotona:** söktexten ligger kvar mellan rummen · luckfrågan erbjuder bara Vit/Bruten vit fast läsningen sa annat ·
+möbler går inte att ge färg eller material · nattduksbord, gardiner, lampor finns inte att lägga till · panelen stängs
+efter varje "Ställ ut" (cirka 3 tryck per möbel) · svenska färg- och objektnamn i engelsk UI.
+**Ritandet:** Alt+dra lägger kopian långt från musen · andra Cmd+D hamnar ute genom väggen · högerklicksmenyn går under
+skärmkanten vid 900 px · sängen döljer rummets namn · "Dubbelsän" klipps i biblioteket · ritat rum får h 2 400, importerat
+2 700 · måtten på ett ritat rum skrivs dubbelt · en rak ruta gav ett snett kök (2,7°) · inget säger "dra en ruta" efter
+Rita ett rum · byta namn på ett rum kräver Detaljer + klick på rubriken.
+**Hör hemma på andra ställen:** förväntningslistans rader (Elin: plan 17 gröna/8 röda, väggvy 4/21, 3D 14/8) förs in i
+`docs/forvantningslistan.md` som provade (*p*), inte som kort. Väggvyns meny och rad byggdes lokalt 4 dec (menuSpec, ej
+pushat): väggvyn körs om efter den pushen innan något kort skrivs.
+**Mätning att bära med sig:** import + putsning 20 min och 34 rättningar för 11 rum; ett rektangulärt rum ritat från noll
+1 min. Importen vinner inte säkert på tid än (hypotes: agentens takt, enkelt rum). Korten ovan är de fel som kostade mest.
+👤 Många små saker som var för sig inte stoppar någon, men tillsammans avgör om verktyget känns färdigt.
+---
 id: photos-blind-review-findings-2026-12-02
 status: todo
 priority: P1
