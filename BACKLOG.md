@@ -20162,6 +20162,13 @@ Inga befintliga regler försämras.
    så att jämförelsen rättar de fel som kostar mest tid.
 3. Skiss på Renofine-canvasen (nytt flöde), bygge på Carls ja, av den byggsession som har plats.
 
+**Mätt 4 dec (arbetshästen): fotona säger vid vilken vägg, 12 av 12.** 16 foton (Rum 2, Rum 1, Kök/vardagsrum), 12 saker
+(10 vid en vägg, 2 fria), Sonnet 5.5 med rummets väggar namngivna efter det planen vet (fönster, dörr, köksrad, öppen spis,
+"vänster/höger sett från dörren"). Per sak (majoritet över fotona): 12/12; per foto 33/34 rätt (sängen en gång vid dörrväggen),
+8 "osäker" i stället för gissning, båda fria möbler sades fria. Measure (8 av 10) nådd. **Förbehåll:** facit är ett utkast
+läst för hand ur fotona och väntar på Carls ja; väggarnas namn skrevs för hand, i appen måste de räknas fram ur planen
+(det är byggets största risk); ett hem. Underlag utanför repot (privata foton): `~/PA/Documents/Projekt/Renofine/Eval/placering-mot-vagg/`.
+
 ---
 id: import-whole-room-zone-2026-11-26
 status: done
