@@ -383,6 +383,18 @@ lucka (två menyer): menyn beskrivs en gång och ritas i alla vyer. **Ordning:**
 rutmarkering, rummets hörn/Dela/Slå ihop/zoner, hörn där väggar möts, rundat planhörn, Rum-verktyget, text/former/
 import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
 
+### Läge 2026-12-04 (arbetshästen): passets steg 5–7 byggda, lokalt
+- **En meny, skriven en gång (steg 5):** `editor/menu/menuSpec.ts` listar raderna per sort (möbel, öppning, vägg, rum,
+  blandat) och säger vid varje rad som en vy saknar varför; `editor/menu/MenuRows.tsx` ritar dem. Planens högerklick,
+  väggvyns och 3D:s menyer (objekt, öppning, väggsida) ritar samma lista. Nytt i 3D: Byt mot, Kopiera, Duplicera, Spara
+  som mall, Slå ihop väggarna, Markera hela kedjan, Vänd (öppning), Öppningsdetaljer; högerklick på dörr/fönster i 3D
+  öppnar menyn. Markera och Befintligt/Rivs/Nytt fälls ut som i planen. Test: `tests/unit/menuSpec.test.ts`.
+- **Väggar i följd (steg 6):** väggverktyget i 3D fortsätter från änden tills Esc; en fri ände har "+" (rita vidare).
+- **Flytta vägg (steg 7):** en markerad vägg har ⟷ under sin rad, med rummets innermått på var sida (dubbelklick =
+  skriv måttet, väggen flyttas); draget går i steg om 50 och grannväggarna följer (samma kommando som planen). En fri
+  ände har ett grepp för längden. `3d/scene/WallShift3D.tsx`, `3d/utils/wallShift.ts`, e2e `planner-3d-wall-shift`.
+- Kvar: steg 8–14 (8 handtag/sockel på alla fronter, 9 teckenförklaringen, 10 och 12 väntar på Carls ja).
+
 ---
 id: measures-everywhere-2026-12-03
 status: todo
