@@ -4171,7 +4171,7 @@
       "typeMeasure": "Double-click to type the measure"
     },
     "wallDraw3d": {
-      "hint": "Click where the wall starts and where it ends, on a wall or on the floor. Type a length and press Enter for an exact size. Esc finishes."
+      "hint": "Click where the wall starts and where it ends, on a wall or on the floor. The next wall starts where the last one ended. Type a length and press Enter for an exact measure. Esc finishes."
     },
     "opening3d": {
       "toCeiling": "To the ceiling",
@@ -4183,6 +4183,16 @@
     },
     "openingPlace3d": {
       "hint": "Click a wall where it should go. It lands in steps of 50 mm, Cmd for free. Esc ends."
+    },
+    "menu": {
+      "openingDetails": "Opening details: size, frame and type"
+    },
+    "wallShift": {
+      "undo": "Move the wall",
+      "undoLength": "Change the wall's length",
+      "gapTitle": "The room's inner measure here. Double-click and type a measure, and the wall moves.",
+      "title": "Drag to move the wall straight out. The walls it meets follow.",
+      "endTitle": "Drag to make the wall longer or shorter here"
     }
   },
   "canvas": {

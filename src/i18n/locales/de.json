@@ -2300,6 +2300,9 @@
       "roomColour": "Wie der Rest des Raums",
       "details": "Wanddetails",
       "lookCloser": "Näher ansehen (Ansicht hierher)"
+    },
+    "menu": {
+      "openingDetails": "Öffnungsdetails: Maße, Rahmen und Typ"
     }
   },
   "heating": {

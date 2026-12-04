@@ -57,6 +57,7 @@ import { ShelfGaps3D } from './scene/ShelfGaps3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { WallMenu3D, type WallMenuAt } from './WallMenu3D';
+import { WallShift3D } from './scene/WallShift3D';
 import { WallFootLine } from './scene/WallFootLine';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
@@ -98,6 +99,8 @@ interface SceneContentProps {
   /** The wall tool in hand in 3D (beslut 3 dec): a wall is drawn on the floor. */
   drawingWall?: boolean;
   onWallDrawn?: () => void;
+  /** A free wall end's "+": the wall tool takes over from there. */
+  onDrawOn?: () => void;
   /** Dörr, Fönster or Öppning in hand in 3D (dom 3 dec § 1.1): a click on a wall sets one there. */
   placingOpening?: OpeningKind | null;
   onOpeningPlaced?: () => void;
@@ -130,7 +133,7 @@ const COLLAPSE_DELAY_MS = 300;
 /** A second click on a wall within this, ms, is a double-click: it puts the selection back. */
 const DOUBLE_CLICK_MS = 500;
 
-function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening = null, onOpeningPlaced, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
+function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, placingOpening = null, onOpeningPlaced, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
@@ -427,6 +430,11 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening
       /** Vägg → 3D: the wall the camera was stood in front of. */
       focusWall: () => focusWallId,
       selectedIds: () => useFloorMapStore.getState().selectedShapeIds,
+      /** Select shapes as a click would (the plan's debug hook is gone while 3D shows). */
+      select: (ids: string[]) => useFloorMapStore.getState().setSelectedShapeIds(ids),
+      /** The walls as stored, plan units. */
+      wallLines: () =>
+        useFloorMapStore.getState().shapes.filter((s) => s.type === 'wall').map((s) => ({ id: s.id, coordinates: s.coordinates })),
       /** Which möbel (groupId) each object belongs to, null when loose. */
       /** The colours wall faces carry of their own (not the room's), as stored. */
       wallFaceColours: () =>
@@ -630,6 +638,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening
             selectShape(opening.id);
             useEditorUiStore.getState().setOpeningDetailsId(opening.id);
           }}
+          onContextMenu={readOnly ? undefined : (x, y) => menuOnObject(opening.id, x, y)}
         />
       ))}
 
@@ -704,7 +713,10 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, placingOpening
         <OpeningGrips3D key={selectedOpening.id} resolved={selectedOpening} portal={overlay} />
       )}
       {selectedWall && !drawingWall && !readOnly && !placingId && mode === 'orbit' && !isolated && (
-        <WallTopGrips3D key={selectedWall.id} wall={selectedWall} walls={walls} portal={overlay} />
+        <>
+          <WallTopGrips3D key={selectedWall.id} wall={selectedWall} walls={walls} portal={overlay} />
+          {!selectedWall.locked && <WallShift3D key={`shift-${selectedWall.id}`} wall={selectedWall} walls={walls} portal={overlay} onDrawOn={onDrawOn} />}
+        </>
       )}
       {hoveredWall && hoveredWall.id !== selectedWall?.id && !isolated && <WallTopHover wall={hoveredWall} portal={overlay} />}
       {worktopIds && !readOnly && !placingId && !drawingWall && mode === 'orbit' && !isolated && (
@@ -770,6 +782,12 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const [placingId, setPlacingId] = useState<string | null>(null);
   const [drawingWall, setDrawingWall] = useState(false);
   const wallDrawn = useCallback(() => setDrawingWall(false), []);
+  const drawOn = useCallback(() => {
+    showRoomAgain();
+    setPlacingId(null);
+    setPlacingOpening(null);
+    setDrawingWall(true);
+  }, []);
   const [placingOpening, setPlacingOpening] = useState<OpeningKind | null>(null);
   const openingPlaced = useCallback(() => setPlacingOpening(null), []);
   // What is in hand, read by the keys without re-binding them on every change.
@@ -859,6 +877,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
             planId={currentPlanId}
             drawingWall={drawingWall}
             onWallDrawn={wallDrawn}
+            onDrawOn={drawOn}
             placingOpening={placingOpening}
             onOpeningPlaced={openingPlaced}
             fitRequest={fitRequest}
@@ -880,8 +899,9 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         </Suspense>
       </Canvas>
 
-      {/* The selection's name and grips, over the canvas but outside its events. */}
-      <div ref={overlayRef} className="pointer-events-none absolute inset-0 overflow-hidden" />
+      {/* The selection's name and grips, over the canvas but outside its events. Its own layer, under the fixed bars
+          (the room's row at the bottom), so a wall's row at its foot never covers them. */}
+      <div ref={overlayRef} className="pointer-events-none absolute inset-0 z-[5] overflow-hidden" />
       <Instructions3DOverlay />
       {menu && !isReadOnly && <ObjectMenu3D x={menu.x} y={menu.y} onClose={closeMenu} />}
       {wallMenu && !isReadOnly && <WallMenu3D menu={wallMenu} onClose={closeWallMenu} />}

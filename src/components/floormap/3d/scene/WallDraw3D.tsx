@@ -4,9 +4,11 @@
  * - It starts on a wall's face, end or corner when the pointer is near one, otherwise on the 50 mm grid.
  * - The direction locks along or square to the nearest wall; the length steps by 50 mm, or is typed (Enter).
  * - The wall it will be stands dashed before the click, with its length beside it.
- * - The new wall gets the room's height and stands selected, so its height grip is ready to be dragged down.
+ * - The new wall gets the room's height and stands selected; the next wall starts at its end, as on the plan, until
+ *   Esc (dom 3 dec § 1.4). Started from a free end's "+", the walls take that wall's thickness.
  *
- * Esc lets go of a started wall, then of the tool (Esc gör en sak i alla ritverktyg). Walls are kept in plan units;
+ * Esc lets go of a typed number, then keeps the walls drawn and goes back to Markera; a start nobody drew from yet is
+ * let go first (Esc gör en sak i alla ritverktyg). Walls are kept in plan units;
  * the scene is in mm, so points go to the command times pixelsPerMm.
  */
 
@@ -16,6 +18,7 @@ import { useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
+import { useEditorUiStore } from '../../editor/state/uiStore';
 import { execute } from '../../editor/core/commands';
 import { worldPerMm } from '../../editor/core/units';
 import { getAdminDefaults } from '../../canvas/constants';
@@ -40,7 +43,17 @@ export function WallDraw3D({ walls, heightMM, portal, onDone }: Props) {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const [pointer, setPointer] = useState<P | null>(null);
-  const [start, setStart] = useState<Start | null>(null);
+  // From a free end's "+": the wall starts there, in its directions and thickness (the plan's wallStartAt).
+  const [from] = useState(() => {
+    const at = useEditorUiStore.getState().wallStartAt;
+    if (!at) return null;
+    useEditorUiStore.getState().setWallStartAt(null);
+    const ppm = worldPerMm();
+    const p = { x: at.x / ppm, z: at.y / ppm };
+    return { start: startAt(p, wallLines(walls)), thicknessMM: at.thicknessMM };
+  });
+  const [start, setStart] = useState<Start | null>(from?.start ?? null);
+  const drawn = useRef(0);
   const [typed, setTyped] = useState('');
   const state = useRef({ start, typed, pointer });
   state.current = { start, typed, pointer };
@@ -65,12 +78,17 @@ export function WallDraw3D({ walls, heightMM, portal, onDone }: Props) {
       const before = new Set(useFloorMapStore.getState().shapes.map((s) => s.id));
       execute('wall.draw', {
         points: [{ x: a.x * ppm, y: a.z * ppm }, { x: b.x * ppm, y: b.z * ppm }],
-        thicknessMM: getAdminDefaults().wallThicknessMM,
+        thicknessMM: from?.thicknessMM ?? getAdminDefaults().wallThicknessMM,
         heightMM,
       });
       const made = useFloorMapStore.getState().shapes.find((s) => s.type === 'wall' && !before.has(s.id));
       if (made) useFloorMapStore.getState().setSelectedShapeIds([made.id]);
-      onDone();
+      drawn.current++;
+      // The next wall starts where this one ended, along it or square to it.
+      const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      const u = { x: (b.x - a.x) / len, z: (b.z - a.z) / len };
+      setStart({ at: b, dirs: [u, { x: -u.z, z: u.x }] });
+      setTyped('');
     };
     const onMove = (e: PointerEvent) => setPointer(floorAt(e));
     let down: { x: number; y: number } | null = null;
@@ -103,7 +121,7 @@ export function WallDraw3D({ walls, heightMM, portal, onDone }: Props) {
         e.stopPropagation();
         // A typed number first, then the started wall, then the tool.
         if (state.current.typed) setTyped('');
-        else if (state.current.start) setStart(null);
+        else if (state.current.start && !drawn.current && !from) setStart(null);
         else onDone();
         return;
       }
@@ -137,7 +155,7 @@ export function WallDraw3D({ walls, heightMM, portal, onDone }: Props) {
       window.removeEventListener('keydown', onKey, true);
       el.style.cursor = '';
     };
-  }, [camera, gl, heightMM, onDone]);
+  }, [camera, gl, heightMM, onDone, from]);
 
   const typedMM = typed ? parseInt(typed, 10) : null;
   const target = pointer ? startAt(pointer, lineSet.current).at : null;

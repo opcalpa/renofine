@@ -146,9 +146,17 @@ test('3D: Vägg ritar på golvet från väggens sida, längden i steg om 50, och
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vagg-ritas.png` });
   await page.mouse.click(canvas.x + b.x, canvas.y + b.y);
 
-  // Drawn: square to the west wall from its face, 1 200 long, the room's height, selected with its height grip.
-  await expect(page.getByTestId('3d-wall-grip-height')).toBeVisible({ timeout: 10000 });
+  // Walls in a row (dom 3 dec § 1.4): the next one starts at its end, until Esc.
+  await expect(page.getByTestId('3d-wall-draw-hint')).toBeVisible();
+  const d = await screen(face + 1215, midZ + 900);
+  await page.mouse.move(canvas.x + d.x, canvas.y + d.y);
+  await expect(page.getByTestId('3d-wall-draw-length')).toBeVisible();
+  await page.mouse.click(canvas.x + d.x, canvas.y + d.y);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene: { counts: () => { walls: number } } }).__rf3dScene.counts().walls)).toBe(6);
+  // Esc keeps both and goes back to Markera. The last one stands selected: the room's height, its height grip ready.
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('3d-wall-draw-hint')).toBeHidden();
+  await expect(page.getByTestId('3d-wall-grip-height')).toBeVisible({ timeout: 10000 });
   const made = await page.evaluate(() => {
     const st = (window as unknown as { __rf3dScene: { selected: () => string | null; wallTop: (id: string) => { heightMM?: number } | null } }).__rf3dScene;
     const id = st.selected();
@@ -157,6 +165,6 @@ test('3D: Vägg ritar på golvet från väggens sida, längden i steg om 50, och
   expect(made?.heightMM).toBe(2400);
   await expect(page.getByTestId('3d-wall-row')).toContainText('Höjd 2 400');
   const walls = await page.evaluate(() => (window as unknown as { __rf3dScene: { counts: () => { walls: number } } }).__rf3dScene.counts().walls);
-  expect(walls).toBe(5);
+  expect(walls).toBe(6);
   expect(errors).toEqual([]);
 });

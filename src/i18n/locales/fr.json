@@ -2300,6 +2300,9 @@
       "roomColour": "Comme le reste de la pièce",
       "details": "Détails du mur",
       "lookCloser": "Regarder de plus près (centrer ici)"
+    },
+    "menu": {
+      "openingDetails": "Détails de l’ouverture : dimensions, cadre et type"
     }
   },
   "heating": {

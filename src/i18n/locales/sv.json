@@ -3510,7 +3510,7 @@
       "typeMeasure": "Dubbelklicka för att skriva måttet"
     },
     "wallDraw3d": {
-      "hint": "Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Skriv en längd och tryck Enter för exakt mått. Esc avslutar."
+      "hint": "Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Nästa vägg börjar där den förra slutade. Skriv en längd och tryck Enter för exakt mått. Esc avslutar."
     },
     "opening3d": {
       "toCeiling": "Till taket",
@@ -3522,6 +3522,16 @@
     },
     "openingPlace3d": {
       "hint": "Klicka på en vägg där den ska sitta. Den hamnar i steg om 50 mm, Cmd för fritt. Esc avslutar."
+    },
+    "menu": {
+      "openingDetails": "Öppningsdetaljer: mått, karm och typ"
+    },
+    "wallShift": {
+      "undo": "Flytta väggen",
+      "undoLength": "Ändra väggens längd",
+      "gapTitle": "Rummets innermått hit. Dubbelklicka och skriv ett mått, så flyttas väggen.",
+      "title": "Dra för att flytta väggen rakt ut. Väggarna den möter följer med.",
+      "endTitle": "Dra för att göra väggen längre eller kortare här"
     }
   },
   "canvas": {
