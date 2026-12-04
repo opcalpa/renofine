@@ -503,6 +503,11 @@ one. Detection comes from not knowing the answer, not from being human.
 - **`.claude/provlista.md` must be empty or ticked off by Carl before every push** (2026-12-03). The quality
   session (`.claude/KVALITETSFIL-BRIEF.md`) commits visible fixes to `main` without pushing; whoever pushes next
   would otherwise ship them unseen. Unticked rows join the same "prova på localhost:5002" stop as your own changes.
+- **Code review of what is about to go out** (2026-12-04): before a push of 10+ commits, or any push that touches
+  planner geometry (`floormap/editor/geometry/`, `editor/core/commands.ts`, `3d/`), run `/code-review high` on
+  `origin/main..main` and judge every finding against the code before golden. Why: the ultrareview 3 Dec found
+  eight bugs in 33 unpushed 3D commits (a sloped wall dropping 600 mm on drag, split walls repeating the slope)
+  that e2e, golden and the builder had passed. Carl may run `/code-review ultra` himself for the big ones.
 - **Deploys are gated on unit tests:** `npm run build` runs `test:unit` (fuzz +
   property tests, ~10 s) before `vite build`, so Cloudflare ships nothing that
   breaks them. Keep unit tests free of network, browser APIs and flakes.
@@ -647,4 +652,4 @@ Renofine kör Calles portfölj-loop (full modell: ~/.claude/skills/starta-projek
 2. **Alla förslag → denna BACKLOG.md** (format: /Users/calpa/Developer/PA/BACKLOG_FORMAT.md), aldrig tysta refaktorer.
 3. **Shippa bakom eval-gate** (bygg + klara eval-tröskel → deploy, annars block).
 
-Scout+Audit-rutinen (`.claude/sil-scout-audit-workflow.js`) körs på begäran, inget schema finns (kontrollerat 2026-12-03), och skriver backlog-kort; Calle triagerar i pappens Developer-flik. Agenter FÖRESLÅR alltid, applicerar aldrig auto på prod.
+Scout+Audit-rutinen (`.claude/sil-scout-audit-workflow.js`) är **pausad sedan 2026-12-04 tills BACKLOG har under 100 todo-kort** (Carl: kör; en kö som redan är för lång ska krympa, inte få fler förslag). Den körs på begäran, inget schema finns, och skriver backlog-kort; Calle triagerar i pappens Developer-flik. Agenter FÖRESLÅR alltid, applicerar aldrig auto på prod.
