@@ -101,7 +101,7 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 👤 Den som rättar en vägg efter importen behöver inte leta upp badkaret eller ställa tillbaka köket.
 ---
 id: photos-next-room-lands-in-previous-2026-12-04
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, photos, bugfix, ux-rond-2026-12-04, pelare-smart]
 created: 2026-12-04
@@ -116,6 +116,9 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 **Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
 **Bilder:** 3-rum.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
 👤 Den som fotar rum efter rum får varje foto i rätt rum utan att rätta det själv.
+
+### Läge 2026-12-04
+Lagat i 336b9bf1: rummet flödet öppnades från gällde även efter "Fota nästa rum" (presetRoom släpptes aldrig i nextRoom). Nu avgör fotona; osäkert = frågan "Vilket rum är det här?". e2e `room-photos-phone` "after Fota nästa rum…" röd utan lagningen, grön med (9/9 i filen). Kvar: Carls prov (provlistan) och kontrollkörning av rond E.
 ---
 id: review-list-speaks-millimetres-2026-12-04
 status: todo
