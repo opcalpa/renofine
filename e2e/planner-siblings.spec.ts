@@ -60,7 +60,9 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
   await expect(panel).toBeVisible();
   const side = panel.locator('section').filter({ has: page.getByText(/Mot Kök/) }).first();
   const prefix = (await side.getAttribute('data-testid'))!.replace('wall-side-', 'wall-');
-  await page.getByTestId(`row-${prefix}-paint-toggle`).click();
+  // A double-click opens the side you see with its colour row open (2 dec): open it only when it is shut.
+  const paintToggle = page.getByTestId(`row-${prefix}-paint-toggle`);
+  if ((await paintToggle.getAttribute('aria-expanded')) !== 'true') await paintToggle.click();
   await page.getByTestId(`${prefix}-paint-presets`).click();
   await page.getByTestId(`${prefix}-paint-salvia`).click();
   const offer = page.getByTestId('sibling-offer');
@@ -141,7 +143,15 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
   await expect(offer).toHaveCount(0);
   await expect.poll(brands).toEqual(['Alcro', 'Alcro']);
 
-  // 5. A width typed into the neighbour says so under the measures (panels, fynd 2).
+  // 5. Handtag on every front (dom 3 dec § 4.2): a knob on one offers the room's other kitchen fronts, under Handtag.
+  const handles = () =>
+    page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => (s as { name?: string }).name === 'Underskåp').map((s) => ((s as { metadata?: { handle?: string } }).metadata?.handle ?? 'bar')));
+  await page.getByTestId('object-handle-knob').click();
+  await expect(offer).toContainText('Samma handtag på 1 till köksfronter i Kök?');
+  await page.getByTestId('sibling-offer-yes').click();
+  await expect.poll(handles).toEqual(['knob', 'knob']);
+
+  // 6. A width typed into the neighbour says so under the measures (panels, fynd 2).
   await expect(page.getByTestId('object-details-overlap')).toHaveCount(0);
   await page.getByTestId('row-object-size-toggle').click();
   await page.getByTestId('object-details-width').fill('3000');

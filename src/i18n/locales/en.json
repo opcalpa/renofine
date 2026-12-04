@@ -10916,7 +10916,10 @@
     "wallHeight_other": "Same height on {{count}} more walls in {{room}}?",
     "paintLabel": "Colour",
     "paintFollowed": "Same colour on {{count}} more in the room",
-    "kitchenFronts": "kitchen fronts"
+    "kitchenFronts": "kitchen fronts",
+    "objectHandle": "Same handle on {{count}} more {{kind}} in {{room}}?",
+    "objectPlinth": "Same plinth under {{count}} more {{kind}} in {{room}}?",
+    "cabinets": "cabinets"
   },
   "arrange": {
     "alignLeft": "Same left edge",

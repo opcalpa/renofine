@@ -13,7 +13,10 @@ import type { FloorMapShape, WallSideFinish } from '../types';
 import { execute } from '../editor/core/commands';
 import { transaction } from '../editor/core/executor';
 import { faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish, WALL_SIDE_KEYS, type WallSideKey } from '../editor/geometry/wallSides';
-import { getObjectDef, objectPlacement } from '../editor/objects/objectModel';
+import { getObjectDef, objectGrammarContext, objectPlacement } from '../editor/objects/objectModel';
+import { hasDoors, plinthHeight } from '../objectLibrary/grammar/rules';
+import { hasPlinthChoice, plinthRowPatches } from '../elevation/plinthRow';
+import { useFloorMapStore } from '../store';
 import { shownObjectName } from '../editor/objects/objectName';
 import { isColdSpec } from '../objectLibrary/grammar/applianceRules';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
@@ -299,6 +302,76 @@ export function objectPaintOffer({ shape, shapes, colourName, kindName, frontsNa
     questionKey: 'siblings.objectPaint',
     questionFallback: 'Samma kulör på {{count}} till {{kind}} i {{room}}?',
     values: { count: targets.length, kind: (fronts ? frontsName : kindName).toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
+    targets,
+  };
+}
+
+// ── Handle and plinth on every front (dom 3 dec § 4.2, the kitchen's A6) ─────────────────────────────────
+
+interface LookOfferInput {
+  shape: FloorMapShape;
+  shapes: FloorMapShape[];
+  /** "köksfronter" / "skåp": what the question calls them. */
+  kindName: string;
+  /** Names the value for the "now has" column ("Knopp", "10 cm", "Ben"). */
+  valueName: (value: string) => string;
+  t: (key: string, fallback: string) => string;
+}
+
+const handleOf = (s: FloorMapShape) => (objectGrammarContext(s).handle as string | undefined) ?? 'bar';
+
+/** After a front's handle changed: the room's other kitchen fronts with doors and another handle. */
+export function objectHandleOffer({ shape, shapes, kindName, valueName, t }: LookOfferInput): SiblingOffer | null {
+  const def = getObjectDef(shape);
+  const room = roomOf(shape, shapes);
+  if (!def || !room || !hasDoors(def.grammar)) return null;
+  const handle = handleOf(shape);
+  const alike = (s: FloorMapShape) => (wearsKitchenFront(shape) ? wearsKitchenFront(s) : getObjectDef(s)?.id === def.id);
+  const targets = shapes
+    .filter((s) => s.id !== shape.id && alike(s) && hasDoors(getObjectDef(s)?.grammar) && roomOf(s, shapes)?.id === room.id)
+    .filter((s) => handleOf(s) !== handle)
+    .map((s) => ({
+      id: s.id,
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
+      current: valueName(handleOf(s)),
+      apply: () => execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, handle } } }),
+    }));
+  if (targets.length === 0) return null;
+  return {
+    anchor: 'handle',
+    questionKey: 'siblings.objectHandle',
+    questionFallback: 'Samma handtag på {{count}} till {{kind}} i {{room}}?',
+    values: { count: targets.length, kind: kindName.toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
+    targets,
+  };
+}
+
+/**
+ * After a plinth changed: the room's other units on a plinth with another height. The pick already went to the row
+ * along the wall (PlinthRow); this is the kitchen's other walls and the island.
+ */
+export function objectPlinthOffer({ shape, shapes, kindName, valueName, t }: LookOfferInput): SiblingOffer | null {
+  const def = getObjectDef(shape);
+  const room = roomOf(shape, shapes);
+  if (!def || !room || !hasPlinthChoice(shape)) return null;
+  const mm = plinthHeight(objectGrammarContext(shape));
+  const targets = shapes
+    .filter((s) => s.id !== shape.id && hasPlinthChoice(s) && roomOf(s, shapes)?.id === room.id)
+    .filter((s) => plinthHeight(objectGrammarContext(s)) !== mm)
+    .map((s) => ({
+      id: s.id,
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
+      current: valueName(String(plinthHeight(objectGrammarContext(s)))),
+      apply: () => {
+        for (const { id, updates } of plinthRowPatches([s.id], mm, useFloorMapStore.getState().shapes)) execute('shape.update', { id, updates });
+      },
+    }));
+  if (targets.length === 0) return null;
+  return {
+    anchor: 'plinth',
+    questionKey: 'siblings.objectPlinth',
+    questionFallback: 'Samma sockel under {{count}} till {{kind}} i {{room}}?',
+    values: { count: targets.length, kind: kindName.toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
     targets,
   };
 }

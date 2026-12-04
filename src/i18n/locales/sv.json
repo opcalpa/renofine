@@ -10916,7 +10916,10 @@
     "wallHeight_other": "Samma höjd på {{count}} till väggar i {{room}}?",
     "paintLabel": "Kulör",
     "paintFollowed": "Samma kulör på {{count}} till i rummet",
-    "kitchenFronts": "köksfronter"
+    "kitchenFronts": "köksfronter",
+    "objectHandle": "Samma handtag på {{count}} till {{kind}} i {{room}}?",
+    "objectPlinth": "Samma sockel under {{count}} till {{kind}} i {{room}}?",
+    "cabinets": "skåp"
   },
   "arrange": {
     "alignLeft": "Samma vänsterkant",

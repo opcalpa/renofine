@@ -23,7 +23,7 @@ import { Choice } from './panelParts';
 
 const cm = (mm: number) => (Math.round(mm / 10) === mm / 10 ? String(mm / 10) : (mm / 10).toLocaleString('sv-SE', { maximumFractionDigits: 1 }));
 
-export function PlinthRow({ ids, disabled, testPrefix }: { ids: string[]; disabled?: boolean; testPrefix: string }) {
+export function PlinthRow({ ids, disabled, testPrefix, onPicked }: { ids: string[]; disabled?: boolean; testPrefix: string; onPicked?: () => void }) {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const pieces = useWorktopGroup(ids);
@@ -42,12 +42,14 @@ export function PlinthRow({ ids, disabled, testPrefix }: { ids: string[]; disabl
   const worktop = worktopOf(first.metadata);
   const sameHeight = selected.every((s) => objectSize(s)?.height === unitH);
 
-  const pick = (mm: string) =>
+  const pick = (mm: string) => {
     transaction(t('multiDetails.undoLook', 'Ändra utseende'), () => {
       for (const { id, updates } of plinthRowPatches(targets, Number(mm), useFloorMapStore.getState().shapes)) {
         execute('shape.update', { id, updates });
       }
     });
+    onPicked?.();
+  };
 
   const stands = onFloor.every(Boolean)
     ? t('objectDetails.plinthOnFloor', 'Skåpet står direkt på golvet och är {{unit}} cm högt. Ben ställer det på ben lika höga som en sockel.', { unit: cm(unitH) })

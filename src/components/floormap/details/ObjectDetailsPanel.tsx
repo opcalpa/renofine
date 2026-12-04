@@ -46,7 +46,7 @@ import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
 import { isShapeInstalled } from '../utils/installStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { SiblingOfferBar } from './SiblingOfferBar';
-import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
+import { objectHandleOffer, objectPaintOffer, objectPlinthOffer, type SiblingOffer } from '../utils/siblings';
 import { applyObjectMaterial, applyObjectPaint, objectPaint } from '../utils/objectLook';
 import { paletteChip } from '../utils/paintPalettes';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
@@ -487,6 +487,27 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     );
   };
 
+  // Handtag and sockel on every front (dom 3 dec § 4.2): after a pick, the room's others are offered, as the colour is.
+  const offerLook = (what: 'handle' | 'plinth') => {
+    const shapesNow = useFloorMapStore.getState().shapes;
+    const fresh = shapesNow.find((x) => x.id === shape.id);
+    if (!fresh) return;
+    const input = { shape: fresh, shapes: shapesNow, t: (key: string, fallback: string) => t(key, fallback) };
+    setOffer(
+      what === 'handle'
+        ? objectHandleOffer({
+            ...input,
+            kindName: t('siblings.kitchenFronts', 'köksfronter'),
+            valueName: (h) => t(`objectDetails.handles.${h}`, h),
+          })
+        : objectPlinthOffer({
+            ...input,
+            kindName: t('siblings.cabinets', 'skåp'),
+            valueName: (mm) => (mm === '0' ? t('objectDetails.plinthLegs', 'Ben') : `${Number(mm) / 10} cm`),
+          })
+    );
+  };
+
   const look = { ...objectGrammarContext(shape), keepsDoors: keepsDoors(shape, allShapes) };
   const frontDims = { w: size.width, d: size.height ?? 0 };
   const frontChoice = frontIsChoice(def?.grammar, frontDims, look);
@@ -702,7 +723,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             expanded
             withLink={false}
           />
-          {offer && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
+          {offer?.anchor === 'paint' && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           {frontChoice && (
             <>
               <Choice
@@ -725,17 +746,22 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               )}
             </>
           )}
-          {plinthChoice && <PlinthRow ids={[shape.id]} disabled={disabled} testPrefix="object-plinth" />}
+          {plinthChoice && <PlinthRow ids={[shape.id]} disabled={disabled} testPrefix="object-plinth" onPicked={() => offerLook('plinth')} />}
+          {offer?.anchor === 'plinth' && <SiblingOfferBar key={`plinth-${offer.targets.length}`} offer={offer} onDone={() => setOffer(null)} />}
           {hasDoors(def?.grammar) && (
             <Choice
               label={t('objectDetails.handle', 'Handtag')}
               options={HANDLE_STYLES.map((h) => ({ value: h, label: t(`objectDetails.handles.${h}`, h) }))}
               value={look.handle ?? 'bar'}
-              onPick={(h) => setMeta('handle', h)}
+              onPick={(h) => {
+                setMeta('handle', h);
+                offerLook('handle');
+              }}
               disabled={disabled}
               testPrefix="object-handle"
             />
           )}
+          {offer?.anchor === 'handle' && <SiblingOfferBar key={`handle-${offer.targets.length}`} offer={offer} onDone={() => setOffer(null)} />}
         </Row>
 
 
