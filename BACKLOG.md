@@ -393,7 +393,9 @@ import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
 - **Flytta vägg (steg 7):** en markerad vägg har ⟷ under sin rad, med rummets innermått på var sida (dubbelklick =
   skriv måttet, väggen flyttas); draget går i steg om 50 och grannväggarna följer (samma kommando som planen). En fri
   ände har ett grepp för längden. `3d/scene/WallShift3D.tsx`, `3d/utils/wallShift.ts`, e2e `planner-3d-wall-shift`.
-- Kvar: steg 8–14 (8 handtag/sockel på alla fronter, 9 teckenförklaringen, 10 och 12 väntar på Carls ja).
+- **Steg 8 (köksdomens A6):** nytt handtag på ett skåp frågar "Samma handtag på N till köksfronter i Kök?", ny sockel
+  frågar om rummets övriga skåp (raden längs väggen följer redan). Front på flera fanns redan (panelen för flera).
+- Kvar: steg 9–14 (9 teckenförklaringen, 11 "Fyll till väggen" = köksdomens rad 1; 10 och 12 väntar på Carls ja).
 
 ---
 id: measures-everywhere-2026-12-03
