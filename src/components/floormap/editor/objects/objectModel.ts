@@ -353,8 +353,10 @@ export function trySnapObjectToWall(
     const uy = (c.y2 - c.y1) / L;
     const along = ((center.x - c.x1) * ux + (center.y - c.y1) * uy) / ppm;
     const perp = ((center.x - c.x1) * -uy + (center.y - c.y1) * ux) / ppm;
-    // Beside the wall's end rather than in front of it: not this wall.
-    if (along < -width / 2 || along > L / ppm + width / 2) continue;
+    // Beside the wall's end rather than in front of it: not this wall. The object's middle stands in front of the
+    // wall, give or take a wall's thickness at a corner; half its width let a sofa jump a metre to a short wall's end.
+    const reach = wallHalfThicknessMM(wall) * 2;
+    if (along < -reach || along > L / ppm + reach) continue;
     const gap = Math.abs(perp) - depth / 2 - wallHalfThicknessMM(wall);
     if (gap > captureMm) continue;
     // A negative gap is the pointer AT the wall (the box would reach into it):
