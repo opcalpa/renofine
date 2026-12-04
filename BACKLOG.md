@@ -395,7 +395,10 @@ import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
   ände har ett grepp för längden. `3d/scene/WallShift3D.tsx`, `3d/utils/wallShift.ts`, e2e `planner-3d-wall-shift`.
 - **Steg 8 (köksdomens A6):** nytt handtag på ett skåp frågar "Samma handtag på N till köksfronter i Kök?", ny sockel
   frågar om rummets övriga skåp (raden längs väggen följer redan). Front på flera fanns redan (panelen för flera).
-- Kvar: steg 9–14 (9 teckenförklaringen, 11 "Fyll till väggen" = köksdomens rad 1; 10 och 12 väntar på Carls ja).
+- **Steg 9 (§ 6):** teckenförklaringen hopfälld från start som "Golv 49,8 m² · 4 golv", minns läget; raderna (golv,
+  golvvärme, Rivs/nytt, El) tänder vid hover och markerar + ramar in vid klick. e2e `planner-legend-row`.
+- Kvar: steg 11 "Fyll till väggen" (köksdomens rad 1), 13 kulörlistan med källor, 14 förväntningslistan + blind
+  granskning; 10 och 12 väntar på Carls ja.
 
 ---
 id: measures-everywhere-2026-12-03
