@@ -20122,6 +20122,34 @@ bokstav utan ruta blir en sak (hall-G), svart hörn utanför rummen är vägg (i
 = köksbänk. Kvar ur § 10: kontroll (c) antal per sort som fråga i Se över ritningen; Gotlandsgatan som facit i korpusen
 (bilden är mäklarens, ligger utanför repot). Probe-testet och bilden: scratchpad, inte repot.
 
+### Carls önskan + omdömesmodellens bedömning 4 dec (renofine-97): fotona som jämförelse mot en importerad ritning
+**Carl:** även vana användare ska gilla verktyget för att de kan importera andras och tidigare ritningar och arbeta vidare
+i stället för att rita från noll. Importen gör ibland stora fel, ibland små här och där. Efter en större ritningsimport:
+en jämförelseomgång med befintliga foton som putsar ritningen (inredning, väggar, tak, skåpluckor, möbler, golv), mot
+en digital tvilling med inredarens och stylistens objekt och deras karaktär. Jämförelser kan ha fel, därför alltid
+förslag, men steget ska vara snabbt och tydligt (Ja / Nej / Justera), och det som gäller många saker föreslås i bulk.
+Inga befintliga regler försämras.
+
+**Bedömning (förslag, väntar på Carls ja):**
+- **Jämförelsen är realistisk** och är den kontroll ur en annan källa som § 10 efterlyste: fotona är inte ritningen.
+  Varje rad är ett av tre: *saknas i ritningen* ("fotona visar en soffa, lägg till?"), *skiljer sig* ("ritningen säger
+  vit vägg, fotot grått"), *stämmer* (en klump: "12 saker stämmer", ett tryck). Sett: hem A 28 foton, saker 39/39,
+  väggfärg 8/8, golv 7/8 (`evals/results/room-photos-home-a-claude-sonnet-5-5-summary.json`, ett hem, litet underlag).
+- **Bulkförslag:** "Alla 14 köksluckor bruten vit?", "Samma tak i alla rum?". Bygger på § 2 och samma kulör på alla
+  köksfronter (`wearsKitchenFront`).
+- **Stil:** sort, färg, material, form går; fotolik kopia går inte (realism genom grammatiken, regeln 30 nov står).
+- **Placering, tillägg till § 5+9 (hypotes, inte mätt):** fotot ger inget läge men troligen en relation: "soffan står mot
+  fönsterväggen". Väggmöbler (soffa, säng, hylla) föreslås mot en vägg (Ja / Nej / Flytta), sedan finjusteras de;
+  möbler mitt i rummet stannar i listan Ställ ut. Regeln blir: *fotona säger vad och vid vad, ritningen säger var.*
+- **Inte realistiskt:** mått ur foton (standardmått); samma sak i flera foton kräver en dubblettkontroll.
+
+**Ordning:**
+1. Arbetshästen: facit för "står vid vilken vägg" på hem A:s 28 foton, kör evalen. Measure: minst 8 av 10 väggmöbler
+   vid rätt vägg. Plan B: under det byggs bara jämförelsen och bulken, listan Ställ ut står kvar.
+2. UX-rond A (importera + putsa mot att rita från noll, minuter och sorters fel) och B (ritning + foton) före bygget,
+   så att jämförelsen rättar de fel som kostar mest tid.
+3. Skiss på Renofine-canvasen (nytt flöde), bygge på Carls ja, av den byggsession som har plats.
+
 ---
 id: import-whole-room-zone-2026-11-26
 status: done
