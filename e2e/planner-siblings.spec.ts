@@ -148,6 +148,7 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
     page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => (s as { name?: string }).name === 'Underskåp').map((s) => ((s as { metadata?: { handle?: string } }).metadata?.handle ?? 'bar')));
   await page.getByTestId('object-handle-knob').click();
   await expect(offer).toContainText('Samma handtag på 1 till köksfronter i Kök?');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/handtag-fraga.png` });
   await page.getByTestId('sibling-offer-yes').click();
   await expect.poll(handles).toEqual(['knob', 'knob']);
 
