@@ -153,7 +153,7 @@ Från `import-title-block-becomes-walls`: en vägg tjockare än 600 mm blir en f
 Skiss på canvasen 4 dec: https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-SeOver (I dag/Förslaget). Bygget väntar på Carls ja på skissen.
 ---
 id: click-place-lands-off-preview-2026-12-04
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, onboarding, ux-rond-2026-12-04, pelare-basal]
 created: 2026-12-04
@@ -168,6 +168,9 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 **Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
 **Bilder:** 4-fore.png, 4-efter.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
 👤 Den första möbeln hamnar där man såg att den skulle hamna.
+
+### Läge 2026-12-04
+Återskapat och lagat i 1c4c1969: `trySnapObjectToWall` tog en vägg så länge pekaren stod högst en halv möbelbredd förbi väggens ände (soffan: 1 050 mm). Kökets korta vägg vann över vardagsrummets, och soffan klämdes in mot den på högkant. Nu högst en väggtjocklek förbi. Förhandsvisning och klick visar samma sak; det var snäppet som var fel, inte klicket. Enhetstest `snapInFrontOfWall`.
 ---
 id: ux-rond-small-findings-2026-12-04
 status: todo
