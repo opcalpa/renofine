@@ -12185,5 +12185,11 @@
     "update_task": "Ändrar arbetet",
     "import_purchase": "Kvitto",
     "unknown": "Förslag"
+  },
+  "fillToWall": {
+    "row": "Fyll till väggen ({{count}} skåp)",
+    "undo": "Fyll till väggen",
+    "done": "{{count}} skåp till, raden går till väggen.",
+    "rest": "Kvar {{mm}} mm: passbit."
   }
 }

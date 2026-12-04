@@ -28,6 +28,7 @@ export type MenuRowId =
   | 'boardStand'
   | 'shelfBetween'
   | 'tidyUp'
+  | 'fillToWall'
   | 'showOnly'
   | 'group'
   | 'arrange'
@@ -81,6 +82,7 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     details,
     rotate,
     { id: 'swap', group: 'change' },
+    { id: 'fillToWall', group: 'change' },
     { id: 'boardStand', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     { id: 'shelfBetween', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     { id: 'tidyUp', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
