@@ -510,8 +510,10 @@ import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
   frågar om rummets övriga skåp (raden längs väggen följer redan). Front på flera fanns redan (panelen för flera).
 - **Steg 9 (§ 6):** teckenförklaringen hopfälld från start som "Golv 49,8 m² · 4 golv", minns läget; raderna (golv,
   golvvärme, Rivs/nytt, El) tänder vid hover och markerar + ramar in vid klick. e2e `planner-legend-row`.
-- Kvar: steg 11 "Fyll till väggen" (köksdomens rad 1), 13 kulörlistan med källor, 14 förväntningslistan + blind
-  granskning; 10 och 12 väntar på Carls ja.
+- **Steg 11 (köksdomens A3):** "Fyll till väggen (N skåp)" i skåpets meny i alla vyer: egen bredd, sedan 800/600/500/
+  400/300/200/150, åt båda hållen till vägg, dörr eller skåp (även runt hörnet); minst 40 mm passbit mot vägg; ett Ångra.
+  Passbiten är bara ett glapp som toasten nämner: A1 (passbit som ritad, räknad sak) väntar på Carls ja.
+- Kvar: 13 kulörlistan med källor, 14 förväntningslistan + blind granskning; 10 och 12 väntar på Carls ja.
 
 ---
 id: measures-everywhere-2026-12-03
