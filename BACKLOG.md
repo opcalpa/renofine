@@ -67,7 +67,7 @@ på en annan modell via Codex CLI, för att en annan modell är en andra sorts p
 Ger den inget eget på tre nätter: sluta.
 ---
 id: import-title-block-becomes-walls-2026-12-04
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, ux-rond-2026-12-04, pelare-smart]
 created: 2026-12-04
@@ -82,6 +82,9 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 **Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
 **Bilder:** 1-block.png, 1-lista.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
 👤 Den som lägger in sin planritning får inte ett svart block och en meterjock vägg att städa bort först.
+
+### Läge 2026-12-04
+Lagat i fe850a23 (`src/lib/vectorPlan/tableRows.ts`): revisionstabellens rader (60 mm isär, alla från tabellens vänsterkant) parades till väggremsor och slogs ihop med fasaden till 1 040 mm. En stapel om minst fyra rader från samma kant och djupare än 600 mm är nu en tabell. Mätt på rondens PDF: ingen vägg i titelrutan, fasaden 180 mm. Fall A och Jossis blad: samma utfall som före (diffat). Enhetstest `tableRows`. Kvar, flyttat till `review-list-speaks-millimetres-2026-12-04`: en vägg över 600 mm blir en fråga överst i listan. Kvar också: en vägg på 620 mm vid x≈12 870 (troligen schaktet), inte prövad.
 ---
 id: wall-fix-moves-other-things-2026-12-04
 status: todo
@@ -99,6 +102,14 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 **Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
 **Bilder:** 2-fore.png, 2-efter.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
 👤 Den som rättar en vägg efter importen behöver inte leta upp badkaret eller ställa tillbaka köket.
+
+### Läge 2026-12-04
+badkaret som hoppar vid ändrad tjocklek är inte återskapat; notisen om vad som följde med är inte byggd
+
+Lagat i 7d736947: en borttagen vägg tar dörrar och öppningar, men skåp och möbler står kvar och släpper väggen (`standsWithoutWall` i commands.ts). Enhetstest `deleteWallKeepsCabinets`; golden 51/51.
+Triggern är borta: köksväggen på 1 040 mm var titelrutans tabell (lagat i fe850a23), och köksraden hängde på den.
+Inte återskapat: badkaret som hoppar när en vägg görs tunnare. Kodläst: `wall.setThickness` flyttar bara väggar (stretchMove ger väggkoordinater), och möbler sparar sin egen plats. Efter lagningen hängs badkaret på en 120 mm-vägg i badrummet, inte på köksväggen. Nästa steg: kontrollkörning av rond B/D på den nya importen; syns det inte där stängs den delen.
+Kvar också: notisen "8 skåp står kvar" och Ångra som ligger kvar tills nästa handling (inte byggt).
 ---
 id: photos-next-room-lands-in-previous-2026-12-04
 status: done
@@ -136,6 +147,10 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 **Done:** samma uppdrag körs om av en kontrollant och felet syns inte; ett test låser det.
 **Bilder:** 1-lista.png, 5-zoom.png i `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-04-ux-rond/img/`. En sorts provare (agent med riktig mus).
 👤 Den som inte läser ritningar förstår vad listan vill och ser det viktiga först.
+
+### Läge 2026-12-04
+Från `import-title-block-becomes-walls`: en vägg tjockare än 600 mm blir en fråga överst i listan ("Den här väggen blev en meter tjock. Stämmer det?"). Skissas med resten av listan.
+Skiss på canvasen 4 dec: https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-SeOver (I dag/Förslaget). Bygget väntar på Carls ja på skissen.
 ---
 id: click-place-lands-off-preview-2026-12-04
 status: todo
