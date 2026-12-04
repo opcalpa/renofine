@@ -187,7 +187,8 @@ export function worktopRuns(units: WallUnit[]): Worktop[] {
     }
     // A sink or a hob sits in the top: it neither holds it up nor sets its height.
     if (setIn) continue;
-    cur.bottomMM = Math.max(cur.bottomMM, u.bottomMM + u.heightMM);
+    // Whole mm: a unit lifted by its plinth can carry a float tail (920.0000000000001).
+    cur.bottomMM = Math.max(cur.bottomMM, Math.round(u.bottomMM + u.heightMM));
     cur.depthMM = Math.max(cur.depthMM, u.depthMM ?? 0);
     cur.cabinet ||= isBaseUnit(u);
     if (u.id) cur.ids.push(u.id);
