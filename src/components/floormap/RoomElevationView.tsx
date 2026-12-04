@@ -3831,7 +3831,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Right-click: the same menu as 3D (En meny, tre vyer § 5): Utseende first, then likadana, Gör till en möbel,
             Ordna for several, Detaljer, Radera. */}
-        {showContextMenu && !viewOnly && <ObjectMenu3D x={showContextMenu.x} y={showContextMenu.y} onClose={() => setShowContextMenu(null)} />}
+        {showContextMenu && !viewOnly && <ObjectMenu3D view="elevation" x={showContextMenu.x} y={showContextMenu.y} onClose={() => setShowContextMenu(null)} />}
 
         </div>
 

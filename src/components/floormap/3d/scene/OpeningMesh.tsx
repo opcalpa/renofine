@@ -22,6 +22,8 @@ interface OpeningMeshProps {
   onClick?: (adding: boolean) => void;
   /** Öppningsdetaljer, as a double-click opens Detaljer in every view. */
   onDoubleClick?: () => void;
+  /** Right-click: the opening's menu, the same rows as the plan's. */
+  onContextMenu?: (clientX: number, clientY: number) => void;
   /** Fasning shown and the opening is torn out. */
   demolish?: boolean;
 }
@@ -76,7 +78,13 @@ function Pane({ width, height, glass }: { width: number; height: number; glass: 
   );
 }
 
-export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPointerDown, demolish = false }: OpeningMeshProps) {
+export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPointerDown, onContextMenu, demolish = false }: OpeningMeshProps) {
+  const contextMenu = (e: ThreeEvent<MouseEvent>) => {
+    if (!onContextMenu) return;
+    e.stopPropagation();
+    e.nativeEvent.preventDefault();
+    onContextMenu(e.nativeEvent.clientX, e.nativeEvent.clientY);
+  };
   // A niche is the wall's own recess (WallMesh).
   if (opening.kind === 'niche') return null;
 
@@ -110,6 +118,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
           e.nativeEvent.preventDefault();
           onDoubleClick();
         }}
+        onContextMenu={contextMenu}
       >
         {/* An unseen band along the sides and the head, like a door's frame: a click through the middle still
             reaches what stands beyond the hole. Selected, the hole is tinted. */}
@@ -156,6 +165,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
         e.nativeEvent.preventDefault();
         onDoubleClick();
       }}
+      onContextMenu={contextMenu}
     >
       <mesh position={[0, height / 2 - FRAME / 2, 0]}>
         <boxGeometry args={[width, FRAME, depth]} />

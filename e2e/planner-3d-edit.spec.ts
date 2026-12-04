@@ -168,6 +168,8 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   const front1 = (await call<P2>(page, 'frontOf', wall1))!;
   await page.mouse.click(box.x + front1.x, box.y + front1.y, { button: 'right' });
   await expect(page.getByTestId('3d-object-menu')).toBeVisible();
+  // Markera folds out as on the plan (one menu, dom 3 dec § 1.3).
+  await page.getByTestId('3d-sub-select').click();
   await page.getByTestId('3d-select-similar-room').click();
   await expect(page.getByTestId('3d-object-menu')).toBeHidden();
   await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual([wall1, wall2].sort());
