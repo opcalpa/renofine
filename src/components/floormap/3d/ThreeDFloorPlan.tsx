@@ -28,7 +28,7 @@ import { sceneWorktops } from './utils/sceneWorktops';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
 import { keepCamera, keptCamera, onScreenPart, planOnScreenMM } from './controls/cameraMemory';
-import { SurfaceInspector3D, useWallFace3D } from './SurfaceInspector3D';
+import { SurfaceInspector3D } from './SurfaceInspector3D';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useCutaway } from './hooks/useCutaway';
 import { useObjectDrag } from './hooks/useObjectDrag';
@@ -584,7 +584,6 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
               clickObject(wall.id, true);
               return;
             }
-            useWallFace3D.getState().set({ wallId: wall.id, side });
             // A double-click's second click keeps what the first one found selected.
             const now = performance.now();
             const prior = wallClick.current;
@@ -916,7 +915,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         </div>
       )}
 
-      <SurfaceInspector3D planId={currentPlanId} />
+      <SurfaceInspector3D />
       {placingOpening && (
         <div data-testid="3d-opening-place-hint" className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-gray-900/85 px-3 py-1.5 text-[12px] text-white">
           {t('floormap.openingPlace3d.hint', 'Klicka på en vägg där den ska sitta. Den hamnar i steg om 50 mm, Cmd för fritt. Esc avslutar.')}

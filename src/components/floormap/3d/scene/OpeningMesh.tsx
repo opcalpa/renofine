@@ -29,6 +29,66 @@ interface OpeningMeshProps {
 }
 
 const FRAME = 50;
+/** A door leaf's thickness, and its handle's height from the floor, mm. */
+const LEAF = 40;
+const HANDLE_FROM_FLOOR = 1000;
+
+/**
+ * The closed leaf in the frame, with a handle on the side away from the hinge, and when selected the swing on the
+ * floor (dom 6 dec): a door is seen as a door, and which way it opens is shown when one asks by clicking it.
+ * A sliding door's leaf hangs in front of the wall on the side it slides on and has no swing.
+ */
+function DoorLeaf({ opening, width, height, isSelected, ghost }: { opening: ResolvedOpening; width: number; height: number; isSelected: boolean; ghost: ReturnType<typeof ghostMaterial> }) {
+  const leaf = opening.leaf;
+  const arc = useMemo(() => {
+    if (!leaf || opening.kind === 'sliding') return null;
+    // In the group's frame x runs along the wall and z along its normal; a flat ring's angle θ lies at (cos θ, −sin θ).
+    const closed = leaf.hingeAtStart ? 0 : Math.PI;
+    const open = leaf.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const turn = (((open - closed) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    const start = Math.abs(turn - Math.PI / 2) < 1e-6 ? closed : open;
+    const r = width - FRAME * 2;
+    return new THREE.RingGeometry(r - 10, r, 32, 1, start, Math.PI / 2);
+  }, [leaf, opening.kind, width]);
+  useEffect(() => () => arc?.dispose(), [arc]);
+  if (!leaf) return null;
+  const leafColor = isSelected ? '#64B5F6' : '#efebe4';
+  const inner = width - FRAME * 2;
+  const leafH = height - FRAME;
+  const hingeX = leaf.hingeAtStart ? -width / 2 + FRAME : width / 2 - FRAME;
+  const handleX = -hingeX * 0.84;
+  const handleY = Math.min(HANDLE_FROM_FLOOR - opening.bottom - height / 2, leafH / 2 - 100);
+  if (opening.kind === 'sliding') {
+    const z = leaf.side * (opening.thickness / 2 + LEAF / 2 + 10);
+    return (
+      <mesh position={[0, -FRAME / 2, z]}>
+        <boxGeometry args={[inner + 60, leafH, LEAF]} />
+        <meshStandardMaterial color={leafColor} roughness={0.7} {...ghost} />
+      </mesh>
+    );
+  }
+  const z = leaf.side * (opening.thickness / 2 - LEAF / 2);
+  const floor = -height / 2 - opening.bottom + 2;
+  return (
+    <>
+      <mesh position={[0, -FRAME / 2, z]}>
+        <boxGeometry args={[inner, leafH, LEAF]} />
+        <meshStandardMaterial color={leafColor} roughness={0.7} {...ghost} />
+      </mesh>
+      {([1, -1] as const).map((face) => (
+        <mesh key={face} position={[handleX, handleY, z + face * (LEAF / 2 + 25)]} raycast={() => null}>
+          <boxGeometry args={[120, 18, 18]} />
+          <meshStandardMaterial color="#8a8580" metalness={0.6} roughness={0.35} />
+        </mesh>
+      ))}
+      {isSelected && arc && (
+        <mesh geometry={arc} position={[hingeX, floor, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+          <meshBasicMaterial color="#3D372D" transparent opacity={0.7} side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
+      )}
+    </>
+  );
+}
 /** How far in from its edges a bare hole takes a click, mm. */
 const PASSAGE_BAND = 150;
 /** Wired glass (armerat): the steel mesh in the glass, drawn at 25 mm so it reads from across the room. */
@@ -189,6 +249,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
           <Pane width={width - FRAME * 2} height={height - FRAME * 2} glass={opening.glass} />
         </>
       )}
+      {!isWindow && <DoorLeaf opening={opening} width={width} height={height} isSelected={!!isSelected} ghost={ghost} />}
     </group>
   );
 }

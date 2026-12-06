@@ -13,13 +13,13 @@
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
-  Blocks,
+  Armchair,
+  BrickWall,
   Circle,
   DoorOpen,
-  ImagePlus,
+  FileInput,
   Minus,
   MousePointer2,
-  PenLine,
   Redo2,
   Ruler,
   Shapes,
@@ -65,6 +65,17 @@ const SHAPE_TOOLS: Array<{ tool: Tool; icon: typeof Minus; labelKey: string; fal
 
 const RAIL_BUTTON =
   'flex h-10 w-10 items-center justify-center rounded-lg transition-colors';
+/** A tool with its name under the icon (dom 6 dec, Carl: "kör med liten text"): the word says more than any icon. */
+const RAIL_WORD_BUTTON = 'flex h-12 w-14 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors';
+
+/** Rum: four walls with a door's gap and swing, in the plan's own line language (dom 6 dec). */
+const RoomIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10 20H4V4h16v16h-2" />
+    <path d="M10 20a8 8 0 0 1 8-8" strokeWidth={1.25} />
+    <path d="M18 12v8" strokeWidth={1.25} />
+  </svg>
+);
 
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
@@ -88,14 +99,17 @@ const RailTip = ({ label, shortcut, hint, note, children }: { label: string; sho
 );
 
 /** A rail button that is also a tooltip trigger (forwardRef: Popover and Tooltip both slot onto it). */
-const RailIcon = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; testId?: string }>(
-  ({ active, testId, className, ...rest }, ref) => (
+const RailIcon = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; testId?: string; word?: string }>(
+  ({ active, testId, className, word, children, ...rest }, ref) => (
     <button
       ref={ref}
       data-testid={testId}
       {...rest}
-      className={cn(RAIL_BUTTON, active ? 'bg-primary text-primary-foreground' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900', className)}
-    />
+      className={cn(word ? RAIL_WORD_BUTTON : RAIL_BUTTON, active ? 'bg-primary text-primary-foreground' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900', className)}
+    >
+      {children}
+      {word && <span className="text-[10px] font-medium leading-none">{word}</span>}
+    </button>
   )
 );
 RailIcon.displayName = 'RailIcon';
@@ -111,8 +125,11 @@ const RailButton = ({
   onClick,
   children,
   testId,
+  word,
 }: {
   active?: boolean;
+  /** The tool's name under its icon; Ångra and Gör om have none. */
+  word?: string;
   label: string;
   shortcut?: string;
   hint?: string;
@@ -123,7 +140,7 @@ const RailButton = ({
 }) => (
   <RailTip label={label} shortcut={shortcut} hint={hint} note={note}>
     <TooltipTrigger asChild onFocus={noFocusTip}>
-      <RailIcon active={active} testId={testId} onClick={onClick} aria-label={shortcut ? `${label} (${shortcut})` : label}>
+      <RailIcon active={active} testId={testId} word={word} onClick={onClick} aria-label={shortcut ? `${label} (${shortcut})` : label}>
         {children}
       </RailIcon>
     </TooltipTrigger>
@@ -220,6 +237,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
       <RailButton
         active={here ? here.selectActive : activeTool === 'select'}
         label={t('floormap.tools.select', 'Välj')}
+        word={t('floormap.tools.select', 'Välj')}
         shortcut="V · M"
         hint={t('floormap.tools.selectHint', 'Klicka på något för att markera det, dra för att flytta det.')}
         onClick={() => (here ? here.onSelect() : setActiveTool('select'))}
@@ -231,25 +249,27 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
       <RailButton
         active={here?.wall ? here.wall.active : onPlan('wall')}
         label={t('floormap.tools.wall', 'Vägg')}
+        word={t('floormap.tools.wall', 'Vägg')}
         shortcut="W"
         hint={t('floormap.tools.wallHint', 'Klicka punkt för punkt. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.')}
         note={here?.wall ? undefined : toPlanNote}
         onClick={() => (here?.wall ? here.wall.onToggle() : pick('wall', 'wall'))}
         testId="tool-wall"
       >
-        <PenLine className="h-5 w-5" />
+        <BrickWall className="h-5 w-5" />
       </RailButton>
 
       <RailButton
         active={onPlan('room')}
         label={t('floormap.tools.room', 'Rum')}
+        word={t('floormap.tools.room', 'Rum')}
         shortcut="R"
         hint={t('floormap.tools.roomHint', 'Klicka två hörn eller dra upp ett rum. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.')}
         note={toPlanNote}
         onClick={() => pick('room', 'room')}
         testId="tool-room"
       >
-        <Square className="h-5 w-5" />
+        <RoomIcon className="h-5 w-5" />
       </RailButton>
 
       {/* Öppning flyout — one slot, four subtypes, last used becomes the face */}
@@ -257,7 +277,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
         <RailTip label={t('floormap.tools.opening', 'Öppning')} shortcut="D" hint={t('floormap.tools.openingHint', 'Dörr, fönster, skjutdörr, passage eller nisch. Välj sort, klicka sedan på en vägg.')} note={here?.openings ? undefined : toPlanNote}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
-              <RailIcon testId="tool-opening" active={isOpeningActive} aria-label={`${t('floormap.tools.opening', 'Öppning')} (D)`}>
+              <RailIcon testId="tool-opening" word={t('floormap.tools.opening', 'Öppning')} active={isOpeningActive} aria-label={`${t('floormap.tools.opening', 'Öppning')} (D)`}>
                 <DoorOpen className="h-5 w-5" />
               </RailIcon>
             </PopoverTrigger>
@@ -305,8 +325,8 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
         <RailTip label={t('floormap.tools.objects', 'Objekt')} shortcut="O" hint={t('floormap.tools.objectsHint', 'Skåp, vitvaror, el, VVS och möbler. Sök, klicka och klicka sedan i planen, eller dra in.')}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
-              <RailIcon testId="tool-objects" active={here ? here.objects.active : activeTool === 'object'} aria-label={`${t('floormap.tools.objects', 'Objekt')} (O)`}>
-                <Blocks className="h-5 w-5" />
+              <RailIcon testId="tool-objects" word={t('floormap.tools.objects', 'Objekt')} active={here ? here.objects.active : activeTool === 'object'} aria-label={`${t('floormap.tools.objects', 'Objekt')} (O)`}>
+                <Armchair className="h-5 w-5" />
               </RailIcon>
             </PopoverTrigger>
           </TooltipTrigger>
@@ -351,6 +371,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
       <RailButton
         active={here ? !!here.measure?.active : activeTool === 'measure'}
         label={t('floormap.tools.measure', 'Mät')}
+        word={t('floormap.tools.measure', 'Mät')}
         shortcut="T"
         hint={t('floormap.tools.measureHint', 'Klicka två punkter så visas avståndet. Ritar inget.')}
         note={here?.measure ? undefined : toPlanNote}
@@ -363,6 +384,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
       <RailButton
         active={here ? !!here.text?.active : activeTool === 'text'}
         label={t('floormap.tools.text', 'Text')}
+        word={t('floormap.tools.text', 'Text')}
         hint={t('floormap.tools.textHint', 'Klicka där texten ska stå och skriv.')}
         note={here?.text ? undefined : toPlanNote}
         onClick={() => (here?.text ? here.text.onToggle() : pick('text', 'text'))}
@@ -378,7 +400,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
         <RailTip label={t('floormap.tools.shapes', 'Former (linje, rektangel, cirkel)')} hint={t('floormap.tools.shapesHint', 'Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.')} note={toPlanNote}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
-              <RailIcon testId="tool-shapes" active={isShapeActive} aria-label={t('floormap.tools.shapes', 'Former (linje, rektangel, cirkel)')}>
+              <RailIcon testId="tool-shapes" word={t('floormap.tools.shapesWord', 'Former')} active={isShapeActive} aria-label={t('floormap.tools.shapes', 'Former (linje, rektangel, cirkel)')}>
                 <Shapes className="h-5 w-5" />
               </RailIcon>
             </PopoverTrigger>
@@ -410,15 +432,16 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
       {/* One door in for every drawing: it says what the file is and offers what fits. */}
       <RailButton
         label={t('addSheet.title', 'Lägg in')}
+        word={t('addSheet.title', 'Lägg in')}
         hint={t('addSheet.toolHint', 'Ritningar, foton av rum, kvitton. Du ser vad som händer innan något läggs in.')}
         note={toPlanNote}
         onClick={() => (here ? pick(null, 'import') : setImportOpen(true))}
         testId="tool-import-drawing"
       >
-        <ImagePlus className="h-5 w-5" />
+        <FileInput className="h-5 w-5" />
       </RailButton>
 
-      <div className="my-0.5 h-px w-8 bg-gray-200" />
+      <div className="my-0.5 h-px w-10 bg-gray-200" />
 
       <RailButton
         label={t('floormap.undo', 'Ångra')}

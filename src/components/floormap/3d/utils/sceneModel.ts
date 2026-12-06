@@ -56,6 +56,11 @@ export interface ResolvedOpening {
   niche?: { depthMM: number; side: 1 | -1 };
   /** The window's glass when not clear: wired (armerat, the hall's inner window) or frosted. */
   glass?: WindowGlass;
+  /**
+   * A door's leaf, as the plan draws it (dom 6 dec: the leaf is closed in 3D, its swing drawn on the floor when the
+   * door is selected): hinged at the start or the end, opening to the wall's normal side (1) or the other (-1).
+   */
+  leaf?: { hingeAtStart: boolean; side: 1 | -1 };
 }
 
 export interface WallPiece {
@@ -232,6 +237,13 @@ export function getSceneBounds(
   return { minX, maxX, minZ, maxZ, maxY: maxY || DEFAULT_WALL_HEIGHT_MM };
 }
 
+/** The same hinge and side as `doorLeaf` draws on the plan. */
+function leafOf(direction: 'left' | 'right' | undefined, swingSide: unknown): { hingeAtStart: boolean; side: 1 | -1 } {
+  const flip = direction === 'right' ? -1 : 1;
+  const side = swingSide === 'left' ? 1 : swingSide === 'right' ? -1 : flip;
+  return { hingeAtStart: flip === 1, side };
+}
+
 function openingKind(shape: FloorMapShape): OpeningKind {
   if (shape.openingKind) return shape.openingKind;
   if (shape.type === 'window_line') return 'window';
@@ -333,6 +345,7 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
       thickness: hostFrame?.thickness ?? DEFAULT_WALL_THICKNESS_MM,
       ...(kind === 'niche' ? { niche: nicheOf({ openingKind: kind, metadata: meta }, hostFrame?.thickness)! } : {}),
       ...(windowGlassOf(meta) !== 'clear' ? { glass: windowGlassOf(meta) } : {}),
+      ...(kind === 'door' || kind === 'sliding' ? { leaf: leafOf(opening.openingDirection, meta.swingSide) } : {}),
     });
   }
   return result;

@@ -2,7 +2,7 @@
  * "Utseende" first in the menu at the click (En meny, tre vyer, canvas 2 dec; Carl: "fixa"): the colours already in
  * the project and the common ones, a box's material and a cabinet's front, without opening Detaljer. The same
  * functions as Detaljer (utils/objectLook), so a kitchen front's colour follows to the other fronts here too.
- * More (codes, makes, handles) stays in Detaljer: "Fler kulörer och val" opens it.
+ * More (codes, makes, handles) stays in Detaljer: the last chip, "⋯", opens it.
  */
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../../types';
@@ -51,8 +51,7 @@ export function AppearanceMenu({ selected, onMore }: Props) {
 
   return (
     <div className="px-1 pb-1.5 pt-0.5" data-testid="appearance-menu">
-      <p className="px-1 pb-1 text-[11px] text-gray-500">{t('floormap.appearance.title', 'Utseende')}</p>
-      <PaintSwatches current={colour} onPick={paint} />
+      <PaintSwatches current={colour} onPick={paint} onMore={onMore} />
       {boxes && (
         <div className="mt-2 flex flex-wrap gap-1 px-1" data-testid="appearance-materials">
           {BOX_MATERIALS.map((m) => (
@@ -91,9 +90,6 @@ export function AppearanceMenu({ selected, onMore }: Props) {
           ))}
         </div>
       )}
-      <button type="button" onClick={onMore} data-testid="appearance-more" className="mt-1.5 px-1 text-[11px] text-gray-500 underline-offset-2 hover:underline">
-        {t('floormap.appearance.more', 'Fler kulörer, koder och val (Detaljer)')}
-      </button>
     </div>
   );
 }

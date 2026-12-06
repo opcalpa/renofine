@@ -26,7 +26,7 @@ const roomColor = (page: Page) =>
     return s ? s.getShapes().find((x) => x.type === 'room')?.wallSurfaceColor ?? null : 'no-debug';
   });
 
-test('en vägg klickad inifrån i 3D målar alla rummets väggar med ett val', async ({ page }) => {
+test('en vägg klickad i 3D visar bara väggens rad; golvet ger rummets rad, som målar alla väggar med ett val', async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -56,7 +56,17 @@ test('en vägg klickad inifrån i 3D målar alla rummets väggar med ett val', a
   );
   await page.mouse.click(box.x + at.x, box.y + at.y);
 
+  // One row at a time (dom 6 dec): the wall clicked shows the wall's row, never the room's beside it.
   const strip = page.getByTestId('3d-surface-inspector');
+  await expect(page.getByTestId('3d-wall-row')).toBeVisible();
+  await expect(strip).toHaveCount(0);
+
+  // The floor selects the room: its row paints every wall in it.
+  const floor = await page.evaluate(
+    (p) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(p[0], p[1], p[2]),
+    [c + W / 2, 0, c + 700] as [number, number, number],
+  );
+  await page.mouse.click(box.x + floor.x, box.y + floor.y);
   await expect(strip).toBeVisible();
   await expect(strip).toContainText('Vardagsrum');
   await strip.getByTestId('room-wall-finish').click();
@@ -112,12 +122,15 @@ test('högerklick på en vägg i 3D: kulör på den sidan, Väggdetaljer och Tit
   const menu = page.getByTestId('3d-wall-menu');
   await expect(menu).toBeVisible();
   await expect(menu).toContainText('Väggen mot Vardagsrum');
-  await expect(menu).toContainText('Kulör på den här sidan');
+  // The colour is one row: at most six chips and "⋯" for the rest (dom 6 dec), light ones only on a wall.
+  expect(await menu.getByTestId('wall-side-swatch').count()).toBeLessThanOrEqual(6);
+  await expect(menu.getByTestId('wall-side-swatch-more')).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Terrakotta' })).toHaveCount(0);
   await expect(menu.getByTestId('3d-wall-look-closer')).toBeVisible();
-  await menu.getByRole('button', { name: 'Salvia' }).click();
+  await menu.getByRole('button', { name: 'Greige' }).click();
   // The menu stays to try another; only this wall's inside face got the colour, the room's own is untouched.
   await expect(menu).toBeVisible();
-  await expect.poll(() => ownColours(page)).toEqual(['#a8b59b']);
+  await expect.poll(() => ownColours(page)).toEqual(['#c8bead']);
   await expect(menu.getByTestId('wall-side-room-colour')).toBeVisible();
   if (process.env.SHOTS) {
     await page.waitForTimeout(600);

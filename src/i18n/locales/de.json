@@ -1782,7 +1782,8 @@
       "wall": "Wand",
       "underlay": "Basisebene & Import",
       "niche": "Nische",
-      "takesYouToPlan": "Wechselt zum Grundriss, wo von oben gezeichnet wird."
+      "takesYouToPlan": "Wechselt zum Grundriss, wo von oben gezeichnet wird.",
+      "shapesWord": "Formen"
     },
     "hoverInfo": {
       "wall": "Wand",
@@ -5784,7 +5785,9 @@
     "swapWith": "Ersetzen durch…",
     "onWall": "An dieser Wand",
     "insertDoor": "Hier eine Tür einsetzen",
-    "insertWindow": "Hier ein Fenster einsetzen"
+    "insertWindow": "Hier ein Fenster einsetzen",
+    "foldBuild": "Bauen und anordnen",
+    "foldMore": "Mehr"
   },
   "templates": {
     "tabLabel": "Vorlagen",

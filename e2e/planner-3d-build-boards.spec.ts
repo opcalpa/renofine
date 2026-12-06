@@ -111,6 +111,8 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   const s = (await call<P2>(page, 'frontOf', ids.seat))!;
   await page.mouse.click(box.x + s.x, box.y + s.y, { button: 'right' });
   await expect(page.getByTestId('3d-object-menu')).toBeVisible();
+  // Ställ på kant is under Bygg och ordna (dom 6 dec: two folds, the menu fits the screen).
+  await page.getByTestId('3d-object-menu').getByTestId('3d-fold-build').click();
   const menuStand = page.getByTestId('3d-object-menu').getByTestId('board-stand');
   await expect(menuStand).toHaveText('Ställ på kant');
   await menuStand.click();
@@ -195,6 +197,8 @@ test('3D: två skivor blir en möbel, ett klick markerar hela, och den delas upp
   await expect(async () => {
     const at = (await call<P2>(page, 'frontOf', ids[0]))!;
     await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+    const fold = page.getByTestId('3d-object-menu').getByTestId('3d-fold-build');
+    if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
     await expect(page.getByTestId('3d-object-menu').getByTestId('group-shapes')).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 30000 });
   await expect(page.getByTestId('3d-object-menu').getByTestId('group-shapes')).toContainText('Gör till en möbel');
@@ -215,6 +219,8 @@ test('3D: två skivor blir en möbel, ett klick markerar hela, och den delas upp
   await expect(async () => {
     const at = (await call<P2>(page, 'frontOf', ids[1]))!;
     await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+    const fold = page.getByTestId('3d-object-menu').getByTestId('3d-fold-build');
+    if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
     await expect(page.getByTestId('3d-object-menu').getByTestId('ungroup-shapes')).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 30000 });
   await expect(page.getByTestId('3d-object-menu').getByTestId('ungroup-shapes')).toContainText('Dela upp möbeln');

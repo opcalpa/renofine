@@ -59,7 +59,9 @@
     "splitWall": "Dela väggen här",
     "splitWallAtTee": "Dela väggen här, vid tvärväggen",
     "splitWallOpening": "Dela väggen: inte genom en dörr eller ett fönster. Klicka bredvid.",
-    "splitWallUndo": "Dela väggen"
+    "splitWallUndo": "Dela väggen",
+    "foldBuild": "Bygg och ordna",
+    "foldMore": "Mer"
   },
   "templates": {
     "tabLabel": "Mallar",
@@ -2508,7 +2510,8 @@
       "textHint": "Klicka där texten ska stå och skriv.",
       "shapesHint": "Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.",
       "importHint": "En PDF eller bild av planen. Den läggs under, så du kan rita av den eller läsa in väggarna.",
-      "takesYouToPlan": "Byter till planen, där det ritas uppifrån."
+      "takesYouToPlan": "Byter till planen, där det ritas uppifrån.",
+      "shapesWord": "Former"
     },
     "hoverInfo": {
       "wall": "Vägg",

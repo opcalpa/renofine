@@ -1782,7 +1782,8 @@
       "wall": "Pared",
       "underlay": "Capa base e importación",
       "niche": "Hornacina",
-      "takesYouToPlan": "Cambia al plano, donde se dibuja desde arriba."
+      "takesYouToPlan": "Cambia al plano, donde se dibuja desde arriba.",
+      "shapesWord": "Formas"
     },
     "hoverInfo": {
       "wall": "Pared",
@@ -5784,7 +5785,9 @@
     "swapWith": "Cambiar por…",
     "onWall": "En esta pared",
     "insertDoor": "Poner una puerta aquí",
-    "insertWindow": "Poner una ventana aquí"
+    "insertWindow": "Poner una ventana aquí",
+    "foldBuild": "Construir y ordenar",
+    "foldMore": "Más"
   },
   "templates": {
     "tabLabel": "Plantillas",

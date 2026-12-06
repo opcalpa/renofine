@@ -169,6 +169,8 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   await page.mouse.click(box.x + front1.x, box.y + front1.y, { button: 'right' });
   await expect(page.getByTestId('3d-object-menu')).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/objektmeny-3d.png` });
+  // The menu fits the screen: Radera is in sight without scrolling (dom 6 dec).
+  await expect(page.getByTestId('3d-object-menu').getByTestId('menu-remove')).toBeInViewport({ ratio: 1 });
   // Markera folds out as on the plan (one menu, dom 3 dec § 1.3).
   await page.getByTestId('3d-sub-select').click();
   await page.getByTestId('3d-select-similar-room').click();

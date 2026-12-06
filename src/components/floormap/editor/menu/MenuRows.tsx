@@ -15,6 +15,8 @@ import {
   Box,
   Calculator,
   ChevronRight,
+  Hammer,
+  MoreHorizontal,
   Combine,
   Copy,
   CopyPlus,
@@ -73,7 +75,7 @@ import { isolateOffer, showOnly, showOnlyLabel } from '../../3d/isolate';
 import { openingGhost } from '../../3d/utils/openingGhost';
 import { planWalls } from '../../3d/utils/openingFace';
 import { useLookCloser } from '../../3d/controls/lookCloser';
-import { menuKindOf, menuOf, type MenuGroup, type MenuRowId, type MenuView } from './menuSpec';
+import { FOLD_OF, menuKindOf, menuOf, type MenuFold, type MenuGroup, type MenuRowId, type MenuView } from './menuSpec';
 
 export const MENU_ITEM_CLASS =
   'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
@@ -120,6 +122,24 @@ function Sub({
       </button>
       {open && <div className="mb-1 ml-6 border-l pl-1">{children}</div>}
     </>
+  );
+}
+
+/**
+ * A fold of rows (dom 6 dec): its rows are drawn even while it is shut, so a fold whose rows all turn out not to apply
+ * hides itself instead of opening onto nothing.
+ */
+function Fold({ icon: Icon, label, testId, children }: { icon: React.FC<{ className?: string }>; label: string; testId: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="[&:not(:has(.fold-body>*))]:hidden" data-testid={`${testId}-fold`}>
+      <button className={MENU_ITEM_CLASS} data-testid={testId} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Icon className="h-4 w-4" />
+        {label}
+        <ChevronRight className={`ml-auto h-3.5 w-3.5 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+      </button>
+      <div className={`fold-body mb-1 ml-6 border-l pl-1 ${open ? '' : 'hidden'}`}>{children}</div>
+    </div>
   );
 }
 
@@ -680,15 +700,47 @@ export function MenuRows(ctx: MenuContext) {
 
   // A thin line between groups. A row can still draw nothing (a button that does not apply), so lines that end up
   // side by side or at an end are hidden by the wrapper.
+  // The folded rows gather in their two folds, drawn after the open rows; Radera is last and stays in sight when the
+  // menu scrolls on a low screen.
   const out: React.ReactNode[] = [];
+  const folded: Record<MenuFold, React.ReactNode[]> = { build: [], more: [] };
+  let removeRow: React.ReactNode = null;
   let lastGroup: MenuGroup | null = null;
   for (const spec of menuOf(kind, view)) {
     const node = rows[spec.id]();
     if (node === null || node === false || node === undefined || (Array.isArray(node) && !node.length)) continue;
+    const fold = FOLD_OF[spec.id];
+    if (fold) {
+      folded[fold].push(<React.Fragment key={spec.id}>{node}</React.Fragment>);
+      continue;
+    }
+    if (spec.group === 'remove') {
+      removeRow = node;
+      continue;
+    }
     if (lastGroup && lastGroup !== spec.group) out.push(<div key={`line-${spec.id}`} className="menu-line my-1 h-px bg-gray-100" />);
     out.push(<React.Fragment key={spec.id}>{node}</React.Fragment>);
     lastGroup = spec.group;
   }
+  if (folded.build.length || folded.more.length) out.push(<div key="line-folds" className="menu-line my-1 h-px bg-gray-100" />);
+  if (folded.build.length)
+    out.push(
+      <Fold key="fold-build" icon={Hammer} label={t('contextMenu.foldBuild', 'Bygg och ordna')} testId={tid(view, 'fold-build')}>
+        {folded.build}
+      </Fold>,
+    );
+  if (folded.more.length)
+    out.push(
+      <Fold key="fold-more" icon={MoreHorizontal} label={t('contextMenu.foldMore', 'Mer')} testId={tid(view, 'fold-more')}>
+        {folded.more}
+      </Fold>,
+    );
+  if (removeRow)
+    out.push(
+      <div key="remove" className="sticky -bottom-1 -mx-1 -mb-1 border-t border-gray-100 bg-white px-1 pb-1 pt-1" data-testid="menu-remove">
+        {removeRow}
+      </div>,
+    );
   return (
     <div
       className="contents [&>.menu-line+.menu-line]:hidden [&>.menu-line:first-child]:hidden [&>.menu-line:last-child]:hidden"

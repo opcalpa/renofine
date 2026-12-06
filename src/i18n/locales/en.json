@@ -59,7 +59,9 @@
     "splitWall": "Split the wall here",
     "splitWallAtTee": "Split the wall here, at the cross wall",
     "splitWallOpening": "Split the wall: not through a door or window. Click beside it.",
-    "splitWallUndo": "Split the wall"
+    "splitWallUndo": "Split the wall",
+    "foldBuild": "Build and arrange",
+    "foldMore": "More"
   },
   "templates": {
     "tabLabel": "Templates",
@@ -3169,7 +3171,8 @@
       "textHint": "Click where the text goes and type.",
       "shapesHint": "Sketches of your own that are not walls: a line, a rectangle or a circle.",
       "importHint": "A PDF or picture of the plan. It goes underneath, so you can trace it or read its walls in.",
-      "takesYouToPlan": "Switches to the plan, where this is drawn from above."
+      "takesYouToPlan": "Switches to the plan, where this is drawn from above.",
+      "shapesWord": "Shapes"
     },
     "hoverInfo": {
       "wall": "Wall",

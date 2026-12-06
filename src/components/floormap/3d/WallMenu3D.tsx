@@ -10,6 +10,7 @@ import { useFloorMapStore } from '../store';
 import { sideFinish, type WallSideKey } from '../editor/geometry/wallSides';
 import { PaintSwatches } from '../editor/objects/PaintSwatches';
 import { MenuRows } from '../editor/menu/MenuRows';
+import { useEditorUiStore } from '../editor/state/uiStore';
 import { paintWallSide } from '../utils/wallLook';
 import { isGlassWall } from '../utils/wallGlass';
 import { faceRoomAt, planPointAt } from './wallFace';
@@ -78,8 +79,16 @@ export function WallMenu3D({ menu, onClose }: { menu: WallMenuAt; onClose: () =>
   // Utseende for a wall in 3D is the face clicked: its colour, as Utseende is first for an object.
   const appearance = paintable && (
     <div className="px-1 pb-1.5 pt-0.5" data-testid="wall-side-paint-menu">
-      <p className="px-1 pb-1 text-[11px] text-gray-500">{t('floormap.wallMenu.paintSide', 'Kulör på den här sidan')}</p>
-      <PaintSwatches current={shown} onPick={paint} testId="wall-side-swatch" />
+      <PaintSwatches
+        current={shown}
+        onPick={paint}
+        testId="wall-side-swatch"
+        wall
+        onMore={() => {
+          useEditorUiStore.getState().setWallDetailsId(wall.id, menu.side ?? null, face.roomId ?? null);
+          onClose();
+        }}
+      />
       {own && (
         <button
           type="button"

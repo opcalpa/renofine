@@ -87,6 +87,7 @@ test('ordna på en vägg: kant i kant, fördela jämnt, ett ångra-steg, ⌥-tan
   const onCab = await toPage(page, c.x - 60, c.y + 160);
   await page.mouse.click(onCab.x, onCab.y, { button: 'right' });
   const menu = page.getByTestId('editor-context-menu');
+  await menu.getByTestId('context-fold-build').click();
   await expect(menu.getByTestId('arrange-flush')).toBeVisible();
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await menu.getByTestId('arrange-flush').click();
@@ -125,6 +126,7 @@ test('ordna på en vägg: kant i kant, fördela jämnt, ett ångra-steg, ⌥-tan
     return null;
   }, ids[0]);
   await page.mouse.click(box!.x, box!.y, { button: 'right' });
+  await page.getByTestId('3d-fold-build').click();
   await page.getByTestId('arrange-align-bottom').click();
   await expect.poll(async () => (await rels(page, ids)).map((r) => r.elevationBottom ?? 0)).toEqual([0, 0, 0]);
 

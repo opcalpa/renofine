@@ -1,32 +1,20 @@
 /**
- * Surfaces from the 3D view: click a floor, or a wall from inside a room, and
- * pick the room's floor material and wall colour with the same control the plan
- * uses (RoomFinishInput). One pick paints every wall in the room, is one undo
- * step and lands in the room's details too. The 3D scene repaints from the same
- * fields.
+ * The room's surfaces from the 3D view: click the floor and pick the room's floor material and wall colour with the
+ * same control the plan uses (RoomFinishInput). One pick paints every wall in the room, is one undo step and lands in
+ * the room's details too. A click on a wall shows the wall's own row and never this one beside it (dom 6 dec: one
+ * row at a time, so it is always clear what is selected); the whole room is painted from the floor, or with the
+ * question after the first wall ("Samma färg på 3 till väggar?").
  */
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import { create } from 'zustand';
 import { useFloorMapStore } from '../store';
 import { RoomFinishInput } from '../editor/RoomFinishInput';
-import { roomsBesideWall, type WallSideKey } from '../editor/geometry/wallSides';
 
-/** The wall face last clicked in 3D: the room on that side is the one the strip paints. */
-export const useWallFace3D = create<{
-  face: { wallId: string; side: WallSideKey } | null;
-  set: (face: { wallId: string; side: WallSideKey } | null) => void;
-}>((set) => ({ face: null, set: (face) => set({ face }) }));
-
-export function SurfaceInspector3D({ planId }: { planId: string | null }) {
+export function SurfaceInspector3D() {
   const { t } = useTranslation();
-  const face = useWallFace3D((s) => s.face);
   const room = useFloorMapStore((s) => {
     const selected = s.shapes.find((x) => x.id === s.selectedShapeId);
-    if (!selected) return null;
-    if (selected.type === 'room') return selected;
-    if (selected.type !== 'wall' || face?.wallId !== selected.id) return null;
-    return roomsBesideWall(selected, s.shapes, planId)[face.side];
+    return selected?.type === 'room' ? selected : null;
   });
   if (!room) return null;
   return (

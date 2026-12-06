@@ -1109,6 +1109,7 @@ test.describe('Floor planner v2', () => {
       return { x: r.left + 300 * v.zoom + v.panX, y: r.top + 300 * v.zoom + v.panY };
     });
     await page.mouse.click(at.x, at.y, { button: 'right' });
+    await page.getByTestId('editor-context-menu').getByTestId('context-fold-more').click();
     await page.getByTestId('editor-context-menu').getByTestId('context-save-template').click();
     await expect(page.getByRole('dialog')).toContainText('Spara 2 objekt');
     await expect(page.locator('#template-name')).toBeVisible();

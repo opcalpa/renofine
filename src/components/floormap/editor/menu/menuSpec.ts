@@ -166,6 +166,25 @@ export const KIND_NOT_IN: Partial<Record<MenuKind, Partial<Record<MenuView, stri
   },
 };
 
+/**
+ * Two folds, the same in every menu (dom 6 dec): what builds and arranges, and the rest that is seldom used. They fold
+ * out on a click, as Markera does, so the menu fits on a screen 720 px high and Radera stays in sight. What one does
+ * with this thing most often stays open.
+ */
+export type MenuFold = 'build' | 'more';
+export const FOLD_OF: Partial<Record<MenuRowId, MenuFold>> = {
+  boardStand: 'build',
+  shelfBetween: 'build',
+  tidyUp: 'build',
+  showOnly: 'build',
+  group: 'build',
+  arrange: 'build',
+  copy: 'more',
+  saveTemplate: 'more',
+  order: 'more',
+  rescale: 'more',
+};
+
 export function menuOf(kind: MenuKind, view: MenuView): MenuRowSpec[] {
   if (KIND_NOT_IN[kind]?.[view]) return [];
   return MENU[kind].filter((r) => !r.notIn?.[view]).sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));

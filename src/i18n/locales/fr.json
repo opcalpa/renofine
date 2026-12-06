@@ -1782,7 +1782,8 @@
       "wall": "Mur",
       "underlay": "Calque de base & import",
       "niche": "Niche",
-      "takesYouToPlan": "Passe au plan, où l’on dessine vu de dessus."
+      "takesYouToPlan": "Passe au plan, où l’on dessine vu de dessus.",
+      "shapesWord": "Formes"
     },
     "hoverInfo": {
       "wall": "Mur",
@@ -5784,7 +5785,9 @@
     "swapWith": "Remplacer par…",
     "onWall": "Sur ce mur",
     "insertDoor": "Mettre une porte ici",
-    "insertWindow": "Mettre une fenêtre ici"
+    "insertWindow": "Mettre une fenêtre ici",
+    "foldBuild": "Construire et organiser",
+    "foldMore": "Plus"
   },
   "templates": {
     "tabLabel": "Modèles",
