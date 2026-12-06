@@ -66,7 +66,9 @@ const SHAPE_TOOLS: Array<{ tool: Tool; icon: typeof Minus; labelKey: string; fal
 const RAIL_BUTTON =
   'flex h-10 w-10 items-center justify-center rounded-lg transition-colors';
 /** A tool with its name under the icon (dom 6 dec, Carl: "kör med liten text"): the word says more than any icon. */
-const RAIL_WORD_BUTTON = 'flex h-12 w-14 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors';
+// 44 px high, not 48: with the words the rail must still fit under the planner's bars on a screen 720 px high
+// (golden 6 dec: at 48 Markera slid under the demo bar and its first click landed on the bar).
+const RAIL_WORD_BUTTON = 'flex h-11 w-14 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors';
 
 /** Rum: four walls with a door's gap and swing, in the plan's own line language (dom 6 dec). */
 const RoomIcon = ({ className }: { className?: string }) => (
@@ -231,7 +233,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
 
   return (
     <div
-      className="absolute left-[calc(var(--rf-dock-w,0px)+var(--rf-left-w,0px)+0.75rem)] top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl border bg-white p-1.5 shadow-lg"
+      className="absolute left-[calc(var(--rf-dock-w,0px)+var(--rf-left-w,0px)+0.75rem)] top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-0.5 rounded-xl border bg-white p-1 shadow-lg"
       data-testid="editor-v2-toolbar"
     >
       <RailButton
