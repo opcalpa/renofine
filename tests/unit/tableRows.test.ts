@@ -14,7 +14,8 @@ const strip = (x1: number, y1: number, x2: number, y2: number, t = 120) => ({ x1
 
 test('the rows of a table under the facade are not walls, and the facade keeps its own thickness', () => {
   const facade = strip(10922, 8928, 15662, 8928, 180);
-  const rows = [8998, 9088, 9148, 9208, 9338, 9458].map((y) => strip(14219, y, 16218, y, 240));
+  // The offsets read from the layout's revision table (rows) and title fields below it.
+  const rows = [8998, 9088, 9148, 9208, 9278, 9338, 9398, 9458, 9518, 9578, 9698, 9758].map((y) => strip(14219, y, 16218, y, 240));
   const fields = [10031, 10273, 10503, 10743, 10963].map((y) => strip(14219, y, 16218, y, 240));
   const found = tableRows([facade, ...rows, ...fields]);
   assert.equal(found.has(facade), false);
