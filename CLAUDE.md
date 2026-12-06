@@ -235,6 +235,12 @@ supabase/
   vägg visar väggens rad, rummets rad visas när rummet är markerat; hela rummet målas med frågan efter första väggen.
   Menyn vid en sak ryms på skärmen: kulören är en rad, två fasta fällor (Bygg och ordna, Mer), Radera fast längst ner.
   Underlag: BACKLOG `blind-3d-hall-findings-2026-12-04`, `menu-fits-screen-and-rail-icons-2026-12-06`.
+- **Rumstypen fyller i hyllan, kontrollerna och listan (omdömesmodellen 2026-12-06, väntar på Carls ja).** Ingen
+  planerare per rum: rumstypen styr vad som står överst i biblioteket, vilka kontroller "Se över ritningen" kör och vad
+  Mängder räknar. En rumstyp finns bara om den ändrar något där, och den är ett förval, aldrig ett lås. Saker beskrivs
+  med mått, sort och material, aldrig ett märke. Svenska regler tas som mängder och rekommendationer med källa och år
+  (högst tio), aldrig som "godkänd". Proffsverktygen är referens för bladet, inte för modellen. Underlag:
+  `docs/paritet-rumstyper-2026-12-06/dom.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
