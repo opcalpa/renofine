@@ -1088,6 +1088,21 @@ Blind granskare hittar Vägg och Objekt utan att hovra.
    fyra väggar med en dörröppning, Objekt = fåtölj, Lägg in = pil in i ett blad. Välj, Öppning, Mät, Text, Former står.
 3. Ny uppbyggnad av raden: ritas på Renofine-canvasen (två varianter: med ord, bara nya ikoner) före bygget.
 
+### Läge 2026-12-06 (renofine-61 släppte): byggt i db752122, PUSHAT och live i 37ab626f (golden 50/51 + first-click 6/6 efter att raden gjordes lägre, CF grön)
+- Carl: ja till menyn (F9) och "kör med liten text" (variant A på canvasen, artboard Verktygsrad). Byggt: kulören en
+  rad med "⋯" (PaintSwatches `onMore`, vägg bara ljusa), fällorna i `menuSpec.FOLD_OF`, Radera sticky längst ner
+  (`menu-remove`), ord under ikonerna och BrickWall/RoomIcon/Armchair/FileInput i EditorToolbar.
+- Inte bevisat: 3D-e2e (planner-3d-edit, -build-boards, -opening, -wall-shift, wall-paint-3d) föll 9 av 13 även mot en
+  egen server på 5102, alla före menyn: demots guide "Ytplanering" (alertdialog) ligger över namndialogen, så
+  `expect(naming).toBeHidden()` faller. Första steget för nästa session: kör en av dem ensam på :5002; faller den
+  likadant, leta varför demoGuide öppnas i openDemoPlanner (inte min diff: guiden rörs inte i db752122).
+- Plan-e2e gröna: planner-arrange, planner-wall-menu, floorplanner "Mallar-fliken". Unit 1270.
+- Provlistan: fem nya rader, opushade av Carl ("pusha allt" 6 dec). Kodgranskningen high: fynden i Radera vägg lagade i 3977ee53.
+
+### Läge 2026-12-06
+Bevisa 3D-e2e (Ytplanering-dialogen), golden, provlistan, push
+
+
 ---
 id: toolbar-and-object-menu-review-2026-11-27
 status: todo
@@ -26386,3 +26401,17 @@ inte vad som är markerat. **Plan B** per punkt nedan.
    som målar hela rummet; vinsten är att man alltid vet vad som är markerat. Plan B: saknar Carl enklicksvägen: en
    knapp "Hela rummet" i väggens kulörrad, aldrig en andra rad.
 4. Punkt 4 står kvar som den är: e2e först.
+### Läge 2026-12-06 (renofine-61 släppte)
+- Carl: kör på domen. Byggt i db752122: F6 stängt dörrblad + handtag, slagbåge vid markering (sceneModel `leaf`,
+  OpeningMesh `DoorLeaf`); F8 en rad i taget (SurfaceInspector3D bara för markerat rum, useWallFace3D borttagen,
+  e2e wall-paint-3d omskriven: väggklick ger bara väggens rad, golvklick rummets).
+- F7: i 3D ritades öppningen redan aldrig över väggen (sceneModel `top: min(..., wallHeight)`). Kvar: raden
+  "Dörren är högre än väggen" i Se över ritningen (ny FindingKind i planReview.ts, valen Gör till öppning · Ta bort
+  dörren · Höj väggen) när renofine-97 sagt att listans omläggning är committad; och draget som säger det.
+- Punkt 4 (öppningsverktyget träffar väggen bakom): fortfarande e2e först.
+- Inte bevisat i 3D-e2e, samma "Ytplanering"-hinder som menykortet.
+
+
+### Läge 2026-12-06
+F7-raden i Se över ritningen efter renofine-97; punkt 4 e2e
+
