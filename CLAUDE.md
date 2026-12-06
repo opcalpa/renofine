@@ -229,6 +229,12 @@ supabase/
   Det som går att räkna fylls i av sig självt (passbit, täcksida, sockel, bänkskiva). En kontroll är ren geometri eller en
   rekommendation med källa, aldrig tycke, och den bor i "Se över ritningen". Köket slutar i dokument för dem som bygger
   (installationsblad, kökets lista), inte i en beställning. Underlag: `docs/kok-paritet-2026-12-03/dom.md`.
+- **3D visar rummet som det står, och en rad i taget (omdömesmodellen 2026-12-06, väntar på Carls ja).** En dörr i 3D
+  har ett stängt blad; slagbågen ritas på golvet när dörren är markerad. En öppning ritas aldrig över väggens överkant
+  men behåller sin sort och sitt mått när väggen sänks: draget säger det och "Se över ritningen" får raden. Klick på en
+  vägg visar väggens rad, rummets rad visas när rummet är markerat; hela rummet målas med frågan efter första väggen.
+  Menyn vid en sak ryms på skärmen: kulören är en rad, två fasta fällor (Bygg och ordna, Mer), Radera fast längst ner.
+  Underlag: BACKLOG `blind-3d-hall-findings-2026-12-04`, `menu-fits-screen-and-rail-icons-2026-12-06`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

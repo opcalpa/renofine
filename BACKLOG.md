@@ -26361,3 +26361,26 @@ Halvvägg och innerfönster gick helt i 3D; dörren fanns redan. Skärmbilder:
    förväg. Inte reproducerat ännu; först en e2e som visar det.
 
 Också sett i planen: Sovrums namn syns inte (etiketten ligger troligen under sängen). Prövas innan eget kort.
+
+### Dom 6 dec (omdömesmodellen, väntar på Carls ja)
+**Goal:** den som tittar i 3D ser att dörren finns, får veta när en vägg sänks under sin dörr, och vet alltid vad
+som är markerat. **Evidence:** den blinda provaren 4 dec (en källa); att andra planerare visar stängda dörrar i 3D är
+mitt antagande, inte uppslaget. **Measure:** ny blind granskning av samma önskan sätter ingen andra dörr och frågar
+inte vad som är markerat. **Plan B** per punkt nedan.
+1. **Dörrbladet är stängt, med handtag på rätt sida; slagbågen ritas på golvet när dörren är markerad.** Stängt är så
+   rummet ser ut, står aldrig i vägen för ett skåp bredvid och kräver inget påhittat läge. Vilket håll den slår åt är
+   en uppgift man ber om genom att klicka (hover visar, klick väljer), i planens ritspråk: en hårfin båge. Skjutdörr:
+   bladet framför väggen bredvid hålet. Passage och nisch: inget blad. Plan B: syns inte rummet bakom när man går
+   runt, blir bladet genomskinligt från insidan, aldrig öppet.
+2. **Väggen går att sänka, öppningen byter aldrig sort och behåller sitt mått; den ritas aldrig över väggens överkant.**
+   Höjs väggen igen står dörren där som förut (samma tanke som överstycket som kommer tillbaka, 3 dec). Draget säger
+   det när det händer ("Dörren är 2 100, väggen 1 100"), och Se över ritningen får en rad, ren geometri: "Dörren är
+   högre än väggen", med valen Gör till öppning · Ta bort dörren · Höj väggen. Ingen tyst krympning (en dörr på 1 100
+   finns inte) och inget stopp i greppet (handen säger vad man menar). Plan B: blir raden brus i importer med
+   halvväggar: bara raden i draget.
+3. **En rad i taget: klick på en vägg visar väggens rad, inget annat.** Rummets rad visas när rummet är markerat (klick
+   på golvet). Att måla hela rummet går redan med frågan efter första väggen ("Samma färg på 3 till väggar i Kök?"):
+   en mekanism per betydelse, och 30 nov-vägen (väggklick = rummets rad) utgår. Kostar ett klick mer än i dag för den
+   som målar hela rummet; vinsten är att man alltid vet vad som är markerat. Plan B: saknar Carl enklicksvägen: en
+   knapp "Hela rummet" i väggens kulörrad, aldrig en andra rad.
+4. Punkt 4 står kvar som den är: e2e först.
