@@ -162,15 +162,20 @@ export function isHungOnWall(shape: FloorMapShape, wallIds: Set<string>): boolea
 }
 
 /**
- * Hung on a removed wall only by its place along it (a cabinet, a bed, a radiator set against it): it has its
- * own place on the floor and stays. Openings and what is drawn on the wall itself go with the wall.
+ * Hung on a removed wall only by its place along it and standing on the floor (a base cabinet, a bed, a radiator
+ * set against it): it has its own place on the floor and stays. Openings, what is drawn on the wall itself and what
+ * is mounted up on it (a wall cabinet, a mirror, an outlet) go with the wall, or they would float with nothing
+ * under them (code review 6 Dec).
  */
 export function standsWithoutWall(shape: FloorMapShape, wallIds: Set<string>): boolean {
   if (isOpeningType(shape.type) || ['opening', 'door', 'window'].includes(shape.type)) return false;
   if (shape.parentWallId !== undefined && wallIds.has(shape.parentWallId)) return false;
   if (shape.attachedToWall !== undefined && wallIds.has(shape.attachedToWall)) return false;
-  return shape.wallRelative?.wallId !== undefined && wallIds.has(shape.wallRelative.wallId);
+  const rel = shape.wallRelative;
+  return rel?.wallId !== undefined && wallIds.has(rel.wallId) && (rel.elevationBottom ?? 0) <= FLOOR_TOLERANCE_MM;
 }
+/** Standing on the floor: a plinth's rounding, not a mount height. */
+const FLOOR_TOLERANCE_MM = 10;
 
 export interface ShapeAddParams {
   shape: Omit<FloorMapShape, 'id' | 'planId'> & Partial<Pick<FloorMapShape, 'id' | 'planId'>>;
@@ -636,7 +641,17 @@ export const commands = {
     const going = withHostedDescendants([...targeted, ...onWalls].map((s) => s.id), shapes);
     const dependents = shapes.filter((s) => going.has(s.id) && !targeted.includes(s));
     const patches: Patch[] = [...targeted, ...dependents].map((s) => ({ op: 'remove' as const, shape: s }));
-    patches.push(...standing.filter((s) => !going.has(s.id)).map((s) => makeUpdatePatch(s, { wallRelative: undefined })));
+    // Letting go of the wall keeps its own height and height above the floor, which wallRelative carried.
+    patches.push(
+      ...standing
+        .filter((s) => !going.has(s.id))
+        .map((s) =>
+          makeUpdatePatch(s, {
+            wallRelative: undefined,
+            metadata: { ...s.metadata, elevationHeight: s.wallRelative!.height, elevationBottom: s.wallRelative!.elevationBottom ?? 0 },
+          }),
+        ),
+    );
     commit('Radera', patches);
     useFloorMapStore.getState().clearSelection();
   },

@@ -108,7 +108,7 @@ const RailIcon = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLBu
       className={cn(word ? RAIL_WORD_BUTTON : RAIL_BUTTON, active ? 'bg-primary text-primary-foreground' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900', className)}
     >
       {children}
-      {word && <span className="text-[10px] font-medium leading-none">{word}</span>}
+      {word && <span className="max-w-full truncate px-0.5 text-[10px] font-medium leading-none">{word}</span>}
     </button>
   )
 );

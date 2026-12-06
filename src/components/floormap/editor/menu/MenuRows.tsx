@@ -722,7 +722,7 @@ export function MenuRows(ctx: MenuContext) {
     out.push(<React.Fragment key={spec.id}>{node}</React.Fragment>);
     lastGroup = spec.group;
   }
-  if (folded.build.length || folded.more.length) out.push(<div key="line-folds" className="menu-line my-1 h-px bg-gray-100" />);
+  if (folded.build.length || folded.more.length) out.push(<div key="line-folds" className="menu-line line-folds my-1 h-px bg-gray-100" />);
   if (folded.build.length)
     out.push(
       <Fold key="fold-build" icon={Hammer} label={t('contextMenu.foldBuild', 'Bygg och ordna')} testId={tid(view, 'fold-build')}>
@@ -737,13 +737,18 @@ export function MenuRows(ctx: MenuContext) {
     );
   if (removeRow)
     out.push(
-      <div key="remove" className="sticky -bottom-1 -mx-1 -mb-1 border-t border-gray-100 bg-white px-1 pb-1 pt-1" data-testid="menu-remove">
+      // The plan's menu goes on after these rows (På väggen här), so Radera is pinned only where it ends the menu.
+      <div
+        key="remove"
+        className={view === 'plan' ? 'border-t border-gray-100 pt-1' : 'sticky -bottom-1 -mx-1 -mb-1 border-t border-gray-100 bg-white px-1 pb-1 pt-1'}
+        data-testid="menu-remove"
+      >
         {removeRow}
       </div>,
     );
   return (
     <div
-      className="contents [&>.menu-line+.menu-line]:hidden [&>.menu-line:first-child]:hidden [&>.menu-line:last-child]:hidden"
+      className="contents [&:not(:has(.fold-body>*))>.line-folds]:hidden [&>.menu-line+.menu-line]:hidden [&>.menu-line:first-child]:hidden [&>.menu-line:last-child]:hidden"
       data-testid="menu-rows"
     >
       {out}

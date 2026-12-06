@@ -78,7 +78,7 @@ function DoorLeaf({ opening, width, height, isSelected, ghost }: { opening: Reso
       {([1, -1] as const).map((face) => (
         <mesh key={face} position={[handleX, handleY, z + face * (LEAF / 2 + 25)]} raycast={() => null}>
           <boxGeometry args={[120, 18, 18]} />
-          <meshStandardMaterial color="#8a8580" metalness={0.6} roughness={0.35} />
+          <meshStandardMaterial color="#8a8580" metalness={0.6} roughness={0.35} {...ghost} />
         </mesh>
       ))}
       {isSelected && arc && (

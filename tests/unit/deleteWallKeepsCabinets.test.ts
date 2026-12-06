@@ -28,3 +28,15 @@ test('removing a wall takes its door, the cabinet against it stays where it stan
   assert.deepEqual(getShapes().map((s) => s.id).sort(), ['c', 'd', 'w']);
   assert.equal(getShapes().find((s) => s.id === 'c')!.wallRelative?.wallId, 'w');
 });
+
+test('what is mounted up on the wall goes with it, and what stays keeps its own height (code review 6 Dec)', () => {
+  const upper = { id: 'u', type: 'object', planId: 'p', wallRelative: { ...at, elevationBottom: 1400, height: 700 }, coordinates: { left: 1700, top: 60, width: 600, height: 350 } } as unknown as FloorMapShape;
+  const tall = { ...cabinet, id: 't', wallRelative: { ...at, height: 920 } } as unknown as FloorMapShape;
+  useFloorMapStore.setState({ shapes: [wall, upper, tall], selectedShapeIds: [] });
+  resetHistory();
+  execute('shape.delete', { ids: ['w'], confirmed: true });
+  const after = getShapes();
+  assert.deepEqual(after.map((s) => s.id), ['t']);
+  assert.equal(after[0].metadata?.elevationHeight, 920);
+  assert.equal(after[0].metadata?.elevationBottom, 0);
+});

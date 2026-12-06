@@ -111,14 +111,14 @@ export function objectDimensionsMM(shape: FloorMapShape): { width: number; depth
 export function objectHeightMM(shape: FloorMapShape): number | null {
   const def = getObjectDef(shape);
   if (!def) return null;
-  return positive(shape.wallRelative?.height) ?? def.dimensions.height;
+  return positive(shape.wallRelative?.height) ?? positive(shape.metadata?.elevationHeight as number | undefined) ?? def.dimensions.height;
 }
 
 /** Bottom of the object above the floor (mm), same precedence as the height. */
 export function objectElevationMM(shape: FloorMapShape): number | null {
   const def = getObjectDef(shape);
   if (!def) return null;
-  const rel = shape.wallRelative?.elevationBottom;
+  const rel = shape.wallRelative?.elevationBottom ?? (shape.metadata?.elevationBottom as number | undefined);
   return typeof rel === 'number' && rel >= 0 ? rel : def.wallBehavior.defaultElevationMM;
 }
 
