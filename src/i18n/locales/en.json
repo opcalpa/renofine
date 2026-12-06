@@ -10825,7 +10825,7 @@
     "effectNewRooms": "The walls closed {{count}} new rooms.",
     "effectFloor": "Floor area {{from}} → {{to}} m².",
     "fixAll": "Fix all ({{count}})",
-    "fixAllTitle": "Closes corners, joins walls in a row, removes wall stubs and hides the drawing under the plan. One Undo takes it all back.",
+    "fixAllTitle": "Closes corners, joins walls in a row, straightens askew walls and removes wall stubs. One Undo takes it all back.",
     "fixedAll": "{{count}} things fixed",
     "underlayHidden": "The drawing under the plan is hidden, so the room names show. Layers brings it back.",
     "photos": "{{count}} rooms have no floor or colour. Add photos of them and they are filled in.",
@@ -10833,7 +10833,26 @@
     "joint": "Two walls on one line differ in thickness, {{a}} and {{b}} mm. The same wall? Fix makes them one, {{keep}} mm thick like the longer one. If the thickness really changes: Leave it.",
     "jointHeight": "Two walls on one line differ in height, {{a}} and {{b}} mm. The same wall? Fix makes them one, {{keep}} mm high like the longer one. If the height really changes: Leave it.",
     "gap_one": "The walls have a gap, {{mm}} mm, the import closed with an invisible boundary. Fix draws the wall piece.",
-    "gap_other": "The walls have {{count}} gaps, {{mm}} mm, the import closed with invisible boundaries. Fix draws the wall pieces where the boundaries run."
+    "gap_other": "The walls have {{count}} gaps, {{mm}} mm, the import closed with invisible boundaries. Fix draws the wall pieces where the boundaries run.",
+    "thick": "A wall came out {{mm}} mm thick. Is that right?",
+    "thickFix": "Make it {{mm}} mm",
+    "tidyStep": "Small things righted",
+    "tidied_one": "1 small thing righted",
+    "tidied_other": "{{count}} small things righted",
+    "tidiedWhat": "Corners, walls in pieces and walls a little askew. Review the drawing shows which.",
+    "questionOf": "{{n}} of {{count}}",
+    "next": "Next",
+    "smallCount_one": "1 small thing to right",
+    "smallCount_other": "{{count}} small things to right",
+    "fixAllShort": "Fix all",
+    "hide": "Hide",
+    "showAll": "Show",
+    "tidiedKind": {
+      "corner": "{{count}} corners closed",
+      "inline": "{{count}} walls in pieces joined",
+      "stub": "{{count}} wall stubs removed",
+      "slant": "{{count}} walls straightened, they stood a little askew"
+    }
   },
   "floorLegend": {
     "title": "Legend",

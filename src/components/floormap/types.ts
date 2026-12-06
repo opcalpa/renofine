@@ -363,6 +363,13 @@ export interface ViewSettings {
   instructions?: boolean;
   /** Se över ritningen: findings the person chose to leave as they are (editor/review). */
   reviewDismissed?: string[];
+  /** Se över ritningen: the small sure things the import righted itself, per kind (editor/review tidyAfterImport). */
+  reviewTidied?: PlanTidied;
+}
+
+export interface PlanTidied {
+  count: number;
+  kinds: Partial<Record<string, number>>;
 }
 
 export interface LineCoordinates {

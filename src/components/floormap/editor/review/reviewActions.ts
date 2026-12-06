@@ -7,14 +7,14 @@
 import i18n from '@/i18n/config';
 import { toast } from 'sonner';
 import { useFloorMapStore } from '../../store';
-import type { FloorMapShape } from '../../types';
+import type { FloorMapShape, PlanTidied } from '../../types';
 import { updatePlanInDB } from '../../utils/plans';
 import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 import { execute, transaction } from '../core/commands';
-import { joinStepThatAdded, savepoint, undo } from '../core/executor';
+import { joinStepThatAdded, latestStep, savepoint, undo } from '../core/executor';
 import { mmToWorld } from '../core/units';
 import { slantedWalls, straightRun } from '../geometry/wallStraighten';
-import { FIX_ALL_KINDS, inlinePairs, planReview, type Finding } from './planReview';
+import { FIX_ALL_KINDS, inlinePairs, planReview, SMALL_KINDS, type Finding, type FindingKind } from './planReview';
 import { fixEffect, floorSnapshot, type FloorSnapshot } from './fixEffect';
 
 const t = (key: string, fallback: string, vars?: Record<string, unknown>) => i18n.t(key, fallback, vars) as string;
@@ -102,6 +102,30 @@ function withEffect(text: string, before: FloorSnapshot, planId: string | null):
 }
 
 /** Right one finding: one Ångra step, said in a toast that offers it. */
+/**
+ * Stand the finding's askew walls straight, run by run, read again after each: a corner one run moves is the next
+ * one's end. A run whose rooms change shape is not just askew (two walls crossing, a loop it opens): left as drawn.
+ * Call inside a transaction.
+ */
+function straighten(f: Finding, planId: string | null): { done: Set<string>; stuck: Set<string> } {
+  const done = new Set<string>();
+  const stuck = new Set<string>();
+  for (let i = 0; i < MAX_FIX_STEPS; i++) {
+    const walls = wallsOn(planId).filter((w) => !stuck.has(w.id));
+    const next = slantedWalls(walls).find((s) => !done.has(s.id) && f.shapeIds.includes(s.id));
+    const run = next && straightRun(wallsOn(planId), next.id);
+    if (!next || !run) break;
+    const before = roomAreas(planId);
+    const back = savepoint();
+    for (const move of run.moves) execute('junction.move', move);
+    if (roomsMoved(before, roomAreas(planId))) {
+      back();
+      run.ids.forEach((id) => stuck.add(id));
+    } else run.ids.forEach((id) => done.add(id));
+  }
+  return { done, stuck };
+}
+
 export function fixFinding(f: Finding): void {
   if (!f.fix) return;
   const planOfFix = useFloorMapStore.getState().currentPlanId;
@@ -121,25 +145,9 @@ export function fixFinding(f: Finding): void {
   }
   if (f.fix.straighten) {
     const planId = useFloorMapStore.getState().currentPlanId;
-    const done = new Set<string>();
-    const stuckIds = new Set<string>();
-    transaction(f.fix.label, () => {
-      // Read again after each run: a corner one run moves is the next one's end.
-      for (let i = 0; i < MAX_FIX_STEPS; i++) {
-        const walls = wallsOn(planId).filter((w) => !stuckIds.has(w.id));
-        const next = slantedWalls(walls).find((s) => !done.has(s.id) && f.shapeIds.includes(s.id));
-        const run = next && straightRun(wallsOn(planId), next.id);
-        if (!next || !run) break;
-        const before = roomAreas(planId);
-        const back = savepoint();
-        for (const move of run.moves) execute('junction.move', move);
-        // A run whose rooms change shape is not just askew (two walls crossing, a loop it opens): left as drawn.
-        if (roomsMoved(before, roomAreas(planId))) {
-          back();
-          run.ids.forEach((id) => stuckIds.add(id));
-        } else run.ids.forEach((id) => done.add(id));
-      }
-    });
+    let done = new Set<string>();
+    let stuckIds = new Set<string>();
+    transaction(f.fix.label, () => ({ done, stuck: stuckIds } = straighten(f, planId)));
     const count = [...done].filter((id) => f.shapeIds.includes(id)).length;
     const stuck = f.shapeIds.filter((id) => stuckIds.has(id)).length;
     if (count) toast.success(withEffect(t('planReview.fixedSlant', '{{count}} väggar raka nu', { count }), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
@@ -193,6 +201,60 @@ export function fixFinding(f: Finding): void {
  * one Ångra step, instead of a review row asking for it (avskalningen kort 4). Lager brings it back. Left
  * shown when someone chose Låt vara for it on this plan.
  */
+/** The undo step an import's own tidying is, so the list's Ångra knows it is still the latest. */
+const TIDY_STEP = () => t('planReview.tidyStep', 'Småsaker rättade');
+
+/**
+ * The import is over: the small sure things it left (corners left open, walls in pieces, stubs, walls a hair
+ * askew) are righted at once, as ONE Ångra step, and the plan remembers how many of each so the list can say
+ * "12 småsaker rättade · Visa" (UX-rond 4 dec, sketch accepted 6 dec). Nothing that is a judgement is touched.
+ */
+export function tidyAfterImport(): void {
+  const planId = useFloorMapStore.getState().currentPlanId;
+  const kinds: Partial<Record<FindingKind, number>> = {};
+  const tried = new Set<string>();
+  transaction(TIDY_STEP(), () => {
+    for (let i = 0; i < MAX_FIX_STEPS; i++) {
+      const next = planReview(useFloorMapStore.getState().shapes, planId, dismissedOf(planId)).find(
+        (f) => f.fix && SMALL_KINDS.includes(f.kind) && f.kind !== 'underlay' && !tried.has(f.id)
+      );
+      if (!next) break;
+      tried.add(next.id);
+      if (applyQuietly(next, planId)) kinds[next.kind] = (kinds[next.kind] ?? 0) + Math.max(1, next.kind === 'slant' ? next.shapeIds.length : 1);
+    }
+  });
+  const count = Object.values(kinds).reduce((a, b) => a + (b ?? 0), 0);
+  // Run again with nothing left (the dock closed after its last page): what was righted is still said.
+  if (!planId || !count) return;
+  setTidied(planId, { count, kinds });
+  toast.success(i18n.t('planReview.tidied', { count, defaultValue_one: '1 småsak rättad', defaultValue_other: '{{count}} småsaker rättade' }) as string, {
+    description: t('planReview.tidiedWhat', 'Hörn, väggar i bitar och sneda väggar. Se över ritningen visar vilka.'),
+    action: { label: t('common.undo', 'Ångra'), onClick: undoTidy },
+    duration: TOAST_MS,
+  });
+}
+
+/** Ångra for the import's tidying, while it is still the latest step. */
+export function canUndoTidy(): boolean {
+  return latestStep()?.label === TIDY_STEP();
+}
+
+export function undoTidy(): void {
+  if (!canUndoTidy()) return;
+  undo();
+  const planId = useFloorMapStore.getState().currentPlanId;
+  if (planId) setTidied(planId, undefined);
+}
+
+function setTidied(planId: string, tidied: PlanTidied | undefined): void {
+  const { plans, updatePlan } = useFloorMapStore.getState();
+  const plan = plans.find((p) => p.id === planId);
+  if (!plan) return;
+  const viewSettings = { ...plan.viewSettings, reviewTidied: tidied };
+  updatePlan(planId, { viewSettings });
+  void updatePlanInDB(planId, { viewSettings }, { quiet: true, silentFailure: true });
+}
+
 export function hideUnderlayAfterImport(): void {
   const planId = useFloorMapStore.getState().currentPlanId;
   const f = planReview(useFloorMapStore.getState().shapes, planId, dismissedOf(planId)).find((x) => x.kind === 'underlay');
@@ -225,7 +287,8 @@ function applyQuietly(f: Finding, planId: string | null): boolean {
     execute('shape.delete', { ids: f.fix.remove, confirmed: true });
     return useFloorMapStore.getState().shapes.length < before;
   }
-  if (f.fix.merge || f.fix.straighten) return false;
+  if (f.fix.straighten) return straighten(f, planId).done.size > 0;
+  if (f.fix.merge) return false;
   execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
   return true;
 }

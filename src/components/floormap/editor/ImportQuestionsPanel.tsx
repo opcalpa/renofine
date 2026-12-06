@@ -20,8 +20,17 @@ import type { FloorMapShape } from '../types';
 import { execute } from './core/commands';
 import { DockPager, ImportDock } from './review/ImportDock';
 import { boxOf, frameBesideDock } from './review/dockCamera';
+import { shapeBounds } from './geometry/bounds';
+import { pointInPolygon } from './geometry/pointInPolygon';
 import { useImportDock } from './review/dockState';
-import { hideUnderlayAfterImport } from './review/reviewActions';
+import { dismissedOf, hideUnderlayAfterImport, tidyAfterImport } from './review/reviewActions';
+import { planReview } from './review/planReview';
+
+/** The import is over: the drawing under it steps back, and the small sure things it left are righted. */
+function importOver() {
+  hideUnderlayAfterImport();
+  tidyAfterImport();
+}
 import { PlanReviewList, usePlanReview } from './review/PlanReviewRow';
 import { answer, isRoomRow, notARoom, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
 import { answerCheck, CHECK, renameChecked } from './importSelfCheck';
@@ -41,24 +50,33 @@ export function openImportQuestions(): void {
   const pending = pendingQuestions();
   useEditorUiStore.getState().setImportQuestions(pending);
   // Nothing left to ask: the import is over, and the drawing under it steps back.
-  if (!pending) hideUnderlayAfterImport();
+  if (!pending) importOver();
 }
 
-/** Beside the dock, the asked-about thing fills this much of the view; a cupboard still shows its room. */
-const FILL = { room: 0.7, object: 0.25 };
+/** Beside the dock, the asked-about thing and the room round it fill this much of the view. */
+const FILL = { room: 0.7 };
 
-/** Zoom and pan so the asked-about shape stands beside the dock. */
-function bringIntoView(shapeId: string, also: string[] = [], kind?: ImportQuestion['kind']) {
+const roomsOnPlan = () => {
   const { shapes, currentPlanId } = useFloorMapStore.getState();
-  const shape = shapes.find((s) => s.id === shapeId);
+  return shapes.filter((s) => s.type === 'room' && !s.hidden && (!currentPlanId || !s.planId || s.planId === currentPlanId));
+};
+
+/** The whole plan beside the dock: where you are left when the questions end (UX-rond 4 dec: left at 300 %). */
+function frameWholePlan() {
+  frameBesideDock(boxOf(roomsOnPlan().map((r) => r.id)), 0.8);
+}
+
+/** Zoom and pan so the asked-about shape stands beside the dock, with the room it stands in. */
+function bringIntoView(shapeId: string, also: string[] = [], kind?: ImportQuestion['kind']) {
+  const shape = useFloorMapStore.getState().shapes.find((s) => s.id === shapeId);
   if (!shape) return;
   // Naming a room needs the whole plan: "Rum 1" is told from the others by where it lies (blind review 4 nov).
-  if (kind === 'room_name') {
-    const rooms = shapes.filter((s) => s.type === 'room' && !s.hidden && (!currentPlanId || !s.planId || s.planId === currentPlanId));
-    frameBesideDock(boxOf(rooms.map((r) => r.id)), 0.8);
-    return;
-  }
-  frameBesideDock(boxOf([shapeId, ...also]), shape.type === 'room' || also.length ? FILL.room : FILL.object);
+  if (kind === 'room_name') return frameWholePlan();
+  // A thing is asked about in its room, never alone at 300 % (UX-rond 4 dec: "Vad står här?" showed only a box).
+  const box = shapeBounds(shape);
+  const centre = box && { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
+  const room = shape.type === 'room' || !centre ? undefined : roomsOnPlan().find((r) => pointInPolygon(centre, (r.coordinates as { points?: { x: number; y: number }[] }).points ?? []));
+  frameBesideDock(boxOf([shapeId, ...also, ...(room ? [room.id] : [])]), FILL.room);
 }
 
 export function ImportQuestionsPanel() {
@@ -106,14 +124,19 @@ export function ImportQuestionsPanel() {
 
   const close = () => {
     useEditorUiStore.getState().setImportQuestions(null);
-    hideUnderlayAfterImport();
+    importOver();
+    frameWholePlan();
   };
   const next = () => {
     if (index + 1 < questions.length) return setIndex(index + 1);
     // The last one answered: say it ended, rather than the panel just vanishing (blind reviews 19 okt).
     toast.success(t('floormap.importQuestions.done', 'Klart. Svaren ligger på rummen och sakerna på planen.'));
-    if (findings.length > 0) {
+    importOver();
+    // Read again: the tidying just righted the small things, so only what is a question is left to show.
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    if (planReview(shapes, currentPlanId, dismissedOf(currentPlanId)).some((f) => f.kind !== 'underlay')) {
       useEditorUiStore.getState().setQuestionTarget(null);
+      frameWholePlan();
       return setReviewing(true);
     }
     close();

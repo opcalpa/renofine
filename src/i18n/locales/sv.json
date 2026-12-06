@@ -10825,7 +10825,7 @@
     "effectNewRooms": "Väggarna slöt {{count}} nya rum.",
     "effectFloor": "Golvytan {{from}} → {{to}} m².",
     "fixAll": "Rätta alla ({{count}})",
-    "fixAllTitle": "Sluter hörn, slår ihop väggar i rad, tar bort väggbitar och döljer bilden under planen. Ett Ångra tar tillbaka allt.",
+    "fixAllTitle": "Sluter hörn, slår ihop väggar i rad, rätar sneda väggar och tar bort väggbitar. Ett Ångra tar tillbaka allt.",
     "fixedAll": "{{count}} saker rättade",
     "underlayHidden": "Ritningen under planen är dold, så rumsnamnen syns. Lager visar den igen.",
     "photos": "{{count}} rum saknar golv och färg. Lägg in foton av dem, så fylls de i.",
@@ -10833,7 +10833,26 @@
     "joint": "Två väggar i samma linje är olika tjocka, {{a}} och {{b}} mm. Samma vägg? Rätta gör dem till en, {{keep}} mm tjock som den längre. Är tjockleken olika på riktigt: Låt vara.",
     "jointHeight": "Två väggar i samma linje är olika höga, {{a}} och {{b}} mm. Samma vägg? Rätta gör dem till en, {{keep}} mm hög som den längre. Är höjden olika på riktigt: Låt vara.",
     "gap_one": "Väggen har ett glapp, {{mm}} mm, som importen stängde med en osynlig gräns. Rätta ritar väggbiten.",
-    "gap_other": "Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Rätta ritar väggbitarna där gränserna går."
+    "gap_other": "Väggarna har {{count}} glapp, {{mm}} mm, som importen stängde med osynliga gränser. Rätta ritar väggbitarna där gränserna går.",
+    "thick": "En vägg blev {{mm}} mm tjock. Stämmer det?",
+    "thickFix": "Gör den {{mm}} mm",
+    "tidyStep": "Småsaker rättade",
+    "tidied_one": "1 småsak rättad",
+    "tidied_other": "{{count}} småsaker rättade",
+    "tidiedWhat": "Hörn, väggar i bitar och sneda väggar. Se över ritningen visar vilka.",
+    "questionOf": "{{n}} av {{count}}",
+    "next": "Nästa",
+    "smallCount_one": "1 småsak att rätta",
+    "smallCount_other": "{{count}} småsaker att rätta",
+    "fixAllShort": "Rätta alla",
+    "hide": "Dölj",
+    "showAll": "Visa",
+    "tidiedKind": {
+      "corner": "{{count}} hörn slutna",
+      "inline": "{{count}} väggar i bitar ihopslagna",
+      "stub": "{{count}} väggbitar borttagna",
+      "slant": "{{count}} väggar rätade, de stod lite snett"
+    }
   },
   "floorLegend": {
     "title": "Teckenförklaring",

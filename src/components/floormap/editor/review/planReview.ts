@@ -74,7 +74,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
+export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -102,6 +102,8 @@ export interface Finding {
   roomId?: string;
   /** Instead of Rätta: Lägg in foton (rooms without floor and paint). */
   addPhotos?: boolean;
+  /** What the Rätta button says when it can say exactly what it does ("Gör den 180 mm"). */
+  fixText?: { key: string; fallback: string; vars?: Record<string, string | number> };
 }
 
 /** Ends further apart than this are a passage or a niche, not a slip. */
@@ -713,10 +715,46 @@ function plinthFindings(shapes: FloorMapShape[], planId: string | null): Finding
   }));
 }
 
+/** Thicker than any wall in a home: a table, a hatch or a misread line, never a wall someone meant. */
+export const THICK_WALL_MM = 600;
+/** What a too thick wall is offered as when nothing round it says better: a common outer wall. */
+const THICK_FALLBACK_MM = 180;
+
+/**
+ * A wall thicker than THICK_WALL_MM is asked about first: it is seen at once and nothing else on the plan
+ * explains it (UX-rond 4 dec: a title block read as a wall 1 040 mm thick had no row at all). The fix
+ * gives it the thickness most outer walls on the plan have.
+ */
+function thickFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const walls = shapes.filter((s) => isLineWall(s) && onPlan(s, planId) && !s.hidden && !s.locked);
+  const thick = walls.filter((w) => (w.thicknessMM ?? 0) > THICK_WALL_MM);
+  if (!thick.length) return [];
+  const counts = new Map<number, number>();
+  for (const w of walls) {
+    const mm = Math.round((w.thicknessMM ?? 0) / 10) * 10;
+    if (mm >= 150 && mm <= 400) counts.set(mm, (counts.get(mm) ?? 0) + 1);
+  }
+  const usual = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? THICK_FALLBACK_MM;
+  return thick.map((w) => ({
+    id: `thick:${w.id}`,
+    kind: 'thick' as const,
+    shapeIds: [w.id],
+    mm: w.thicknessMM,
+    text: {
+      key: 'planReview.thick',
+      fallback: 'En vägg blev {{mm}} mm tjock. Stämmer det?',
+      vars: { mm: Math.round(w.thicknessMM ?? 0).toLocaleString('sv-SE') },
+    },
+    fix: { label: 'Ändra väggtjocklek', changes: [{ id: w.id, updates: { thicknessMM: usual } }] },
+    fixText: { key: 'planReview.thickFix', fallback: 'Gör den {{mm}} mm', vars: { mm: usual } },
+  }));
+}
+
 /** What the plan can be made better at, in the order the row lists it. Dismissed ids are left out. */
 export function planReview(shapes: FloorMapShape[], planId: string | null, dismissed: readonly string[] = []): Finding[] {
   const gone = new Set(dismissed);
   return [
+    ...thickFindings(shapes, planId),
     ...cornerFindings(shapes, planId),
     ...overlapFindings(shapes, planId),
     ...doubleFindings(shapes, planId),
@@ -736,6 +774,14 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
 /**
  * The kinds "Rätta alla" takes: fixes that only tidy what the import left (a corner left open, a wall drawn in
  * pieces, a stub, the drawing still over the names), never a judgement about the home (avskalningen kort 4).
- * Double walls, askew runs, overlapping rooms and plinths stay one by one.
+ * Askew walls joined them 6 dec (straightening that changes a room is undone). Double walls, overlapping rooms and
+ * plinths stay one by one.
  */
-export const FIX_ALL_KINDS: readonly FindingKind[] = ['corner', 'inline', 'stub', 'underlay'];
+export const FIX_ALL_KINDS: readonly FindingKind[] = ['corner', 'inline', 'stub', 'underlay', 'slant'];
+
+/**
+ * The small sure things (UX-rond 4 dec, Carl accepted the sketch 6 dec): an import tidies them itself, and the
+ * list gathers them in one row instead of opening with millimetres. Askew walls are in since then; a straightening
+ * that would change a room's shape is undone and left as drawn. Everything else is a question, one at a time.
+ */
+export const SMALL_KINDS: readonly FindingKind[] = FIX_ALL_KINDS;
