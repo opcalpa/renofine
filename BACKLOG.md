@@ -85,6 +85,7 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 
 ### Läge 2026-12-04
 Lagat i fe850a23 (`src/lib/vectorPlan/tableRows.ts`): revisionstabellens rader (60 mm isär, alla från tabellens vänsterkant) parades till väggremsor och slogs ihop med fasaden till 1 040 mm. En stapel om minst fyra rader från samma kant och djupare än 600 mm är nu en tabell. Mätt på rondens PDF: ingen vägg i titelrutan, fasaden 180 mm. Fall A och Jossis blad: samma utfall som före (diffat). Enhetstest `tableRows`. Kvar, flyttat till `review-list-speaks-millimetres-2026-12-04`: en vägg över 600 mm blir en fråga överst i listan. Kvar också: en vägg på 620 mm vid x≈12 870 (troligen schaktet), inte prövad.
+Kodgranskningen 6 dec (renofine-61): (a) tjock fasad med fönstersymbol om fem linjer kunde räknas som tabell och (b) fasta 30 mm-hinkar och vinkel ±90° kunde missa en tabell. Båda bevisade med test och lagade i f29681af (minst sex rader, kedjor i stället för hinkar, vinkel i [0, 180)). Kvar som nit, inte lagad: en riktig vägg som börjar vid tabellens kant och ligger inom 400 mm från raderna dras med i körningen.
 ---
 id: wall-fix-moves-other-things-2026-12-04
 status: todo
