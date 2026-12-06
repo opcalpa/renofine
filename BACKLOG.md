@@ -132,7 +132,7 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 Lagat i 336b9bf1: rummet flödet öppnades från gällde även efter "Fota nästa rum" (presetRoom släpptes aldrig i nextRoom). Nu avgör fotona; osäkert = frågan "Vilket rum är det här?". e2e `room-photos-phone` "after Fota nästa rum…" röd utan lagningen, grön med (9/9 i filen). Kvar: Carls prov (provlistan) och kontrollkörning av rond E.
 ---
 id: review-list-speaks-millimetres-2026-12-04
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, import, ux-rond-2026-12-04, pelare-smart]
 created: 2026-12-04
@@ -151,6 +151,7 @@ UX-rond 4 dec (renofine.com, blinda och styrda testare; dom av omdömesmodellen,
 ### Läge 2026-12-04
 Från `import-title-block-becomes-walls`: en vägg tjockare än 600 mm blir en fråga överst i listan ("Den här väggen blev en meter tjock. Stämmer det?"). Skissas med resten av listan.
 Skiss på canvasen 4 dec: https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-SeOver (I dag/Förslaget). Bygget väntar på Carls ja på skissen.
+Byggt 6 dec i 6dc70014 (Carl: ja till skissen): frågor först, en i taget, tjock vägg (>600 mm) först med "Gör den N mm"; småsakerna i en rad (Rätta alla · Visa); importen rättar dem själv vid slutet i ett Ångra-steg och säger hur många; frågan visar rummet runt saken, sist hela ritningen. Avvikelse från skissen: dubbla väggar och glapp är fortfarande frågor, inte småsaker (CLAUDE.md: ett glapp importen stängt är en fråga; dubbla väggar kräver val av tjocklek). Hittat på vägen: e2e `planner-merge-walls.spec.ts:38` var röd redan före bygget, importen lämnar inte längre väggar i bitar, så raden testet letar efter kommer aldrig; testet behöver skrivas om. Också röda på HEAD före bygget: `planner-import-questions` (5) och `planner-import-review-dock` (1), samma fel utan mina ändringar.
 ---
 id: click-place-lands-off-preview-2026-12-04
 status: done
