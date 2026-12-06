@@ -486,16 +486,13 @@ updated: 2026-12-03
 
 ---
 id: plan-vs-3d-2026-12-03
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, pelare-basal, 3d, paritet, reflektion]
 created: 2026-12-03
 updated: 2026-12-03
-owner: renofine-61 [42815f]
-claimed: 2026-12-03 21:06
 ---
 ## Rita och redigera i 3D: det som går i planen men inte i 3D
-Rör: src/components/floormap/3d/**, editor/EditorContextMenu.tsx, details/WorktopDetailsPanel.tsx, BACKLOG.md
 
 - **Action:** inventeringen i `docs/plan-mot-3d-2026-12-03.md` (13 luckor, bedömd ordning) blir bygge eller medvetet
   undantag, rad för rad.
@@ -524,7 +521,7 @@ import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
   som mall, Slå ihop väggarna, Markera hela kedjan, Vänd (öppning), Öppningsdetaljer; högerklick på dörr/fönster i 3D
   öppnar menyn. Markera och Befintligt/Rivs/Nytt fälls ut som i planen. Test: `tests/unit/menuSpec.test.ts`.
 - **Väggar i följd (steg 6):** väggverktyget i 3D fortsätter från änden tills Esc; en fri ände har "+" (rita vidare).
-- **Flytta vägg (steg 7):** en markerad vägg har ⟷ under sin rad, med rummets innermått på var sida (dubbelklick =
+- **Flytta vägg (steg 7):** en markerad vägg har ⟷ under sin rad, med rummets innermått på var sida (ett klick =
   skriv måttet, väggen flyttas); draget går i steg om 50 och grannväggarna följer (samma kommando som planen). En fri
   ände har ett grepp för längden. `3d/scene/WallShift3D.tsx`, `3d/utils/wallShift.ts`, e2e `planner-3d-wall-shift`.
 - **Steg 8 (köksdomens A6):** nytt handtag på ett skåp frågar "Samma handtag på N till köksfronter i Kök?", ny sockel
@@ -537,7 +534,11 @@ import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
 - **Steg 13:** `docs/kulorlista-vita-2026-12-04.md` (Beckers Äggskal/Kokos/Snö med källa, Jotun Eggvit svag, Alcro och
   Nordsjö utan säljuppgift). **Steg 14:** undantagen uppifrån i `docs/forvantningslistan.md`; blind granskning i 3D gjord,
   fynden på kortet `blind-3d-hall-findings-2026-12-04`.
-- Kvar: 10 och 12 väntar på Carls ja; köksdomens A1 (passbit som egen sak) väntar på ja.
+- Kvar (renofine-61 släppte 4 dec kväll, allt pushat t.o.m. d2ad7fd6): steg 10 (Front under Mått) och 12 (canvas för väggfärgsväljaren och bygglistan) väntar på Carls ja; köksdomens A1 (passbit som egen sak) väntar på ja. Provlistan har 18 orörda rader.
+
+### Läge 2026-12-04
+Steg 10, 12 och köksdomens A1 väntar på Carls ja
+
 
 ---
 id: measures-everywhere-2026-12-03
@@ -1041,6 +1042,49 @@ högerklick utanför markeringen markerar objektet först (e2e planner-elevation
 sedan verktygsraden blev gemensam 30 nov (titeln 'Objekt', 'Planritning' två gånger): rättade, gröna. **Rött sedan tidigare,
 inte rört:** planner-elevation-import ×3 (längdfrågan visas när den inte ska) och planner-elevation-multiselect:174 (fönstrets
 nod saknas); samma fel med och utan dagens ändring. Kvar: dörr/fönster-meny i 3D, provbanan.
+
+---
+id: menu-fits-screen-and-rail-icons-2026-12-06
+status: todo
+priority: P2
+tags: [floorplanner, pelare-visuell, pelare-basal, meny, verktygsrad]
+created: 2026-12-06
+updated: 2026-12-06
+---
+## Menyn vid en sak ryms på skärmen, och verktygsraden säger vad den gör
+Dom av omdömesmodellen 6 dec, väntar på Carls ja. Ursprung: Carl 4 dec ("ska bara förvalsfärger visas i väggens
+högerklick? hur håller vi menyerna städade?" och "kan ikonerna i verktygsraden bli mer on point, förklarande?").
+
+**Action:** kulörraden i menyn blir en rad, menyns rader får två fasta fällor, Radera sitter alltid kvar längst ner;
+verktygsraden får ord under ikonerna och fyra bättre ikoner.
+**Goal:** man ser hela menyn utan att rulla och hittar Radera på samma ställe varje gång; en förstagångsanvändare
+läser "Vägg" i stället för att gissa vad en penna gör.
+**Evidence:** sedd: skåpets meny i 3D är 13 rader + kulörblock och Radera hamnar under kanten vid 720 px
+(skärmbild 4 dec, objektmeny-3d.png). Sedd: åtta rutor där fyra till sex är ritfärger utan källa
+(docs/kulorlista-vita-2026-12-04.md). Min bedömning: pennan läses som "rita fritt", fyrkanten för Rum är samma
+som Rektangel under Former, bilden för Lägg in säger bara foto.
+**Measure:** enhetstest: ingen sort i någon vy har fler än 10 rader öppet, Radera sist; e2e: menyn ryms i 720 px.
+Blind granskare hittar Vägg och Objekt utan att hovra.
+**Plan B:** känns fällorna som ett klick för mycket: bara kulörraden och den fasta Radera-raden, resten rullar.
+
+### Menyn
+1. **Kulören är en rad, inte ett block.** Projektets egna kulörer först, sedan vitt, högst sex rutor, sist en ruta
+   "⋯" = Fler (öppnar Detaljer). Rubriken och hjälpraden under försvinner (rutornas titel säger kulören). Ingen
+   "Färg ▸": att måla är väggens vanligaste handling och ska vara ett klick. Ritfärger utan källa (terrakotta, blå)
+   står inte i menyn; tomt projekt visar de vita ur kulörlistan (F3) när Carl valt dem.
+2. **Två fällor, samma i alla menyer, skrivna i menuSpec** (`fold: 'build' | 'more'`), fälls ut på klick som Markera:
+   **Bygg och ordna ▸** (Hyllplan mellan, Rätta till, Ställ på kant, Bygg vidare på bara de här, Gruppera, Ordna) och
+   **Mer ▸** (Kopiera, Spara som mall, Ordning, Skala om). En fälla med en enda rad visar raden direkt.
+3. **Öppet står det man gör oftast med just den saken:** Detaljer, Rotera, Byt mot, Fyll till väggen, Sätt in
+   dörr/fönster, Dela väggen, Markera ▸, Befintligt/rivs/nytt ▸, Duplicera.
+4. **Radera sitter fast längst ner** i menyn, också när resten rullar på en låg skärm.
+
+### Verktygsraden
+1. **Ord under ikonen** (Välj, Vägg, Rum, Öppning, Objekt, Mät, Text, Former, Lägg in), 10 px, raden blir ca 56 px
+   bred. Ordet förklarar mer än någon ikon. Ångra/Gör om utan ord.
+2. **Fyra ikoner byts, ritade i planens linjespråk:** Vägg = ett väggstycke (två parallella linjer med ändar), Rum =
+   fyra väggar med en dörröppning, Objekt = fåtölj, Lägg in = pil in i ett blad. Välj, Öppning, Mät, Text, Former står.
+3. Ny uppbyggnad av raden: ritas på Renofine-canvasen (två varianter: med ord, bara nya ikoner) före bygget.
 
 ---
 id: toolbar-and-object-menu-review-2026-11-27
