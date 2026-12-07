@@ -1,8 +1,9 @@
 /**
- * Free objects in the wall view (BACKLOG elevation-free-objects-and-section-lines,
- * step 1): what stands in the room but on no wall — a kitchen island, a
- * free-standing bath, a table — seen from the room toward the wall, projected
- * on the wall's line by position, not by wall id.
+ * Objects in the wall view that are not hosted by a wall: what stands against
+ * the wall without belonging to it (a cabinet, a loose board, a sofa), seen from
+ * the room and projected on the wall's line by position, not by wall id.
+ * What stands free in the room (a dining table, chairs, an island) is not drawn:
+ * it would hide the wall (BACKLOG how-each-kind-shows-in-each-view, Carl 7 dec).
  *
  * Pure: shapes in, view boxes out, sorted far → near so the nearer draws on top.
  */
@@ -13,6 +14,9 @@ import { viewAlongMm } from './edgeRuns';
 import { ceilingLineMM, isCeilingMounted, isLoweredCeiling } from '../editor/objects/ceilingHost';
 
 type Pt = { x: number; y: number };
+
+/** Up to this far out from the wall a thing counts as standing against it (a sofa pulled out a hand's width). */
+export const AGAINST_WALL_MM = 150;
 
 export interface FreeObjectInView {
   shape: FloorMapShape;
@@ -63,8 +67,6 @@ export function freeObjectsInView(
   let n = { x: -u.y, y: u.x };
   if ((inside.x - edge.start.x) * n.x + (inside.y - edge.start.y) * n.y < 0) n = { x: -n.x, y: -n.y };
   const lengthMM = el / pxPerMm;
-  // Within half the room's depth from this wall: what stands nearer the opposite wall belongs to that view.
-  const depthMM = Math.max(...roomPoints.map((p) => ((p.x - edge.start.x) * n.x + (p.y - edge.start.y) * n.y) / pxPerMm));
 
   const out: FreeObjectInView[] = [];
   for (const s of shapes) {
@@ -91,7 +93,7 @@ export function freeObjectsInView(
     const right = Math.min(lengthMM, Math.max(...along));
     if (right - left < 1) continue;
     const distanceMM = Math.min(...corners.map((p) => ((p.x - edge.start.x) * n.x + (p.y - edge.start.y) * n.y) / pxPerMm));
-    if (distanceMM > depthMM / 2) continue;
+    if (distanceMM > AGAINST_WALL_MM) continue;
 
     const heightMM = positive(s.metadata?.elevationHeight) ?? objectHeightMM(s) ?? def.dimensions.height;
     // A ceiling object hangs from the ceiling line; its own "height above the floor" would put it above the ceiling.

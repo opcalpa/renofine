@@ -1,8 +1,8 @@
 /**
- * Väggvyn visar det som står fritt i rummet (elevation-free-objects-and-section-lines,
- * steg 1): ett bord mitt i rummet syns framför norra väggen, projicerat efter
- * läge; ett bord nära södra väggen hör till den vyn och syns inte norrut.
- * Dubbelklick öppnar Objektdetaljer.
+ * Väggvyn visar det som står mot väggen, inte det som står fritt i rummet
+ * (how-each-kind-shows-in-each-view, Carl 7 dec): ett skrivbord ett par cm från
+ * norra väggen syns, matbordet mitt i rummet och soffbordet vid södra väggen
+ * syns inte norrut. Dubbelklick öppnar Objektdetaljer.
  */
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
@@ -18,7 +18,7 @@ const freeIds = (page: Page) =>
     return out;
   });
 
-test('väggvy: fristående objekt i rummet syns framför väggen, dubbelklick öppnar Objektdetaljer', async ({ page }) => {
+test('väggvy: det som står mot väggen syns, matbordet mitt i rummet syns inte, dubbelklick öppnar Objektdetaljer', async ({ page }) => {
   await openDemoPlanner(page, { blank: true });
   const c = await page.evaluate(() => {
     const v = window.__rfEditorDebug!.getView();
@@ -38,10 +38,15 @@ test('väggvy: fristående objekt i rummet syns framför väggen, dubbelklick ö
 
   const ids = await page.evaluate((c) => {
     const d = window.__rfEditorDebug!;
-    const mid = d.execute('object.place', { definitionId: 'furniture_dining_table', center: { x: c.x, y: c.y - 40 } }) as { id: string } | null;
+    const k = d.getScale().pixelsPerMm;
+    // The north wall's inside face: centreline c.y - 200, half of 120 mm in. A 600 mm deep desk 40 mm from it.
+    const deskY = c.y - 200 + (60 + 40 + 300) * k;
+    const desk = d.execute('object.place', { definitionId: 'furniture_desk', center: { x: c.x - 100, y: deskY } }) as { id: string } | null;
+    const mid = d.execute('object.place', { definitionId: 'furniture_dining_table', center: { x: c.x + 60, y: c.y } }) as { id: string } | null;
     const south = d.execute('object.place', { definitionId: 'furniture_coffee_table', center: { x: c.x + 120, y: c.y + 140 } }) as { id: string } | null;
-    return { mid: mid?.id ?? null, south: south?.id ?? null };
+    return { desk: desk?.id ?? null, mid: mid?.id ?? null, south: south?.id ?? null };
   }, c);
+  expect(ids.desk).toBeTruthy();
   expect(ids.mid).toBeTruthy();
 
   // The north wall's view.
@@ -54,10 +59,10 @@ test('väggvy: fristående objekt i rummet syns framför väggen, dubbelklick ö
   await expect(page.getByTestId('wall-details-panel')).toBeVisible();
   await page.getByTestId('wall-details-show-elevation').click();
   await expect(page.locator('[data-elevation-objects]')).toBeVisible();
-  await expect.poll(() => freeIds(page)).toEqual([ids.mid]);
+  await expect.poll(() => freeIds(page)).toEqual([ids.desk]);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/free-objects.png` });
 
-  // Double-click: Objektdetaljer for the table.
+  // Double-click: Objektdetaljer for the desk.
   const box = await page.evaluate((id) => {
     type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement } };
     for (const st of (window as unknown as { Konva: { stages: { findOne: (s: string) => N | undefined }[] } }).Konva.stages) {
@@ -69,7 +74,7 @@ test('väggvy: fristående objekt i rummet syns framför väggen, dubbelklick ö
       }
     }
     return null;
-  }, ids.mid);
+  }, ids.desk);
   await page.mouse.dblclick(box!.x, box!.y);
   await expect(page.getByTestId('object-details-panel')).toBeVisible();
 });
