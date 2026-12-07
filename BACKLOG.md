@@ -75,6 +75,15 @@ principen var bara att ibland är inte luckorna detsamma som den faktiska bredde
 - **Measure:** Carls överskåp blir 5 stommar nertill och 5 upptill med samma luckor som AA på köksbladet.
 - **Plan B:** frågorna blir för många: fråga en gång per rad ("Alla par av 40-luckor är ett skåp på 80?").
 
+### Fynd 2026-12-07 sent: AA läst i hög upplösning (`Furusundsgatan 14-Kitchen (1).pdf`)
+- Överskåpen: luckor 40 breda (2 · fläkt 60 · 5), delade på höjden av en linje (40 hög rad över 80 hög). Carls poäng
+  gäller bredden: 40-luckor på 80-stommar. Höjderna är en egen sak ur IKEA-listan, blanda inte ihop dem i UI-text.
+- Underskåpen har TVÅ lika fronter på höjden var (800, 600, diskmaskin 600, diskhoskåp 800), inte tre lådor.
+  Importen räknar fronterna per kolumn (`ElevationBox.fronts`) men `cabinetShapes` använder inte talet, så skåpen får
+  förvalet (tre lådor, eller luckor under hon). **Action:** `fronts` skrivs som rader vid import.
+- Diskhoskåpet har lådfronter i Carls kök (IKEA 13: lådor 80x45 + 80x37): "skåpet under hon behåller luckor" är ett
+  förval, inte en regel.
+
 ---
 id: furusund-kitchen-drawing-matches-sheets-2026-12-07
 status: todo
@@ -958,6 +967,10 @@ olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap
 - **Samma i alla vyer:** klick på en front i väggvyn och 3D öppnar samma rad. Linjen mellan rader dras som i dag.
 - **Det som betalar sig:** Mängder och kökets lista (K7) räknar stommar (b × h × d) och fronter (b × h) var för sig,
   alltså inköpslistans två sorters rader, utan fabrikat.
+- **Fronten är det man ser, inte det som finns bakom (Carl 7 dec, sent):** Jossis AA ritar diskmaskinen med två
+  fronter på höjden "som ska göra att det smälter in med resten fast det inte är två riktiga lådor" (IKEA: "Diskmaskin
+  med två lådfronter"). En integrerad vitvara får alltså samma Front-rad: En front · Två fronter. Bakom står sorten
+  (låda, lucka, maskin); Mängder räknar fronterna lika oavsett.
 - **Byggs inte:** luckan som eget objekt, olika breda luckor på en stomme, klaff och jalusi (tills någon frågar).
 - **Ordning:** F1 öppna fronten för över- och högskåp + "Öppet" · F2 raden Front med bilder under Mått · F3 gångjärn ·
   F4 flera markerade · F5 stommar och fronter i Mängder. F2 ritas på förslagscanvasen före bygge.
