@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: one-placement-rule-all-views-2026-12-07
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, 3d, väggvy, architecture, pelare-basal]
 created: 2026-12-07
 updated: 2026-12-07
-owner: renofine-97 [0bc485]
-claimed: 2026-12-07 10:34
 ---
 ## En placeringsregel för plan, väggvy och 3D, och en bänkskiva per rad
-Rör: editor/objects/settleMove.ts, editor/tools/SelectTool.ts, 3d/hooks/useObjectDrag.ts, 3d/hooks/useObjectResize.ts, tests/unit/settleMove.test.ts
 
 - **Action:** bygg domen `docs/beslut-fable-2026-12-07-en-placeringsregel.md`: en funktion svarar var saken hamnar, vyerna
   lämnar bara handens avsikt. Ordning P1 till P5, sedan B1 och B2.
@@ -58,6 +55,10 @@ Carl: kör (7 dec). Ersätter frågan om två bänkskivor på [[board-snapped-to
   två floorplanner som fastnar på demots laddning före ritytan). 3D: 4 fastnar på namndialogen (känt), board-stops tar slut på
   tid i swiftshader mitt i draget (föll likadant före ändringen 6 dec).
 - Kvar: P3, P4, P5, B1, B2. renofine-e7 kopplar in hörnsnäppet (`cornerFit`) i settleMove.
+
+
+### Läge 2026-12-07
+P3, P4, P5, B1, B2 kvar; P2 i planens storleksgrepp och väggvyn
 
 
 ---
