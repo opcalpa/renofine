@@ -49,6 +49,32 @@ Sockel i stället för ben: Jossis AA har "built on site skirting", så glappet 
 - Test: `tests/unit/importUnitsOnFloor.test.ts` (6).
 
 ---
+id: import-fronts-are-not-carcasses-2026-12-07
+status: todo
+priority: P2
+tags: [floorplanner, kok, import, pelare-smart, carl-request]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## Importen gör varje lucka till ett skåp: en stomme kan ha två luckor, och två stommar kan stå på varandra
+
+Carl 7 dec: "dessa 40 breda luckor på överskåp kan ju vara 2 frontluckor till 1 stommeskåp på 2x40 = 80 bredd ...
+principen var bara att ibland är inte luckorna detsamma som den faktiska bredden på skåpet bakom luckan".
+- **Påstående:** väggvyimporten gör en kolumn av fronter till ett skåp (`lib/vectorPlan/elevations.ts` ~347–367:
+  fronter i samma kolumn blir en box). Två 40-luckor bredvid varandra blir två 400-skåp, och 40 över 80 blir ett 1 200.
+- **Motbevisförsök:** Carls kök i databasen 7 dec: sju överskåp på 400 och ett på 600, alla 1 200 höga, källa
+  `vector-pdf-elevation`. IKEA-listan säger 3 × ME 80x37x80 med 2 × VEDDINGE 40x80, 1 × 60 (fläkt), 1 × 40, och över
+  dem 80x37x40 / 60x37x40 / 40x37x40. Modellen i sig klarar det redan: en 800-stomme får två luckor (`doorsFor`), Front
+  har 1 eller 2 luckor per rad. Felet är bara importens gissning.
+- **Action:** (1) i menyn vid två markerade skåp sida vid sida: "Gör till ett skåp med två luckor", och vid ett högt:
+  "Dela i två skåp på höjden". (2) importen frågar i "Se över ritningen" när två lika dörrar på högst 400 står kant i
+  kant: "Ett skåp på 80 med två luckor, eller två på 40?", ett tryck per fråga; den gissar aldrig tyst.
+- **Goal:** ritningen räknar stommar som det man köper och bygger: Mängder och kökets lista stämmer med inköpslistan.
+- **Evidence:** sett i Carls data och IKEA-listan ovan.
+- **Measure:** Carls överskåp blir 5 stommar nertill och 5 upptill med samma luckor som AA på köksbladet.
+- **Plan B:** frågorna blir för många: fråga en gång per rad ("Alla par av 40-luckor är ett skåp på 80?").
+
+---
 id: furusund-kitchen-drawing-matches-sheets-2026-12-07
 status: todo
 priority: P2
