@@ -1,7 +1,8 @@
 /**
  * Moving in 3D (object-move-too-easy-3d-2026-11-26, Carl 26 nov: "objekt flyttas lite för enkelt … mitt skåp låst inne
  * i sängen"): a drag that starts on something not selected turns the camera and moves nothing; a selected armchair
- * dragged into the table ends beside it, never inside; the arrows nudge it 10 mm, Shift 100.
+ * dragged into the table ends beside it, never inside; the arrows nudge it 10 mm, Shift 100. A hand over what is
+ * selected says before the drag that it will move (Carl 7 dec).
  */
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
@@ -73,6 +74,8 @@ test('3D: bara det markerade flyttas, aldrig in i ett annat, pilarna finjusterar
   const onChair = (await screenAt(page, [a0.x, a0.height * 0.4, a0.z]))!;
   const toTable = (await screenAt(page, [t0.x, a0.height * 0.4, t0.z]))!;
   await page.mouse.move(box.x + onChair.x, box.y + onChair.y);
+  // Not selected: no hand, the drag turns the view.
+  expect(await page.locator('canvas').last().evaluate((el) => (el as HTMLElement).style.cursor)).not.toBe('grab');
   await page.mouse.down();
   await page.mouse.move(box.x + toTable.x, box.y + toTable.y, { steps: 12 });
   await page.mouse.up();
@@ -87,9 +90,13 @@ test('3D: bara det markerade flyttas, aldrig in i ett annat, pilarna finjusterar
     await page.mouse.click(box.x + at.x, box.y + at.y);
     await expect.poll(() => call(page, 'selectedIds'), { timeout: 2000 }).toEqual([ids.chair]);
   }).toPass({ timeout: 30000 });
+  // Selected under the pointer: the hand comes at once, before any move.
+  await expect.poll(() => page.locator('canvas').last().evaluate((el) => (el as HTMLElement).style.cursor)).toBe('grab');
   const from = (await screenAt(page, [a0.x, a0.height * 0.4, a0.z]))!;
   const to = (await screenAt(page, [t0.x + 150, a0.height * 0.4, t0.z]))!;
   await page.mouse.move(box.x + from.x, box.y + from.y);
+  // The pointer says the drag will move it (Carl 7 dec): a hand over what is selected.
+  await expect.poll(() => page.locator('canvas').last().evaluate((el) => (el as HTMLElement).style.cursor)).toBe('grab');
   await page.mouse.down();
   await page.mouse.move(box.x + to.x, box.y + to.y, { steps: 15 });
   await page.mouse.up();

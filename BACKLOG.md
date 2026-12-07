@@ -139,13 +139,16 @@ Samma kväll frågade han efter radiatorer, som redan finns: de heter "Element" 
 
 ---
 id: 3d-cursor-shows-move-or-orbit-2026-12-07
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, 3d, pelare-basal, carl-request]
 created: 2026-12-07
 updated: 2026-12-07
+owner: renofine-5e [e266c6]
+claimed: 2026-12-07 23:08
 ---
 ## I 3D visar pekaren om ett drag flyttar saken eller vrider vyn
+Rör: 3d/hooks/useObjectDrag.ts, 3d cursor
 
 Carl 7 dec (skärmbild: Öppen spis markerad i 3D): "borde jag kunna hålla ned någon knapp eller klicka på en flytta
 ikon på placerade objekt, för att enbart flytta dom med musen och inte vrida på min perspektiv vy?"
@@ -158,6 +161,10 @@ ikon på placerade objekt, för att enbart flytta dom med musen och inte vrida p
 - **Evidence:** Carls fråga; min bedömning att pekaren räcker.
 - **Measure:** Carl flyttar fem saker i 3D utan att vyn vrids.
 - **Plan B:** vrids vyn ändå: en handpil vid det markerade (som lyftpilen) som bara flyttar.
+- **Byggt 7 dec natt, lokalt, ej pushat:** pekaren är en öppen hand över det markerade (även direkt när det markeras
+  under musen), en knuten hand under draget, vanlig pil över resten. Carls fall provat: en markerad öppen spis dragen
+  1 200 mm längs väggen flyttades och vyn vreds inte, alltså inget fel i draget. e2e `planner-3d-move-selected` kräver handen.
+- **Kvar:** Carl provar på riktigt; Plan B bara om vyn ändå vrids.
 
 ---
 id: copy-look-between-objects-2026-12-07

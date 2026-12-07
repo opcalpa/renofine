@@ -11,7 +11,7 @@
  * edges so the model reads like the drawing.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
@@ -356,9 +356,30 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
       <Edges threshold={20} color={ink} {...dash} />
     </>
   );
+  // The pointer says what a drag will do before it starts (Carl 7 dec): a hand over what is selected (it moves),
+  // the ordinary pointer over the rest (the view turns). Only where a drag can move the object.
+  // Selected while the pointer already rests on it (the click that selects it): the hand comes at once.
+  const hoveredOn = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = hoveredOn.current;
+    if (!el || !onPointerDown) return;
+    if (isSelected) el.style.cursor = 'grab';
+    else if (el.style.cursor === 'grab') el.style.cursor = '';
+  }, [isSelected, onPointerDown]);
   const common = {
     rotation: [0, (-rotationDeg * Math.PI) / 180, 0] as [number, number, number],
     onPointerDown,
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      if (!onPointerDown) return;
+      e.stopPropagation();
+      hoveredOn.current = e.nativeEvent.target as HTMLElement | null;
+      if (isSelected && hoveredOn.current) hoveredOn.current.style.cursor = 'grab';
+    },
+    onPointerOut: () => {
+      const el = hoveredOn.current;
+      hoveredOn.current = null;
+      if (el && el.style.cursor === 'grab') el.style.cursor = '';
+    },
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
       if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey);

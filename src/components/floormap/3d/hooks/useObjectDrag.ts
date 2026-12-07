@@ -189,6 +189,7 @@ export function useObjectDrag(readOnly: boolean) {
           if (Math.hypot(ev.clientX - startX, ev.clientY - startY) <= CLICK_SLOP_PX) return;
           started = true;
           beginGesture(copy ? 'Kopiera' : 'Flytta objekt');
+          gl.domElement.style.cursor = 'grabbing';
           if (copy) {
             // Made on the first move, not at the press: an Alt-click leaves nothing on top of the original.
             const copies = execute('selection.duplicate', { ids: [id], offset: { x: 0, y: 0 } }) ?? [];
@@ -232,6 +233,7 @@ export function useObjectDrag(readOnly: boolean) {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
+        if (gl.domElement.style.cursor === 'grabbing') gl.domElement.style.cursor = 'grab';
         sceneGesture.objectDragging = false;
         useSnapFaces3D.getState().set([]);
         useSnapFaces3D.getState().setStop(null);
