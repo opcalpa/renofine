@@ -115,10 +115,12 @@ updated: 2026-12-06
   |---|---|
   | väggen, dörrar, fönster, öppningar; det som sitter på väggen | alltid |
   | det som står mot väggen, eller mot något som står mot den (skåp, bänkskiva, garderob, säng med gaveln mot väggen) | alltid |
-  | det som står fritt framför (matbord, stolar, soffa) | inte som standard; "N saker står framför väggen · Visa" |
-  | köksö och halvö (skåp och bänkskiva fritt i rummet) | **öppen fråga till Carl:** steg 1 byggdes för att snickaren ska se ön. Förslag: ön som hårfin streckad kontur utan fyllning |
+  | det som står fritt framför (matbord, stolar, en soffa mitt i rummet) | inte som standard; "N saker står framför väggen · Visa" |
+  | köksö och halvö (skåp och bänkskiva fritt i rummet) | hårfin streckad kontur utan fyllning (förslag; Carl har ingen ö, så frågan väntar tills någon ritar en) |
+  Carl 7 dec: ingen köksö, men en platsbyggd soffa mot mellanväggen mellan kök och vardagsrum. Den står mot väggen och
+  syns alltså i väggvyn för vardagsrumssidan av mellanväggen, inte för kökssidan. Matbordet och stolarna står fritt.
   Det som visas framför ritas aldrig fyllt över väggen.
-- **Measure:** Vägg 9 Söder i Carls kök visar skåpen hela; raden säger att bord och stolar finns; e2e-tabellen har en rad per sort.
+- **Measure:** Vägg 9 Söder i Carls kök visar skåpen hela; mellanväggens vardagsrumssida visar soffan; raden säger att bord och stolar finns; e2e-tabellen har en rad per sort.
 - **Plan B:** blir "Visa" oanvänd en månad: ta bort den och låt 3D vara vägen att se möblerna.
 
 ---
