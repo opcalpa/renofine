@@ -203,7 +203,7 @@ export function wallHeightOffer(input: Omit<WallOfferInput, 'colourName' | 'band
 // ── Objects of the same kind in the same room ──────────────────────────
 
 /** The room an object stands in (by its placement centre). */
-function roomOf(shape: FloorMapShape, shapes: FloorMapShape[]): FloorMapShape | null {
+export function roomOf(shape: FloorMapShape, shapes: FloorMapShape[]): FloorMapShape | null {
   const { center } = objectPlacement(shape);
   return (
     shapes.find((s) => {

@@ -139,16 +139,13 @@ Samma kväll frågade han efter radiatorer, som redan finns: de heter "Element" 
 
 ---
 id: 3d-cursor-shows-move-or-orbit-2026-12-07
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, 3d, pelare-basal, carl-request]
 created: 2026-12-07
 updated: 2026-12-07
-owner: renofine-5e [e266c6]
-claimed: 2026-12-07 23:08
 ---
 ## I 3D visar pekaren om ett drag flyttar saken eller vrider vyn
-Rör: 3d/hooks/useObjectDrag.ts, 3d cursor
 
 Carl 7 dec (skärmbild: Öppen spis markerad i 3D): "borde jag kunna hålla ned någon knapp eller klicka på en flytta
 ikon på placerade objekt, för att enbart flytta dom med musen och inte vrida på min perspektiv vy?"
@@ -166,15 +163,22 @@ ikon på placerade objekt, för att enbart flytta dom med musen och inte vrida p
   1 200 mm längs väggen flyttades och vyn vreds inte, alltså inget fel i draget. e2e `planner-3d-move-selected` kräver handen.
 - **Kvar:** Carl provar på riktigt; Plan B bara om vyn ändå vrids.
 
+### Läge 2026-12-07
+Carl provar handen i 3D
+
+
 ---
 id: copy-look-between-objects-2026-12-07
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, 3d, pelare-basal, pelare-visuell, carl-request]
 created: 2026-12-07
 updated: 2026-12-07
+owner: renofine-5e [e266c6]
+claimed: 2026-12-07 23:11
 ---
 ## Kopiera utseende från en sak till en annan
+Rör: editor/objects menu rows, utils/objectLook.ts, i18n
 
 Carl 7 dec: "hur jag i 3D-läge snabbt kan kopiera ett ytlager/material/färg till annat likvärdigt objekt?"
 Finns inte i dag, i någon vy.
@@ -185,6 +189,10 @@ Finns inte i dag, i någon vy.
 - **Evidence:** Carls fråga; vanligt i referensprogrammen (min bedömning, inte kontrollerat).
 - **Measure:** Carl byter kulör på alla överskåp i köket på under 10 sekunder.
 - **Plan B:** används bara den ena vägen efter två veckor: ta bort den andra.
+- **Byggt 7 dec natt, lokalt, ej pushat:** i Utseende-menyn vid saken (samma i plan, väggvy och 3D): "Kopiera
+  utseendet", "Klistra in utseendet från <sak>" och "Samma utseende på alla N <sak> i rummet". Kulör, material, front
+  och handtag; en front följer bara med till samma sorts skåp. Ett Ångra per klistring. e2e `planner-copy-look`.
+- **Kvar:** väggar (kortet nämner "alla väggar i rummet"; väggarna har egna syskonfrågor i dag).
 
 ---
 id: object-too-big-for-wall-2026-12-07

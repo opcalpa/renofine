@@ -12274,5 +12274,14 @@
     "formCornerShort": "Corner",
     "formHint": "In a corner the fireplace has its back to two walls and opens at an angle into the room.",
     "dragLabel": "Hearth {{front}} mm out"
+  },
+  "lookCopy": {
+    "undo": "Look",
+    "copy": "Copy the look",
+    "copied": "The look is copied. Select what should look the same and choose Paste the look.",
+    "paste": "Paste the look from {{name}}",
+    "pasted": "Same look as {{name}} on {{count}}",
+    "alikes": "Same look on all {{count}} {{name}} in the room",
+    "alikesDone": "Same look on {{count}} more in the room. Undo takes them all back."
   }
 }

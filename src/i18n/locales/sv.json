@@ -12274,5 +12274,14 @@
     "formCornerShort": "Hörn",
     "formHint": "I hörn står spisen med baksidan mot två väggar och öppningen snett ut i rummet.",
     "dragLabel": "Golvskydd {{front}} mm ut"
+  },
+  "lookCopy": {
+    "undo": "Utseende",
+    "copy": "Kopiera utseendet",
+    "copied": "Utseendet är kopierat. Markera det som ska se likadant ut och välj Klistra in utseendet.",
+    "paste": "Klistra in utseendet från {{name}}",
+    "pasted": "Samma utseende som {{name}} på {{count}}",
+    "alikes": "Samma utseende på alla {{count}} {{name}} i rummet",
+    "alikesDone": "Samma utseende på {{count}} till i rummet. Ångra tar tillbaka alla."
   }
 }
