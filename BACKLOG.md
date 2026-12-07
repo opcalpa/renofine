@@ -100,6 +100,8 @@ H1 inkopplad: `settleMove` frågar hörnet före väggen för en spis; inom 350 
 rak igen; Cmd släpper hörnet som väggen. Formen byts i `applySettled`, så plan och 3D får den under draget och ett Ångra.
 Provat med riktig mus i demot (rak spis dragen mot hörnet → hörnspis 900 × 900, rygg och sida mot väggarna; Ångra → rak).
 Test i `settleMove.test.ts`, 1 298 enhetstester gröna. **Väntar på Carl:** prova på localhost:5002.
+Sedan (8edb326e): ett spiskort i biblioteket (hörnet är formen, sökningen hittar hörnspis) och golvskyddets framkant dras i
+planen med ett handtag (10 mm steg, Cmd millimeter, måttet vid handen). **Kvar:** handtaget i 3D, alla saker mot hörnet, H4.
 
 ### Läge 2026-12-07
 bibliotekskort, H4, H5, alla saker mot hörnet
