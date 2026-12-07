@@ -85,12 +85,18 @@ function placedAt(shape: FloorMapShape, center: Point, rotation: number): FloorM
   return { ...shape, rotation, metadata: { ...shape.metadata, placementX: center.x, placementY: center.y, rotation } };
 }
 
+/**
+ * Lower than this, a thing carries nothing: a floor drain (50 mm) under a bath or a cabinet is not something to stand
+ * on, and a base unit lifted onto it would lose its worktop and plinth (code review 7 dec).
+ */
+const CARRIES_FROM_MM = 100;
+
 /** Rule 4: sunk at most 60 mm into what is under it, it lies on top. */
 function restBottom(shape: FloorMapShape, center: Point, rotation: number, shapes: FloorMapShape[], skip: ReadonlySet<string>): number | undefined {
   const placed = placedAt(shape, center, rotation);
   const box = clearBoxOf(placed);
   if (!box) return undefined;
-  const others = clearanceOthersWithIds(placed, shapes, skip).map((o) => o.box);
+  const others = clearanceOthersWithIds(placed, shapes, skip).map((o) => o.box).filter((o) => o.top >= CARRIES_FROM_MM);
   const bottom = Math.round(restOnTop(box, others));
   return bottom === Math.round(box.bottom) ? undefined : bottom;
 }
@@ -109,9 +115,14 @@ export function settleMove(i: MoveIntent): Settled {
   if (fireplace) {
     const corner = free || i.noWall ? null : cornerFit(shape, target, shapes, planId);
     if (corner) return { center: corner.center, rotation: corner.rotation, wallRelative: null, attached: false, guides: [], faces: [], form: 'corner' };
-    form = 'straight';
-    const straight = isCornerFireplace(shape) ? fireplaceFootprintMM(shape, false) : null;
-    if (straight && size) size = { ...size, width: straight.width, depth: straight.depth };
+    // Straight again only when it leaves a corner it stood in: Cmd or the magnet off keeps the form, and a corner
+    // fireplace set by hand in a corner the rule does not see (88°) is not undone by a nudge (code review 7 dec).
+    const leftCorner = !free && !i.noWall && (!isCornerFireplace(shape) || !!cornerFit(shape, objectPlacement(shape).center, shapes, planId));
+    if (leftCorner) {
+      form = 'straight';
+      const straight = isCornerFireplace(shape) ? fireplaceFootprintMM(shape, false) : null;
+      if (straight && size) size = { ...size, width: straight.width, depth: straight.depth };
+    }
   }
 
   // 1. The wall: what belongs against a wall catches it within reach.

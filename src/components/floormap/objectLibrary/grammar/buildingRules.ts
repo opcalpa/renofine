@@ -88,8 +88,8 @@ export function hearthOutline(corner: boolean, { w, d }: GrammarDims, hearth: He
         const a = (Math.PI / 2) * (i / ARC_STEPS);
         outer.push({ x: (w + f) * Math.cos(a), y: (d + f) * Math.sin(a) });
       }
-      // From the back wall round to the side wall, then back along the breast.
-      return [...outer, ...inner.slice().reverse()];
+      // From the side wall round to the back wall, then back along the breast: the arc ends at (w+f, 0), next to inner[0].
+      return [...outer, ...inner];
     }
     // Each face moved out by f; where two meet, the mitre.
     const k = f * Math.tan(Math.PI / 8);

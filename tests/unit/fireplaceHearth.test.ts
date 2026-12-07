@@ -151,3 +151,12 @@ test('golvskyddets handtag i världen: en vriden spis, 10 mm steg', () => {
   assert.equal(hearthFrontFromWorld(f, { x: (2000 - 300 - 333) * U, y: 1000 * U }), 330);
   assert.equal(hearthFrontFromWorld(f, { x: (2000 - 300 - 333) * U, y: 1000 * U }, true), 333);
 });
+
+test('a round hearth round a corner fireplace is one band, not a crossed bow-tie (code review 7 dec)', () => {
+  const h = { material: 'stone' as const, frontMM: 250, raisedMM: 0, round: true };
+  const a = hearthAreaM2(true, { w: 900, d: 900 }, h);
+  // Quarter ellipse to 1 150 × 1 150 less the corner fireplace's footprint (900² less the cut corner).
+  const cut = 900 * 0.55;
+  const expected = (Math.PI * 1150 * 1150) / 4 / 1e6 - (900 * 900 - (cut * cut) / 2) / 1e6;
+  assert.ok(Math.abs(a - expected) < 0.02, `${a} vs ${expected}`);
+});

@@ -433,7 +433,7 @@ function analyzeRoomDirections(
         const wallDx = wallCoords.x2 - wallCoords.x1;
         const wallDy = wallCoords.y2 - wallCoords.y1;
         const wallAngle = Math.atan2(wallDy, wallDx);
-        const angleDiff = Math.abs(edgeAngle - wallAngle);
+        const angleDiff = Math.abs(Math.atan2(edge.end.y - edge.start.y, edge.end.x - edge.start.x) - wallAngle);
         const anglesMatch = angleDiff < 0.2 || Math.abs(angleDiff - Math.PI) < 0.2;
 
         if (!anglesMatch) continue; // Skip walls not aligned with this edge
