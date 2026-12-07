@@ -65,7 +65,8 @@ principen var bara att ibland är inte luckorna detsamma som den faktiska bredde
 - **Motbevisförsök:** Carls kök i databasen 7 dec: sju överskåp på 400 och ett på 600, alla 1 200 höga, källa
   `vector-pdf-elevation`. IKEA-listan säger 3 × ME 80x37x80 med 2 × VEDDINGE 40x80, 1 × 60 (fläkt), 1 × 40, och över
   dem 80x37x40 / 60x37x40 / 40x37x40. Modellen i sig klarar det redan: en 800-stomme får två luckor (`doorsFor`), Front
-  har 1 eller 2 luckor per rad. Felet är bara importens gissning.
+  har 1 eller 2 luckor per rad (i dag bara underskåp, se domen 7 dec på `cabinet-front-first-and-ready-kinds-2026-12-03`).
+  Felet är importens gissning.
 - **Action:** (1) i menyn vid två markerade skåp sida vid sida: "Gör till ett skåp med två luckor", och vid ett högt:
   "Dela i två skåp på höjden". (2) importen frågar i "Se över ritningen" när två lika dörrar på högst 400 står kant i
   kant: "Ett skåp på 80 med två luckor, eller två på 40?", ett tryck per fråga; den gissar aldrig tyst.
@@ -99,7 +100,7 @@ Underlag: `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/Ritninga
 | Stänkskivor | 3 430 × 150 + 2 × 620 × 150 | saknas |
 
 - **Action:** rätta ritningen på Carls ja: underskåpen på golvet med ben, vänstra skåpet 800, spis och diskmaskin som
-  vitvaror, överskåpen som fem stommar med två våningar (två 40-luckor på en 80-stomme via Anpassa raderna),
+  vitvaror, överskåpen som fem stommar nertill (80 höga) och fem upptill (40 höga); en 80-stomme får två 40-luckor av sig själv,
   bänkskivan och stänkskivorna enligt bladet. Den ensamma 40:ans plats (vid kylen) är läst ur fotot, säg det.
 - **Goal:** Carls ritning är facit för hans kök: väggvy, 3D och kaplista visar det som står där.
 - **Evidence:** sett, underlagen ovan jämförda 7 dec.
@@ -936,6 +937,33 @@ updated: 2026-12-03
 ### Dom 2026-12-03 kväll (omdömesmodellen): `docs/beslut-fable-2026-12-03-plan-3d-matt-och-genvagar.md` § 3
 **Carl bekräftar först** att det var det här han menade. Lådor eller luckor är skåpets front, som Rund är bordets form
 (regeln 30 nov), så inget nytt kort per variant. Hör ihop med `cabinet-front-drawers` och `cabinet-front-as-rows`.
+
+### Dom 2026-12-07 kväll (omdömesmodellen, väntar på Carls ja): stommen är skåpet, fronten är dess ansikte
+Carl 7 dec: "grundobjektet är stommen med sin bredd, och sedan kan vardera skåpstomme, vare sig på vägg eller golv, ha
+olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap, och speglas i väggvy och 3D".
+- **Kodläst 7 dec:** modellen finns för underskåp (`metadata.front = { rows }`, rad = låda eller luckor, 1 eller 2),
+  men `frontIsChoice` i `grammar/rules.ts` stänger den för överskåp och högskåp: de har alltid luckor, en per 600.
+  Gångjärnssida finns bara för vitvaror (`ApplianceRows.tsx`).
+- **En modell för alla skåp:** Mått är stommens. Front är rader uppifrån; en rad är låda, luckor (1 eller 2) eller
+  öppen (ingen front). Samma för under-, över- och högskåp. Bredden väljer bara förvalet (golv från 600: lådor; annars
+  luckor, två från 800), aldrig vad som går.
+- **Var gränsen går:** flera fronter på EN stomme är rader (högskåpets delade lucka, lådor under lucka). Två stommar på
+  varandra är två skåp, för att de köps, bärs och räknas som två (Carls överskåp: 80 hög + 40 hög). "Dela i två skåp
+  på höjden" och "Gör till ett skåp med två luckor" gör bytet på ett tryck (`import-fronts-are-not-carcasses-2026-12-07`).
+- **Raden Front, direkt under Mått:** högst fem små bilder per sort, ritade av grammatiken själv (samma streck som
+  väggvyn, så bilden kan inte visa något annat än det som ritas), sist "Anpassa". Under: Lådor 3 · Lådor 2 · Låda över
+  luckor · Luckor · Öppet. Över: En lucka · Två luckor · Öppet. Hög: Hel lucka · Delad lucka · Lådor nertill.
+- **Gångjärn:** en lucka får "Hänger på Vänster · Höger" i samma rad, samma mekanism som kylens; handtaget följer.
+- **Flera på en gång:** Front gäller alla markerade skåp av samma sort; hela raden via "Markera hela raden".
+- **Samma i alla vyer:** klick på en front i väggvyn och 3D öppnar samma rad. Linjen mellan rader dras som i dag.
+- **Det som betalar sig:** Mängder och kökets lista (K7) räknar stommar (b × h × d) och fronter (b × h) var för sig,
+  alltså inköpslistans två sorters rader, utan fabrikat.
+- **Byggs inte:** luckan som eget objekt, olika breda luckor på en stomme, klaff och jalusi (tills någon frågar).
+- **Ordning:** F1 öppna fronten för över- och högskåp + "Öppet" · F2 raden Front med bilder under Mått · F3 gångjärn ·
+  F4 flera markerade · F5 stommar och fronter i Mängder. F2 ritas på förslagscanvasen före bygge.
+- **Measure:** Carls kök (5 + 5 överskåp, lådskåp, kyl och frys) ritas om utan "Anpassa", och Mängder ger samma antal
+  stommar och fronter som IKEA-listan.
+- **Plan B:** blir bilderna fler än fem per sort: stanna vid tre och låt resten gå via "Anpassa".
 
 ---
 id: plan-vs-3d-2026-12-03
