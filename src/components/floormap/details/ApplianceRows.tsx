@@ -113,7 +113,8 @@ export function HingeRow({ shape, disabled, open, onToggle }: RowProps) {
   if (!size) return null;
   // A single door in any cabinet's front hangs on a side too (dom 7 dec, F3): the handle goes to the other.
   const front = frontOf(shape, shapes);
-  const oneDoor = !!front?.rows.some((r) => r.kind === 'doors' && (r.doors ?? front.cols) === 1);
+  // A dishwasher's front tips down: no side to hang on.
+  const oneDoor = front?.sort !== 'panel' && !!front?.rows.some((r) => r.kind === 'doors' && (r.doors ?? front.cols) === 1);
   const swings = hingeIsChoice(def?.grammar, size.width, size.height ?? 0, size.bottom ?? 0);
   if (!swings && !oneDoor) return null;
   const set = objectGrammarContext(shape).hinge;

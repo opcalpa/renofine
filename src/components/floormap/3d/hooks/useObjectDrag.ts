@@ -233,7 +233,8 @@ export function useObjectDrag(readOnly: boolean) {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
-        if (gl.domElement.style.cursor === 'grabbing') gl.domElement.style.cursor = 'grab';
+        // The pointer may have left the thing during the drag: back to the plain pointer, the next hover brings the hand.
+        if (gl.domElement.style.cursor === 'grabbing') gl.domElement.style.cursor = '';
         sceneGesture.objectDragging = false;
         useSnapFaces3D.getState().set([]);
         useSnapFaces3D.getState().setStop(null);

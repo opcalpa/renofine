@@ -64,7 +64,7 @@ export function FrontPictures({
 }) {
   const { t } = useTranslation();
   return (
-    <div className={cn('grid gap-1.5', compact ? 'grid-cols-5' : 'grid-cols-3')} role="radiogroup" data-testid={`${testPrefix}-pictures`}>
+    <div className={cn('grid gap-1.5', compact ? 'grid-cols-[repeat(auto-fill,minmax(64px,1fr))]' : 'grid-cols-3')} role="radiogroup" data-testid={`${testPrefix}-pictures`}>
       {FRONT_PRESETS[f.sort].map((p) => (
         <button
           key={p}
@@ -80,7 +80,7 @@ export function FrontPictures({
           )}
         >
           <FrontPicture f={f} preset={p} size={compact ? 32 : 48} />
-          <span className="text-center">{frontPresetLabel(t, p)}</span>
+          <span className="min-w-0 whitespace-normal break-words text-center">{frontPresetLabel(t, p)}</span>
         </button>
       ))}
     </div>

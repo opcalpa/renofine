@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { transaction } from '../editor/core/executor';
-import { getObjectDef, objectColor } from '../editor/objects/objectModel';
+import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objects/objectModel';
 import { hasDoors } from '../objectLibrary/grammar/rules';
 import type { FrontSort } from '../objectLibrary/grammar/frontRows';
 import { frontOf } from '../details/frontOf';
@@ -32,15 +32,18 @@ export interface CopiedLook {
 export const useLookClipboard = create<{ look: CopiedLook | null }>(() => ({ look: null }));
 
 export function copyLook(shape: FloorMapShape, shapes: FloorMapShape[]): CopiedLook {
-  const m = shape.metadata ?? {};
+  // What it looks like as drawn, defaults included: a bar handle and its default front make the target look the same too.
+  const spec = getObjectDef(shape)?.grammar;
+  const ctx = objectGrammarContext(shape);
+  const front = frontOf(shape, shapes);
   const look: CopiedLook = {
     fromId: shape.id,
     color: objectColor(shape),
     paint: objectPaint(shape),
-    material: typeof m.material === 'string' ? m.material : undefined,
-    handle: typeof m.handle === 'string' ? m.handle : undefined,
-    front: m.front,
-    frontSort: frontOf(shape, shapes)?.sort ?? null,
+    material: spec?.kind === 'box' ? (ctx.material ?? 'board') : undefined,
+    handle: hasDoors(spec) ? (ctx.handle ?? 'bar') : undefined,
+    front: front ? { rows: front.rows } : undefined,
+    frontSort: front?.sort ?? null,
   };
   useLookClipboard.setState({ look });
   return look;
