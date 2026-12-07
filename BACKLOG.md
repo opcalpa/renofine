@@ -51,7 +51,7 @@ Lagat lokalt (restOnTop efter väggsnäppet i 3D, enhetstest). Kvar: e2e med rik
 
 ---
 id: board-length-stops-near-two-metres-2026-12-06
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, 3d, kök, bugfix, pelare-basal]
 created: 2026-12-06
@@ -68,6 +68,13 @@ updated: 2026-12-06
   vid i 870–890 är ett hinder.
 - **Measure:** återskapa i Carls ritning eller en kopia; antingen går draget förbi 2 m, eller raden säger "Stannar mot <sak>".
 - **Plan B:** är det stoppet mot skåpen: laga landningen först (kortet ovan) och prova igen innan något mer byggs.
+
+### Läge 2026-12-07: orsaken bevisad
+Det var skåpen. Skivan stod i 870–890 och underskåpen når 880, så storleksgreppet i 3D (`spanToNeighbour`) räknade nästa skåp
+som en granne i samma höjd och stannade kant i kant med det: vänster ände 14 509 = skåpets högra kant 14 509 (datan 7 dec).
+Test: `objectGrips3d` "Carl's stone board 7 dec" (sjunken stannar, vilande på skåpen växer fritt). Lagas av landningen i
+kortet ovan; ingen egen ändring. Kvar: Carl provar. Sett i datan: skåpet vid x 15 409 är 820 högt, de andra 800, så skivan
+vilar på 900 och står 2 cm över de andra skåpen. Ett glapp som "Rätta till" eller kontrollerna borde säga.
 
 ---
 id: window-missing-in-wall-view-slanted-wall-2026-12-06

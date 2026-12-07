@@ -164,3 +164,12 @@ test('the turn grip stands behind the back, on the floor under it', () => {
   const at = turnPoint(box());
   assert.deepEqual(at.map(Math.round), [1000, 0, 500 - 280 - 220]);
 });
+
+test("Carl's stone board 7 dec: sunk into the base cabinets it stops at the next one, resting on them it grows freely", () => {
+  // The board 2 017 mm long at 870–890, the next base cabinet (top 880) flush to its left end.
+  const sunk = box({ centerX: 0, centerY: 0, width: 2017, depth: 600, height: 20, bottom: 870 });
+  const cabinet = box({ centerX: -1008.5 - 300, centerY: 0, width: 600, depth: 600, height: 800, bottom: 80 });
+  assert.equal(spanToNeighbour(sunk, 'left', [cabinet]), 2017);
+  // On top of the cabinets (what the landing now gives it) nothing beside it stops the length.
+  assert.equal(spanToNeighbour({ ...sunk, bottom: 900 }, 'left', [cabinet]), Infinity);
+});
