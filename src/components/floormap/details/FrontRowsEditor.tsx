@@ -1,6 +1,6 @@
 /**
- * "Anpassa" under a base cabinet's front chips: the front as its rows, top to
- * bottom — a drawer or a row of doors, one door or two, a row added or taken
+ * "Anpassa raderna" under a front's pictures: the front as its rows, top to
+ * bottom — a drawer, a row of doors or open, one door or two, a row added or taken
  * away. No heights to type here: a row's height is set by dragging the joint
  * in the wall view (one mechanism per meaning, Carl 2026-10-15).
  */
@@ -25,7 +25,10 @@ export function FrontRowsEditor({ rows, onChange, disabled }: { rows: FrontRow[]
             {t('objectDetails.frontDrawer', 'Låda')}
           </button>
           <button type="button" className={chip(r.kind === 'doors')} disabled={disabled} onClick={() => set(i, { kind: 'doors' })} data-testid={`front-row-${i}-doors`}>
-            {t('objectDetails.frontDoors', 'Dörrar')}
+            {t('objectDetails.frontDoors', 'Luckor')}
+          </button>
+          <button type="button" className={chip(r.kind === 'open')} disabled={disabled} onClick={() => set(i, { kind: 'open', doors: undefined })} data-testid={`front-row-${i}-open`}>
+            {t('objectDetails.frontOpen', 'Öppet')}
           </button>
           {r.kind === 'doors' &&
             [1, 2].map((n) => (

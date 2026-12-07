@@ -120,9 +120,9 @@ test('facit Jossi: Avstånd, tunna skivor, hörnsläpp, hängd kommod, Golvdetal
   await openDetails(page, kommod);
   await openRow(page, 'object-size');
   await type(page, 'object-details-bottom', 400);
-  await openRow(page, 'object-look');
-  await page.getByTestId('object-front-drawers').click();
-  await expect(page.getByTestId('object-front-drawers')).toHaveAttribute('aria-checked', 'true');
+  await openRow(page, 'object-front');
+  await page.getByTestId('object-front-drawers2').click();
+  await expect(page.getByTestId('object-front-drawers2')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('object-details-close').click();
 
   // 4. Golvdetaljer renders once, not forever (the zone layer read a fresh object from the store).

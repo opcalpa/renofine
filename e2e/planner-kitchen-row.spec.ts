@@ -102,10 +102,10 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
   const first = await centreOf(ids[0]);
   const firstOnPage = await toPage(first.x, first.y);
   await page.mouse.dblclick(firstOnPage.x, firstOnPage.y);
-  await page.getByTestId('row-object-look-toggle').click();
-  await expect(page.getByTestId('object-front-drawers')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('row-object-front-toggle').click();
+  await expect(page.getByTestId('object-front-drawers3')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('object-front-doors').click();
-  await expect.poll(async () => (await meta(page, ids[0])).front).toBe('doors');
+  await expect.poll(async () => (await meta(page, ids[0])).front).toEqual({ rows: [{ kind: 'doors' }] });
   await page.getByTestId('object-details-close').click();
 
   // All three: a 10 cm plinth, one undo step. The carcass keeps its height, so

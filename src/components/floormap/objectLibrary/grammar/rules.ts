@@ -19,7 +19,7 @@ import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
 import type { ArtMotif, BoxMaterial, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
-import { macroRows, resolveRows } from './frontRows';
+import { macroRows, presetRows, resolveRows, type FrontSort } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
 /** Standard plinth height; a cabinet's own `plinthMM` overrides it (0 = legs, no plinth). */
@@ -203,9 +203,10 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
 // ─── Elevation ───────────────────────────────────────────────────────────
 
 /** Door fronts in a grid; handles at the meeting edge, where a hand reaches. */
-function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext, opensFromBelow = false): Prim[] {
+function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext, opensFromBelow = false, split = true): Prim[] {
   const out: Prim[] = [];
-  const tall = !opensFromBelow && frontH + (ctx.bottomMM < 50 ? plinthOf(ctx) : 0) >= TALL_FROM;
+  // A tall door is split on its height unless the rows already say how (the front's own rows never split again).
+  const tall = split && !opensFromBelow && frontH + (ctx.bottomMM < 50 ? plinthOf(ctx) : 0) >= TALL_FROM;
   const rows = tall ? [0, frontH * 0.4, frontH] : [0, frontH];
   const dw = (w - GAP * (cols - 1)) / cols;
   for (let r = 0; r < rows.length - 1; r++) {
@@ -273,18 +274,26 @@ function frontsAround(w: number, frontH: number, cols: number, ctx: GrammarConte
 const DRAWERS_FROM = 600;
 
 /**
- * Whether the cabinet's face is a choice at all: a base unit, on the floor or
- * hung below a metre. Wall cabinets and tall units always have doors.
+ * Which front pictures an object offers (dom 7 dec: the carcass is the object,
+ * its front is chosen): a base unit (on the floor, or a vanity hung below a
+ * metre), a wall unit, a tall unit, or a dishwasher behind the kitchen's fronts.
+ * A type with a fixed door count, and everything else, has none.
  */
-export function frontIsChoice(spec: GrammarSpec | undefined, { d: h }: GrammarDims, ctx: GrammarContext): boolean {
-  // A wall-hung vanity (a bathroom kommod 400 mm up) is a base unit too; only wall cabinets are not.
-  if (spec?.kind !== 'cabinet' || spec.doors !== undefined || isOverhead(ctx)) return false;
-  return h < TALL_FROM;
+export function frontSortOf(spec: GrammarSpec | undefined, { d: h }: GrammarDims, ctx: GrammarContext): FrontSort | null {
+  if (spec?.kind === 'appliance') return spec.front === 'panel' ? 'panel' : null;
+  if (spec?.kind !== 'cabinet' || spec.doors !== undefined) return null;
+  if (isOverhead(ctx)) return 'wall';
+  return h < TALL_FROM ? 'base' : 'tall';
+}
+
+/** Whether the object's front is a choice at all. */
+export function frontIsChoice(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext): boolean {
+  return frontSortOf(spec, dims, ctx) !== null;
 }
 
 /** The face a base cabinet gets: the user's pick, else drawers from 600 mm on the floor unless it keeps doors. */
 export function cabinetFront(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext): CabinetFront {
-  if (!frontIsChoice(spec, dims, ctx)) return 'doors';
+  if (frontSortOf(spec, dims, ctx) !== 'base') return 'doors';
   // A type can say its own face (a bathroom vanity is drawers, hung or not).
   const own = spec?.kind === 'cabinet' ? spec.front : undefined;
   return ctx.front ?? own ?? (ctx.bottomMM < 50 && dims.w >= DRAWERS_FROM && !ctx.keepsDoors ? 'drawers' : 'doors');
@@ -292,7 +301,11 @@ export function cabinetFront(spec: GrammarSpec | undefined, dims: GrammarDims, c
 
 /** The rows a base cabinet's face has: the user's own, else its chip's. */
 export function frontRowsOf(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext, frontH: number): FrontRow[] {
-  if (frontIsChoice(spec, dims, ctx) && ctx.frontRows?.length) return ctx.frontRows;
+  const sort = frontSortOf(spec, dims, ctx);
+  if (sort && ctx.frontRows?.length) return ctx.frontRows;
+  // A tall unit's door has always been split on its height; a dishwasher has one front.
+  if (sort === 'tall') return presetRows('split', frontH);
+  if (sort === 'panel') return presetRows('front1', frontH);
   return macroRows(cabinetFront(spec, dims, ctx), frontH);
 }
 
@@ -303,14 +316,23 @@ export function frontRowsOf(spec: GrammarSpec | undefined, dims: GrammarDims, ct
  */
 function rowFronts(w: number, frontH: number, rows: FrontRow[], ctx: GrammarContext, cols: number): Prim[] {
   const out: Prim[] = [];
-  for (const r of resolveRows(rows, frontH)) {
-    if (r.kind === 'drawer') {
+  const placed = resolveRows(rows, frontH);
+  const tall = frontH + (ctx.bottomMM < 50 ? plinthOf(ctx) : 0) >= TALL_FROM;
+  placed.forEach((r, i) => {
+    if (r.kind === 'open') {
+      // No front: the shelves show, as the wall view's open shelf draws them.
+      out.push({ t: 'rect', x: 0, y: r.y, w, h: r.h, line: 'hair', fill: 'paper' });
+      const shelves = Math.max(1, Math.round(r.h / 350) - 1);
+      for (let k = 1; k <= shelves; k++) out.push(seg(0, r.y + (r.h * k) / (shelves + 1), w, r.y + (r.h * k) / (shelves + 1), 'hair'));
+    } else if (r.kind === 'drawer') {
       out.push({ t: 'rect', x: 0, y: r.y, w, h: r.h, line: 'outline', fill: 'tone' });
       out.push(...handlePrim(ctx.handle, w / 2, r.y + Math.min(60, r.h * 0.25), Math.min(320, w * 0.4), true));
     } else {
-      out.push(...doorFronts(w, r.h, r.doors ?? cols, ctx).map((p) => shiftY(p, r.y)));
+      // In a tall unit a door with more under it opens from below, where the hand reaches.
+      const fromBelow = tall && i < placed.length - 1;
+      out.push(...doorFronts(w, r.h, r.doors ?? cols, ctx, fromBelow, false).map((p) => shiftY(p, r.y)));
     }
-  }
+  });
   return out;
 }
 
@@ -343,7 +365,7 @@ const hasPlinth = (h: number, ctx: GrammarContext, wanted = true) => wanted && p
 
 /** The height the fronts share: the cabinet less its plinth or its legs. */
 export function frontHeightOf(spec: GrammarSpec | undefined, h: number, ctx: GrammarContext): number {
-  if (spec?.kind !== 'cabinet') return h;
+  if (spec?.kind !== 'cabinet' && !(spec?.kind === 'appliance' && spec.front === 'panel')) return h;
   return h - standUnderMM(spec, h, ctx);
 }
 
@@ -420,9 +442,12 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
         const plinth = plinthUnderMM(spec, h, ctx) > 0;
         const legs = legsUnderMM(spec, h, ctx);
         const frontH = h - standUnderMM(spec, h, ctx);
-        const out: Prim[] = [box(w, h - legs, { fill: undefined }), ...doorFronts(w, frontH, 1, ctx), ...(legs ? legPrims(w, h, legs) : [])];
+        const rows = frontRowsOf(spec, { w, d: h }, ctx, frontH);
+        const out: Prim[] = [box(w, h - legs, { fill: undefined }), ...rowFronts(w, frontH, rows, ctx, 1), ...(legs ? legPrims(w, h, legs) : [])];
         if (plinth) out.push(...plinthPrims(w, h, ctx));
-        out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });
+        // The code sits in the middle of the lowest front, never on a joint between two.
+        const last = resolveRows(rows, frontH).at(-1);
+        out.push({ t: 'code', x: w / 2, y: last ? last.y + last.h / 2 : frontH / 2, code: spec.code });
         return out;
       }
       if (spec.front === 'drum') {

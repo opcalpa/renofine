@@ -8,16 +8,14 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { transaction } from '../core/executor';
-import { execute } from '../core/commands';
 import { getObjectDef, objectColor, objectGrammarContext } from './objectModel';
-import { objectSize } from './objectSize';
-import { keepsDoors } from './cabinetDefaults';
 import { applyObjectMaterial, applyObjectPaint, objectPaint } from '../../utils/objectLook';
-import { BOX_MATERIALS, CABINET_FRONTS } from '../../objectLibrary/grammar/types';
-import { cabinetFront, frontIsChoice } from '../../objectLibrary/grammar/rules';
+import { BOX_MATERIALS } from '../../objectLibrary/grammar/types';
 import type { PaintSpec } from '@/lib/paintColour';
 import { PaintSwatches } from './PaintSwatches';
 import { cn } from '@/lib/utils';
+import { FrontPictures } from '../../details/ObjectFrontRow';
+import { frontOf, pickFront } from '../../details/frontOf';
 
 interface Props {
   selected: FloorMapShape[];
@@ -33,13 +31,10 @@ export function AppearanceMenu({ selected, onMore }: Props) {
 
   const boxes = objects.every((s) => getObjectDef(s)?.grammar?.kind === 'box');
   const material = boxes ? common(objects.map((s) => (objectGrammarContext(s).material as string | undefined) ?? 'board')) : null;
-  const one = objects.length === 1 ? objects[0] : null;
-  const def = one ? getObjectDef(one) : null;
-  const size = one ? objectSize(one) : null;
-  const look = one ? { ...objectGrammarContext(one), keepsDoors: keepsDoors(one, shapes) } : null;
-  const dims = { w: size?.width ?? 0, d: size?.height ?? 0 };
-  const frontChoice = !!(one && look && frontIsChoice(def?.grammar, dims, look) && !look.frontRows);
-  const front = frontChoice && look ? cabinetFront(def?.grammar, dims, look) : null;
+  // The front's pictures when every object is the same sort (dom 7 dec), as in Detaljer.
+  const fronts = objects.map((s) => frontOf(s, shapes));
+  const frontSort = common(fronts.map((f) => f?.sort ?? null));
+  const front = frontSort ? common(fronts.map((f) => f?.preset ?? null)) : null;
   const colour = common(objects.map((s) => objectColor(s)?.toLowerCase() ?? null));
 
   const paint = (hex: string | null, spec: PaintSpec | null) => {
@@ -72,22 +67,15 @@ export function AppearanceMenu({ selected, onMore }: Props) {
           ))}
         </div>
       )}
-      {frontChoice && one && (
-        <div className="mt-2 flex flex-wrap gap-1 px-1" data-testid="appearance-fronts">
-          {CABINET_FRONTS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={front === f}
-              data-testid={`appearance-front-${f}`}
-              onClick={() => {
-                execute('shape.update', { id: one.id, updates: { metadata: { ...one.metadata, front: f } } });
-              }}
-              className={cn('h-6 rounded-full border px-2 text-[11px] text-gray-700 hover:bg-gray-50', front === f && 'border-primary bg-primary/5 text-primary')}
-            >
-              {t(`objectDetails.fronts.${f}`, f)}
-            </button>
-          ))}
+      {frontSort && fronts[0] && (
+        <div className="mt-2 px-1" data-testid="appearance-fronts">
+          <FrontPictures
+            f={fronts[0]}
+            current={front}
+            onPick={(p) => pickFront(objects.map((o) => o.id), p, t('objectDetails.front', 'Front'))}
+            testPrefix="appearance-front"
+            compact
+          />
         </div>
       )}
     </div>

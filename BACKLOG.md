@@ -927,13 +927,16 @@ ut tillhörande kran, ska den komma med automatiskt i diskhon?"
 
 ---
 id: cabinet-front-first-and-ready-kinds-2026-12-03
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, pelare-basal, objekt, kok]
 created: 2026-12-03
 updated: 2026-12-03
+owner: renofine-5e [e266c6]
+claimed: 2026-12-07 22:57
 ---
 ## Skåpet: Front direkt under Mått, färdiga fronter som bilder, och "lådskåp" i sökningen
+Rör: objectLibrary/grammar/rules.ts, frontRows.ts, types.ts, details/FrontRowsEditor.tsx, details/ObjectDetailsPanel.tsx, details/FrontRow*.tsx, i18n
 
 - **Action:** Front blir en egen rad under Mått i Objektdetaljer för skåp, med färdiga val som små bilder; sökord som
   "lådskåp" och "underskåp med lådor" ställer ut Underskåp med lådorna redan valda.
@@ -977,6 +980,15 @@ olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap
 - **Carls ja 7 dec ("kör"):** helheten, och överskåpen som två skåp på höjden (fem nertill, fem upptill).
 - **F2 ritad 7 dec:** artboard "Front" på förslagscanvasen (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Front),
   Carls kök klickbart. Bygget av F2 börjar på Carls ja till bilden.
+- **Byggt 7 dec natt (F1, F2, F4), lokalt, ej pushat:** Front är en egen rad under Mått med bilder ritade som väggvyn
+  ritar dem. Underskåp: Lådor 3, Lådor 2, Låda över luckor, Luckor, Öppet. Överskåp: En lucka, Två luckor, Öppet.
+  Högskåp: Hel lucka, Delad lucka, Lådor nertill. Integrerad diskmaskin: En front, Två fronter. Raden Öppet finns också
+  i "Anpassa raderna". Samma bilder i flermarkeringen (alla av samma sort på en gång) och i menyn vid klicket; 3D följer
+  av sig självt (samma ritning på skåpets framsida). Kod: `frontSortOf`, `FRONT_PRESETS`/`presetRows`/`presetOf`,
+  `details/ObjectFrontRow.tsx`, `details/frontOf.ts`.
+- **Kvar:** F3 gångjärn på en ensam lucka i under- och överskåp (finns bara på högskåp och kyl/frys i dag), F5 Mängder
+  räknar fronter och stommar var för sig, integrerad kyl och frys (egen ritning i `coldElevation`, inte rader än),
+  sökorden "lådskåp".
 - **Byggs inte:** luckan som eget objekt, olika breda luckor på en stomme, klaff och jalusi (tills någon frågar).
 - **Ordning:** F1 öppna fronten för över- och högskåp + "Öppet" · F2 raden Front med bilder under Mått · F3 gångjärn ·
   F4 flera markerade · F5 stommar och fronter i Mängder. F2 ritas på förslagscanvasen före bygge.

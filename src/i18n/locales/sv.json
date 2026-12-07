@@ -10500,7 +10500,7 @@
     "ceilingHint": "Sitter i taket och hänger från taklinjen i väggvyn, hur högt taket än är.",
     "frontRow": "Rad {{n}}",
     "frontDrawer": "Låda",
-    "frontDoors": "Dörrar",
+    "frontDoors": "Luckor",
     "frontRemoveRow": "Ta bort raden",
     "frontAddRow": "Lägg till en rad",
     "frontRowsHint": "Höjden på en rad ändrar du i väggvyn: dra linjen mellan två rader.",
@@ -10550,7 +10550,24 @@
     "gapsHintVertical": "Sett framifrån, från yta till yta: Över från överkanten till det ovanför, Under från underkanten till det under eller golvet. Skriv ett mått så flyttas objektet dit.",
     "fromFloorUnderside": "Underkant från golv",
     "typeSearch": "Sök annan sort, t.ex. diskmaskin",
-    "typeNone": "Ingen sort heter så"
+    "typeNone": "Ingen sort heter så",
+    "frontPresets": {
+      "drawers3": "Lådor 3",
+      "drawers2": "Lådor 2",
+      "drawerDoors": "Låda över luckor",
+      "doors": "Luckor",
+      "open": "Öppet",
+      "door1": "En lucka",
+      "doors2": "Två luckor",
+      "full": "Hel lucka",
+      "split": "Delad lucka",
+      "drawersLow": "Lådor nertill",
+      "front1": "En front",
+      "front2": "Två fronter"
+    },
+    "frontOwnRows": "Egna rader",
+    "frontOpen": "Öppet",
+    "frontForAll": "Front, för alla {{n}}"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

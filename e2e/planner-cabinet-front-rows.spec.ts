@@ -40,9 +40,9 @@ test('fronten: Lådor, anpassa raderna, dra skarven i väggvyn, ångra', async (
   const front = () => page.evaluate((id) => window.__rfEditorDebug!.getShapes().find((s) => s.id === id)?.metadata?.front ?? null, cab);
 
   await page.evaluate((id) => window.__rfEditorDebug!.getUi().setObjectDetailsId(id), cab);
-  await page.getByTestId('row-object-look-toggle').click();
+  await page.getByTestId('row-object-front-toggle').click();
   // A 600 base unit on the floor starts with drawers (the Nordic norm).
-  await expect(page.getByTestId('object-front-drawers')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('object-front-drawers3')).toHaveAttribute('aria-checked', 'true');
   expect(await front()).toBeNull();
 
   // From the chip's three rows (shallow top drawer, two deep), the last becomes doors.
@@ -51,7 +51,7 @@ test('fronten: Lådor, anpassa raderna, dra skarven i väggvyn, ångra', async (
   await page.getByTestId('front-row-2-doors').click();
   await expect.poll(front).toEqual({ rows: [{ kind: 'drawer', heightMM: 150 }, { kind: 'drawer' }, { kind: 'doors' }] });
   // The chips no longer light: the rows are the user's own.
-  await expect(page.getByTestId('object-front-drawers')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('object-front-drawers3')).toHaveAttribute('aria-checked', 'false');
 
   // Mängder counts the two drawers.
   await page.evaluate(() => window.__rfEditorDebug!.getUi().setObjectDetailsId(null));

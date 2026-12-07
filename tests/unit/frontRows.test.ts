@@ -39,3 +39,50 @@ test('drawers are counted for Mängder', () => {
   assert.equal(drawerCount(macroRows('drawers', 720)), 3);
   assert.equal(drawerCount(macroRows('drawerDoors', 720)), 1);
 });
+
+// ─── Dom 7 dec: every cabinet has a front, picked as a picture ───────────────
+import { FRONT_PRESETS, presetOf, presetRows } from '@/components/floormap/objectLibrary/grammar/frontRows';
+import { elevationPrims, frontRowsOf, frontSortOf } from '@/components/floormap/objectLibrary/grammar/rules';
+import type { GrammarSpec } from '@/components/floormap/objectLibrary/grammar/types';
+
+const CAB: GrammarSpec = { kind: 'cabinet' };
+const DW: GrammarSpec = { kind: 'appliance', code: 'dishwasher', front: 'panel' };
+
+test('the sort decides the pictures: base, wall, tall, and a dishwasher behind the fronts', () => {
+  assert.equal(frontSortOf(CAB, { w: 800, d: 880 }, { bottomMM: 0 }), 'base');
+  assert.equal(frontSortOf(CAB, { w: 800, d: 800 }, { bottomMM: 1487 }), 'wall');
+  assert.equal(frontSortOf(CAB, { w: 600, d: 2087 }, { bottomMM: 0 }), 'tall');
+  assert.equal(frontSortOf(DW, { w: 600, d: 880 }, { bottomMM: 0 }), 'panel');
+  assert.equal(frontSortOf({ kind: 'appliance', code: 'oven', front: 'oven' }, { w: 600, d: 600 }, { bottomMM: 0 }), null);
+  assert.equal(frontSortOf({ kind: 'cabinet', doors: 1 }, { w: 600, d: 880 }, { bottomMM: 0 }), null);
+  for (const list of Object.values(FRONT_PRESETS)) assert.ok(list.length <= 5);
+});
+
+test('an 80 wall unit is "Två luckor" by default, a 40 one "En lucka"', () => {
+  const rows80 = frontRowsOf(CAB, { w: 800, d: 800 }, { bottomMM: 1487 }, 800);
+  assert.equal(presetOf('wall', rows80, 800, 2), 'doors2');
+  const rows40 = frontRowsOf(CAB, { w: 400, d: 800 }, { bottomMM: 1487 }, 800);
+  assert.equal(presetOf('wall', rows40, 800, 1), 'door1');
+});
+
+test('a tall unit is split on its height by default, as it was always drawn; Hel lucka is one door', () => {
+  const rows = frontRowsOf(CAB, { w: 600, d: 2087 }, { bottomMM: 0 }, 1937);
+  assert.equal(presetOf('tall', rows, 1937, 1), 'split');
+  const doorsIn = (rs: ReturnType<typeof presetRows>) =>
+    elevationPrims(CAB, { w: 600, d: 2087 }, { bottomMM: 0, frontRows: rs }).filter((p) => p.t === 'rect' && p.fill === 'tone').length;
+  assert.equal(doorsIn(presetRows('full', 1937)), 1, 'one door, not split again');
+  assert.equal(doorsIn(presetRows('split', 1937)), 2);
+  assert.equal(doorsIn(presetRows('drawersLow', 1937)), 3);
+});
+
+test('Öppet draws no front, only shelves; Två fronter on the dishwasher draws two', () => {
+  const open = elevationPrims(CAB, { w: 800, d: 800 }, { bottomMM: 1487, frontRows: presetRows('open', 800) });
+  assert.equal(open.filter((p) => p.t === 'rect' && p.fill === 'tone').length, 0);
+  assert.ok(open.some((p) => p.t === 'poly' || (p.t === 'rect' && p.fill === 'paper')));
+  const two = elevationPrims(DW, { w: 600, d: 880 }, { bottomMM: 0, frontRows: presetRows('front2', 730) });
+  assert.equal(two.filter((p) => p.t === 'rect' && p.fill === 'tone').length, 2);
+});
+
+test('own rows are no picture', () => {
+  assert.equal(presetOf('base', [{ kind: 'drawer' }, { kind: 'open' }], 730, 2), null);
+});

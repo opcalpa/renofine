@@ -178,13 +178,16 @@ export type CabinetFront = 'doors' | 'drawers' | 'drawerDoors';
 export const CABINET_FRONTS: CabinetFront[] = ['doors', 'drawers', 'drawerDoors'];
 
 /**
- * A base cabinet's face as rows from the top: a drawer, or a row of doors.
+ * A cabinet's face as rows from the top: a drawer, a row of doors, or open.
+ * Every cabinet has one (base, wall, tall) and so has an integrated dishwasher
+ * (dom 7 dec: the carcass is the object, the front is what you see).
  * The three fronts above are starting points that write rows; a row without
  * `heightMM` shares what the set rows leave, and `doors` missing = from the
  * width (one per 600). Stored as `metadata.front = { rows }`.
  */
 export interface FrontRow {
-  kind: 'drawer' | 'doors';
+  /** `open`: no front at all, the shelves show (dom 7 dec "Öppet"). */
+  kind: 'drawer' | 'doors' | 'open';
   heightMM?: number;
   doors?: number;
 }

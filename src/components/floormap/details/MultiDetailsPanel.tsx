@@ -19,9 +19,11 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objects/objectModel';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
-import { cabinetFront, frontIsChoice, hasDoors, plinthIsChoice } from '../objectLibrary/grammar/rules';
+import { hasDoors, plinthIsChoice } from '../objectLibrary/grammar/rules';
+import { FrontPictures } from './ObjectFrontRow';
+import { frontOf, pickFront } from './frontOf';
 import { PlinthRow } from './PlinthRow';
-import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
+import { BOX_MATERIALS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
 import { MIN_TYPED_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { paletteChip } from '../utils/paintPalettes';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
@@ -195,18 +197,15 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
   const allDoors = defs.every((d) => hasDoors(d?.grammar));
   const material = common(looks.map((l) => l.material ?? 'board'));
   const handle = common(looks.map((l) => l.handle ?? 'bar'));
-  const fronts = shapes.map((s, i) => {
-    const z = objectSize(s);
-    const dims = { w: z?.width ?? 0, d: z?.height ?? 0 };
-    return frontIsChoice(defs[i]?.grammar, dims, looks[i]) ? cabinetFront(defs[i]?.grammar, dims, looks[i]) : null;
-  });
-  const frontChoice = fronts.every((f) => f !== null);
-  const front = frontChoice ? common(fronts) : null;
+  // Front for all of them at once when they are the same sort (dom 7 dec): five wall units, one picture.
+  const fronts = shapes.map((s) => frontOf(s, plan));
+  const frontSort = common(fronts.map((f) => f?.sort ?? null));
+  const front = frontSort ? common(fronts.map((f) => f?.preset ?? null)) : null;
   const plinthChoice = shapes.every((s, i) => {
     const z = objectSize(s);
     return plinthIsChoice(defs[i]?.grammar, z?.height ?? 0, z?.bottom ?? 0);
   });
-  const setMeta = (key: 'handle' | 'material' | 'front', value: string | number) =>
+  const setMeta = (key: 'handle' | 'material', value: string | number) =>
     all(t('multiDetails.undoLook', 'Ändra utseende'), () => {
       for (const id of ids) {
         const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
@@ -278,15 +277,11 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
             testPrefix="multi-material"
           />
         )}
-        {frontChoice && (
-          <Choice
-            label={t('objectDetails.front', 'Front')}
-            options={CABINET_FRONTS.map((f) => ({ value: f, label: t(`objectDetails.fronts.${f}`, f) }))}
-            value={front}
-            onPick={(f) => setMeta('front', f)}
-            disabled={disabled}
-            testPrefix="multi-front"
-          />
+        {frontSort && fronts[0] && (
+          <div>
+            <p className="mb-1.5 text-xs text-gray-600">{t('objectDetails.frontForAll', 'Front, för alla {{n}}', { n: ids.length })}</p>
+            <FrontPictures f={fronts[0]} current={front} onPick={(p) => pickFront(ids, p, t('objectDetails.front', 'Front'))} disabled={disabled} testPrefix="multi-front" />
+          </div>
         )}
         {plinthChoice && <PlinthRow ids={ids} disabled={disabled} testPrefix="multi-plinth" />}
         {allDoors && (
