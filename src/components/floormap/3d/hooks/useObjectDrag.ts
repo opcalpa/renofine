@@ -39,10 +39,10 @@ import {
 import { snapAlongWall, snapFreeObject } from '../../editor/objects/objectSnap';
 import { boardFitUpdates } from '../../editor/objects/boardSnap';
 import { startShelfLift } from './shelfLift';
-import { objectSize } from '../../editor/objects/objectSize';
+import { objectSize, objectSizeUpdates } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
-import { keepClear } from '../../editor/objects/objectClearance';
+import { clearBoxOf, clearanceOthers, keepClear, restOnTop } from '../../editor/objects/objectClearance';
 import { useSnapFaces3D } from '../scene/SnapFaces3D';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
@@ -67,6 +67,18 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
   if (!rel?.wallId || !(rel.elevationBottom > 0)) return null;
   const wall = shapes.find((s) => s.id === rel.wallId);
   return wall && wallFrame(wall) ? { rel, wall } : null;
+}
+
+/** Along the wall over the base units it lands on them, never inside (board-snapped-to-wall-lands-in-cabinets 6 dec). */
+function restOnWhatIsUnder(id: string, skip: ReadonlySet<string>): void {
+  const shapes = useFloorMapStore.getState().shapes;
+  const moved = shapes.find((s) => s.id === id);
+  const box = moved ? clearBoxOf(moved) : null;
+  if (!moved || !box) return;
+  const bottom = Math.round(restOnTop(box, clearanceOthers(moved, sceneShapes(shapes), skip)));
+  if (bottom === Math.round(box.bottom)) return;
+  const updates = objectSizeUpdates(moved, { bottom }, shapes);
+  if (updates) execute('shape.update', { id, updates });
 }
 
 /** One step of a standing object's drag: the plan's wall magnet and edge snap. */
@@ -98,6 +110,7 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     }
     useSnapFaces3D.getState().set([]);
     execute('object.moveTo', { id: shape.id, center, rotation, wallRelative });
+    if (!free) restOnWhatIsUnder(shape.id, skip);
     return true;
   }
   const snap = free ? null : snapFreeObject(shape, target, seen, store.currentPlanId, mmToWorld(EDGE_SNAP_MM), hand);

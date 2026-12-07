@@ -117,6 +117,22 @@ export function landBottom(bottom: number, height: number, moving: ClearBox, oth
   return best;
 }
 
+/**
+ * Where something standing a little inside what is under it comes to rest (board-snapped-to-wall-lands-in-cabinets,
+ * Carl 6 dec: a board pushed along the wall over the base units stood 870–890, inside units topped at 880–900). It
+ * rises onto the highest top it is sunk into by at most `snap`; sunk deeper it is an intent (a shelf in a cabinet) and
+ * stays. Clear of everything, it stays where it is.
+ */
+export function restOnTop(moving: ClearBox, others: ClearBox[], snap = LAND_SNAP_MM): number {
+  let rest = moving.bottom;
+  for (const o of others) {
+    if (!clash(moving, o)) continue;
+    if (o.top <= moving.bottom || o.top - moving.bottom > snap) return moving.bottom;
+    rest = Math.max(rest, o.top);
+  }
+  return rest;
+}
+
 /** An object's box for the clearance: its footprint and its height. */
 export function clearBoxOf(shape: FloorMapShape): ClearBox | null {
   const b = shapeBounds(shape);

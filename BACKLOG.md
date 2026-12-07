@@ -13,6 +13,144 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: board-snapped-to-wall-lands-in-cabinets-2026-12-06
+status: todo
+priority: P1
+tags: [floorplanner, 3d, kök, bugfix, pelare-basal]
+created: 2026-12-06
+updated: 2026-12-06
+---
+## En skiva som dras mot väggen i 3D hamnar inne i skåpen i stället för på dem
+
+- **Action:** en skiva (eller annan sak) som dras i 3D och fastnar mot en vägg ska landa på det som står under, precis
+  som lyftet gör, och aldrig lämnas inne i ett skåp.
+- **Goal:** Carl lägger en stenskiva över underskåpen och den ligger på dem, inte genom dem.
+- **Evidence:** sett i Carls ritning 6 dec (plan 14f64d26…, skiva b0572d5b): 2 017 × 600 × 20 mm, underkant 870 mm, över
+  underskåpen 3732…/ada1…/339b… med sockel 80 och höjd 800–820, alltså ovansida 880–900. Skivan står 870–890, inne i
+  skåpen. Carl 6 dec: "snappar denna bänkskiva så att den övre ytan ligger i linje med skåpets övre yta, alltså ligger
+  dom på varandra?!". Orsak (kodläst): `moveStanding` i `3d/hooks/useObjectDrag.ts:73` tar väggsnäppets väg
+  (`trySnapObjectToWall`) och kör då varken `keepClear` eller `landBottom`; bara den fria vägen (rad 107) håller avstånd.
+  Höjden från förra platsen (troligen skåpet 02d772eb med ovansida 870) följer med.
+- **Measure:** e2e: skiva lyft till 870 bredvid raden, dragen in över underskåp (ovansida 880) mot väggen, står på 880.
+  Två skåp med olika ovansida under: landar på den högsta.
+- **Plan B:** går landningen inte att göra rätt mot väggen: släpp väggsnäppet för skivor som står ovanpå något.
+
+### Läge 2026-12-06
+Lagat lokalt, ej pushat: `restOnTop` i `objectClearance.ts` (en sak som sjunkit högst 60 mm in i det under den lyfts upp på
+den högsta ovansidan; djupare är en avsikt och rörs inte) körs efter väggsnäppet i `useObjectDrag.ts`. Enhetstest i
+`tests/unit/objectClearance.test.ts` (Carls mått). Kvar: e2e med riktigt drag i 3D, planens drag (`SelectTool.ts`) har samma väg
+utan landning, och Carls prov.
+
+**Fråga till Carl (inte avgjord):** underskåpen har redan en bänkskiva av sig själv (870/880–910). En lös stenskiva ovanpå
+blir två skivor. Vägen för "bänkskivan i sten" är bänkskivans egen rad (Material: Sten, överhäng åt sidorna). Ska en lös skiva
+som landar på en rad med bänkskiva fråga "Gör till radens bänkskiva?", eller räcker det att den landar ovanpå?
+
+### Läge 2026-12-07
+Lagat lokalt (restOnTop efter väggsnäppet i 3D, enhetstest). Kvar: e2e med riktigt drag, planens drag i SelectTool, Carls prov (provlistan).
+
+
+---
+id: board-length-stops-near-two-metres-2026-12-06
+status: todo
+priority: P2
+tags: [floorplanner, 3d, kök, bugfix, pelare-basal]
+created: 2026-12-06
+updated: 2026-12-06
+---
+## Stenskivan går inte att dra längre än ungefär 2 m
+
+- **Action:** ta reda på vad som stoppar längden och låt raden vid draget säga det.
+- **Goal:** en skiva blir så lång som Carl vill, eller så säger appen vad den stannade mot.
+- **Evidence:** Carl 6 dec: "kan heller inte göra stenbänkskivan till valfri längd utan den maxar på strax över 2m".
+  Skivan b0572d5b är 2 017 mm (sett i datan). Ingen gräns nära 2 000 mm hittad i `objectLibrary/`, `editor/objects/`
+  (sökt 6 dec). **Antagande:** draget stannar mot något i samma höjd (väggen i hörnet eller ett skåp, `objectClearance`),
+  vilket är rätt beteende men osagt. Kan också hänga ihop med kortet ovan: skivan står inne i skåpen, så allt den rör
+  vid i 870–890 är ett hinder.
+- **Measure:** återskapa i Carls ritning eller en kopia; antingen går draget förbi 2 m, eller raden säger "Stannar mot <sak>".
+- **Plan B:** är det stoppet mot skåpen: laga landningen först (kortet ovan) och prova igen innan något mer byggs.
+
+---
+id: window-missing-in-wall-view-slanted-wall-2026-12-06
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, bugfix, pelare-basal]
+created: 2026-12-06
+updated: 2026-12-06
+---
+## Ett fönster i en sned vägg syns inte i väggvyn
+
+- **Action:** fönstret ska ritas i väggvyn som på raka väggar.
+- **Goal:** Carl ser fönstret när han tittar på väggen, också när väggen inte går rakt i x eller y.
+- **Evidence:** Carl 6 dec, skärmbild: vägg 3 225 mm invändigt mot Kök/vardagsrum, tjocklek 294, sned i planen, fönster
+  ritat i planen men inte i väggvyn. Orsaken är inte kodläst. Antagande: något i väggvyns val av öppningar räknar med
+  raka väggar (jämför `wallClearBoxes`, som uttryckligen hoppar över sneda väggar).
+- **Measure:** e2e: sned vägg (t.ex. 20°) med ett fönster, väggvyn har fönstret på rätt avstånd från hörnet.
+- **Plan B:** är det importen som lagt fönstret utanför väggens linje: rätta i importen och lägg en kontroll i "Se över ritningen".
+
+### Läge 2026-12-06
+Carls data: väggen a591529d (294 mm, 12° från x) och öppningen c6a94768 ligger exakt på väggens mittlinje, alltså 147 mm
+från rummets kant, mot en fast räckvidd på 150 mm (`RoomElevationView.tsx`, sidorna per vägg). Lagat lokalt, ej pushat:
+räckvidden följer väggens tjocklek (`elevation/openingOnEdge.ts`, halva tjockleken + 60 mm, minst 150), och vinkeltestet
+gäller i alla kvadranter (det gamla missade linjer nära ±180°). Enhetstest `tests/unit/openingOnEdge.test.ts`. Inte bevisat
+att det var hela orsaken: Carl provar i sin ritning.
+
+---
+id: how-each-kind-shows-in-each-view-2026-12-06
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, 3d, architecture, pelare-visuell]
+created: 2026-12-06
+updated: 2026-12-06
+---
+## Väggvyn visar väggen och det som står mot den; det som står fritt skymmer aldrig
+
+- **Action:** en regel för vad väggvyn ritar, och en tabell per sort och vy (plan, väggvy, 3D) med ett test som kräver ett
+  svar per rad, på samma sätt som `measuresOf`.
+- **Goal:** väggvyn går att läsa och måttsätta: matbord och stolar täcker inte skåpen bakom.
+- **Evidence:** Carl 6 dec, skärmbild Vägg 9 Söder: matbordets skiva och två vita stolar ritas fyllda framför underskåpen
+  ("när ska fristående matbord och stolar ex. synas i en vägg vy?"). I dag: `elevation/freeObjects.ts` visar allt utan vägg
+  vars mitt står inom halva rummets djup (steg 1 av [[elevation-free-objects-and-section-lines]], byggt för köksön).
+- **Dom (omdömesmodellen 6 dec, väntar på Carls ja):**
+  | Sak | I väggvyn |
+  |---|---|
+  | väggen, dörrar, fönster, öppningar; det som sitter på väggen | alltid |
+  | det som står mot väggen, eller mot något som står mot den (skåp, bänkskiva, garderob, säng med gaveln mot väggen) | alltid |
+  | det som står fritt framför (matbord, stolar, soffa) | inte som standard; "N saker står framför väggen · Visa" |
+  | köksö och halvö (skåp och bänkskiva fritt i rummet) | **öppen fråga till Carl:** steg 1 byggdes för att snickaren ska se ön. Förslag: ön som hårfin streckad kontur utan fyllning |
+  Det som visas framför ritas aldrig fyllt över väggen.
+- **Measure:** Vägg 9 Söder i Carls kök visar skåpen hela; raden säger att bord och stolar finns; e2e-tabellen har en rad per sort.
+- **Plan B:** blir "Visa" oanvänd en månad: ta bort den och låt 3D vara vägen att se möblerna.
+
+---
+id: room-type-shelf-checks-list-2026-12-06
+status: todo
+priority: P2
+tags: [floorplanner, rumstyper, pelare-smart]
+created: 2026-12-06
+updated: 2026-12-06
+---
+## Rumstypen fyller i hyllan, kontrollerna och listan (R1 till R7)
+
+- **Action:** bygg domen `docs/paritet-rumstyper-2026-12-06/dom.md` i ordning, efter köksdomens K1 till K5.
+- **Goal:** en hemägare, en projektledare och en inredningsarkitekt får något av rummet de inte väntade sig: rätt saker
+  överst, kontroller innan bygget, mängder till offerten. Ingen planerare per rum.
+- **Evidence:** domen 6 dec och underlaget i samma mapp. Vad som imponerar på de tre är omdömesmodellens bedömning, ingen är tillfrågad.
+- **Measure:** tre blinda provare (en per läsare) får ett importerat badrum efter R3; två av tre nämner listan eller kontrollerna utan att ledas dit.
+- **Plan B:** nämner ingen dem: stanna efter R3 och ring en badrumsfirma ([[user-research-planner-pros-five-calls]]) före R4.
+
+| # | Sak | Storlek | Not |
+|---|---|---|---|
+| R1 | Rummets hylla först (biblioteket sorterar efter rumstypen) + torktumlare + tre utemöbler | liten | |
+| R2 | Våtrummets lista: tätskikt, kakel per sida, klinker, golvvärme i Mängder och rumsbladet | liten–mellan | = fas 2 i [[room-type-field-and-rules]], byggs där |
+| R3 | Fri yta per sort + våtrummets kontroller i "Se över ritningen" | mellan | i köksdomens kontrollmotor (K3); källor slås upp först |
+| R4 | Kakelsättning: rutnät ur format och fog i väggvyn, startpunkt, hela och kapade plattor | mellan | |
+| R5 | Inred garderoben: hyllplan, stång, lådor; hängmeter i listan | mellan | |
+| R6 | Snedtak som rummets tak (höjd vid vägg, lutning, 1,90-linjen, boyta/biyta) | stor | förslag på canvasen först |
+| R7 | Uteyta med trall i listan | liten | |
+
+**Före R3 och R6:** belägg källorna (fri yta, boytans 1,90 m) med nummer och år; utan källa stryks raden.
+
+---
 id: quality-lanes-2026-12-03
 status: todo
 priority: P2
@@ -1101,6 +1239,13 @@ Blind granskare hittar Vägg och Objekt utan att hovra.
 
 ### Läge 2026-12-06
 Bevisa 3D-e2e (Ytplanering-dialogen), golden, provlistan, push
+
+### Läge 2026-12-07 (renofine-97)
+Ytplanering-hindret lagat i `e2e/lib/demoPlanner.ts`: openDemoPlanner markerar alla flikars guide som sedd i sessionStorage
+före laddning (guiden öppnades sent, under namndialogens fokusfälla, och OK gick inte att klicka). Väggvyns e2e: gröna efter
+lagningen i stickprov (chains, escape, free-objects, ceiling-objects). Kvar i 3D: planner-3d-build-boards :26, :231, :299 faller på
+`expect(naming).toBeHidden()` med dialogen `data-state=closed` men kvar i DOM (stängningsanimationen blir inte klar under
+swiftshader), före all 3D-kod. Förslag: vänta på `naming` detached i stället för hidden, eller slå av animationer i 3D-projektet.
 
 
 ---

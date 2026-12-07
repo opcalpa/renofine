@@ -98,3 +98,17 @@ test('a shelf lifted out over its gables comes down again: a sliver of overlap u
   // A real overlap (a top laid over the gables) still lands on them.
   assert.equal(stopVertical(900, 400, 20, { ...shelf, minX: 0, maxX: 75.6 }, gables), 900);
 });
+
+import { restOnTop } from '@/components/floormap/editor/objects/objectClearance';
+
+test('a board pushed along the wall over the base units rests on the highest top, not inside (Carl 6 dec)', () => {
+  // Carl's kitchen: units 80 + 800 and 80 + 820, the board 870–890 over both.
+  const units = [box(0, 0, 600, 600, 80, 880), box(600, 0, 1200, 600, 80, 900)];
+  assert.equal(restOnTop(box(100, 0, 1100, 600, 870, 890), units), 900);
+});
+
+test('clear of everything, or sunk deep (a shelf in a cabinet), it stays', () => {
+  const unit = box(0, 0, 600, 600, 80, 880);
+  assert.equal(restOnTop(box(0, 0, 600, 600, 880, 900), [unit]), 880);
+  assert.equal(restOnTop(box(0, 0, 600, 600, 400, 418), [unit]), 400);
+});

@@ -97,6 +97,7 @@ import { isGlassWall } from './utils/wallGlass';
 import { GlassFace } from './elevation/GlassFace';
 import { ElevationFreeObjects } from './elevation/ElevationFreeObjects';
 import { freeObjectsInView } from './elevation/freeObjects';
+import { alongSameLine, openingReach } from './elevation/openingOnEdge';
 import { useElevationSelection } from './elevation/useElevationSelection';
 import { ElevationImportDialog } from './elevation/ElevationImportDialog';
 import { WallViewsDock } from './editor/ElevationSheetChoice';
@@ -421,11 +422,6 @@ function analyzeRoomDirections(
     const wallTolerancePixels = 200 * pixelsPerMm;
 
     for (const edge of dirEdges) {
-      // Calculate edge angle for direction matching
-      const edgeDx = edge.end.x - edge.start.x;
-      const edgeDy = edge.end.y - edge.start.y;
-      const edgeAngle = Math.atan2(edgeDy, edgeDx);
-
       for (const wall of walls) {
         const wallCoords = wall.coordinates as LineCoordinates;
         const wallMid = {
@@ -493,10 +489,6 @@ function analyzeRoomDirections(
     const tolerancePixels = 150 * pixelsPerMm;
 
     for (const edge of dirEdges) {
-      // Calculate edge angle for direction matching
-      const edgeDx = edge.end.x - edge.start.x;
-      const edgeDy = edge.end.y - edge.start.y;
-      const edgeAngle = Math.atan2(edgeDy, edgeDx);
 
       for (const opening of openings) {
         const openingCoords = opening.coordinates as LineCoordinates;
@@ -512,11 +504,9 @@ function analyzeRoomDirections(
           const openingDx = openingCoords.x2 - openingCoords.x1;
           const openingDy = openingCoords.y2 - openingCoords.y1;
           const openingWidth = Math.sqrt(openingDx * openingDx + openingDy * openingDy);
-          const openingAngle = Math.atan2(openingDy, openingDx);
 
           // Also check that the opening is aligned with the edge (same or opposite direction)
-          const angleDiff = Math.abs(edgeAngle - openingAngle);
-          const anglesMatch = angleDiff < 0.3 || Math.abs(angleDiff - Math.PI) < 0.3;
+          const anglesMatch = alongSameLine(edge, { start: { x: openingCoords.x1, y: openingCoords.y1 }, end: { x: openingCoords.x2, y: openingCoords.y2 } });
 
           if (!anglesMatch) continue; // Skip openings not aligned with this edge
 
@@ -602,7 +592,6 @@ function analyzeRoomSegments(
     const dx = end.x - start.x;
     const dy = end.y - start.y;
     const lengthPixels = Math.sqrt(dx * dx + dy * dy);
-    const edgeAngle = Math.atan2(dy, dx);
     const direction = getEdgeDirectionHybrid(start, end, roomCenter);
 
     const edge: RoomEdge = {
@@ -629,15 +618,13 @@ function analyzeRoomSegments(
 
       const { distance, t } = distanceToLineSegment(openingMid, start, end);
 
-      if (distance < openingTolerancePixels) {
+      if (distance < Math.max(openingTolerancePixels, openingReach(Math.max(0, ...segWalls.map((w) => w.thicknessMM ?? 0)), pixelsPerMm))) {
         const openingDx = openingCoords.x2 - openingCoords.x1;
         const openingDy = openingCoords.y2 - openingCoords.y1;
         const openingWidth = Math.sqrt(openingDx * openingDx + openingDy * openingDy);
-        const openingAngle = Math.atan2(openingDy, openingDx);
 
         // Check angle alignment
-        const angleDiff = Math.abs(edgeAngle - openingAngle);
-        const anglesMatch = angleDiff < 0.3 || Math.abs(angleDiff - Math.PI) < 0.3;
+        const anglesMatch = alongSameLine(edge, { start: { x: openingCoords.x1, y: openingCoords.y1 }, end: { x: openingCoords.x2, y: openingCoords.y2 } });
 
         if (!anglesMatch) continue;
 

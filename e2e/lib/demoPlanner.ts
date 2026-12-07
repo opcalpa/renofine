@@ -84,14 +84,18 @@ export async function pinView(page: Page): Promise<void> {
 
 export async function openDemoPlanner(page: Page, opts: { blank?: boolean } = {}): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
+  // The demo's page guide can open late, after the waits below (6 dec: over the naming dialog in every 3D and wall-view
+  // test, where its OK cannot be clicked). These tests are about the editor: every tab's guide counts as seen.
+  await page.addInitScript(() => {
+    const tabs = ['overview', 'spaceplanner', 'tasks', 'planning', 'purchases', 'budget', 'files', 'team', 'sharing', 'chat', 'inspections', 'table', 'timetracking'];
+    sessionStorage.setItem('demo-page-guide-seen', JSON.stringify(['homeowner', 'contractor'].flatMap((r) => tabs.map((t) => `${r}-${t}`))));
+  });
   await page.goto('/');
   await page.getByTestId('landing-open-demo').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
-  await dismissDemoGuide(page);
   // The URL is the stable contract — these tests are about the editor, not
   // about how the navigation happens to be worded this month.
   await page.goto(`${new URL(page.url()).pathname}?tab=spaceplanner&subtab=floorplan`);
-  await dismissDemoGuide(page);
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
   await page.waitForFunction(() => !!window.__rfEditorDebug);
   await waitForDemoPlan(page);
