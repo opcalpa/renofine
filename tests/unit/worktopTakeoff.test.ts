@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
 import { worktopTakeoff } from '@/components/floormap/editor/takeoff/worktopTakeoff';
+import { hasUnderLightChoice } from '@/components/floormap/editor/objects/underLight';
 
 const U = 0.1; // world units per mm (the store's default)
 
@@ -61,4 +62,19 @@ test('stänkskiva vald i Bänkskivedetaljer räknas i meter längs väggen', () 
 test('bara överskåp: ingen bänkskiva, inget att räkna', () => {
   const shapes = [...walls, onWall('u', 'wall_cabinet', 50, 600), kitchen];
   assert.equal(worktopTakeoff(kitchen, shapes), null);
+});
+
+test('belysning under överskåpen räknas i meter längs skåpen som har den, och bara överskåp får valet', () => {
+  const shapes = [
+    ...walls,
+    onWall('a', 'base_cabinet', 50, 600),
+    onWall('u1', 'wall_cabinet', 50, 600, { underLight: true }),
+    onWall('u2', 'wall_cabinet', 650, 800, { underLight: true }),
+    onWall('u3', 'wall_cabinet', 1450, 600),
+    onWall('b', 'base_cabinet', 650, 600, { underLight: true }),
+    kitchen,
+  ];
+  const k = worktopTakeoff(kitchen, shapes)!;
+  assert.equal(k.underLightMm, 1400);
+  assert.equal(hasUnderLightChoice(shapes.find((s) => s.id === 'b')!), false, 'a base unit has no light under it');
 });

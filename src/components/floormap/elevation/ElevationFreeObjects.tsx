@@ -16,6 +16,7 @@ import { objectSize } from '../editor/objects/objectSize';
 import { GrammarShape, elevationPrims } from '../objectLibrary/grammar';
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
 import { trackSpots } from '../editor/objects/trackSpots';
+import { puckHeads, spotHeads } from '../objectLibrary/grammar/lightRules';
 import type { FreeObjectInView } from './freeObjects';
 import { isStairSpec } from '../objectLibrary/grammar/stairRules';
 import { aboveCeiling, stairViewPrims } from './stairView';
@@ -189,6 +190,21 @@ function CeilingDrawing({ kind, w, h, scale, zoom, spots: setSpots }: { kind: st
   if (kind === 'downlight') {
     // Recessed: only its ring shows under the ceiling.
     return <Rect x={0} y={0} width={w} height={Math.min(h, 15 * scale)} fill={OBJECT_STYLE.paper} stroke={ink} strokeWidth={line} listening={false} />;
+  }
+  if (kind === 'spotlight' && spotHeads(typeof setSpots === 'number' ? setSpots : undefined) > 1) {
+    // A puck from the side: its plate under the ceiling, the heads in a row under it.
+    const plate = Math.min(h * 0.25, 30 * scale);
+    const { heads, headR } = puckHeads(spotHeads(setSpots as number));
+    const xs = [...new Set(heads.map((p) => Math.round(p.x * 1000) / 1000))];
+    const r = w / 2;
+    return (
+      <>
+        <Rect width={w} height={plate} fill={OBJECT_STYLE.paper} stroke={ink} strokeWidth={line} listening={false} />
+        {xs.map((x) => (
+          <Rect key={x} x={r + x * r - r * headR} y={plate} width={2 * r * headR} height={h - plate} fill={OBJECT_STYLE.paper} stroke={ink} strokeWidth={line} listening={false} />
+        ))}
+      </>
+    );
   }
   // A ceiling lamp or a spot: a cover on the ceiling, a short stem, its shade.
   const cover = Math.min(h * 0.15, 20 * scale);

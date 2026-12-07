@@ -26,6 +26,7 @@ import { useSlabTextures } from './slabTexture';
 import { RAIL_MM, isStairSpec, stairRail, stairSolids } from '../../objectLibrary/grammar/stairRules';
 import { railBelow, stairSolidsBelow } from '../utils/stairClip';
 import { LightMesh } from './LightMesh';
+import { isOverhead, UNDER_LIGHT_STRIP_MM } from '../../objectLibrary/grammar/rules';
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
 import { furnitureSolids } from '../../objectLibrary/grammar/furnitureRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
@@ -472,6 +473,25 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
             <SelectionOutline width={width} height={height} depth={depth} />
           </group>
         )}
+      </group>
+    );
+  }
+  if (object.grammarCtx?.underLight && isOverhead(object.grammarCtx)) {
+    // Light under a wall cabinet: a lit strip under its bottom, toward the front, over the worktop.
+    const strip = UNDER_LIGHT_STRIP_MM;
+    const stripDepth = Math.min(40, depth / 4);
+    return (
+      <group {...common} position={[centerX, bottom + height / 2, centerY]}>
+        <mesh castShadow={look !== 'demolish'} receiveShadow>
+          <boxGeometry args={[width, height, depth]} />
+          {material}
+        </mesh>
+        <mesh position={[0, -height / 2 - strip / 2, depth / 2 - stripDepth / 2 - 30]}>
+          <boxGeometry args={[width * 0.92, strip, stripDepth]} />
+          <meshStandardMaterial color={OBJECT_STYLE.paper} emissive="#fff6dc" emissiveIntensity={0.8} roughness={0.6} {...ghost} />
+          <Edges threshold={20} color={ink} {...dash} />
+        </mesh>
+        {isSelected && <SelectionOutline width={width} height={height} depth={depth} />}
       </group>
     );
   }

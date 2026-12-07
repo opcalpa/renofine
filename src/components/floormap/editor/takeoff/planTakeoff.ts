@@ -48,6 +48,7 @@ export interface PlanTakeoff {
   worktopPieces: number;
   splashbackMm: number;
   plinthMm: number;
+  underLightMm: number;
   openings: Partial<Record<OpeningNameKind, number>>;
   objects: PlanObjectCount[];
   spots: number;
@@ -88,6 +89,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     worktopPieces: 0,
     splashbackMm: 0,
     plinthMm: 0,
+    underLightMm: 0,
     openings: {},
     objects: [],
     spots: 0,
@@ -125,6 +127,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
       out.worktopPieces += kitchen.pieces;
       out.splashbackMm += kitchen.splashbackMm;
       out.plinthMm += kitchen.plinthMm;
+      out.underLightMm += kitchen.underLightMm;
     }
   }
 

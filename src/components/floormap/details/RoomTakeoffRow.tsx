@@ -113,6 +113,7 @@ export function RoomTakeoffRow({
     }
   }
   if (kitchen && kitchen.plinthMm > 0) lines.push({ label: t('takeoffKitchen.plinth', 'Sockel under skåpen'), value: m(kitchen.plinthMm) });
+  if (kitchen && kitchen.underLightMm > 0) lines.push({ label: t('takeoffKitchen.underLight', 'Belysning under överskåpen'), value: m(kitchen.underLightMm) });
   for (const [kind, n] of Object.entries(takeoff.openings)) {
     const [key, fallback] = OPENING_KEYS[kind as keyof typeof OPENING_KEYS];
     lines.push({ label: t(key, fallback), value: `${n} ${t('takeoff.pcs', 'st')}` });

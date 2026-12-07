@@ -40,6 +40,7 @@ import { ObjectTypeRow } from './ObjectTypeRow';
 import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow } from './ObjectFormRow';
 import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow } from './ApplianceRows';
+import { UnderLightRow } from './UnderLightRow';
 import { EndPanelRow } from './EndPanelRow';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
@@ -60,7 +61,7 @@ import { WorktopRow } from './WorktopRow';
 import { PlinthRow } from './PlinthRow';
 import { BoardRows } from './BoardRows';
 import { isBoardId } from '../objectLibrary/boards';
-import { SpotsRow } from './SpotsRow';
+import { PuckSpotsRow, SpotsRow } from './SpotsRow';
 import { BelongsToRow } from './BelongsToRow';
 import { InstructionRow } from './InstructionRow';
 import { ProductLinkRow, PurchaseRow, type LinkedRoomItem } from './PurchaseRows';
@@ -690,6 +691,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
         <EndPanelRow shape={shape} disabled={disabled} open={openId === 'object-end-panels'} onToggle={toggle} />
         {def?.id === 'spot_track' && <SpotsRow shape={shape} lengthMM={size.width} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
+        {def?.id === 'spotlight' && <PuckSpotsRow shape={shape} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
+        <UnderLightRow shape={shape} disabled={disabled} open={openId === 'object-under-light'} onToggle={toggle} />
 
         <Row
           id="object-look"

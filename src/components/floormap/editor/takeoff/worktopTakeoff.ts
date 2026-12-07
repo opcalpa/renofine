@@ -14,6 +14,7 @@ import { hasPlinthChoice } from '../../elevation/plinthRow';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { objectPlacement } from '../objects/objectModel';
 import { objectSize } from '../objects/objectSize';
+import { hasUnderLight } from '../objects/underLight';
 import { mmToWorld } from '../core/units';
 
 export interface WorktopTakeoff {
@@ -26,6 +27,8 @@ export interface WorktopTakeoff {
   splashbackHeightMm: number;
   /** Plinth along the fronts of the cabinets standing on one, mm. */
   plinthMm: number;
+  /** Light under the wall cabinets that have it, along their width, mm. */
+  underLightMm: number;
 }
 
 /** The room's worktops, splashback and plinth; null when no base unit stands in it. */
@@ -65,12 +68,15 @@ export function worktopTakeoff(room: FloorMapShape, shapes: FloorMapShape[]): Wo
     return size && (size.bottom ?? 0) < 1 && hasPlinthChoice(s) ? n + size.width : n;
   }, 0);
 
-  if (worktopMm <= 0 && plinthMm <= 0) return null;
+  const underLightMm = inRoom.reduce((n, s) => (hasUnderLight(s) ? n + (objectSize(s)?.width ?? 0) : n), 0);
+
+  if (worktopMm <= 0 && plinthMm <= 0 && underLightMm <= 0) return null;
   return {
     worktopMm: Math.round(worktopMm),
     pieces,
     splashbackMm: Math.round(splashbackMm),
     splashbackHeightMm,
     plinthMm: Math.round(plinthMm),
+    underLightMm: Math.round(underLightMm),
   };
 }

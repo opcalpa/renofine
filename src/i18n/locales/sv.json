@@ -11393,6 +11393,9 @@
     "shelfBetweenTitle": "Lägg ett hyllplan som passar mellan skivorna: {{mm}} mm långt, lika djupt och tjockt som de. Flytta det upp eller ner med pilen ovanför."
   },
   "spots": {
+    "puckValue": "{{count}} på en rund platta",
+    "single": "1",
+    "puckHint": "Fler än en spot blir en rund platta med spottarna i, en så kallad puck. Plattans storlek ändrar du under Mått.",
     "row": "Spottar",
     "value": "{{count}} · en per {{mm}} mm",
     "fewer": "En spot färre",
@@ -11689,6 +11692,7 @@
     "noUnits": "Måttkedjan visas när det står skåp på väggen. Välj ett skåp i listan och klicka på väggen."
   },
   "takeoffKitchen": {
+    "underLight": "Belysning under överskåpen",
     "worktop": "Bänkskiva",
     "pieces_one": "{{count}} bit",
     "pieces_other": "{{count}} bitar",
@@ -12213,5 +12217,13 @@
     "undo": "Fyll till väggen",
     "done": "{{count}} skåp till, raden går till väggen.",
     "rest": "Kvar {{mm}} mm: passbit."
+  },
+  "underLight": {
+    "row": "Belysning under",
+    "yes": "Ja",
+    "no": "Nej",
+    "on": "Ja, lyser ner på bänken",
+    "off": "Nej",
+    "hint": "Spotar eller list under skåpet som lyser ner på bänkskivan. Syns i väggvyn och i 3D, och räknas i meter i Mängder."
   }
 }

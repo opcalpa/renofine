@@ -76,6 +76,8 @@ export interface GrammarContext {
   motif?: ArtMotif;
   /** A ceiling lamp's or pendant's shade (`metadata.lampShade`); a cone when unset. */
   lampShade?: LampShade;
+  /** Light under a wall cabinet (`metadata.underLight`): a lit strip under its bottom. */
+  underLight?: boolean;
 }
 
 export interface Cutout {
@@ -86,6 +88,10 @@ export interface Cutout {
 }
 
 const FLOOR: GrammarContext = { bottomMM: 0 };
+/** How high the lit strip under a wall cabinet is drawn, mm. */
+export const UNDER_LIGHT_STRIP_MM = 12;
+/** How far its dashed rays reach down in the wall view, mm. */
+const UNDER_LIGHT_RAY_MM = 140;
 
 export const doorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math.ceil(w / MODULE - 0.01));
 export const bowlsFor = (w: number, bowls?: number) => bowls ?? (w >= 1000 ? 2 : 1);
@@ -391,6 +397,16 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       else out.push(...rowFronts(w, frontH, frontRowsOf(spec, { w, d: h }, ctx, frontH), ctx, doors));
       if (plinth) out.push(...plinthPrims(w, h, ctx));
       if (spec.code && !ctx.cutouts?.length) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
+      // Light under a wall cabinet: the lit strip just under its bottom, set in from the sides.
+      if (ctx.underLight && isOverhead(ctx)) {
+        out.push({ t: 'rect', x: w * 0.04, y: h, w: w * 0.92, h: UNDER_LIGHT_STRIP_MM, line: 'hair', fill: 'paper' });
+        // Its light falling on the worktop: short dashed rays down from the strip, one per 200 mm.
+        const rays = Math.max(2, Math.round(w / 200));
+        for (let i = 0; i < rays; i++) {
+          const x = w * 0.04 + (w * 0.92 * (i + 0.5)) / rays;
+          out.push(seg(x, h + UNDER_LIGHT_STRIP_MM + 15, x, h + UNDER_LIGHT_STRIP_MM + UNDER_LIGHT_RAY_MM, 'hidden'));
+        }
+      }
       return out;
     }
     case 'appliance': {

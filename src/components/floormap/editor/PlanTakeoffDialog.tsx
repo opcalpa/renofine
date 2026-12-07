@@ -89,6 +89,7 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
     }
     if (takeoff.splashbackMm > 0) lines.push({ label: t('planTakeoff.splashback', 'Stänkskiva'), qty: takeoff.splashbackMm / 1000, unit: 'm' });
     if (takeoff.plinthMm > 0) lines.push({ label: t('takeoffKitchen.plinth', 'Sockel under skåpen'), qty: takeoff.plinthMm / 1000, unit: 'm' });
+    if (takeoff.underLightMm > 0) lines.push({ label: t('takeoffKitchen.underLight', 'Belysning under överskåpen'), qty: takeoff.underLightMm / 1000, unit: 'm' });
     for (const [kind, n] of Object.entries(takeoff.openings)) {
       const [key, fallback] = OPENING_KEYS[kind as keyof typeof OPENING_KEYS];
       lines.push({ label: t(key, fallback), qty: n, unit: 'st' });

@@ -20,6 +20,24 @@ type LightSpec = Extract<GrammarSpec, { kind: 'light' }>;
 export const spotsOnTrack = (widthMM: number, set?: number) =>
   typeof set === 'number' && set >= 1 ? Math.round(set) : Math.max(2, Math.round(widthMM / 400));
 
+/** Spots on one fitting (a puck): as many as set, else the single spot. */
+export const spotHeads = (set?: number) => (typeof set === 'number' && set >= 1 ? Math.round(set) : 1);
+
+/**
+ * Where a puck's heads sit, as offsets from its centre in units of its radius,
+ * and each head's radius: a ring of heads round the middle, as a three-spot
+ * puck looks from below. One head sits in the middle.
+ */
+export function puckHeads(n: number): { heads: { x: number; y: number }[]; headR: number } {
+  if (n <= 1) return { heads: [{ x: 0, y: 0 }], headR: 0.45 };
+  const ring = 0.5;
+  const heads = Array.from({ length: n }, (_, i) => {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    return { x: ring * Math.cos(a), y: ring * Math.sin(a) };
+  });
+  return { heads, headR: Math.min(0.3, ring * Math.sin(Math.PI / n) * 0.85) };
+}
+
 const ring = (x: number, y: number, r: number): Prim => ({ t: 'circle', x, y, r, line: 'hair' });
 
 export function lightPlan(spec: LightSpec, { w, d }: GrammarDims, ctx: GrammarContext): Prim[] {
@@ -30,8 +48,11 @@ export function lightPlan(spec: LightSpec, { w, d }: GrammarDims, ctx: GrammarCo
     case 'downlight':
       // The trim ring and the lens inside it.
       return [ring(cx, cy, r), ring(cx, cy, r * 0.6)];
-    case 'spot':
-      return [ring(cx, cy, r), ring(cx, cy, r * 0.45)];
+    case 'spot': {
+      // One spot, or a puck: the round plate and a ring for each head in it.
+      const { heads, headR } = puckHeads(spotHeads(ctx.spots));
+      return [ring(cx, cy, r), ...heads.map((p) => ring(cx + p.x * r, cy + p.y * r, r * headR))];
+    }
     case 'pendant':
       // The shade, and the canopy the cord hangs from.
       return [ring(cx, cy, r), ring(cx, cy, Math.min(r * 0.2, 40))];
@@ -90,6 +111,18 @@ export function lightElevation(spec: LightSpec, { w, d: h }: GrammarDims, ctx: G
       ];
     }
     case 'spot': {
+      const n = spotHeads(ctx.spots);
+      if (n > 1) {
+        // A puck from the side: the round plate flat under the ceiling, its heads hanging in a row under it.
+        const plate = Math.min(30, h * 0.25);
+        const { heads, headR } = puckHeads(n);
+        const r = w / 2;
+        const xs = [...new Set(heads.map((p) => Math.round(p.x * 1000) / 1000))].sort((a, b) => a - b);
+        return [
+          { t: 'rect', x: 0, y: 0, w, h: plate, r: Math.min(8, plate / 2), line: 'outline', fill: 'paper' },
+          ...xs.map((x): Prim => ({ t: 'rect', x: cx + x * r - r * headR, y: plate, w: 2 * r * headR, h: h - plate, r: 6, line: 'outline', fill: 'paper' })),
+        ];
+      }
       const plate = Math.min(12, h * 0.1);
       const head = h * 0.55;
       return [

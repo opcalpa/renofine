@@ -11393,6 +11393,9 @@
     "shelfBetweenTitle": "Add a shelf that fits between the boards: {{mm}} mm long, as deep and thick as they are. Move it up or down with the arrow above."
   },
   "spots": {
+    "puckValue": "{{count}} on a round plate",
+    "single": "1",
+    "puckHint": "More than one spot makes a round plate with the spots in it, a puck. Change the plate size under Size.",
     "row": "Spots",
     "value": "{{count}} · one per {{mm}} mm",
     "fewer": "One spot fewer",
@@ -11689,6 +11692,7 @@
     "noUnits": "The dimension chain shows once cabinets stand on the wall. Pick a cabinet in the list and click on the wall."
   },
   "takeoffKitchen": {
+    "underLight": "Lighting under the wall cabinets",
     "worktop": "Worktop",
     "pieces_one": "{{count}} piece",
     "pieces_other": "{{count}} pieces",
@@ -12213,5 +12217,13 @@
     "undo": "Fill to the wall",
     "done": "{{count}} more cabinets, the row reaches the wall.",
     "rest": "{{mm}} mm left: filler."
+  },
+  "underLight": {
+    "row": "Light underneath",
+    "yes": "Yes",
+    "no": "No",
+    "on": "Yes, shines down on the worktop",
+    "off": "No",
+    "hint": "Spots or a strip under the cabinet that light the worktop. Shown in the wall view and in 3D, and counted in metres in Quantities."
   }
 }

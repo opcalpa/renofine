@@ -212,6 +212,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     round: shape.metadata?.form === 'round' || undefined,
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
     motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,
+    underLight: shape.metadata?.underLight === true || undefined,
   };
 }
 

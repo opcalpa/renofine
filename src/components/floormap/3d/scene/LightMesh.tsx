@@ -13,7 +13,7 @@ import { DoubleSide } from 'three';
 import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
-import { spotsOnTrack } from '../../objectLibrary/grammar/lightRules';
+import { puckHeads, spotHeads, spotsOnTrack } from '../../objectLibrary/grammar/lightRules';
 import type { LightForm } from '../../objectLibrary/grammar/types';
 
 const SELECTED_INK = '#2563eb';
@@ -99,6 +99,20 @@ export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, 
       <Part key="lens" position={[0, -8.5, 0]} glow ink={ink}>
         <cylinderGeometry args={[r * 0.6, r * 0.6, 1, 32]} />
       </Part>,
+    );
+  } else if (form === 'spot' && spotHeads(object.grammarCtx?.spots) > 1) {
+    // A puck: a round plate flat under the ceiling, its spots set in a ring under it.
+    const plate = Math.min(30, h * 0.25);
+    const { heads, headR } = puckHeads(spotHeads(object.grammarCtx?.spots));
+    parts.push(
+      <Part key="plate" position={[0, -plate / 2, 0]} ink={ink}>
+        <cylinderGeometry args={[r, r, plate, 40]} />
+      </Part>,
+      ...heads.map((p, i) => (
+        <Part key={`head-${i}`} position={[p.x * r, -plate - (h - plate) / 2, p.y * r]} glow ink={ink}>
+          <cylinderGeometry args={[r * headR, r * headR, h - plate, 24]} />
+        </Part>
+      )),
     );
   } else if (form === 'spot') {
     const head = h * 0.55;
