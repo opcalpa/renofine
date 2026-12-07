@@ -18,7 +18,7 @@ import { lightElevation, lightPlan } from './lightRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
+import type { ArtMotif, BoxMaterial, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
 import { macroRows, resolveRows } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -78,6 +78,8 @@ export interface GrammarContext {
   lampShade?: LampShade;
   /** Light under a wall cabinet (`metadata.underLight`): a lit strip under its bottom. */
   underLight?: boolean;
+  /** Golvskydd in front of a fireplace (`metadata.hearth`). */
+  hearth?: Hearth;
 }
 
 export interface Cutout {
@@ -192,7 +194,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
     default:
       if (isBathSpec(spec)) return bathPlan(spec, { w, d });
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
-      if (isBuildingSpec(spec)) return buildingPlan(spec, { w, d });
+      if (isBuildingSpec(spec)) return buildingPlan(spec, { w, d }, ctx.hearth);
       if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
       return furniturePlan(spec, { w, d }, ctx.round);
   }
@@ -490,7 +492,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     default:
       if (isBathSpec(spec)) return bathElevation(spec, { w, d: h });
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
-      if (isBuildingSpec(spec)) return buildingElevation(spec, { w, d: h });
+      if (isBuildingSpec(spec)) return buildingElevation(spec, { w, d: h }, ctx.hearth);
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
       return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif);
   }

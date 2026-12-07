@@ -44,6 +44,7 @@ const takeoff = (faces: FaceTakeoff[], extra: Partial<RoomTakeoff> = {}): RoomTa
   objects: [{ defId: 'electrical_outlet_double', nameKey: 'objects.outletDouble', name: 'Dubbeluttag', category: 'electrical', count: 3 }],
   drawers: 0,
   spots: 0,
+  hearthSqm: 0,
   demolition: { wallSqm: 0, openings: 0, objects: 0 },
   ...extra,
 });

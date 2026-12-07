@@ -97,6 +97,7 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
     for (const o of takeoff.objects) lines.push({ label: t(o.nameKey, o.name), qty: o.count, unit: 'st' });
     if (takeoff.spots > 0) lines.push({ label: t('takeoff.spots', 'Spottar på skenor'), qty: takeoff.spots, unit: 'st' });
     if (takeoff.drawers > 0) lines.push({ label: t('takeoff.drawers', 'Lådor i skåpen'), qty: takeoff.drawers, unit: 'st' });
+    if (takeoff.hearthSqm > 0) lines.push({ label: t('takeoff.hearth', 'Golvskydd framför spisen'), qty: takeoff.hearthSqm, unit: 'm²' });
     const gone = takeoff.demolition;
     if (gone.wallSqm > 0) lines.push({ label: `${t('takeoff.demolition', 'Rivs')}: ${t('takeoff.demolitionWall', 'vägg')}`, qty: gone.wallSqm, unit: 'm²' });
     if (gone.openings > 0) lines.push({ label: `${t('takeoff.demolition', 'Rivs')}: ${t('takeoff.demolitionOpenings', 'dörrar och fönster')}`, qty: gone.openings, unit: 'st' });

@@ -123,6 +123,7 @@ export function RoomTakeoffRow({
   }
   if (takeoff.spots > 0) lines.push({ label: t('takeoff.spots', 'Spottar på skenor'), value: `${takeoff.spots} ${t('takeoff.pcs', 'st')}` });
   if (takeoff.drawers > 0) lines.push({ label: t('takeoff.drawers', 'Lådor i skåpen'), value: `${takeoff.drawers} ${t('takeoff.pcs', 'st')}` });
+  if (takeoff.hearthSqm > 0) lines.push({ label: t('takeoff.hearth', 'Golvskydd framför spisen'), value: `${takeoff.hearthSqm.toLocaleString('sv-SE')} m²` });
   // Fasning: what is torn out, apart from the finished room above.
   const gone = takeoff.demolition;
   if (gone.wallSqm > 0 || gone.openings > 0 || gone.objects > 0) {

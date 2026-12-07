@@ -128,6 +128,21 @@ export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'spot' | 'track' |
 export type LampShade = 'cone' | 'globe' | 'dome' | 'drum' | 'plafond';
 export const LAMP_SHADES: LampShade[] = ['plafond', 'globe', 'dome', 'drum', 'cone'];
 
+/**
+ * Golvskydd: the non-combustible floor in front of a fireplace (Carl 2026-12-07), set on the fireplace
+ * (`metadata.hearth`). Brick lies a course up, the others flush with the floor; `round` gives the curved front.
+ */
+export type HearthMaterial = 'brick' | 'stone' | 'steel' | 'glass';
+export const HEARTH_MATERIALS: HearthMaterial[] = ['brick', 'stone', 'steel', 'glass'];
+export interface Hearth {
+  material: HearthMaterial;
+  /** How far it reaches out in front of the fireplace, mm. */
+  frontMM: number;
+  /** How high it lies above the floor, mm (0 = flush). */
+  raisedMM: number;
+  round: boolean;
+}
+
 /** Which side a door hangs on, seen from the front: the hinge (gångjärn) is on that side. */
 export type Hinge = 'left' | 'right';
 export const HINGES: Hinge[] = ['left', 'right'];

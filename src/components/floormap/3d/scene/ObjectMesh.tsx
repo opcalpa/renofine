@@ -28,6 +28,8 @@ import { railBelow, stairSolidsBelow } from '../utils/stairClip';
 import { LightMesh } from './LightMesh';
 import { isOverhead, UNDER_LIGHT_STRIP_MM } from '../../objectLibrary/grammar/rules';
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
+import { hearthOutline } from '../../objectLibrary/grammar/buildingRules';
+import type { HearthMaterial } from '../../objectLibrary/grammar/types';
 import { furnitureSolids } from '../../objectLibrary/grammar/furnitureRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
@@ -252,7 +254,61 @@ function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture 
   return { box: bounds ? [] : [end, end, top, top, front, front], caps: bounds ? top : null };
 }
 
-export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu, look = 'plain', ceilingHidden = false }: ObjectMeshProps) {
+/** The golvskydd's colour per material. */
+const HEARTH_TONE: Record<HearthMaterial, string> = { brick: '#a65a44', stone: '#9c968d', steel: '#5b5f63', glass: '#c9d6d8' };
+/** A flush golvskydd still shows: this thick over the floor, mm. */
+const FLUSH_MM = 4;
+
+/** The golvskydd in front of a fireplace (dom 7 dec § 2): its outline on the floor, a course high when brick. */
+function HearthMesh({ object, ink, ghost }: { object: SceneObject; ink: string; ghost: ReturnType<typeof ghostMaterial> }) {
+  const { width, depth, centerX, centerY, bottom, rotationDeg, spec, grammarCtx } = object;
+  const hearth = grammarCtx?.hearth;
+  const corner = spec?.kind === 'fireplace' && spec.corner === true;
+  const key = hearth ? JSON.stringify([hearth, corner, Math.round(width), Math.round(depth)]) : '';
+  const geometry = useMemo(() => {
+    if (!hearth) return null;
+    const pts = hearthOutline(corner, { w: width, d: depth }, hearth);
+    if (pts.length < 3) return null;
+    const outline = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x - width / 2, -(p.y - depth / 2))));
+    const geo = new THREE.ExtrudeGeometry(outline, { depth: Math.max(FLUSH_MM, hearth.raisedMM), bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2);
+    return geo;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+  if (!geometry || !hearth) return null;
+  return (
+    <mesh geometry={geometry} position={[centerX, bottom, centerY]} rotation={[0, (-rotationDeg * Math.PI) / 180, 0]} receiveShadow>
+      <meshStandardMaterial
+        color={HEARTH_TONE[hearth.material]}
+        roughness={hearth.material === 'steel' || hearth.material === 'glass' ? 0.35 : 0.9}
+        metalness={hearth.material === 'steel' ? 0.5 : 0}
+        transparent={hearth.material === 'glass'}
+        opacity={hearth.material === 'glass' ? 0.6 : 1}
+        polygonOffset
+        polygonOffsetFactor={1}
+        polygonOffsetUnits={1}
+        {...ghost}
+      />
+      <Edges threshold={20} color={ink} />
+    </mesh>
+  );
+}
+
+export function ObjectMesh(props: ObjectMeshProps) {
+  const { object, isSelected, look = 'plain' } = props;
+  const body = <ObjectBody {...props} />;
+  if (!object.grammarCtx?.hearth) return body;
+  const ink = isSelected ? SELECTED_INK : look === 'demolish' ? DEMOLISH_INK_3D : OBJECT_STYLE.ink;
+  return (
+    <>
+      {body}
+      <HearthMesh object={object} ink={ink} ghost={ghostMaterial(look === 'demolish')} />
+    </>
+  );
+}
+
+function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu, look = 'plain', ceilingHidden = false }: ObjectMeshProps) {
   // What stays is grey while fasning is shown: the front, the top and the plinth in one tone.
   const object = look === 'muted' ? { ...drawn, color: EXISTING_TONE_3D } : drawn;
   const ghost = ghostMaterial(look === 'demolish');

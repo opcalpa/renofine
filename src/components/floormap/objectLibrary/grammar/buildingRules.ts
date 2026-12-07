@@ -9,7 +9,7 @@
  */
 
 import { seg } from './prims';
-import type { GrammarDims, GrammarSpec, Prim } from './types';
+import { HEARTH_MATERIALS, type GrammarDims, type GrammarSpec, type Hearth, type HearthMaterial, type Prim } from './types';
 
 export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' | 'chimney' | 'loweredCeiling' }>;
 export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec =>
@@ -49,7 +49,102 @@ export function buildingOutline(spec: GrammarSpec, { w, d }: GrammarDims): Pt[] 
 
 const flat = (pts: Pt[]) => pts.flatMap((p) => [p.x, p.y]);
 
-export function buildingPlan(spec: BuildingSpec, dims: GrammarDims): Prim[] {
+/** Carl's: his golvskydd reaches about 25 cm out in front of the fireplace. */
+export const HEARTH_FRONT_MM = 250;
+/** Brick lies a course up (a brick's thickness). */
+export const BRICK_RAISED_MM = 65;
+
+/** A stored golvskydd (`metadata.hearth`) with its defaults, or undefined for none. */
+export function parseHearth(raw: unknown): Hearth | undefined {
+  const h = raw as Partial<Hearth> | undefined;
+  if (!h || !HEARTH_MATERIALS.includes(h.material as HearthMaterial)) return undefined;
+  const material = h.material as HearthMaterial;
+  return {
+    material,
+    frontMM: typeof h.frontMM === 'number' && h.frontMM >= 0 ? h.frontMM : HEARTH_FRONT_MM,
+    raisedMM: typeof h.raisedMM === 'number' && h.raisedMM >= 0 ? h.raisedMM : material === 'brick' ? BRICK_RAISED_MM : 0,
+    round: h.round === true,
+  };
+}
+
+/** How far a straight fireplace's golvskydd reaches past each side, mm. */
+export const HEARTH_SIDE_MM = 100;
+
+/**
+ * The golvskydd's outline in the fireplace's own frame (y = 0 on the wall, the room toward +y): the strip in
+ * front of the breast, `frontMM` out. A corner fireplace's follows its three faces into the room, from wall to
+ * wall; round, a quarter ellipse from wall to wall. A straight one is a band past both sides; round, its front
+ * corners rounded off.
+ */
+export function hearthOutline(corner: boolean, { w, d }: GrammarDims, hearth: Hearth): Pt[] {
+  const f = Math.max(0, hearth.frontMM);
+  if (f === 0) return [];
+  if (corner) {
+    const cut = Math.min(w, d) * 0.55;
+    const inner = [{ x: w, y: 0 }, { x: w, y: d - cut }, { x: w - cut, y: d }, { x: 0, y: d }];
+    if (hearth.round) {
+      const outer: Pt[] = [];
+      for (let i = ARC_STEPS; i >= 0; i--) {
+        const a = (Math.PI / 2) * (i / ARC_STEPS);
+        outer.push({ x: (w + f) * Math.cos(a), y: (d + f) * Math.sin(a) });
+      }
+      // From the back wall round to the side wall, then back along the breast.
+      return [...outer, ...inner.slice().reverse()];
+    }
+    // Each face moved out by f; where two meet, the mitre.
+    const k = f * Math.tan(Math.PI / 8);
+    const outer = [{ x: w + f, y: 0 }, { x: w + f, y: d - cut + k }, { x: w - cut + k, y: d + f }, { x: 0, y: d + f }];
+    return [...inner, ...outer.reverse()];
+  }
+  const s = HEARTH_SIDE_MM;
+  if (hearth.round) {
+    const rx = w / 2 + s;
+    const out: Pt[] = [];
+    for (let i = 0; i <= ARC_STEPS; i++) {
+      const a = (Math.PI * i) / ARC_STEPS;
+      out.push({ x: w / 2 + rx * Math.cos(a), y: d + f * Math.sin(a) });
+    }
+    return out;
+  }
+  return [{ x: -s, y: d }, { x: w + s, y: d }, { x: w + s, y: d + f }, { x: -s, y: d + f }];
+}
+
+/** The golvskydd's area, m² (Mängder). */
+export function hearthAreaM2(corner: boolean, dims: GrammarDims, hearth: Hearth): number {
+  const pts = hearthOutline(corner, dims, hearth);
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    a += p.x * q.y - q.x * p.y;
+  }
+  return Math.abs(a) / 2 / 1e6;
+}
+
+/** Brick joints across the golvskydd, a course apart: the plan says it is brick. */
+function brickJoints(pts: Pt[], course = 120): Prim[] {
+  if (pts.length < 3) return [];
+  const ys = pts.map((p) => p.y);
+  const out: Prim[] = [];
+  for (let y = Math.min(...ys) + course; y < Math.max(...ys) - course / 3; y += course) {
+    const xs: number[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      if ((p.y - y) * (q.y - y) < 0) xs.push(p.x + ((y - p.y) / (q.y - p.y)) * (q.x - p.x));
+    }
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < xs.length; i += 2) out.push(seg(xs[i], y, xs[i + 1], y));
+  }
+  return out;
+}
+
+function hearthPlan(corner: boolean, dims: GrammarDims, hearth?: Hearth): Prim[] {
+  if (!hearth) return [];
+  const pts = hearthOutline(corner, dims, hearth);
+  if (pts.length < 3) return [];
+  return [{ t: 'poly', pts: flat(pts), closed: true, line: 'hair' }, ...(hearth.material === 'brick' ? brickJoints(pts) : [])];
+}
+
+export function buildingPlan(spec: BuildingSpec, dims: GrammarDims, hearth?: Hearth): Prim[] {
   const { w, d } = dims;
   if (spec.kind === 'pillar') {
     return [{ t: 'poly', pts: flat(buildingOutline(spec, dims)!), closed: true, line: 'outline', fill: 'tone' }];
@@ -74,6 +169,7 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims): Prim[] {
     return [
       { t: 'poly', pts: flat(outline), closed: true, line: 'outline', fill: 'tone' },
       { t: 'poly', pts: flat([along(0.15), along(0.85), along(0.68, deep), along(0.32, deep)]), closed: true, line: 'hair', fill: 'paper' },
+      ...hearthPlan(true, dims, hearth),
     ];
   }
   // The firebox: wide at the front, narrowing to the back, the flue behind it.
@@ -82,10 +178,11 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims): Prim[] {
     { t: 'rect', x: 0, y: 0, w, h: d, line: 'outline', fill: 'tone' },
     { t: 'poly', pts: [(w - front) / 2, d, (w + front) / 2, d, (w + rear) / 2, d - depth, (w - rear) / 2, d - depth], closed: true, line: 'hair', fill: 'paper' },
     { t: 'circle', x: w / 2, y: d * 0.22, r: Math.min(w, d) * 0.1, line: 'hidden' },
+    ...hearthPlan(false, dims, hearth),
   ];
 }
 
-export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims): Prim[] {
+export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims, golv?: Hearth): Prim[] {
   const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: 'tone' }];
   if (spec.kind === 'chimney' || spec.kind === 'loweredCeiling') return out;
   if (spec.kind === 'pillar') {
@@ -104,5 +201,15 @@ export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims):
     { t: 'rect', x: 0, y: h * 0.28, w, h: mantel, line: 'hair' },
     { t: 'rect', x: (w - openW) / 2, y: h - hearth - openH, w: openW, h: openH, r: Math.min(60, openW * 0.12), line: 'outline', fill: 'paper' },
     seg(0, h - hearth, w, h - hearth),
+    ...hearthElevation(spec.corner === true, w, h, golv),
   ];
+}
+
+/** A raised golvskydd seen from the front: a band at the floor, past the sides as far as it reaches. */
+function hearthElevation(corner: boolean, w: number, h: number, golv?: Hearth): Prim[] {
+  if (!golv || golv.raisedMM <= 0 || golv.frontMM <= 0) return [];
+  const r = golv.raisedMM;
+  const x0 = corner ? 0 : -HEARTH_SIDE_MM;
+  const x1 = corner ? w + golv.frontMM : w + HEARTH_SIDE_MM;
+  return [{ t: 'rect', x: x0, y: h - r, w: x1 - x0, h: r, line: 'outline', fill: 'tone' }];
 }

@@ -11220,7 +11220,8 @@
     "demolition": "Demolished",
     "demolitionWall": "wall",
     "demolitionOpenings": "doors and windows",
-    "demolitionObjects": "cabinets, appliances and more"
+    "demolitionObjects": "cabinets, appliances and more",
+    "hearth": "Hearth in front of the fireplace"
   },
   "groupCutList": {
     "outer": "Outer size",
@@ -12225,5 +12226,28 @@
     "on": "Yes, shines down on the worktop",
     "off": "No",
     "hint": "Spots or a strip under the cabinet that light the worktop. Shown in the wall view and in 3D, and counted in metres in Quantities."
+  },
+  "hearth": {
+    "row": "Hearth",
+    "hint": "What lies on the floor in front of the fireplace so the floor does not catch fire. Shown in the plan, the wall view and 3D, and counted in m² in Quantities.",
+    "material": "Material",
+    "brick": "Brick",
+    "stone": "Stone",
+    "steel": "Steel plate",
+    "glass": "Glass",
+    "none": "None",
+    "front": "Reaches out in front",
+    "raised": "Height above the floor",
+    "edge": "Edge",
+    "edgeStraight": "Straight",
+    "edgeRound": "Rounded",
+    "valueRaised": "{{material}}, {{front}} mm out, {{raised}} mm up",
+    "valueFlush": "{{material}}, {{front}} mm out, flush with the floor",
+    "form": "Shape",
+    "formCorner": "In a corner",
+    "formStraight": "Straight, against the wall",
+    "formStraightShort": "Straight",
+    "formCornerShort": "Corner",
+    "formHint": "In a corner the fireplace has its back to two walls and opens at an angle into the room."
   }
 }

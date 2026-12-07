@@ -46,6 +46,41 @@ Väntar på Carls ja. Ersätter frågan om två bänkskivor på [[board-snapped-
 [[worktop-exceptions-not-free-object]].
 
 ---
+id: corner-snap-fireplace-hearth-2026-12-07
+status: doing
+priority: P2
+tags: [floorplanner, 3d, objektbibliotek, pelare-basal, pelare-smart]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## Hörnet som snäppmål: spisen blir hörnspis i ett hörn, och får Golvskydd
+
+- **Action:** bygg domen `docs/beslut-fable-2026-12-07-horn-spis-och-foto-till-platsbygge.md` § 1–2 (väntar på Carls ja).
+- **Goal:** Carl släpper eller drar en öppen spis mot ett hörn och den sätter sig där som hörnspis, med tegel framför.
+- **Evidence:** sett i fotona IMG_0280/0281: spisen står i hörnet mellan TV-väggen och skorstensstocken, teglet går ut
+  cirka 25 cm, spisen cirka 20 cm från väggen (Carls mått 7 dec). I dag: två bibliotekskort, inget hörnsnäpp, inget golvskydd.
+- **Measure:** en blind provare ställer en öppen spis i ett hörn i plan och i 3D utan att skriva en siffra.
+- **Plan B:** blir formbytet i draget rörigt: behåll bara kant i kant i hörnet och raden Form (Rak · Hörn).
+
+| # | Sak | Storlek |
+|---|---|---|
+| H1 | hörn (vägg mot vägg, vägg mot byggdel) som snäppmål i placeringsregeln, för allt på golvet | mellan |
+| H2 | Öppen spis: ett kort, Form Rak · Hörn, formen följer läget, sidan följer hörnet, Spegla | mellan |
+| H3 | Golvskydd på spis och kamin: material, går ut framför (250), upphöjt, kant rak eller rundad; plan, väggvy, 3D, Mängder | mellan |
+| H4 | Carls ritning: skorstensstocken som objekt vid väggänden, spisen i hörnet | liten |
+| H5 | senare: dusch och hörnskåp byter form; "Ställ snett i hörnet"; spisens front Rundad | var för sig |
+
+H1 går genom `settleMove` och väntar på P1 i [[one-placement-rule-all-views-2026-12-07]] (renofine-97 äger filerna).
+Ingen kontroll i "Se över ritningen" för golvskyddet förrän en källa med år finns för måtten.
+
+### Läge 2026-12-07 (renofine-e7, arbetshästen)
+Byggt: H3 Golvskydd (raden, plan med tegelfogar, väggvyns band, 3D-platta, Mängder m²); H2 raden Form (Rak · Hörn) som byter
+sort på plats med hörnspisens mått; H1:s regel som ren funktion `editor/objects/cornerFit.ts` (rummets hörn och där en
+murstock står mot väggen; spisen tar hörnformen). Test `tests/unit/fireplaceHearth.test.ts`, provat i demot.
+**Kvar:** koppla `cornerFit` in i `settleMove` (renofine-97 äger filen, fått meddelande), ett bibliotekskort i stället för
+två, H4 (Carl ritar själv som prov), H5.
+
+---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06
 status: todo
 priority: P1
@@ -20293,6 +20328,13 @@ markerad bär panelen för flera gruppens namn, **Yttermått** (bredd × djup ×
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). definitions/custom.ts har bara BOARD_SHELF (en skiva); ingen hylla med sidor, fack och delare. Kortet väntar uttryckligen på samtalen
+
+### Dom 2026-12-07 (omdömesmodellen, väntar på Carls ja): receptet ur ett foto
+Carl 7 dec: kan hyllan i köket bli en grovskiss ur bilderna, och kan användare få samma tolkning? `docs/beslut-fable-2026-12-07-horn-spis-och-foto-till-platsbygge.md` § 3:
+fotot ger receptet (fack, delare, lådor, material), ritningen ger måtten, resultatet är lösa skivor i en grupp.
+**Nästa steg är ett prov utan kod:** receptet för Carls hylla (IMG_0282: sex fack, vinfack till höger i två av dem, två
+lådor under, stenskiva som bardisk) byggs med appens kommandon och Carl rättar det. Går det fortare än att rita från
+tomt byggs vägen "Fyll ur ett foto"; annars steg 2 här (parametrar på gruppen).
 
 ---
 id: furniture-focus-mode-2026-11-23

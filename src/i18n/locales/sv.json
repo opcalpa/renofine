@@ -11220,7 +11220,8 @@
     "demolition": "Rivs",
     "demolitionWall": "vägg",
     "demolitionOpenings": "dörrar och fönster",
-    "demolitionObjects": "skåp, vitvaror och annat"
+    "demolitionObjects": "skåp, vitvaror och annat",
+    "hearth": "Golvskydd framför spisen"
   },
   "groupCutList": {
     "outer": "Yttermått",
@@ -12225,5 +12226,28 @@
     "on": "Ja, lyser ner på bänken",
     "off": "Nej",
     "hint": "Spotar eller list under skåpet som lyser ner på bänkskivan. Syns i väggvyn och i 3D, och räknas i meter i Mängder."
+  },
+  "hearth": {
+    "row": "Golvskydd",
+    "hint": "Det som ligger på golvet framför spisen så att golvet inte tar eld. Syns i planen, i väggvyn och i 3D, och räknas i m² i Mängder.",
+    "material": "Material",
+    "brick": "Tegel",
+    "stone": "Sten",
+    "steel": "Plåt",
+    "glass": "Glas",
+    "none": "Inget",
+    "front": "Går ut framför",
+    "raised": "Höjd över golvet",
+    "edge": "Kant",
+    "edgeStraight": "Rak",
+    "edgeRound": "Rundad",
+    "valueRaised": "{{material}}, {{front}} mm ut, {{raised}} mm upp",
+    "valueFlush": "{{material}}, {{front}} mm ut, i golvnivå",
+    "form": "Form",
+    "formCorner": "I hörn",
+    "formStraight": "Rak, mot väggen",
+    "formStraightShort": "Rak",
+    "formCornerShort": "Hörn",
+    "formHint": "I hörn står spisen med baksidan mot två väggar och öppningen snett ut i rummet."
   }
 }

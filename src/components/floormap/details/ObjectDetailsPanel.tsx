@@ -41,6 +41,7 @@ import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow } from './ObjectFormR
 import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow } from './ApplianceRows';
 import { UnderLightRow } from './UnderLightRow';
+import { FireplaceRows } from './FireplaceRows';
 import { EndPanelRow } from './EndPanelRow';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
@@ -693,6 +694,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         {def?.id === 'spot_track' && <SpotsRow shape={shape} lengthMM={size.width} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
         {def?.id === 'spotlight' && <PuckSpotsRow shape={shape} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
         <UnderLightRow shape={shape} disabled={disabled} open={openId === 'object-under-light'} onToggle={toggle} />
+        <FireplaceRows shape={shape} disabled={disabled} openId={openId} onToggle={toggle} />
 
         <Row
           id="object-look"

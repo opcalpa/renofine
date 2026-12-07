@@ -10,6 +10,7 @@
  */
 
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
+import { parseHearth } from '../../objectLibrary/grammar/buildingRules';
 import { roundPolygon } from '../geometry/roundedCorners';
 import { plinthIsChoice, PLINTH_MM, type GrammarContext } from '../../objectLibrary/grammar/rules';
 import { isSlabMaterial, slabMaterialColor } from '../../canvas/utils/slabMaterials';
@@ -213,6 +214,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
     motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,
     underLight: shape.metadata?.underLight === true || undefined,
+    hearth: parseHearth(shape.metadata?.hearth),
   };
 }
 

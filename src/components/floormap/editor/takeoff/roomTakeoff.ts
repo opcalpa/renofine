@@ -16,6 +16,7 @@
  * not counted to buy. Both are counted on their own, as rivning.
  */
 
+import { hearthArea } from '../objects/hearth';
 import { areaUnder, hasShapedTop, topEdge, wallTopOf } from '../geometry/wallTop';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import type { ObjectCategory } from '../../objectLibrary/types';
@@ -114,6 +115,8 @@ export interface RoomTakeoff {
   drawers: number;
   /** Spots on the room's tracks: bought one by one. */
   spots: number;
+  /** Golvskydd in front of the room's fireplaces, m². */
+  hearthSqm: number;
   demolition: DemolitionTakeoff;
 }
 
@@ -306,6 +309,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   const byDef = new Map<string, ObjectCount>();
   let drawers = 0;
   let spots = 0;
+  let hearthSqm = 0;
   for (const o of objects) {
     if (points.length < 3 || !pointInPolygon(objectPlacement(o).center, points)) continue;
     if (goes(o)) {
@@ -315,6 +319,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     const def = getObjectDef(o)!;
     drawers += drawersIn(o, def, shapes);
     if (def.id === 'spot_track') spots += trackSpots(objectSize(o).width, o.metadata?.spots);
+    hearthSqm += hearthArea(o);
     const row = byDef.get(def.id) ?? { defId: def.id, nameKey: def.nameKey, name: def.name, category: def.category, count: 0 };
     row.count++;
     byDef.set(def.id, row);
@@ -354,6 +359,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     demolishedOpeningIds: [...demolishedOpenings],
     drawers,
     spots,
+    hearthSqm: Math.round(hearthSqm * 100) / 100,
     demolition: { wallSqm: sqm(demolishedWallMm2), openings: demolishedOpenings.size, objects: demolishedObjects },
     objects: [...byDef.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count),
   };

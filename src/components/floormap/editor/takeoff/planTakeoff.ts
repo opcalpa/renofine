@@ -52,6 +52,7 @@ export interface PlanTakeoff {
   openings: Partial<Record<OpeningNameKind, number>>;
   objects: PlanObjectCount[];
   spots: number;
+  hearthSqm: number;
   drawers: number;
   demolition: { wallSqm: number; openings: number; objects: number };
 }
@@ -93,6 +94,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     openings: {},
     objects: [],
     spots: 0,
+    hearthSqm: 0,
     drawers: 0,
     demolition: { wallSqm: 0, openings: 0, objects: 0 },
   };
@@ -111,6 +113,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     out.corniceMm += t.corniceMm;
     out.railingMm += t.railingMm;
     out.spots += t.spots;
+    out.hearthSqm += t.hearthSqm;
     out.drawers += t.drawers;
     out.demolition.wallSqm += t.demolition.wallSqm;
     out.demolition.objects += t.demolition.objects;
@@ -142,6 +145,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
   out.wallNetSqm = round2(out.wallNetSqm);
   out.wallGrossSqm = round2(out.wallGrossSqm);
   out.demolition.wallSqm = round2(out.demolition.wallSqm);
+  out.hearthSqm = round2(out.hearthSqm);
   out.floors = [...floors.entries()].map(([material, sqm]) => ({ material, sqm: round2(sqm) })).sort((a, b) => b.sqm - a.sqm);
   out.objects = [...objects.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count);
   return out;
