@@ -86,6 +86,20 @@ const WET_OBJECT_FOR: Record<Fitted, string> = {
 export const isWet = (view: ElevationView) => view.tileTopMm !== null && view.tileShare >= WET_SHARE;
 const WET_SHARE = 0.5;
 
+/**
+ * A floor unit drawn standing a little above the floor stands on its plinth or legs, not in the air: the
+ * gap under the box is the plinth (Jossi's AA: 80 mm, "built on site skirting"). Taller than this, a unit is
+ * hung on purpose (a vanity), and stays where it was drawn.
+ */
+export const LIFTED_MAX_MM = 120;
+
+/** Where a floor unit drawn `bottomMm` above the floor stands: on the floor, its gap the plinth. Null = as drawn. */
+export function onFloor(bottomMm: number, heightMm: number): { heightMM: number; plinthMM: number } | null {
+  const gap = Math.round(bottomMm);
+  if (gap < 1 || gap > LIFTED_MAX_MM) return null;
+  return { heightMM: Math.round(heightMm + bottomMm), plinthMM: gap };
+}
+
 export type HostAt = (
   viewLeftMm: number,
   widthMm: number,
@@ -107,14 +121,19 @@ export function cabinetShapes(
     if (box.kind === 'worktop' || !kinds.has(box.kind)) return [];
     const def = getUnifiedObjectById((isWet(view) ? WET_OBJECT_FOR : OBJECT_FOR)[box.kind]);
     if (!def) return [];
-    const width = box.rightMm - box.leftMm, height = box.topMm - box.bottomMm, depth = def.dimensions.depth;
+    const width = box.rightMm - box.leftMm, depth = def.dimensions.depth;
     const host = at.hostAt(box.leftMm, width, depth);
     if (!host) return [];
+    // A kitchen's base and tall units stand on the floor, the gap drawn under them their plinth (a wet wall's
+    // vanity is hung, and stays where it is drawn).
+    const floor = box.kind !== 'wall' && !isWet(view) ? onFloor(box.bottomMm, box.topMm - box.bottomMm) : null;
+    const bottom = floor ? 0 : Math.max(0, box.bottomMm);
+    const height = floor ? floor.heightMM : box.topMm - box.bottomMm;
     const wallRelative: WallRelativePosition = {
       wallId: host.wall.id,
       distanceFromWallStart: Math.max(0, host.distanceFromWallStart),
       perpendicularOffset: host.perpendicularOffset,
-      elevationBottom: Math.max(0, box.bottomMm),
+      elevationBottom: bottom,
       width,
       height,
       depth,
@@ -134,7 +153,8 @@ export function cabinetShapes(
         rotation: placed.rotation,
         customWidthMM: Math.round(width),
         elevationHeight: Math.round(height),
-        elevationBottom: Math.round(box.bottomMm),
+        elevationBottom: Math.round(bottom),
+        ...(floor ? { plinthMM: floor.plinthMM } : {}),
         depth,
         source: 'vector-pdf-elevation',
       },

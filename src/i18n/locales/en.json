@@ -10799,6 +10799,8 @@
     "cornerToWall": "A wall stops {{mm}} mm short of the wall beside it. Fix runs it on to that wall. If that makes a room, you get to name it.",
     "double": "Two walls lie side by side, {{mm}} mm apart. Double walls? If it is the same wall drawn twice, you can delete one of them.",
     "plinth": "{{count}} cabinets stand on a plinth nobody chose, 15 cm. If that is not right: choose a plinth or legs under Appearance.",
+    "lifted": "{{count}} cabinets float {{mm}} mm above the floor, so they get no worktop. Fix stands them on the floor on a {{mm}} mm plinth. The worktop stays at the same height.",
+    "liftedFix": "Stand them on the floor",
     "cornerHidden": "A corner looks closed but the walls do not quite reach each other ({{mm}} mm), so the room cannot follow them. Fix closes the corner. If that makes a room, you get to name it.",
     "overlap": "{{a}} and {{b}} lie on top of each other, {{m2}} m². The floor area counts it once. Move a corner so they do not share floor.",
     "overlapManual": "{{a}} and {{b}} lie on top of each other, {{m2}} m². {{manual}} has its own shape that runs past its walls. Fix makes the floor follow the walls again.",

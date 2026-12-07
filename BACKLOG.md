@@ -14,13 +14,16 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: import-units-on-legs-carry-worktop-2026-12-07
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, kok, import, bugfix, pelare-basal]
 created: 2026-12-07
 updated: 2026-12-07
+owner: renofine-5e [e266c6]
+claimed: 2026-12-07 22:28
 ---
 ## Importerade underskåp på ben får ingen bänkskiva
+Rör: src/components/floormap/editor/vectorImport*, elevation import, elevation/worktops.ts
 
 Carl 7 dec (skärmbild: en lös skiva på skåpen, diskhon som en platta): bänkskivan kom inte med raden.
 - **Påstående:** skåp som importen ställer på ben räknas inte som underskåp, så raden får ingen bänkskiva och
@@ -35,6 +38,15 @@ Carl 7 dec (skärmbild: en lös skiva på skåpen, diskhon som en platta): bänk
 - **Measure:** Jossis köksblad importeras på nytt: en skiva över raden, urtag för hon, kaplistan har tre bitar.
 - **Plan B:** går benen inte att skilja från en avsiktligt lyft rad: höj gränsen till sockelhöjden (150 mm) i
   `isBaseUnit` och mät att inga vägghängda skåp kommer med.
+
+### Läge 2026-12-07 kväll (byggt, committat lokalt, väntar på Carls prov)
+Sockel i stället för ben: Jossis AA har "built on site skirting", så glappet under skåpen (80) blir skåpens sockel
+(`plinthMM` 80), skåpet står på golvet och bänkskivans ovansida stannar där ritningen har den.
+- `elevation/elevationImport.ts` `onFloor`: under- och högskåp ritade 1–120 mm över golvet ställs på golvet; vägghängda
+  och en kommod på kaklad vägg rörs inte.
+- `editor/review/planReview.ts` sort `lifted`: ritningar importerade före i dag får raden "N skåp svävar 80 mm över
+  golvet" med "Ställ dem på golvet" (en per vägg, ett Ångra). Bara importens skåp, aldrig ett som lyfts för hand.
+- Test: `tests/unit/importUnitsOnFloor.test.ts` (6).
 
 ---
 id: furusund-kitchen-drawing-matches-sheets-2026-12-07

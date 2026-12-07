@@ -49,6 +49,10 @@
  *              `legsMM`): drawn on the standard 150, which may not be the kitchen.
  *              Every cabinet placed since 21 okt is given `plinthMM` when placed,
  *              so only rows drawn before are listed. Shown; the choice is in Utseende.
+ *    lifted  — imported floor units standing in the air, the gap drawn under them
+ *              (Jossi's 80 mm) left empty: no worktop over them, no cut-out for the
+ *              sink (Carl's kitchen 7 dec). Rätta stands them on the floor, the gap
+ *              their plinth, so the worktop's top stays where it was.
  * Not here, on purpose:
  * 2. a room inside a closed loop that does not follow it: opening a plan already
  *    binds it (executor settleLoadedRooms), and Rätta on a corner lets the
@@ -64,6 +68,7 @@ import { mmToWorld, worldToMm } from '../core/units';
 import { getObjectDef } from '../objects/objectModel';
 import { objectSize } from '../objects/objectSize';
 import { plinthIsChoice } from '../../objectLibrary/grammar/rules';
+import { onFloor } from '../../elevation/elevationImport';
 import { cutAway, roomOverlaps } from '../../utils/roomOverlaps';
 import { getWallGraph } from '../geometry/wallGraph';
 import { pointInPolygon } from '../geometry/pointInPolygon';
@@ -74,7 +79,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'photos';
+export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'photos';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -715,6 +720,48 @@ function plinthFindings(shapes: FloorMapShape[], planId: string | null): Finding
   }));
 }
 
+/**
+ * Imported floor units standing a little above the floor (`elevationBottom` 1–120, the plinth's gap drawn
+ * empty): one finding per wall. Only the import's (`source` vector-pdf…): a unit someone lifted by hand is
+ * lifted on purpose.
+ */
+function liftedFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const groups = new Map<string, { ids: string[]; changes: ShapeUpdateParams[]; gap: number }>();
+  for (const s of shapes) {
+    if (!s.metadata?.isUnifiedObject || !onPlan(s, planId) || s.hidden) continue;
+    if (!String(s.metadata.source ?? '').startsWith('vector-pdf')) continue;
+    const size = objectSize(s);
+    if (!size?.height || !plinthIsChoice(getObjectDef(s)?.grammar, size.height, 0)) continue;
+    const floor = onFloor(size.bottom ?? 0, size.height);
+    if (!floor) continue;
+    const key = s.wallRelative?.wallId ?? s.id;
+    const g = groups.get(key) ?? { ids: [], changes: [], gap: 0 };
+    g.ids.push(s.id);
+    g.gap = Math.max(g.gap, floor.plinthMM);
+    g.changes.push({
+      id: s.id,
+      updates: {
+        metadata: { ...s.metadata, elevationBottom: 0, elevationHeight: floor.heightMM, plinthMM: floor.plinthMM },
+        ...(s.wallRelative ? { wallRelative: { ...s.wallRelative, elevationBottom: 0, height: floor.heightMM } } : {}),
+        ...(s.dimensions3D ? { dimensions3D: { ...s.dimensions3D, height: floor.heightMM } } : {}),
+      },
+    });
+    groups.set(key, g);
+  }
+  return [...groups].map(([key, g]) => ({
+    id: `lifted:${key}`,
+    kind: 'lifted' as const,
+    shapeIds: g.ids,
+    text: {
+      key: 'planReview.lifted',
+      fallback: '{{count}} skåp svävar {{mm}} mm över golvet, så de får ingen bänkskiva. Rätta ställer dem på golvet med en sockel på {{mm}} mm. Bänkskivan hamnar på samma höjd.',
+      vars: { count: g.ids.length, mm: g.gap },
+    },
+    fix: { label: 'Ställ skåpen på golvet', changes: g.changes },
+    fixText: { key: 'planReview.liftedFix', fallback: 'Ställ dem på golvet' },
+  }));
+}
+
 /** Thicker than any wall in a home: a table, a hatch or a misread line, never a wall someone meant. */
 export const THICK_WALL_MM = 600;
 /** What a too thick wall is offered as when nothing round it says better: a common outer wall. */
@@ -765,6 +812,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...stubFindings(shapes, planId),
     ...underlayFindings(shapes, planId),
     ...plinthFindings(shapes, planId),
+    ...liftedFindings(shapes, planId),
     ...photosFindings(shapes, planId),
   ].filter(
     (f) => !gone.has(f.id)
