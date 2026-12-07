@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: import-units-on-legs-carry-worktop-2026-12-07
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, kok, import, bugfix, pelare-basal]
 created: 2026-12-07
 updated: 2026-12-07
-owner: renofine-5e [e266c6]
-claimed: 2026-12-07 22:28
 ---
 ## Importerade underskåp på ben får ingen bänkskiva
-Rör: src/components/floormap/editor/vectorImport*, elevation import, elevation/worktops.ts
 
 Carl 7 dec (skärmbild: en lös skiva på skåpen, diskhon som en platta): bänkskivan kom inte med raden.
 - **Påstående:** skåp som importen ställer på ben räknas inte som underskåp, så raden får ingen bänkskiva och
@@ -47,6 +44,10 @@ Sockel i stället för ben: Jossis AA har "built on site skirting", så glappet 
 - `editor/review/planReview.ts` sort `lifted`: ritningar importerade före i dag får raden "N skåp svävar 80 mm över
   golvet" med "Ställ dem på golvet" (en per vägg, ett Ångra). Bara importens skåp, aldrig ett som lyfts för hand.
 - Test: `tests/unit/importUnitsOnFloor.test.ts` (6).
+
+### Läge 2026-12-07
+Byggt 218db5b2: importerade underskåp står på golvet, glappet är sockeln. Kvar: Carls prov på localhost:5002 (importera köket, raden får bänkskiva och diskhon urtag; gammal import får 'Ställ dem på golvet' i Se över ritningen).
+
 
 ---
 id: import-fronts-are-not-carcasses-2026-12-07
@@ -959,16 +960,13 @@ ut tillhörande kran, ska den komma med automatiskt i diskhon?"
 
 ---
 id: cabinet-front-first-and-ready-kinds-2026-12-03
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, pelare-basal, objekt, kok]
 created: 2026-12-03
 updated: 2026-12-03
-owner: renofine-5e [e266c6]
-claimed: 2026-12-07 22:57
 ---
 ## Skåpet: Front direkt under Mått, färdiga fronter som bilder, och "lådskåp" i sökningen
-Rör: objectLibrary/grammar/rules.ts, frontRows.ts, types.ts, details/FrontRowsEditor.tsx, details/ObjectDetailsPanel.tsx, details/FrontRow*.tsx, i18n
 
 - **Action:** Front blir en egen rad under Mått i Objektdetaljer för skåp, med färdiga val som små bilder; sökord som
   "lådskåp" och "underskåp med lådor" ställer ut Underskåp med lådorna redan valda.
@@ -1028,6 +1026,10 @@ olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap
 - **Measure:** Carls kök (5 + 5 överskåp, lådskåp, kyl och frys) ritas om utan "Anpassa", och Mängder ger samma antal
   stommar och fronter som IKEA-listan.
 - **Plan B:** blir bilderna fler än fem per sort: stanna vid tre och låt resten gå via "Anpassa".
+
+### Läge 2026-12-07
+F1–F4 byggda (c88e9a54, 3e53266f, 17c837dd). Kvar: Carls prov, F5 Mängder fronter/stommar, integrerad kyl/frys, sökorden 'lådskåp'.
+
 
 ---
 id: plan-vs-3d-2026-12-03
