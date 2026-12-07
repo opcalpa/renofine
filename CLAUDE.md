@@ -241,6 +241,11 @@ supabase/
   med mått, sort och material, aldrig ett märke. Svenska regler tas som mängder och rekommendationer med källa och år
   (högst tio), aldrig som "godkänd". Proffsverktygen är referens för bladet, inte för modellen. Underlag:
   `docs/paritet-rumstyper-2026-12-06/dom.md`.
+- **Vyn säger var handen är, en regel säger var saken hamnar (omdömesmodellen 2026-12-07, väntar på Carls ja).** Dra,
+  ställa ut och ändra storlek går genom en och samma placeringsregel i plan, väggvy och 3D, i fast ordning: väggen,
+  grannen, aldrig in i något, vila på det som står under, och raden säger vad saken stannade mot. En vy anropar aldrig
+  snäpp- eller krockreglerna själv. En rad underskåp har en bänkskiva, och en lös skiva som vilar på raden får valet
+  "Gör till radens bänkskiva" i raden vid klicket. Underlag: `docs/beslut-fable-2026-12-07-en-placeringsregel.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

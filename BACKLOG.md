@@ -13,6 +13,39 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: one-placement-rule-all-views-2026-12-07
+status: todo
+priority: P1
+tags: [floorplanner, 3d, väggvy, architecture, pelare-basal]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## En placeringsregel för plan, väggvy och 3D, och en bänkskiva per rad
+
+- **Action:** bygg domen `docs/beslut-fable-2026-12-07-en-placeringsregel.md`: en funktion svarar var saken hamnar, vyerna
+  lämnar bara handens avsikt. Ordning P1 till P5, sedan B1 och B2.
+- **Goal:** en sak ställd i en vy står lika rätt i de andra, och ett stopp säger vad det stannade mot.
+- **Evidence:** sett i koden 7 dec: åtta ställen sätter ihop samma fem grundregler var för sig (tabellen i domen). Carls
+  två fel 6 dec var två hål i den tabellen; planens drag (`SelectTool.ts` 505–560) har samma hål än.
+- **Measure:** en blind provare ställer fem underskåp och en stenbänkskiva på 2,6 m, en gång per vy; ritningarna är lika
+  inom 1 mm och provaren fastnar inte.
+- **Plan B:** skiljer de sig efter P1 till P3: skriv paritetstestet (P5) först och laga en röd rad i taget.
+
+| # | Sak | Storlek |
+|---|---|---|
+| P1 | `settleMove` ur 3D-draget; planens drag anropar den | mellan |
+| P2 | "Stannar mot <sak>" i raden vid drag och storlek | liten |
+| P3 | de fyra vägarna för att ställa ut går genom regeln | mellan |
+| P4 | väggvyns drag går genom regeln | mellan |
+| P5 | paritetstest + importtest som låser grundreglerna till regelns fil | liten |
+| B1 | "Gör till radens bänkskiva" i raden vid klicket; bibliotekskortet Bänkskiva | mellan |
+| B2 | "Se över ritningen": underskåp med olika höjd i en rad | liten |
+
+Väntar på Carls ja. Ersätter frågan om två bänkskivor på [[board-snapped-to-wall-lands-in-cabinets-2026-12-06]] och
+"samma landning i planens drag" där. Hör ihop med [[view-parity-plan-wall-3d-2026-11-30]] (verktygen) och
+[[worktop-exceptions-not-free-object]].
+
+---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06
 status: todo
 priority: P1
