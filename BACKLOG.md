@@ -13,6 +13,166 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: import-units-on-legs-carry-worktop-2026-12-07
+status: todo
+priority: P1
+tags: [floorplanner, kok, import, bugfix, pelare-basal]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## Importerade underskåp på ben får ingen bänkskiva
+
+Carl 7 dec (skärmbild: en lös skiva på skåpen, diskhon som en platta): bänkskivan kom inte med raden.
+- **Påstående:** skåp som importen ställer på ben räknas inte som underskåp, så raden får ingen bänkskiva och
+  diskhon inget urtag.
+- **Motbevisförsök:** `elevation/worktops.ts` `isBaseUnit` kräver `bottomMM <= 50`. Carls kök i databasen (projekt
+  `e981b297`, 7 dec): fem underskåp med `elevationBottom: 80` ur `Furusundsgatan 14-Kitchen.pdf` (benen som de är
+  ritade). Alla fem faller, och Carl har lagt en lös skiva (`custom_box`, 2 017 mm) för hand. Inget annat kort fanns.
+- **Action:** importen ställer underskåpen på golvet med ben (`plinthMM` 0, legs) i stället för att lyfta lådan 80 mm,
+  så som ett skåp ritat för hand står. Gamla ritningar: en rättelse i "Se över ritningen", ett tryck.
+- **Goal:** en importerad köksrad får sin bänkskiva, sina urtag och sin kaplista utan att något läggs till för hand.
+- **Evidence:** sett i Carls data och koden ovan.
+- **Measure:** Jossis köksblad importeras på nytt: en skiva över raden, urtag för hon, kaplistan har tre bitar.
+- **Plan B:** går benen inte att skilja från en avsiktligt lyft rad: höj gränsen till sockelhöjden (150 mm) i
+  `isBaseUnit` och mät att inga vägghängda skåp kommer med.
+
+---
+id: furusund-kitchen-drawing-matches-sheets-2026-12-07
+status: todo
+priority: P2
+tags: [floorplanner, kok, carl-request, vantar-pa-carl]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## Carls kök stämmer med köksbladet, bänkskiveritningen och IKEA-listan
+
+Carl 7 dec: "jämföra alla ritningar du hittar på mitt kök i furusundsgatan 14 med hur planritningen ser ut".
+Underlag: `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/Ritningar/` (`Furusundsgatan 14-Kitchen.pdf`,
+`Bänkskiva.pdf`), `Renovering/Leverantörer/Ikea/IKEA Komplett Inköpslista.pdf`, fotot `Efterprojekt/Efter/kok.jpg`.
+
+| Del | Underlaget | Planen 7 dec |
+|---|---|---|
+| Lådskåp vänster | 800 | sparat 600 (importerat som 800) |
+| Spis | Smeg fristående 600 | "Underskåp" 600 |
+| Diskmaskin | 600 | "Underskåp" 600 |
+| Diskhoskåp | 800 | 800 med Diskho, stämmer |
+| Överskåp | 5 kolumner: 80 · 60 (fläkt) · 80 · 80 · 40, var och en 80 hög + 40 hög | 8 skåp, 1 200 höga, en lucka var |
+| Bänkskiva | 830 + 2 000 (ho) + 1 100 (låga väggen), 620 djup, 20 tjock | en lös skiva 2 017 × 600 |
+| Stänkskivor | 3 430 × 150 + 2 × 620 × 150 | saknas |
+
+- **Action:** rätta ritningen på Carls ja: underskåpen på golvet med ben, vänstra skåpet 800, spis och diskmaskin som
+  vitvaror, överskåpen som fem stommar med två våningar (två 40-luckor på en 80-stomme via Anpassa raderna),
+  bänkskivan och stänkskivorna enligt bladet. Den ensamma 40:ans plats (vid kylen) är läst ur fotot, säg det.
+- **Goal:** Carls ritning är facit för hans kök: väggvy, 3D och kaplista visar det som står där.
+- **Evidence:** sett, underlagen ovan jämförda 7 dec.
+- **Measure:** kaplistan ur appen = `Bänkskiva.pdf` mått för mått; väggvyn har samma lucklinjer som AA på köksbladet.
+- **Plan B:** går det inte att rita något av detta för hand blir det ett eget fel-kort, inte en specialväg.
+- Väntar på: `import-units-on-legs-carry-worktop-2026-12-07` (annars kommer bänkskivan inte med) och Carls ja
+  (ändrar hans riktiga ritning; säkerhetskopia finns i `Renovering/Ritningar/backup-ritning-2026-12-07/`).
+
+---
+id: toolbar-search-everything-2026-12-07
+status: todo
+priority: P2
+tags: [floorplanner, pelare-basal, carl-request]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## En sökning över allt verktygsraden kan skapa
+
+Carl 7 dec (skärmbild: Öppnings-menyn i verktygsraden): "en sök för alla sorters tool bar meny objekt vore bra".
+Samma kväll frågade han efter radiatorer, som redan finns: de heter "Element" och ligger under värme.
+- **Action:** en sökruta (och ⌘K i planeraren) som söker i verktyg, öppningar, objekt och former. En träff tar fram
+  verktyget eller börjar ställa ut saken direkt. Objektens sökord finns redan (`objectLibrary/librarySearch.ts`).
+- **Goal:** det man vill rita hittas på namnet man själv använder, utan att veta vilken meny det bor i.
+- **Evidence:** sett: radiatorn finns (`definitions/heating.ts`, sökord "radiator") men Carl hittade den inte.
+- **Measure:** en blind provare hittar element, nisch och skjutdörr på första försöket.
+- **Plan B:** hittar provaren ändå inte: lägg till de ord provaren skrev som sökord, bygg inget mer.
+
+---
+id: 3d-cursor-shows-move-or-orbit-2026-12-07
+status: todo
+priority: P2
+tags: [floorplanner, 3d, pelare-basal, carl-request]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## I 3D visar pekaren om ett drag flyttar saken eller vrider vyn
+
+Carl 7 dec (skärmbild: Öppen spis markerad i 3D): "borde jag kunna hålla ned någon knapp eller klicka på en flytta
+ikon på placerade objekt, för att enbart flytta dom med musen och inte vrida på min perspektiv vy?"
+- **Kodläst:** sedan `object-move-too-easy-3d-2026-11-26` flyttar ett drag bara det som redan är markerat; ett drag på
+  något omarkerat vrider vyn (`3d/hooks/useObjectDrag.ts`, `controls/CameraControls.tsx`). Inget i pekaren säger vilket.
+- **Först:** prova Carls fall. Vrids vyn när draget börjar på den MARKERADE spisen är det ett fel: laga det först.
+- **Action:** pekaren är en hand (grab) över det markerade och ett vridtecken över allt annat. Ingen ny tangent, ingen
+  flyttikon.
+- **Goal:** man ser före draget vad som kommer att hända, och slutar vrida vyn av misstag.
+- **Evidence:** Carls fråga; min bedömning att pekaren räcker.
+- **Measure:** Carl flyttar fem saker i 3D utan att vyn vrids.
+- **Plan B:** vrids vyn ändå: en handpil vid det markerade (som lyftpilen) som bara flyttar.
+
+---
+id: copy-look-between-objects-2026-12-07
+status: todo
+priority: P2
+tags: [floorplanner, 3d, pelare-basal, pelare-visuell, carl-request]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## Kopiera utseende från en sak till en annan
+
+Carl 7 dec: "hur jag i 3D-läge snabbt kan kopiera ett ytlager/material/färg till annat likvärdigt objekt?"
+Finns inte i dag, i någon vy.
+- **Action:** två rader i menyn vid saken, samma i plan, väggvy och 3D: "Kopiera utseende" och "Klistra in utseende"
+  (kulör, material, front, handtag). Plus "Samma utseende på alla likadana" (alla överskåp i rummet, alla väggar i
+  rummet), som säger hur många som ändras, ett Ångra.
+- **Goal:** ett kök eller ett rum får samma kulör på alla delar med två klick.
+- **Evidence:** Carls fråga; vanligt i referensprogrammen (min bedömning, inte kontrollerat).
+- **Measure:** Carl byter kulör på alla överskåp i köket på under 10 sekunder.
+- **Plan B:** används bara den ena vägen efter två veckor: ta bort den andra.
+
+---
+id: object-too-big-for-wall-2026-12-07
+status: todo
+priority: P3
+tags: [floorplanner, 3d, pelare-smart, carl-request]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## En sak som är större än väggen säger det
+
+Carl 7 dec (skärmbild: spegeln bredare än badrumsväggen): "borde dessa anpassa sig? eller en knapp som auto croppar
+så att objekt får plats?"
+- **Dom (min bedömning):** programmet krymper aldrig en sak av sig själv. En spegel på 1 200 som tyst blir 870 ljuger
+  om vad som köpts (domen 1 dec: det som ligger utanför toleransen är en avsikt).
+- **Action:** när en sak ställs ut eller dras på en vägg den inte ryms på säger raden det ("Spegeln är 330 mm bredare
+  än väggen") med valet "Passa in på väggen" (ändrar måttet, ett Ångra). Står den kvar blir den en rad i "Se över
+  ritningen". Går genom placeringsregeln (`one-placement-rule-all-views-2026-12-07`), ingen egen kontroll per vy.
+- **Goal:** ingen ritning har en sak som går ut genom väggen utan att någon valt det.
+- **Measure:** Carls badrum: spegeln flaggas, ett tryck och den ryms.
+- **Plan B:** vill Carl ändå ha det automatiskt: krymp bara när saken ställs ut, aldrig senare.
+
+---
+id: electrical-panel-circuits-2026-12-07
+status: todo
+priority: P3
+tags: [floorplanner, el, pelare-smart, carl-request]
+created: 2026-12-07
+updated: 2026-12-07
+---
+## Elcentral med grupper och säkringar, kopplad till uttag och lampor
+
+Carl 7 dec: "Elskåp, kanske med detaljerad elinfo, så jag kan tracka i min plan vilka proppar, säkringar som hör till
+vilken del, så kan dessa matchas med elritningen också?" Finns inte i dag (inget objekt, ingen grupplista).
+- **Action, steg 1:** objektet Elcentral (på väggen) med en grupplista i detaljerna: nummer, säkring (A), jordfel,
+  vad gruppen matar. **Steg 2:** varje uttag, lampa och vitvara får en grupp; ett klick på gruppen tänder dess saker i
+  ritningen, och Mängder räknar per grupp.
+- **Goal:** Carl svarar "vilken säkring går till köket" ur ritningen, och stämmer av mot elritningen rad för rad.
+- **Evidence:** Carls fråga. Elritningen för Furusundsgatan finns inte i underlaget jag hittade 7 dec; be om den.
+- **Measure:** Carls elcentral inlagd och kontrollerad mot elritningen.
+- **Plan B:** stanna efter steg 1 om grupperna inte används på riktigt.
+
+---
 id: one-placement-rule-all-views-2026-12-07
 status: todo
 priority: P1
@@ -705,6 +865,17 @@ geometrikontroller · K5 vatten/avlopp/imkanal + koppling + installationsblad (c
 kökets lista (canvas) · K8 "Ställ upp ett kök" (canvas, ui-proffs, copywriter) · K9 rekommendationer med källa.
 Utan kod: Cowork-brief som provar IKEA:s planerare för hand, köket in i förväntningslistan, två frågor till köksfirmorna.
 Hoppas över: inredning i skåp, priskatalog, artikelnummer, designkod, bokad kontroll, skanning, fotoreal.
+
+### Fynd 2026-12-07 (Carls kök, Furusundsgatan 14): diskho och blandare i 3D (hör till K6)
+Carl 7 dec (skärmbild: diskhon som en grå platta på skåpet): "hur skapar jag i 3D en disko i en köksbänk, samt placerar
+ut tillhörande kran, ska den komma med automatiskt i diskhon?"
+- **Kodläst:** plan och väggvy ritar ho och blandare (`grammar/rules.ts` `case 'sink'`), kaplistan ger blandarhålet
+  (`export/cutListView.ts`). 3D ritar diskhon som en slät låda: ingen ho nersänkt i skivan, ingen blandare.
+- **Beslut i domen står:** blandaren följer med diskhon (ingen egen sak att ställa ut), som i kaplistan.
+- **Action:** 3D ritar hon nersänkt i bänkskivans urtag och blandaren på hålet bakom, ur samma `cutouts` som
+  `sceneWorktops.ts` redan räknar.
+- **Measure:** Carls diskho ser ut som på fotot i 3D, utan att något ställs ut för hand.
+- Hänger på `import-units-on-legs-carry-worktop-2026-12-07`: utan radens bänkskiva finns inget urtag att rita i.
 
 ---
 id: cabinet-front-first-and-ready-kinds-2026-12-03
