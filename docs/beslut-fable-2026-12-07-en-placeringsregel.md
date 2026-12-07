@@ -13,7 +13,7 @@
 - **Plan B:** skiljer resultaten sig fortfarande efter steg P1 till P3: sluta flytta kod och skriv i stället paritetstestet
   (P5) först, så att varje skillnad blir en röd rad att laga en i taget.
 
-Väntar på Carls ja.
+Carl: kör (7 dec).
 
 ## Vad som är fel i dag
 

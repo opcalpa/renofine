@@ -3,21 +3,30 @@
  * att målet är osynligt"): a thin blue pane on the face it snapped to, gone when it is let go. Units mm, y up.
  */
 import { DoubleSide } from 'three';
-import { Line } from '@react-three/drei';
+import { Html, Line } from '@react-three/drei';
 import { create } from 'zustand';
 import type { SnapFace } from '../../editor/objects/objectSnap';
 import { worldPerMm } from '../../editor/core/units';
 
-export const useSnapFaces3D = create<{ faces: SnapFace[]; set: (faces: SnapFace[]) => void }>((set) => ({
+/** What a dragged thing stopped against, said at its top (dom 7 dec rule 5): scene mm, y up. */
+export interface StopLabel3D {
+  text: string;
+  at: [number, number, number];
+}
+
+export const useSnapFaces3D = create<{ faces: SnapFace[]; stop: StopLabel3D | null; set: (faces: SnapFace[]) => void; setStop: (stop: StopLabel3D | null) => void }>((set) => ({
   faces: [],
+  stop: null,
   set: (faces) => set((st) => (st.faces.length === 0 && faces.length === 0 ? st : { faces })),
+  setStop: (stop) => set((st) => (st.stop === null && stop === null ? st : st.stop && stop && st.stop.text === stop.text && st.stop.at.every((v, i) => v === stop.at[i]) ? st : { stop })),
 }));
 
 const BLUE = '#2563eb';
 
 export function SnapFaces3D() {
   const faces = useSnapFaces3D((s) => s.faces);
-  if (!faces.length) return null;
+  const stop = useSnapFaces3D((s) => s.stop);
+  if (!faces.length && !stop) return null;
   const ppm = worldPerMm();
   return (
     <>
@@ -43,6 +52,13 @@ export function SnapFaces3D() {
           </group>
         );
       })}
+      {stop && (
+        <Html position={stop.at} zIndexRange={[15, 5]}>
+          <div data-testid="3d-stop-label" className="pointer-events-none -translate-x-1/2 -translate-y-full whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 text-gray-900">
+            {stop.text}
+          </div>
+        </Html>
+      )}
     </>
   );
 }

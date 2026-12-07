@@ -34,7 +34,7 @@ import {
   gripPoints,
   reachOf,
   spanFromReach,
-  spanToNeighbour,
+  neighbourStop,
   stepMM,
   LIFT_STEP_MM,
   type GripBox,
@@ -42,6 +42,7 @@ import {
 } from '../utils/objectGrips';
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
 import { clearanceOthers, clearBoxOf, landBottom, LAND_SNAP_MM, stopVertical } from '../../editor/objects/objectClearance';
+import { stoppedAgainstLabel } from '../../editor/objects/settleMove';
 import { liesOnFloor } from '../../editor/objects/objectModel';
 import { alignedBottom, boardsBeside } from '../../editor/objects/boardSnap';
 
@@ -51,7 +52,7 @@ const EDGE_SNAP_MM = 60;
 const BESIDE_MM = 150;
 
 /** What the grip reads while it is dragged: the measure it changes, mm. */
-export type ResizeReadout = (edge: GripEdge | null, mm: number) => void;
+export type ResizeReadout = (edge: GripEdge | null, mm: number, stop?: string) => void;
 
 function wallDir(rel: NonNullable<FloorMapShape['wallRelative']>, shapes: FloorMapShape[]): { x: number; y: number } | null {
   const wall = shapes.find((s) => s.id === rel.wallId && s.type === 'wall');
@@ -70,7 +71,7 @@ function sideUpdates(
   free: boolean,
   shapes: FloorMapShape[],
   others: GripBox[]
-): { updates: Partial<FloorMapShape> | null; mm: number } {
+): { updates: Partial<FloorMapShape> | null; mm: number; stoppedBy?: string } {
   const raw = spanFromReach(box, edge, reach);
   const { min, step } = gripLimits(shape);
   const stepped = stepMM(raw, free, min, step);
@@ -91,13 +92,19 @@ function sideUpdates(
       );
       return { updates: objectSizeUpdates(shape, { width }, shapes, { along: movesEnd ? 'start' : 'end' }), mm: width };
     }
-    const width = stopAtNeighbour(raw, stepped, spanToNeighbour(box, edge, others), free, min);
-    return { updates: objectSizeUpdates(shape, { width }, shapes, freeAnchor(box, edge, width)), mm: width };
+    const stop = neighbourStop(box, edge, others);
+    const width = stopAtNeighbour(raw, stepped, stop.room, free, min);
+    return { updates: objectSizeUpdates(shape, { width }, shapes, freeAnchor(box, edge, width)), mm: width, stoppedBy: stoppedAt(raw, width, stop) };
   }
   // Depth: against a wall the back stays on it (objectSizeUpdates keeps it), free the opposite face stays.
-  const room = rel ? Infinity : spanToNeighbour(box, edge, others);
-  const depth = stopAtNeighbour(raw, stepped, room, free, min);
-  return { updates: objectSizeUpdates(shape, { depth }, shapes, rel ? {} : freeAnchor(box, edge, depth)), mm: depth };
+  const stop = rel ? { room: Infinity } : neighbourStop(box, edge, others);
+  const depth = stopAtNeighbour(raw, stepped, stop.room, free, min);
+  return { updates: objectSizeUpdates(shape, { depth }, shapes, rel ? {} : freeAnchor(box, edge, depth)), mm: depth, stoppedBy: stoppedAt(raw, depth, stop) };
+}
+
+/** The neighbour named when the hand reached past it and the side stays at it (dom 7 dec rule 5). */
+function stoppedAt(raw: number, span: number, stop: { room: number; id?: string }): string | undefined {
+  return stop.id && Number.isFinite(stop.room) && span >= Math.round(stop.room) && raw > stop.room ? stop.id : undefined;
 }
 
 /** Free in the room: the side goes flush to the neighbour when it comes this close, and never past it. */
@@ -208,7 +215,7 @@ export function useObjectResize() {
         const current = useFloorMapStore.getState().shapes.find((s) => s.id === targetId);
         if (!p || !current) return;
         const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
-        let result: { updates: Partial<FloorMapShape> | null; mm: number };
+        let result: { updates: Partial<FloorMapShape> | null; mm: number; stoppedBy?: string };
         if (edge === 'top') {
           const top = p.y + grabOffset;
           const lim = gripLimits(current);
@@ -240,7 +247,7 @@ export function useObjectResize() {
           result = sideUpdates({ ...current, wallRelative: stored.wallRelative }, box, edge, reach, free, shapes, others);
         }
         if (result.updates) execute('shape.update', { id: targetId, updates: result.updates });
-        readout(edge, result.mm);
+        readout(edge, result.mm, result.stoppedBy ? stoppedAgainstLabel(result.stoppedBy, shapes) : undefined);
       };
       const onUp = (ev: PointerEvent) => {
         if (ev.pointerId !== pointerId) return;

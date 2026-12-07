@@ -29,20 +29,18 @@ import { objectHostOf } from '../../editor/objects/objectHost';
 import { execute } from '../../editor/core/commands';
 import { mmToWorld, worldPerMm } from '../../editor/core/units';
 import {
-  getObjectDef,
   isUnifiedObjectShape,
   objectPlacement,
-  trySnapObjectToWall,
   wallEndInsetsMM,
   worldFromWallRelative,
 } from '../../editor/objects/objectModel';
-import { snapAlongWall, snapFreeObject } from '../../editor/objects/objectSnap';
+import { snapAlongWall } from '../../editor/objects/objectSnap';
 import { boardFitUpdates } from '../../editor/objects/boardSnap';
 import { startShelfLift } from './shelfLift';
-import { objectSize, objectSizeUpdates } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
-import { clearBoxOf, clearanceOthers, keepClear, restOnTop } from '../../editor/objects/objectClearance';
+import { clearBoxOf } from '../../editor/objects/objectClearance';
+import { applySettled, settleMove, stoppedAgainstLabel } from '../../editor/objects/settleMove';
 import { useSnapFaces3D } from '../scene/SnapFaces3D';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
@@ -69,56 +67,35 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
   return wall && wallFrame(wall) ? { rel, wall } : null;
 }
 
-/** Along the wall over the base units it lands on them, never inside (board-snapped-to-wall-lands-in-cabinets 6 dec). */
-function restOnWhatIsUnder(id: string, skip: ReadonlySet<string>): void {
-  const shapes = useFloorMapStore.getState().shapes;
-  const moved = shapes.find((s) => s.id === id);
-  const box = moved ? clearBoxOf(moved) : null;
-  if (!moved || !box) return;
-  const bottom = Math.round(restOnTop(box, clearanceOthers(moved, sceneShapes(shapes), skip)));
-  if (bottom === Math.round(box.bottom)) return;
-  const updates = objectSizeUpdates(moved, { bottom }, shapes);
-  if (updates) execute('shape.update', { id, updates });
-}
-
-/** One step of a standing object's drag: the plan's wall magnet and edge snap. */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, skip: ReadonlySet<string>, hand?: { x: number; y: number }): boolean {
+/** One step of a standing object's drag: the placement rule every view uses (dom 7 dec). */
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, skip: ReadonlySet<string>, hand?: { x: number; y: number }): boolean {
   const store = useFloorMapStore.getState();
   const seen = sceneShapes(store.shapes);
-  const def = getObjectDef(shape);
-  if (!def) return attached;
-  const size = objectSize(shape);
-  const snapped = def.wallBehavior.attachesToWall
-    ? trySnapObjectToWall(
-        def,
-        target,
-        seen,
-        store.currentPlanId,
-        mmToWorld(attached ? RELEASE_MM : CAPTURE_MM),
-        shape.wallRelative,
-        size ? { width: size.width, depth: size.depth ?? def.dimensions.depth, height: size.height, bottom: size.bottom } : undefined
-      )
-    : null;
-  if (snapped) {
-    let { wallRelative, center, rotation } = snapped;
-    const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, seen, EDGE_SNAP_MM);
-    const wall = seen.find((s) => s.id === wallRelative.wallId);
-    if (start !== wallRelative.distanceFromWallStart && wall) {
-      wallRelative = { ...wallRelative, distanceFromWallStart: start };
-      const placed = worldFromWallRelative(wallRelative, wall);
-      if (placed) ({ center, rotation } = placed);
-    }
-    useSnapFaces3D.getState().set([]);
-    execute('object.moveTo', { id: shape.id, center, rotation, wallRelative });
-    if (!free) restOnWhatIsUnder(shape.id, skip);
-    return true;
-  }
-  const snap = free ? null : snapFreeObject(shape, target, seen, store.currentPlanId, mmToWorld(EDGE_SNAP_MM), hand);
+  const settled = settleMove({
+    shape,
+    target,
+    shapes: seen,
+    planId: store.currentPlanId,
+    attached,
+    free,
+    noWall,
+    skip,
+    hand,
+    reach: { capture: mmToWorld(CAPTURE_MM), release: mmToWorld(RELEASE_MM), edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM },
+  });
   // The face it will lie against lights up while the hand is down (domen 1 dec).
-  useSnapFaces3D.getState().set(snap?.faces ?? []);
-  const at = snap ? snap.center : target;
-  execute('object.moveTo', { id: shape.id, center: free ? at : keepClear(shape, at, seen, skip), rotation: shape.rotation ?? 0, wallRelative: null });
-  return false;
+  useSnapFaces3D.getState().set(settled.faces);
+  applySettled(shape.id, settled);
+  const faces = useSnapFaces3D.getState();
+  const moved = settled.stoppedBy ? useFloorMapStore.getState().shapes.find((s) => s.id === shape.id) : undefined;
+  const box = moved ? clearBoxOf(moved) : null;
+  const ppm = worldPerMm();
+  faces.setStop(
+    box && settled.stoppedBy
+      ? { text: stoppedAgainstLabel(settled.stoppedBy, seen), at: [(box.minX + box.maxX) / 2 / ppm, box.top, (box.minY + box.maxY) / 2 / ppm] }
+      : null
+  );
+  return settled.attached;
 }
 
 /** One step of a hung object's drag: along its wall, between the corner faces. */
@@ -238,7 +215,7 @@ export function useObjectDrag(readOnly: boolean) {
           const moved = lastTarget ? { x: target.x - lastTarget.x, y: target.y - lastTarget.y } : undefined;
           if (moved && Math.hypot(moved.x, moved.y) > 0.01) hand = moved;
           lastTarget = target;
-          attached = moveStanding(current, target, attached, free, new Set(group.map((g) => g.id)), hand);
+          attached = moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, new Set(group.map((g) => g.id)), hand);
         }
         if (group.length) {
           const state = useFloorMapStore.getState();
@@ -257,6 +234,7 @@ export function useObjectDrag(readOnly: boolean) {
         window.removeEventListener('pointercancel', onUp);
         sceneGesture.objectDragging = false;
         useSnapFaces3D.getState().set([]);
+        useSnapFaces3D.getState().setStop(null);
         if (started) {
           // A board let go between two boards fills the gap (a shelf between its gables).
           const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;

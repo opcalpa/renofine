@@ -12,10 +12,10 @@ import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
 import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
 import { boardFitUpdates } from '../objects/boardSnap';
-import { keepClear } from '../objects/objectClearance';
 import { hasTypedSize } from '../ObjectSizeFields';
 import { onSizeLabel } from '../objects/sizeLabel';
-import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
+import { settleMove, applySettled, stoppedAgainstLabel } from '../objects/settleMove';
+import { alongWallGuides, snapFreeEdge, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
@@ -28,9 +28,7 @@ import {
   getObjectDef,
   isUnifiedObjectShape,
   objectPlacement,
-  trySnapObjectToWall,
   wallHalfThicknessMM,
-  worldFromWallRelative,
 } from '../objects/objectModel';
 import { Point, useEditorUiStore } from '../state/uiStore';
 import { fixRoomGap } from '../roomGapFix';
@@ -516,50 +514,29 @@ export class SelectTool extends BaseTool {
     const captureMargin = Math.max(20 / zoom, mmToWorld(150));
     const releaseMargin = captureMargin + 15 / zoom;
 
-    const size = objectSize(shape);
-    // The magnet's object switch (or Cmd) frees the edges; hanging on a wall stays.
+    // The magnet's object switch (or Cmd) frees the edges; Cmd also lets go of the wall.
     const objFree = e.metaOrCtrl || !store.projectSettings.objectSnapEnabled;
-    let snapped: ReturnType<typeof trySnapObjectToWall> = null;
-    if (!e.metaOrCtrl && def.wallBehavior.attachesToWall) {
-      snapped = trySnapObjectToWall(
-        def,
-        target,
-        store.shapes,
-        store.currentPlanId,
-        this.drag.attached ? releaseMargin : captureMargin,
-        shape.wallRelative,
-        size ? { width: size.width, depth: size.depth ?? def.dimensions.depth, height: size.height, bottom: size.bottom } : undefined
-      );
-    }
-
-    if (snapped) {
-      let { wallRelative, center, rotation } = snapped;
-      const start = objFree
-        ? wallRelative.distanceFromWallStart
-        : snapAlongWall(shape.id, wallRelative, store.shapes, Math.max(edgeSnapWorld / worldPerMm(), ALONG_WALL_SNAP_MIN_MM));
-      const wall = store.shapes.find((s) => s.id === wallRelative.wallId);
-      if (start !== wallRelative.distanceFromWallStart && wall) {
-        wallRelative = { ...wallRelative, distanceFromWallStart: start };
-        const placed = worldFromWallRelative(wallRelative, wall);
-        if (placed) ({ center, rotation } = placed);
-      }
-      execute('object.moveTo', { id: shape.id, center, rotation, wallRelative });
-      ui.setSnapFeedback([], objFree ? [] : alongWallGuides(shape.id, wallRelative, useFloorMapStore.getState().shapes));
-      this.drag = { ...this.drag, attached: true };
-    } else {
-      const free = objFree
-        ? { center: target, guides: [] }
-        : snapFreeObject(shape, target, store.shapes, store.currentPlanId, edgeSnapWorld);
-      execute('object.moveTo', {
-        id: shape.id,
-        // Never into what stands there, walls included (Carl 1 dec: "krocka mot andra utplacerade objekt, skåp, väggar").
-        center: objFree ? free.center : keepClear(shape, free.center, store.shapes),
-        rotation: shape.rotation ?? 0,
-        wallRelative: null,
-      });
-      ui.setSnapFeedback([], free.guides);
-      this.drag = { ...this.drag, attached: false };
-    }
+    // One rule in every view (dom 7 dec): the wall, the neighbour, never into anything, rest on what is under it.
+    const settled = settleMove({
+      shape,
+      target,
+      shapes: store.shapes,
+      planId: store.currentPlanId,
+      attached: this.drag.attached,
+      free: objFree,
+      noWall: e.metaOrCtrl,
+      reach: {
+        capture: captureMargin,
+        release: releaseMargin,
+        edge: edgeSnapWorld,
+        alongMm: Math.max(edgeSnapWorld / worldPerMm(), ALONG_WALL_SNAP_MIN_MM),
+      },
+    });
+    applySettled(shape.id, settled);
+    const guides = settled.wallRelative && !objFree ? alongWallGuides(shape.id, settled.wallRelative, useFloorMapStore.getState().shapes) : settled.guides;
+    ui.setSnapFeedback([], guides);
+    ui.setDraft([], settled.stoppedBy ? e.world : null, settled.stoppedBy ? stoppedAgainstLabel(settled.stoppedBy, store.shapes) : null);
+    this.drag = { ...this.drag, attached: settled.attached };
   }
 
   /**

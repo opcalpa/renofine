@@ -3535,6 +3535,10 @@
       "gapTitle": "Rummets innermått hit. Klicka och skriv ett mått, så flyttas väggen.",
       "title": "Dra för att flytta väggen rakt ut. Väggarna den möter följer med.",
       "endTitle": "Dra för att göra väggen längre eller kortare här"
+    },
+    "stop": {
+      "against": "Stannar mot {{name}}",
+      "wall": "väggen"
     }
   },
   "canvas": {

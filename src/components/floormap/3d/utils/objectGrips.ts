@@ -31,6 +31,8 @@ export interface GripBox {
   bottom: number;
   /** Plan rotation in degrees (canvas convention). */
   rotationDeg: number;
+  /** The object it is, when a stop should name it. */
+  id?: string;
 }
 
 export interface Grip {
@@ -156,6 +158,11 @@ const TOUCH_MM = 1;
  * already overlaps does not stop it. Infinity when nothing is in the way.
  */
 export function spanToNeighbour(box: GripBox, edge: GripEdge, others: GripBox[]): number {
+  return neighbourStop(box, edge, others).room;
+}
+
+/** `spanToNeighbour` and which neighbour sets it: what the readout names when the side stops there. */
+export function neighbourStop(box: GripBox, edge: GripEdge, others: GripBox[]): { room: number; id?: string } {
   const axes = objectAxes(box.rotationDeg);
   const along = isWidth(edge) ? axes.x : axes.z;
   const across = isWidth(edge) ? axes.z : axes.x;
@@ -163,6 +170,7 @@ export function spanToNeighbour(box: GripBox, edge: GripEdge, others: GripBox[])
   const halfAcross = (isWidth(edge) ? box.depth : box.width) / 2;
   const sign = sideSign(edge);
   let room = Infinity;
+  let id: string | undefined;
   for (const o of others) {
     if (o.bottom >= box.bottom + box.height - TOUCH_MM || o.bottom + o.height <= box.bottom + TOUCH_MM) continue;
     const oa = objectAxes(o.rotationDeg);
@@ -177,9 +185,12 @@ export function spanToNeighbour(box: GripBox, edge: GripEdge, others: GripBox[])
     }
     if (hi <= -halfAcross + TOUCH_MM || lo >= halfAcross - TOUCH_MM) continue;
     if (near < half - TOUCH_MM) continue;
-    room = Math.min(room, near + half);
+    if (near + half < room) {
+      room = near + half;
+      id = o.id;
+    }
   }
-  return room;
+  return { room, id };
 }
 
 /**

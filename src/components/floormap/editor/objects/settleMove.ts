@@ -1,0 +1,173 @@
+/**
+ * Where a moved object ends up, the same in every view (dom 7 dec, docs/beslut-fable-2026-12-07-en-placeringsregel.md):
+ * the view says where the hand is, this says where the thing goes. Fixed order: the wall, the neighbour, never into
+ * anything, rest on what is under it, and say what it stopped against. The reaches are the view's (pixels in the plan,
+ * millimetres in 3D); the result is not.
+ *
+ * Pure: shapes in, a placement out. The caller executes it with `applySettled`.
+ */
+import type { FloorMapShape } from '../../types';
+import { getObjectDef, objectPlacement, trySnapObjectToWall, worldFromWallRelative } from './objectModel';
+import { snapAlongWall, snapFreeObject, type SnapFace } from './objectSnap';
+import type { SnapGuideLine } from '../state/uiStore';
+import { objectSize, objectSizeUpdates } from './objectSize';
+import { clearBoxOf, clearShift, clearanceOthersWithIds, obstaclesWithIds, restOnTop, type ClearBox } from './objectClearance';
+import { flatOnWall } from './objectSnap';
+import { execute } from '../core/commands';
+import { useFloorMapStore } from '../../store';
+import i18n from '@/i18n/config';
+import { objectLabel } from '../layersTree/homeTree';
+
+type Point = { x: number; y: number };
+type WallRel = NonNullable<FloorMapShape['wallRelative']>;
+
+export interface MoveReach {
+  /** How near the wall the object must come to catch it, and how far to let go (world units). */
+  capture: number;
+  release: number;
+  /** Edge snap for free objects (world units). */
+  edge: number;
+  /** Edge snap along a wall (mm). */
+  alongMm: number;
+}
+
+export interface MoveIntent {
+  shape: FloorMapShape;
+  /** Where the hand puts the object's centre (world units). */
+  target: Point;
+  /** What the view shows (an isolated piece of furniture hides the rest from snap and clash too). */
+  shapes: FloorMapShape[];
+  planId: string | null;
+  /** On a wall before this step (the release reach applies). */
+  attached: boolean;
+  /** Cmd/Ctrl or the magnet off: no edge snap, no clash, no rest. */
+  free: boolean;
+  /** Cmd/Ctrl: it does not catch a wall either. */
+  noWall?: boolean;
+  reach: MoveReach;
+  /** Moving along with it (the rest of a selection). */
+  skip?: ReadonlySet<string>;
+  /** The way the hand went since the last step: snaps pull that way, never back. */
+  hand?: Point;
+}
+
+export interface Settled {
+  center: Point;
+  rotation: number;
+  wallRelative: WallRel | null;
+  /** The underside it comes to rest at (mm), when that differs from where it was. */
+  bottom?: number;
+  attached: boolean;
+  /** The view's snap feedback: guide lines (plan) and lit faces (3D). */
+  guides: SnapGuideLine[];
+  faces: SnapFace[];
+  /** What it stopped against instead of going in: an object id, or 'wall'. */
+  stoppedBy?: string;
+}
+
+/** The object's box with its centre moved to `center` (same turn) and its underside at `bottom`. */
+function boxAt(shape: FloorMapShape, center: Point, bottom?: number): ClearBox | null {
+  const box = clearBoxOf(shape);
+  if (!box) return null;
+  const was = objectPlacement(shape).center;
+  const dx = center.x - was.x;
+  const dy = center.y - was.y;
+  const lift = bottom === undefined ? 0 : bottom - box.bottom;
+  return { minX: box.minX + dx, maxX: box.maxX + dx, minY: box.minY + dy, maxY: box.maxY + dy, bottom: box.bottom + lift, top: box.top + lift };
+}
+
+/** The same object placed at `center`, `rotation`: what the box of a turned object is read from. */
+function placedAt(shape: FloorMapShape, center: Point, rotation: number): FloorMapShape {
+  return { ...shape, rotation, metadata: { ...shape.metadata, placementX: center.x, placementY: center.y, rotation } };
+}
+
+/** Rule 4: sunk at most 60 mm into what is under it, it lies on top. */
+function restBottom(shape: FloorMapShape, center: Point, rotation: number, shapes: FloorMapShape[], skip: ReadonlySet<string>): number | undefined {
+  const placed = placedAt(shape, center, rotation);
+  const box = clearBoxOf(placed);
+  if (!box) return undefined;
+  const others = clearanceOthersWithIds(placed, shapes, skip).map((o) => o.box);
+  const bottom = Math.round(restOnTop(box, others));
+  return bottom === Math.round(box.bottom) ? undefined : bottom;
+}
+
+export function settleMove(i: MoveIntent): Settled {
+  const { shape, target, shapes, planId, free, reach } = i;
+  const skip = i.skip ?? new Set<string>();
+  const rotation = objectPlacement(shape).rotation;
+  const def = getObjectDef(shape);
+  const size = objectSize(shape);
+
+  // 1. The wall: what belongs against a wall catches it within reach.
+  const snapped = def?.wallBehavior.attachesToWall && !i.noWall
+    ? trySnapObjectToWall(
+        def,
+        target,
+        shapes,
+        planId,
+        i.attached ? reach.release : reach.capture,
+        shape.wallRelative,
+        size ? { width: size.width, depth: size.depth ?? def.dimensions.depth, height: size.height, bottom: size.bottom } : undefined
+      )
+    : null;
+  if (snapped) {
+    let { wallRelative, center, rotation: turned } = snapped;
+    // 2. The neighbour along the wall.
+    const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, shapes, reach.alongMm);
+    const wall = shapes.find((s) => s.id === wallRelative.wallId);
+    if (start !== wallRelative.distanceFromWallStart && wall) {
+      wallRelative = { ...wallRelative, distanceFromWallStart: start };
+      const placed = worldFromWallRelative(wallRelative, wall);
+      if (placed) ({ center, rotation: turned } = placed);
+    }
+    // 4. Rest on what is under it (a board along the wall over the base units).
+    const bottom = free ? undefined : restBottom(shape, center, turned, shapes, skip);
+    return { center, rotation: turned, wallRelative, bottom, attached: true, guides: [], faces: [] };
+  }
+
+  // 2. The neighbour, free in the room.
+  const snap = free ? null : snapFreeObject(shape, target, shapes, planId, reach.edge, i.hand);
+  const at = snap ? snap.center : target;
+  if (free) return { center: at, rotation, wallRelative: null, attached: false, guides: [], faces: [] };
+  // 4 before 3: what has sunk a little into what is under it rises onto it, and is then clear of it.
+  const bottom = restBottom(shape, at, rotation, shapes, skip);
+  // 3. Never into anything, walls included; it stops at the face it came from.
+  const { center, stoppedBy } = keepClearAt(shape, at, bottom, shapes, skip);
+  return { center, rotation, wallRelative: null, bottom, attached: false, guides: snap?.guides ?? [], faces: snap?.faces ?? [], stoppedBy };
+}
+
+/** Rule 3 with the name of what it stopped against. */
+function keepClearAt(shape: FloorMapShape, at: Point, bottom: number | undefined, shapes: FloorMapShape[], skip: ReadonlySet<string>): { center: Point; stoppedBy?: string } {
+  if (shape.wallRelative && flatOnWall(shape, shape.wallRelative)) return { center: at };
+  const moved = boxAt(shape, at, bottom);
+  if (!moved) return { center: at };
+  const was = objectPlacement(shape).center;
+  const obstacles = obstaclesWithIds(shape, shapes, skip);
+  const out = clearShift(moved, obstacles.map((o) => o.box), { dx: was.x - at.x, dy: was.y - at.y });
+  if (out.dx === 0 && out.dy === 0) return { center: at };
+  const hit = obstacles.find((o) => overlaps(moved, o.box));
+  return { center: { x: at.x + out.dx, y: at.y + out.dy }, stoppedBy: hit?.id };
+}
+
+const overlaps = (a: ClearBox, b: ClearBox): boolean =>
+  Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > 0.01 &&
+  Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > 0.01 &&
+  Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom) > 1;
+
+/** Executes a settled move: one place, then the underside it rests at. Inside the caller's gesture (one Ångra). */
+export function applySettled(id: string, s: Settled): void {
+  execute('object.moveTo', { id, center: s.center, rotation: s.rotation, wallRelative: s.wallRelative });
+  if (s.bottom === undefined) return;
+  const shapes = useFloorMapStore.getState().shapes;
+  const moved = shapes.find((x) => x.id === id);
+  const updates = moved ? objectSizeUpdates(moved, { bottom: s.bottom }, shapes) : null;
+  if (updates) execute('shape.update', { id, updates });
+}
+
+/** Rule 5: what the row at the hand says when the thing stopped instead of going in. */
+export function stoppedAgainstLabel(stoppedBy: string, shapes: FloorMapShape[]): string {
+  const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
+  const other = shapes.find((s) => s.id === stoppedBy);
+  const name = other ? objectLabel(other, t) : t('floormap.stop.wall', 'väggen');
+  return t('floormap.stop.against', 'Stannar mot {{name}}', { name });
+}

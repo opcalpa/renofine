@@ -14,13 +14,16 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: one-placement-rule-all-views-2026-12-07
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, 3d, väggvy, architecture, pelare-basal]
 created: 2026-12-07
 updated: 2026-12-07
+owner: renofine-97 [0bc485]
+claimed: 2026-12-07 10:34
 ---
 ## En placeringsregel för plan, väggvy och 3D, och en bänkskiva per rad
+Rör: editor/objects/settleMove.ts, editor/tools/SelectTool.ts, 3d/hooks/useObjectDrag.ts, 3d/hooks/useObjectResize.ts, tests/unit/settleMove.test.ts
 
 - **Action:** bygg domen `docs/beslut-fable-2026-12-07-en-placeringsregel.md`: en funktion svarar var saken hamnar, vyerna
   lämnar bara handens avsikt. Ordning P1 till P5, sedan B1 och B2.
@@ -41,9 +44,21 @@ updated: 2026-12-07
 | B1 | "Gör till radens bänkskiva" i raden vid klicket; bibliotekskortet Bänkskiva | mellan |
 | B2 | "Se över ritningen": underskåp med olika höjd i en rad | liten |
 
-Väntar på Carls ja. Ersätter frågan om två bänkskivor på [[board-snapped-to-wall-lands-in-cabinets-2026-12-06]] och
+Carl: kör (7 dec). Ersätter frågan om två bänkskivor på [[board-snapped-to-wall-lands-in-cabinets-2026-12-06]] och
 "samma landning i planens drag" där. Hör ihop med [[view-parity-plan-wall-3d-2026-11-30]] (verktygen) och
 [[worktop-exceptions-not-free-object]].
+
+### Läge 2026-12-07 (renofine-97): P1 och P2 byggda, lokalt
+- **P1:** `editor/objects/settleMove.ts` (`settleMove` + `applySettled`). Planens drag (`SelectTool.dragObject`) och 3D-draget
+  (`useObjectDrag.moveStanding`) går genom den. Vila före krock: en skiva dragen in över skåpen i planen lägger sig på dem.
+  Cmd släpper nu väggen i båda vyerna (3D höll den förut).
+- **P2:** "Stannar mot <sak>" vid handen i planens drag, i 3D-draget (`SnapFaces3D`, `3d-stop-label`) och i 3D-greppens
+  avläsning (`neighbourStop`). Kvar: planens storleksgrepp och väggvyn.
+- Test: `settleMove` 3/3, `objectGrips3d` 16/16, `objectClearance` 12/12. e2e: planens drag-specar gröna seriellt (alla utom
+  två floorplanner som fastnar på demots laddning före ritytan). 3D: 4 fastnar på namndialogen (känt), board-stops tar slut på
+  tid i swiftshader mitt i draget (föll likadant före ändringen 6 dec).
+- Kvar: P3, P4, P5, B1, B2. renofine-e7 kopplar in hörnsnäppet (`cornerFit`) i settleMove.
+
 
 ---
 id: corner-snap-fireplace-hearth-2026-12-07
@@ -20335,6 +20350,11 @@ fotot ger receptet (fack, delare, lådor, material), ritningen ger måtten, resu
 **Nästa steg är ett prov utan kod:** receptet för Carls hylla (IMG_0282: sex fack, vinfack till höger i två av dem, två
 lådor under, stenskiva som bardisk) byggs med appens kommandon och Carl rättar det. Går det fortare än att rita från
 tomt byggs vägen "Fyll ur ett foto"; annars steg 2 här (parametrar på gruppen).
+**Provet gjort 2026-12-07 (renofine-e7):** receptet ur IMG_0282 ritat i Carls ritning (Layout rev A) med appens kommandon:
+13 ekskivor 700 × 300 på bänkskåpet 02d7, 900 till 2 687 mm, sex fack à 275 mm, vinfack i västra tredjedelen av fack 3–4,
+grupperade som "Bok- och vinhylla" (groupId e3028e76). Tog ungefär 15 minuter inklusive att hitta platsen och att ett
+första försök la vinfacken på fel sida (fotot speglat mot planens x). **Väntar på Carl:** rätta skissen och säg om det gick
+fortare än att rita från tomt.
 
 ---
 id: furniture-focus-mode-2026-11-23

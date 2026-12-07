@@ -13,6 +13,7 @@ import {
   reachOf,
   spanFromReach,
   spanToNeighbour,
+  neighbourStop,
   stepMM,
   type GripBox,
 } from '@/components/floormap/3d/utils/objectGrips';
@@ -172,4 +173,11 @@ test("Carl's stone board 7 dec: sunk into the base cabinets it stops at the next
   assert.equal(spanToNeighbour(sunk, 'left', [cabinet]), 2017);
   // On top of the cabinets (what the landing now gives it) nothing beside it stops the length.
   assert.equal(spanToNeighbour({ ...sunk, bottom: 900 }, 'left', [cabinet]), Infinity);
+});
+
+test('a side that stops at a neighbour says which one (dom 7 dec rule 5)', () => {
+  const sofa = box({ centerX: 1000, centerY: 500, width: 2000, depth: 900, height: 800 });
+  const chair = box({ id: 'chair', centerX: 2000 + 400 + 400, centerY: 500, width: 800, depth: 800, height: 800 });
+  assert.deepEqual(neighbourStop(sofa, 'right', [chair]), { room: 2400, id: 'chair' });
+  assert.deepEqual(neighbourStop(sofa, 'left', [chair]), { room: Infinity, id: undefined });
 });

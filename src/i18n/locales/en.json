@@ -4196,6 +4196,10 @@
       "gapTitle": "The room's inner measure here. Click and type a measure, and the wall moves.",
       "title": "Drag to move the wall straight out. The walls it meets follow.",
       "endTitle": "Drag to make the wall longer or shorter here"
+    },
+    "stop": {
+      "against": "Stops at {{name}}",
+      "wall": "the wall"
     }
   },
   "canvas": {

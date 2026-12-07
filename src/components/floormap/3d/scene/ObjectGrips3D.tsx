@@ -59,8 +59,8 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
   const startTurn = useObjectTurn();
   const [turning, setTurning] = useState<number | null>(null);
   const [typing, setTyping] = useState(false);
-  const [active, setActive] = useState<{ edge: GripEdge; mm: number } | null>(null);
-  const readout = useCallback((edge: GripEdge | null, mm: number) => setActive(edge ? { edge, mm } : null), []);
+  const [active, setActive] = useState<{ edge: GripEdge; mm: number; stop?: string } | null>(null);
+  const readout = useCallback((edge: GripEdge | null, mm: number, stop?: string) => setActive(edge ? { edge, mm, stop } : null), []);
   const grips = gripPoints(object, onWall)
     .filter((g) => shown === 'all' || (shown === 'lift' && g.edge === 'bottom'))
     .filter((g) => lift || g.edge !== 'bottom');
@@ -118,7 +118,7 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
                 data-testid="3d-grip-readout"
                 className="pointer-events-none absolute left-3 top-[-44px] whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 tabular-nums text-gray-900"
               >
-                {gripLabel(g.edge, active.mm, words)}
+                {gripLabel(g.edge, active.mm, words)}{active.stop ? ` · ${active.stop}` : ''}
               </div>
             )}
           </Html>
@@ -137,7 +137,7 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
                 data-testid="3d-grip-readout"
                 className="pointer-events-none absolute left-2.5 top-[-22px] whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 tabular-nums text-gray-900"
               >
-                {gripLabel(g.edge, active.mm, words)}
+                {gripLabel(g.edge, active.mm, words)}{active.stop ? ` · ${active.stop}` : ''}
               </div>
             )}
           </Html>

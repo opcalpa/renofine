@@ -148,6 +148,11 @@ export function clearBoxOf(shape: FloorMapShape): ClearBox | null {
  * lift, which lands from above.
  */
 export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): ClearBox[] {
+  return clearanceOthersWithIds(shape, shapes, skip).map((o) => o.box);
+}
+
+/** `clearanceOthers` with the object each box belongs to: what a stop can name. */
+export function clearanceOthersWithIds(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): { id: string; box: ClearBox }[] {
   const rug = liesOnFloor(shape);
   const hostId = objectHostOf(shape)?.id;
   return shapes
@@ -163,8 +168,8 @@ export function clearanceOthers(shape: FloorMapShape, shapes: FloorMapShape[], s
         s.id !== hostId &&
         objectHostOf(s)?.id !== shape.id,
     )
-    .map(clearBoxOf)
-    .filter((b): b is ClearBox => b !== null);
+    .map((s) => ({ id: s.id, box: clearBoxOf(s) }))
+    .filter((o): o is { id: string; box: ClearBox } => o.box !== null);
 }
 
 /** A wall without a height of its own stands this high for the clearance: higher than any room. */
@@ -199,6 +204,12 @@ export function obstaclesFor(shape: FloorMapShape, shapes: FloorMapShape[], skip
   // What lies on the floor (a rug) goes under the walls' skirting as drawn; it is not stopped by them.
   const walls = liesOnFloor(shape) ? [] : wallClearBoxes(shapes, shape.planId ?? null);
   return [...clearanceOthers(shape, shapes, skip), ...walls];
+}
+
+/** `obstaclesFor` with what each box is: an object id, or 'wall'. */
+export function obstaclesWithIds(shape: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): { id: string; box: ClearBox }[] {
+  const walls = liesOnFloor(shape) ? [] : wallClearBoxes(shapes, shape.planId ?? null);
+  return [...clearanceOthersWithIds(shape, shapes, skip), ...walls.map((box) => ({ id: 'wall', box }))];
 }
 
 /**
