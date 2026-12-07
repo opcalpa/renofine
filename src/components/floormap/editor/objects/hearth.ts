@@ -5,8 +5,9 @@
  */
 import type { FloorMapShape } from '../../types';
 import type { Hearth, HearthMaterial } from '../../objectLibrary/grammar/types';
-import { BRICK_RAISED_MM, HEARTH_FRONT_MM, hearthAreaM2, parseHearth } from '../../objectLibrary/grammar/buildingRules';
-import { getObjectDef, objectDimensionsMM } from './objectModel';
+import { BRICK_RAISED_MM, HEARTH_FRONT_MM, hearthAreaM2, hearthFrontAt, hearthGripAt, parseHearth } from '../../objectLibrary/grammar/buildingRules';
+import { getObjectDef, objectDimensionsMM, objectPlacement } from './objectModel';
+import { worldPerMm } from '../core/units';
 import { retypeUpdates } from './objectRetype';
 import { getUnifiedObjectById } from '../../objectLibrary';
 
@@ -72,4 +73,28 @@ export function fireplaceFootprintMM(shape: FloorMapShape, corner: boolean): { w
   if (isCornerFireplace(shape) === corner) return objectDimensionsMM(shape);
   const def = getUnifiedObjectById(corner ? FIREPLACE_CORNER_ID : FIREPLACE_ID);
   return def ? { width: def.dimensions.width, depth: def.dimensions.depth } : null;
+}
+
+/** The golvskydd's grip in the plan, in the object's centred frame (world units), or null when it has none. */
+export function hearthGripLocal(shape: FloorMapShape): { x: number; y: number } | null {
+  const hearth = hearthOf(shape);
+  const dims = objectDimensionsMM(shape);
+  if (!hearth || !dims || !isFireplace(shape)) return null;
+  const g = hearthGripAt(isCornerFireplace(shape), { w: dims.width, d: dims.depth }, hearth);
+  const ppm = worldPerMm();
+  return { x: (g.x - dims.width / 2) * ppm, y: (g.y - dims.depth / 2) * ppm };
+}
+
+/** How far out the golvskydd goes with its grip at the world point `at`: 10 mm steps, `free` to the millimetre. */
+export function hearthFrontFromWorld(shape: FloorMapShape, at: { x: number; y: number }, free = false): number | null {
+  const hearth = hearthOf(shape);
+  const dims = objectDimensionsMM(shape);
+  if (!hearth || !dims) return null;
+  const { center, rotation } = objectPlacement(shape);
+  const r = (rotation * Math.PI) / 180;
+  const ppm = worldPerMm();
+  const vx = (at.x - center.x) / ppm, vy = (at.y - center.y) / ppm;
+  const local = { x: vx * Math.cos(r) + vy * Math.sin(r) + dims.width / 2, y: -vx * Math.sin(r) + vy * Math.cos(r) + dims.depth / 2 };
+  const f = hearthFrontAt(isCornerFireplace(shape), { w: dims.width, d: dims.depth }, hearth, local);
+  return free ? Math.round(f) : Math.round(f / 10) * 10;
 }

@@ -9,6 +9,7 @@ import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { deleteWithUndo } from '../core/deleteWithUndo';
 import { beginGesture, endGesture } from '../core/executor';
+import { dragHearthFront } from '../objects/hearthGrip';
 import { snap } from '../snapping/SnapEngine';
 import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
 import { boardFitUpdates } from '../objects/boardSnap';
@@ -66,6 +67,8 @@ type DragMode =
   | { kind: 'room-vertex'; roomId: string; index: number; release?: true }
   | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
   | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number }
+  /** The golvskydd's front edge on a fireplace: how far out it goes. */
+  | { kind: 'hearth-front'; id: string }
   | {
       kind: 'object-resize';
       id: string;
@@ -182,6 +185,12 @@ export class SelectTool extends BaseTool {
         beginGesture('Rotera objekt');
         return;
       }
+    }
+
+    if (e.hitName?.startsWith('hearthgrip:')) {
+      this.drag = { kind: 'hearth-front', id: e.hitName.split(':')[1] };
+      beginGesture('Golvskydd');
+      return;
     }
 
     // Resize handle on a selected library object.
@@ -432,6 +441,11 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'object-resize') {
       this.resizeObject(e);
+      return;
+    }
+
+    if (this.drag.kind === 'hearth-front') {
+      dragHearthFront(this.drag.id, e.world, e.metaOrCtrl);
       return;
     }
 
@@ -776,7 +790,8 @@ export class SelectTool extends BaseTool {
       this.drag.kind === 'room-vertex' ||
       this.drag.kind === 'object-move' ||
       this.drag.kind === 'object-rotate' ||
-      this.drag.kind === 'object-resize'
+      this.drag.kind === 'object-resize' ||
+      this.drag.kind === 'hearth-front'
     ) {
       // A board let go between two boards fills the gap (a shelf between its gables).
       if (this.drag.kind === 'object-move' && !e.metaOrCtrl && store.projectSettings.objectSnapEnabled) {

@@ -41,9 +41,10 @@ export const FIREPLACE: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 1200, height: 1300, depth: 600 },
   grammar: { kind: 'fireplace' },
   mount: 'floor',
-  tags: ['öppen spis', 'eldstad', 'spis', 'kamin', 'skorsten', 'skorstensstock', 'fireplace', 'byggdel'],
+  tags: ['öppen spis', 'eldstad', 'spis', 'kamin', 'skorsten', 'skorstensstock', 'fireplace', 'byggdel', 'hörnspis', 'hörn', 'corner'],
 });
 
+/** The corner form of the open fireplace (raden Form, or dragged into a corner); not its own card in the library (Carl 7 dec). */
 export const FIREPLACE_CORNER: UnifiedObjectDefinition = grammarObject({
   id: 'structure_fireplace_corner',
   name: 'Öppen spis i hörn',
@@ -156,3 +157,6 @@ export const BUILDING_OBJECTS: UnifiedObjectDefinition[] = [
   STAIR_U,
   STAIR_SPIRAL,
 ];
+
+/** What the library shows: one open fireplace, its corner form is chosen on the thing (Carl 7 dec). */
+export const BUILDING_LIBRARY: UnifiedObjectDefinition[] = BUILDING_OBJECTS.filter((d) => d !== FIREPLACE_CORNER);

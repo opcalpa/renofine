@@ -109,6 +109,27 @@ export function hearthOutline(corner: boolean, { w, d }: GrammarDims, hearth: He
   return [{ x: -s, y: d }, { x: w + s, y: d }, { x: w + s, y: d + f }, { x: -s, y: d + f }];
 }
 
+/**
+ * Where the golvskydd's grip stands, in the fireplace's own frame (mm, origin at its back left): the middle of the
+ * golvskydd's front edge. Dragging it changes how far out the golvskydd goes ("ett mått som syns går att dra").
+ */
+export function hearthGripAt(corner: boolean, { w, d }: GrammarDims, hearth: Hearth): Pt {
+  const f = Math.max(0, hearth.frontMM);
+  if (!corner) return { x: w / 2, y: d + f };
+  if (hearth.round) return { x: (w + f) * Math.SQRT1_2, y: (d + f) * Math.SQRT1_2 };
+  const cut = Math.min(w, d) * 0.55;
+  const k = f * Math.tan(Math.PI / 8);
+  return { x: (w + f + w - cut + k) / 2, y: (d - cut + k + d + f) / 2 };
+}
+
+/** How far out the golvskydd goes when its grip is at `p` (the fireplace's own frame, mm); never below 0. */
+export function hearthFrontAt(corner: boolean, { w, d }: GrammarDims, hearth: Hearth, p: Pt): number {
+  if (!corner) return Math.max(0, p.y - d);
+  if (hearth.round) return Math.max(0, (p.x + p.y) * Math.SQRT1_2 - (w + d) / 2);
+  const cut = Math.min(w, d) * 0.55;
+  return Math.max(0, (p.x + p.y - (w + d - cut)) * Math.SQRT1_2);
+}
+
 /** The golvskydd's area, m² (Mängder). */
 export function hearthAreaM2(corner: boolean, dims: GrammarDims, hearth: Hearth): number {
   const pts = hearthOutline(corner, dims, hearth);

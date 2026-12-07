@@ -24,7 +24,7 @@ import { KITCHEN_OBJECTS } from './definitions/kitchen';
 import { PLUMBING_OBJECTS } from './definitions/plumbing';
 import { FURNITURE_OBJECTS } from './definitions/furniture';
 import { HEATING_OBJECTS } from './definitions/heating';
-import { BUILDING_OBJECTS } from './definitions/building';
+import { BUILDING_LIBRARY } from './definitions/building';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { CODE_FALLBACK, GrammarSvg, codeKey, elevationPrims, planPrims } from './grammar';
 import { searchCategories } from './librarySearch';
@@ -66,7 +66,7 @@ const CATEGORIES: Array<{
     id: 'structure',
     nameKey: 'objectLibrary.categories.structure',
     icon: <BrickWall className="h-4 w-4" />,
-    objects: BUILDING_OBJECTS,
+    objects: BUILDING_LIBRARY,
   },
   {
     id: 'furniture',

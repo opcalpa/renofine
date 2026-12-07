@@ -7,10 +7,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { useFloorMapStore } from '@/components/floormap/store';
-import { hearthAreaM2, hearthOutline, parseHearth } from '@/components/floormap/objectLibrary/grammar/buildingRules';
+import { hearthAreaM2, hearthFrontAt, hearthGripAt, hearthOutline, parseHearth } from '@/components/floormap/objectLibrary/grammar/buildingRules';
 import { planPrims, elevationPrims } from '@/components/floormap/objectLibrary/grammar/rules';
 import { cornerFit, fireplaceFormAt, insideCorners } from '@/components/floormap/editor/objects/cornerFit';
-import { fireplaceFormUpdates, hearthArea, hearthWithMaterial } from '@/components/floormap/editor/objects/hearth';
+import { fireplaceFormUpdates, hearthArea, hearthFrontFromWorld, hearthGripLocal, hearthWithMaterial } from '@/components/floormap/editor/objects/hearth';
 
 const U = useFloorMapStore.getState().scaleSettings.pixelsPerMm || 0.1;
 
@@ -126,4 +126,28 @@ test('en vanlig sak i hörnet står kant i kant mot båda väggarna, i den vridn
   assert.equal(fit!.form, undefined);
   assert.ok(near(fit!.center.x / U, 2950) && near(fit!.center.y / U, 450), `${fit!.center.x / U},${fit!.center.y / U}`);
   assert.equal(Math.round(fit!.rotation) % 360, 0);
+});
+
+test('golvskyddets handtag: står mitt på framkanten, och draget dit ger samma mått tillbaka', () => {
+  for (const corner of [false, true]) {
+    for (const round of [false, true]) {
+      const h = { material: 'brick' as const, frontMM: 250, raisedMM: 65, round };
+      const dims = corner ? { w: 900, d: 900 } : { w: 1200, d: 600 };
+      const g = hearthGripAt(corner, dims, h);
+      assert.ok(near(hearthFrontAt(corner, dims, h, g), 250), `${corner}/${round}`);
+      // Dragged further out, the golvskydd follows; dragged into the fireplace, it stops at 0.
+      const out = hearthGripAt(corner, dims, { ...h, frontMM: 400 });
+      assert.ok(near(hearthFrontAt(corner, dims, h, out), 400), `${corner}/${round} out`);
+      assert.equal(hearthFrontAt(corner, dims, h, { x: 0, y: 0 }), 0);
+    }
+  }
+});
+
+test('golvskyddets handtag i världen: en vriden spis, 10 mm steg', () => {
+  const f = obj('f', 'structure_fireplace', 2000, 1000, 90, { hearth: { material: 'steel' } });
+  const g = hearthGripLocal(f)!;
+  // Turned 90°: the front (+y local) points to −x in the plan.
+  assert.ok(near(g.x / U, 0) && near(g.y / U, 300 + 250), `${g.x / U},${g.y / U}`);
+  assert.equal(hearthFrontFromWorld(f, { x: (2000 - 300 - 333) * U, y: 1000 * U }), 330);
+  assert.equal(hearthFrontFromWorld(f, { x: (2000 - 300 - 333) * U, y: 1000 * U }, true), 333);
 });

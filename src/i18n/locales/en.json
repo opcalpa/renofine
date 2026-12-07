@@ -12252,6 +12252,7 @@
     "formStraight": "Straight, against the wall",
     "formStraightShort": "Straight",
     "formCornerShort": "Corner",
-    "formHint": "In a corner the fireplace has its back to two walls and opens at an angle into the room."
+    "formHint": "In a corner the fireplace has its back to two walls and opens at an angle into the room.",
+    "dragLabel": "Hearth {{front}} mm out"
   }
 }

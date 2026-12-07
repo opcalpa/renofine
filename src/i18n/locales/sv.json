@@ -12252,6 +12252,7 @@
     "formStraight": "Rak, mot väggen",
     "formStraightShort": "Rak",
     "formCornerShort": "Hörn",
-    "formHint": "I hörn står spisen med baksidan mot två väggar och öppningen snett ut i rummet."
+    "formHint": "I hörn står spisen med baksidan mot två väggar och öppningen snett ut i rummet.",
+    "dragLabel": "Golvskydd {{front}} mm ut"
   }
 }

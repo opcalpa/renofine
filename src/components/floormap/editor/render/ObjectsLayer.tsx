@@ -46,6 +46,7 @@ import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
 import { asHiddenPrims, standsOnFloorSheet } from '../objects/underFloor';
 import { finishLabelSpans, type FinishLabelSpan } from './finishLabels';
+import { hearthGripLocal } from '../objects/hearth';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -450,6 +451,7 @@ const ObjectShape: React.FC<{
               hideBack={def.wallBehavior.canRotate && !shape.wallRelative?.wallId}
             />
           )}
+          {showRotateHandle && <HearthGrip shape={shape} zoom={zoom} />}
         </>
       )}
     </Group>
@@ -540,6 +542,34 @@ const ResizeHandles: React.FC<{
           />
         ))}
     </>
+  );
+};
+
+/** The golvskydd's front edge on a fireplace: drag it to say how far out it goes (Carl 7 dec). */
+const HearthGrip: React.FC<{ shape: FloorMapShape; zoom: number }> = ({ shape, zoom }) => {
+  const at = hearthGripLocal(shape);
+  if (!at) return null;
+  const r = 5 / zoom;
+  return (
+    <Circle
+      name={`hearthgrip:${shape.id}`}
+      x={at.x}
+      y={at.y}
+      radius={r}
+      fill="#ffffff"
+      stroke={SELECT_COLOR}
+      strokeWidth={1.5 / zoom}
+      hitStrokeWidth={8 / zoom}
+      onMouseEnter={(e) => {
+        const stage = e.target.getStage();
+        if (stage) stage.container().style.cursor = 'move';
+      }}
+      onMouseLeave={(e) => {
+        const stage = e.target.getStage();
+        if (stage) stage.container().style.cursor = '';
+      }}
+      perfectDrawEnabled={false}
+    />
   );
 };
 
