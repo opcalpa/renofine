@@ -947,7 +947,7 @@ updated: 2026-12-03
 **Carl bekräftar först** att det var det här han menade. Lådor eller luckor är skåpets front, som Rund är bordets form
 (regeln 30 nov), så inget nytt kort per variant. Hör ihop med `cabinet-front-drawers` och `cabinet-front-as-rows`.
 
-### Dom 2026-12-07 kväll (omdömesmodellen, väntar på Carls ja): stommen är skåpet, fronten är dess ansikte
+### Dom 2026-12-07 kväll (omdömesmodellen, Carl: kör): stommen är skåpet, fronten är dess ansikte
 Carl 7 dec: "grundobjektet är stommen med sin bredd, och sedan kan vardera skåpstomme, vare sig på vägg eller golv, ha
 olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap, och speglas i väggvy och 3D".
 - **Kodläst 7 dec:** modellen finns för underskåp (`metadata.front = { rows }`, rad = låda eller luckor, 1 eller 2),
@@ -971,6 +971,10 @@ olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap
   fronter på höjden "som ska göra att det smälter in med resten fast det inte är två riktiga lådor" (IKEA: "Diskmaskin
   med två lådfronter"). En integrerad vitvara får alltså samma Front-rad: En front · Två fronter. Bakom står sorten
   (låda, lucka, maskin); Mängder räknar fronterna lika oavsett.
+- **Allt bakom köksfronter har raden Front (Carl 7 dec: "kör"):** skåp, integrerad diskmaskin, kyl, frys och ugnsskåp,
+  samma val och samma bilder. Kylen i Carls kök: en lucka 200 hög med en kort ovanför. Fristående vitvaror har sin egen
+  framsida och ingen Front-rad. Kyl/frys behåller Integrerad/Fristående och Gångjärn som i dag (`ApplianceRows.tsx`).
+- **Carls ja 7 dec ("kör"):** helheten, och överskåpen som två skåp på höjden (fem nertill, fem upptill).
 - **Byggs inte:** luckan som eget objekt, olika breda luckor på en stomme, klaff och jalusi (tills någon frågar).
 - **Ordning:** F1 öppna fronten för över- och högskåp + "Öppet" · F2 raden Front med bilder under Mått · F3 gångjärn ·
   F4 flera markerade · F5 stommar och fronter i Mängder. F2 ritas på förslagscanvasen före bygge.
