@@ -975,6 +975,8 @@ olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap
   samma val och samma bilder. Kylen i Carls kök: en lucka 200 hög med en kort ovanför. Fristående vitvaror har sin egen
   framsida och ingen Front-rad. Kyl/frys behåller Integrerad/Fristående och Gångjärn som i dag (`ApplianceRows.tsx`).
 - **Carls ja 7 dec ("kör"):** helheten, och överskåpen som två skåp på höjden (fem nertill, fem upptill).
+- **F2 ritad 7 dec:** artboard "Front" på förslagscanvasen (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Front),
+  Carls kök klickbart. Bygget av F2 börjar på Carls ja till bilden.
 - **Byggs inte:** luckan som eget objekt, olika breda luckor på en stomme, klaff och jalusi (tills någon frågar).
 - **Ordning:** F1 öppna fronten för över- och högskåp + "Öppet" · F2 raden Front med bilder under Mått · F3 gångjärn ·
   F4 flera markerade · F5 stommar och fronter i Mängder. F2 ritas på förslagscanvasen före bygge.
