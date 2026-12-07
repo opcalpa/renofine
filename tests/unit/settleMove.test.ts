@@ -47,3 +47,17 @@ test('Cmd drags freely: no rest, no stop', () => {
   assert.equal(s.bottom, undefined);
   assert.deepEqual(s.center, at(600, 300));
 });
+
+test('a fireplace drawn near an inside corner stands in it as a corner fireplace, and goes straight again away from it (dom 7 dec § 1)', () => {
+  const room = { id: 'r', type: 'room', coordinates: { points: [at(0, 0), at(4000, 0), at(4000, 3000), at(0, 3000)] } } as unknown as FloorMapShape;
+  const fire = object('f', 'structure_fireplace', 2000, 1500, { customWidthMM: 1200, customDepthMM: 600 });
+  const inCorner = settleMove({ shape: fire, target: at(500, 500), shapes: [room, fire], planId: null, attached: false, free: false, reach });
+  assert.equal(inCorner.form, 'corner');
+  // The corner fireplace's own footprint, 900 × 900, back and side on the walls.
+  assert.ok(Math.abs(inCorner.center.x / K - 450) < 1 && Math.abs(inCorner.center.y / K - 450) < 1, `${inCorner.center.x / K},${inCorner.center.y / K}`);
+  const away = settleMove({ shape: fire, target: at(2000, 1500), shapes: [room, fire], planId: null, attached: false, free: false, reach });
+  assert.equal(away.form, 'straight');
+  // Cmd lets go of walls and corners alike.
+  const loose = settleMove({ shape: fire, target: at(500, 500), shapes: [room, fire], planId: null, attached: false, free: true, noWall: true, reach });
+  assert.notEqual(loose.form, 'corner');
+});

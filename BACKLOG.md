@@ -63,7 +63,7 @@ P3, P4, P5, B1, B2 kvar; P2 i planens storleksgrepp och väggvyn
 
 ---
 id: corner-snap-fireplace-hearth-2026-12-07
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, 3d, objektbibliotek, pelare-basal, pelare-smart]
 created: 2026-12-07
@@ -93,8 +93,17 @@ Ingen kontroll i "Se över ritningen" för golvskyddet förrän en källa med å
 Byggt: H3 Golvskydd (raden, plan med tegelfogar, väggvyns band, 3D-platta, Mängder m²); H2 raden Form (Rak · Hörn) som byter
 sort på plats med hörnspisens mått; H1:s regel som ren funktion `editor/objects/cornerFit.ts` (rummets hörn och där en
 murstock står mot väggen; spisen tar hörnformen). Test `tests/unit/fireplaceHearth.test.ts`, provat i demot.
-**Kvar:** koppla `cornerFit` in i `settleMove` (renofine-97 äger filen, fått meddelande), ett bibliotekskort i stället för
-två, H4 (Carl ritar själv som prov), H5.
+**Kvar:** ett bibliotekskort i stället för två, H4 (Carl ritar själv som prov), H5, alla saker (inte bara spisen) mot hörnet.
+
+### Läge 2026-12-07 eftermiddag (renofine-e7)
+H1 inkopplad: `settleMove` frågar hörnet före väggen för en spis; inom 350 mm står den i hörnet som hörnspis, utanför blir den
+rak igen; Cmd släpper hörnet som väggen. Formen byts i `applySettled`, så plan och 3D får den under draget och ett Ångra.
+Provat med riktig mus i demot (rak spis dragen mot hörnet → hörnspis 900 × 900, rygg och sida mot väggarna; Ångra → rak).
+Test i `settleMove.test.ts`, 1 298 enhetstester gröna. **Väntar på Carl:** prova på localhost:5002.
+
+### Läge 2026-12-07
+bibliotekskort, H4, H5, alla saker mot hörnet
+
 
 ---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06

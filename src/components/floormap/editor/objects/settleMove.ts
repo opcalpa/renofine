@@ -17,6 +17,8 @@ import { execute } from '../core/commands';
 import { useFloorMapStore } from '../../store';
 import i18n from '@/i18n/config';
 import { objectLabel } from '../layersTree/homeTree';
+import { cornerFit } from './cornerFit';
+import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -63,6 +65,8 @@ export interface Settled {
   faces: SnapFace[];
   /** What it stopped against instead of going in: an object id, or 'wall'. */
   stoppedBy?: string;
+  /** A fireplace's form where it ends up: in an inside corner a corner fireplace, elsewhere straight (dom 7 dec § 1). */
+  form?: 'corner' | 'straight';
 }
 
 /** The object's box with its centre moved to `center` (same turn) and its underside at `bottom`. */
@@ -96,7 +100,19 @@ export function settleMove(i: MoveIntent): Settled {
   const skip = i.skip ?? new Set<string>();
   const rotation = objectPlacement(shape).rotation;
   const def = getObjectDef(shape);
-  const size = objectSize(shape);
+  let size = objectSize(shape);
+
+  // 0. An inside corner: a fireplace let go near one stands in it as a corner fireplace, back and side on the two
+  // faces. Elsewhere it is straight, and is snapped to the wall at the straight one's footprint.
+  const fireplace = isFireplace(shape);
+  let form: Settled['form'];
+  if (fireplace) {
+    const corner = free || i.noWall ? null : cornerFit(shape, target, shapes, planId);
+    if (corner) return { center: corner.center, rotation: corner.rotation, wallRelative: null, attached: false, guides: [], faces: [], form: 'corner' };
+    form = 'straight';
+    const straight = isCornerFireplace(shape) ? fireplaceFootprintMM(shape, false) : null;
+    if (straight && size) size = { ...size, width: straight.width, depth: straight.depth };
+  }
 
   // 1. The wall: what belongs against a wall catches it within reach.
   const snapped = def?.wallBehavior.attachesToWall && !i.noWall
@@ -122,18 +138,18 @@ export function settleMove(i: MoveIntent): Settled {
     }
     // 4. Rest on what is under it (a board along the wall over the base units).
     const bottom = free ? undefined : restBottom(shape, center, turned, shapes, skip);
-    return { center, rotation: turned, wallRelative, bottom, attached: true, guides: [], faces: [] };
+    return { center, rotation: turned, wallRelative, bottom, attached: true, guides: [], faces: [], form };
   }
 
   // 2. The neighbour, free in the room.
   const snap = free ? null : snapFreeObject(shape, target, shapes, planId, reach.edge, i.hand);
   const at = snap ? snap.center : target;
-  if (free) return { center: at, rotation, wallRelative: null, attached: false, guides: [], faces: [] };
+  if (free) return { center: at, rotation, wallRelative: null, attached: false, guides: [], faces: [], form };
   // 4 before 3: what has sunk a little into what is under it rises onto it, and is then clear of it.
   const bottom = restBottom(shape, at, rotation, shapes, skip);
   // 3. Never into anything, walls included; it stops at the face it came from.
   const { center, stoppedBy } = keepClearAt(shape, at, bottom, shapes, skip);
-  return { center, rotation, wallRelative: null, bottom, attached: false, guides: snap?.guides ?? [], faces: snap?.faces ?? [], stoppedBy };
+  return { center, rotation, wallRelative: null, bottom, attached: false, guides: snap?.guides ?? [], faces: snap?.faces ?? [], stoppedBy, form };
 }
 
 /** Rule 3 with the name of what it stopped against. */
@@ -157,6 +173,12 @@ const overlaps = (a: ClearBox, b: ClearBox): boolean =>
 /** Executes a settled move: one place, then the underside it rests at. Inside the caller's gesture (one Ångra). */
 export function applySettled(id: string, s: Settled): void {
   execute('object.moveTo', { id, center: s.center, rotation: s.rotation, wallRelative: s.wallRelative });
+  if (s.form) {
+    // The fireplace takes the form of where it stands (its own footprint with it).
+    const moved = useFloorMapStore.getState().shapes.find((x) => x.id === id);
+    const updates = moved ? fireplaceFormUpdates(moved, s.form === 'corner') : null;
+    if (updates) execute('shape.update', { id, updates });
+  }
   if (s.bottom === undefined) return;
   const shapes = useFloorMapStore.getState().shapes;
   const moved = shapes.find((x) => x.id === id);
