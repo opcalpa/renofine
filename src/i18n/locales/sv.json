@@ -10875,7 +10875,10 @@
       "inline": "{{count}} väggar i bitar ihopslagna",
       "stub": "{{count}} väggbitar borttagna",
       "slant": "{{count}} väggar rätade, de stod lite snett"
-    }
+    },
+    "wallFitWider": "{{name}} är {{mm}} mm bredare än väggen den sitter på. Rätta gör den lika bred som väggen.",
+    "wallFitPast": "{{name}} går {{mm}} mm förbi väggens ände. Rätta flyttar in den på väggen.",
+    "wallFitFix": "Passa in på väggen"
   },
   "floorLegend": {
     "title": "Teckenförklaring",

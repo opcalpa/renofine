@@ -69,6 +69,7 @@ import { getObjectDef } from '../objects/objectModel';
 import { objectSize } from '../objects/objectSize';
 import { plinthIsChoice } from '../../objectLibrary/grammar/rules';
 import { onFloor } from '../../elevation/elevationImport';
+import { wallFitFindings } from './wallFitFindings';
 import { cutAway, roomOverlaps } from '../../utils/roomOverlaps';
 import { getWallGraph } from '../geometry/wallGraph';
 import { pointInPolygon } from '../geometry/pointInPolygon';
@@ -79,7 +80,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'photos';
+export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'wallFit' | 'photos';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -813,6 +814,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...underlayFindings(shapes, planId),
     ...plinthFindings(shapes, planId),
     ...liftedFindings(shapes, planId),
+    ...wallFitFindings(shapes, planId),
     ...photosFindings(shapes, planId),
   ].filter(
     (f) => !gone.has(f.id)

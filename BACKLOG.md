@@ -169,16 +169,13 @@ Carl provar handen i 3D
 
 ---
 id: copy-look-between-objects-2026-12-07
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, 3d, pelare-basal, pelare-visuell, carl-request]
 created: 2026-12-07
 updated: 2026-12-07
-owner: renofine-5e [e266c6]
-claimed: 2026-12-07 23:11
 ---
 ## Kopiera utseende från en sak till en annan
-Rör: editor/objects menu rows, utils/objectLook.ts, i18n
 
 Carl 7 dec: "hur jag i 3D-läge snabbt kan kopiera ett ytlager/material/färg till annat likvärdigt objekt?"
 Finns inte i dag, i någon vy.
@@ -194,15 +191,22 @@ Finns inte i dag, i någon vy.
   och handtag; en front följer bara med till samma sorts skåp. Ett Ångra per klistring. e2e `planner-copy-look`.
 - **Kvar:** väggar (kortet nämner "alla väggar i rummet"; väggarna har egna syskonfrågor i dag).
 
+### Läge 2026-12-07
+Carl provar; väggar kvar
+
+
 ---
 id: object-too-big-for-wall-2026-12-07
-status: todo
+status: doing
 priority: P3
 tags: [floorplanner, 3d, pelare-smart, carl-request]
 created: 2026-12-07
 updated: 2026-12-07
+owner: renofine-5e [e266c6]
+claimed: 2026-12-07 23:15
 ---
 ## En sak som är större än väggen säger det
+Rör: editor/review/planReview.ts, i18n
 
 Carl 7 dec (skärmbild: spegeln bredare än badrumsväggen): "borde dessa anpassa sig? eller en knapp som auto croppar
 så att objekt får plats?"
@@ -214,6 +218,14 @@ så att objekt får plats?"
 - **Goal:** ingen ritning har en sak som går ut genom väggen utan att någon valt det.
 - **Measure:** Carls badrum: spegeln flaggas, ett tryck och den ryms.
 - **Plan B:** vill Carl ändå ha det automatiskt: krymp bara när saken ställs ut, aldrig senare.
+- **Byggt 7 dec natt, lokalt, ej pushat (andra halvan av Action):** en rad i "Se över ritningen" per sak som hänger
+  på en vägg (underkant 300 mm eller mer) och går förbi rummets insida längs väggen: "Spegeln är 330 mm bredare än
+  väggen den sitter på" eller "går 18 mm förbi väggens ände"; Rätta = "Passa in på väggen" (lika bred som väggen, eller
+  flyttad in). Insidan = rummets egen kant längs väggen. Saker på golvet tas inte med: i Carls Layout-import var alla
+  sådana fall avrundningar eller ett badkar mellan två väggar (motbevisförsöket). `review/wallFitFindings.ts`, enhetstest
+  `wallFit.test.ts`; efterarbetets 12 tryck på Layout och Treor står kvar.
+- **Kvar:** raden vid ställ ut / drag ("Spegeln är 330 mm bredare än väggen" direkt) väntar på
+  `one-placement-rule-all-views-2026-12-07`; e2e `planner-import-review-dock` är röd sedan 6 dec, inte av detta.
 
 ---
 id: electrical-panel-circuits-2026-12-07

@@ -10875,7 +10875,10 @@
       "inline": "{{count}} walls in pieces joined",
       "stub": "{{count}} wall stubs removed",
       "slant": "{{count}} walls straightened, they stood a little askew"
-    }
+    },
+    "wallFitWider": "{{name}} is {{mm}} mm wider than the wall it hangs on. Fix makes it as wide as the wall.",
+    "wallFitPast": "{{name}} reaches {{mm}} mm past the end of the wall. Fix moves it onto the wall.",
+    "wallFitFix": "Fit it to the wall"
   },
   "floorLegend": {
     "title": "Legend",
