@@ -136,6 +136,8 @@ Samma kväll frågade han efter radiatorer, som redan finns: de heter "Element" 
 - **Evidence:** sett: radiatorn finns (`definitions/heating.ts`, sökord "radiator") men Carl hittade den inte.
 - **Measure:** en blind provare hittar element, nisch och skjutdörr på första försöket.
 - **Plan B:** hittar provaren ändå inte: lägg till de ord provaren skrev som sökord, bygg inget mer.
+- **Förslag ritat 7 dec natt:** artboard "Sök" på förslagscanvasen (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Sok), klickbar.
+  Bygget börjar på Carls ja.
 
 ---
 id: 3d-cursor-shows-move-or-orbit-2026-12-07
@@ -197,16 +199,13 @@ Carl provar; väggar kvar
 
 ---
 id: object-too-big-for-wall-2026-12-07
-status: doing
+status: todo
 priority: P3
 tags: [floorplanner, 3d, pelare-smart, carl-request]
 created: 2026-12-07
 updated: 2026-12-07
-owner: renofine-5e [e266c6]
-claimed: 2026-12-07 23:15
 ---
 ## En sak som är större än väggen säger det
-Rör: editor/review/planReview.ts, i18n
 
 Carl 7 dec (skärmbild: spegeln bredare än badrumsväggen): "borde dessa anpassa sig? eller en knapp som auto croppar
 så att objekt får plats?"
@@ -227,6 +226,10 @@ så att objekt får plats?"
 - **Kvar:** raden vid ställ ut / drag ("Spegeln är 330 mm bredare än väggen" direkt) väntar på
   `one-placement-rule-all-views-2026-12-07`; e2e `planner-import-review-dock` är röd sedan 6 dec, inte av detta.
 
+### Läge 2026-12-07
+Carl provar; raden vid drag väntar på placeringsregeln
+
+
 ---
 id: electrical-panel-circuits-2026-12-07
 status: todo
@@ -246,6 +249,8 @@ vilken del, så kan dessa matchas med elritningen också?" Finns inte i dag (ing
 - **Evidence:** Carls fråga. Elritningen för Furusundsgatan finns inte i underlaget jag hittade 7 dec; be om den.
 - **Measure:** Carls elcentral inlagd och kontrollerad mot elritningen.
 - **Plan B:** stanna efter steg 1 om grupperna inte används på riktigt.
+- **Förslag ritat 7 dec natt:** artboard "Elcentral" (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Elcentral),
+  klickbar med exempeldata. Väntar på Carls ja och gärna hans elritning.
 
 ---
 id: one-placement-rule-all-views-2026-12-07
