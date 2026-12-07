@@ -29,6 +29,7 @@ import {
 import { HINGES, type Hinge } from '../objectLibrary/grammar/types';
 import { updateRoomItemDetailForShape } from '../utils/roomItemLink';
 import { Choice, Row } from './panelParts';
+import { frontOf } from './frontOf';
 
 interface RowProps {
   shape: FloorMapShape;
@@ -108,7 +109,13 @@ export function HingeRow({ shape, disabled, open, onToggle }: RowProps) {
   const { t } = useTranslation();
   const def = getObjectDef(shape);
   const size = objectSize(shape);
-  if (!size || !hingeIsChoice(def?.grammar, size.width, size.height ?? 0, size.bottom ?? 0)) return null;
+  const shapes = useFloorMapStore((s) => s.shapes);
+  if (!size) return null;
+  // A single door in any cabinet's front hangs on a side too (dom 7 dec, F3): the handle goes to the other.
+  const front = frontOf(shape, shapes);
+  const oneDoor = !!front?.rows.some((r) => r.kind === 'doors' && (r.doors ?? front.cols) === 1);
+  const swings = hingeIsChoice(def?.grammar, size.width, size.height ?? 0, size.bottom ?? 0);
+  if (!swings && !oneDoor) return null;
   const set = objectGrammarContext(shape).hinge;
   const label = (h: Hinge) => t(`appliance.hinges.${h}`, h === 'left' ? 'Vänster' : 'Höger');
 
@@ -128,7 +135,11 @@ export function HingeRow({ shape, disabled, open, onToggle }: RowProps) {
       unset={!set}
       open={open}
       onToggle={onToggle}
-      hint={t('appliance.hingeHint', 'Sidan dörren hänger på, sett framifrån. Svängen ritas streckad i planen och sidan står i rummets lista, så dörren monteras rätt.')}
+      hint={
+        swings
+          ? t('appliance.hingeHint', 'Sidan dörren hänger på, sett framifrån. Svängen ritas streckad i planen och sidan står i rummets lista, så dörren monteras rätt.')
+          : t('appliance.hingeDoorHint', 'Sidan luckan hänger på, sett framifrån. Handtaget hamnar på andra sidan.')
+      }
     >
       <Choice
         label={t('appliance.hingeSide', 'Dörren hänger på')}

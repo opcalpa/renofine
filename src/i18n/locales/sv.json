@@ -11538,7 +11538,8 @@
     },
     "hingeUnset": "inte valt ({{side}} ritas)",
     "hingeHint": "Sidan dörren hänger på, sett framifrån. Svängen ritas streckad i planen och sidan står i rummets lista, så dörren monteras rätt.",
-    "hingeSide": "Dörren hänger på"
+    "hingeSide": "Dörren hänger på",
+    "hingeDoorHint": "Sidan luckan hänger på, sett framifrån. Handtaget hamnar på andra sidan."
   },
   "endPanels": {
     "row": "Täcksida",

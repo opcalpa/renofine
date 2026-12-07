@@ -986,7 +986,8 @@ olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap
   i "Anpassa raderna". Samma bilder i flermarkeringen (alla av samma sort på en gång) och i menyn vid klicket; 3D följer
   av sig självt (samma ritning på skåpets framsida). Kod: `frontSortOf`, `FRONT_PRESETS`/`presetRows`/`presetOf`,
   `details/ObjectFrontRow.tsx`, `details/frontOf.ts`.
-- **Kvar:** F3 gångjärn på en ensam lucka i under- och överskåp (finns bara på högskåp och kyl/frys i dag), F5 Mängder
+- **F3 byggt 7 dec natt:** Gångjärn visas för varje skåp vars front har en ensam lucka; handtaget går till andra sidan.
+- **Kvar:** F5 Mängder
   räknar fronter och stommar var för sig, integrerad kyl och frys (egen ritning i `coldElevation`, inte rader än),
   sökorden "lådskåp".
 - **Byggs inte:** luckan som eget objekt, olika breda luckor på en stomme, klaff och jalusi (tills någon frågar).
