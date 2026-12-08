@@ -55,6 +55,7 @@ import { openingGhost, type OpeningKind } from './utils/openingGhost';
 import { planWalls } from './utils/openingFace';
 import { planCeilingMM } from '../editor/geometry/wallHeight';
 import { ShelfGaps3D } from './scene/ShelfGaps3D';
+import { FurnitureLabel3D } from './scene/FurnitureLabel3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { WallMenu3D, type WallMenuAt } from './WallMenu3D';
@@ -703,6 +704,9 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
           />
         ) : null;
       })()}
+
+      {/* A whole furniture selected: its name, size and row, as one thing gets (blind review 8 dec). */}
+      {!single && !readOnly && !placingId && mode !== 'walk' && <FurnitureLabel3D selectedIds={selectedIds} shapes={shapes} objects={objects} portal={overlay} onMenu={onMenu} />}
 
       {/* A selected wall is shaped where you see it: height, sloping or rounded top (beslut 3 dec). */}
       {drawingWall && onWallDrawn && !readOnly && mode === 'orbit' && (

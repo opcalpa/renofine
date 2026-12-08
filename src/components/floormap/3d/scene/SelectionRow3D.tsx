@@ -15,12 +15,15 @@ const BUTTON = 'flex h-7 w-7 items-center justify-center rounded text-gray-600 h
 
 interface Props {
   id: string;
+  /** A whole furniture: what the row does goes to all its parts (blind review 8 dec: the furniture had no row). */
+  ids?: string[];
   canRotate: boolean;
   /** Opens the menu at a point on the screen, as a right-click there. */
   onMenu: (x: number, y: number) => void;
 }
 
-export function SelectionRow3D({ id, canRotate, onMenu }: Props) {
+export function SelectionRow3D({ id, ids, canRotate, onMenu }: Props) {
+  const all = ids ?? [id];
   const { t } = useTranslation();
   const shape = useFloorMapStore((s) => s.shapes.find((x) => x.id === id));
   if (!shape) return null;
@@ -39,15 +42,15 @@ export function SelectionRow3D({ id, canRotate, onMenu }: Props) {
         <span className="h-3.5 w-3.5 rounded-full border border-gray-300" style={{ background: colour }} />
       </button>
       {canRotate && (
-        <button className={BUTTON} data-testid="3d-row-rotate" title={t('floormap.selection.rotate90', 'Rotera 90°') + ' (R)'} onClick={() => execute('selection.rotate', { ids: [id] })}>
+        <button className={BUTTON} data-testid="3d-row-rotate" title={t('floormap.selection.rotate90', 'Rotera 90°') + ' (R)'} onClick={() => execute('selection.rotate', { ids: all })}>
           <RotateCw className="h-4 w-4" />
         </button>
       )}
-      <BoardStandButton selected={[shape]} className="flex h-7 items-center gap-1 rounded px-1.5 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900" />
-      <button className={BUTTON} data-testid="3d-row-duplicate" title={t('floormap.selection.duplicate', 'Duplicera (Cmd+D)')} onClick={() => execute('selection.duplicate', { ids: [id] })}>
+      {!ids && <BoardStandButton selected={[shape]} className="flex h-7 items-center gap-1 rounded px-1.5 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900" />}
+      <button className={BUTTON} data-testid="3d-row-duplicate" title={t('floormap.selection.duplicate', 'Duplicera (Cmd+D)')} onClick={() => execute('selection.duplicate', { ids: all })}>
         <Copy className="h-4 w-4" />
       </button>
-      <button className={`${BUTTON} hover:bg-red-50 hover:text-red-600`} data-testid="3d-row-delete" title={t('floormap.selection.delete', 'Radera (Delete)')} onClick={() => deleteWithUndo([id])}>
+      <button className={`${BUTTON} hover:bg-red-50 hover:text-red-600`} data-testid="3d-row-delete" title={t('floormap.selection.delete', 'Radera (Delete)')} onClick={() => deleteWithUndo(all)}>
         <Trash2 className="h-4 w-4" />
       </button>
       <button className={BUTTON} data-testid="3d-row-more" title={t('floormap.3dRow.more', 'Mer (som högerklick)')} onClick={menuAt}>

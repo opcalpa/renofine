@@ -18,6 +18,7 @@ import { cornerCopyPlacement } from '../objects/cornerCopy';
 import { besideFreeShift } from '../geometry/besideFree';
 import { nearCopyShift } from './nearCopy';
 import { regroupCopies } from './regroupCopies';
+import { unitTurnShift } from '../objects/settleUnit';
 import { besideGap } from './clipboard';
 import { stackedCopyBottom } from '../objects/boardSnap';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
@@ -222,7 +223,30 @@ export const selectionOps = {
       for (let i = 0; i < turns; i++) [x, y] = [-y, x];
       return { x: center.x + x, y: center.y + y };
     };
-    commit('Rotera', transformPatches(params.ids, rotate, turns * 90));
+    const patches = transformPatches(params.ids, rotate, turns * 90);
+    // Never into what it was clear of (blind review 8 dec: a furniture along the wall turned into it): the turned
+    // objects slide out as one.
+    const before = getShapes().filter((s) => params.ids.includes(s.id) && isUnifiedObjectShape(s));
+    if (before.length && before.length === patches.length) {
+      const after = before.map((s) => {
+        const p = patches.find((x) => x.op === 'update' && x.id === s.id);
+        return p && p.op === 'update' ? ({ ...s, ...p.after } as FloorMapShape) : s;
+      });
+      const shift = unitTurnShift(before, after, getShapes(), useFloorMapStore.getState().currentPlanId);
+      if (shift.x || shift.y) {
+        commit('Rotera', after.map((a, k) => {
+          const at = objectPlacement(a).center;
+          const c = { x: at.x + shift.x, y: at.y + shift.y };
+          return makeUpdatePatch(before[k], {
+            ...((patches.find((x) => x.op === 'update' && x.id === a.id) as { after: Partial<FloorMapShape> }).after),
+            coordinates: { points: [c, { x: c.x + 1, y: c.y + 1 }] },
+            metadata: { ...a.metadata, placementX: c.x, placementY: c.y },
+          });
+        }));
+        return;
+      }
+    }
+    commit('Rotera', patches);
   },
 
   'selection.mirror'(params: SelectionMirrorParams): void {

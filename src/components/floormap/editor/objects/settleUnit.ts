@@ -220,3 +220,32 @@ export function inPlaceCopy(original: FloorMapShape, copies: readonly string[], 
 export function isStandingUnit(shapes: FloorMapShape[]): boolean {
   return shapes.length > 1 && shapes.every((s) => isUnifiedObjectShape(s) && !(s.wallRelative?.wallId && s.wallRelative.elevationBottom > 0));
 }
+
+/**
+ * A unit turned where it stands (Rotera 90° on a furniture): it never ends in what it was clear of before the turn. A
+ * bed cabinet along the wall turned a quarter put its new long side into the wall (blind review 8 dec); it slides out
+ * the nearest way, as one. World units.
+ */
+export function unitTurnShift(before: FloorMapShape[], after: FloorMapShape[], shapes: FloorMapShape[], planId: string | null): Point {
+  const union = (parts: FloorMapShape[]): ClearBox | null => {
+    const boxes = parts.map(clearBoxOf).filter((b): b is ClearBox => b !== null);
+    if (!boxes.length) return null;
+    return {
+      minX: Math.min(...boxes.map((b) => b.minX)),
+      maxX: Math.max(...boxes.map((b) => b.maxX)),
+      minY: Math.min(...boxes.map((b) => b.minY)),
+      maxY: Math.max(...boxes.map((b) => b.maxY)),
+      bottom: Math.min(...boxes.map((b) => b.bottom)),
+      top: Math.max(...boxes.map((b) => b.top)),
+    };
+  };
+  const was = union(before);
+  const now = union(after);
+  if (!was || !now || !before.length) return { x: 0, y: 0 };
+  const ids = new Set(before.map((p) => p.id));
+  const objects = clearanceOthersWithIds(before[0], shapes, ids).map((o) => o.box);
+  const walls = liesOnFloor(before[0]) ? [] : wallClearBoxes(shapes, planId);
+  const obstacles = [...objects, ...walls].filter((o) => !overlaps(was, o));
+  const out = clearShift(now, obstacles);
+  return { x: out.dx, y: out.dy };
+}

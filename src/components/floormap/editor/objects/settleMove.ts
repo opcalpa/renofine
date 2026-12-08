@@ -158,9 +158,17 @@ export function settleMove(i: MoveIntent): Settled {
       const placed = worldFromWallRelative(wallRelative, wall);
       if (placed) ({ center, rotation: turned } = placed);
     }
+    // 3. Never into anything along the wall either: the first unit on the way stops it at its end (renofine-5e 8 dec:
+    // a base unit dragged along the row jumped the dishwasher and landed in the next unit).
+    const stop = free ? null : alongWallStop(shape, wallRelative, shapes, skip);
+    if (stop && wall) {
+      wallRelative = { ...wallRelative, distanceFromWallStart: stop.start };
+      const placed = worldFromWallRelative(wallRelative, wall);
+      if (placed) ({ center, rotation: turned } = placed);
+    }
     // 4. Rest on what is under it (a board along the wall over the base units).
     const bottom = free ? undefined : restBottom(shape, center, turned, shapes, skip);
-    return { center, rotation: turned, wallRelative, bottom, attached: true, guides: [], faces: [], form };
+    return { center, rotation: turned, wallRelative, bottom, attached: true, guides: [], faces: [], form, stoppedBy: stop?.id };
   }
 
   // 2. The neighbour, free in the room.
@@ -172,6 +180,40 @@ export function settleMove(i: MoveIntent): Settled {
   // 3. Never into anything, walls included; it stops at the face it came from.
   const { center, stoppedBy } = keepClearAt(shape, at, bottom, shapes, skip);
   return { center, rotation, wallRelative: null, bottom, attached: false, guides: snap?.guides ?? [], faces: snap?.faces ?? [], stoppedBy, form };
+}
+
+/**
+ * Rule 3 along a wall: moving along its wall from where it stood, the first unit on the same wall and side, in the same
+ * height, stops it at its end. Only what it could clash with counts (not a socket flat on the wall, not its host).
+ */
+function alongWallStop(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], skip: ReadonlySet<string>): { start: number; id: string } | null {
+  const was = shape.wallRelative;
+  if (!was?.wallId || was.wallId !== next.wallId) return null;
+  const from = was.distanceFromWallStart;
+  const to = next.distanceFromWallStart;
+  if (Math.abs(to - from) < 0.5) return null;
+  const width = next.width;
+  const side = next.perpendicularOffset >= 0;
+  const bottom = next.elevationBottom ?? 0;
+  const top = bottom + (next.height ?? 0);
+  const eligible = new Set(clearanceOthersWithIds(shape, shapes, skip).map((o) => o.id));
+  const units = shapes
+    .filter((s) => eligible.has(s.id) && s.wallRelative?.wallId === next.wallId && (s.wallRelative.perpendicularOffset >= 0) === side)
+    .map((s) => ({ id: s.id, rel: s.wallRelative! }))
+    .filter(({ rel }) => Math.min(top, (rel.elevationBottom ?? 0) + (rel.height ?? 0)) - Math.max(bottom, rel.elevationBottom ?? 0) > 1);
+  let best: { start: number; id: string } | null = null;
+  for (const { id, rel } of units) {
+    const s0 = rel.distanceFromWallStart;
+    const s1 = s0 + rel.width;
+    if (to > from && s0 >= from + width - 1 && s0 < to + width - 0.5) {
+      const start = s0 - width;
+      if (!best || start < best.start) best = { start, id };
+    }
+    if (to < from && s1 <= from + 1 && s1 > to + 0.5) {
+      if (!best || s1 > best.start) best = { start: s1, id };
+    }
+  }
+  return best;
 }
 
 /**

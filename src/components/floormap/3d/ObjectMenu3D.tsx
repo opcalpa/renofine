@@ -75,7 +75,7 @@ export function ObjectMenu3D({ x, y, onClose, view = '3d' }: Props) {
 }
 
 /** A whole möbel selected (every part of one group): its name, as the plan calls it (b-72: "8 markerade" in 3D). */
-function wholeGroupName(selected: FloorMapShape[]): string | null {
+export function wholeGroupName(selected: FloorMapShape[]): string | null {
   const groupId = selected[0]?.groupId;
   if (!groupId || !selected.every((s) => s.groupId === groupId)) return null;
   return selected.find((s) => s.isGroupLeader)?.name?.trim() || null;

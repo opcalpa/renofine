@@ -103,6 +103,9 @@ test('3D: sängskåpet hålls i locket och trycks mot väggen: det håller ihop 
     await page.mouse.click(box.x + at.x, box.y + at.y);
     await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).length, { timeout: 2000 }).toBe(4);
   }).toPass({ timeout: 30000 });
+  // The whole furniture gets its name, size and row, as one thing does (blind review 8 dec).
+  await expect(page.getByTestId('3d-furniture-name')).toContainText('Sängskåp');
+  await expect(page.getByTestId('3d-furniture-size')).toContainText('800 × 600 × 819 mm');
   const from = await screenAt(page, [l0.x, l0.bottom + l0.height, l0.z]);
   const to = await screenAt(page, [eastFace + 600, l0.bottom + l0.height, l0.z]);
   await page.mouse.move(box.x + from.x, box.y + from.y);
@@ -143,22 +146,18 @@ test('3D: sängskåpet hålls i locket och trycks mot väggen: det håller ihop 
   expect([...copyGroups][0]).not.toBe(await call<string>(page, 'groupOf', ids.parts[0]));
   expect(copyIds).toHaveLength(4);
 
-  // 4. Rotera 90° from the menu on the lid turns the whole furniture.
+  // 4. Rotera 90° in the furniture's row turns the whole furniture (the original, not the copy that was selected).
   await page.keyboard.press('Escape');
+  await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).length).toBe(0);
+  await expect(page.getByTestId('3d-furniture-name')).toBeHidden();
   await expect(async () => {
     const l = await sizeOf(page, lid);
     const at = await screenAt(page, [l.x, l.bottom + l.height, l.z]);
     await page.mouse.click(box.x + at.x, box.y + at.y);
-    await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).length, { timeout: 2000 }).toBe(4);
-    await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
-    const menu = page.getByTestId('3d-object-menu');
-    for (const fold of ['3d-fold-build', '3d-fold-more']) {
-      const f = menu.getByTestId(fold);
-      if ((await f.count()) && !(await menu.getByTestId('3d-menu-rotate').isVisible()) && (await f.getAttribute('aria-expanded')) !== 'true') await f.click();
-    }
-    await expect(menu.getByTestId('3d-menu-rotate')).toBeVisible({ timeout: 2000 });
+    await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort(), { timeout: 2000 }).toEqual(ids.parts.slice().sort());
   }).toPass({ timeout: 30000 });
-  await page.getByTestId('3d-object-menu').getByTestId('3d-menu-rotate').click();
+  await expect(page.getByTestId('3d-furniture-name').getByTestId('3d-row-rotate')).toBeVisible();
+  await page.getByTestId('3d-furniture-name').getByTestId('3d-row-rotate').click();
   await expect.poll(async () => Promise.all(ids.parts.map((id) => rotationOf(page, id)))).toEqual([90, 90, 90, 90]);
 
   // 5. The tall cabinet, its side to the east wall, pushed 800 mm past it: no turn, stops at the face in this room.

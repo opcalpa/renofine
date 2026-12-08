@@ -718,6 +718,40 @@ Samma familj som [[furniture-moves-as-one-2026-12-08]]: placeringsregeln gissar 
 sakens läge och avsikt. Hör till [[one-placement-rule-all-views-2026-12-07]].
 
 ---
+id: own-furniture-name-in-plan-2026-12-08
+status: todo
+priority: P3
+tags: [floorplanner, bugfix, pelare-basal]
+created: 2026-12-08
+updated: 2026-12-08
+---
+## En egen möbel heter "Skiva 800×600×19 mm" i planen fast 3D kallar den Sängskåp
+
+- **Action:** låt planens etikett för en hel möbel säga möbelns namn (gruppledarens namn), en gång, inte varje skivas sort.
+- **Goal:** Carl ser "Sängskåp" i planen som i 3D-menyn och vet att det är samma sak.
+- **Evidence:** blind granskare 8 dec (skärmbild `.../scratchpad/blind/shots/18-crop-north.png`, sessionen renofine-ed): sängskåpet och
+  dess kopia stod som "Skiva 800×600×19 mm" i planen; på det vridna skåpet stod texten på högkant och "mm" spillde ut.
+  Sett på bild, inte prövat mot koden.
+- **Measure:** ett e2e som gör en möbel av två skivor och läser planens etikett.
+- **Plan B:** visa ingen sortetikett på delar av en möbel alls.
+
+---
+id: split-three-d-floor-plan-2026-12-08
+status: todo
+priority: P3
+tags: [floorplanner, 3d, refactor]
+created: 2026-12-08
+updated: 2026-12-08
+---
+## ThreeDFloorPlan.tsx är 1 023 rader: dela den efter ansvar
+
+- **Action:** flytta felsökningskroken (`__rf3dScene`, ~80 rader) och greppen för markeringen till egna filer.
+- **Goal:** filen under 1 000 rader enligt CLAUDE.md, så nästa ändring i 3D inte gör den längre.
+- **Evidence:** `wc -l` 8 dec: 1 019 före kvällens möbelrad, 1 023 efter (renofine-ed lade 4 rader).
+- **Measure:** `wc -l` under 1 000 och e2e för 3D gröna.
+- **Plan B:** bara felsökningskroken flyttas.
+
+---
 id: board-length-stops-near-two-metres-2026-12-06
 status: doing
 priority: P2

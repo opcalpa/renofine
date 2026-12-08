@@ -16,7 +16,7 @@ import { useFloorMapStore } from '@/components/floormap/store';
 import { ALL_OBJECTS } from '@/components/floormap/objectLibrary';
 import { clearBoxOf, type ClearBox } from '@/components/floormap/editor/objects/objectClearance';
 import { objectPlacement, trySnapObjectToWall } from '@/components/floormap/editor/objects/objectModel';
-import { movedShape, settleUnit } from '@/components/floormap/editor/objects/settleUnit';
+import { movedShape, settleUnit, unitTurnShift } from '@/components/floormap/editor/objects/settleUnit';
 import type { MoveReach } from '@/components/floormap/editor/objects/settleMove';
 import type { FloorMapShape } from '@/components/floormap/types';
 
@@ -219,4 +219,41 @@ test('a row of base units on the wall, moved together along it, stays on the wal
   assert.ok(now.every((p) => p.wallRelative?.wallId === 'w'), 'every unit still on the wall');
   assert.deepEqual(layout(now).map((p) => Math.round(p.dy)), before.map((p) => Math.round(p.dy)));
   assert.ok(Math.abs(centerMM(now[0]).y - centerMM(row[0]).y - 500) < 1, `moved 500 mm along, got ${centerMM(now[0]).y - centerMM(row[0]).y}`);
+});
+
+test('a furniture along the wall turned a quarter where it stands slides out of the wall, as one (blind review 8 dec)', () => {
+  // Turned 90: 600 across x, its right face on the wall face.
+  const before = furniture(FACE - 300, 3000, 90);
+  // The same furniture turned back to 0 about its middle: 800 across x, 100 mm into the wall.
+  const after = furniture(FACE - 300, 3000, 0);
+  const shift = unitTurnShift(before, after, [...before, wall], null);
+  const moved = after.map((p) => {
+    const c = objectPlacement(p).center;
+    return movedShape(p, { id: p.id, center: { x: c.x + shift.x, y: c.y + shift.y }, rotation: objectPlacement(p).rotation, wallRelative: null }, [wall]);
+  });
+  assert.ok(moved.every((p) => mm(clearBoxOf(p)!).maxX <= FACE + 0.5), `out of the wall, its right face at ${Math.max(...moved.map((p) => mm(clearBoxOf(p)!).maxX))}`);
+  assert.ok(Math.abs(shift.x / K + 100) < 1, `slid 100 mm, got ${shift.x / K}`);
+});
+
+test('a base unit dragged along its row stops at the next unit, never in it nor past it (renofine-5e 8 dec, the dishwasher)', () => {
+  const def = (id: string) => ALL_OBJECTS.find((d) => d.id === id)!;
+  const at = (id: string, k: string, y: number) => {
+    const s = trySnapObjectToWall(def(id), { x: (FACE - 300) * K, y: y * K }, [wall], null, reach.capture)!;
+    return object(k, id, s.center.x / K, s.center.y / K, { rotation: s.rotation }, { wallRelative: s.wallRelative });
+  };
+  // Along the wall (south is +y): a unit, the dishwasher, the unit the hand holds.
+  const row = [at('base_cabinet', 'a', 1600), at('base_cabinet', 'dw', 2200), at('base_cabinet', 'held', 3100)];
+  let now = row;
+  let attached = true;
+  const start = objectPlacement(row[2]).center;
+  for (let k = 1; k <= 4; k++) {
+    const held = now.find((p) => p.id === 'held')!;
+    const s = settleUnit({ lead: held, members: [], target: { x: start.x, y: start.y - k * 300 * K }, shapes: [...now, wall], planId: null, attached, free: false, reach });
+    attached = s.attached;
+    now = now.map((p) => (p.id === 'held' ? movedShape(p, s.parts[0], [...now, wall]) : p));
+    if (k === 4) assert.equal(s.stoppedBy, 'dw', 'says what it stopped against');
+  }
+  const held = now.find((p) => p.id === 'held')!;
+  const dw = now.find((p) => p.id === 'dw')!;
+  assert.ok(Math.abs(held.wallRelative!.distanceFromWallStart - (dw.wallRelative!.distanceFromWallStart + dw.wallRelative!.width)) < 1, `against the dishwasher's end: held ${held.wallRelative!.distanceFromWallStart}, dishwasher ends ${dw.wallRelative!.distanceFromWallStart + dw.wallRelative!.width}`);
 });
