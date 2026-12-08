@@ -14,13 +14,16 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: house-wide-finishes-and-forms-2026-12-08
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, reflektion, pelare-smart, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
+owner: renofine-5e [e266c6]
+claimed: 2026-12-08 09:37
 ---
 ## Hela bostaden på en gång: sockel, fönsterkarm, taklinjen; och formen som egenskap, inte nytt objekt
+Rör: BACKLOG.md docs/beslut-fable-2026-12-08-hela-bostaden.md CLAUDE.md
 
 **Reflektion till omdömesmodellen** (Carl 8 dec, ska tänkas igenom före bygget, sedan förslag på canvasen).
 
@@ -52,6 +55,27 @@ objekt? men vill att det ska vara enkelt för användarna".
    nya önskemål).
 
 Done först när domen är skriven och förslaget ligger på canvasen https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37.
+
+### Dom 2026-12-08 (omdömesmodellen, väntar på Carls ja): `docs/beslut-fable-2026-12-08-hela-bostaden.md`
+- **Action:** golvlist, foder och taklinje sätts med ett val och frågan "Samma i 5 andra rum? Ja · Välj…"; pelare och
+  stav blir en sort med raden Form. **Goal:** Carl sätter golvlist i hela lägenheten med ett val och ett Ja, och
+  Mängder visar metrarna per sort. **Evidence:** koden 8 dec; att frågan räcker utan egen nivå är min bedömning.
+  **Measure:** Carl tidtar golvlisten i sin ritning, under 30 s mot fyra klick per rum i dag. **Plan B:** missas
+  frågan två gånger av tre flyttas den in i raden som ett val före ("Gäller: det här rummet · hela bostaden").
+1. **Ingen nivå "Hela bostaden" och ingen klumpknapp.** Frågan som finns för väggar och fronter (`SiblingOfferBar`)
+   går över rum och skriver rummens egna värden. Ett rum utan val får bostadens vanligaste som förslag ("Ta med").
+   Ett rum som avviker syns i Mängder, en rad per sort, och raden markerar rummen.
+2. **Badrum, WC, tvättstuga och balkong står utanför frågan** och får ingen annan list föreslagen. Källa krävs före
+   `roomRules.ts`; utan källa bara badrum och balkong.
+3. **"Karm och foder" är en rad i Öppningsdetaljer:** foder Inget · 58 · 70 · 95, slät · profilerad, kulör. Innerfönster
+   har varken foder eller synlig karm som förval. Ritas i väggvyn och 3D, räknas i Mängder.
+4. **Taklinjen är en rad i Taket** (Nej · 10 · 15 · 20 mm), förval Nej. Svag effekt (instruktion till målaren), byggs sist.
+5. **Pelare: ett kort, Form Rund · Halvrund · Kvartsrund · Kantig.** Platsbyggt: två kort, Skiva och Stav (Form också
+   Rör · Vinkel). Sökordet pekar på formen; det gamla halvpelar-objektet läses som Pelare, halvrund. Rundade hörn får
+   ett grepp på det man sågar själv.
+
+Byggordning (arbetshästen, efter Carls ja): golvlisten i hela bostaden → pelarens form → karm och foder → stav →
+hörnets grepp → taklinjen. Rättar 3 dec § 5 punkt 1: vitt behöver inget sparat värde på planen.
 
 ---
 id: 3d-round-verdict-2026-12-08
@@ -122,6 +146,9 @@ Kvar: D2:s "avståndsfälten säger vad de mäter mot" och "drag mot väggen beh
 (hypotes, mät i trySnapObjectToWall), D4 (köket i 3D + förslag på utseendet), D5 (vyn), D6 (småskav).
 
 ### Carls nya önskemål 8 dec (läggs som förslag på canvasen före bygget)
+Dömt 8 dec i `docs/beslut-fable-2026-12-08-hela-bostaden.md` § 5 (väntar på Carls ja): två kort i Platsbyggt, Skiva och
+Stav, där stavens Form är Kantig · Rund · Halvrund · Kvartsrund · Rör · Vinkel; lister som sitter i bostaden hör till
+rummet och öppningen, inte biblioteket; hörnet får ett grepp på det man sågar själv; pelaren blir ett kort med Form.
 - **Fler material i Platsbyggt** än skivor, de vanligaste i bygghandeln, samma grepp som skivan (mått, material,
   kaplista): stav (rund, halvrund, kvartsrund), regel/ribba (45 × 45, 22 × 45), list (sockel, tak, foder), rör,
   vinkelprofil. Regeln: sorten bor i biblioteket, formen (rund · halv · kvart) är ett val på saken.
