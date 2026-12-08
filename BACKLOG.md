@@ -669,6 +669,32 @@ Hör till [[one-placement-rule-all-views-2026-12-07]] (P1: en regel för alla vy
 med i originalets möbel lagades 8 dec (`regroupCopies`, Duplicera och Klistra in).
 
 ---
+id: wall-snap-turns-and-crosses-wall-2026-12-08
+status: todo
+priority: P1
+tags: [floorplanner, 3d, bugfix, pelare-basal]
+created: 2026-12-08
+updated: 2026-12-08
+---
+## Väggsnäppet vrider saken och tar den igenom väggen till nästa rum
+
+- **Action:** låt väggsnäppet behålla sakens vridning (eller välja den sida som redan vetter mot väggen) och aldrig byta
+  sida på väggen under ett drag.
+- **Goal:** Carl drar skåpet mot närmaste vägg och det lägger sig mot den som det stod, i samma rum.
+- **Evidence (sett i koden 8 dec, Carls bilder 23.03–23.04, skåp 204 × 750 × 1150):** `trySnapObjectToWall`
+  (`objectModel.ts` 333) ställer alltid sakens baksida (bredden) mot väggen med väggens riktning; nuvarande vridning
+  läses inte (bara skivor har undantaget `acrossTheWall`, D2 8 dec). Ett skåp med långsidan mot väggen vrids därför 90°.
+  Sidan väljs ur tecknet på `perp` (pekarens mitt mot väggens mittlinje) och glappet mäts med `Math.abs(perp)`, så när
+  handen passerar mittlinjen fångas samma vägg från andra sidan: skåpet hamnar i nästa rum. Nuvarande värdvägg vinner
+  alltid (`score = -Infinity`), även på andra sidan. Väggsnäppets gren i `settleMove` kör inte `keepClearAt`.
+- **Measure:** test i `tests/unit/settleMove.test.ts`: ett skåp vridet 90° dras mot en vägg och behåller sin vridning;
+  ett skåp dras förbi väggens mittlinje och står kvar på sin sida.
+- **Plan B:** fråga i raden vid draget ("Vänd mot väggen?") i stället för att vrida av sig självt.
+
+Samma familj som [[furniture-moves-as-one-2026-12-08]]: placeringsregeln gissar ur handens punkt i stället för ur
+sakens läge och avsikt. Hör till [[one-placement-rule-all-views-2026-12-07]].
+
+---
 id: board-length-stops-near-two-metres-2026-12-06
 status: doing
 priority: P2
