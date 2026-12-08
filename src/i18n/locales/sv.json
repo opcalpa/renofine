@@ -3539,6 +3539,10 @@
     "stop": {
       "against": "Stannar mot {{name}}",
       "wall": "väggen"
+    },
+    "3dRow": {
+      "colour": "Färg och utseende",
+      "more": "Mer (som högerklick)"
     }
   },
   "canvas": {

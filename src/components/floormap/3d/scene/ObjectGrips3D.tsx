@@ -40,6 +40,8 @@ interface Props {
   turn?: boolean;
   /** Your own board or box: its size stands under the name, and a double-click there types the measures. */
   sized?: boolean;
+  /** The row at the click, under the name (3D-ronden 8 dec, D1). */
+  row?: React.ReactNode;
 }
 
 const CURSOR: Record<GripEdge, string> = {
@@ -54,7 +56,7 @@ const CURSOR: Record<GripEdge, string> = {
 /** Above the grips and the canvas, below the toolbar and the panels. */
 const Z_RANGE = [15, 5];
 
-export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true, turn = false, sized = false }: Props) {
+export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true, turn = false, sized = false, row }: Props) {
   const startResize = useObjectResize();
   const startTurn = useObjectTurn();
   const [turning, setTurning] = useState<number | null>(null);
@@ -97,6 +99,7 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
               <ObjectSizeFields id={object.id} onClose={() => setTyping(false)} />
             </div>
           )}
+          {!typing && row}
         </div>
       </Html>}
       {grips.map((g) => g.edge === 'bottom' ? (

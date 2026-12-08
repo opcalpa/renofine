@@ -4200,6 +4200,10 @@
     "stop": {
       "against": "Stops at {{name}}",
       "wall": "the wall"
+    },
+    "3dRow": {
+      "colour": "Colour and look",
+      "more": "More (as a right-click)"
     }
   },
   "canvas": {

@@ -45,6 +45,7 @@ import { getObjectDef, liesOnFloor } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
 import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
+import { SelectionRow3D } from './scene/SelectionRow3D';
 import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
 import { OpeningGrips3D } from './scene/OpeningGrips3D';
 import { useOpeningMove } from './hooks/useOpeningMove';
@@ -670,6 +671,9 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
           lift={!liesOnFloor(singleShape)}
           turn={!!getObjectDef(singleShape)?.wallBehavior.canRotate}
           sized={isSizedObject(singleShape)}
+          row={!readOnly && !placingId && mode !== 'walk' ? (
+            <SelectionRow3D id={single.id} canRotate={!!getObjectDef(singleShape)?.wallBehavior.canRotate} onMenu={onMenu} />
+          ) : undefined}
         />
       )}
       {/* A shelf in its compartment: the openings over and under it, face to face (Carl 1 dec). */}

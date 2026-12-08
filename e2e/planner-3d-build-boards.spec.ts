@@ -122,7 +122,9 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   // And turned a quarter from the same menu.
   await expect(async () => {
     const at = (await call<P2>(page, 'frontOf', ids.seat))!;
-    await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
+    // The row at the click stands over the seat's top from up here (3D-ronden D1): click its face below the row.
+    const free = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === 'CANVAS', [box.x + at.x, box.y + at.y]);
+    await page.mouse.click(box.x + at.x, box.y + at.y + (free ? 0 : 60), { button: 'right' });
     await expect(page.getByTestId('3d-menu-rotate')).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 30000 });
   await page.getByTestId('3d-menu-rotate').click();
