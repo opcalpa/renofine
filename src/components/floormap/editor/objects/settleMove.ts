@@ -19,6 +19,7 @@ import i18n from '@/i18n/config';
 import { objectLabel } from '../layersTree/homeTree';
 import { cornerFit } from './cornerFit';
 import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
+import { isBoardId } from '../../objectLibrary/boards';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -67,6 +68,12 @@ export interface Settled {
   stoppedBy?: string;
   /** A fireplace's form where it ends up: in an inside corner a corner fireplace, elsewhere straight (dom 7 dec § 1). */
   form?: 'corner' | 'straight';
+}
+
+/** More than 10° off the wall's own line (either way round): the thing stands across the wall, not along it. */
+function acrossTheWall(rotation: number, wallRotation: number): boolean {
+  const d = (((rotation - wallRotation) % 180) + 180) % 180;
+  return Math.min(d, 180 - d) > 10;
 }
 
 /** The object's box with its centre moved to `center` (same turn) and its underside at `bottom`. */
@@ -137,7 +144,9 @@ export function settleMove(i: MoveIntent): Settled {
         size ? { width: size.width, depth: size.depth ?? def.dimensions.depth, height: size.height, bottom: size.bottom } : undefined
       )
     : null;
-  if (snapped) {
+  // A board turned across the wall (a bookcase side with its end to it) keeps its turn: the wall would lay it flat
+  // along itself (3D-ronden 8 dec, D2). It goes the free way and stops at the wall face instead.
+  if (snapped && !(isBoardId(def?.id) && acrossTheWall(rotation, snapped.rotation))) {
     let { wallRelative, center, rotation: turned } = snapped;
     // 2. The neighbour along the wall.
     const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, shapes, reach.alongMm);

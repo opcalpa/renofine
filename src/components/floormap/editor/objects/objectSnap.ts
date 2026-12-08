@@ -387,6 +387,8 @@ export interface Box {
   /** Underside and top in mm; a wall stands from floor to ceiling. */
   bottom?: number;
   top?: number;
+  /** The object it is the box of; none for a wall. */
+  ownerId?: string;
 }
 
 /**
@@ -452,7 +454,10 @@ function nearbyBoxes(shape: FloorMapShape, shapes: FloorMapShape[], planId: stri
   return [
     ...onPlan
       .filter((s) => s.id !== shape.id && isUnifiedObjectShape(s))
-      .map((s) => boxAt(s, objectPlacement(s).center))
+      .map((s): Box | null => {
+        const b = boxAt(s, objectPlacement(s).center);
+        return b ? { ...b, ownerId: s.id } : null;
+      })
       .filter((b): b is Box => !!b),
     ...wallBoxes(onPlan),
   ];
@@ -619,19 +624,31 @@ export type WorldDir = 'left' | 'right' | 'up' | 'down';
  * its middle — since these are the numbers you type to place it exactly.
  */
 export function freeGapsWorld(shape: FloorMapShape, shapes: FloorMapShape[], planId: string | null): Record<WorldDir, number | null> | null {
+  const hits = freeGapHitsWorld(shape, shapes, planId);
+  if (!hits) return null;
+  const d = (dir: WorldDir) => hits[dir]?.dist ?? null;
+  return { left: d('left'), right: d('right'), up: d('up'), down: d('down') };
+}
+
+/** The nearest face straight out each way and whose it is: an object id, or null for a wall (3D-ronden 8 dec, b-37). */
+export function freeGapHitsWorld(
+  shape: FloorMapShape,
+  shapes: FloorMapShape[],
+  planId: string | null
+): Record<WorldDir, { dist: number; ownerId: string | null } | null> | null {
   const b = boxAt(shape, objectPlacement(shape).center);
   if (!b) return null;
   const others = nearbyBoxes(shape, shapes, planId);
   const EPS = 0.01;
-  const gap = (dir: WorldDir): number | null => {
-    let dist = Infinity;
+  const hit = (dir: WorldDir): { dist: number; ownerId: string | null } | null => {
+    let best: { dist: number; ownerId: string | null } | null = null;
     for (const o of others) {
       const facing = dir === 'left' || dir === 'right' ? o.minY < b.maxY - EPS && o.maxY > b.minY + EPS : o.minX < b.maxX - EPS && o.maxX > b.minX + EPS;
       if (!facing) continue;
       const d = dir === 'left' ? b.minX - o.maxX : dir === 'right' ? o.minX - b.maxX : dir === 'up' ? b.minY - o.maxY : o.minY - b.maxY;
-      if (d >= -EPS && d < dist) dist = Math.max(0, d);
+      if (d >= -EPS && (!best || d < best.dist)) best = { dist: Math.max(0, d), ownerId: o.ownerId ?? null };
     }
-    return Number.isFinite(dist) ? dist : null;
+    return best;
   };
-  return { left: gap('left'), right: gap('right'), up: gap('up'), down: gap('down') };
+  return { left: hit('left'), right: hit('right'), up: hit('up'), down: hit('down') };
 }

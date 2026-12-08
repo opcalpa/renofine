@@ -14,7 +14,7 @@ import type { FloorMapShape } from '../../types';
 import { worldPerMm } from '../core/units';
 import { liesOnFloor, objectPlacement, wallHalfThicknessMM, worldFromWallRelative, type Point } from './objectModel';
 import { clearanceOthers, clearBoxOf, overOnPlan } from './objectClearance';
-import { freeGapsWorld, wallGapAround, wallGapTargets, type GapTarget, type WorldDir } from './objectSnap';
+import { freeGapHitsWorld, freeGapsWorld, wallGapAround, wallGapTargets, type GapTarget, type WorldDir } from './objectSnap';
 
 export type GapSide = 'back' | 'left' | 'right';
 
@@ -81,13 +81,33 @@ export function objectGaps(shape: FloorMapShape, shapes: FloorMapShape[], planId
   return { back: mm('back'), left: mm('left'), right: mm('right') };
 }
 
-/** What the left and right gaps of an object on a wall are measured to; null for a free object. */
-export function objectGapTargets(shape: FloorMapShape, shapes: FloorMapShape[]): Record<'left' | 'right', GapTarget> | null {
+/**
+ * What each gap is measured to. On a wall: left and right along it (the next unit, an opening or the corner), behind is
+ * the wall. Free: whatever stands nearest straight out from that side, a wall (`corner`) or an object, so a turned board
+ * says "bak 500 mm till väggen" and not a bare number that follows its own turn (3D-ronden 8 dec, b-37, b-38).
+ */
+export function objectGapTargets(
+  shape: FloorMapShape,
+  shapes: FloorMapShape[],
+  planId: string | null = null
+): Partial<Record<GapSide, GapTarget>> | null {
   const host = hostWall(shape, shapes);
-  if (!host) return null;
-  const ends = wallGapTargets(shape.id, host.rel, shapes);
-  if (!ends) return null;
-  return onPlusSide(host.rel) ? { left: ends.lo, right: ends.hi } : { left: ends.hi, right: ends.lo };
+  if (host) {
+    const ends = wallGapTargets(shape.id, host.rel, shapes);
+    if (!ends) return null;
+    return onPlusSide(host.rel) ? { left: ends.lo, right: ends.hi } : { left: ends.hi, right: ends.lo };
+  }
+  const dirs = freeDirs(objectPlacement(shape).rotation);
+  const hits = dirs ? freeGapHitsWorld(shape, shapes, planId) : null;
+  if (!dirs || !hits) return null;
+  const out: Partial<Record<GapSide, GapTarget>> = {};
+  for (const side of ['back', 'left', 'right'] as GapSide[]) {
+    const h = hits[dirs[side]];
+    if (!h) continue;
+    const owner = h.ownerId ? shapes.find((x) => x.id === h.ownerId) : undefined;
+    out[side] = owner ? { kind: 'object', shape: owner } : { kind: 'corner' };
+  }
+  return out;
 }
 
 /** Where the object goes for `side` to measure `mm`; null when that side has nothing to measure to. */

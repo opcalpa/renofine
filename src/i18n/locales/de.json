@@ -9144,7 +9144,8 @@
     "gapBelowLine": "unten {{mm}} mm",
     "gapAboveLine": "oben {{mm}} mm",
     "gapsHintVertical": "Von vorne, Fläche zu Fläche: Oben von der Oberkante bis zum Darüberliegenden, Unten von der Unterkante bis zum Darunterliegenden oder zum Boden. Ein Maß eingeben, und das Objekt wird dorthin verschoben.",
-    "fromFloorUnderside": "Unterkante über Boden"
+    "fromFloorUnderside": "Unterkante über Boden",
+    "gapField": "{{side}} bis {{target}}"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in diesem Raum",

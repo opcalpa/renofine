@@ -85,3 +85,18 @@ test("a turn that puts a sofa's armrest into the table slides it clear (a-48)", 
   // Turned, the sofa is 900 wide and 2 100 deep: it must end clear of the table's box (y 1 600–2 200).
   assert.ok(c.y / K + 1050 <= 1600 + 0.5 || Math.abs(c.x / K - 1000) >= 950 - 0.5, `clear of the table, at ${c.x / K}, ${c.y / K}`);
 });
+
+test('a board standing across the wall keeps its turn when dragged to it, and stops at the face (3D-ronden 8 dec, D2, b-35–b-39)', () => {
+  // A bookcase side 300 deep along x (toward the wall) × 19 thick along y × 2 100 high: its short end faces the wall.
+  const side = object('b', 'custom_box', 2000, 2000, { customWidthMM: 300, customDepthMM: 19, elevationBottom: 0, elevationHeight: 2100, boardMount: 'upright' });
+  const s = settleMove({ shape: side, target: at(2900, 2000), shapes: [side, eastWall], planId: null, attached: false, free: false, reach });
+  assert.equal(s.rotation, 0, `kept its turn, got ${s.rotation}`);
+  assert.equal(s.wallRelative, null);
+  assert.ok(s.center.x / K + 150 <= 2940 + 0.5, `never into the wall, its end at ${s.center.x / K + 150}`);
+});
+
+test('a board lying along the wall is still caught by it', () => {
+  const shelf = object('b', 'custom_box', 2000, 2000, { customWidthMM: 600, customDepthMM: 300, elevationBottom: 0, elevationHeight: 19, rotation: 90 });
+  const s = settleMove({ shape: shelf, target: at(2800, 2000), shapes: [shelf, eastWall], planId: null, attached: false, free: false, reach });
+  assert.ok(s.wallRelative, 'on the wall');
+});

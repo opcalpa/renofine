@@ -9144,7 +9144,8 @@
     "gapBelowLine": "abajo {{mm}} mm",
     "gapAboveLine": "arriba {{mm}} mm",
     "gapsHintVertical": "Visto de frente, de superficie a superficie: Arriba desde el canto superior hasta lo que hay encima, Abajo desde el canto inferior hasta lo que hay debajo o el suelo. Escribe una medida y el objeto se mueve allí.",
-    "fromFloorUnderside": "Canto inferior desde el suelo"
+    "fromFloorUnderside": "Canto inferior desde el suelo",
+    "gapField": "{{side}} hasta {{target}}"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm en esta estancia",

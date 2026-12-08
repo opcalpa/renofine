@@ -192,7 +192,7 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const gaps = useMemo(() => objectGaps(shape, shapes, planId), [shape, shapes, planId]);
-  const targets = useMemo(() => objectGapTargets(shape, shapes), [shape, shapes]);
+  const targets = useMemo(() => objectGapTargets(shape, shapes, planId), [shape, shapes, planId]);
   const vertical = useMemo(() => verticalGaps(shape, shapes), [shape, shapes]);
   const hosted = useMemo(() => hostGaps(shape, shapes), [shape, shapes]);
   if (hosted) return <HostGapsRow shape={shape} hosted={hosted} disabled={disabled} open={open} onToggle={onToggle} />;
@@ -203,7 +203,6 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
   const said = order.filter((side) => gaps[side] != null && !(side === 'back' && Math.round(gaps.back!) === 0));
   // Each gap says what it is measured to (beslut 27 okt: "höger 0" did not say from what).
   const targetName = (side: GapSide): string => {
-    if (side === 'back') return t('objectDetails.gapTo.wall', 'väggen');
     const target = targets?.[side];
     if (!target || target.kind === 'corner') return t('objectDetails.gapTo.wall', 'väggen');
     if (target.kind === 'opening') return t('objectDetails.gapTo.opening', 'öppningen');
@@ -212,7 +211,7 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
   const summary = said.length
     ? said
         .map((side) =>
-          targets || side === 'back'
+          targets?.[side] || side === 'back'
             ? t('objectDetails.gapToLine', '{{side}} {{mm}} mm till {{target}}', { side: label(side).toLowerCase(), mm: mmText(gaps[side]!), target: targetName(side) })
             : `${label(side).toLowerCase()} ${mmText(gaps[side]!)} mm`
         )
@@ -246,7 +245,15 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
     >
       <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
         {order.map((side) => (
-          <MmField key={side} label={label(side)} value={gaps[side]} min={0} disabled={disabled} testId={`object-gap-${side}`} onCommit={(mm) => setGap(side, mm)} />
+          <MmField
+            key={side}
+            label={gaps[side] != null && (targets?.[side] || side === 'back') ? t('objectDetails.gapField', '{{side}} till {{target}}', { side: label(side), target: targetName(side) }) : label(side)}
+            value={gaps[side]}
+            min={0}
+            disabled={disabled}
+            testId={`object-gap-${side}`}
+            onCommit={(mm) => setGap(side, mm)}
+          />
         ))}
         {vertical?.above != null && (
           <MmField label={t('objectDetails.gaps.above', 'Över')} value={vertical.above} min={0} disabled={disabled} testId="object-gap-above" onCommit={(mm) => setVertical('above', mm)} />

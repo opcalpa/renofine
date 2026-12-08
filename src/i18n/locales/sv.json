@@ -10491,6 +10491,7 @@
       "above": "Över"
     },
     "gapToLine": "{{side}} {{mm}} mm till {{target}}",
+    "gapField": "{{side}} till {{target}}",
     "gapTo": {
       "wall": "väggen",
       "opening": "öppningen"
