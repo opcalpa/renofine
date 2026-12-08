@@ -37,11 +37,11 @@ import { normalizeWorkCategory, workCategoryColor } from '@/lib/workCategories';
 import { usePlanWorktops, worktopLookOf, WorktopsPlan } from './WorktopsPlan';
 import { worktopPhase } from '../../elevation/worktops';
 import { drawSlabPattern, seedOf, slabLookOf, type SlabLook } from '../../canvas/utils/slabPattern';
-import { ElectricalSymbol, electricalBox } from './ElectricalSymbol';
+import { CIRCUIT_STRONG, ElectricalSymbol, electricalBox } from './ElectricalSymbol';
 import { ObjectCornerGrips } from './ObjectCornerGrips';
 import { SwitchLinksLayer } from './SwitchLinksLayer';
 import { switchLinks } from '../objects/switchLinks';
-import { allCircuits, isPanel } from '../objects/circuits';
+import { allCircuits, isPanel, isPowered } from '../objects/circuits';
 import { activeSheet } from '../sheets';
 import { isHiddenOnPlan, planCategory } from '../planLayers';
 import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
@@ -353,6 +353,21 @@ const ObjectShape: React.FC<{
           )}
         </>
       )}
+      {/* A fridge or an oven on a group has no electrical symbol to carry the number: it stands in the upper left
+          corner of the thing itself, upright (blind review 8 dec: "spis och kyl visar ingen siffra"). */}
+      {circuitTag && !def.electrical && (
+        <Text
+          x={box.x + 3 / zoom}
+          y={box.y + 3 / zoom}
+          rotation={-rotation}
+          text={circuitTag}
+          fontSize={10 / zoom}
+          fontStyle={circuitStrong ? 'bold' : 'normal'}
+          fill={circuitStrong ? CIRCUIT_STRONG : OBJECT_STYLE.ink}
+          listening={false}
+          perfectDrawEnabled={false}
+        />
+      )}
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
           point is seeing how YOUR measurements fit the room. A fixture read
           from a drawing is not the user's idea and stays unlabelled. */}
@@ -649,6 +664,8 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   // Group numbers: always on El & tak; elsewhere only while a group is in hand or its panel is selected.
   const panelSelected = objects.some((s) => isPanel(s) && selected.has(s.id));
   const circuitTags = new Map<string, { nr: string; strong: boolean }>();
+  // With a fuse box on the plan, a fridge or an oven is part of El & tak: not faded, and a click reaches it (Koppla saker).
+  const hasPanel = objects.some(isPanel);
   if (onElectricalSheet || circuitInHand || panelSelected) {
     for (const { panel, circuit } of allCircuits(objects)) {
       const strong = !!circuitInHand && circuitInHand.panelId === panel.id && circuitInHand.circuitId === circuit.id;
@@ -679,7 +696,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       tradePad={sheet?.id === 'all'}
       lightAs={lightAs}
       lone={lone.has(shape.id)}
-      faded={outOfFocus(shape) && !selected.has(shape.id)}
+      faded={outOfFocus(shape) && !selected.has(shape.id) && !(onElectricalSheet && hasPanel && isPowered(shape))}
       phase={phaseOfObject(shape)}
       underFloor={onFloorSheet && standsOnFloorSheet(shape)}
       muted={phasing && phaseOfObject(shape) === 'existing'}

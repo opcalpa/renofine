@@ -58,6 +58,8 @@ export function LegendDock({ canEdit = false }: { canEdit?: boolean }) {
   ].filter((tab) => tab.body);
   if (tabs.length === 0 && findings.length === 0) return null;
   const active = tabs.find((tab) => tab.id === picked) ?? tabs[0];
+  // The folded line sums the floors only when the floors are what it holds (on El & tak it said "Golv 49,8 m²").
+  const folded = !open && summary && active?.id === 'floor' ? summary : null;
 
   const Chevron = open ? ChevronDown : ChevronUp;
   return (
@@ -73,14 +75,14 @@ export function LegendDock({ canEdit = false }: { canEdit?: boolean }) {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className={`mr-2 hover:text-gray-900 ${open || !summary ? 'uppercase' : 'normal-case tracking-normal text-gray-700 tabular-nums'}`}
+          className={`mr-2 hover:text-gray-900 ${!folded ? 'uppercase' : 'normal-case tracking-normal text-gray-700 tabular-nums'}`}
           data-testid="legend-dock-title"
         >
-          {open || !summary
+          {!folded
             ? t('floorLegend.title', 'Teckenförklaring')
-            : summary.kinds > 0
-              ? t('floorLegend.summary', 'Golv {{m2}} m² · {{count}} golv', { m2: dec(summary.m2), count: summary.kinds })
-              : t('floorLegend.summaryArea', 'Golv {{m2}} m²', { m2: dec(summary.m2) })}
+            : folded.kinds > 0
+              ? t('floorLegend.summary', 'Golv {{m2}} m² · {{count}} golv', { m2: dec(folded.m2), count: folded.kinds })
+              : t('floorLegend.summaryArea', 'Golv {{m2}} m²', { m2: dec(folded.m2) })}
         </button>
         {open && tabs.length > 1 &&
           tabs.map((tab) => (

@@ -250,7 +250,8 @@ export const ElectricalSymbol: React.FC<{
       c.translate(box.x + S * 0.08, box.y + S * 0.2);
       c.rotate((-turn * Math.PI) / 180);
       c.fillStyle = circuitStrong ? CIRCUIT_STRONG : ink;
-      c.font = `${circuitStrong ? 600 : 500} ${S * 0.42}px Inter, system-ui, sans-serif`;
+      // Never under 10 px on screen: at 64 % the plan-scale number read as part of the symbol (blind review 8 dec).
+      c.font = `${circuitStrong ? 600 : 500} ${Math.max(S * 0.42, 10 / zoom)}px Inter, system-ui, sans-serif`;
       c.textAlign = 'right';
       c.textBaseline = 'middle';
       c.fillText(circuitTag, 0, 0);
