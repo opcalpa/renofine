@@ -9816,5 +9816,14 @@
     "undo": "Ecke abrunden",
     "gripHint": "Zur Mitte ziehen, um die Ecke abzurunden, klicken, um das Maß einzugeben",
     "gripHintRound": "Abgerundete Ecke r {{mm}} mm. Ziehen zum Ändern, klicken zum Eingeben"
+  },
+  "ceilingLine": {
+    "row": "Deckenfarbe an der Wand herunter",
+    "label": "Wie weit herunter, mm",
+    "no": "Nein",
+    "value": "{{mm}} mm",
+    "hint": "Der Maler zieht die Deckenfarbe ein Stück an der Wand herunter, damit die Kante gerade wird. Ändert den Farbverbrauch nicht.",
+    "same": "Dieselbe Deckenlinie in {{count}} anderen Räumen?",
+    "onWall": "Deckenfarbe {{mm}} mm herunter"
   }
 }

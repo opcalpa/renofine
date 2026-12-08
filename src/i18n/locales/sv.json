@@ -12373,5 +12373,14 @@
     "undo": "Runda hörn",
     "gripHint": "Dra in mot mitten för att runda hörnet, klicka för att skriva måttet",
     "gripHintRound": "Rundat hörn r {{mm}} mm. Dra för att ändra, klicka för att skriva måttet"
+  },
+  "ceilingLine": {
+    "row": "Takfärgen ned på väggen",
+    "label": "Hur långt ned, mm",
+    "no": "Nej",
+    "value": "{{mm}} mm",
+    "hint": "Målaren drar takfärgen en bit ned på väggen, så skarven blir en rak linje. Ändrar inte hur mycket färg som går åt.",
+    "same": "Samma taklinje i {{count}} andra rum?",
+    "onWall": "Takfärg ned {{mm}} mm"
   }
 }

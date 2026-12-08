@@ -9816,5 +9816,14 @@
     "undo": "Arrondir l'angle",
     "gripHint": "Tirez vers le centre pour arrondir l'angle, cliquez pour saisir la mesure",
     "gripHintRound": "Angle arrondi r {{mm}} mm. Tirez pour changer, cliquez pour saisir la mesure"
+  },
+  "ceilingLine": {
+    "row": "Couleur du plafond sur le mur",
+    "label": "Jusqu'où, mm",
+    "no": "Non",
+    "value": "{{mm}} mm",
+    "hint": "Le peintre descend la couleur du plafond un peu sur le mur, pour une jonction bien droite. Ne change pas la quantité de peinture.",
+    "same": "Même ligne de plafond dans {{count}} autres pièces ?",
+    "onWall": "Couleur du plafond {{mm}} mm sur le mur"
   }
 }

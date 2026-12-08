@@ -9816,5 +9816,14 @@
     "undo": "Redondear esquina",
     "gripHint": "Arrastra hacia el centro para redondear la esquina, haz clic para escribir la medida",
     "gripHintRound": "Esquina redondeada r {{mm}} mm. Arrastra para cambiar, haz clic para escribir la medida"
+  },
+  "ceilingLine": {
+    "row": "Color del techo en la pared",
+    "label": "Hasta dónde, mm",
+    "no": "No",
+    "value": "{{mm}} mm",
+    "hint": "El pintor baja el color del techo un poco por la pared, para que la unión sea una línea recta. No cambia la pintura necesaria.",
+    "same": "¿La misma línea de techo en {{count}} habitaciones más?",
+    "onWall": "Color del techo {{mm}} mm abajo"
   }
 }

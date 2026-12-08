@@ -11,11 +11,12 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
-import { ceilingColor } from '../../editor/geometry/roomSurfaces';
+import { ceilingColor, ceilingLineMM } from '../../editor/geometry/roomSurfaces';
 import { roomDrawnMetrics } from '../../editor/sync/roomDrawnMetrics';
 import { getAdminDefaults } from '../../canvas/constants';
 import { useEditorUiStore } from '../../editor/state/uiStore';
 import { wasDrag } from './clickSlop';
+import { pointInPolygon } from '../../utils/roomItemLink';
 
 /** shown: seen from below (walking) · fromAbove: seen from above ("Visa tak" in orbit) · hidden: shadow only. */
 export type CeilingLook = 'shown' | 'fromAbove' | 'hidden';
@@ -70,6 +71,39 @@ function CeilingPlate({ room, heightMM, look, onOpen }: { room: FloorMapShape; h
   );
 }
 
+/**
+ * Taklinjen (dom 8 dec § 4): the ceiling's colour a strip down each wall of the room, just off the wall's inside so it
+ * never flickers into it. The room's outline runs along the walls' insides; each edge gets its strip facing the room.
+ */
+function CeilingLineStrips({ room, heightMM, lineMM }: { room: FloorMapShape; heightMM: number; lineMM: number }) {
+  const strips = useMemo(() => {
+    const pts = (room.coordinates as PolygonCoordinates)?.points;
+    if (!pts || pts.length < 3) return [];
+    return pts.flatMap((a, i) => {
+      const b = pts[(i + 1) % pts.length];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len < 1) return [];
+      // Inward: the side of the edge where the room is.
+      const left = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const inside = pointInPolygon({ x: mid.x + left.x * 20, y: mid.y + left.y * 20 }, pts);
+      const n = inside ? left : { x: -left.x, y: -left.y };
+      return [{ x: (a.x + b.x) / 2 + n.x * 2, z: (a.y + b.y) / 2 + n.y * 2, len, turn: Math.atan2(n.x, n.y) }];
+    });
+  }, [room.coordinates]);
+  const color = ceilingColor(room);
+  return (
+    <>
+      {strips.map((s, i) => (
+        <mesh key={i} position={[s.x, heightMM - lineMM / 2, s.z]} rotation={[0, s.turn, 0]} raycast={noRaycast}>
+          <planeGeometry args={[s.len, lineMM]} />
+          <meshStandardMaterial color={color} roughness={0.95} emissive={color} emissiveIntensity={0.15} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
 /** `rooms` are the scene's (mm); heights are read from the plan's walls, per room. */
 export function Ceiling3D({ rooms, look, fallbackHeightMM }: { rooms: FloorMapShape[]; look: CeilingLook; fallbackHeightMM: number }) {
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -100,7 +134,10 @@ export function Ceiling3D({ rooms, look, fallbackHeightMM }: { rooms: FloorMapSh
   return (
     <>
       {rooms.map((room) => (
-        <CeilingPlate key={`ceiling-${room.id}`} room={room} heightMM={heights.get(room.id) ?? fallbackHeightMM} look={look} onOpen={() => open(room.id)} />
+        <group key={`ceiling-${room.id}`}>
+          <CeilingPlate room={room} heightMM={heights.get(room.id) ?? fallbackHeightMM} look={look} onOpen={() => open(room.id)} />
+          {ceilingLineMM(room) > 0 && <CeilingLineStrips room={room} heightMM={heights.get(room.id) ?? fallbackHeightMM} lineMM={ceilingLineMM(room)} />}
+        </group>
       ))}
     </>
   );

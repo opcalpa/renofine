@@ -95,7 +95,16 @@ export interface RoomCeiling {
   color?: string | null;
   paint?: PaintSpec | null;
   finish?: CeilingFinish | null;
+  /** Taklinjen (dom 8 dec § 4): how far the ceiling's colour goes down the walls, mm; none when unset. */
+  lineMM?: number | null;
 }
+
+/** Taklinjen's choices, mm (domen 8 dec § 4): the painter's usual 10–20 mm. */
+export const CEILING_LINES_MM = [10, 15, 20] as const;
+export const ceilingLineMM = (room: FloorMapShape | null | undefined) => {
+  const v = (room?.metadata?.ceiling as RoomCeiling | undefined)?.lineMM;
+  return typeof v === 'number' && v > 0 ? v : 0;
+};
 
 export const CEILING_FINISHES: { value: CeilingFinish; labelKey: string; fallback: string }[] = [
   { value: 'gips', labelKey: 'ceilingDetails.finish.smooth', fallback: 'Slät' },

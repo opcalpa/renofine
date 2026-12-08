@@ -12373,5 +12373,14 @@
     "undo": "Round corner",
     "gripHint": "Drag in toward the middle to round the corner, click to type the measure",
     "gripHintRound": "Rounded corner r {{mm}} mm. Drag to change, click to type the measure"
+  },
+  "ceilingLine": {
+    "row": "Ceiling colour down the wall",
+    "label": "How far down, mm",
+    "no": "No",
+    "value": "{{mm}} mm",
+    "hint": "The painter takes the ceiling colour a little way down the wall, so the joint is a straight line. Does not change how much paint is used.",
+    "same": "Same ceiling line in {{count}} other rooms?",
+    "onWall": "Ceiling colour down {{mm}} mm"
   }
 }

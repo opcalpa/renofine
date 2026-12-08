@@ -9,13 +9,17 @@
  * room linked to a rooms row, mirrored into ceiling_spec.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
-import { CEILING_FINISHES, ceilingOf, type RoomCeiling } from '../editor/geometry/roomSurfaces';
+import { CEILING_FINISHES, CEILING_LINES_MM, ceilingLineMM, ceilingOf, type RoomCeiling } from '../editor/geometry/roomSurfaces';
+import { ceilingLineOffer, writeCeilingLine } from '../utils/ceilingLineOffer';
+import type { SiblingOffer } from '../utils/siblings';
+import { useFloorMapStore } from '../store';
+import { SiblingOfferBar } from './SiblingOfferBar';
 import { ceilingSpecFields } from '../editor/sync/roomSurfaceMirror';
 import { roomDrawnMetrics, wallsAroundRoom } from '../editor/sync/roomDrawnMetrics';
 import { wallKindOf } from '../utils/wallKind';
@@ -69,6 +73,9 @@ export function CeilingDetails({
   const paintValue =
     paintLabel(ceiling.paint) ?? (chip ? t(chip.labelKey, chip.fallback) : ceiling.color ?? t('ceilingDetails.white', 'inte vald (ritas vit)'));
   const finish = CEILING_FINISHES.find((f) => f.value === ceiling.finish);
+  const line = ceilingLineMM(room);
+  const lineWords = (mm: number) => (mm > 0 ? t('ceilingLine.value', '{{mm}} mm', { mm }) : t('ceilingLine.no', 'Nej'));
+  const [lineOffer, setLineOffer] = useState<SiblingOffer | null>(null);
 
   return (
     <RowGroup title={t('ceilingDetails.group', 'Taket')} testId="ceiling-details">
@@ -92,6 +99,29 @@ export function CeilingDetails({
           expanded
         />
         <p className="mt-2 text-[11px] text-gray-500">{t('ceilingDetails.paintHint', 'Syns i 3D när du går runt i rummet, och i väggvyn.')}</p>
+      </Row>
+      <Row
+        id="ceiling-line"
+        label={t('ceilingLine.row', 'Takfärgen ned på väggen')}
+        value={lineWords(line)}
+        unset={line <= 0}
+        open={openId === 'ceiling-line'}
+        onToggle={onToggle}
+      >
+        <Choice
+          label={t('ceilingLine.label', 'Hur långt ned, mm')}
+          options={[{ value: '0', label: t('ceilingLine.no', 'Nej') }, ...CEILING_LINES_MM.map((mm) => ({ value: String(mm), label: String(mm) }))]}
+          value={String(line)}
+          hint={t('ceilingLine.hint', 'Målaren drar takfärgen en bit ned på väggen, så skarven blir en rak linje. Ändrar inte hur mycket färg som går åt.')}
+          onPick={(v) => {
+            const mm = Number(v);
+            writeCeilingLine(room, mm);
+            setLineOffer(ceilingLineOffer(room, useFloorMapStore.getState().shapes, mm, lineWords, t));
+          }}
+          disabled={disabled}
+          testPrefix="ceiling-line"
+        />
+        {lineOffer && <SiblingOfferBar key={lineOffer.targets.length} offer={lineOffer} onDone={() => setLineOffer(null)} />}
       </Row>
       <Row
         id="ceiling-finish"

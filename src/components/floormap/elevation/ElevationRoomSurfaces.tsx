@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { roomTakeoff } from '../editor/takeoff/roomTakeoff';
 import { getAdminDefaults } from '../canvas/constants';
-import { skirtingColor, skirtingOf } from '../editor/geometry/roomSurfaces';
+import { ceilingColor, ceilingLineMM, skirtingColor, skirtingOf } from '../editor/geometry/roomSurfaces';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
 import { skirtingInView } from './skirting';
@@ -137,6 +137,7 @@ export function ElevationFloorAndCeiling({
   const ceilingY = frame.wallY - gapMM * frame.effectiveScale;
   const mm = (n: number) => Math.round(n).toLocaleString('sv-SE');
   const band = 14 / zoom;
+  const lineMM = ceilingLineMM(room);
   const openFloor = () => interactive && openRoomRow(room.id, null);
   const openCeiling = () => interactive && openRoomRow(room.id, 'ceiling-paint');
   const hover = (e: Konva.KonvaEventObject<MouseEvent>) => interactive && pointer(e, 'pointer');
@@ -178,6 +179,37 @@ export function ElevationFloorAndCeiling({
                 fill={OBJECT_STYLE.hiddenInk}
                 listening={false}
                 name="elevation-ceiling-gap"
+              />
+            </>
+          )}
+          {lineMM > 0 && gapMM === 0 && (
+            // Taklinjen (dom 8 dec § 4): the ceiling's colour down the wall, a hairline under it, and the painter's words.
+            <>
+              <Rect
+                name="elevation-ceiling-line-band"
+                x={frame.wallX}
+                y={ceilingY}
+                width={frame.wallWidth}
+                height={lineMM * frame.effectiveScale}
+                fill={ceilingColor(room)}
+                listening={false}
+              />
+              <Line
+                points={[frame.wallX, ceilingY + lineMM * frame.effectiveScale, frame.wallX + frame.wallWidth, ceilingY + lineMM * frame.effectiveScale]}
+                stroke={OBJECT_STYLE.ink}
+                strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+                listening={false}
+              />
+              <KonvaText
+                x={frame.wallX}
+                y={ceilingY + lineMM * frame.effectiveScale + 4 / zoom}
+                width={frame.wallWidth - 6 / zoom}
+                align="right"
+                text={t('ceilingLine.onWall', 'Takfärg ned {{mm}} mm', { mm: lineMM })}
+                fontSize={10 / zoom}
+                fill={OBJECT_STYLE.hiddenInk}
+                listening={false}
+                name="elevation-ceiling-line-label"
               />
             </>
           )}
