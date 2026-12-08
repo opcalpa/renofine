@@ -17,6 +17,7 @@ import { wallNeighbourSlot, wallRowShift } from '../objects/objectSize';
 import { cornerCopyPlacement } from '../objects/cornerCopy';
 import { besideFreeShift } from '../geometry/besideFree';
 import { nearCopyShift } from './nearCopy';
+import { regroupCopies } from './regroupCopies';
 import { besideGap } from './clipboard';
 import { stackedCopyBottom } from '../objects/boardSnap';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
@@ -336,6 +337,7 @@ export const selectionOps = {
       patches.push({ op: 'add', shape: copy });
     }
     if (patches.length === 0) return [];
+    regroupCopies(patches.flatMap((p) => (p.op === 'add' ? [p.shape] : [])));
     commit('Duplicera', isPhasingOn() ? patches.map((p) => (p.op === 'add' ? { ...p, shape: asNew(p.shape) } : p)) : patches);
     const newIds = patches.map((p) => (p.op === 'add' ? p.shape.id : '')).filter(Boolean);
     useFloorMapStore.getState().setSelectedShapeIds(newIds);

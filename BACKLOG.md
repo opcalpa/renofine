@@ -640,6 +640,35 @@ Lagat lokalt (restOnTop efter väggsnäppet i 3D, enhetstest). Kvar: e2e med rik
 
 
 ---
+id: furniture-moves-as-one-2026-12-08
+status: todo
+priority: P1
+tags: [floorplanner, 3d, bugfix, pelare-basal]
+created: 2026-12-08
+updated: 2026-12-08
+---
+## En egen möbel flyttas som en: draget ställer hela möbeln, inte delen man tog i
+
+- **Action:** när den dragna delen hör till en möbel (groupId) eller en flermarkering: låt `settleMove` ställa hela
+  enhetens låda (väggen, grannen, aldrig in i något, vila på det under) och flytta alla delar med samma steg och vridning.
+- **Goal:** Carl drar sitt sängskåp mot väggen och hela skåpet lägger sig kant i kant mot den, med locket kvar på sidorna.
+- **Evidence (sett i koden 8 dec, Carls bilder 23.00/23.01):** `useObjectDrag.moveStanding` ställer bara den dragna delen
+  med `skip` = resten av möbeln; övriga delar följer med samma förflyttning via `groupMoveTargets`. Tar man i locket:
+  (1) `restBottom` hoppar över möbelns egna sidor, så locket sjunker till det som står under (golvet); (2) väggsnäppet
+  mäter bara lockets låda, så sidorna som är djupare än locket går in i väggen; (3) snäpper delen mot väggen kan den
+  vridas och få `wallRelative`, men de andra delarna vrids inte. Har en del en gång fått `wallRelative` glider den
+  sedan bara längs väggen i nästa gruppdrag (`groupMoveTargets`), medan resten följer hela vägen: möbeln går isär.
+  Planens drag (`SelectTool.dragObject`) ställer också bara en sak; flermarkering i planen ej prövad.
+- **Measure:** ett test i `tests/unit/settleMove.test.ts`: en möbel av lock + två sidor dras mot en vägg från vilken
+  del som helst, och alla delars inbördes läge är detsamma efteråt (inom 1 mm) och ingen del står i väggen.
+  Samma i 3D med riktig mus.
+- **Plan B:** går det inte att ställa enhetens låda i `settleMove` utan att röra varje anropare: låt möbeln i draget
+  bara snäppa mot väggen (ingen vila, ingen krock per del) tills regeln klarar en enhet.
+
+Hör till [[one-placement-rule-all-views-2026-12-07]] (P1: en regel för alla vyer; en möbel är också en sak). Kopian som gick
+med i originalets möbel lagades 8 dec (`regroupCopies`, Duplicera och Klistra in).
+
+---
 id: board-length-stops-near-two-metres-2026-12-06
 status: doing
 priority: P2

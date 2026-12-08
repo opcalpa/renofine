@@ -19,6 +19,7 @@ import { Patch } from './patches';
 import { mapShapePoints, shapeBounds, unionBounds, type Bounds } from '../geometry/bounds';
 import { besideFreeShift } from '../geometry/besideFree';
 import { nearCopyShift } from './nearCopy';
+import { regroupCopies } from './regroupCopies';
 import { mmToWorld } from './units';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { remapHost, withHostedDescendants } from '../objects/objectHost';
@@ -127,6 +128,7 @@ export function pasteClipboard(): string[] {
     patches.push({ op: 'add', shape: copy });
   }
   if (patches.length === 0) return [];
+  regroupCopies(patches.flatMap((p) => (p.op === 'add' ? [p.shape] : [])));
   commit('Klistra in', isPhasingOn() ? patches.map((p) => (p.op === 'add' ? { ...p, shape: asNew(p.shape) } : p)) : patches);
   const newIds = patches.map((p) => (p.op === 'add' ? p.shape.id : '')).filter(Boolean);
   useFloorMapStore.getState().setSelectedShapeIds(newIds);
