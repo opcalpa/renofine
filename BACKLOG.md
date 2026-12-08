@@ -555,6 +555,11 @@ Carl: kör (7 dec). Ersätter frågan om två bänkskivor på [[board-snapped-to
 ### Läge 2026-12-07
 P3, P4, P5, B1, B2 kvar; P2 i planens storleksgrepp och väggvyn
 
+### Läge 2026-12-08 (dom, väntar på Carls ja)
+Carls tre fel 8 dec (möbeln går isär, skåpet vrids, skåpet byter rum) sitter i vad regeln får veta, inte i vem som anropar
+den. `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md`: S0 lagarna som test (alla sorter), S1 enheten, S2 läget och
+ursprunget, sedan P3–P5 härifrån som S3. Nya grepp i planeraren pausas tills S0–S2 är gröna.
+
 
 ---
 id: corner-snap-fireplace-hearth-2026-12-07
@@ -665,6 +670,8 @@ updated: 2026-12-08
 - **Plan B:** går det inte att ställa enhetens låda i `settleMove` utan att röra varje anropare: låt möbeln i draget
   bara snäppa mot väggen (ingen vila, ingen krock per del) tills regeln klarar en enhet.
 
+**Dom 8 dec:** detta är S1 i `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md` (enheten). S0 (lagarna som test) byggs före.
+
 Hör till [[one-placement-rule-all-views-2026-12-07]] (P1: en regel för alla vyer; en möbel är också en sak). Kopian som gick
 med i originalets möbel lagades 8 dec (`regroupCopies`, Duplicera och Klistra in).
 
@@ -690,6 +697,8 @@ updated: 2026-12-08
 - **Measure:** test i `tests/unit/settleMove.test.ts`: ett skåp vridet 90° dras mot en vägg och behåller sin vridning;
   ett skåp dras förbi väggens mittlinje och står kvar på sin sida.
 - **Plan B:** fråga i raden vid draget ("Vänd mot väggen?") i stället för att vrida av sig självt.
+
+**Dom 8 dec:** detta är S2 i `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md` (läget och ursprunget). Lagas inte för sig: S0 och S1 först.
 
 Samma familj som [[furniture-moves-as-one-2026-12-08]]: placeringsregeln gissar ur handens punkt i stället för ur
 sakens läge och avsikt. Hör till [[one-placement-rule-all-views-2026-12-07]].
