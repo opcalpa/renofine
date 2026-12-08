@@ -73,7 +73,17 @@ const KIND_TO_LEGACY: Partial<Record<string, FloorMapShape['type']>> = {
  * rendered plain opening_line either.
  */
 export function v2OpeningsAsLegacy(shapes: FloorMapShape[]): FloorMapShape[] {
+  const wallById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
   return shapes
     .filter((s) => s.type === 'opening' && s.openingKind && KIND_TO_LEGACY[s.openingKind])
-    .map((s) => ({ ...s, type: KIND_TO_LEGACY[s.openingKind!]! }));
+    .map((s) => {
+      // The line is read from where the opening sits on its wall, not from stored coordinates: an opening that was
+      // never moved can have none (the demo's doors were missing from every wall view, provlistan 8 dec).
+      const wall = s.parentWallId ? wallById.get(s.parentWallId) : undefined;
+      const placement = wall ? openingPlacement(s, wall) : null;
+      const coordinates = placement
+        ? { x1: placement.edgeStart.x, y1: placement.edgeStart.y, x2: placement.edgeEnd.x, y2: placement.edgeEnd.y }
+        : s.coordinates;
+      return { ...s, coordinates, type: KIND_TO_LEGACY[s.openingKind!]! };
+    });
 }
