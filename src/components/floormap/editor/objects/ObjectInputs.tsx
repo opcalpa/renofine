@@ -52,8 +52,8 @@ const useMmField = (current: number | null, resetKey: string) => {
   return { value, setValue, reset };
 };
 
-/** Name + real width × depth (mm) for a custom object. */
-const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
+/** Name + real width × depth (mm) for a custom object; the last × only when the height field follows it. */
+const CustomNameAndSize = ({ shape, heightFollows }: { shape: FloorMapShape; heightFollows: boolean }) => {
   const { t } = useTranslation();
   const dims = objectDimensionsMM(shape);
   const shown = shownObjectName(shape.name, getObjectDef(shape), t);
@@ -92,7 +92,7 @@ const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
     <>
       <input
         type="text"
-        className={`${INPUT_CLASS} w-28 text-left`}
+        className={`${INPUT_CLASS.replace('text-right', 'text-left')} w-28`}
         value={name}
         placeholder={t('floormap.selection.customName', 'Namn')}
         title={t('floormap.selection.customNameTitle', 'Objektets namn')}
@@ -123,7 +123,8 @@ const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
         onChange={(e) => depth.setValue(e.target.value)}
         {...inputKeys(commitSize)}
       />
-      ×
+      {/* The selection row has no height field (provlistan 8 dec: "600 × 300 ×" ended in nothing). */}
+      {heightFollows && '×'}
     </>
   );
 };
@@ -350,7 +351,7 @@ export const ObjectInputs = ({ shape, part = 'all' }: { shape: FloorMapShape; pa
       )}
       {bar && isCustom && (
         <div className="flex items-center gap-1 pl-1.5 pr-1 text-xs text-gray-500">
-          <CustomNameAndSize shape={shape} />
+          <CustomNameAndSize shape={shape} heightFollows={more} />
         </div>
       )}
       {more && (
