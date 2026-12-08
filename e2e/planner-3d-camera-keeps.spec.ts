@@ -117,3 +117,26 @@ test('3D öppnar vid rummet som är markerat i planen, kommer tillbaka dit det s
   expect(near(after.from, sketch, 50) && near(after.at!, onBox, 50)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('dubbelklick på tomt rutnät flyttar inte kameran, dubbelklick på golvet centrerar dit (3D-ronden 8 dec, D5)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await room(page, c.x - 200, c.x + 200, c.y - 150, c.y + 150, 'Kök');
+  await open3d(page);
+  const mid: V3 = [c.x / PPM, 0, c.y / PPM];
+  // Straight down from high up: the room in the middle of the screen, open grid round it.
+  await look(page, [mid[0], 16000, mid[2] + 1], mid);
+  await page.waitForTimeout(500);
+  const before = (await camera(page))!;
+  const canvas = (await page.locator('canvas').last().boundingBox())!;
+  await page.mouse.dblclick(canvas.x + canvas.width * 0.7, canvas.y + canvas.height - 90);
+  await page.waitForTimeout(500);
+  expect(near((await camera(page))!.at!, before.at!, 1)).toBe(true);
+  // On the floor a little off the middle: the view centres there.
+  await page.mouse.dblclick(canvas.x + canvas.width / 2 + 60, canvas.y + canvas.height / 2);
+  await expect.poll(async () => Math.abs((await camera(page))!.at![0] - before.at![0]), { timeout: 3000 }).toBeGreaterThan(100);
+});

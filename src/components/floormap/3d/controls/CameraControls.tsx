@@ -3,7 +3,7 @@
  *
  * Orbit controls built for a laptop trackpad as much as a mouse: drag rotates
  * around the point you pressed on, shift/ctrl-drag or a two-finger swipe moves,
- * pinch or wheel zooms to the cursor, double-click centres on that spot of the floor.
+ * pinch or wheel zooms to the cursor, double-click centres on the wall, floor or object under it (never the empty grid).
  */
 
 import { useRef, useEffect, useCallback } from 'react';
@@ -291,12 +291,12 @@ export function CameraControls({
     controls.update();
   }, [camera]);
 
+  // Only on what is there: a double-click on the empty grid outside the house threw the house off the screen
+  // (3D-ronden 8 dec, D5, c-26, c-52).
   const centreOn = useCallback(() => {
     raycaster.setFromCamera(pointer, camera);
     const model = modelHit(raycaster, scene);
-    const hit = model ? model.point.clone() : new THREE.Vector3();
-    if (!model && !raycaster.ray.intersectPlane(floorPlane.current, hit)) return;
-    centreAt(hit);
+    if (model) centreAt(model.point.clone());
   }, [camera, pointer, raycaster, scene, centreAt]);
 
   const lookCloser = useLookCloser((s) => s.at);
