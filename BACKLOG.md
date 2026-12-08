@@ -77,8 +77,29 @@ uppdaterade). Resten av domen väntar på hans ja.
 Byggordning (arbetshästen, efter Carls ja): golvlisten i hela bostaden → pelarens form → karm och foder → stav →
 hörnets grepp → taklinjen. Rättar 3 dec § 5 punkt 1: vitt behöver inget sparat värde på planen.
 
+### Läge 2026-12-08 kväll (arbetshästen, renofine-5e)
+Carls ja ("ja kör") 8 dec (873e61e4). Byggt och committat lokalt, inte pushat:
+- 1 Golvlisten i hela bostaden (2cea6ea1): frågan Samma golvlist i N andra rum?, badrum och balkong okryssade (ingen
+  branschkälla för fler, GVK säger inget om trälist), Ta med bostadens vanligaste, raden Golvlist för flera rum,
+  Mängder per sort med klick som markerar rummen.
+- 2 Pelarens form (0a894548): kortet Pelare med Form Rund · Halvrund · Kvartsrund · Kantig i plan, väggvy och 3D;
+  sökningen halvpelare/pilaster ställer ut halvrund mot väggen; gamla halvpelaren läses som Pelare, halvrund.
+- 3 Karm och foder (3746cdbf): bredderna blev 43 · 56 · 69 · 100 (bygghandelns sortiment: Bauhaus/Moelven, Ahlsell,
+  Hornbach, Bygghemma; 12×56 standard), inte domens 58/70/95. Båda sidor lika, Andra sidan för sig, frågan om de andra
+  dörrarna (fönster för sig), kontur i väggvyn, list i 3D, Foder i Mängder.
+- 4 Stav i Platsbyggt (8438290c): kortet Stav, Form i sex former, snabbmått, kaplistan med bygghandelns namn, 3D-tvärsnitt.
+- 5 Hörnets grepp (b74906b4): romber innanför skivans hörn i planen; drag rundar (upp till halva kortsidan), klick
+  öppnar Rundade hörn på det hörnet. Bara i planen, inte i 3D eller väggvyn ännu.
+- 6 Taklinjen (e28fc1ab): raden i Taket, frågan om andra rum, band i väggvyn med "Takfärg ned 15 mm", remsa i 3D. Ingen
+  rad i en instruktion till målaren (rummet har ingen sådan text att skriva i); väggvyns text är instruktionen.
+- Lagat: "blandat" hade blivit "olika" i steg 1 (2557b606).
+Hela e2e-sviten 8 dec kväll: 562 gröna; de 23 röda som är kvar var röda redan före domen (samma körning mot 45d84f74).
+Golden 51/51. Ej byggt ur domen: Golvlist i väggens klickrad, förslagen "Gör halvrund mot väggen" i raden, sökorden
+karm/foder till raden, hörnets grepp i 3D och på bänkskivan. Före push: Carls prov (provlistan, 6 rader), /code-review high.
+
+
 ### Läge 2026-12-08
-Dom skriven och ritad på canvasen 8 dec; väntar på Carls ja
+Byggt och committat lokalt, ej pushat. Provet delat 8 dec sent (Carls beslut): Claude går provlistan i ny session enligt .claude/NASTA-UPP.md (testkonton + demot), Carl gör sitt eget projekt (stegen i /Users/calpa/PA/l/prov-steg.md del B och E). Sedan /code-review high på origin/main..main, golden, push på Carls ord.
 
 
 ---
@@ -293,6 +314,9 @@ Underlag: `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/Ritninga
 - **Evidence:** sett, underlagen ovan jämförda 7 dec.
 - **Measure:** kaplistan ur appen = `Bänkskiva.pdf` mått för mått; väggvyn har samma lucklinjer som AA på köksbladet.
 - **Plan B:** går det inte att rita något av detta för hand blir det ett eget fel-kort, inte en specialväg.
+- **Carl 8 dec kväll (facit för överskåpen):** varje överskåp är 40 eller 80 brett, med en eller två luckor på 40; alla
+  luckor uppe är 40 breda, utom fläktskåpet som är 60 brett med en lucka på 60. Används när ritningen rättas och i
+  importens fråga på [[import-fronts-are-not-carcasses-2026-12-07]].
 - Väntar på: `import-units-on-legs-carry-worktop-2026-12-07` (annars kommer bänkskivan inte med) och Carls ja
   (ändrar hans riktiga ritning; säkerhetskopia finns i `Renovering/Ritningar/backup-ritning-2026-12-07/`).
 
@@ -316,6 +340,17 @@ Samma kväll frågade han efter radiatorer, som redan finns: de heter "Element" 
 - **Plan B:** hittar provaren ändå inte: lägg till de ord provaren skrev som sökord, bygg inget mer.
 - **Förslag ritat 7 dec natt:** artboard "Sök" på förslagscanvasen (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Sok), klickbar.
   Bygget börjar på Carls ja.
+
+### Läge 2026-12-08 kväll (arbetshästen, renofine-5e): byggt lokalt, ej pushat
+Carl: kör (8 dec), "hänger ihop, bygg inte dubbelt". Ingen ny sökning: Objekt-panelen hittade redan saker och funktioner
+(`featureSearch.ts`), så Sök är samma panel med frågan "Vad vill du rita?". Knappen överst i rälsen och ⌘K i planeraren
+(fångas före projektsökningen). Funktionerna står överst, sakerna under, och ett tomt fält ger orden att prova. Nytt i
+indexet: Linje, Rektangel, Cirkel, Lägg in. Ångra och Gör om står bredvid varandra, så rälsen ryms på 720 px.
+e2e `planner-search-all`. Kvar: Carls prov. I väggvy och 3D hittar Sök bara saker än (funktionerna gäller planen).
+
+### Läge 2026-12-08
+Byggt och committat lokalt, ej pushat. Provet delat 8 dec sent (Carls beslut): Claude går provlistan i ny session enligt .claude/NASTA-UPP.md (testkonton + demot), Carl gör sitt eget projekt (stegen i /Users/calpa/PA/l/prov-steg.md del B och E). Sedan /code-review high på origin/main..main, golden, push på Carls ord. Kvar efter push: en rad efter valet om att klicka där saken ska stå (se elcentral-kortets Prov 8 dec).
+
 
 ---
 id: 3d-cursor-shows-move-or-orbit-2026-12-07
@@ -429,6 +464,39 @@ vilken del, så kan dessa matchas med elritningen också?" Finns inte i dag (ing
 - **Plan B:** stanna efter steg 1 om grupperna inte används på riktigt.
 - **Förslag ritat 7 dec natt:** artboard "Elcentral" (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-Elcentral),
   klickbar med exempeldata. Väntar på Carls ja och gärna hans elritning.
+
+### Läge 2026-12-08 kväll (arbetshästen, renofine-5e): steg 1 och 2 byggda lokalt, ej pushat
+Carl: kör (8 dec), "enhetligt med mina el-planer, bygg inte dubbelt". Byggt på det el som redan finns, inget eget lager:
+- **Elcentral** i biblioteket (el, på väggen, sökord elcentral, elskåp, proppskåp, säkringsskåp), med eget symbol på El & tak.
+- **Grupperna bor på centralen** (`editor/objects/circuits.ts`), samma regel som brytarens bågar (`switchLinks.ts`): ett
+  ställe att skriva, en sak på högst en grupp, en raderad sak faller ur.
+- **Grupper** i centralens detaljer: nr, Matar, säkring (6–25 A), jordfel, 3-fas, antal saker. **Koppla saker** fungerar
+  som Koppla lampor: klicka på uttag, lampor och vitvaror i planen. Uttagets egen rad **Grupp** väljer bland planens grupper.
+- **El & tak**: gruppens nummer vid varje punkt; teckenförklaringen har Grupper i elcentralen (musen över tänder
+  punkterna) och "Utan grupp". **Mängder**: El per grupp, en rad per grupp som markerar dess punkter.
+- **Rummets lista** (room_items.detail.grupp) får "2 · Kök, uttag · 16 A", så listan och ritningen säger samma.
+Test: `tests/unit/circuits.test.ts` (4), e2e `planner-electrical-panel`. Kvar: Carls prov med hallens och studions
+elskåp (foton i `Renovering/Elskåp/`); elritningen att stämma av mot saknas än; grupper för saker som bara finns i listan
+(utan ritning) är inte byggt.
+
+### Prov 2026-12-08 kväll: eget prov med mus i riktig Chrome och blind granskare (headless, engelska)
+Båda gick hela vägen: Sök, ställa ut centralen, grupper, Koppla saker, uttagets Grupp, teckenförklaringen, Mängder.
+Lagat direkt efter provet:
+- På El & tak var vitvarorna tonade och gick inte att klicka, så kyl och spis gick inte att koppla där. Nu är de med på
+  bladet när planen har en central.
+- Vitvaror på en grupp visade ingen siffra; nu står den i sakens övre vänstra hörn.
+- Gruppsiffran är aldrig under 10 px på skärmen (vid 64 % läste den som en del av symbolen).
+- Hopfälld teckenförklaring på El & tak sa "Golv 49,8 m² · 4 golv"; golvsumman visas nu bara när rutan visar golv.
+Kvar (fynd, inte lagat):
+- **Två centraler** (Carl har två, hall och studio): båda kan ha en grupp 1, och teckenförklaringen och Mängder säger då
+  "1" två gånger utan att säga vilken central. Bör stå "Hall 1" / "Studio 1" när planen har fler än en.
+- Sakens rad Grupp väljer bara bland befintliga grupper; ingen väg att skapa en ny därifrån (blind granskare).
+- Sök: efter valet stängs panelen utan en rad om att klicka där saken ska stå; ett element hamnade mitt i rummet,
+  inte på väggen (blind granskare). Förslagsorden i tomt fält är svenska även på engelska.
+
+### Läge 2026-12-08
+Byggt och committat lokalt, ej pushat. Provet delat 8 dec sent (Carls beslut): Claude går provlistan i ny session enligt .claude/NASTA-UPP.md (testkonton + demot), Carl gör sitt eget projekt (stegen i /Users/calpa/PA/l/prov-steg.md del B och E). Sedan /code-review high på origin/main..main, golden, push på Carls ord. Väntar på Carls val: Hall 1 / Studio 1 när planen har två centraler; ny grupp från sakens rad Grupp.
+
 
 ---
 id: one-placement-rule-all-views-2026-12-07
