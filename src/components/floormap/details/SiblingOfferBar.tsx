@@ -19,10 +19,11 @@ interface Props {
 export function SiblingOfferBar({ offer, onDone }: Props) {
   const { t } = useTranslation();
   const [choosing, setChoosing] = useState(false);
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(offer.targets.map((x) => x.id)));
+  const defaults = offer.targets.filter((x) => !x.unpicked).map((x) => x.id);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(defaults));
 
-  const apply = (ids?: string[]) => {
-    const n = ids ? ids.length : offer.targets.length;
+  const apply = (ids: string[] = defaults) => {
+    const n = ids.length;
     acceptOffer(offer, ids);
     onDone();
     toast.success(t('siblings.applied', 'Ändrat på {{count}} till', { count: n }), {

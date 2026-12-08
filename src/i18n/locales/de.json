@@ -1573,7 +1573,7 @@
     "drawingOnComputer": "Die Zeichnung bleibt hier in Dateien. Öffne den Planer am Computer, um sie einzufügen."
   },
   "multiDetails": {
-    "mixed": "gemischt",
+    "mixed": "unterschiedlich",
     "walls": "{{count}} Wände",
     "objects": "{{count}} Objekte",
     "title": "Mehrere ausgewählt",
@@ -1581,7 +1581,8 @@
     "undoSize": "Maße ändern",
     "undoPaint": "Farbe ändern",
     "undoLook": "Aussehen ändern",
-    "undoWall": "Wände ändern"
+    "undoWall": "Wände ändern",
+    "rooms": "{{count}} Räume"
   },
   "planAreas": {
     "wall": "Wand",
@@ -9736,5 +9737,22 @@
     "rounded": "{{count}} Maße gerundet",
     "left": "{{count}} Lücken über {{mm}} mm belassen, sie wirken gewollt",
     "nothing": "Alles lag schon richtig."
+  },
+  "skirtingOffer": {
+    "same": "Dieselbe Sockelleiste in {{count}} anderen Räumen?",
+    "sameExcept": "Dieselbe Sockelleiste in {{count}} anderen Räumen? (nicht {{names}})",
+    "change": "In den {{count}} anderen Räumen mit derselben Sockelleiste ändern?",
+    "suggest": "Wie im Rest der Wohnung: {{what}}",
+    "take": "Übernehmen",
+    "unnamed": "Raum ohne Namen"
+  },
+  "planTakeoff": {
+    "skirtingUnchosen": "Räume ohne gewählte Sockelleiste",
+    "rooms_one": "{{count}} Raum",
+    "rooms_other": "{{count}} Räume"
+  },
+  "skirtingDetails": {
+    "whiteShort": "weiß",
+    "onLabelMany": "Sockelleiste in den Räumen"
   }
 }

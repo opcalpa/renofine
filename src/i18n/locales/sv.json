@@ -10767,7 +10767,7 @@
     "roomPage": "Rummets sida"
   },
   "multiDetails": {
-    "mixed": "blandat",
+    "mixed": "olika",
     "walls": "{{count}} väggar",
     "objects": "{{count}} objekt",
     "title": "Flera markerade",
@@ -10776,7 +10776,8 @@
     "undoPaint": "Ändra kulör",
     "undoLook": "Ändra utseende",
     "undoWall": "Ändra väggar",
-    "parts": "{{count}} delar"
+    "parts": "{{count}} delar",
+    "rooms": "{{count}} rum"
   },
   "planAreas": {
     "wall": "Vägg",
@@ -11215,7 +11216,10 @@
     "copy": "Kopiera alla mängder (sort, antal, enhet)",
     "copied": "Mängderna är kopierade. Klistra in dem i offerten eller ett kalkylark.",
     "help": "En rad per sort med tabb emellan, så det hamnar i rätt kolumner när du klistrar in. Ändrar du ritningen räknas det om.",
-    "overlap": "rum som ligger på varandra, dragna av så golvet räknas en gång"
+    "overlap": "rum som ligger på varandra, dragna av så golvet räknas en gång",
+    "skirtingUnchosen": "rum där golvlist inte är vald",
+    "rooms_one": "{{count}} rum",
+    "rooms_other": "{{count}} rum"
   },
   "roomJobs": {
     "row": "Arbeten i rummet",
@@ -11696,7 +11700,9 @@
     "length": "Att köpa",
     "behind": "avdraget: framför skåp med egen sockel",
     "except": "avdraget: där du valt bort den",
-    "exceptHint": "Ingen golvlist på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen på planen (eller Ange ytskikt för väggen i väggvyn) och välj \"Ingen golvlist här\"."
+    "exceptHint": "Ingen golvlist på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen på planen (eller Ange ytskikt för väggen i väggvyn) och välj \"Ingen golvlist här\".",
+    "whiteShort": "vit",
+    "onLabelMany": "Golvlist i rummen"
   },
   "ceilingDetails": {
     "group": "Taket",
@@ -12297,5 +12303,13 @@
     "pasted": "Samma utseende som {{name}} på {{count}}",
     "alikes": "Samma utseende på alla {{count}} {{name}} i rummet",
     "alikesDone": "Samma utseende på {{count}} till i rummet. Ångra tar tillbaka alla."
+  },
+  "skirtingOffer": {
+    "same": "Samma golvlist i {{count}} andra rum?",
+    "sameExcept": "Samma golvlist i {{count}} andra rum? (inte {{names}})",
+    "change": "Ändra i de {{count}} andra rummen med samma golvlist?",
+    "suggest": "Som resten av bostaden: {{what}}",
+    "take": "Ta med",
+    "unnamed": "Rum utan namn"
   }
 }

@@ -10,6 +10,7 @@
  * Pure: shapes in, numbers out.
  */
 
+import { chosenSkirting, sameSkirting, type RoomSkirting } from '../geometry/roomSurfaces';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import type { ObjectCategory } from '../../objectLibrary/types';
 import { roomTakeoff } from './roomTakeoff';
@@ -42,6 +43,11 @@ export interface PlanTakeoff {
   wallNetSqm: number;
   wallGrossSqm: number;
   skirtingMm: number;
+  /**
+   * Skirting per sort (domen 8 dec § 1): one row per choice, the rooms that have it, longest first; `skirting: null`
+   * holds the rooms where nothing is chosen. Rooms switched off are not listed.
+   */
+  skirtings: { skirting: RoomSkirting | null; mm: number; roomIds: string[] }[];
   corniceMm: number;
   railingMm: number;
   worktopMm: number;
@@ -84,6 +90,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     wallNetSqm: 0,
     wallGrossSqm: 0,
     skirtingMm: 0,
+    skirtings: [],
     corniceMm: 0,
     railingMm: 0,
     worktopMm: 0,
@@ -110,6 +117,14 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     out.wallNetSqm += t.wallNetSqm;
     out.wallGrossSqm += t.wallGrossSqm;
     out.skirtingMm += t.skirtingMm;
+    const chosen = chosenSkirting(room);
+    if (!chosen || chosen.on) {
+      const sort = out.skirtings.find((g) => sameSkirting(g.skirting, chosen));
+      if (sort) {
+        sort.mm += t.skirtingMm;
+        sort.roomIds.push(room.id);
+      } else out.skirtings.push({ skirting: chosen, mm: t.skirtingMm, roomIds: [room.id] });
+    }
     out.corniceMm += t.corniceMm;
     out.railingMm += t.railingMm;
     out.spots += t.spots;
@@ -147,6 +162,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
   out.demolition.wallSqm = round2(out.demolition.wallSqm);
   out.hearthSqm = round2(out.hearthSqm);
   out.floors = [...floors.entries()].map(([material, sqm]) => ({ material, sqm: round2(sqm) })).sort((a, b) => b.sqm - a.sqm);
+  out.skirtings.sort((a, b) => (a.skirting ? 0 : 1) - (b.skirting ? 0 : 1) || b.mm - a.mm);
   out.objects = [...objects.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count);
   return out;
 }

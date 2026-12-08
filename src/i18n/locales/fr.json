@@ -1573,7 +1573,7 @@
     "drawingOnComputer": "Le plan reste ici dans Fichiers. Ouvrez le planificateur sur un ordinateur pour l'ajouter."
   },
   "multiDetails": {
-    "mixed": "mixte",
+    "mixed": "différentes",
     "walls": "{{count}} murs",
     "objects": "{{count}} objets",
     "title": "Plusieurs sélectionnés",
@@ -1581,7 +1581,8 @@
     "undoSize": "Modifier les dimensions",
     "undoPaint": "Modifier la couleur",
     "undoLook": "Modifier l’aspect",
-    "undoWall": "Modifier les murs"
+    "undoWall": "Modifier les murs",
+    "rooms": "{{count}} pièces"
   },
   "planAreas": {
     "wall": "Mur",
@@ -9736,5 +9737,22 @@
     "rounded": "{{count}} mesures arrondies",
     "left": "{{count}} jeux de plus de {{mm}} mm laissés, ils semblent voulus",
     "nothing": "Tout était déjà en place."
+  },
+  "skirtingOffer": {
+    "same": "Même plinthe dans {{count}} autres pièces ?",
+    "sameExcept": "Même plinthe dans {{count}} autres pièces ? (pas {{names}})",
+    "change": "Modifier aussi les {{count}} autres pièces avec la même plinthe ?",
+    "suggest": "Comme le reste du logement : {{what}}",
+    "take": "Reprendre",
+    "unnamed": "Pièce sans nom"
+  },
+  "planTakeoff": {
+    "skirtingUnchosen": "pièces sans plinthe choisie",
+    "rooms_one": "{{count}} pièce",
+    "rooms_other": "{{count}} pièces"
+  },
+  "skirtingDetails": {
+    "whiteShort": "blanc",
+    "onLabelMany": "Plinthe dans les pièces"
   }
 }

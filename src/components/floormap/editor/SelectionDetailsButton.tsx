@@ -62,8 +62,9 @@ export function SelectionDetailsButton({ selected }: { selected: FloorMapShape[]
   } else if (selected.length > 1 && !multiOpen) {
     const allWalls = selected.every((s) => s.type === 'wall');
     const allObjects = selected.every((s) => isSizedObject(s));
-    // A wall with its door, a cabinet with its wall: they share their phase (Fas).
-    if (allWalls || allObjects || selected.every(isPhaseable)) {
+    const allRooms = selected.every((s) => s.type === 'room');
+    // A wall with its door, a cabinet with its wall: they share their phase (Fas). Rooms share their skirting.
+    if (allWalls || allObjects || allRooms || selected.every(isPhaseable)) {
       target = {
         label: t('floormap.selection.multiDetails', 'Detaljer för alla {{count}}', { count: selected.length }),
         title: t('floormap.selection.multiDetailsTitle', 'Ändra alla på en gång: det du ställer in gäller varenda en.'),

@@ -9,15 +9,17 @@
  * room linked to a rooms row, mirrored into floor_spec.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
-import { execute } from '../editor/core/commands';
 import { roomTakeoff } from '../editor/takeoff/roomTakeoff';
 import { getAdminDefaults } from '../canvas/constants';
-import { saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
+import { wallPaintChip } from '../utils/roomFinish';
+import { chosenSkirting, houseSkirting, skirtingOffer, writeSkirting } from '../utils/skirtingOffer';
+import type { SiblingOffer } from '../utils/siblings';
+import { SiblingOfferBar } from './SiblingOfferBar';
 import {
   DEFAULT_SKIRTING,
   SKIRTING_HEIGHTS_MM,
@@ -25,7 +27,6 @@ import {
   skirtingColor,
   type RoomSkirting,
 } from '../editor/geometry/roomSurfaces';
-import { skirtingSpecFields } from '../editor/sync/roomSurfaceMirror';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { Choice, Row, TextField, usePanelReadOnly } from './panelParts';
 import { PaintPicker } from './PaintPicker';
@@ -62,13 +63,17 @@ export function SkirtingRow({
   const skirting: RoomSkirting = { ...DEFAULT_SKIRTING, ...stored, on: !!stored?.on };
   const takeoff = useMemo(() => roomTakeoff(room, shapes, getAdminDefaults().wallHeightMM), [room, shapes]);
 
+  const [offer, setOffer] = useState<SiblingOffer | null>(null);
+  const dbError = () => toast.error(t('floormap.finish.roomSaveError', 'Ytan sparades på ritningen men inte i rummets detaljer'));
+  const offerWords = (s: RoomSkirting | null) => (!s ? t('skirtingDetails.notChosen', 'inte vald') : s.on ? words(s) : t('skirtingDetails.none', 'ingen'));
+  const suggestion = useMemo(() => houseSkirting(room, shapes), [room, shapes]);
+
   const set = (patch: Partial<RoomSkirting>) => {
+    const before = chosenSkirting(room);
     const next: RoomSkirting = { ...skirting, ...patch };
-    execute('shape.update', { id: room.id, updates: { metadata: { ...room.metadata, skirting: next } } });
-    if (!room.roomId) return;
-    void saveRoomFinishToDb(room.roomId, { floor: skirtingSpecFields(next) }).then((ok) => {
-      if (!ok) toast.error(t('floormap.finish.roomSaveError', 'Ytan sparades på ritningen men inte i rummets detaljer'));
-    });
+    writeSkirting(room, next, dbError);
+    // The rest of the home: the question under the row (domen 8 dec § 1), never by itself.
+    setOffer(skirtingOffer({ room, shapes, before, after: next, words: offerWords, t, onDbError: dbError }));
   };
   const setPaint = (hex: string | null, paint: PaintSpec | null) => set({ color: hex, paint });
 
@@ -103,6 +108,23 @@ export function SkirtingRow({
         </>
       }
     >
+      {suggestion && (
+        <div className="mb-3 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-2 text-xs" data-testid="skirting-house">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1 text-gray-800">
+            {t('skirtingOffer.suggest', 'Som resten av bostaden: {{what}}', { what: words(suggestion.skirting) })}
+          </span>
+          <button
+            type="button"
+            disabled={off}
+            onClick={() => set({ ...suggestion.skirting, link: suggestion.skirting.link ?? null })}
+            data-testid="skirting-house-take"
+            className="h-7 shrink-0 rounded-md bg-primary px-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            {t('skirtingOffer.take', 'Ta med')}
+          </button>
+        </div>
+      )}
       <Choice
         label={t('skirtingDetails.onLabel', 'Golvlist i rummet')}
         options={[
@@ -114,6 +136,7 @@ export function SkirtingRow({
         disabled={disabled}
         testPrefix="skirting"
       />
+      {offer && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
       {skirting.on && (
         <>
           <div className="mt-3">

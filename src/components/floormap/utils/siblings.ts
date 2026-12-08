@@ -28,6 +28,8 @@ export interface SiblingTarget {
   label: string;
   /** What it has now, in words ("Benvit", "rummets färg", "Kakel 2 050"). */
   current: string;
+  /** Left out of "Ja" and shown unticked under Välj… (a bathroom in the home's skirting question). */
+  unpicked?: boolean;
   apply: () => void;
 }
 

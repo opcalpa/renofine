@@ -33,12 +33,13 @@ import { Choice, Row, TextField, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
 import { GroupCutListRows } from './GroupCutListRow';
 import { PhaseRow } from './PhaseRow';
+import { MultiSkirtingRow } from './MultiSkirtingRow';
 import { isPhaseable } from '../editor/phase';
 import { PhoneSheetHandle } from './PhoneSheetHandle';
 
 /** 'phase': a mix (a wall and its door, a cabinet and the wall it hangs on) that shares only its phase. */
-type Kind = 'object' | 'wall' | 'phase';
-const kindOf = (s: FloorMapShape): Kind | null => (s.type === 'wall' ? 'wall' : isSizedObject(s) ? 'object' : null);
+type Kind = 'object' | 'wall' | 'room' | 'phase';
+const kindOf = (s: FloorMapShape): Kind | null => (s.type === 'wall' ? 'wall' : s.type === 'room' ? 'room' : isSizedObject(s) ? 'object' : null);
 
 /** One value if all agree, else null. */
 function common<T>(values: T[]): T | null {
@@ -105,6 +106,8 @@ export function MultiDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
       ? t('multiDetails.parts', '{{count}} delar', { count: selected.length })
       : kind === 'wall'
       ? t('multiDetails.walls', '{{count}} väggar', { count: selected.length })
+      : kind === 'room'
+      ? t('multiDetails.rooms', '{{count}} rum', { count: selected.length })
       : sameDef && defs[0]
         ? `${selected.length} × ${t(defs[0].nameKey, defs[0].name)}`
         : t('multiDetails.objects', '{{count}} objekt', { count: selected.length }));
@@ -141,6 +144,8 @@ export function MultiDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           )}
           {kind === 'phase' ? (
             <PhaseRow shapes={selected} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
+          ) : kind === 'room' ? (
+            <MultiSkirtingRow rooms={selected} disabled={disabled} open={openId === 'multi-skirting'} onToggle={toggle} />
           ) : kind === 'object' ? (
             <ObjectRows shapes={selected} ids={ids} disabled={disabled} openId={openId} toggle={toggle} all={all} />
           ) : (

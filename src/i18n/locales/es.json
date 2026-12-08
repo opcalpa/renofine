@@ -1573,7 +1573,7 @@
     "drawingOnComputer": "El plano se queda aquí en Archivos. Abre el planificador en un ordenador para añadirlo."
   },
   "multiDetails": {
-    "mixed": "mixto",
+    "mixed": "distintos",
     "walls": "{{count}} paredes",
     "objects": "{{count}} objetos",
     "title": "Varios seleccionados",
@@ -1581,7 +1581,8 @@
     "undoSize": "Cambiar medidas",
     "undoPaint": "Cambiar color",
     "undoLook": "Cambiar aspecto",
-    "undoWall": "Cambiar paredes"
+    "undoWall": "Cambiar paredes",
+    "rooms": "{{count}} habitaciones"
   },
   "planAreas": {
     "wall": "Pared",
@@ -9736,5 +9737,22 @@
     "rounded": "{{count}} medidas redondeadas",
     "left": "{{count}} huecos de más de {{mm}} mm sin tocar, parecen intencionados",
     "nothing": "Todo estaba ya en su sitio."
+  },
+  "skirtingOffer": {
+    "same": "¿El mismo rodapié en {{count}} habitaciones más?",
+    "sameExcept": "¿El mismo rodapié en {{count}} habitaciones más? (no {{names}})",
+    "change": "¿Cambiarlo en las {{count}} otras habitaciones con el mismo rodapié?",
+    "suggest": "Como el resto de la vivienda: {{what}}",
+    "take": "Usar",
+    "unnamed": "Habitación sin nombre"
+  },
+  "planTakeoff": {
+    "skirtingUnchosen": "habitaciones sin rodapié elegido",
+    "rooms_one": "{{count}} habitación",
+    "rooms_other": "{{count}} habitaciones"
+  },
+  "skirtingDetails": {
+    "whiteShort": "blanco",
+    "onLabelMany": "Rodapié en las habitaciones"
   }
 }

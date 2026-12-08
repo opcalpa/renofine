@@ -8,6 +8,7 @@
  * Pure: no store, no React.
  */
 
+import { samePaint } from '@/lib/paintColour';
 import type { FloorMapShape } from '../../types';
 import type { PaintSpec } from '@/lib/paintColour';
 
@@ -37,6 +38,19 @@ export const SKIRTING_WHITE = '#f4f3ef';
 export const SKIRTING_THICKNESS_MM = 12;
 
 export const DEFAULT_SKIRTING: RoomSkirting = { on: true, heightMM: 70, kind: 'smooth', color: null, paint: null, link: null };
+
+/** What a room has chosen: its stored skirting (on or off), or null when nothing was chosen. */
+export function chosenSkirting(room: FloorMapShape): RoomSkirting | null {
+  const s = room.metadata?.skirting as RoomSkirting | undefined;
+  return s ? { ...DEFAULT_SKIRTING, ...s, on: !!s.on } : null;
+}
+
+/** Two choices alike in what you buy and see (the shop link is not part of it). */
+export function sameSkirting(a: RoomSkirting | null, b: RoomSkirting | null): boolean {
+  if (!a || !b) return a === b;
+  if (!a.on || !b.on) return a.on === b.on;
+  return a.heightMM === b.heightMM && a.kind === b.kind && (a.color ?? null) === (b.color ?? null) && samePaint(a.paint, b.paint);
+}
 
 /** The room's skirting when it has one switched on, else null. */
 export function skirtingOf(room: FloorMapShape | null | undefined): RoomSkirting | null {

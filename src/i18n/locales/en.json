@@ -10776,7 +10776,8 @@
     "undoPaint": "Change colour",
     "undoLook": "Change look",
     "undoWall": "Change walls",
-    "parts": "{{count}} parts"
+    "parts": "{{count}} parts",
+    "rooms": "{{count}} rooms"
   },
   "planAreas": {
     "wall": "Wall",
@@ -11215,7 +11216,10 @@
     "copy": "Copy all quantities (kind, quantity, unit)",
     "copied": "The quantities are copied. Paste them into the quote or a spreadsheet.",
     "help": "One row per kind with tabs between, so it lands in the right columns when you paste. Change the drawing and it is counted again.",
-    "overlap": "rooms on top of each other, taken off so the floor counts once"
+    "overlap": "rooms on top of each other, taken off so the floor counts once",
+    "skirtingUnchosen": "rooms with no skirting chosen",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms"
   },
   "roomJobs": {
     "row": "Jobs in the room",
@@ -11696,7 +11700,9 @@
     "length": "To buy",
     "behind": "taken off: in front of cabinets with their own plinth",
     "except": "taken off: where you left it out",
-    "exceptHint": "No skirting along one wall (behind cabinets, at a sliding door)? Double-click the wall on the plan (or Set the wall's finish in the wall view) and choose \"No skirting here\"."
+    "exceptHint": "No skirting along one wall (behind cabinets, at a sliding door)? Double-click the wall on the plan (or Set the wall's finish in the wall view) and choose \"No skirting here\".",
+    "whiteShort": "white",
+    "onLabelMany": "Skirting in the rooms"
   },
   "ceilingDetails": {
     "group": "The ceiling",
@@ -12297,5 +12303,13 @@
     "pasted": "Same look as {{name}} on {{count}}",
     "alikes": "Same look on all {{count}} {{name}} in the room",
     "alikesDone": "Same look on {{count}} more in the room. Undo takes them all back."
+  },
+  "skirtingOffer": {
+    "same": "Same skirting in {{count}} other rooms?",
+    "sameExcept": "Same skirting in {{count}} other rooms? (not {{names}})",
+    "change": "Change it in the {{count}} other rooms with the same skirting?",
+    "suggest": "Like the rest of the home: {{what}}",
+    "take": "Use it",
+    "unnamed": "Unnamed room"
   }
 }

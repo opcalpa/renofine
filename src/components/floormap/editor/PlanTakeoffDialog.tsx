@@ -5,6 +5,11 @@
  * with one button that copies it as tab-separated rows (sort, antal, enhet) to
  * paste into a quote or a spreadsheet. Same counter as each room's Mängder.
  */
+import type { RoomSkirting } from './geometry/roomSurfaces';
+import { useSkirtingWords } from '../details/SkirtingRow';
+import { wallPaintChip } from '../utils/roomFinish';
+import { paintLabel } from '@/lib/paintColour';
+import { REACH_CLASS, reachProps, showShapes } from './legendReach';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy } from 'lucide-react';
@@ -37,6 +42,9 @@ interface Line {
   sub?: boolean;
   /** Said after the quantity on screen (bänkskivans bitar), left out of the copied row. */
   extra?: string;
+  /** The rooms the row is about: a click marks them on the plan (domen 8 dec § 1, the legend's grammar). */
+  roomIds?: string[];
+  testId?: string;
 }
 
 const fmt = (v: number, unit: Unit) =>
@@ -62,6 +70,13 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open, setOpen]);
 
+  const words = useSkirtingWords();
+  const skirtingName = (sk: RoomSkirting) => {
+    const chip = wallPaintChip(sk.color ?? null);
+    const colour = paintLabel(sk.paint) ?? (chip ? t(chip.labelKey, chip.fallback).toLowerCase() : t('skirtingDetails.whiteShort', 'vit'));
+    return `${words(sk)} ${colour}`;
+  };
+  const roomsWord = (n: number) => t('planTakeoff.rooms', { count: n, defaultValue: '{{count}} rum' });
   const lines: Line[] = [];
   if (takeoff) {
     lines.push({ label: t('takeoff.floor', 'Golv'), qty: takeoff.floorSqm, unit: 'm²' });
@@ -76,6 +91,17 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
       lines.push({ label: t('takeoff.wallNet', 'Vägg netto'), qty: takeoff.wallNetSqm, unit: 'm²' });
       if (takeoff.wallGrossSqm !== takeoff.wallNetSqm) lines.push({ label: t('takeoff.wallGross', 'brutto'), qty: takeoff.wallGrossSqm, unit: 'm²', sub: true });
       lines.push({ label: t('takeoff.skirting', 'Golvlist'), qty: takeoff.skirtingMm / 1000, unit: 'm' });
+      // One row per sort when there is more than one, or a choice to name: "70 mm slät · 6 rum".
+      const sorts = takeoff.skirtings;
+      if (sorts.length > 1 || sorts[0]?.skirting) {
+        sorts.forEach((g, i) =>
+          lines.push(
+            g.skirting
+              ? { label: skirtingName(g.skirting), qty: g.mm / 1000, unit: 'm', sub: true, extra: roomsWord(g.roomIds.length), roomIds: g.roomIds, testId: `plan-takeoff-skirting-${i}` }
+              : { label: t('planTakeoff.skirtingUnchosen', 'rum där golvlist inte är vald'), qty: g.mm / 1000, unit: 'm', sub: true, extra: roomsWord(g.roomIds.length), roomIds: g.roomIds, testId: 'plan-takeoff-skirting-unchosen' },
+          ),
+        );
+      }
       lines.push({ label: t('takeoff.cornice', 'Taklist'), qty: takeoff.corniceMm / 1000, unit: 'm' });
     }
     if (takeoff.railingMm > 0) lines.push({ label: t('takeoff.railing', 'Räcke'), qty: takeoff.railingMm / 1000, unit: 'm' });
@@ -136,7 +162,11 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
           <>
             <dl className="space-y-1 text-[13px]" data-testid="plan-takeoff-lines">
               {lines.map((l, i) => (
-                <div key={i} className="flex items-baseline justify-between gap-3 border-b border-gray-100 py-1 last:border-0">
+                <div
+                  key={i}
+                  className={`flex items-baseline justify-between gap-3 border-b border-gray-100 py-1 last:border-0 ${l.roomIds ? REACH_CLASS : ''}`}
+                  {...(l.roomIds ? { ...reachProps(() => l.roomIds ?? [], l.testId ?? `plan-takeoff-line-${i}`), onClick: () => { setOpen(false); showShapes(l.roomIds ?? []); } } : {})}
+                >
                   <dt className={l.sub ? 'pl-3 text-gray-500' : 'text-gray-700'}>{l.label}</dt>
                   <dd className={l.sub ? 'tabular-nums text-gray-500' : 'tabular-nums text-gray-900'}>
                     {fmt(l.qty, l.unit)} {unitLabel(l.unit)}
