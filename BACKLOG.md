@@ -13,6 +13,47 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: house-wide-finishes-and-forms-2026-12-08
+status: todo
+priority: P2
+tags: [floorplanner, reflektion, pelare-smart, pelare-basal]
+created: 2026-12-08
+updated: 2026-12-08
+---
+## Hela bostaden på en gång: sockel, fönsterkarm, taklinjen; och formen som egenskap, inte nytt objekt
+
+**Reflektion till omdömesmodellen** (Carl 8 dec, ska tänkas igenom före bygget, sedan förslag på canvasen).
+
+Carls ord: "göra det supe enkelt att markera alla rum, eller på en vägg att jag klickar och väljer att placera ut Sockel,
+bestämmer mått på den och färg, och kan välja att sockeln ska gälla i Hela objektet (förutom dom uppenbara utrymmen där
+man inte har sockel typ badrum) ... samma att på fönster kan jag välja Fönsterkarm och ställa in hur det ska vara? kan
+vara olika där då jag i ett innerfönster inne i lägenheten inte har ngn karm alls ... målad 'cigarett-linje', alltså
+marginalen man målar ned en takfärg ned på väggen, ca 1–2 cm" och "när ett objekt ex. kan vara pelare, så väljer man
+istället karaktär på sådan pelare om den är hel, halv, eller kvart, som ett sub val ... en egenskap snarare än eget
+objekt? men vill att det ska vara enkelt för användarna".
+
+**Nuläge ur koden (8 dec):**
+- Sockel: finns per rum (Golvdetaljer, `metadata.skirting`, kort `skirting-as-room-surface` klart 21 okt) och "Ingen
+  sockel här" per väggsida. Saknas: att sätta den i hela bostaden på en gång, med våtrum undantagna av sig självt.
+- Fönsterkarm/foder: finns inte som val; 3D ritar en fast karm. Innerfönster heter så av sig självt (dom 3 dec).
+- Taklinjen (takfärgen ned på väggen, 10–20 mm): finns inte.
+- Pelare: två biblioteksposter (`structure_pillar`, `structure_pillar_half`), ingen kvart. Bryter domen 30 nov
+  "sorten bor i biblioteket, formen på saken" (Form Kantig · Rund som rad under Typ).
+
+**Frågor att döma:**
+1. En nivå "Hela bostaden" (planens inställning) som rummen ärver och kan avvika från, eller en klump-handling
+   ("Sätt på alla rum") som skriver rummens egna värden? Vad ser användaren när ett rum avviker?
+2. Vilka rumstyper har ingen sockel av sig själva (badrum, WC, tvätt: kakelsockel eller ingen)? Rumstypen fyller i
+   (dom 6 dec), ett förval och aldrig ett lås.
+3. Karm/foder: samma mönster (hela bostaden, innerfönster utan som förval), och var raden bor (Öppningsdetaljer).
+4. Taklinjen: en rad i rummets Tak eller väggarnas ytskikt, förval 15 mm, ritas i väggvyn och 3D.
+5. Formen som egenskap: pelare Hel · Halv · Kvart, stav Rund · Halv · Kvart, samma rad; en sökning på "halvpelare" ska
+   fortfarande hitta den (sökordet pekar på formen). Gäller också Carls stavar och lister (kortet 3d-round-verdict, Carls
+   nya önskemål).
+
+Done först när domen är skriven och förslaget ligger på canvasen https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37.
+
+---
 id: 3d-round-verdict-2026-12-08
 status: todo
 priority: P1
@@ -28,7 +69,8 @@ högerklick, och en hyllsida står vinkelrätt mot väggen på första försöke
 kontrollkörning av samma uppdrag A och B: noll högerklick för färgen, högst ett rättat mått för sidan. **Plan B:**
 står tiderna kvar efter D1–D3 ritas snickrandet om som förslag på canvasen i stället för fler lagningar.
 
-Väntar på Carls svar per dom (`alla ja` / `ja utom …`). Underlag: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-08-ux-rond-3d/`
+**Carls svar 8 dec:** "vridning med 15grader som default, och 19mm tjock kan vi ta ... resten ja på alla", och "kör" på
+skivans tre lägen: knappen vid klicket går i varv Ligger → På kant → Står upp, längd × bredd × tjocklek behålls (läggs i D2). Underlag: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-08-ux-rond-3d/`
 (rapport-a/b/c.md, ux-rond.html). Ett kort för hela domen, för att kön har 217 todo; varje dom säger vilket kort den hör till.
 
 - **D1 (P1) Raden vid klicket i 3D.** Syntes: a-34, b-24, c-65 (ingen rad), a-38 (färgen bara bakom högerklick).
@@ -69,6 +111,28 @@ Väntar på Carls svar per dom (`alla ja` / `ja utom …`). Underlag: `~/PA/Docu
 "Rita möbeln för sig" stämmer, "Stannar mot …" under drag, badrummets objekt och soffa/bord/stolar känns igen.
 **Föll vid prövning:** "drag från biblioteket hänger" (alla tre): testdrivarens inbyggda dra-och-släpp, e2e
 planner-palette-drop är grön; Carl provar med mus. "Tomt under diskhon" (c-80): testaren ställde hon utan skåp.
+
+
+### Läge 2026-12-08 (arbetshästen, renofine-5e)
+Byggt lokalt, ej pushat: **D2 skivans tre lägen** (cd6e0151: knappen i varv Ligger → På kant → Står upp, måtten
+behålls; ny Skiva 600 × 300 × 19 liggande), **D3** (7f08e412: draget stannar vid första väggen på vägen; vridning med
+greppet, R och Rotera 90° genom placeringsregeln; 15°-steg, Cmd fritt), **D1 raden vid klicket i 3D**
+(SelectionRow3D: kulör → samma meny, vrid, skivans läge, kopiera, radera, ⋯; e2e planner-3d-row-at-click).
+Kvar: D2:s "avståndsfälten säger vad de mäter mot" och "drag mot väggen behåller vridningen för en skiva på kant"
+(hypotes, mät i trySnapObjectToWall), D4 (köket i 3D + förslag på utseendet), D5 (vyn), D6 (småskav).
+
+### Carls nya önskemål 8 dec (läggs som förslag på canvasen före bygget)
+- **Fler material i Platsbyggt** än skivor, de vanligaste i bygghandeln, samma grepp som skivan (mått, material,
+  kaplista): stav (rund, halvrund, kvartsrund), regel/ribba (45 × 45, 22 × 45), list (sockel, tak, foder), rör,
+  vinkelprofil. Regeln: sorten bor i biblioteket, formen (rund · halv · kvart) är ett val på saken.
+- **Rundade hörn på allt med kanter, där man vill**, med samma grepp som väggens rundade hörn (skivan har raden
+  Rundade hörn i panelen i dag).
+- **Halvpelaren** vid balkongdörren i vardagsrummet och i sovrummet: finns som objekt ("Pelare, halvrund", sök
+  halvpelare); ett objekt enligt importregeln 14 okt, ingen väggsnutt. Carl ritar in den; foto närmare dörren behövs
+  för att kontrollera formen (vardagsrum.jpg visar den inte).
+
+### Läge 2026-12-08
+D1, D2 (tre lägen + ny skiva), D3 byggda (cd6e0151, 7f08e412, 610db58d). Kvar: D2 avståndsfälten och väggsnäppets vridning, D4 köket i 3D + förslag på utseendet, D5 vyn, D6 småskav. Nya önskemål på kortet och på house-wide-finishes-and-forms-2026-12-08 (omdömesmodellen först).
 
 ---
 id: import-units-on-legs-carry-worktop-2026-12-07
