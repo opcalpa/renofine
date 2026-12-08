@@ -66,7 +66,13 @@ test('sinks and hobs over a slab are its cut-outs; one elsewhere is not', () => 
   const hob = unit('h', 3000, 300, { spec: { kind: 'hob' }, bottom: 870, height: 10, wallId: undefined });
   const [w] = sceneWorktops([unit('a', 300, 300), unit('b', 900, 300), sink, hob]);
   // Measured c/c from the slab's left end as you face the fronts (Cowork F113).
-  assert.deepEqual(w.cutouts, [{ kind: 'sink', widthMM: 500, fromLeftMM: 300 }]);
+  assert.deepEqual(
+    w.cutouts.map(({ kind, widthMM, fromLeftMM }) => ({ kind, widthMM, fromLeftMM })),
+    [{ kind: 'sink', widthMM: 500, fromLeftMM: 300 }]
+  );
+  // Which sink, and where from the back edge: what the slab is cut for and the 3D bowls are set in (D4).
+  assert.equal(w.cutouts[0].id, 's');
+  assert.equal(w.cutouts[0].fromBackMM, 400);
 });
 
 test('two rows back to back are one island slab over both', () => {

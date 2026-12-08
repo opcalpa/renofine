@@ -16,8 +16,7 @@ import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
-import { CODE_FALLBACK, OBJECT_STYLE, codeKey } from '../../objectLibrary/grammar/objectStyle';
-import { useTranslation } from 'react-i18next';
+import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { wasDrag } from './clickSlop';
 import { frontTexture, hasFront } from './frontTexture';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
@@ -35,6 +34,11 @@ import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/board
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 import { isBathSpec } from '../../objectLibrary/grammar/bathRules';
 import { topWithBasins, wetRoomParts, type WetPart } from '../utils/wetRoomForms';
+import { hobParts, sinkParts } from '../utils/kitchenForms';
+
+/** A sink or a hob in a worktop as its form; null for anything else. */
+const kitchenParts = (spec: SceneObject['spec'], w: number, d: number, h: number): WetPart[] | null =>
+  spec?.kind === 'sink' ? sinkParts(w, d, h, spec.bowls) : spec?.kind === 'hob' ? hobParts(w, d) : null;
 import { WetRoomParts } from './WetRoomMesh';
 
 const SELECTED_INK = '#2563eb';
@@ -55,6 +59,8 @@ interface ObjectMeshProps {
   look?: Look3d;
   /** The ceiling is not drawn (orbit with Visa tak off): a recessed light is a mark on its line. */
   ceilingHidden?: boolean;
+  /** A sink or a hob set into a worktop: the worktop's top, mm (the bowls go down through it). */
+  worktopTopMM?: number;
 }
 
 /** How far a plinth stands back from the front, mm: the toe space under a kitchen's fronts. */
@@ -210,11 +216,10 @@ function useBoardGeometry(object: SceneObject): THREE.ExtrudeGeometry | null {
 function useFront(object: SceneObject): THREE.CanvasTexture | null {
   const { spec, grammarCtx, width, height, color, footprint } = object;
   const plinth = (object.plinthMM ?? 0) || (object.legsMM ?? 0);
-  const { t, i18n } = useTranslation();
-  const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth, i18n.language]) : '';
+  const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth]) : '';
   const texture = useMemo(
     () => {
-      const tex = key && spec && grammarCtx ? frontTexture(spec, width, height, grammarCtx, color, (code) => t(codeKey(code), CODE_FALLBACK[code])) : null;
+      const tex = key && spec && grammarCtx ? frontTexture(spec, width, height, grammarCtx, color) : null;
       if (tex && plinth > 0 && plinth < height) {
         // The canvas runs top to bottom, the texture's v from the floor up: skip the plinth's strip.
         tex.repeat.set(1, (height - plinth) / height);
@@ -308,7 +313,7 @@ export function ObjectMesh(props: ObjectMeshProps) {
   );
 }
 
-function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu, look = 'plain', ceilingHidden = false }: ObjectMeshProps) {
+function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu, look = 'plain', ceilingHidden = false, worktopTopMM }: ObjectMeshProps) {
   // What stays is grey while fasning is shown: the front, the top and the plinth in one tone.
   const object = look === 'muted' ? { ...drawn, color: EXISTING_TONE_3D } : drawn;
   const ghost = ghostMaterial(look === 'demolish');
@@ -401,6 +406,19 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
   };
 
   // The wet room's objects as their forms, not boxes (F121); a vanity with its top cut for the basins.
+  const kitchen = !footprint && worktopTopMM !== undefined ? kitchenParts(object.spec, width, depth, height) : null;
+  if (kitchen) {
+    return (
+      <group {...common} position={[centerX, worktopTopMM!, centerY]}>
+        <WetRoomParts parts={kitchen} tint={tint} ink={ink} ghost={ghost} dash={dash} front={front} />
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
+    );
+  }
   const wet: WetPart[] | null =
     footprint || !object.spec
       ? null

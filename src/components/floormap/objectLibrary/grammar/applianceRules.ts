@@ -102,7 +102,22 @@ export function coldElevation(
     const inset = Math.min(30, w * 0.05);
     out.push({ t: 'rect', x: inset, y: h - plinth, w: w - 2 * inset, h: plinth, line: 'hair' });
   }
+  // A free-standing one breathes through a grille at its foot: what tells a fridge from a tall cabinet once the
+  // drawing's letters are off the front (3D-ronden 8 dec, D4, c-91).
+  if (!opts.integrated) out.push(...grillePrims(w, h));
   out.push({ t: 'code', x: w / 2, y: doors[0][0] + doors[0][1] / 2, code: spec.code });
+  return out;
+}
+
+/** The ventilation grille at a free-standing fridge's foot: a strip of short upright slots. */
+function grillePrims(w: number, h: number): Prim[] {
+  const gh = Math.min(50, h * 0.04);
+  const gw = w * 0.6;
+  const x0 = (w - gw) / 2;
+  const y0 = h - gh - Math.min(25, h * 0.02);
+  const n = Math.max(4, Math.round(gw / 30));
+  const out: Prim[] = [{ t: 'rect', x: x0, y: y0, w: gw, h: gh, r: 4, line: 'hair' }];
+  for (let i = 1; i < n; i++) out.push(seg(x0 + (gw * i) / n, y0 + gh * 0.25, x0 + (gw * i) / n, y0 + gh * 0.75, 'hair'));
   return out;
 }
 

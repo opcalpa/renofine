@@ -1,14 +1,14 @@
 /**
- * The front the wall view draws — doors, drawers, handles, the plinth, the
- * appliance's code — painted onto the face of the object's box in 3D, so a
- * kitchen reads as a kitchen and not as coloured boxes. Same grammar, same
- * prims, same ink: the model and the drawing cannot disagree.
+ * The front the wall view draws — doors, drawers, handles, the plinth — painted onto the face of the object's box in
+ * 3D, so a kitchen reads as a kitchen and not as coloured boxes. Same grammar, same prims, same ink: the model and the
+ * drawing cannot disagree. The drawing's code letters ("K", "DM") are the sheet's key and stay off the model: in 3D
+ * the thing is seen, not labelled (3D-ronden 8 dec, D4, c-80).
  */
 import * as THREE from 'three';
 import { elevationPrims, type GrammarContext } from '../../objectLibrary/grammar/rules';
-import { CODE_FALLBACK, OBJECT_STYLE, lineInk } from '../../objectLibrary/grammar/objectStyle';
+import { OBJECT_STYLE, lineInk } from '../../objectLibrary/grammar/objectStyle';
 import { fillColor, primPath } from '../../objectLibrary/grammar/toSymbol';
-import type { GrammarSpec, ObjectCode } from '../../objectLibrary/grammar/types';
+import type { GrammarSpec } from '../../objectLibrary/grammar/types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
 
 /** Kinds whose wall-view drawing IS their front; the rest (a sofa, a sink) keep a plain box or have a form (wetRoomForms.ts). */
@@ -25,9 +25,7 @@ export function frontTexture(
   w: number,
   h: number,
   ctx: GrammarContext,
-  color: string | null,
-  /** The code in the reader's language ("RF" for a fridge in English, "K" in Swedish), as the plan prints it. */
-  codeText: (code: ObjectCode) => string = (code) => CODE_FALLBACK[code]
+  color: string | null
 ): THREE.CanvasTexture | null {
   if (typeof document === 'undefined' || w <= 0 || h <= 0) return null;
   const k = Math.min(PX_PER_MM, MAX_PX / Math.max(w, h));
@@ -42,14 +40,7 @@ export function frontTexture(
   g.scale(k, k);
   g.lineJoin = 'round';
   for (const p of elevationPrims(spec, { w, d: h }, ctx)) {
-    if (p.t === 'code') {
-      g.fillStyle = OBJECT_STYLE.ink;
-      g.font = `300 ${Math.min(w, h) * 0.08}px system-ui, sans-serif`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(codeText(p.code), p.x, p.y);
-      continue;
-    }
+    if (p.t === 'code') continue;
     if (p.t === 'pattern') {
       g.save();
       g.translate(p.x, p.y);

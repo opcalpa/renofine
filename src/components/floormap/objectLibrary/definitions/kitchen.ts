@@ -150,7 +150,7 @@ export const OVEN: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 600, height: 600, depth: 550 },
   grammar: { kind: 'appliance', code: 'oven', front: 'oven' },
   wallBehavior: onWall(300, false),
-  tags: ['kök', 'ugn', 'inbyggnadsugn', 'oven', 'vitvaror', 'appliance'],
+  tags: ['kök', 'ugn', 'spis', 'inbyggnadsugn', 'oven', 'vitvaror', 'appliance'],
 });
 
 /** Built-in microwave, at the size that fits a wall cabinet (F111): its door takes its slot in the front. */
@@ -173,7 +173,7 @@ export const COOKTOP: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 600, height: 50, depth: 520 },
   grammar: { kind: 'hob' },
   wallBehavior: onWall(900, false),
-  tags: ['kök', 'häll', 'spishäll', 'induktion', 'cooktop', 'hob', 'vitvaror'],
+  tags: ['kök', 'häll', 'spis', 'spishäll', 'spisplatta', 'elspis', 'induktion', 'cooktop', 'hob', 'stove', 'vitvaror'],
 });
 
 export const RANGE_HOOD: UnifiedObjectDefinition = grammarObject({

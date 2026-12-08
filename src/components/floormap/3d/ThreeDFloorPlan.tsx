@@ -282,6 +282,12 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
     const torn = (o: (typeof objects)[number]) => phases.get(o.id) === 'demolish';
     return [...sceneWorktops(objects.filter((o) => !torn(o))), ...sceneWorktops(objects.filter(torn))];
   }, [objects, phasing, phases]);
+  // A sink or a hob set into a worktop: the top it sits in, so it is drawn sunk in it, not as a box on it (D4).
+  const fixtureTops = useMemo(() => {
+    const tops = new Map<string, number>();
+    for (const w of worktops) for (const c of w.cutouts) tops.set(c.id, w.bottom + w.thickness);
+    return tops;
+  }, [worktops]);
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
   // Rounded corners come from the plan's wall graph (the same bend the plan draws), in mm.
   const pixelsPerMm = useFloorMapStore((s) => s.scaleSettings.pixelsPerMm);
@@ -647,6 +653,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
         <ObjectMesh
           key={obj.id}
           object={obj}
+          worktopTopMM={fixtureTops.get(obj.id)}
           ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
           isSelected={selectedIds.includes(obj.id)}
           look={look3d(phasing, phaseOf(obj.id))}

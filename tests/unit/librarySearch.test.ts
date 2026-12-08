@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sv from '@/i18n/locales/sv.json';
+import { searchScore } from '@/components/floormap/objectLibrary/librarySearch';
 import { ELECTRICAL_OBJECTS } from '@/components/floormap/objectLibrary/definitions/electrical';
 import { KITCHEN_OBJECTS } from '@/components/floormap/objectLibrary/definitions/kitchen';
 import { PLUMBING_OBJECTS } from '@/components/floormap/objectLibrary/definitions/plumbing';
@@ -59,4 +60,10 @@ test('the straight and the spiral stair are loose building parts at their standa
     assert.equal(s.category, 'structure');
     assert.equal(s.wallBehavior.attachesToWall, false, 'loose: stands anywhere, may stand against a wall');
   }
+});
+
+test('"spis" finds the hob and the oven, not only the open fireplace (3D-ronden 8 dec, D4)', () => {
+  const ids = KITCHEN_OBJECTS.filter((o) => searchScore(o, 'spis', { name: o.name }) >= 3).map((o) => o.id);
+  assert.ok(ids.includes('cooktop'), ids.join(','));
+  assert.ok(ids.includes('oven'), ids.join(','));
 });

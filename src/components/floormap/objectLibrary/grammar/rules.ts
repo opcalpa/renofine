@@ -97,6 +97,27 @@ const UNDER_LIGHT_RAY_MM = 140;
 
 export const doorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math.ceil(w / MODULE - 0.01));
 export const bowlsFor = (w: number, bowls?: number) => bowls ?? (w >= 1000 ? 2 : 1);
+
+/**
+ * Where a kitchen sink's bowls, drains and tap hole sit in its w × d (x from the left, y from the back), so the plan,
+ * the worktop's cut-out and the 3D bowls are one drawing (3D-ronden 8 dec, D4).
+ */
+export function sinkLayout(w: number, d: number, bowls?: number) {
+  const n = bowlsFor(w, bowls);
+  const side = Math.min(60, w * 0.08);
+  const back = Math.min(90, d * 0.2);
+  const front = Math.min(50, d * 0.1);
+  const gap = 40;
+  const bw = (w - 2 * side - (n - 1) * gap) / n;
+  const bh = d - back - front;
+  return {
+    bowls: Array.from({ length: n }, (_, i) => {
+      const x = side + i * (bw + gap);
+      return { x, y: back, w: bw, h: bh, r: Math.min(40, bw * 0.12), drainX: x + bw / 2, drainY: back + bh * 0.55, drainR: Math.min(22, bw * 0.06) };
+    }),
+    tap: { x: w / 2, y: back / 2, r: Math.min(16, back * 0.3) },
+  };
+}
 export const isOverhead = (ctx: GrammarContext) => ctx.bottomMM >= OBJECT_STYLE.overheadFromMM;
 
 
@@ -171,20 +192,13 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
     case 'hood':
       return [box(w, d), seg(0, 0, w, d), seg(w, 0, 0, d)];
     case 'sink': {
-      const n = bowlsFor(w, spec.bowls);
-      const side = Math.min(60, w * 0.08);
-      const back = Math.min(90, d * 0.2);
-      const front = Math.min(50, d * 0.1);
-      const gap = 40;
-      const bw = (w - 2 * side - (n - 1) * gap) / n;
-      const bh = d - back - front;
+      const { bowls, tap } = sinkLayout(w, d, spec.bowls);
       const out: Prim[] = [box(w, d, { r: 6 })];
-      for (let i = 0; i < n; i++) {
-        const x = side + i * (bw + gap);
-        out.push({ t: 'rect', x, y: back, w: bw, h: bh, r: Math.min(40, bw * 0.12), line: 'hair', fill: 'paper' });
-        out.push({ t: 'circle', x: x + bw / 2, y: back + bh * 0.55, r: Math.min(22, bw * 0.06), line: 'hair' });
+      for (const b of bowls) {
+        out.push({ t: 'rect', x: b.x, y: b.y, w: b.w, h: b.h, r: b.r, line: 'hair', fill: 'paper' });
+        out.push({ t: 'circle', x: b.drainX, y: b.drainY, r: b.drainR, line: 'hair' });
       }
-      out.push({ t: 'circle', x: w / 2, y: back / 2, r: Math.min(16, back * 0.3), line: 'hair' });
+      out.push({ t: 'circle', x: tap.x, y: tap.y, r: tap.r, line: 'hair' });
       return out;
     }
     case 'box':
