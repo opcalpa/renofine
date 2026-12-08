@@ -19,7 +19,7 @@ import {
 } from '../../editor/objects/objectModel';
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
 import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
-import { buildingOutline } from '../../objectLibrary/grammar/buildingRules';
+import { buildingOutline, withPillarForm } from '../../objectLibrary/grammar/buildingRules';
 import { keepsDoors } from '../../editor/objects/cabinetDefaults';
 import { basinsInTop, builtInto, hostCutouts, setIntoTop } from '../../editor/objects/objectHost';
 import { bowlOf } from './wetRoomForms';
@@ -154,7 +154,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     category = unified.category;
     footprint = objectOutlineMM(shape)?.map((p) => ({ x: p.x * scale, y: p.y * scale })) ?? null;
     // A column or a corner fireplace has its shape built in: round, not a box.
-    const own = !footprint && unified.grammar ? buildingOutline(unified.grammar, { w: dims.width, d: dims.depth }) : null;
+    const own = !footprint && unified.grammar ? buildingOutline(withPillarForm(unified.grammar, objectGrammarContext(shape).pillarForm), { w: dims.width, d: dims.depth }) : null;
     if (own) footprint = own.map((p) => ({ x: (p.x - dims.width / 2) * scale, y: (p.y - dims.depth / 2) * scale }));
   } else if (legacy) {
     width = legacy.defaultWidth * scale;

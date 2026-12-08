@@ -73,6 +73,9 @@ interface EditorUiState {
   marquee: { start: Point; end: Point } | null;
   /** An object is being dragged out of the palette: the palette steps aside so the whole canvas takes the drop. */
   paletteDragging: boolean;
+  /** What a library search adds to the next object of a card (a pillar's form from "halvpelare"); used once. */
+  placeMetadata: { defId: string; metadata: Record<string, unknown> } | null;
+  setPlaceMetadata: (v: { defId: string; metadata: Record<string, unknown> } | null) => void;
 
   canUndo: boolean;
   canRedo: boolean;
@@ -276,6 +279,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   snapGuides: [],
   marquee: null,
   paletteDragging: false,
+  placeMetadata: null,
   canUndo: false,
   canRedo: false,
   dirtyCounter: 0,
@@ -339,6 +343,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setSnapFeedback: (glyphs, guides) => set({ snapGlyphs: glyphs, snapGuides: guides }),
   setMarquee: (m) => set({ marquee: m }),
   setPaletteDragging: (on) => set({ paletteDragging: on }),
+  setPlaceMetadata: (v) => set({ placeMetadata: v }),
   setHistoryFlags: (canUndo, canRedo) => set({ canUndo, canRedo }),
   markDirty: (urgent = false) =>
     set((s) => ({ dirtyCounter: s.dirtyCounter + 1, dirtyUrgent: urgent })),

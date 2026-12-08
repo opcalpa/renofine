@@ -6908,7 +6908,7 @@
       "dryingCabinet": "TS"
     },
     "structure": {
-      "pillar": "Pelare, rund",
+      "pillar": "Pelare",
       "pillarHalf": "Pelare, halvrund",
       "fireplace": "Öppen spis",
       "fireplaceCorner": "Öppen spis i hörn",
@@ -10575,7 +10575,14 @@
     },
     "frontOwnRows": "Egna rader",
     "frontOpen": "Öppet",
-    "frontForAll": "Front, för alla {{n}}"
+    "frontForAll": "Front, för alla {{n}}",
+    "pillarForm": {
+      "round": "Rund",
+      "half": "Halvrund",
+      "quarter": "Kvartsrund",
+      "square": "Kantig"
+    },
+    "pillarFormHint": "Halvrund står med den platta sidan mot väggen, kvartsrund i ett hörn. Diametern står kvar när du byter."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

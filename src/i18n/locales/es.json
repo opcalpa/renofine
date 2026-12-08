@@ -6557,7 +6557,7 @@
       "fridgeFreezer": "F/C"
     },
     "structure": {
-      "pillar": "Columna redonda",
+      "pillar": "Pilar",
       "pillarHalf": "Media columna",
       "fireplace": "Chimenea abierta",
       "fireplaceCorner": "Chimenea de esquina",
@@ -9149,7 +9149,14 @@
     "gapAboveLine": "arriba {{mm}} mm",
     "gapsHintVertical": "Visto de frente, de superficie a superficie: Arriba desde el canto superior hasta lo que hay encima, Abajo desde el canto inferior hasta lo que hay debajo o el suelo. Escribe una medida y el objeto se mueve allí.",
     "fromFloorUnderside": "Canto inferior desde el suelo",
-    "gapField": "{{side}} hasta {{target}}"
+    "gapField": "{{side}} hasta {{target}}",
+    "pillarForm": {
+      "round": "Redondo",
+      "half": "Media caña",
+      "quarter": "Cuarto de caña",
+      "square": "Cuadrado"
+    },
+    "pillarFormHint": "La media caña va con el lado plano contra la pared, el cuarto de caña en una esquina. El diámetro se mantiene al cambiar."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm en esta estancia",

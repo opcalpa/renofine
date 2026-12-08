@@ -98,7 +98,7 @@ export type GrammarSpec =
   | { kind: 'shelf'; shelves?: number }
   // Building parts — part of the house, not furnishing: drawn on the tone like built-ins.
   /** A column, round (Ø = the smaller side) or `half`: a half round with its flat side on the wall. */
-  | { kind: 'pillar'; half?: boolean }
+  | { kind: 'pillar'; half?: boolean; form?: PillarForm }
   /** Open fireplace: the hearth's opening at the front; `corner` stands in a corner, front cut at 45°. */
   | { kind: 'fireplace'; corner?: boolean }
   /** A chimney breast without a hearth: masonry floor to ceiling, cut and filled like the walls, the flue in it. */
@@ -210,3 +210,7 @@ export type Prim =
   | { t: 'note'; x: number; y: number; text: string; mark?: boolean }
   /** A material's look (veins, speckles, grain) over a w × h area; `l` runs along w. */
   | { t: 'pattern'; x: number; y: number; w: number; h: number; look: SlabLook };
+
+/** A pillar's cross-section (domen 8 dec § 5): Rund, Halvrund mot väggen, Kvartsrund i hörnet, Kantig. */
+export const PILLAR_FORMS = ['round', 'half', 'quarter', 'square'] as const;
+export type PillarForm = (typeof PILLAR_FORMS)[number];

@@ -12,11 +12,10 @@
  */
 
 import { useFloorMapStore } from '../../store';
-import { getUnifiedObjectById } from '../../objectLibrary';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { mmToWorld } from '../core/units';
 import { trySnapObjectToWall } from '../objects/objectModel';
-import { objectCaptureMargin, placeObjectWithLinkage, stairPlacementAt } from '../objects/placeObject';
+import { objectCaptureMargin, placeObjectWithLinkage, placingAs, stairPlacementAt } from '../objects/placeObject';
 import { useEditorUiStore } from '../state/uiStore';
 import { CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
 import { CustomObjectDrawTool } from './CustomObjectDrawTool';
@@ -59,7 +58,8 @@ export class ObjectPlaceTool extends BaseTool {
     const store = useFloorMapStore.getState();
     const defId = store.pendingObjectId;
     if (!defId) return;
-    const def = getUnifiedObjectById(defId);
+    // As it will be put out: a searched form ("halvpelare") with its own wall rule and size.
+    const { def, size } = placingAs(defId);
     if (!def) return;
 
     let center = e.world;
@@ -72,7 +72,9 @@ export class ObjectPlaceTool extends BaseTool {
         e.world,
         store.shapes,
         store.currentPlanId,
-        this.captureMargin(def)
+        this.captureMargin(def),
+        undefined,
+        size
       );
       if (snapped) {
         center = snapped.center;
@@ -93,8 +95,8 @@ export class ObjectPlaceTool extends BaseTool {
       definitionId: def.id,
       center,
       rotation,
-      widthWorld: mmToWorld(def.dimensions.width),
-      depthWorld: mmToWorld(def.dimensions.depth),
+      widthWorld: mmToWorld(size?.width ?? def.dimensions.width),
+      depthWorld: mmToWorld(size?.depth ?? def.dimensions.depth),
       snapped: !!wallRelative,
     });
   }

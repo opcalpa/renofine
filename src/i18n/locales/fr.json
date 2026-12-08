@@ -6557,7 +6557,7 @@
       "fridgeFreezer": "R/C"
     },
     "structure": {
-      "pillar": "Colonne ronde",
+      "pillar": "Pilier",
       "pillarHalf": "Demi-colonne",
       "fireplace": "Cheminée ouverte",
       "fireplaceCorner": "Cheminée d'angle",
@@ -9149,7 +9149,14 @@
     "gapAboveLine": "au-dessus {{mm}} mm",
     "gapsHintVertical": "Vu de face, de surface à surface : Au-dessus depuis le dessus jusqu’à ce qui est au-dessus, En dessous depuis le dessous jusqu’à ce qui est en dessous ou le sol. Saisissez une cote et l’objet s’y déplace.",
     "fromFloorUnderside": "Dessous depuis le sol",
-    "gapField": "{{side}} jusqu’à {{target}}"
+    "gapField": "{{side}} jusqu’à {{target}}",
+    "pillarForm": {
+      "round": "Rond",
+      "half": "Demi-rond",
+      "quarter": "Quart de rond",
+      "square": "Carré"
+    },
+    "pillarFormHint": "Le demi-rond se place côté plat contre le mur, le quart de rond dans un angle. Le diamètre reste quand vous changez."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm dans cette pièce",

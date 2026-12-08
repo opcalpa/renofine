@@ -7,15 +7,17 @@ import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { getObjectDef } from '../editor/objects/objectModel';
 import { Choice, Row } from './panelParts';
-import { ART_MOTIFS, LAMP_SHADES, type ArtMotif, type LampShade } from '../objectLibrary/grammar/types';
+import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, type ArtMotif, type LampShade, type PillarForm } from '../objectLibrary/grammar/types';
+import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
 
 type Form = 'square' | 'round';
 
-export const hasForm = (shape: FloorMapShape) => ['table', 'rug'].includes(getObjectDef(shape)?.grammar?.kind ?? '');
+export const hasForm = (shape: FloorMapShape) => ['table', 'rug', 'pillar'].includes(getObjectDef(shape)?.grammar?.kind ?? '');
 
 export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
   if (!hasForm(shape)) return null;
+  if (isPillar(shape)) return <PillarFormRow shape={shape} disabled={disabled} open={open} onToggle={onToggle} />;
   const form: Form = shape.metadata?.form === 'round' ? 'round' : 'square';
   const label = (f: Form) => (f === 'round' ? t('objectDetails.formRound', 'Rund') : t('objectDetails.formSquare', 'Kantig'));
   return (
@@ -28,6 +30,30 @@ export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: Floo
         onPick={(f) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, form: f === 'round' ? 'round' : undefined } } })}
         disabled={disabled}
         testPrefix="object-form"
+      />
+    </Row>
+  );
+}
+
+/** A pillar's Form (domen 8 dec § 5): Rund · Halvrund · Kvartsrund · Kantig, the diameter kept. */
+function PillarFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
+  const { t } = useTranslation();
+  const form = pillarFormOfShape(shape) ?? 'round';
+  const label = (f: PillarForm) =>
+    t(`objectDetails.pillarForm.${f}`, { round: 'Rund', half: 'Halvrund', quarter: 'Kvartsrund', square: 'Kantig' }[f]);
+  return (
+    <Row id="object-form" label={t('objectDetails.form', 'Form')} value={label(form)} open={open} onToggle={onToggle}>
+      <Choice
+        label={t('objectDetails.form', 'Form')}
+        options={PILLAR_FORMS.map((f) => ({ value: f, label: label(f) }))}
+        value={form}
+        hint={t('objectDetails.pillarFormHint', 'Halvrund står med den platta sidan mot väggen, kvartsrund i ett hörn. Diametern står kvar när du byter.')}
+        onPick={(f) => {
+          const updates = pillarFormUpdates(shape, f);
+          if (updates) execute('shape.update', { id: shape.id, updates });
+        }}
+        disabled={disabled}
+        testPrefix="pillar-form"
       />
     </Row>
   );

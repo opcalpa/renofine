@@ -28,6 +28,7 @@ import { BUILDING_LIBRARY } from './definitions/building';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { CODE_FALLBACK, GrammarSvg, codeKey, elevationPrims, planPrims } from './grammar';
 import { searchCategories } from './librarySearch';
+import { searchFormMetadata } from '../editor/objects/pillarForm';
 import { MissingObjectRequest } from './MissingObjectRequest';
 import { useEditorUiStore } from '../editor/state/uiStore';
 
@@ -182,6 +183,11 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   // Until the person toggles a shelf, the first one for their role is open.
   const [toggledCategories, setToggledCategories] = useState<Set<string> | null>(null);
   const isSearching = searchQuery.trim().length > 0;
+  // A word that names a form ("halvpelare") goes with the card to where it is put out (domen 8 dec § 5).
+  const rememberSearchForm = (defId: string) => {
+    const metadata = searchFormMetadata(defId, searchQuery);
+    useEditorUiStore.getState().setPlaceMetadata(metadata ? { defId, metadata } : null);
+  };
   const expandedCategories = toggledCategories ?? new Set([orderedCategories[0].id]);
   // A search shows every match, whichever shelves happen to be open.
   const isExpanded = (id: string) => isSearching || expandedCategories.has(id);
@@ -256,9 +262,13 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                     return (
                       <button
                         key={obj.id}
-                        onClick={() => onSelectObject(obj)}
+                        onClick={() => {
+                          rememberSearchForm(obj.id);
+                          onSelectObject(obj);
+                        }}
                         draggable
                         onDragStart={(e) => {
+                          rememberSearchForm(obj.id);
                           // v2 canvas accepts drops of this type (click-to-place still works)
                           e.dataTransfer.setData('application/x-renofine-object', obj.id);
                           e.dataTransfer.effectAllowed = 'copy';

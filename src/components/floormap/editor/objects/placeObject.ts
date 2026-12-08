@@ -18,6 +18,8 @@ import { snapAlongWall } from './objectSnap';
 import { placeInHousingAt } from './housing';
 import { findLinkedRoomAt, resolveRoomItemLinkage } from '../sync/roomItemSync';
 import { pushRecentObject } from '../state/recentObjects';
+import { useEditorUiStore } from '../state/uiStore';
+import { defWithPillarWall } from './pillarForm';
 import { roomAt } from '../geometry/objectRooms';
 import { stairPlacementIn } from './stairPlacement';
 
@@ -58,13 +60,26 @@ function settleAlongWall(placement: ObjectPlacement, shapes: FloorMapShape[]): O
   return at ? { center: at.center, rotation: at.rotation, wallRelative: next } : placement;
 }
 
+/**
+ * The card as it will be put out: with the form a library search gave it ("halvpelare" → half-round against the wall),
+ * its wall behaviour and size follow that form.
+ */
+export function placingAs(definitionId: string): { def: UnifiedObjectDefinition | undefined; size?: { width: number; depth: number } } {
+  const def = getUnifiedObjectById(definitionId);
+  const picked = useEditorUiStore.getState().placeMetadata;
+  if (!def || picked?.defId !== definitionId) return { def };
+  const probe = { id: '', type: 'freehand', coordinates: { points: [] }, metadata: { isUnifiedObject: true, unifiedObjectId: definitionId, ...picked.metadata } } as unknown as FloorMapShape;
+  const w = picked.metadata.customWidthMM, d = picked.metadata.customDepthMM;
+  return { def: defWithPillarWall(probe, def), size: typeof w === 'number' && typeof d === 'number' ? { width: w, depth: d } : undefined };
+}
+
 /** Snap-aware placement for a definition at a world point. */
 export function computeObjectPlacement(
   definitionId: string,
   world: { x: number; y: number },
   suppressSnap = false
 ): ObjectPlacement | null {
-  const def = getUnifiedObjectById(definitionId);
+  const { def, size } = placingAs(definitionId);
   if (!def) return null;
   const store = useFloorMapStore.getState();
   if (!suppressSnap) {
@@ -76,7 +91,9 @@ export function computeObjectPlacement(
       world,
       store.shapes,
       store.currentPlanId,
-      objectCaptureMargin(def)
+      objectCaptureMargin(def),
+      undefined,
+      size
     );
     if (snapped) return settleAlongWall(snapped, store.shapes);
   }
@@ -129,12 +146,16 @@ export function placeObjectWithLinkage(
     findLinkedRoomAt(placement.center, store.shapes, store.currentPlanId)?.roomId ??
     null;
 
+  // A form the library search asked for ("halvpelare"), on this card only, until another card is picked.
+  const picked = useEditorUiStore.getState().placeMetadata;
+  const preset = picked?.defId === definitionId ? picked.metadata : undefined;
   const shape = execute('object.place', {
     definitionId,
     center: placement.center,
     rotation: placement.rotation,
     wallRelative: placement.wallRelative,
     roomId: linkedRoomId,
+    metadata: preset,
   });
   if (shape) {
     resolveRoomItemLinkage(shape, def);

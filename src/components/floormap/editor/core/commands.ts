@@ -408,6 +408,8 @@ export const commands = {
     wallRelative?: FloorMapShape['wallRelative'] | null;
     /** rooms-table id when placed inside a linked room (E3 mirroring). */
     roomId?: string | null;
+    /** Set on the new object in the same step: a form the search asked for ("halvpelare"). */
+    metadata?: Record<string, unknown>;
   }): FloorMapShape | null {
     const def = getUnifiedObjectById(params.definitionId);
     if (!def) return null;
@@ -422,6 +424,7 @@ export const commands = {
       maxZ + 1
     );
     if (params.roomId) shape.roomId = params.roomId;
+    if (params.metadata) shape.metadata = { ...shape.metadata, ...params.metadata };
     if (isPhasingOn()) shape.metadata = { ...shape.metadata, ...phaseForNew(true) };
     commit('Placera objekt', [{ op: 'add', shape }]);
     useFloorMapStore.getState().setSelectedShapeIds([shape.id]);

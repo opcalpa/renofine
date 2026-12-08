@@ -11,14 +11,15 @@ import { grammarObject } from '../grammar/grammarObject';
 
 export const PILLAR: UnifiedObjectDefinition = grammarObject({
   id: 'structure_pillar',
-  name: 'Pelare, rund',
+  name: 'Pelare',
   nameKey: 'objects.structure.pillar',
   category: 'structure',
   // Floor to a standard ceiling; Ø 300.
   dimensions: { width: 300, height: 2500, depth: 300 },
   grammar: { kind: 'pillar' },
   mount: 'loose',
-  tags: ['pelare', 'kolonn', 'rund', 'stolpe', 'column', 'pillar', 'byggdel'],
+  // The form is a row on the pillar (domen 8 dec § 5); these words find it and put it out in that form.
+  tags: ['pelare', 'kolonn', 'rund', 'stolpe', 'column', 'pillar', 'byggdel', 'halvpelare', 'halvrund', 'pilaster', 'kvartsrund', 'kvartspelare', 'fyrkantig', 'kantig'],
 });
 
 export const PILLAR_HALF: UnifiedObjectDefinition = grammarObject({
@@ -159,4 +160,5 @@ export const BUILDING_OBJECTS: UnifiedObjectDefinition[] = [
 ];
 
 /** What the library shows: one open fireplace, its corner form is chosen on the thing (Carl 7 dec). */
-export const BUILDING_LIBRARY: UnifiedObjectDefinition[] = BUILDING_OBJECTS.filter((d) => d !== FIREPLACE_CORNER);
+// The corner fireplace and the half-round pillar are forms on their cards; saved drawings still read them.
+export const BUILDING_LIBRARY: UnifiedObjectDefinition[] = BUILDING_OBJECTS.filter((d) => d !== FIREPLACE_CORNER && d !== PILLAR_HALF);

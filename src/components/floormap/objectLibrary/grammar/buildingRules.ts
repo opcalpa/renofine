@@ -9,13 +9,23 @@
  */
 
 import { seg } from './prims';
-import { HEARTH_MATERIALS, type GrammarDims, type GrammarSpec, type Hearth, type HearthMaterial, type Prim } from './types';
+import { HEARTH_MATERIALS, type GrammarDims, type GrammarSpec, type Hearth, type HearthMaterial, type PillarForm, type Prim } from './types';
 
 export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' | 'chimney' | 'loweredCeiling' }>;
 export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec =>
   spec.kind === 'pillar' || spec.kind === 'fireplace' || spec.kind === 'chimney' || spec.kind === 'loweredCeiling';
 
 type Pt = { x: number; y: number };
+
+/** A pillar's form: the one set on it, else its card's (the old half-round card is Halvrund). */
+export function pillarFormOf(spec: Extract<GrammarSpec, { kind: 'pillar' }>): PillarForm {
+  return spec.form ?? (spec.half ? 'half' : 'round');
+}
+
+/** The spec with the instance's form (`metadata.form`) put in, for every view that draws it. */
+export function withPillarForm<S extends GrammarSpec>(spec: S, form: PillarForm | undefined): S {
+  return spec.kind === 'pillar' && form ? { ...spec, form } : spec;
+}
 const ARC_STEPS = 24;
 
 /** The plan outline in mm, origin top-left, y = 0 on the wall. Null = the plain box. */
@@ -23,7 +33,18 @@ export function buildingOutline(spec: GrammarSpec, { w, d }: GrammarDims): Pt[] 
   // A hot-water heater's tank is round in 3D too, like a column.
   if (spec.kind === 'pillar' || spec.kind === 'waterHeater') {
     if (spec.kind === 'waterHeater') return buildingOutline({ kind: 'pillar' }, { w, d });
-    if (spec.half) {
+    const form = pillarFormOf(spec);
+    if (form === 'square') return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }];
+    if (form === 'quarter') {
+      // Two flat sides in the corner (on the wall y = 0 and the wall x = 0), the quarter round toward the room.
+      const pts: Pt[] = [{ x: 0, y: 0 }];
+      for (let i = 0; i <= ARC_STEPS / 2; i++) {
+        const a = (Math.PI / 2) * (i / (ARC_STEPS / 2));
+        pts.push({ x: w * Math.cos(a), y: d * Math.sin(a) });
+      }
+      return pts;
+    }
+    if (form === 'half') {
       // Flat side on the wall, the round toward the room: rx = w/2, ry = d.
       const pts: Pt[] = [];
       for (let i = 0; i <= ARC_STEPS; i++) {
@@ -207,6 +228,13 @@ export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims, 
   const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: 'tone' }];
   if (spec.kind === 'chimney' || spec.kind === 'loweredCeiling') return out;
   if (spec.kind === 'pillar') {
+    const form = pillarFormOf(spec);
+    if (form === 'square') return out;
+    if (form === 'quarter') {
+      // Seen from the room: the round turns away toward the right, so the hairlines close in on that side.
+      for (const f of [0.5, 0.75, 0.9]) out.push(seg(w * Math.sin((f * Math.PI) / 2), 0, w * Math.sin((f * Math.PI) / 2), h));
+      return out;
+    }
     // The round read the architect's way: hairlines closing in toward the edges.
     for (const a of [0.25, 0.5, 0.75].map((f) => f * Math.PI)) {
       const x = (w / 2) * (1 - Math.cos(a));

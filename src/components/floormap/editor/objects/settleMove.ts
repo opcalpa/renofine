@@ -19,6 +19,7 @@ import i18n from '@/i18n/config';
 import { objectLabel } from '../layersTree/homeTree';
 import { cornerFit } from './cornerFit';
 import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
+import { defWithPillarWall } from './pillarForm';
 import { isBoardId } from '../../objectLibrary/boards';
 
 type Point = { x: number; y: number };
@@ -112,7 +113,7 @@ export function settleMove(i: MoveIntent): Settled {
   const { shape, target, shapes, planId, free, reach } = i;
   const skip = i.skip ?? new Set<string>();
   const rotation = objectPlacement(shape).rotation;
-  const def = getObjectDef(shape);
+  const def = defWithPillarWall(shape, getObjectDef(shape));
   let size = objectSize(shape);
 
   // 0. An inside corner: a fireplace let go near one stands in it as a corner fireplace, back and side on the two

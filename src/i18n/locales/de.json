@@ -6557,7 +6557,7 @@
       "fridgeFreezer": "K/G"
     },
     "structure": {
-      "pillar": "Säule, rund",
+      "pillar": "Säule",
       "pillarHalf": "Säule, halbrund",
       "fireplace": "Offener Kamin",
       "fireplaceCorner": "Eckkamin",
@@ -9149,7 +9149,14 @@
     "gapAboveLine": "oben {{mm}} mm",
     "gapsHintVertical": "Von vorne, Fläche zu Fläche: Oben von der Oberkante bis zum Darüberliegenden, Unten von der Unterkante bis zum Darunterliegenden oder zum Boden. Ein Maß eingeben, und das Objekt wird dorthin verschoben.",
     "fromFloorUnderside": "Unterkante über Boden",
-    "gapField": "{{side}} bis {{target}}"
+    "gapField": "{{side}} bis {{target}}",
+    "pillarForm": {
+      "round": "Rund",
+      "half": "Halbrund",
+      "quarter": "Viertelrund",
+      "square": "Eckig"
+    },
+    "pillarFormHint": "Halbrund steht mit der flachen Seite an der Wand, viertelrund in einer Ecke. Der Durchmesser bleibt beim Wechsel."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in diesem Raum",

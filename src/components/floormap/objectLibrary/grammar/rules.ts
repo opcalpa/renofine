@@ -10,7 +10,7 @@
 
 import { bathElevation, bathOverheadPlan, bathPlan, isBathSpec } from './bathRules';
 import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
-import { buildingElevation, buildingPlan, isBuildingSpec } from './buildingRules';
+import { buildingElevation, buildingPlan, isBuildingSpec, withPillarForm } from './buildingRules';
 import { isStairSpec, stairElevation, stairPlan } from './stairRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { coldElevation, hingeIsChoice, isColdSpec, microwaveElevation, swingPrims, DEFAULT_HINGE, FULL_HEIGHT_FROM } from './applianceRules';
@@ -18,7 +18,7 @@ import { lightElevation, lightPlan } from './lightRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
+import type { ArtMotif, BoxMaterial, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, Prim } from './types';
 import { macroRows, presetRows, resolveRows, type FrontSort } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -72,6 +72,8 @@ export interface GrammarContext {
   board?: { mount: BoardMount; holes: BoardHole[] };
   /** Form Rund (`metadata.form`): a table drawn as a circle or an oval inside its size. */
   round?: boolean;
+  /** A pillar's form (`metadata.form`): Rund, Halvrund, Kvartsrund, Kantig. */
+  pillarForm?: PillarForm;
   /** A painting's motif (`metadata.motif`). */
   motif?: ArtMotif;
   /** A ceiling lamp's or pendant's shade (`metadata.lampShade`); a cone when unset. */
@@ -208,7 +210,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
     default:
       if (isBathSpec(spec)) return bathPlan(spec, { w, d });
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
-      if (isBuildingSpec(spec)) return buildingPlan(spec, { w, d }, ctx.hearth);
+      if (isBuildingSpec(spec)) return buildingPlan(withPillarForm(spec, ctx.pillarForm), { w, d }, ctx.hearth);
       if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
       return furniturePlan(spec, { w, d }, ctx.round);
   }
@@ -531,7 +533,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     default:
       if (isBathSpec(spec)) return bathElevation(spec, { w, d: h });
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
-      if (isBuildingSpec(spec)) return buildingElevation(spec, { w, d: h }, ctx.hearth);
+      if (isBuildingSpec(spec)) return buildingElevation(withPillarForm(spec, ctx.pillarForm), { w, d: h }, ctx.hearth);
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
       return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif);
   }

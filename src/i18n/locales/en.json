@@ -6908,7 +6908,7 @@
       "dryingCabinet": "DC"
     },
     "structure": {
-      "pillar": "Column, round",
+      "pillar": "Pillar",
       "pillarHalf": "Column, half round",
       "fireplace": "Open fireplace",
       "fireplaceCorner": "Corner fireplace",
@@ -10575,7 +10575,14 @@
     },
     "frontOwnRows": "Own rows",
     "frontOpen": "Open",
-    "frontForAll": "Front, for all {{n}}"
+    "frontForAll": "Front, for all {{n}}",
+    "pillarForm": {
+      "round": "Round",
+      "half": "Half-round",
+      "quarter": "Quarter-round",
+      "square": "Square"
+    },
+    "pillarFormHint": "Half-round stands flat side to the wall, quarter-round in a corner. The diameter stays when you change it."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",
