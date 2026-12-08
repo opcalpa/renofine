@@ -11,6 +11,7 @@ import { execute } from '../../editor/core/commands';
 import { objectPlacement } from '../../editor/objects/objectModel';
 import type { SceneObject } from '../utils/sceneObjects';
 import { turnedRotation } from '../utils/objectGrips';
+import { settleTurn } from '../../editor/objects/settleMove';
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
 
 export function useObjectTurn() {
@@ -47,8 +48,11 @@ export function useObjectTurn() {
           started = true;
           beginGesture('Vrid');
         }
-        const rotation = turnedRotation(startRotation, start, a, ev.shiftKey);
-        execute('object.moveTo', { id: box.id, center, rotation, wallRelative: null });
+        // 15° steps, Cmd free; never into anything (the placement rule turns it, 3D-ronden 8 dec).
+        const rotation = turnedRotation(startRotation, start, a, ev.metaKey || ev.ctrlKey);
+        const free = ev.metaKey || ev.ctrlKey;
+        const at = free ? center : settleTurn({ ...stored, metadata: { ...stored.metadata, placementX: center.x, placementY: center.y } }, rotation, useFloorMapStore.getState().shapes);
+        execute('object.moveTo', { id: box.id, center: at, rotation, wallRelative: null });
         readout(rotation);
       };
       const onUp = (ev: PointerEvent) => {

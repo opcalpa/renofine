@@ -97,13 +97,12 @@ export function turnPoint(box: GripBox): [number, number, number] {
  * The plan's turn rule, in 3D too: the angle follows the pointer round the centre, a soft magnet at every 45°,
  * Shift steps of 15°. Angles in degrees, the plan's convention (x right, y = scene z).
  */
-export function turnedRotation(startRotation: number, startPointerDeg: number, pointerDeg: number, shift: boolean): number {
+/** Steps a turn goes in unless Cmd is held (Carl 8 dec: "vridning med 15 grader som default"; a sofa stood at 188°). */
+export const TURN_STEP_DEG = 15;
+
+export function turnedRotation(startRotation: number, startPointerDeg: number, pointerDeg: number, free: boolean): number {
   let r = startRotation + (pointerDeg - startPointerDeg);
-  if (shift) r = Math.round(r / 15) * 15;
-  else {
-    const near = Math.round(r / 45) * 45;
-    if (Math.abs(r - near) <= 3) r = near;
-  }
+  if (!free) r = Math.round(r / TURN_STEP_DEG) * TURN_STEP_DEG;
   return ((r % 360) + 360) % 360;
 }
 

@@ -27,6 +27,7 @@ import i18n from '@/i18n/config';
 import { openingCopySlot } from '../geometry/openingGeometry';
 import { withRoomWalls } from '../geometry/roomWalls';
 import { asNew } from '../phase';
+import { settleTurn } from '../objects/settleMove';
 import { isPhasingOn } from '../phaseState';
 
 /** Structural shapes are never folded into a free-form group. */
@@ -201,6 +202,12 @@ export const selectionOps = {
   },
 
   'selection.rotate'(params: SelectionRotateParams): void {
+    // One object turns by the object's own rule: where it stands, never into anything (3D-ronden 8 dec).
+    const only = params.ids.length === 1 ? getShapes().find((s) => s.id === params.ids[0]) : undefined;
+    if (only && isUnifiedObjectShape(only) && !only.groupId) {
+      commit('Rotera objekt', [turnedObjectPatch(only, 90 * (params.quarterTurns ?? 1))]);
+      return;
+    }
     const center = selectionCenter(params.ids);
     if (!center) return;
     const turns = ((params.quarterTurns ?? 1) % 4 + 4) % 4;
@@ -440,3 +447,17 @@ export const selectionOps = {
     commit(params.mode === 'front' ? 'Flytta främst' : 'Flytta bakåt', patches);
   },
 };
+
+/**
+ * An object turned by `degrees` where it stands, never into anything: a board against the wall pivots off its face
+ * (3D-ronden 8 dec). Manual rotation releases the wall hosting (never fight the user).
+ */
+export function turnedObjectPatch(shape: FloorMapShape, degrees: number): Patch {
+  const rotation = (((shape.rotation ?? 0) + degrees) % 360 + 360) % 360;
+  const center = settleTurn(shape, rotation, getShapes());
+  return makeUpdatePatch(shape, {
+    rotation,
+    wallRelative: undefined,
+    metadata: { ...shape.metadata, placementX: center.x, placementY: center.y, rotation },
+  });
+}

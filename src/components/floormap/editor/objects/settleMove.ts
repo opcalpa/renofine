@@ -163,17 +163,58 @@ export function settleMove(i: MoveIntent): Settled {
   return { center, rotation, wallRelative: null, bottom, attached: false, guides: snap?.guides ?? [], faces: snap?.faces ?? [], stoppedBy, form };
 }
 
-/** Rule 3 with the name of what it stopped against. */
+/**
+ * Rule 3 with the name of what it stopped against. The way there counts, not only the place (3D-ronden 8 dec: a sofa
+ * dragged far past the wall stood outside the room, clear of everything there): the first thing it would run into on
+ * the way stops it, unless it already stood in it when the drag began.
+ */
 function keepClearAt(shape: FloorMapShape, at: Point, bottom: number | undefined, shapes: FloorMapShape[], skip: ReadonlySet<string>): { center: Point; stoppedBy?: string } {
   if (shape.wallRelative && flatOnWall(shape, shape.wallRelative)) return { center: at };
-  const moved = boxAt(shape, at, bottom);
-  if (!moved) return { center: at };
   const was = objectPlacement(shape).center;
   const obstacles = obstaclesWithIds(shape, shapes, skip);
-  const out = clearShift(moved, obstacles.map((o) => o.box), { dx: was.x - at.x, dy: was.y - at.y });
+  const stop = firstStopOnTheWay(shape, was, at, bottom, obstacles);
+  const target = stop ?? at;
+  const moved = boxAt(shape, target, bottom);
+  if (!moved) return { center: at };
+  const out = clearShift(moved, obstacles.map((o) => o.box), { dx: was.x - target.x, dy: was.y - target.y });
+  if (stop && out.dx === 0 && out.dy === 0) return { center: target };
   if (out.dx === 0 && out.dy === 0) return { center: at };
   const hit = obstacles.find((o) => overlaps(moved, o.box));
-  return { center: { x: at.x + out.dx, y: at.y + out.dy }, stoppedBy: hit?.id };
+  return { center: { x: target.x + out.dx, y: target.y + out.dy }, stoppedBy: hit?.id };
+}
+
+/** Where on the way from `was` to `at` it first runs into something it was clear of; null when the way is clear. */
+function firstStopOnTheWay(shape: FloorMapShape, was: Point, at: Point, bottom: number | undefined, obstacles: { box: ClearBox }[]): Point | null {
+  const start = boxAt(shape, was, bottom);
+  if (!start) return null;
+  const free = obstacles.filter((o) => !overlaps(start, o.box));
+  const dist = Math.hypot(at.x - was.x, at.y - was.y);
+  // Steps of half the thing's smallest side: nothing as thick as a wall slips between two of them.
+  const step = Math.max(1e-6, Math.min(start.maxX - start.minX, start.maxY - start.minY) / 2);
+  const n = Math.ceil(dist / step);
+  for (let k = 1; k < n; k++) {
+    const p = { x: was.x + ((at.x - was.x) * k) / n, y: was.y + ((at.y - was.y) * k) / n };
+    const box = boxAt(shape, p, bottom);
+    if (box && free.some((o) => overlaps(box, o.box))) return p;
+  }
+  return null;
+}
+
+/**
+ * Where a turned object stands (3D-ronden 8 dec: a turned sofa put its armrest into the table, a board turned against the
+ * wall went half into it): the same rule as a move, never into anything. It turns where it stands and, where that
+ * would put it into something, slides the shortest way out: a board turned against the wall pivots off the wall face.
+ */
+export function settleTurn(shape: FloorMapShape, rotation: number, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): Point {
+  const { center } = objectPlacement(shape);
+  const turned = { ...placedAt(shape, center, rotation), wallRelative: undefined };
+  const box = clearBoxOf(turned);
+  if (!box) return center;
+  const start = clearBoxOf(shape);
+  // What it already stood in is not its business now: only what the turn would put it into.
+  const obstacles = obstaclesWithIds(turned, shapes, skip).filter((o) => !start || !overlaps(start, o.box));
+  const out = clearShift(box, obstacles.map((o) => o.box));
+  return { x: center.x + out.dx, y: center.y + out.dy };
 }
 
 const overlaps = (a: ClearBox, b: ClearBox): boolean =>

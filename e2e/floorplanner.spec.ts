@@ -891,7 +891,7 @@ test.describe('Floor planner v2', () => {
     });
     expect(custom.name).toBe('Platsbyggd bänk');
     expect(custom.w).toBe(2400);
-    expect(custom.d).toBe(600);
+    expect(custom.d).toBe(300); // a new Skiva is 600 × 300 × 19 since 8 dec; only the width was typed
   });
 
   test('opening can be placed directly in the wall view at the clicked position', async ({ page }) => {

@@ -15,7 +15,8 @@ import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } 
 import { boardFitUpdates } from '../objects/boardSnap';
 import { hasTypedSize } from '../ObjectSizeFields';
 import { onSizeLabel } from '../objects/sizeLabel';
-import { settleMove, applySettled, stoppedAgainstLabel } from '../objects/settleMove';
+import { settleMove, applySettled, settleTurn, stoppedAgainstLabel } from '../objects/settleMove';
+import { turnedRotation } from '../../3d/utils/objectGrips';
 import { alongWallGuides, snapFreeEdge, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
@@ -696,20 +697,16 @@ export class SelectTool extends BaseTool {
     ui.setSnapFeedback([], after?.wallRelative ? alongWallGuides(id, after.wallRelative, useFloorMapStore.getState().shapes) : []);
   }
 
-  /** Rotation-grip drag: free angle with soft 45° magnet; Shift = 15° steps. */
+  /** Rotation-grip drag: 15° steps, Cmd free (Carl 8 dec); never into anything, as a move. */
   private rotateObject(e: ToolPointerEvent): void {
     if (this.drag.kind !== 'object-rotate') return;
     const { center, startPointerAngle, startRotation, id } = this.drag;
     const pointerAngle = (Math.atan2(e.world.y - center.y, e.world.x - center.x) * 180) / Math.PI;
-    let rotation = startRotation + (pointerAngle - startPointerAngle);
-    if (e.shiftKey) {
-      rotation = Math.round(rotation / 15) * 15;
-    } else {
-      const nearest45 = Math.round(rotation / 45) * 45;
-      if (Math.abs(rotation - nearest45) <= 3) rotation = nearest45;
-    }
-    rotation = ((rotation % 360) + 360) % 360;
-    execute('object.moveTo', { id, center, rotation, wallRelative: null });
+    const rotation = turnedRotation(startRotation, startPointerAngle, pointerAngle, e.metaOrCtrl);
+    const shapes = useFloorMapStore.getState().shapes;
+    const stored = shapes.find((s) => s.id === id);
+    const at = e.metaOrCtrl || !stored ? center : settleTurn({ ...stored, metadata: { ...stored.metadata, placementX: center.x, placementY: center.y } }, rotation, shapes);
+    execute('object.moveTo', { id, center: at, rotation, wallRelative: null });
     // Live angle readout at the cursor
     useEditorUiStore.getState().setDraft([], e.world, `${Math.round(rotation)}°`);
   }

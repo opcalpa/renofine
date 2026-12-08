@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
-import { settleMove, type MoveReach } from '@/components/floormap/editor/objects/settleMove';
+import { settleMove, settleTurn, type MoveReach } from '@/components/floormap/editor/objects/settleMove';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const K = 0.1;
@@ -60,4 +60,28 @@ test('a fireplace drawn near an inside corner stands in it as a corner fireplace
   // Cmd lets go of walls and corners alike.
   const loose = settleMove({ shape: fire, target: at(500, 500), shapes: [room, fire], planId: null, attached: false, free: true, noWall: true, reach });
   assert.notEqual(loose.form, 'corner');
+});
+
+// A room's east wall at x = 3 000 mm, 120 thick, running north–south (3D-ronden 8 dec).
+const eastWall = { id: 'w', type: 'wall', thicknessMM: 120, heightMM: 2400, coordinates: { x1: 3000 * K, y1: 0, x2: 3000 * K, y2: 4000 * K } } as unknown as FloorMapShape;
+
+test('a sofa dragged far past the wall stops inside it, not out in the next room (3D-ronden 8 dec, a-53–a-55)', () => {
+  const sofa = object('s', 'furniture_sofa_3', 1500, 2000, { customWidthMM: 2100, customDepthMM: 900, elevationBottom: 0, elevationHeight: 850, rotation: 90 });
+  const s = settleMove({ shape: sofa, target: at(4200, 2000), shapes: [sofa, eastWall], planId: null, attached: false, free: false, reach });
+  assert.ok(s.center.x / K <= 3000 - 60 - 450 + 1, `stands inside the wall, centre at ${s.center.x / K}`);
+});
+
+test('a board on its end turned against the wall pivots off the wall face, never into it (Elin, b-30, b-36)', () => {
+  // A side 300 deep (along x) × 19 (along y) × 2 100 high, its back flush on the wall's inside face (2 940).
+  const side = object('b', 'custom_box', 2940 - 150, 2000, { customWidthMM: 300, customDepthMM: 19, elevationBottom: 0, elevationHeight: 2100, boardMount: 'edge' });
+  const c = settleTurn(side, 90, [side, eastWall]);
+  assert.ok(c.x / K + 19 / 2 <= 2940 + 0.5, `clear of the wall face, its back at ${c.x / K + 9.5}`);
+});
+
+test("a turn that puts a sofa's armrest into the table slides it clear (a-48)", () => {
+  const sofa = object('s', 'furniture_sofa_3', 1000, 1000, { customWidthMM: 2100, customDepthMM: 900, elevationBottom: 0, elevationHeight: 850 });
+  const table = object('t', 'furniture_coffee_table', 1000, 1900, { customWidthMM: 1000, customDepthMM: 600, elevationBottom: 0, elevationHeight: 450 });
+  const c = settleTurn(sofa, 90, [sofa, table]);
+  // Turned, the sofa is 900 wide and 2 100 deep: it must end clear of the table's box (y 1 600–2 200).
+  assert.ok(c.y / K + 1050 <= 1600 + 0.5 || Math.abs(c.x / K - 1000) >= 950 - 0.5, `clear of the table, at ${c.x / K}, ${c.y / K}`);
 });

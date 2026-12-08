@@ -38,7 +38,7 @@ import {
   openingMaxWidthMM,
 } from '../geometry/openingGeometry';
 import { useFloorMapStore } from '../../store';
-import { selectionOps } from './selectionOps';
+import { selectionOps, turnedObjectPatch } from './selectionOps';
 import {
   buildObjectShape,
   getObjectDef,
@@ -464,16 +464,7 @@ export const commands = {
     if (!shape || !isUnifiedObjectShape(shape)) return;
     const def = getObjectDef(shape);
     if (def && !def.wallBehavior.canRotate) return;
-    const { center } = objectPlacement(shape);
-    const rotation = (((shape.rotation ?? 0) + params.degrees) % 360 + 360) % 360;
-    commit('Rotera objekt', [
-      makeUpdatePatch(shape, {
-        rotation,
-        // Manual rotation releases the wall hosting (never fight the user).
-        wallRelative: undefined,
-        metadata: { ...shape.metadata, placementX: center.x, placementY: center.y, rotation },
-      }),
-    ]);
+    commit('Rotera objekt', [turnedObjectPatch(shape, params.degrees)]);
   },
 
   'opening.setWidth'(params: { id: string; widthMM: number }): void {
