@@ -6555,7 +6555,8 @@
       "box": "Platte",
       "draw": "Platte, Form zeichnen",
       "shelf": "Regalbrett",
-      "ownFurniture": "Eigenes Möbel"
+      "ownFurniture": "Eigenes Möbel",
+      "rod": "Stab"
     },
     "codes": {
       "fridge": "KS",
@@ -9788,5 +9789,27 @@
     "windows": "Dieselbe Bekleidung an {{count}} anderen Fenstern?",
     "door": "Tür {{n}}",
     "window": "Fenster {{n}}"
+  },
+  "rod": {
+    "form": {
+      "square": "Kantig",
+      "round": "Rund",
+      "half": "Halbrund",
+      "quarter": "Viertelrund",
+      "tube": "Rohr",
+      "angle": "Winkel"
+    },
+    "trade": {
+      "regel": "Kantholz",
+      "ribba": "Latte",
+      "round": "Rundstab",
+      "half": "Halbrundstab",
+      "quarter": "Viertelstab",
+      "tube": "Rohr",
+      "angle": "Winkelleiste",
+      "angleMetal": "Winkelprofil"
+    },
+    "formHint": "Das Quermaß bleibt beim Wechseln. Die Länge ziehen Sie an den Griffen.",
+    "sizes": "Übliche Maße, mm"
   }
 }

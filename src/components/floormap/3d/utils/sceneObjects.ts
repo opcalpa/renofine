@@ -20,6 +20,7 @@ import {
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
 import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
 import { buildingOutline, withPillarForm } from '../../objectLibrary/grammar/buildingRules';
+import { rodFormOf, rodSection, type RodSection } from '../../editor/objects/rodForm';
 import { keepsDoors } from '../../editor/objects/cabinetDefaults';
 import { basinsInTop, builtInto, hostCutouts, setIntoTop } from '../../editor/objects/objectHost';
 import { bowlOf } from './wetRoomForms';
@@ -49,6 +50,8 @@ export interface SceneObject {
   surface: Fill;
   /** Object-local outline in mm (centred, scale applied); null = a box. */
   footprint: { x: number; y: number }[] | null;
+  /** A stav's cross-section (across, up; centred, mm), drawn along its width instead of extruded upwards. */
+  section?: RodSection;
   /** The drawing grammar's spec and context, for the front the wall view draws. */
   spec?: GrammarSpec;
   grammarCtx?: GrammarContext;
@@ -218,6 +221,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     color: objectTint(shape) ?? loweredCeilingColor(shape, shapes),
     surface: surfaceOf(unified?.grammar),
     footprint,
+    ...(unified?.grammar?.kind === 'rod' ? { section: rodSection(rodFormOf(meta), depth, height) } : {}),
     spec: unified?.grammar,
     grammarCtx,
     wallId: rel?.wallId,

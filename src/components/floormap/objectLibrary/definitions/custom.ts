@@ -102,6 +102,30 @@ export const BOARD_SHELF: UnifiedObjectDefinition = grammarObject({
   description: 'En skiva på väggen, på den höjd du väljer',
 });
 
+/**
+ * Stav (domen 8 dec § 5): Platsbyggt's second card. A length with a cross-section, born as a regel 45 × 45 lying on
+ * the floor; its Form (Kantig · Rund · Halvrund · Kvartsrund · Rör · Vinkel) is a row on the thing, and the cut list
+ * names it as the builders' merchant does (rodForm.ts).
+ */
+export const ROD: UnifiedObjectDefinition = grammarObject({
+  id: 'custom_rod',
+  name: 'Stav',
+  nameKey: 'objects.custom.rod',
+  category: 'custom',
+  dimensions: { width: 2100, height: 45, depth: 45 },
+  grammar: { kind: 'rod' },
+  wallBehavior: {
+    attachesToWall: false,
+    penetratesWall: false,
+    defaultElevationMM: 0,
+    side: 'interior',
+    canFlip: false,
+    canRotate: true,
+  },
+  tags: ['stav', 'regel', 'ribba', 'läkt', 'rundstav', 'halvrundstav', 'halvrundlist', 'kvartsstav', 'kvartsrundlist', 'rör', 'vinkellist', 'vinkelprofil', 'list', 'platsbyggd', 'diy', 'virke'],
+  description: 'En regel, ribba, rundstav eller list med dina mått',
+});
+
 export const OWN_FURNITURE_ID = 'own_furniture';
 
 /**
@@ -127,4 +151,4 @@ export const OWN_FURNITURE: UnifiedObjectDefinition = {
   description: 'Börja en möbel av skivor. Den öppnas för sig i 3D, rummet döljs medan du bygger.',
 };
 
-export const CUSTOM_OBJECTS: UnifiedObjectDefinition[] = [CUSTOM_BOX, OWN_FURNITURE, CUSTOM_DRAW, BOARD_SHELF];
+export const CUSTOM_OBJECTS: UnifiedObjectDefinition[] = [CUSTOM_BOX, ROD, OWN_FURNITURE, CUSTOM_DRAW, BOARD_SHELF];

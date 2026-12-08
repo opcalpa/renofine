@@ -115,6 +115,27 @@ function useFootprintGeometry(
 }
 
 /**
+ * A stav (dom 8 dec § 5): its cross-section drawn along its length. The section is built in the XY plane (across, up)
+ * and extruded along Z, then turned so the length runs along the object's own x; centred on its middle.
+ */
+function useRodGeometry(section: SceneObject['section'], length: number): THREE.ExtrudeGeometry | null {
+  const key = section ? JSON.stringify([section, Math.round(length)]) : '';
+  const geometry = useMemo(() => {
+    if (!section) return null;
+    // Plan y (across) is scene +Z; after the turn local x becomes −Z, so across is negated.
+    const shape = new THREE.Shape(section.outer.map((p) => new THREE.Vector2(-p.a, p.b)));
+    if (section.hole) shape.holes.push(new THREE.Path(section.hole.map((p) => new THREE.Vector2(-p.a, p.b))));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false, curveSegments: 24 });
+    geo.translate(0, 0, -length / 2);
+    geo.rotateY(Math.PI / 2);
+    return geo;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+  return geometry;
+}
+
+/**
  * A stair as its steps (stairRules.ts): each tread and landing extruded from the floor to its
  * level, a spiral's treads thin round the post. Centred like the box, so rotation works the same.
  */
@@ -326,6 +347,7 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
   const roomCeiling = object.roomCeilingMM ?? ceilingMM;
   const stairCeiling = roomCeiling === undefined ? undefined : roomCeiling - object.bottom;
   const stair = useStairGeometries(object, stairCeiling);
+  const rod = useRodGeometry(object.section, width);
   const rail = useStairRail(object, stairCeiling);
   const holed = useBoardGeometry(object);
   const front = useFront(object);
@@ -441,6 +463,21 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
   }
   if (object.spec?.kind === 'light') {
     return <LightMesh object={object} form={object.spec.form} ceilingMM={object.ceilingMM ?? ceilingMM ?? object.bottom} isSelected={isSelected} ceilingHidden={ceilingHidden} common={common} />;
+  }
+  if (rod) {
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        <mesh geometry={rod} position={[0, height / 2, 0]} castShadow receiveShadow>
+          {face()}
+          <Edges threshold={20} color={ink} {...dash} />
+        </mesh>
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
+    );
   }
   if (stair) {
     return (

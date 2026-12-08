@@ -43,6 +43,8 @@ export type GrammarSpec =
   | { kind: 'sink'; bowls?: number }
   /** A plain box of the user's own size: board, shelf, bench. */
   | { kind: 'box' }
+  /** A stav (dom 8 dec § 5): a length with a cross-section; its form (Regel, Rundstav, Kvartsstav …) is on the thing. */
+  | { kind: 'rod' }
   // Bathroom — porcelain carries the fixed-furnishing tone.
   /** `wallHung`: bowl on a frame, cistern hidden in the wall (the plan dashes it). */
   | { kind: 'toilet'; wallHung?: boolean }

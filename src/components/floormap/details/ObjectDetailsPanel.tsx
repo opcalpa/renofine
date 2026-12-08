@@ -37,6 +37,7 @@ import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
 import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow } from './ObjectFormRow';
+import { ROD_MATERIALS } from '../editor/objects/rodForm';
 import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow } from './ApplianceRows';
 import { UnderLightRow } from './UnderLightRow';
@@ -531,6 +532,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     [
       paintLabel(paint) ?? (lookChip ? t(lookChip.labelKey, lookChip.fallback) : color),
       def?.grammar?.kind === 'box' ? t(`objectDetails.materials.${look.material ?? 'board'}`, look.material ?? 'board').toLowerCase() : null,
+      def?.grammar?.kind === 'rod' ? t(`objectDetails.materials.${look.material ?? 'wood'}`, look.material ?? 'wood').toLowerCase() : null,
       hasDoors(def?.grammar)
         ? (look.handle ?? 'bar') === 'none'
           ? t('objectDetails.handles.none', 'Greppfritt').toLowerCase()
@@ -683,7 +685,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           <StairRow shape={shape} spec={def.grammar} size={size} disabled={disabled} open={openId === 'object-stair'} onToggle={toggle} />
         )}
         <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
-        {def?.category === 'custom' && <CornerRadiiRow key={shape.id} shape={shape} disabled={disabled} open={openId === 'object-corners'} onToggle={toggle} />}
+        {def?.category === 'custom' && def.grammar?.kind !== 'rod' && <CornerRadiiRow key={shape.id} shape={shape} disabled={disabled} open={openId === 'object-corners'} onToggle={toggle} />}
         <SwitchLinksRow shape={shape} disabled={disabled} open={openId === 'object-lights' || openId === 'object-switches'} onToggle={toggle} />
         <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
         <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
@@ -704,12 +706,12 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           open={openId === 'object-look'}
           onToggle={toggle}
         >
-          {def?.grammar?.kind === 'box' && (
+          {(def?.grammar?.kind === 'box' || def?.grammar?.kind === 'rod') && (
             <div className="mb-3">
               <Choice
                 label={t('objectDetails.material', 'Material')}
-                options={BOX_MATERIALS.map((m) => ({ value: m, label: t(`objectDetails.materials.${m}`, m) }))}
-                value={look.material ?? 'board'}
+                options={(def.grammar.kind === 'rod' ? ROD_MATERIALS : BOX_MATERIALS).map((m) => ({ value: m, label: t(`objectDetails.materials.${m}`, m) }))}
+                value={look.material ?? (def.grammar.kind === 'rod' ? 'wood' : 'board')}
                 onPick={(m) => (isBoard ? setBoardMaterial(m) : setMeta('material', m))}
                 disabled={disabled}
                 testPrefix="object-material"

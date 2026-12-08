@@ -12,6 +12,7 @@ import type { FloorMapShape } from '../../types';
 import { objectFootprintWorld, objectPlacement } from './objectModel';
 import { objectSize } from './objectSize';
 import { worldToMm } from '../core/units';
+import { isRod, rodFormOf, type RodForm } from './rodForm';
 
 /**
  * Thicker than this is no board: a 750 mm block is a box to be built of
@@ -29,6 +30,8 @@ export interface GroupBoard {
   cornerRadiiMM: number[];
   isBlock: boolean;
   count: number;
+  /** A stav (dom 8 dec § 5): length, then its section across × up, named by its form in the list. */
+  rod?: { form: RodForm; acrossMM: number; upMM: number };
 }
 
 export interface GroupCutList {
@@ -73,6 +76,16 @@ export function groupCutList(members: FloorMapShape[]): GroupCutList | null {
 
   const byKey = new Map<string, GroupBoard>();
   for (const { s, z } of sized) {
+    if (isRod(s)) {
+      const form = rodFormOf(s.metadata);
+      const lengthMM = Math.round(z.width), acrossMM = Math.round(z.depth ?? 0), upMM = Math.round(z.height);
+      const material = typeof s.metadata?.material === 'string' ? (s.metadata.material as string) : null;
+      const key = `rod|${form}|${lengthMM}|${acrossMM}|${upMM}|${material}`;
+      const row = byKey.get(key) ?? { lengthMM, widthMM: acrossMM, thicknessMM: upMM, material, cornerRadiiMM: [], isBlock: false, count: 0, rod: { form, acrossMM, upMM } };
+      row.count++;
+      byKey.set(key, row);
+      continue;
+    }
     const [lengthMM, widthMM, thicknessMM] = [z.width, z.depth ?? 0, z.height].map(Math.round).sort((a, b) => b - a);
     const material = typeof s.metadata?.material === 'string' ? (s.metadata.material as string) : null;
     const raw = s.metadata?.cornerRadiiMM;

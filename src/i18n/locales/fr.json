@@ -6555,7 +6555,8 @@
       "box": "Panneau",
       "draw": "Panneau, dessiner la forme",
       "shelf": "Étagère",
-      "ownFurniture": "Meuble sur mesure"
+      "ownFurniture": "Meuble sur mesure",
+      "rod": "Baguette"
     },
     "codes": {
       "fridge": "RÉF",
@@ -9788,5 +9789,27 @@
     "windows": "Même chambranle sur {{count}} autres fenêtres ?",
     "door": "Porte {{n}}",
     "window": "Fenêtre {{n}}"
+  },
+  "rod": {
+    "form": {
+      "square": "Carrée",
+      "round": "Ronde",
+      "half": "Demi-ronde",
+      "quarter": "Quart-de-rond",
+      "tube": "Tube",
+      "angle": "Cornière"
+    },
+    "trade": {
+      "regel": "Chevron",
+      "ribba": "Liteau",
+      "round": "Tourillon",
+      "half": "Baguette demi-ronde",
+      "quarter": "Quart-de-rond",
+      "tube": "Tube",
+      "angle": "Baguette d'angle",
+      "angleMetal": "Cornière"
+    },
+    "formHint": "La mesure transversale reste quand vous changez. Tirez les poignées pour la longueur.",
+    "sizes": "Mesures courantes, mm"
   }
 }

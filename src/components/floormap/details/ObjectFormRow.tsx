@@ -5,19 +5,21 @@
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
-import { getObjectDef } from '../editor/objects/objectModel';
+import { getObjectDef, objectDimensionsMM, objectHeightMM } from '../editor/objects/objectModel';
 import { Choice, Row } from './panelParts';
 import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, type ArtMotif, type LampShade, type PillarForm } from '../objectLibrary/grammar/types';
 import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
+import { ROD_FORMS, ROD_SIZES, isRod, rodFormOf, rodFormUpdates, rodLine, rodSectionLabel, rodSizeUpdates, type RodForm } from '../editor/objects/rodForm';
 
 type Form = 'square' | 'round';
 
-export const hasForm = (shape: FloorMapShape) => ['table', 'rug', 'pillar'].includes(getObjectDef(shape)?.grammar?.kind ?? '');
+export const hasForm = (shape: FloorMapShape) => ['table', 'rug', 'pillar', 'rod'].includes(getObjectDef(shape)?.grammar?.kind ?? '');
 
 export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
   if (!hasForm(shape)) return null;
   if (isPillar(shape)) return <PillarFormRow shape={shape} disabled={disabled} open={open} onToggle={onToggle} />;
+  if (isRod(shape)) return <RodFormRow shape={shape} disabled={disabled} open={open} onToggle={onToggle} />;
   const form: Form = shape.metadata?.form === 'round' ? 'round' : 'square';
   const label = (f: Form) => (f === 'round' ? t('objectDetails.formRound', 'Rund') : t('objectDetails.formSquare', 'Kantig'));
   return (
@@ -54,6 +56,45 @@ function PillarFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapSha
         }}
         disabled={disabled}
         testPrefix="pillar-form"
+      />
+    </Row>
+  );
+}
+
+/** A stav's Form and section (domen 8 dec § 5), its value the line the shop sells it by: "Regel 45 × 45 · 2 100 mm". */
+function RodFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
+  const { t } = useTranslation();
+  const form = rodFormOf(shape.metadata);
+  const dims = objectDimensionsMM(shape);
+  const across = dims?.depth ?? 45;
+  const up = objectHeightMM(shape) ?? 45;
+  const material = typeof shape.metadata?.material === 'string' ? shape.metadata.material : null;
+  const word = (key: string, fallback: string) => t(key, fallback);
+  const label = (f: RodForm) =>
+    t(`rod.form.${f}`, { square: 'Kantig', round: 'Rund', half: 'Halvrund', quarter: 'Kvartsrund', tube: 'Rör', angle: 'Vinkel' }[f]);
+  const sizes = ROD_SIZES.map((z) => ({ ...z, key: `${z.form}-${z.across}-${z.up}` }));
+  const current = sizes.find((z) => z.form === form && z.across === Math.round(across) && z.up === Math.round(up))?.key ?? '';
+  return (
+    <Row id="object-form" label={t('objectDetails.form', 'Form')} value={rodLine(form, across, up, dims?.width ?? 0, material, word)} open={open} onToggle={onToggle}>
+      <Choice
+        label={t('objectDetails.form', 'Form')}
+        options={ROD_FORMS.map((f) => ({ value: f, label: label(f) }))}
+        value={form}
+        hint={t('rod.formHint', 'Måttet tvärs står kvar när du byter. Längden drar du i handtagen.')}
+        onPick={(f) => execute('shape.update', { id: shape.id, updates: rodFormUpdates(shape, f, Math.round(across), Math.round(up)) })}
+        disabled={disabled}
+        testPrefix="rod-form"
+      />
+      <Choice
+        label={t('rod.sizes', 'Vanliga mått, mm')}
+        options={sizes.map((z) => ({ value: z.key, label: rodSectionLabel(z.form, z.across, z.up) }))}
+        value={current}
+        onPick={(key) => {
+          const z = sizes.find((x) => x.key === key);
+          if (z) execute('shape.update', { id: shape.id, updates: rodSizeUpdates(shape, z) });
+        }}
+        disabled={disabled}
+        testPrefix="rod-size"
       />
     </Row>
   );

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy, Maximize2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
+import { rodLine } from '../editor/objects/rodForm';
 import { groupCutList, MAX_BOARD_MM } from '../editor/objects/groupCutList';
 import { Row } from './panelParts';
 import { useFurnitureFocus } from '../furniture/focusStore';
@@ -36,7 +37,9 @@ export function GroupCutListRows({
       ? ` · ${t('groupCutList.corners', '{{count}} rundade hörn r {{mm}}', { count: radii.length, mm: [...new Set(radii)].map(mm).join('/') })}`
       : '';
   const lines = list.boards.map((b) =>
-    b.isBlock
+    b.rod
+      ? `${b.count} × ${rodLine(b.rod.form, b.rod.acrossMM, b.rod.upMM, b.lengthMM, b.material, (k, f) => t(k, f))}`
+      : b.isBlock
       ? `${b.count} × ${t('groupCutList.block', 'kropp')} ${mm(b.lengthMM)} × ${mm(b.widthMM)} × ${mm(b.thicknessMM)} mm${b.material ? ` ${material(b.material)}` : ''}${corners(b.cornerRadiiMM)}`
       : `${b.count} × ${mm(b.lengthMM)} × ${mm(b.widthMM)} × ${mm(b.thicknessMM)} mm${b.material ? ` ${material(b.material)}` : ''}${corners(b.cornerRadiiMM)}`
   );

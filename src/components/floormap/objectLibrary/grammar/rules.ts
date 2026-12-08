@@ -204,6 +204,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
       return out;
     }
     case 'box':
+    case 'rod':
       return materialBox(w, d, ctx, 'plan');
     case 'light':
       return lightPlan(spec, { w, d }, ctx);
@@ -527,6 +528,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       ];
     }
     case 'box':
+    case 'rod':
       return materialBox(w, h, ctx, 'elevation');
     case 'light':
       return lightElevation(spec, { w, d: h }, ctx);

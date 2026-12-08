@@ -6555,7 +6555,8 @@
       "box": "Tablero",
       "draw": "Tablero, dibujar la forma",
       "shelf": "Estante",
-      "ownFurniture": "Mueble propio"
+      "ownFurniture": "Mueble propio",
+      "rod": "Listón"
     },
     "codes": {
       "fridge": "FR",
@@ -9788,5 +9789,27 @@
     "windows": "¿El mismo tapajuntas en {{count}} ventanas más?",
     "door": "Puerta {{n}}",
     "window": "Ventana {{n}}"
+  },
+  "rod": {
+    "form": {
+      "square": "Cuadrado",
+      "round": "Redondo",
+      "half": "Media caña",
+      "quarter": "Cuarto bocel",
+      "tube": "Tubo",
+      "angle": "Ángulo"
+    },
+    "trade": {
+      "regel": "Rastrel",
+      "ribba": "Listón",
+      "round": "Varilla redonda",
+      "half": "Media caña",
+      "quarter": "Cuarto bocel",
+      "tube": "Tubo",
+      "angle": "Esquinero",
+      "angleMetal": "Perfil en L"
+    },
+    "formHint": "La medida transversal se mantiene al cambiar. Arrastra las asas para la longitud.",
+    "sizes": "Medidas habituales, mm"
   }
 }

@@ -6,6 +6,7 @@
  * The search points to the form: "halvpelare" and "pilaster" put the card out half-round.
  */
 
+import { ROD_ID, rodSearchMetadata } from './rodForm';
 import type { FloorMapShape } from '../../types';
 import type { UnifiedObjectDefinition } from '../../objectLibrary/types';
 import { getUnifiedObjectById } from '../../objectLibrary';
@@ -62,6 +63,7 @@ const FORM_WORDS: [RegExp, PillarForm][] = [
 
 /** The metadata a library search puts on a new pillar ("halvpelare" → Halvrund), or null. */
 export function searchFormMetadata(defId: string, query: string): Record<string, unknown> | null {
+  if (defId === ROD_ID) return rodSearchMetadata(query);
   if (defId !== PILLAR_ID) return null;
   const q = query.trim().toLowerCase();
   const hit = q ? FORM_WORDS.find(([re]) => re.test(q)) : undefined;

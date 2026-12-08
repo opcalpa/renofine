@@ -6905,7 +6905,8 @@
       "draw": "Skiva, rita formen",
       "importedFixture": "Inredning",
       "shelf": "Hylla",
-      "ownFurniture": "Egen möbel"
+      "ownFurniture": "Egen möbel",
+      "rod": "Stav"
     },
     "codes": {
       "fridge": "K",
@@ -12345,5 +12346,27 @@
     "windows": "Samma foder på {{count}} andra fönster?",
     "door": "Dörr {{n}}",
     "window": "Fönster {{n}}"
+  },
+  "rod": {
+    "form": {
+      "square": "Kantig",
+      "round": "Rund",
+      "half": "Halvrund",
+      "quarter": "Kvartsrund",
+      "tube": "Rör",
+      "angle": "Vinkel"
+    },
+    "trade": {
+      "regel": "Regel",
+      "ribba": "Ribba",
+      "round": "Rundstav",
+      "half": "Halvrundstav",
+      "quarter": "Kvartsstav",
+      "tube": "Rör",
+      "angle": "Vinkellist",
+      "angleMetal": "Vinkelprofil"
+    },
+    "formHint": "Måttet tvärs står kvar när du byter. Längden drar du i handtagen.",
+    "sizes": "Vanliga mått, mm"
   }
 }

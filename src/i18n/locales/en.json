@@ -6905,7 +6905,8 @@
       "draw": "Board, draw the shape",
       "importedFixture": "Fixture",
       "shelf": "Shelf",
-      "ownFurniture": "Own furniture"
+      "ownFurniture": "Own furniture",
+      "rod": "Rod"
     },
     "codes": {
       "fridge": "RF",
@@ -12345,5 +12346,27 @@
     "windows": "Same casing on {{count}} other windows?",
     "door": "Door {{n}}",
     "window": "Window {{n}}"
+  },
+  "rod": {
+    "form": {
+      "square": "Square",
+      "round": "Round",
+      "half": "Half-round",
+      "quarter": "Quarter-round",
+      "tube": "Tube",
+      "angle": "Angle"
+    },
+    "trade": {
+      "regel": "Stud",
+      "ribba": "Batten",
+      "round": "Dowel",
+      "half": "Half-round moulding",
+      "quarter": "Quarter-round moulding",
+      "tube": "Tube",
+      "angle": "Angle moulding",
+      "angleMetal": "Angle profile"
+    },
+    "formHint": "The measure across stays when you change. Drag the handles for the length.",
+    "sizes": "Common sizes, mm"
   }
 }
