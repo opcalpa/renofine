@@ -40,3 +40,16 @@ test('what is mounted up on the wall goes with it, and what stays keeps its own 
   assert.equal(after[0].metadata?.elevationHeight, 920);
   assert.equal(after[0].metadata?.elevationBottom, 0);
 });
+
+test('a sink and a hob on the cabinets stay with them; an outlet above the counter goes (provlistan 8 dec)', () => {
+  const sink = { id: 's', type: 'object', planId: 'p', wallRelative: { ...at, elevationBottom: 880, height: 200, depth: 500 }, coordinates: { left: 1700, top: 60, width: 600, height: 500 } } as unknown as FloorMapShape;
+  const hob = { id: 'h', type: 'object', planId: 'p', wallRelative: { ...at, distanceFromWallStart: 3000, elevationBottom: 2000, height: 50 }, metadata: { host: { id: 'c', kind: 'object' } }, coordinates: { left: 2700, top: 60, width: 600, height: 520 } } as unknown as FloorMapShape;
+  const outlet = { id: 'o', type: 'object', planId: 'p', wallRelative: { ...at, elevationBottom: 1100, height: 80, depth: 40, perpendicularOffset: 60 }, coordinates: { left: 1900, top: 60, width: 80, height: 40 } } as unknown as FloorMapShape;
+  useFloorMapStore.setState({ shapes: [wall, cabinet, sink, hob, outlet], selectedShapeIds: [] });
+  resetHistory();
+  execute('shape.delete', { ids: ['w'], confirmed: true });
+  assert.deepEqual(getShapes().map((s) => s.id).sort(), ['c', 'h', 's']);
+  assert.equal(getShapes().find((s) => s.id === 's')!.metadata?.elevationBottom, 880);
+  undo();
+  assert.deepEqual(getShapes().map((s) => s.id).sort(), ['c', 'h', 'o', 's', 'w']);
+});

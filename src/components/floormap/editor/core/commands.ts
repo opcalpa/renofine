@@ -176,6 +176,36 @@ export function standsWithoutWall(shape: FloorMapShape, wallIds: Set<string>): b
 }
 /** Standing on the floor: a plinth's rounding, not a mount height. */
 const FLOOR_TOLERANCE_MM = 10;
+/** Resting on what stands under it: the countertop between a base cabinet's top and a sink is about 30 mm. */
+const REST_TOLERANCE_MM = 50;
+
+/**
+ * Hung on a removed wall but resting on something that stays (a sink or a hob on the base cabinets): it stays with
+ * what carries it, as the cabinets do (provlistan 8 dec: removing the kitchen wall took the sink and the hob).
+ * Carried means hosted on it, or set on top of it at the same place along the wall.
+ */
+export function restsOnStanding(shape: FloorMapShape, standing: FloorMapShape[]): boolean {
+  const host = shape.metadata?.host as { id?: string; kind?: string } | undefined;
+  if (host?.kind === 'object' && standing.some((s) => s.id === host.id)) return true;
+  const rel = shape.wallRelative;
+  if (!rel) return false;
+  const bottom = rel.elevationBottom ?? 0;
+  const across = (r: NonNullable<FloorMapShape['wallRelative']>) => [Math.min(r.perpendicularOffset, r.perpendicularOffset + r.depth), Math.max(r.perpendicularOffset, r.perpendicularOffset + r.depth)];
+  const [a0, a1] = across(rel);
+  return standing.some((s) => {
+    const r = s.wallRelative;
+    if (!r || r.wallId !== rel.wallId) return false;
+    const gap = bottom - ((r.elevationBottom ?? 0) + r.height);
+    if (gap < -1 || gap > REST_TOLERANCE_MM) return false;
+    const [b0, b1] = across(r);
+    return (
+      rel.distanceFromWallStart < r.distanceFromWallStart + r.width - 1 &&
+      r.distanceFromWallStart < rel.distanceFromWallStart + rel.width - 1 &&
+      a0 < b1 - 1 &&
+      b0 < a1 - 1
+    );
+  });
+}
 
 export interface ShapeAddParams {
   shape: Omit<FloorMapShape, 'id' | 'planId'> & Partial<Pick<FloorMapShape, 'id' | 'planId'>>;
@@ -629,7 +659,9 @@ export const commands = {
     const hung = removedWallIds.size === 0 ? [] : shapes.filter((s) => !ids.has(s.id) && isHungOnWall(s, removedWallIds));
     // Cabinets and furniture stand on the floor: they stay where they are, let go of the wall
     // (UX-rond 4 Dec: removing a wall took the whole kitchen row with it).
-    const standing = hung.filter((s) => standsWithoutWall(s, removedWallIds));
+    const onFloor = hung.filter((s) => standsWithoutWall(s, removedWallIds));
+    // A sink or a hob on those cabinets stays with them.
+    const standing = [...onFloor, ...hung.filter((s) => !onFloor.includes(s) && !isOpeningType(s.type) && restsOnStanding(s, onFloor))];
     const onWalls = hung.filter((s) => !standing.includes(s));
     // The oven goes with its housing, the lamps with the mirror.
     const going = withHostedDescendants([...targeted, ...onWalls].map((s) => s.id), shapes);
