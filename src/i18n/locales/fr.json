@@ -9811,5 +9811,10 @@
     },
     "formHint": "La mesure transversale reste quand vous changez. Tirez les poignées pour la longueur.",
     "sizes": "Mesures courantes, mm"
+  },
+  "objectCorner": {
+    "undo": "Arrondir l'angle",
+    "gripHint": "Tirez vers le centre pour arrondir l'angle, cliquez pour saisir la mesure",
+    "gripHintRound": "Angle arrondi r {{mm}} mm. Tirez pour changer, cliquez pour saisir la mesure"
   }
 }

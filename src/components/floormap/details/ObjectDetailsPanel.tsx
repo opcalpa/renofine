@@ -389,7 +389,12 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   // Read only (a phone, a shared view), what someone came to read is the instruction: it stands first and open
   // (blind review 1 nov: the carpenter swiped past six rows to find it).
   const readsInstruction = !!isReadOnly && !!shape?.notes?.trim();
-  const { openId, toggle } = useOpenRow(id, readsInstruction ? 'object-instruction' : null);
+  const { openId, toggle, setOpenId } = useOpenRow(id, readsInstruction ? 'object-instruction' : null);
+  // A corner grip's click asks for Rundade hörn open (hörnets grepp, dom 8 dec § 5).
+  const rowAsk = useEditorUiStore((s) => s.objectDetailsRow);
+  useEffect(() => {
+    if (rowAsk && rowAsk.id === id) setOpenId(rowAsk.row);
+  }, [rowAsk, id, setOpenId]);
 
   const queryClient = useQueryClient();
   const linkedItem = useQuery({

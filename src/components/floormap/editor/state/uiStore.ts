@@ -202,6 +202,9 @@ interface EditorUiState {
   setSaveState: (state: SaveState) => void;
   setNamingShapeId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
+  /** Objektdetaljer asked open on a row (a corner grip's click opens Rundade hörn on that corner). */
+  objectDetailsRow: { id: string; row: string; corner?: number; at: number } | null;
+  openObjectRow: (id: string, row: string, corner?: number) => void;
   setLinkingSwitchId: (id: string | null) => void;
   setLinkingLightId: (id: string | null) => void;
   setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null, roomId?: string | null) => void;
@@ -270,7 +273,7 @@ interface EditorUiState {
   setIsolatedGroupId: (id: string | null) => void;
 }
 
-export const useEditorUiStore = create<EditorUiState>((set) => ({
+export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   draftPoints: [],
   draftCursor: null,
   draftLabel: null,
@@ -352,6 +355,11 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   // One details panel at a time: opening one closes the others.
   setObjectDetailsId: (id) =>
     set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null, linkingLightId: s.linkingLightId === id ? id : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null, linkingLightId: null })),
+  objectDetailsRow: null,
+  openObjectRow: (id, row, corner) => {
+    get().setObjectDetailsId(id);
+    set({ objectDetailsRow: { id, row, corner, at: Date.now() } });
+  },
   setLinkingSwitchId: (id) => set({ linkingSwitchId: id, linkingLightId: null }),
   setLinkingLightId: (id) => set({ linkingLightId: id, linkingSwitchId: null }),
   setWallDetailsId: (id, side = null, roomId = null) =>

@@ -23,6 +23,7 @@ import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
 import { wallSideOf } from '../geometry/wallSides';
 import { openingFaceGuides, planFaceOf, resizeOpeningFromEnd } from '../geometry/openingResize';
+import { OBJECT_CORNER_GAP_PX, dragObjectCorner } from '../objects/objectCornerGrip';
 import i18n from '@/i18n/config';
 import { toast } from 'sonner';
 import { releaseRoomShape } from '../roomShapeRelease';
@@ -61,6 +62,7 @@ type DragMode =
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
   /** The grip inside a corner: into the bend rounds it; a click opens the radius in Väggdetaljer. */
   | { kind: 'corner-radius'; wallId: string; end: 'start' | 'end'; moved: boolean }
+  | { kind: 'object-corner'; id: string; index: number; moved: boolean }
   /** One end of a door or window: its width, the other end (Shift: the middle) still. */
   | { kind: 'opening-end'; id: string; end: 'start' | 'end' }
   /** A corner of a room drawn without walls (room-boundaries-and-free-rooms step 4). */
@@ -254,6 +256,14 @@ export class SelectTool extends BaseTool {
       return;
     }
 
+    // Hörnets grepp on a board (dom 8 dec § 5): drag rounds the corner, a click opens the radius to type.
+    if (e.hitName?.startsWith('objcorner:')) {
+      const [, id, index] = e.hitName.split(':');
+      this.drag = { kind: 'object-corner', id, index: Number(index), moved: false };
+      beginGesture(i18n.t('objectCorner.undo', 'Runda hörn'));
+      return;
+    }
+
     if (e.hitName?.startsWith('cornerradius:')) {
       const [, wallId, end] = e.hitName.split(':');
       this.drag = { kind: 'corner-radius', wallId, end: end === 'start' ? 'start' : 'end', moved: false };
@@ -377,6 +387,15 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'opening-end') {
       this.dragOpeningEnd(this.drag.id, this.drag.end, e);
+      return;
+    }
+
+    if (this.drag.kind === 'object-corner') {
+      const store = useFloorMapStore.getState();
+      const zoom = store.viewState.zoom || 1;
+      if (!this.drag.moved && (!this.pressAt || Math.hypot(e.world.x - this.pressAt.x, e.world.y - this.pressAt.y) * zoom < 3)) return;
+      this.drag = { ...this.drag, moved: true };
+      dragObjectCorner(this.drag.id, this.drag.index, e.world, OBJECT_CORNER_GAP_PX / zoom, store.shapes);
       return;
     }
 
@@ -777,10 +796,12 @@ export class SelectTool extends BaseTool {
     }
 
     if (this.drag.kind === 'corner-radius' && !this.drag.moved) ui.openWallCorner(this.drag.wallId, this.drag.end);
+    if (this.drag.kind === 'object-corner' && !this.drag.moved) ui.openObjectRow(this.drag.id, 'object-corners', this.drag.index);
 
     if (
       this.drag.kind === 'move' ||
       this.drag.kind === 'corner-radius' ||
+      this.drag.kind === 'object-corner' ||
       this.drag.kind === 'junction' ||
       this.drag.kind === 'wall-end' ||
       this.drag.kind === 'opening-end' ||

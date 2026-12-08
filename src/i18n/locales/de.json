@@ -9811,5 +9811,10 @@
     },
     "formHint": "Das Quermaß bleibt beim Wechseln. Die Länge ziehen Sie an den Griffen.",
     "sizes": "Übliche Maße, mm"
+  },
+  "objectCorner": {
+    "undo": "Ecke abrunden",
+    "gripHint": "Zur Mitte ziehen, um die Ecke abzurunden, klicken, um das Maß einzugeben",
+    "gripHintRound": "Abgerundete Ecke r {{mm}} mm. Ziehen zum Ändern, klicken zum Eingeben"
   }
 }

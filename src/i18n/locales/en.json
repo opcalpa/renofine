@@ -12368,5 +12368,10 @@
     },
     "formHint": "The measure across stays when you change. Drag the handles for the length.",
     "sizes": "Common sizes, mm"
+  },
+  "objectCorner": {
+    "undo": "Round corner",
+    "gripHint": "Drag in toward the middle to round the corner, click to type the measure",
+    "gripHintRound": "Rounded corner r {{mm}} mm. Drag to change, click to type the measure"
   }
 }

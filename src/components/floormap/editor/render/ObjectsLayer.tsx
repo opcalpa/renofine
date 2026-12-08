@@ -38,6 +38,7 @@ import { usePlanWorktops, worktopLookOf, WorktopsPlan } from './WorktopsPlan';
 import { worktopPhase } from '../../elevation/worktops';
 import { drawSlabPattern, seedOf, slabLookOf, type SlabLook } from '../../canvas/utils/slabPattern';
 import { ElectricalSymbol, electricalBox } from './ElectricalSymbol';
+import { ObjectCornerGrips } from './ObjectCornerGrips';
 import { SwitchLinksLayer } from './SwitchLinksLayer';
 import { switchLinks } from '../objects/switchLinks';
 import { activeSheet } from '../sheets';
@@ -689,6 +690,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   return (
     <>
       {drawn}
+      <ObjectCornerGrips shapes={objects} selectedIds={selectedIds} zoom={zoom} />
       <SwitchLinksLayer links={shownLinks} shapes={objects} zoom={zoom} />
 
       {/* Placement ghost: the real symbol at true scale, translucent */}

@@ -12368,5 +12368,10 @@
     },
     "formHint": "Måttet tvärs står kvar när du byter. Längden drar du i handtagen.",
     "sizes": "Vanliga mått, mm"
+  },
+  "objectCorner": {
+    "undo": "Runda hörn",
+    "gripHint": "Dra in mot mitten för att runda hörnet, klicka för att skriva måttet",
+    "gripHintRound": "Rundat hörn r {{mm}} mm. Dra för att ändra, klicka för att skriva måttet"
   }
 }

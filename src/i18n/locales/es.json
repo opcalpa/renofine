@@ -9811,5 +9811,10 @@
     },
     "formHint": "La medida transversal se mantiene al cambiar. Arrastra las asas para la longitud.",
     "sizes": "Medidas habituales, mm"
+  },
+  "objectCorner": {
+    "undo": "Redondear esquina",
+    "gripHint": "Arrastra hacia el centro para redondear la esquina, haz clic para escribir la medida",
+    "gripHintRound": "Esquina redondeada r {{mm}} mm. Arrastra para cambiar, haz clic para escribir la medida"
   }
 }

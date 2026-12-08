@@ -5,7 +5,7 @@
  * protrusion by the balcony door, the round end of a bench.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
@@ -13,13 +13,19 @@ import { objectCornerRadiiMM, objectFootprintMM, objectOutlineMM, rectCornersMM 
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
 import { MmField } from './ObjectDetailsPanel';
 import { Row } from './panelParts';
+import { useEditorUiStore } from '../editor/state/uiStore';
 
 const BOX = 160;
 
 export function CornerRadiiRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
   const corners = objectFootprintMM(shape) ?? rectCornersMM(shape);
-  const [picked, setPicked] = useState<number[] | null>(null);
+  // Opened from a corner's grip: that corner picked (hörnets grepp, dom 8 dec § 5).
+  const ask = useEditorUiStore((s) => s.objectDetailsRow);
+  const [picked, setPicked] = useState<number[] | null>(ask?.id === shape.id && ask.row === 'object-corners' && ask.corner !== undefined ? [ask.corner] : null);
+  useEffect(() => {
+    if (ask?.id === shape.id && ask.row === 'object-corners' && ask.corner !== undefined) setPicked([ask.corner]);
+  }, [ask, shape.id]);
   if (!corners) return null;
   const radii = objectCornerRadiiMM(shape) ?? corners.map(() => 0);
   const chosen = picked ?? corners.map((_, i) => i);
