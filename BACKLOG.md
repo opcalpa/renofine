@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: house-wide-finishes-and-forms-2026-12-08
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, reflektion, pelare-smart, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
-owner: renofine-5e [e266c6]
-claimed: 2026-12-08 09:37
 ---
 ## Hela bostaden på en gång: sockel, fönsterkarm, taklinjen; och formen som egenskap, inte nytt objekt
-Rör: BACKLOG.md docs/beslut-fable-2026-12-08-hela-bostaden.md CLAUDE.md
 
 **Reflektion till omdömesmodellen** (Carl 8 dec, ska tänkas igenom före bygget, sedan förslag på canvasen).
 
@@ -77,18 +74,19 @@ Done först när domen är skriven och förslaget ligger på canvasen https://cl
 Byggordning (arbetshästen, efter Carls ja): golvlisten i hela bostaden → pelarens form → karm och foder → stav →
 hörnets grepp → taklinjen. Rättar 3 dec § 5 punkt 1: vitt behöver inget sparat värde på planen.
 
+### Läge 2026-12-08
+Dom skriven och ritad på canvasen 8 dec; väntar på Carls ja
+
+
 ---
 id: 3d-round-verdict-2026-12-08
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, 3d, ux-rond, pelare-smart, pelare-visuell, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
-owner: renofine-5e [e266c6]
-claimed: 2026-12-08 09:46
 ---
 ## 3D-ronden 8 dec: raden vid klicket, skivan mot väggen, aldrig in i något, köket i 3D, vyn som står still
-Rör: src/components/floormap/3d src/components/floormap/editor/objects src/components/floormap/details e2e
 
 **Action:** bygga rondens fem domar i ordning, D1 först. **Goal:** en nybörjare byter färg på en soffa i 3D utan
 högerklick, och en hyllsida står vinkelrätt mot väggen på första försöket (i dag: ~10 s tvekan resp. 8 min, sju försök).
@@ -183,6 +181,10 @@ Kvar:
 - **D4:s förslag på utseendet** (tre utseenden på canvasen).
 - **D6:** kopian med 100 mm glapp (b-79, orsaken okänd), Cmd+A i 3D tar väggarna (fråga: ska Cmd+A vara "alla saker" i
   alla vyer?), mattan i 3D (a-52).
+
+### Läge 2026-12-08
+D4 förslag på utseendet (canvas), D6: kopians glapp b-79, Cmd+A i 3D, mattan a-52; D5 omätta hypoteser
+
 
 ---
 id: import-units-on-legs-carry-worktop-2026-12-07
