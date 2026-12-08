@@ -17,7 +17,7 @@ import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, WINDOW_GLASSES, goesToCeiling, hasSill, nicheOf, openingHeights, openingMaxWidthMM, windowGlassOf, type WindowGlass } from '../editor/geometry/openingGeometry';
 import { innerWindowLabel, isInnerWindow } from '../editor/geometry/openingName';
-import { roomsBesideWall } from '../editor/geometry/wallSides';
+import { roomsBesideOpening } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { InstructionRow } from './InstructionRow';
@@ -73,7 +73,6 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const { t } = useTranslation();
   const id = useEditorUiStore((s) => s.openingDetailsId);
   const shapes = useFloorMapStore((s) => s.shapes);
-  const planId = useFloorMapStore((s) => s.currentPlanId);
   const opening = id ? shapes.find((s) => s.id === id && s.type === 'opening') ?? null : null;
   const close = () => useEditorUiStore.getState().setOpeningDetailsId(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -129,7 +128,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   // A window between two rooms is an Innerfönster: the name follows from where it sits (dom 3 dec).
   const kindName = isInnerWindow(opening, shapes) ? innerWindowLabel(t) : kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind;
   const wall = shapes.find((s) => s.id === opening.parentWallId);
-  const rooms = wall ? roomsBesideWall(wall, shapes, planId) : { front: null, back: null };
+  const rooms = roomsBesideOpening(opening, shapes);
   const between = [rooms.front?.name, rooms.back?.name].filter((n): n is string => !!n?.trim());
   const setWidth = (mm: number) => {
     const max = openingMaxWidthMM(opening, shapes);

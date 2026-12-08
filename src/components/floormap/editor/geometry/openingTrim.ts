@@ -17,7 +17,7 @@ import type { PaintSpec } from '@/lib/paintColour';
 import { samePaint } from '@/lib/paintColour';
 import { hasSill, openingHeights, OPENING_DEFAULT_WIDTH_MM } from './openingGeometry';
 import { isInnerWindow } from './openingName';
-import { roomsBesideWall } from './wallSides';
+import { roomsBesideOpening } from './wallSides';
 
 export type TrimKind = 'smooth' | 'profiled';
 export const TRIM_KINDS: { value: TrimKind; labelKey: string; fallback: string }[] = [
@@ -84,8 +84,7 @@ export function trimSideLengthMM(opening: FloorMapShape, widthMM: number): numbe
  */
 export function trimSides(opening: FloorMapShape, shapes: FloorMapShape[]): { side: 'front' | 'back'; sort: TrimSort; lengthMM: number }[] {
   const { trim } = trimOf(opening, shapes);
-  const wall = shapes.find((s) => s.id === opening.parentWallId);
-  const rooms = wall ? roomsBesideWall(wall, shapes, wall.planId ?? null) : { front: null, back: null };
+  const rooms = roomsBesideOpening(opening, shapes);
   const none = !rooms.front && !rooms.back;
   const window = hasSill(opening.openingKind ?? 'door');
   const faces: ('front' | 'back')[] = none ? (window ? ['front'] : ['front', 'back']) : (['front', 'back'] as const).filter((s) => !!rooms[s]);

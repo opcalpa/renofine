@@ -66,7 +66,8 @@ export function wallSideOf(wall: FloorMapShape, p: { x: number; y: number }): Wa
 export function roomsBesideWall(
   wall: FloorMapShape,
   shapes: FloorMapShape[],
-  planId: string | null
+  planId: string | null,
+  at: number[] = [0.25, 0.5, 0.75]
 ): Record<WallSideKey, FloorMapShape | null> {
   const c = lineOf(wall);
   if (!c) return { front: null, back: null };
@@ -81,7 +82,7 @@ export function roomsBesideWall(
     .filter((r) => r.points.length >= 3)
     .map((r) => ({ ...r, area: Math.abs(r.points.reduce((a, p, i, pts) => a + (pts[(i + 1) % pts.length].x + p.x) * (pts[(i + 1) % pts.length].y - p.y), 0) / 2) }));
   const find = (sign: number) => {
-    const samples = [0.25, 0.5, 0.75].map((t) => ({
+    const samples = at.map((t) => ({
       x: c.x1 + ux * L * t + -uy * offset * sign,
       y: c.y1 + uy * L * t + ux * offset * sign,
     }));
@@ -93,6 +94,17 @@ export function roomsBesideWall(
     return best?.room ?? null;
   };
   return { front: find(1), back: find(-1) };
+}
+
+/**
+ * The room on each side of a door or window: read where it sits on the wall, not along the whole wall. A long wall
+ * borders several rooms (the kitchen and the bathroom on one side, the hall and the bedroom on the other): the kitchen
+ * door said "Hall / Badrum" (provlistan 8 dec).
+ */
+export function roomsBesideOpening(opening: FloorMapShape, shapes: FloorMapShape[]): Record<WallSideKey, FloorMapShape | null> {
+  const wall = shapes.find((s) => s.id === opening.parentWallId);
+  if (!wall) return { front: null, back: null };
+  return roomsBesideWall(wall, shapes, wall.planId ?? null, [opening.positionOnWall ?? 0.5]);
 }
 
 /** The paint colour that shows on a face: the wall's own, else the room's. */

@@ -13,6 +13,7 @@ import { isUnifiedObjectShape, objectPlacement } from '../objects/objectModel';
 import { objectHostOf } from '../objects/objectHost';
 import { isCeilingMounted, isLoweredCeiling } from '../objects/ceilingHost';
 import { pointInPolygon } from '../geometry/pointInPolygon';
+import { roomsBesideOpening } from '../geometry/wallSides';
 import { importsOnPlan } from '../importMerge';
 import { bareName, isRealWall, wallTouches, objectLabel, objectRoom, onPlan, roomLabel, wallLabel, zoneLabel, type T } from './homeTree';
 
@@ -90,7 +91,10 @@ export function lineageOf(shape: FloorMapShape, shapes: FloorMapShape[], planId:
     crumbs = wallCrumbs(shape, shapes, planId, t);
   } else if (shape.type === 'opening' && shape.parentWallId) {
     const wall = shapes.find((s) => s.id === shape.parentWallId);
-    const room = wall ? roomsOf(shapes, planId).find((r) => wallTouches(wall, r)) ?? null : null;
+    // The room the opening opens into, where it sits on the wall: a long wall touches several rooms (provlistan 8 dec:
+    // the kitchen door said "Hör till Sovrum").
+    const beside = roomsBesideOpening(shape, shapes);
+    const room = wall ? beside.front ?? beside.back ?? roomsOf(shapes, planId).find((r) => wallTouches(wall, r)) ?? null : null;
     crumbs = wall
       ? [...(room ? [roomCrumb(room, t)] : []), { label: wallLabel(wall, room, shapes, planId, t), key: room ? `r:${room.id}/walls/w:${wall.id}` : `out/walls/w:${wall.id}`, shapeId: wall.id }]
       : [];

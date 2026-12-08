@@ -4,16 +4,14 @@
  */
 
 import type { FloorMapShape } from '../../types';
-import { roomsBesideWall } from './wallSides';
+import { roomsBesideOpening } from './wallSides';
 
 /** The kind as named: 'inner_window' for a window between two rooms. */
 export type OpeningNameKind = NonNullable<FloorMapShape['openingKind']> | 'inner_window';
 
 export function isInnerWindow(opening: FloorMapShape, shapes: FloorMapShape[]): boolean {
   if ((opening.openingKind ?? 'door') !== 'window') return false;
-  const wall = shapes.find((s) => s.id === opening.parentWallId);
-  if (!wall) return false;
-  const beside = roomsBesideWall(wall, shapes, wall.planId ?? null);
+  const beside = roomsBesideOpening(opening, shapes);
   return !!beside.front && !!beside.back && beside.front.id !== beside.back.id;
 }
 

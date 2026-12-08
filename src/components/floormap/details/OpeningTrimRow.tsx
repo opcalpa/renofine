@@ -11,7 +11,7 @@ import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
 import { hasSill } from '../editor/geometry/openingGeometry';
 import { isInnerWindow } from '../editor/geometry/openingName';
-import { roomsBesideWall } from '../editor/geometry/wallSides';
+import { roomsBesideOpening } from '../editor/geometry/wallSides';
 import { TRIM_KINDS, TRIM_WIDTHS_MM, trimOf, trimSides, type OpeningTrim, type TrimKind } from '../editor/geometry/openingTrim';
 import { trimOffer, writeTrim } from '../utils/trimOffer';
 import type { SiblingOffer } from '../utils/siblings';
@@ -52,8 +52,7 @@ export function OpeningTrimRow({ opening, shapes, disabled, open, onToggle }: Pr
     setOffer(trimOffer(opening, useFloorMapStore.getState().shapes, next, words, t));
   };
 
-  const wall = shapes.find((s) => s.id === opening.parentWallId);
-  const rooms = wall ? roomsBesideWall(wall, shapes, wall.planId ?? null) : { front: null, back: null };
+  const rooms = roomsBesideOpening(opening, shapes);
   const twoSides = !hasSill(opening.openingKind ?? 'door') || (!!rooms.front && !!rooms.back);
   const here = rooms.front?.name?.trim();
   const there = rooms.back?.name?.trim();
