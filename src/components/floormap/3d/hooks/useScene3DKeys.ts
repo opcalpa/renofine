@@ -10,12 +10,13 @@ import { sceneShapes, showRoomAgain } from '../isolate';
 import { sceneGesture } from '../scene/clickSlop';
 import { arrowDirection, currentViewDir, nudgeStepMM } from '../utils/nudge3d';
 import { mmToWorld } from '../../editor/core/units';
-import { redo, undo } from '../../editor/core/executor';
+import { beginGesture, endGesture, redo, undo } from '../../editor/core/executor';
 import { execute } from '../../editor/core/commands';
 import { deleteWithUndo } from '../../editor/core/deleteWithUndo';
 import { copySelection, cutSelection, pasteClipboard } from '../../editor/core/clipboard';
 import { isUnifiedObjectShape, objectPlacement } from '../../editor/objects/objectModel';
 import { keepClear } from '../../editor/objects/objectClearance';
+import { applySettledUnit, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
 import type { OpeningKind } from '../utils/openingGhost';
 
 interface Held {
@@ -81,6 +82,28 @@ export function useScene3DKeys({
           const to = keepClear(one, { x: from.x + dx, y: from.y + dy }, sceneShapes(shapes));
           dx = to.x - from.x;
           dy = to.y - from.y;
+        }
+        // A furniture or several standing things: the placement rule moves them as one, no snap on a nudge (dom 8 dec).
+        const picked = shapes.filter((s) => ids.includes(s.id));
+        if (isStandingUnit(picked)) {
+          const seen = sceneShapes(shapes);
+          const lead = picked[0];
+          const from = objectPlacement(lead).center;
+          beginGesture('Flytta');
+          applySettledUnit(
+            settleUnit({
+              lead,
+              members: picked.slice(1),
+              target: { x: from.x + dx, y: from.y + dy },
+              shapes: seen,
+              planId: useFloorMapStore.getState().currentPlanId,
+              attached: false,
+              free: false,
+              reach: { capture: 0, release: 0, edge: 0, alongMm: 0 },
+            })
+          );
+          endGesture();
+          return;
         }
         if (Math.hypot(dx, dy) < 1e-6) return;
         execute('shape.move', { ids, dx, dy });

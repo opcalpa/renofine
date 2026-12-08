@@ -337,7 +337,9 @@ export function trySnapObjectToWall(
   planId: string | null,
   captureWorld: number,
   existing?: FloorMapShape['wallRelative'],
-  size?: SnapSizeMM
+  size?: SnapSizeMM,
+  /** Where a moved object stands now: it stays on that side of the wall (dom 8 dec). A new object has none. */
+  from?: Point
 ): { center: Point; rotation: number; wallRelative: NonNullable<FloorMapShape['wallRelative']> } | null {
   if (!def.wallBehavior.attachesToWall) return null;
   const width = size?.width ?? def.dimensions.width;
@@ -362,7 +364,11 @@ export function trySnapObjectToWall(
     // wall, give or take a wall's thickness at a corner; half its width let a sofa jump a metre to a short wall's end.
     const reach = wallHalfThicknessMM(wall) * 2;
     if (along < -reach || along > L / ppm + reach) continue;
-    const gap = Math.abs(perp) - depth / 2 - wallHalfThicknessMM(wall);
+    // The side it came from, not the side the hand is on: a hand past the wall's middle pushes it AT the wall, never
+    // through to the next room (dom 8 dec, Carl's cabinet).
+    const fromPerp = from ? ((from.x - c.x1) * -uy + (from.y - c.y1) * ux) / ppm : perp;
+    const crossed = from !== undefined && fromPerp !== 0 && Math.sign(perp) !== Math.sign(fromPerp);
+    const gap = crossed ? -1 : Math.abs(perp) - depth / 2 - wallHalfThicknessMM(wall);
     if (gap > captureMm) continue;
     // A negative gap is the pointer AT the wall (the box would reach into it):
     // that wall is the closest, not the farthest. Among walls the box already
@@ -370,7 +376,7 @@ export function trySnapObjectToWall(
     // wall in a corner stays on the long wall. The current host wins a tie, so
     // an object in a corner does not flip walls.
     const score = existing?.wallId === wall.id ? -Infinity : Math.max(gap, 0) + (Math.abs(perp) - wallHalfThicknessMM(wall)) * 1e-3;
-    if (!best || score < best.score) best = { wall, along, perp, score };
+    if (!best || score < best.score) best = { wall, along, perp: crossed ? fromPerp : perp, score };
   }
   if (!best) return null;
 

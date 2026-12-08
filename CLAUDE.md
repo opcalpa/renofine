@@ -246,10 +246,10 @@ supabase/
   grannen, aldrig in i något, vila på det som står under, och raden säger vad saken stannade mot. En vy anropar aldrig
   snäpp- eller krockreglerna själv. En rad underskåp har en bänkskiva, och en lös skiva som vilar på raden får valet
   "Gör till radens bänkskiva" i raden vid klicket. Underlag: `docs/beslut-fable-2026-12-07-en-placeringsregel.md`.
-- **En flytt flyttar: den vrider inte, delar inte och byter inte rum av sig själv (omdömesmodellen 2026-12-08, väntar på
-  Carls ja).** Placeringsregeln får veta tre saker utöver handens punkt: enheten (saken, möbeln eller markeringen flyttas
+- **En flytt flyttar: den vrider inte, delar inte och byter inte rum av sig själv (omdömesmodellen 2026-12-08, Carl: kör).**
+  Placeringsregeln får veta tre saker utöver handens punkt: enheten (saken, möbeln eller markeringen flyttas
   stelt som en), läget (vridningen behålls; bara det som sitter med ryggen mot en vägg vänder sig mot nästa vägg) och
-  ursprunget (saken står kvar på sin sida av väggen). Sorten bor i datan: regelns fil frågar aldrig vilken sort saken är.
+  ursprunget (saken står kvar på sin sida av väggen; genom en vägg bara med Cmd). Sorten bor i datan: regelns fil frågar aldrig vilken sort saken är.
   Ett flyttfel lagas som en lag i `tests/unit/placementLaws.test.ts` som prövar alla sorter, aldrig som ett `if` för en
   sort. Underlag: `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md`.
 - **Bostaden har inga egna inställningar (omdömesmodellen 2026-12-08, Carl: kör).** Det som gäller hela

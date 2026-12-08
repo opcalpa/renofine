@@ -40,7 +40,8 @@ import { startShelfLift } from './shelfLift';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
 import { clearBoxOf } from '../../editor/objects/objectClearance';
-import { applySettled, settleMove, stoppedAgainstLabel } from '../../editor/objects/settleMove';
+import { stoppedAgainstLabel } from '../../editor/objects/settleMove';
+import { applySettledUnit, inPlaceCopy, settleUnit } from '../../editor/objects/settleUnit';
 import { useSnapFaces3D } from '../scene/SnapFaces3D';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
@@ -67,25 +68,29 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
   return wall && wallFrame(wall) ? { rel, wall } : null;
 }
 
-/** One step of a standing object's drag: the placement rule every view uses (dom 7 dec). */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, skip: ReadonlySet<string>, hand?: { x: number; y: number }): boolean {
+/**
+ * One step of a standing object's drag: the placement rule every view uses (dom 7 dec), for the whole unit it belongs to
+ * (dom 8 dec): the furniture or the selection moves as one, held by the part the hand is on.
+ */
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }): boolean {
   const store = useFloorMapStore.getState();
   const seen = sceneShapes(store.shapes);
-  const settled = settleMove({
-    shape,
+  const members = seen.filter((s) => unitIds.includes(s.id) && s.id !== shape.id);
+  const settled = settleUnit({
+    lead: shape,
+    members,
     target,
     shapes: seen,
     planId: store.currentPlanId,
     attached,
     free,
     noWall,
-    skip,
     hand,
     reach: { capture: mmToWorld(CAPTURE_MM), release: mmToWorld(RELEASE_MM), edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM },
   });
   // The face it will lie against lights up while the hand is down (domen 1 dec).
   useSnapFaces3D.getState().set(settled.faces);
-  applySettled(shape.id, settled);
+  applySettledUnit(settled);
   const faces = useSnapFaces3D.getState();
   const moved = settled.stoppedBy ? useFloorMapStore.getState().shapes.find((s) => s.id === shape.id) : undefined;
   const box = moved ? clearBoxOf(moved) : null;
@@ -161,6 +166,8 @@ export function useObjectDrag(readOnly: boolean) {
               return { id: s.id, center: p.center, rotation: p.rotation, wallRelative: s.wallRelative?.wallId ? { ...s.wallRelative } : null };
             })
         : [];
+      // The unit a standing lead carries: the rest of the selection (a furniture is selected whole).
+      let unitIds: string[] = hung ? [] : group.map((g) => g.id);
       const offset = { x: center.x - grab.x * ppm, y: center.y - grab.z * ppm };
 
       const raycaster = new THREE.Raycaster();
@@ -191,17 +198,24 @@ export function useObjectDrag(readOnly: boolean) {
           beginGesture(copy ? 'Kopiera' : 'Flytta objekt');
           gl.domElement.style.cursor = 'grabbing';
           if (copy) {
-            // Made on the first move, not at the press: an Alt-click leaves nothing on top of the original.
-            const copies = execute('selection.duplicate', { ids: [id], offset: { x: 0, y: 0 } }) ?? [];
+            // Made on the first move, not at the press: an Alt-click leaves nothing on top of the original. The whole
+            // unit is copied (dom 8 dec): Alt on a furniture's lid copies the furniture.
+            const copies = execute('selection.duplicate', { ids: [id, ...unitIds], offset: { x: 0, y: 0 } }) ?? [];
             const now = useFloorMapStore.getState().shapes;
-            const own = copies.find((c) => {
-              const shape = now.find((s) => s.id === c);
-              return shape && !copies.includes(objectHostOf(shape)?.id ?? '');
-            }) ?? copies[0];
+            const lead = now.find((s) => s.id === id);
+            const own =
+              (lead ? inPlaceCopy(lead, copies, now) : undefined) ??
+              copies.find((c) => {
+                const shape = now.find((s) => s.id === c);
+                return shape && !copies.includes(objectHostOf(shape)?.id ?? '');
+              }) ??
+              copies[0];
             if (own) dragId = own;
+            unitIds = copies.filter((c) => c !== own);
             group = [];
+            useFloorMapStore.getState().setSelectedShapeIds(copies);
           }
-          if (!group.length) useFloorMapStore.getState().setSelectedShapeId(dragId);
+          if (!group.length && !unitIds.length) useFloorMapStore.getState().setSelectedShapeId(dragId);
         }
         const p = pointerAt(ev);
         const current = useFloorMapStore.getState().shapes.find((s) => s.id === dragId);
@@ -216,9 +230,10 @@ export function useObjectDrag(readOnly: boolean) {
           const moved = lastTarget ? { x: target.x - lastTarget.x, y: target.y - lastTarget.y } : undefined;
           if (moved && Math.hypot(moved.x, moved.y) > 0.01) hand = moved;
           lastTarget = target;
-          attached = moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, new Set(group.map((g) => g.id)), hand);
+          attached = moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand);
         }
-        if (group.length) {
+        // A hung lead (a row of wall cabinets): the rest slides along with it, each along its own wall.
+        if (hung && group.length) {
           const state = useFloorMapStore.getState();
           const moved = state.shapes.find((s) => s.id === dragId);
           if (!moved) return;
@@ -242,7 +257,7 @@ export function useObjectDrag(readOnly: boolean) {
           // A board let go between two boards fills the gap (a shelf between its gables).
           const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
           const { shapes } = useFloorMapStore.getState();
-          const dropped = !free && !group.length ? shapes.find((s) => s.id === dragId) : undefined;
+          const dropped = !free && !group.length && !unitIds.length ? shapes.find((s) => s.id === dragId) : undefined;
           const fit = dropped ? boardFitUpdates(dropped, shapes, mmToWorld(EDGE_SNAP_MM)) : null;
           if (fit) execute('shape.update', { id: dragId, updates: fit });
           endGesture();

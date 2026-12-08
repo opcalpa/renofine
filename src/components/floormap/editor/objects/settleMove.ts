@@ -20,7 +20,6 @@ import { objectLabel } from '../layersTree/homeTree';
 import { cornerFit } from './cornerFit';
 import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
 import { defWithPillarWall } from './pillarForm';
-import { isBoardId } from '../../objectLibrary/boards';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -71,10 +70,10 @@ export interface Settled {
   form?: 'corner' | 'straight';
 }
 
-/** More than 10° off the wall's own line (either way round): the thing stands across the wall, not along it. */
-function acrossTheWall(rotation: number, wallRotation: number): boolean {
-  const d = (((rotation - wallRotation) % 180) + 180) % 180;
-  return Math.min(d, 180 - d) > 10;
+/** The same turn, give or take half a degree. */
+function sameTurn(a: number, b: number): boolean {
+  const d = (((a - b) % 360) + 360) % 360;
+  return d < 0.5 || d > 359.5;
 }
 
 /** The object's box with its centre moved to `center` (same turn) and its underside at `bottom`. */
@@ -97,7 +96,7 @@ function placedAt(shape: FloorMapShape, center: Point, rotation: number): FloorM
  * Lower than this, a thing carries nothing: a floor drain (50 mm) under a bath or a cabinet is not something to stand
  * on, and a base unit lifted onto it would lose its worktop and plinth (code review 7 dec).
  */
-const CARRIES_FROM_MM = 100;
+export const CARRIES_FROM_MM = 100;
 
 /** Rule 4: sunk at most 60 mm into what is under it, it lies on top. */
 function restBottom(shape: FloorMapShape, center: Point, rotation: number, shapes: FloorMapShape[], skip: ReadonlySet<string>): number | undefined {
@@ -142,12 +141,14 @@ export function settleMove(i: MoveIntent): Settled {
         planId,
         i.attached ? reach.release : reach.capture,
         shape.wallRelative,
-        size ? { width: size.width, depth: size.depth ?? def.dimensions.depth, height: size.height, bottom: size.bottom } : undefined
+        size ? { width: size.width, depth: size.depth ?? def.dimensions.depth, height: size.height, bottom: size.bottom } : undefined,
+        objectPlacement(shape).center
       )
     : null;
-  // A board turned across the wall (a bookcase side with its end to it) keeps its turn: the wall would lay it flat
-  // along itself (3D-ronden 8 dec, D2). It goes the free way and stops at the wall face instead.
-  if (snapped && !(isBoardId(def?.id) && acrossTheWall(rotation, snapped.rotation))) {
+  // A move keeps the turn (dom 8 dec, L2): the wall takes it only when its back already faces the wall, or when it sat
+  // with its back to a wall and goes on to the next one round the corner. Anything else goes the free way: it lies
+  // flat against the wall face as it stands (the free snap), and never into it.
+  if (snapped && (shape.wallRelative?.wallId || sameTurn(rotation, snapped.rotation))) {
     let { wallRelative, center, rotation: turned } = snapped;
     // 2. The neighbour along the wall.
     const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, shapes, reach.alongMm);

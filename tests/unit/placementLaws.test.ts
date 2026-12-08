@@ -1,0 +1,222 @@
+/**
+ * The placement laws (dom 8 dec, docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md): every sort in the library,
+ * in four turns, dragged by the hand toward a wall and on past it, alone and as a piece of furniture held by each of
+ * its parts. A law holds for all of them, so a fix is never an `if` for one sort. A failing law lists what broke it.
+ *
+ *   L1 Stel        the parts of a unit keep their places among themselves
+ *   L2 Vrider inte  a move keeps the turn (only what sits with its back to a wall turns to the next wall)
+ *   L3 Samma sida   no part ends in the wall or on its far side
+ *   L4 Inte in i    no step puts a part into the wall
+ *   L5 Samma svar   the rule on its own answer changes nothing
+ *   L6 Inga hopp    a small step of the hand is a small step of the thing
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { useFloorMapStore } from '@/components/floormap/store';
+import { ALL_OBJECTS } from '@/components/floormap/objectLibrary';
+import { clearBoxOf, type ClearBox } from '@/components/floormap/editor/objects/objectClearance';
+import { objectPlacement, trySnapObjectToWall } from '@/components/floormap/editor/objects/objectModel';
+import { movedShape, settleUnit } from '@/components/floormap/editor/objects/settleUnit';
+import type { MoveReach } from '@/components/floormap/editor/objects/settleMove';
+import type { FloorMapShape } from '@/components/floormap/types';
+
+const K = 0.1;
+useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: K } });
+// The 3D drag's reaches (useObjectDrag): catch a wall at 150 mm, let go at 250, edges at 60.
+const reach: MoveReach = { capture: 150 * K, release: 250 * K, edge: 60 * K, alongMm: 60 };
+
+// A wall at x = 3 000 mm, 120 thick, north–south: this room's face at 2 940, the next room's at 3 060.
+const FACE = 2940;
+const FAR = 3060;
+const wall = { id: 'w', type: 'wall', thicknessMM: 120, heightMM: 2400, coordinates: { x1: 3000 * K, y1: 0, x2: 3000 * K, y2: 8000 * K } } as unknown as FloorMapShape;
+
+const object = (id: string, def: string, xMM: number, yMM: number, meta: Record<string, unknown> = {}, extra: Partial<FloorMapShape> = {}) =>
+  ({
+    id,
+    type: 'freehand',
+    coordinates: { points: [] },
+    rotation: (meta.rotation as number) ?? 0,
+    ...extra,
+    metadata: { isUnifiedObject: true, unifiedObjectId: def, placementX: xMM * K, placementY: yMM * K, rotation: 0, ...meta },
+  }) as unknown as FloorMapShape;
+
+const mm = (box: ClearBox) => ({ minX: box.minX / K, maxX: box.maxX / K, minY: box.minY / K, maxY: box.maxY / K, bottom: box.bottom, top: box.top });
+const inWall = (b: ReturnType<typeof mm>) => b.maxX > FACE + 0.5 && b.minX < FAR - 0.5 && b.bottom < 2400;
+const centerMM = (s: FloorMapShape) => {
+  const c = objectPlacement(s).center;
+  return { x: c.x / K, y: c.y / K };
+};
+
+type Broken = Record<string, string[]>;
+const broke = (b: Broken, law: string, what: string) => (b[law] ??= []).push(what);
+const report = (b: Broken, law: string) => {
+  const list = b[law] ?? [];
+  return `${law}: ${list.length} brott, t.ex. ${list.slice(0, 6).join(' · ')}`;
+};
+
+/** The hand drags `lead` (and the unit around it) from where it stands, x step by step to `toX`; returns every step. */
+function drag(parts: FloorMapShape[], leadId: string, toX: number, stepMM = 25): FloorMapShape[][] {
+  let now = parts;
+  let attached = !!parts.find((p) => p.id === leadId)!.wallRelative?.wallId;
+  const steps: FloorMapShape[][] = [];
+  const start = centerMM(parts.find((p) => p.id === leadId)!);
+  let handX = start.x;
+  while (handX < toX) {
+    handX = Math.min(toX, handX + stepMM);
+    const lead = now.find((p) => p.id === leadId)!;
+    const members = now.filter((p) => p.id !== leadId);
+    const all = [...now, wall];
+    const s = settleUnit({ lead, members, target: { x: handX * K, y: start.y * K }, shapes: all, planId: null, attached, free: false, reach, hand: { x: stepMM * K, y: 0 } });
+    attached = s.attached;
+    now = now.map((p) => {
+      const part = s.parts.find((m) => m.id === p.id);
+      return part ? movedShape(p, part, all) : p;
+    });
+    steps.push(now);
+  }
+  return steps;
+}
+
+/** The rule asked again where the unit already stands. */
+function again(parts: FloorMapShape[], leadId: string): FloorMapShape[] {
+  const lead = parts.find((p) => p.id === leadId)!;
+  const all = [...parts, wall];
+  const s = settleUnit({ lead, members: parts.filter((p) => p.id !== leadId), target: objectPlacement(lead).center, shapes: all, planId: null, attached: !!lead.wallRelative?.wallId, free: false, reach });
+  return parts.map((p) => {
+    const part = s.parts.find((m) => m.id === p.id);
+    return part ? movedShape(p, part, all) : p;
+  });
+}
+
+const moved = (a: FloorMapShape, b: FloorMapShape) => {
+  const ca = centerMM(a);
+  const cb = centerMM(b);
+  return Math.hypot(ca.x - cb.x, ca.y - cb.y);
+};
+
+// Standing things that can be dragged on the floor: not doors and windows, not what hangs from the ceiling or on the
+// wall above the floor (they slide along their wall, another law), not rugs (they go under the skirting).
+const STANDING = ALL_OBJECTS.filter(
+  (d) => !d.wallBehavior.penetratesWall && d.wallBehavior.mount !== 'ceiling' && !(d.wallBehavior.defaultElevationMM > 0) && d.grammar?.kind !== 'rug'
+);
+const TURNS = [0, 90, 180, 270];
+
+test('every sort alone: dragged toward the wall and past it, it keeps its turn, stays in its room and never enters the wall', () => {
+  const b: Broken = {};
+  for (const def of STANDING) {
+    for (const rot of TURNS) {
+      const name = `${def.id}@${rot}`;
+      const half = Math.max(def.dimensions.width, def.dimensions.depth) / 2;
+      const thing = object('o', def.id, FACE - half - 600, 3000, { rotation: rot });
+      const steps = drag([thing], 'o', 3600);
+      const end = steps[steps.length - 1][0];
+      const endRot = objectPlacement(end).rotation;
+      if (((endRot - rot) % 360 + 360) % 360 > 0.5) broke(b, 'L2', `${name}→${Math.round(endRot)}°`);
+      const box = clearBoxOf(end);
+      if (box && (mm(box).maxX > FACE + 0.5)) broke(b, 'L3', `${name} slutar x ${Math.round(mm(box).minX)}–${Math.round(mm(box).maxX)}`);
+      if (steps.some((st) => { const bx = clearBoxOf(st[0]); return bx ? inWall(mm(bx)) : false; })) broke(b, 'L4', name);
+      const second = again([end], 'o')[0];
+      if (moved(second, end) > 0.5 || Math.abs(objectPlacement(second).rotation - endRot) > 0.5) broke(b, 'L5', `${name} ${moved(second, end).toFixed(0)} mm`);
+      let prev = thing;
+      for (const st of steps) {
+        if (moved(st[0], prev) > 25 + 150 + 1) {
+          broke(b, 'L6', `${name} ${moved(st[0], prev).toFixed(0)} mm`);
+          break;
+        }
+        prev = st[0];
+      }
+    }
+  }
+  const laws = ['L2', 'L3', 'L4', 'L5', 'L6'].filter((l) => b[l]?.length);
+  assert.equal(laws.length, 0, `\n${STANDING.length} sorter × ${TURNS.length} vridningar\n` + laws.map((l) => report(b, l)).join('\n'));
+});
+
+test('a thing that sits with its back to the wall stays on it when dragged along it', () => {
+  const b: Broken = {};
+  for (const def of STANDING.filter((d) => d.wallBehavior.attachesToWall)) {
+    const snapped = trySnapObjectToWall(def, { x: (FACE - def.dimensions.depth / 2) * K, y: 3000 * K }, [wall], null, reach.capture);
+    if (!snapped) continue;
+    const thing = object('o', def.id, snapped.center.x / K, snapped.center.y / K, { rotation: snapped.rotation }, { wallRelative: snapped.wallRelative });
+    // Along the wall: the hand goes south 800 mm, a little out into the room as hands do.
+    let now = [thing];
+    let attached = true;
+    for (let k = 1; k <= 32; k++) {
+      const s = settleUnit({ lead: now[0], members: [], target: { x: snapped.center.x - 40 * K, y: snapped.center.y + k * 25 * K }, shapes: [...now, wall], planId: null, attached, free: false, reach });
+      attached = s.attached;
+      now = [movedShape(now[0], s.parts[0], [...now, wall])];
+    }
+    const end = now[0];
+    if (!end.wallRelative?.wallId || Math.abs(objectPlacement(end).rotation - snapped.rotation) > 0.5) broke(b, 'L2', `${def.id} ${end.wallRelative ? '' : 'släppte väggen '}${Math.round(objectPlacement(end).rotation)}°`);
+  }
+  assert.equal(b.L2?.length ?? 0, 0, report(b, 'L2'));
+});
+
+/** A bed cabinet of four boards: two sides, a shelf between them and a lid on top (Carl's, 8 dec), turned `rot`. */
+function furniture(cx: number, cy: number, rot: number): FloorMapShape[] {
+  const local = [
+    { id: 'left', x: -390.5, y: 0, w: 19, d: 600, h: 800, b: 0 },
+    { id: 'right', x: 390.5, y: 0, w: 19, d: 600, h: 800, b: 0 },
+    { id: 'shelf', x: 0, y: 0, w: 762, d: 600, h: 19, b: 300 },
+    { id: 'lid', x: 0, y: 0, w: 800, d: 600, h: 19, b: 800 },
+  ];
+  const r = (rot * Math.PI) / 180;
+  return local.map((p, i) =>
+    object(p.id, 'custom_box', cx + p.x * Math.cos(r) - p.y * Math.sin(r), cy + p.x * Math.sin(r) + p.y * Math.cos(r), {
+      rotation: rot,
+      customWidthMM: p.w,
+      customDepthMM: p.d,
+      elevationHeight: p.h,
+      elevationBottom: p.b,
+    }, { groupId: 'g', isGroupLeader: i === 3 })
+  );
+}
+
+const layout = (parts: FloorMapShape[]) => {
+  const ref = centerMM(parts[0]);
+  return parts.map((p) => {
+    const c = centerMM(p);
+    return { dx: c.x - ref.x, dy: c.y - ref.y, rot: objectPlacement(p).rotation, bottom: clearBoxOf(p)!.bottom };
+  });
+};
+
+test('a piece of furniture held by any part: it keeps together, keeps its turn, and stops at the wall in its room', () => {
+  const b: Broken = {};
+  for (const rot of TURNS) {
+    for (const lead of ['left', 'right', 'shelf', 'lid']) {
+      const name = `möbel@${rot} i ${lead}`;
+      const start = furniture(1500, 3000, rot);
+      const before = layout(start);
+      const steps = drag(start, lead, 3600);
+      const end = steps[steps.length - 1];
+      const after = layout(end);
+      const off = before.findIndex((p, i) => Math.abs(p.dx - after[i].dx) > 1 || Math.abs(p.dy - after[i].dy) > 1 || Math.abs(p.rot - after[i].rot) > 0.5 || Math.abs(p.bottom - after[i].bottom) > 1);
+      if (off >= 0) broke(b, 'L1', `${name}: ${end[off].id} flyttad`);
+      if (end.some((p) => Math.abs(objectPlacement(p).rotation - rot) > 0.5)) broke(b, 'L2', name);
+      if (end.some((p) => mm(clearBoxOf(p)!).maxX > FACE + 0.5)) broke(b, 'L3', name);
+      if (steps.some((st) => st.some((p) => inWall(mm(clearBoxOf(p)!))))) broke(b, 'L4', name);
+      const second = again(end, lead);
+      if (second.some((p, i) => moved(p, end[i]) > 0.5)) broke(b, 'L5', name);
+    }
+  }
+  const laws = ['L1', 'L2', 'L3', 'L4', 'L5'].filter((l) => b[l]?.length);
+  assert.equal(laws.length, 0, '\n' + laws.map((l) => report(b, l)).join('\n'));
+});
+
+test('a row of base units on the wall, moved together along it, stays on the wall in one piece', () => {
+  const def = ALL_OBJECTS.find((d) => d.id === 'base_cabinet')!;
+  const row = [2000, 2600].map((y, k) => {
+    const s = trySnapObjectToWall(def, { x: (FACE - 300) * K, y: y * K }, [wall], null, reach.capture)!;
+    return object(`u${k}`, def.id, s.center.x / K, s.center.y / K, { rotation: s.rotation }, { wallRelative: s.wallRelative });
+  });
+  const before = layout(row);
+  let now = row;
+  for (let k = 1; k <= 20; k++) {
+    const lead = now[0];
+    const at = objectPlacement(row[0]).center;
+    const s = settleUnit({ lead, members: now.slice(1), target: { x: at.x, y: at.y + k * 25 * K }, shapes: [...now, wall], planId: null, attached: true, free: false, reach });
+    now = now.map((p) => movedShape(p, s.parts.find((m) => m.id === p.id)!, [...now, wall]));
+  }
+  assert.ok(now.every((p) => p.wallRelative?.wallId === 'w'), 'every unit still on the wall');
+  assert.deepEqual(layout(now).map((p) => Math.round(p.dy)), before.map((p) => Math.round(p.dy)));
+  assert.ok(Math.abs(centerMM(now[0]).y - centerMM(row[0]).y - 500) < 1, `moved 500 mm along, got ${centerMM(now[0]).y - centerMM(row[0]).y}`);
+});

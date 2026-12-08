@@ -203,6 +203,9 @@ export const selectionOps = {
   },
 
   'selection.rotate'(params: SelectionRotateParams): void {
+    // A part of a furniture turns the furniture (dom 8 dec, L1): the row's turn on the lid turned the lid alone.
+    const groups = new Set(getShapes().filter((s) => params.ids.includes(s.id) && s.groupId).map((s) => s.groupId));
+    if (groups.size) params = { ...params, ids: [...new Set([...params.ids, ...getShapes().filter((s) => s.groupId && groups.has(s.groupId)).map((s) => s.id)])] };
     // One object turns by the object's own rule: where it stands, never into anything (3D-ronden 8 dec).
     const only = params.ids.length === 1 ? getShapes().find((s) => s.id === params.ids[0]) : undefined;
     if (only && isUnifiedObjectShape(only) && !only.groupId) {

@@ -12,7 +12,7 @@
 - **Plan B:** visar S0 fler än ett trettiotal röda kombinationer utanför de tre frågorna är snittet fel: stanna efter
   S0, läs de röda raderna och döm om innan S1 byggs.
 
-Väntar på Carls ja.
+Carl: kör (8 dec). Byggt samma kväll: S0, S1, S2 (läget nedan).
 
 ## Vad som är fel
 
@@ -127,3 +127,21 @@ hör till [[one-placement-rule-all-views-2026-12-07]].
 - **Hur stort S1 är i planens drag av flera** (`shape.move` flyttar också väggar och rum i samma markering) är läst
   ytligt. Enheten gäller saker; väggar i samma markering får gå den gamla vägen.
 - **Det som står i eller på en sak** är inte prövat. S0 visar om det hör till enheten i dag.
+
+## Läge 8 dec natt: S0, S1 och S2 byggda, lokalt
+
+- **S0:** `tests/unit/placementLaws.test.ts`. Före bygget: 142 av 204 (51 sorter × 4 vridningar) hamnade i nästa rum
+  och hoppade 720 mm i ett steg, 105 vreds; möbeln gick isär i alla fyra vridningar. Efter: alla lagar gröna, plus en
+  lag för en rad underskåp som flyttas längs sin vägg.
+- **S2:** `trySnapObjectToWall` tar `from` (där saken står): sidan väljs därifrån, och en hand förbi väggens mitt trycker
+  saken mot väggen. `settleMove` låter väggen ta saken bara när ryggen redan vetter mot den eller saken satt på en vägg;
+  annars den fria vägen (platt mot väggytan som den står). Skivornas undantag (`acrossTheWall`, `isBoardId`) är borta.
+- **S1:** `editor/objects/settleUnit.ts`: en möbel eller flera markerade ställs som en låda (snäpp mot ytor framåt,
+  vila, aldrig in i något på vägen) och flyttas med ett steg. En del på en vägg behåller väggen när steget går längs den.
+  Inkopplat: 3D-draget, Alt-drag i 3D (kopierar hela möbeln), planens drag av möbel eller flera, piltangenterna i 3D,
+  och Rotera 90° (en del av en möbel vrider möbeln).
+- **Valet om nästa rum, ändrat mot förslaget:** saken går aldrig genom en vägg av ett drag; Cmd släpper den. Skälet:
+  3D-ronden 8 dec (a-53–a-55) dömde en soffa som hamnade i nästa rum som ett fel, och den fria grenen stoppar redan där.
+- **Inte byggt:** "Ställ ryggen mot väggen" i raden. Vägen dit i dag: Rotera 90° tills ryggen vetter mot väggen, dra
+  sedan dit. Vridhandtaget i 3D för en hel möbel finns inte (bara Rotera 90°). Hängande saker (överskåp) går den gamla
+  vägen längs sin vägg. S3 (P3–P5) kvar.

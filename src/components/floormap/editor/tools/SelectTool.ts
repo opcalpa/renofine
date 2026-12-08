@@ -16,6 +16,7 @@ import { boardFitUpdates } from '../objects/boardSnap';
 import { hasTypedSize } from '../ObjectSizeFields';
 import { onSizeLabel } from '../objects/sizeLabel';
 import { settleMove, applySettled, settleTurn, stoppedAgainstLabel } from '../objects/settleMove';
+import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../objects/settleUnit';
 import { turnedRotation } from '../../3d/utils/objectGrips';
 import { alongWallGuides, snapFreeEdge, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
@@ -58,7 +59,7 @@ type DragMode =
   | { kind: 'marquee'; start: Point }
   /** `copy`: Option/Alt was held at the press; the first move duplicates and drags the copies. */
   /** `wallFrom`: a joined wall moves only across itself; where its middle stood, for the hint (F209). */
-  | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point }
+  | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point; unit?: { lead: string; grab: Point } }
   | { kind: 'junction'; at: Point; wallIds: string[]; grab?: Point }
   /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
@@ -369,7 +370,12 @@ export class SelectTool extends BaseTool {
         return;
       }
       const wallFrom = 'copy' in copy ? null : wallDragStart(useFloorMapStore.getState().shapes, ids);
-      this.drag = { kind: 'move', start: e.world, last: e.world, ids, ...copy, ...(wallFrom ? { wallFrom } : {}) };
+      // A furniture or a selection of standing objects moves by the placement rule as one (dom 8 dec), held by the hit.
+      const picked = useFloorMapStore.getState().shapes.filter((s) => ids.includes(s.id));
+      const unit = ids.includes(hit.id) && isStandingUnit(picked)
+        ? { lead: hit.id, grab: { x: objectPlacement(hit).center.x - e.world.x, y: objectPlacement(hit).center.y - e.world.y } }
+        : undefined;
+      this.drag = { kind: 'move', start: e.world, last: e.world, ids, ...copy, ...(wallFrom ? { wallFrom } : {}), ...(unit ? { unit } : {}) };
       beginGesture('copy' in copy ? 'Kopiera' : 'Flytta');
       return;
     }
@@ -488,6 +494,11 @@ export class SelectTool extends BaseTool {
       return;
     }
 
+    if (this.drag.kind === 'move' && this.drag.unit) {
+      this.dragUnit(e, this.drag.ids, this.drag.unit);
+      return;
+    }
+
     if (this.drag.kind === 'move') {
       // Move incrementally with grid-snapped delta from the last position;
       // the whole gesture becomes ONE undo entry via the transaction in onPointerUp.
@@ -513,7 +524,15 @@ export class SelectTool extends BaseTool {
     const ids = drag.kind === 'move' ? drag.ids : [drag.id];
     const copies = execute('selection.duplicate', { ids, offset: { x: 0, y: 0 } }) ?? [];
     if (drag.kind === 'move') {
-      this.drag = { ...drag, ids: copies.length ? copies : ids, copy: undefined };
+      const now = useFloorMapStore.getState().shapes;
+      const leadShape = drag.unit ? now.find((s) => s.id === drag.unit!.lead) : undefined;
+      const lead = leadShape ? inPlaceCopy(leadShape, copies, now) : undefined;
+      this.drag = {
+        ...drag,
+        ids: copies.length ? copies : ids,
+        copy: undefined,
+        unit: drag.unit && lead ? { ...drag.unit, lead } : undefined,
+      };
       return;
     }
     // The object's own copy: the one not hosted inside another copy.
@@ -546,6 +565,29 @@ export class SelectTool extends BaseTool {
     const t = Math.max(0, Math.min(1, ((e.world.x - c.x1) * dx + (e.world.y - c.y1) * dy) / L2));
     const d = Math.hypot(e.world.x - (c.x1 + dx * t), e.world.y - (c.y1 + dy * t));
     if (d * useFloorMapStore.getState().viewState.zoom > 36) ui.setHoverWallId(null);
+  }
+
+  /** A furniture or several standing objects, by the placement rule as one box (dom 8 dec), held by the part hit. */
+  private dragUnit(e: ToolPointerEvent, ids: string[], unit: { lead: string; grab: Point }): void {
+    const store = useFloorMapStore.getState();
+    const lead = store.shapes.find((s) => s.id === unit.lead);
+    if (!lead) return;
+    const zoom = store.viewState.zoom || 1;
+    const edge = EDGE_SNAP_PX / zoom;
+    const free = e.metaOrCtrl || !store.projectSettings.objectSnapEnabled;
+    const settled = settleUnit({
+      lead,
+      members: store.shapes.filter((s) => ids.includes(s.id) && s.id !== lead.id),
+      target: { x: e.world.x + unit.grab.x, y: e.world.y + unit.grab.y },
+      shapes: store.shapes,
+      planId: store.currentPlanId,
+      attached: false,
+      free,
+      noWall: e.metaOrCtrl,
+      reach: { capture: edge, release: edge, edge, alongMm: edge / worldPerMm() },
+    });
+    applySettledUnit(settled);
+    useEditorUiStore.getState().setDraft([], settled.stoppedBy ? e.world : null, settled.stoppedBy ? stoppedAgainstLabel(settled.stoppedBy, store.shapes) : null);
   }
 
   private dragObject(e: ToolPointerEvent): void {

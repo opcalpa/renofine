@@ -646,13 +646,16 @@ Lagat lokalt (restOnTop efter väggsnäppet i 3D, enhetstest). Kvar: e2e med rik
 
 ---
 id: furniture-moves-as-one-2026-12-08
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, 3d, bugfix, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
+owner: renofine-ed [602d5f]
+claimed: 2026-12-08 23:18
 ---
 ## En egen möbel flyttas som en: draget ställer hela möbeln, inte delen man tog i
+Rör: settleMove.ts, objectModel.ts (väggfångst), useObjectDrag.ts, groupMove.ts, SelectTool.ts (drag), useScene3DKeys.ts (pilar), tests/unit/placementLaws.test.ts
 
 - **Action:** när den dragna delen hör till en möbel (groupId) eller en flermarkering: låt `settleMove` ställa hela
   enhetens låda (väggen, grannen, aldrig in i något, vila på det under) och flytta alla delar med samma steg och vridning.
@@ -672,18 +675,25 @@ updated: 2026-12-08
 
 **Dom 8 dec:** detta är S1 i `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md` (enheten). S0 (lagarna som test) byggs före.
 
+### Läge 2026-12-08 natt (renofine-ed): byggt lokalt, väntar på Carls prov
+`settleUnit.ts` ställer möbeln eller markeringen som en låda; 3D-drag, Alt-drag, planens drag, pilar och Rotera 90° går
+genom den. Lagarna gröna (`placementLaws.test.ts`). Kvar: Carls prov, blind granskning, vridhandtaget för en hel möbel.
+
 Hör till [[one-placement-rule-all-views-2026-12-07]] (P1: en regel för alla vyer; en möbel är också en sak). Kopian som gick
 med i originalets möbel lagades 8 dec (`regroupCopies`, Duplicera och Klistra in).
 
 ---
 id: wall-snap-turns-and-crosses-wall-2026-12-08
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, 3d, bugfix, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
+owner: renofine-ed [602d5f]
+claimed: 2026-12-08 23:18
 ---
 ## Väggsnäppet vrider saken och tar den igenom väggen till nästa rum
+Rör: samma som furniture-moves-as-one
 
 - **Action:** låt väggsnäppet behålla sakens vridning (eller välja den sida som redan vetter mot väggen) och aldrig byta
   sida på väggen under ett drag.
@@ -699,6 +709,10 @@ updated: 2026-12-08
 - **Plan B:** fråga i raden vid draget ("Vänd mot väggen?") i stället för att vrida av sig självt.
 
 **Dom 8 dec:** detta är S2 i `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md` (läget och ursprunget). Lagas inte för sig: S0 och S1 först.
+
+### Läge 2026-12-08 natt (renofine-ed): byggt lokalt, väntar på Carls prov
+Väggen tar saken bara när ryggen redan vetter mot den (eller den satt på en vägg); sidan väljs ur där saken står, aldrig
+genom väggen utan Cmd. Kvar: Carls prov, blind granskning, "Ställ ryggen mot väggen" i raden.
 
 Samma familj som [[furniture-moves-as-one-2026-12-08]]: placeringsregeln gissar ur handens punkt i stället för ur
 sakens läge och avsikt. Hör till [[one-placement-rule-all-views-2026-12-07]].
