@@ -319,6 +319,10 @@ Underlag: `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/Ritninga
   importens fråga på [[import-fronts-are-not-carcasses-2026-12-07]].
 - Väntar på: `import-units-on-legs-carry-worktop-2026-12-07` (annars kommer bänkskivan inte med) och Carls ja
   (ändrar hans riktiga ritning; säkerhetskopia finns i `Renovering/Ritningar/backup-ritning-2026-12-07/`).
+- **Carl 8 dec sent: ja, rita om köket så att det matchar skåpen.** Överskåpet längst till höger (vänster om kylen) är
+  en 40-stomme med en 40-lucka (bekräftar fotots läsning). Överskåpen: 80 · 60 (fläkt) · 80 · 80 · 40, var och en 80 hög
+  med en 40 hög ovanpå, samma bredd; 80-stommar har två 40-luckor, fläktskåpet en 60-lucka. Görs FÖRE Carls prov B
+  (hans kök), med ny säkerhetskopia först.
 
 ---
 id: toolbar-search-everything-2026-12-07
@@ -478,6 +482,11 @@ Carl: kör (8 dec), "enhetligt med mina el-planer, bygg inte dubbelt". Byggt på
 Test: `tests/unit/circuits.test.ts` (4), e2e `planner-electrical-panel`. Kvar: Carls prov med hallens och studions
 elskåp (foton i `Renovering/Elskåp/`); elritningen att stämma av mot saknas än; grupper för saker som bara finns i listan
 (utan ritning) är inte byggt.
+
+### Carl 8 dec sent: två centraler
+Carl: "rummen ska heta Hall och Studio, räcker så?" Ja: bygg att gruppen skrivs med rummets namn där centralen står
+("Hall 1", "Studio 1") i teckenförklaringen, Mängder och sakens rad Grupp, bara när planen har fler än en central.
+Står centralen utanför ett rum: "Central 2". Inget nytt fält att fylla i.
 
 ### Prov 2026-12-08 kväll: eget prov med mus i riktig Chrome och blind granskare (headless, engelska)
 Båda gick hela vägen: Sök, ställa ut centralen, grupper, Koppla saker, uttagets Grupp, teckenförklaringen, Mängder.
