@@ -13,6 +13,64 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: 3d-round-verdict-2026-12-08
+status: todo
+priority: P1
+tags: [floorplanner, 3d, ux-rond, pelare-smart, pelare-visuell, pelare-basal]
+created: 2026-12-08
+updated: 2026-12-08
+---
+## 3D-ronden 8 dec: raden vid klicket, skivan mot väggen, aldrig in i något, köket i 3D, vyn som står still
+
+**Action:** bygga rondens fem domar i ordning, D1 först. **Goal:** en nybörjare byter färg på en soffa i 3D utan
+högerklick, och en hyllsida står vinkelrätt mot väggen på första försöket (i dag: ~10 s tvekan resp. 8 min, sju försök).
+**Evidence:** sedd av tre testare med riktig mus, 234 bilder; orsakerna märkta mätt/hypotes nedan. **Measure:**
+kontrollkörning av samma uppdrag A och B: noll högerklick för färgen, högst ett rättat mått för sidan. **Plan B:**
+står tiderna kvar efter D1–D3 ritas snickrandet om som förslag på canvasen i stället för fler lagningar.
+
+Väntar på Carls svar per dom (`alla ja` / `ja utom …`). Underlag: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-08-ux-rond-3d/`
+(rapport-a/b/c.md, ux-rond.html). Ett kort för hela domen, för att kön har 217 todo; varje dom säger vilket kort den hör till.
+
+- **D1 (P1) Raden vid klicket i 3D.** Syntes: a-34, b-24, c-65 (ingen rad), a-38 (färgen bara bakom högerklick).
+  Orsak (mätt): `FloatingSelectionToolbar` ritas inte i 3D; `ObjectMenu3D` öppnas bara ur högerklick
+  (`ThreeDFloorPlan.tsx` setMenu). Ändring: samma rad som planen ovanför det markerade, med ⋯ som öppnar samma meny.
+  Hör till `view-parity-plan-wall-3d-2026-11-30`. Done: e2e klickar en soffa i 3D och byter kulör utan högerklick.
+  End user: klickar du på en sak i 3D ser du direkt vad du kan göra med den.
+- **D2 (P1) Skivan mot väggen.** Syntes: b-30, b-35 till b-39, b-17. Orsak (mätt): vridning anropar `object.moveTo`
+  direkt (`useObjectTurn.ts`, R, Rotera 90°); en ny Skiva är `custom_box` 600 × 750 × 600. Hypotes: väggsnäppet
+  sätter alltid väggens vridning (mät i `trySnapObjectToWall` före ändring). Ändring: vridning genom `settleMove`
+  (en sak mot väggen vrids kring kanten mot väggen); drag mot vägg behåller vridningen för en skiva på kant;
+  avståndsfälten säger vad de mäter mot; ny Skiva 600 × 300 × 19 liggande. Hör till
+  `build-in-3d-lift-and-boards-2026-11-30`. Done: e2e ställer en sida 2 100 × 300 × 19 med kortändan mot väggen med
+  ett Rotera och ett drag, aldrig inne i väggen. End user: en hyllsida ställer sig mot väggen åt det håll du vred den.
+- **D3 (P1) Aldrig in i något gäller alla grepp.** Syntes: a-48/a-49 (soffa i bord), a-53 till a-55 (genom väggen),
+  b-76 (⌥K genom väggen), a-46 (188°). Orsak (mätt): `keepClearAt` prövar bara målrutan, inte vägen
+  (`settleMove.ts`), och vridgreppet går förbi regeln; `turnedRotation` snäpper bara inom 3° från var 45:e.
+  Ändring: vridning och Kant i kant genom placeringsregeln; draget stannar vid första väggen på vägen; vridknappen i
+  15°-steg, Cmd fritt. Hör till `one-placement-rule-all-views-2026-12-07`. Done: enhetstest drar en soffa 3 m
+  förbi en vägg och den står kvar innanför; e2e vrider en soffa intill ett bord utan överlapp.
+  End user: en möbel du drar eller vrider hamnar aldrig i en annan eller utanför rummet.
+- **D4 (P2) Köket och utseendet i 3D.** Syntes: c-80, c-92, c-50, c-19. Orsak (mätt): `frontTexture.ts` målar
+  väggvyns prims med kodtexten; `spis` är tagg bara på öppen spis. Diskhon: känd (kökskortets fynd 7 dec, K6).
+  Lagas direkt: bokstäverna ur 3D, hon sänkt i skivan med blandare, hällens zoner, kylens front, sökordet spis.
+  Förslag först (ny uppbyggnad av utseendet, canvasen): samma kök i tre utseenden inom ritspråket (i dag ·
+  materialton och kontaktskugga · dessutom tyngre ytterkontur). Ingen fotoreal (13 okt). Hör till `kitchen-parity-2026-12-03`.
+  End user: köket ser ut som ett kök i 3D, och trä ser ut som trä.
+- **D5 (P2) Vyn står still.** Syntes: c-26, c-52, c-71, b-42, b-33. Orsak (mätt): dubbelklick centrerar även på tomt
+  rutnät. Hypoteser (mät först): zoomsteget, att 3D monteras om vid varje byte och tappar kameran, att verktyget
+  inte återgår till Markera. Ändring: centrera bara på det som finns, mindre steg, minns vinkeln under besöket,
+  Markera efter bytet, kameran stannar vid väggens insida. End user: du tappar inte bort huset och kommer tillbaka dit du stod.
+- **D6 (P3) Småskav.** Kopian av en möbel blir egen möbel och landar kant i kant (b-79; orsaken hypotes); "Gör till en
+  möbel" svarar i raden (b-70); andra "Hyllplan mellan" delar luckan i tre i stället för att lägga ett plan på
+  samma höjd (b-54); `4000,3000` läses som två mått (b-06); markeringen står kvar på saken efter menyval (a-59);
+  Cmd+A i 3D (b-65); mattan i 3D (a-52). Menyn som klipps (b-46, a-57): finns på `menu-fits-screen-and-rail-icons-2026-12-06`.
+
+**Fungerade bra (behålls):** "Hyllplan mellan" ger exakt bredd utan siffra, Cmd+D repeterar steget, kaplistan och
+"Rita möbeln för sig" stämmer, "Stannar mot …" under drag, badrummets objekt och soffa/bord/stolar känns igen.
+**Föll vid prövning:** "drag från biblioteket hänger" (alla tre): testdrivarens inbyggda dra-och-släpp, e2e
+planner-palette-drop är grön; Carl provar med mus. "Tomt under diskhon" (c-80): testaren ställde hon utan skåp.
+
+---
 id: import-units-on-legs-carry-worktop-2026-12-07
 status: todo
 priority: P1
