@@ -246,7 +246,7 @@ supabase/
   grannen, aldrig in i något, vila på det som står under, och raden säger vad saken stannade mot. En vy anropar aldrig
   snäpp- eller krockreglerna själv. En rad underskåp har en bänkskiva, och en lös skiva som vilar på raden får valet
   "Gör till radens bänkskiva" i raden vid klicket. Underlag: `docs/beslut-fable-2026-12-07-en-placeringsregel.md`.
-- **Bostaden har inga egna inställningar (omdömesmodellen 2026-12-08, väntar på Carls ja).** Det som gäller hela
+- **Bostaden har inga egna inställningar (omdömesmodellen 2026-12-08, Carl: kör).** Det som gäller hela
   bostaden är det rummen har gemensamt: ett val i ett rum följs av frågan "Samma i 5 andra rum? Ja · Välj…", som
   skriver rummens egna värden i ett steg. Rumstypen avgör vilka rum som står utanför frågan (våtrum för golvlist),
   och ett rum utan val får bostadens vanligaste som förslag, aldrig av sig självt. Golvlist, foder och taklinje hör
