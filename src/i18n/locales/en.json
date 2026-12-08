@@ -3172,7 +3172,9 @@
       "shapesHint": "Sketches of your own that are not walls: a line, a rectangle or a circle.",
       "importHint": "A PDF or picture of the plan. It goes underneath, so you can trace it or read its walls in.",
       "takesYouToPlan": "Switches to the plan, where this is drawn from above.",
-      "shapesWord": "Shapes"
+      "shapesWord": "Shapes",
+      "search": "Search",
+      "searchHint": "Type what you want to draw: tools, doors and windows, things and shapes."
     },
     "hoverInfo": {
       "wall": "Wall",
@@ -6814,7 +6816,11 @@
       "lighting": "Lighting",
       "custom": "Built on site",
       "structure": "Building parts"
-    }
+    },
+    "searchAll": "What do you want to draw?",
+    "searchTry": "Try:",
+    "searchAllHint": "Finds tools, doors and windows, things to place and shapes. Click = do it.",
+    "searchAllNone": "Nothing is called that. Type what the thing is for, like \"heating\" or \"storage\"."
   },
   "objects": {
     "electrical": {
@@ -11638,7 +11644,13 @@
     "glassWallHow": "Draw the wall, select it and choose Details → Kind: Glass wall.",
     "dimensionChainHow": "The dimension chain shows for the selected wall.",
     "wallViewHow": "Select a wall or a room first, and the wall view opens from there.",
-    "floorHow": "Select a room, and its Details open with floor and skirting."
+    "floorHow": "Select a room, and its Details open with floor and skirting.",
+    "line": "Line",
+    "rectangle": "Rectangle",
+    "circle": "Circle",
+    "shapeHint": "A sketch of your own that is not a wall. Click start and end.",
+    "import": "Add a drawing or a photo",
+    "importHint": "Drawings, photos of rooms, receipts. You see what happens before anything is added."
   },
   "phase": {
     "toolbarDemolish": "Torn out",

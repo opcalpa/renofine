@@ -117,7 +117,15 @@ interface ObjectLibraryPanelProps {
   onFeature?: () => void;
   /** A last shelf after the catalog's, given the search (the planner's Egna mallar). */
   lastShelf?: (query: string) => React.ReactNode;
+  /**
+   * Sök in the rail (BACKLOG toolbar-search-everything): the same index as the palette, asked "what do you want to
+   * draw?". Functions (tools, openings, forms) stand above the objects, and an empty field offers words to try
+   * instead of the shelves.
+   */
+  searchAll?: boolean;
 }
+
+const SEARCH_TRIES = ['element', 'skjutdörr', 'nisch', 'lådskåp'];
 
 /**
  * Render SVG preview of object symbol
@@ -175,6 +183,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   autoFocusSearch,
   onFeature,
   lastShelf,
+  searchAll,
 }) => {
   const { t } = useTranslation();
   const { isProfessional } = useIsProfessional();
@@ -223,7 +232,8 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder={t('objectLibrary.search', 'Sök objekt...')}
+            placeholder={searchAll ? t('objectLibrary.searchAll', 'Vad vill du rita?') : t('objectLibrary.search', 'Sök objekt...')}
+            data-testid={searchAll ? 'search-all-input' : undefined}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9"
@@ -235,7 +245,28 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
       {/* Categories and objects */}
       <ScrollArea className="flex-1">
         <div className="p-2">
-          {filteredCategories.map(category => (
+          {searchAll && !isSearching && (
+            <div className="flex flex-wrap items-center gap-1.5 px-2 py-1" data-testid="search-all-tries">
+              <span className="text-xs text-muted-foreground">{t('objectLibrary.searchTry', 'Prova:')}</span>
+              {SEARCH_TRIES.map((word) => (
+                <button
+                  key={word}
+                  type="button"
+                  onClick={() => setSearchQuery(word)}
+                  className="h-6 rounded-full border px-2.5 text-xs hover:bg-muted/50"
+                >
+                  {word}
+                </button>
+              ))}
+              <p className="w-full pt-2 text-xs text-muted-foreground">
+                {t('objectLibrary.searchAllHint', 'Hittar verktyg, dörrar och fönster, saker att ställa ut och former. Klicka = gör det.')}
+              </p>
+            </div>
+          )}
+
+          {searchAll && onFeature && isSearching && <FeatureSearchResults query={searchQuery} onDone={onFeature} first limit={6} />}
+
+          {(!searchAll || isSearching) && filteredCategories.map(category => (
             <div key={category.id} className="mb-2">
               {/* Category header */}
               <button
@@ -306,11 +337,15 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
           {lastShelf?.(searchQuery)}
 
           {/* Functions after the objects: an object that matches stays where the hand expects it. */}
-          {onFeature && isSearching && <FeatureSearchResults query={searchQuery} onDone={onFeature} />}
+          {!searchAll && onFeature && isSearching && <FeatureSearchResults query={searchQuery} onDone={onFeature} />}
 
-          {filteredCategories.length === 0 && !(onFeature && findFeatures(searchQuery).length) && (
-            <div className="text-center py-8 text-muted-foreground">
-              <p>{t('objectLibrary.noResults', 'Inga objekt hittades')}</p>
+          {isSearching && filteredCategories.length === 0 && !(onFeature && findFeatures(searchQuery).length) && (
+            <div className="text-center py-8 text-muted-foreground" data-testid="search-no-results">
+              <p>
+                {searchAll
+                  ? t('objectLibrary.searchAllNone', 'Inget heter så. Skriv vad saken är till för, till exempel "värme" eller "förvaring".')
+                  : t('objectLibrary.noResults', 'Inga objekt hittades')}
+              </p>
             </div>
           )}
 

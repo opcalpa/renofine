@@ -22,6 +22,7 @@ import {
   MousePointer2,
   Redo2,
   Ruler,
+  Search,
   Shapes,
   Square,
   Type,
@@ -191,6 +192,20 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
   const [shapesOpen, setShapesOpen] = useState(false);
   const [objectsOpen, setObjectsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  // ⌘K in the planner opens Sök (what to draw), not the app's project search: the planner is where the hand is.
+  // Capture on window runs before GlobalSearch's listener, and stopping here keeps it from opening too.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k' || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setSearchOpen(true);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
 
   // O on the plan (or the wall view's chain button with no units) opens the object palette. A rail that
   // appears later (another view) does not open it for a request made before it was there.
@@ -236,6 +251,42 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
       className="absolute left-[calc(var(--rf-dock-w,0px)+var(--rf-left-w,0px)+0.75rem)] top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-0.5 rounded-xl border bg-white p-1 shadow-lg"
       data-testid="editor-v2-toolbar"
     >
+      {/* Sök: everything the rail can make, by the name one uses oneself (BACKLOG toolbar-search-everything). */}
+      <Popover open={searchOpen} onOpenChange={setSearchOpen}>
+        <RailTip label={t('floormap.tools.search', 'Sök')} shortcut={`${MOD}K`} hint={t('floormap.tools.searchHint', 'Skriv vad du vill rita: verktyg, dörrar och fönster, saker och former.')}>
+          <TooltipTrigger asChild onFocus={noFocusTip}>
+            <PopoverTrigger asChild>
+              <RailIcon testId="tool-search" word={t('floormap.tools.search', 'Sök')} active={searchOpen} aria-label={`${t('floormap.tools.search', 'Sök')} (${MOD}K)`}>
+                <Search className="h-5 w-5" />
+              </RailIcon>
+            </PopoverTrigger>
+          </TooltipTrigger>
+        </RailTip>
+        <PopoverContent
+          side="right"
+          align="start"
+          className={cn('ml-2 flex h-96 w-80 flex-col p-0 transition-opacity', paletteDragging && 'palette-dragging pointer-events-none opacity-30', here?.popoverClassName)}
+          data-testid="search-all"
+        >
+          <div className="min-h-0 flex-1">
+            <ObjectLibraryPanel
+              searchAll
+              onSelectObject={(def) => {
+                if (here) here.objects.onPick(def);
+                else setPendingObjectId(def.id);
+                setSearchOpen(false);
+              }}
+              selectedObjectId={here ? here.objects.selectedId : pendingObjectId || undefined}
+              viewMode={here ? here.objects.viewMode : 'floorplan'}
+              autoFocusSearch
+              onFeature={here ? undefined : () => setSearchOpen(false)}
+            />
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      <div className="my-0.5 h-px w-8 bg-gray-200" />
+
       <RailButton
         active={here ? here.selectActive : activeTool === 'select'}
         label={t('floormap.tools.select', 'Välj')}
@@ -445,22 +496,23 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
 
       <div className="my-0.5 h-px w-10 bg-gray-200" />
 
-      <RailButton
-        label={t('floormap.undo', 'Ångra')}
-        shortcut={`${MOD}Z`}
-        onClick={() => undo()}
-        testId="tool-undo"
-      >
-        <Undo2 className={cn('h-5 w-5', !canUndo && 'opacity-30')} />
-      </RailButton>
-      <RailButton
-        label={t('floormap.redo', 'Gör om')}
-        shortcut={`${MOD}⇧Z`}
-        onClick={() => redo()}
-        testId="tool-redo"
-      >
-        <Redo2 className={cn('h-5 w-5', !canRedo && 'opacity-30')} />
-      </RailButton>
+      {/* Ångra and Gör om side by side: the rail got Sök and must still fit a screen 720 px high. */}
+      <div className="flex gap-0.5">
+        <RailTip label={t('floormap.undo', 'Ångra')} shortcut={`${MOD}Z`}>
+          <TooltipTrigger asChild onFocus={noFocusTip}>
+            <RailIcon className="h-9 w-[26px]" testId="tool-undo" onClick={() => undo()} aria-label={`${t('floormap.undo', 'Ångra')} (${MOD}Z)`}>
+              <Undo2 className={cn('h-4 w-4', !canUndo && 'opacity-30')} />
+            </RailIcon>
+          </TooltipTrigger>
+        </RailTip>
+        <RailTip label={t('floormap.redo', 'Gör om')} shortcut={`${MOD}⇧Z`}>
+          <TooltipTrigger asChild onFocus={noFocusTip}>
+            <RailIcon className="h-9 w-[26px]" testId="tool-redo" onClick={() => redo()} aria-label={`${t('floormap.redo', 'Gör om')} (${MOD}⇧Z)`}>
+              <Redo2 className={cn('h-4 w-4', !canRedo && 'opacity-30')} />
+            </RailIcon>
+          </TooltipTrigger>
+        </RailTip>
+      </div>
 
       {!here && <DrawingImport projectId={projectId} open={importOpen} onOpenChange={setImportOpen} viewCenter={viewCenter} />}
     </div>

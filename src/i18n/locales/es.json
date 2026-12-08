@@ -1784,7 +1784,9 @@
       "underlay": "Capa base e importación",
       "niche": "Hornacina",
       "takesYouToPlan": "Cambia al plano, donde se dibuja desde arriba.",
-      "shapesWord": "Formas"
+      "shapesWord": "Formas",
+      "search": "Buscar",
+      "searchHint": "Escribe lo que quieres dibujar: herramientas, puertas y ventanas, objetos y formas."
     },
     "hoverInfo": {
       "wall": "Pared",
@@ -6470,7 +6472,11 @@
       "lighting": "Iluminación",
       "custom": "Hecho a medida",
       "structure": "Elementos constructivos"
-    }
+    },
+    "searchAll": "¿Qué quieres dibujar?",
+    "searchTry": "Prueba:",
+    "searchAllHint": "Encuentra herramientas, puertas y ventanas, objetos para colocar y formas. Clic = hacerlo.",
+    "searchAllNone": "Nada se llama así. Escribe para qué sirve, por ejemplo \"calefacción\" o \"almacenaje\"."
   },
   "objects": {
     "electrical": {
@@ -9825,5 +9831,13 @@
     "hint": "El pintor baja el color del techo un poco por la pared, para que la unión sea una línea recta. No cambia la pintura necesaria.",
     "same": "¿La misma línea de techo en {{count}} habitaciones más?",
     "onWall": "Color del techo {{mm}} mm abajo"
+  },
+  "featureSearch": {
+    "line": "Línea",
+    "rectangle": "Rectángulo",
+    "circle": "Círculo",
+    "shapeHint": "Un boceto propio que no es una pared. Haz clic en inicio y fin.",
+    "import": "Añadir un plano o una foto",
+    "importHint": "Planos, fotos de habitaciones, recibos. Ves lo que pasa antes de añadir nada."
   }
 }

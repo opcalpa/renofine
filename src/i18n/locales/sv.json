@@ -2511,7 +2511,9 @@
       "shapesHint": "Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.",
       "importHint": "En PDF eller bild av planen. Den läggs under, så du kan rita av den eller läsa in väggarna.",
       "takesYouToPlan": "Byter till planen, där det ritas uppifrån.",
-      "shapesWord": "Former"
+      "shapesWord": "Former",
+      "search": "Sök",
+      "searchHint": "Skriv vad du vill rita: verktyg, dörrar och fönster, saker och former."
     },
     "hoverInfo": {
       "wall": "Vägg",
@@ -6814,7 +6816,11 @@
       "lighting": "Belysning",
       "custom": "Platsbyggt",
       "structure": "Byggdelar"
-    }
+    },
+    "searchAll": "Vad vill du rita?",
+    "searchTry": "Prova:",
+    "searchAllHint": "Hittar verktyg, dörrar och fönster, saker att ställa ut och former. Klicka = gör det.",
+    "searchAllNone": "Inget heter så. Skriv vad saken är till för, till exempel \"värme\" eller \"förvaring\"."
   },
   "objects": {
     "electrical": {
@@ -11638,7 +11644,13 @@
     "glassWallHow": "Rita väggen, markera den och välj Detaljer → Sort: Glasvägg.",
     "dimensionChainHow": "Måttkedjan visas för den vägg som är markerad.",
     "wallViewHow": "Markera en vägg eller ett rum först, så öppnas väggvyn därifrån.",
-    "floorHow": "Markera ett rum, så öppnas dess Detaljer med golv och golvlist."
+    "floorHow": "Markera ett rum, så öppnas dess Detaljer med golv och golvlist.",
+    "line": "Linje",
+    "rectangle": "Rektangel",
+    "circle": "Cirkel",
+    "shapeHint": "En egen skiss som inte är en vägg. Klicka start och slut.",
+    "import": "Lägg in en ritning eller ett foto",
+    "importHint": "Ritningar, foton av rum, kvitton. Du ser vad som händer innan något läggs in."
   },
   "phase": {
     "toolbarDemolish": "Rivs",

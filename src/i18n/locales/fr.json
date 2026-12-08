@@ -1784,7 +1784,9 @@
       "underlay": "Calque de base & import",
       "niche": "Niche",
       "takesYouToPlan": "Passe au plan, où l’on dessine vu de dessus.",
-      "shapesWord": "Formes"
+      "shapesWord": "Formes",
+      "search": "Rechercher",
+      "searchHint": "Écrivez ce que vous voulez dessiner : outils, portes et fenêtres, objets et formes."
     },
     "hoverInfo": {
       "wall": "Mur",
@@ -6470,7 +6472,11 @@
       "lighting": "Éclairage",
       "custom": "Fait sur mesure",
       "structure": "Éléments de construction"
-    }
+    },
+    "searchAll": "Que voulez-vous dessiner ?",
+    "searchTry": "Essayez :",
+    "searchAllHint": "Trouve outils, portes et fenêtres, objets à placer et formes. Clic = le faire.",
+    "searchAllNone": "Rien ne porte ce nom. Écrivez à quoi sert la chose, par ex. \"chauffage\" ou \"rangement\"."
   },
   "objects": {
     "electrical": {
@@ -9825,5 +9831,13 @@
     "hint": "Le peintre descend la couleur du plafond un peu sur le mur, pour une jonction bien droite. Ne change pas la quantité de peinture.",
     "same": "Même ligne de plafond dans {{count}} autres pièces ?",
     "onWall": "Couleur du plafond {{mm}} mm sur le mur"
+  },
+  "featureSearch": {
+    "line": "Ligne",
+    "rectangle": "Rectangle",
+    "circle": "Cercle",
+    "shapeHint": "Un croquis à vous qui n'est pas un mur. Cliquez début et fin.",
+    "import": "Ajouter un plan ou une photo",
+    "importHint": "Plans, photos de pièces, reçus. Vous voyez ce qui se passe avant tout ajout."
   }
 }

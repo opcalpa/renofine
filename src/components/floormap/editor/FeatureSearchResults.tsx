@@ -16,10 +16,12 @@ import { mmToWorld } from './core/units';
 import { resolveSceneObject } from '../3d/utils/sceneObjects';
 import { sceneWorktops } from '../3d/utils/sceneWorktops';
 import { findRoomForWall } from './FloatingSelectionToolbar';
+import { useViewJump } from './viewJump';
 
 const TOOLS: Partial<Record<FeatureId, Tool>> = {
   measure: 'measure', door: 'door_line', window: 'window_line', sliding: 'sliding_door_line',
   passage: 'opening_line', niche: 'niche_line', wall: 'wall', room: 'room', text: 'text', calibrate: 'calibrate',
+  line: 'line', rectangle: 'rectangle', circle: 'circle',
 };
 
 const onPlan = () => {
@@ -133,6 +135,10 @@ function runFeature(id: FeatureId): void {
     case 'takeoff':
       ui.setPlanTakeoffOpen(true);
       return;
+    case 'import':
+      // The plan's rail opens Lägg in on the next request (EditorToolbar).
+      useViewJump.setState((s) => ({ importRequest: s.importRequest + 1 }));
+      return;
     case 'floor': {
       const room = selectedOne('room');
       if (room) ui.setRoomPanelId(room.id);
@@ -142,12 +148,13 @@ function runFeature(id: FeatureId): void {
   }
 }
 
-export function FeatureSearchResults({ query, onDone }: { query: string; onDone?: () => void }) {
+/** `first`: the rows stand above the objects (Sök), so no rule above them. */
+export function FeatureSearchResults({ query, onDone, first, limit }: { query: string; onDone?: () => void; first?: boolean; limit?: number }) {
   const { t } = useTranslation();
-  const hits = findFeatures(query);
+  const hits = findFeatures(query, limit);
   if (!hits.length) return null;
   return (
-    <div className="mt-2 border-t pt-2" data-testid="feature-search-results">
+    <div className={first ? 'mb-2 border-b pb-2' : 'mt-2 border-t pt-2'} data-testid="feature-search-results">
       <p className="px-2 pb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
         {t('featureSearch.title', 'Funktioner')}
       </p>

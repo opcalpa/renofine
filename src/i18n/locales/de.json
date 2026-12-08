@@ -1784,7 +1784,9 @@
       "underlay": "Basisebene & Import",
       "niche": "Nische",
       "takesYouToPlan": "Wechselt zum Grundriss, wo von oben gezeichnet wird.",
-      "shapesWord": "Formen"
+      "shapesWord": "Formen",
+      "search": "Suchen",
+      "searchHint": "Schreiben Sie, was Sie zeichnen möchten: Werkzeuge, Türen und Fenster, Dinge und Formen."
     },
     "hoverInfo": {
       "wall": "Wand",
@@ -6470,7 +6472,11 @@
       "lighting": "Beleuchtung",
       "custom": "Vor Ort gebaut",
       "structure": "Bauteile"
-    }
+    },
+    "searchAll": "Was möchten Sie zeichnen?",
+    "searchTry": "Probieren:",
+    "searchAllHint": "Findet Werkzeuge, Türen und Fenster, Dinge zum Platzieren und Formen. Klick = ausführen.",
+    "searchAllNone": "Nichts heißt so. Schreiben Sie, wofür die Sache ist, z. B. \"Wärme\" oder \"Stauraum\"."
   },
   "objects": {
     "electrical": {
@@ -9825,5 +9831,13 @@
     "hint": "Der Maler zieht die Deckenfarbe ein Stück an der Wand herunter, damit die Kante gerade wird. Ändert den Farbverbrauch nicht.",
     "same": "Dieselbe Deckenlinie in {{count}} anderen Räumen?",
     "onWall": "Deckenfarbe {{mm}} mm herunter"
+  },
+  "featureSearch": {
+    "line": "Linie",
+    "rectangle": "Rechteck",
+    "circle": "Kreis",
+    "shapeHint": "Eine eigene Skizze, die keine Wand ist. Start und Ende klicken.",
+    "import": "Zeichnung oder Foto hinzufügen",
+    "importHint": "Zeichnungen, Raumfotos, Belege. Sie sehen, was passiert, bevor etwas hinzugefügt wird."
   }
 }

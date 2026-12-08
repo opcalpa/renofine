@@ -9,7 +9,8 @@
 export type FeatureId =
   | 'worktop' | 'plinth' | 'glassWall' | 'dimensionChain' | 'cabinetChain' | 'measure'
   | 'door' | 'window' | 'sliding' | 'passage' | 'niche'
-  | 'wall' | 'room' | 'text' | 'wallView' | 'view3d' | 'shortcuts' | 'calibrate' | 'floor' | 'takeoff';
+  | 'wall' | 'room' | 'text' | 'wallView' | 'view3d' | 'shortcuts' | 'calibrate' | 'floor' | 'takeoff'
+  | 'line' | 'rectangle' | 'circle' | 'import';
 
 export interface FeatureEntry {
   id: FeatureId;
@@ -41,6 +42,10 @@ export const FEATURES: FeatureEntry[] = [
   { id: 'shortcuts', words: ['kortkommando', 'kortkommandon', 'tangent', 'snabbtangent', 'shortcut', 'keys'], labelKey: 'featureSearch.shortcuts', label: 'Kortkommandon (?)', hintKey: 'featureSearch.shortcutsHint', hint: 'Alla tangenter planeraren lyssnar på.' },
   { id: 'calibrate', words: ['kalibrera', 'skala', 'skala om', 'fel skala', 'för litet', 'för stort', 'scale', 'rescale', 'wrong scale', 'calibrate'], labelKey: 'featureSearch.calibrate', label: 'Sätt skalan (K)', hintKey: 'featureSearch.calibrateHint', hint: 'Klicka två punkter (på en ritning eller två hörn du ritat) och skriv det riktiga måttet. Även när hela planen blev ritad i fel skala.' },
   { id: 'takeoff', words: ['mängder', 'mängd', 'mängdning', 'mängdavtagning', 'kvadratmeter', 'löpmeter', 'antal', 'offert', 'materiallista', 'takeoff', 'quantities', 'bill of quantities'], labelKey: 'featureSearch.takeoff', label: 'Mängder för hela planen', hintKey: 'featureSearch.takeoffHint', hint: 'Golv, vägg, list och antal per sort i alla rum. Klicka = öppna, med en knapp som kopierar allt.' },
+  { id: 'line', words: ['linje', 'streck', 'hjälplinje', 'line'], labelKey: 'featureSearch.line', label: 'Linje', hintKey: 'featureSearch.shapeHint', hint: 'En egen skiss som inte är en vägg. Klicka start och slut.' },
+  { id: 'rectangle', words: ['rektangel', 'ruta', 'fyrkant', 'kvadrat', 'rectangle', 'box'], labelKey: 'featureSearch.rectangle', label: 'Rektangel', hintKey: 'featureSearch.shapeHint', hint: 'En egen skiss som inte är en vägg. Klicka start och slut.' },
+  { id: 'circle', words: ['cirkel', 'ring', 'rund form', 'circle'], labelKey: 'featureSearch.circle', label: 'Cirkel', hintKey: 'featureSearch.shapeHint', hint: 'En egen skiss som inte är en vägg. Klicka start och slut.' },
+  { id: 'import', words: ['lägg in', 'importera', 'ritning', 'planritning', 'pdf', 'bild', 'foto', 'kvitto', 'import', 'upload', 'drawing'], labelKey: 'featureSearch.import', label: 'Lägg in en ritning eller ett foto', hintKey: 'featureSearch.importHint', hint: 'Ritningar, foton av rum, kvitton. Du ser vad som händer innan något läggs in.' },
   { id: 'floor', words: ['golv', 'golvlist', 'parkett', 'klinker', 'floor', 'skirting'], labelKey: 'featureSearch.floor', label: 'Golv och golvlist', hintKey: 'featureSearch.floorHint', hint: 'Per rum. Klicka = Golvdetaljer för markerat rum.' },
 ];
 
