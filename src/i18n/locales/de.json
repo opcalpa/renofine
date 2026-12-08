@@ -5049,7 +5049,25 @@
     "antique": "Antik",
     "classic": "Klassisch",
     "minimalist": "Minimalistisch",
-    "modern": "Modern"
+    "modern": "Modern",
+    "row": "Zarge und Bekleidung",
+    "foder": "Bekleidung",
+    "width": "Bekleidung, mm",
+    "none": "Keine Bekleidung",
+    "noneShort": "Keine",
+    "innerNone": "Ohne Zarge, das Glas sitzt in der Wand",
+    "what": "Die Zarge ist der Rahmen im Wandloch, an jeder Tür. Die Bekleidung ist die Leiste um die Öffnung auf der Wandfläche.",
+    "kindLabel": "Art",
+    "otherSide": "Andere Seite",
+    "otherSideTo": "Andere Seite, zu {{room}}",
+    "sameAsHere": "Wie hier",
+    "same": "Gleich",
+    "otherSideHint": "Standard ist dieselbe Bekleidung auf beiden Seiten. Wählen Sie nur etwas anderes, wenn diese Seite abweicht.",
+    "buy": "Zu kaufen",
+    "kind": {
+      "smooth": "glatt",
+      "profiled": "profiliert"
+    }
   },
   "welcome": {
     "chooseLanguage": "Wähle deine Sprache",
@@ -9371,7 +9389,8 @@
     "railing": "Geländer",
     "railingShort": "Geländer",
     "drawers": "Schubladen in den Schränken",
-    "spots": "Spots auf Schienen"
+    "spots": "Spots auf Schienen",
+    "trim": "Bekleidung"
   },
   "openingDetails": {
     "niche": "Nische",
@@ -9756,10 +9775,18 @@
   "planTakeoff": {
     "skirtingUnchosen": "Räume ohne gewählte Sockelleiste",
     "rooms_one": "{{count}} Raum",
-    "rooms_other": "{{count}} Räume"
+    "rooms_other": "{{count}} Räume",
+    "openings_other": "{{count}} Öffnungen",
+    "openings_one": "{{count}} Öffnung"
   },
   "skirtingDetails": {
     "whiteShort": "weiß",
     "onLabelMany": "Sockelleiste in den Räumen"
+  },
+  "trimOffer": {
+    "doors": "Dieselbe Bekleidung an {{count}} anderen Türen?",
+    "windows": "Dieselbe Bekleidung an {{count}} anderen Fenstern?",
+    "door": "Tür {{n}}",
+    "window": "Fenster {{n}}"
   }
 }

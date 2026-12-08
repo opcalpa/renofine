@@ -5742,7 +5742,25 @@
     "classic": "Klassisk",
     "modern": "Modern",
     "minimalist": "Minimalistisk",
-    "antique": "Antik"
+    "antique": "Antik",
+    "row": "Karm och foder",
+    "foder": "Foder",
+    "width": "Foder, mm",
+    "none": "Inget foder",
+    "noneShort": "Inget",
+    "innerNone": "Utan karm, glaset sitter i väggen",
+    "what": "Karmen är ramen i väggens hål och finns på varje dörr. Fodret är listen runt öppningen på väggens yta.",
+    "kindLabel": "Sort",
+    "otherSide": "Andra sidan",
+    "otherSideTo": "Andra sidan, mot {{room}}",
+    "sameAsHere": "Samma som här",
+    "same": "Samma",
+    "otherSideHint": "Standard är samma foder på båda sidor. Välj något annat bara om den sidan skiljer sig.",
+    "buy": "Att köpa",
+    "kind": {
+      "smooth": "slät",
+      "profiled": "profilerad"
+    }
   },
   "electrical": {
     "schneiderRenova": "Schneider Renova",
@@ -11226,7 +11244,9 @@
     "overlap": "rum som ligger på varandra, dragna av så golvet räknas en gång",
     "skirtingUnchosen": "rum där golvlist inte är vald",
     "rooms_one": "{{count}} rum",
-    "rooms_other": "{{count}} rum"
+    "rooms_other": "{{count}} rum",
+    "openings_other": "{{count}} öppningar",
+    "openings_one": "{{count}} öppning"
   },
   "roomJobs": {
     "row": "Arbeten i rummet",
@@ -11266,7 +11286,8 @@
     "demolitionWall": "vägg",
     "demolitionOpenings": "dörrar och fönster",
     "demolitionObjects": "skåp, vitvaror och annat",
-    "hearth": "Golvskydd framför spisen"
+    "hearth": "Golvskydd framför spisen",
+    "trim": "Foder"
   },
   "groupCutList": {
     "outer": "Yttermått",
@@ -12318,5 +12339,11 @@
     "suggest": "Som resten av bostaden: {{what}}",
     "take": "Ta med",
     "unnamed": "Rum utan namn"
+  },
+  "trimOffer": {
+    "doors": "Samma foder på {{count}} andra dörrar?",
+    "windows": "Samma foder på {{count}} andra fönster?",
+    "door": "Dörr {{n}}",
+    "window": "Fönster {{n}}"
   }
 }

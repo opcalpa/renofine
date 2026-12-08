@@ -5049,7 +5049,25 @@
     "antique": "Antiguo",
     "classic": "Clásico",
     "minimalist": "Minimalista",
-    "modern": "Moderno"
+    "modern": "Moderno",
+    "row": "Marco y tapajuntas",
+    "foder": "Tapajuntas",
+    "width": "Tapajuntas, mm",
+    "none": "Sin tapajuntas",
+    "noneShort": "Ninguno",
+    "innerNone": "Sin marco, el vidrio va en la pared",
+    "what": "El marco es el cerco en el hueco del muro, en cada puerta. El tapajuntas es la moldura alrededor del hueco en la cara del muro.",
+    "kindLabel": "Tipo",
+    "otherSide": "Otro lado",
+    "otherSideTo": "Otro lado, hacia {{room}}",
+    "sameAsHere": "Igual que aquí",
+    "same": "Igual",
+    "otherSideHint": "Lo normal es el mismo tapajuntas en ambos lados. Elige otro solo si ese lado es distinto.",
+    "buy": "A comprar",
+    "kind": {
+      "smooth": "liso",
+      "profiled": "perfilado"
+    }
   },
   "welcome": {
     "chooseLanguage": "Elige tu idioma",
@@ -9371,7 +9389,8 @@
     "railing": "Barandilla",
     "railingShort": "barandilla",
     "drawers": "Cajones en los muebles",
-    "spots": "Focos en carriles"
+    "spots": "Focos en carriles",
+    "trim": "Tapajuntas"
   },
   "openingDetails": {
     "niche": "Hornacina",
@@ -9756,10 +9775,18 @@
   "planTakeoff": {
     "skirtingUnchosen": "habitaciones sin rodapié elegido",
     "rooms_one": "{{count}} habitación",
-    "rooms_other": "{{count}} habitaciones"
+    "rooms_other": "{{count}} habitaciones",
+    "openings_other": "{{count}} huecos",
+    "openings_one": "{{count}} hueco"
   },
   "skirtingDetails": {
     "whiteShort": "blanco",
     "onLabelMany": "Rodapié en las habitaciones"
+  },
+  "trimOffer": {
+    "doors": "¿El mismo tapajuntas en {{count}} puertas más?",
+    "windows": "¿El mismo tapajuntas en {{count}} ventanas más?",
+    "door": "Puerta {{n}}",
+    "window": "Ventana {{n}}"
   }
 }

@@ -250,6 +250,41 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
         </>
       )}
       {!isWindow && <DoorLeaf opening={opening} width={width} height={height} isSelected={!!isSelected} ghost={ghost} />}
+      <TrimStrips opening={opening} width={width} height={height} round={kind === 'window'} ghost={ghost} />
     </group>
+  );
+}
+
+/** A foder's thickness on the wall face, mm (12 × 56 is the standard board). */
+const TRIM_THICK = 12;
+
+/**
+ * Fodret i 3D (dom 8 dec § 3): flat strips on each wall face that has one, at its width round the opening. A door's
+ * stop at the floor; a window's go round. Local +z is the wall's front (the plan's normal side).
+ */
+function TrimStrips({ opening, width, height, round, ghost }: { opening: ResolvedOpening; width: number; height: number; round: boolean; ghost: ReturnType<typeof ghostMaterial> }) {
+  const sides = (['front', 'back'] as const).flatMap((side) => {
+    const t = opening.trim?.[side];
+    return t && t.widthMM > 0 ? [{ side, ...t }] : [];
+  });
+  if (sides.length === 0) return null;
+  return (
+    <>
+      {sides.map(({ side, widthMM: f, color }) => {
+        const z = (side === 'front' ? 1 : -1) * (opening.thickness / 2 + TRIM_THICK / 2);
+        const pieces: [number, number, number, number][] = [
+          [-width / 2 - f / 2, 0, f, height + (round ? 2 * f : 0)],
+          [width / 2 + f / 2, 0, f, height + (round ? 2 * f : 0)],
+          [0, height / 2 + f / 2, width + 2 * f, f],
+          ...(round ? [[0, -height / 2 - f / 2, width + 2 * f, f] as [number, number, number, number]] : []),
+        ];
+        return pieces.map(([x, y, w, h], i) => (
+          <mesh key={`${side}-${i}`} position={[x, y, z]} raycast={() => null}>
+            <boxGeometry args={[w, h, TRIM_THICK]} />
+            <meshStandardMaterial color={color ?? '#f7f6f3'} roughness={0.55} {...ghost} />
+          </mesh>
+        ));
+      })}
+    </>
   );
 }

@@ -17,6 +17,7 @@ import { roomTakeoff } from './roomTakeoff';
 import { worktopTakeoff } from './worktopTakeoff';
 import { overlapExcessM2 } from '../../utils/roomOverlaps';
 import { openingNameKind, type OpeningNameKind } from '../geometry/openingName';
+import { sameTrimSort, trimSides, type TrimSort } from '../geometry/openingTrim';
 
 
 export interface FloorByMaterial {
@@ -48,6 +49,8 @@ export interface PlanTakeoff {
    * holds the rooms where nothing is chosen. Rooms switched off are not listed.
    */
   skirtings: { skirting: RoomSkirting | null; mm: number; roomIds: string[] }[];
+  /** Foder per sort (domen 8 dec § 3), per wall side facing a room; longest first. */
+  trims: { sort: TrimSort; mm: number; openingIds: string[] }[];
   corniceMm: number;
   railingMm: number;
   worktopMm: number;
@@ -91,6 +94,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     wallGrossSqm: 0,
     skirtingMm: 0,
     skirtings: [],
+    trims: [],
     corniceMm: 0,
     railingMm: 0,
     worktopMm: 0,
@@ -153,7 +157,16 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     const o = byId.get(id);
     const kind = o ? openingNameKind(o, shapes) : 'door';
     out.openings[kind] = (out.openings[kind] ?? 0) + 1;
+    if (!o || goneOpeningIds.has(id)) continue;
+    for (const side of trimSides(o, shapes)) {
+      const sort = out.trims.find((g) => sameTrimSort(g.sort, side.sort));
+      if (sort) {
+        sort.mm += side.lengthMM;
+        if (!sort.openingIds.includes(id)) sort.openingIds.push(id);
+      } else out.trims.push({ sort: side.sort, mm: side.lengthMM, openingIds: [id] });
+    }
   }
+  out.trims.sort((a, b) => b.mm - a.mm);
   out.demolition.openings = goneOpeningIds.size;
   out.overlapSqm = round2(overlapExcessM2(rooms));
   out.floorSqm = round2(Math.max(0, out.floorSqm - out.overlapSqm));

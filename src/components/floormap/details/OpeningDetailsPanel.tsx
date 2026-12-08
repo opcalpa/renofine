@@ -21,6 +21,7 @@ import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { InstructionRow } from './InstructionRow';
+import { OpeningTrimRow } from './OpeningTrimRow';
 import { PhaseRow } from './PhaseRow';
 import { phaseOf } from '../editor/phase';
 import { PhoneSheetHandle } from './PhoneSheetHandle';
@@ -323,6 +324,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           </Row>
         )}
 
+        {!niche && <OpeningTrimRow opening={opening} shapes={shapes} disabled={disabled} open={openId === 'opening-trim'} onToggle={toggle} />}
         <InstructionRow shape={opening} open={openId === 'object-instruction'} onToggle={toggle} />
 
         <PhaseRow

@@ -264,7 +264,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
     [t]
   );
 
-  const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
+  const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls, shapes), [openings, walls, shapes]);
   const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
   // Fasning, as the plan draws it: what stays grey, what is torn out a ghost (a door or a cabinet goes with its wall).
   const phasing = usePlanPhasing();

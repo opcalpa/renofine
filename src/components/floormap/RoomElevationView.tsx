@@ -92,6 +92,7 @@ import { EditorToolbar } from './editor/EditorToolbar';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
 import { ElevationFloorAndCeiling, ElevationSkirting } from './elevation/ElevationRoomSurfaces';
+import { trimContour } from './elevation/openingTrimInView';
 import { RoomFloorPanel } from './details/RoomFloorPanel';
 import { isGlassWall } from './utils/wallGlass';
 import { GlassFace } from './elevation/GlassFace';
@@ -2765,6 +2766,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         if (container) container.style.cursor = 'default';
                       }}
                     >
+                      {(() => {
+                        // Fodret: a hairline at its width round the opening, on the side seen (dom 8 dec § 3).
+                        if (niche) return null;
+                        const side = opening.shape.parentWallId === currentSegment?.wall?.id ? viewedSide : 'front';
+                        const c = trimContour(opening.shape, shapes, side, { x: openingX, y: openingY, w: openingWidth, h: openingHeight }, visualization.effectiveScale);
+                        return c ? (
+                          <Line name="elevation-trim" points={c.points} closed={c.closed} stroke={OBJECT_STYLE.ink} strokeWidth={OBJECT_STYLE.linePx.hair / zoom} listening={false} />
+                        ) : null;
+                      })()}
                       <Rect
                         name={niche ? 'elevation-niche' : isWindow ? 'elevation-window' : 'elevation-door'}
                         x={openingX}

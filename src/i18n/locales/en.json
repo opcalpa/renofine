@@ -5742,7 +5742,25 @@
     "classic": "Classic",
     "modern": "Modern",
     "minimalist": "Minimalist",
-    "antique": "Antique"
+    "antique": "Antique",
+    "row": "Frame and casing",
+    "foder": "Casing",
+    "width": "Casing, mm",
+    "none": "No casing",
+    "noneShort": "None",
+    "innerNone": "No frame, the glass sits in the wall",
+    "what": "The frame is the lining in the hole in the wall, on every door. The casing is the trim round the opening on the wall's face.",
+    "kindLabel": "Type",
+    "otherSide": "Other side",
+    "otherSideTo": "Other side, toward {{room}}",
+    "sameAsHere": "Same as here",
+    "same": "Same",
+    "otherSideHint": "The standard is the same casing on both sides. Pick something else only if that side differs.",
+    "buy": "To buy",
+    "kind": {
+      "smooth": "smooth",
+      "profiled": "profiled"
+    }
   },
   "electrical": {
     "schneiderRenova": "Schneider Renova",
@@ -11226,7 +11244,9 @@
     "overlap": "rooms on top of each other, taken off so the floor counts once",
     "skirtingUnchosen": "rooms with no skirting chosen",
     "rooms_one": "{{count}} room",
-    "rooms_other": "{{count}} rooms"
+    "rooms_other": "{{count}} rooms",
+    "openings_other": "{{count}} openings",
+    "openings_one": "{{count}} opening"
   },
   "roomJobs": {
     "row": "Jobs in the room",
@@ -11266,7 +11286,8 @@
     "demolitionWall": "wall",
     "demolitionOpenings": "doors and windows",
     "demolitionObjects": "cabinets, appliances and more",
-    "hearth": "Hearth in front of the fireplace"
+    "hearth": "Hearth in front of the fireplace",
+    "trim": "Casing"
   },
   "groupCutList": {
     "outer": "Outer size",
@@ -12318,5 +12339,11 @@
     "suggest": "Like the rest of the home: {{what}}",
     "take": "Use it",
     "unnamed": "Unnamed room"
+  },
+  "trimOffer": {
+    "doors": "Same casing on {{count}} other doors?",
+    "windows": "Same casing on {{count}} other windows?",
+    "door": "Door {{n}}",
+    "window": "Window {{n}}"
   }
 }

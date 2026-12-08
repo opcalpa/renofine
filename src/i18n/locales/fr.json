@@ -5049,7 +5049,25 @@
     "antique": "Ancien",
     "classic": "Classique",
     "minimalist": "Minimaliste",
-    "modern": "Moderne"
+    "modern": "Moderne",
+    "row": "Huisserie et chambranle",
+    "foder": "Chambranle",
+    "width": "Chambranle, mm",
+    "none": "Pas de chambranle",
+    "noneShort": "Aucun",
+    "innerNone": "Sans huisserie, le verre est dans le mur",
+    "what": "L'huisserie est le cadre dans le trou du mur, sur chaque porte. Le chambranle est la moulure autour de l'ouverture sur le mur.",
+    "kindLabel": "Type",
+    "otherSide": "Autre côté",
+    "otherSideTo": "Autre côté, vers {{room}}",
+    "sameAsHere": "Comme ici",
+    "same": "Pareil",
+    "otherSideHint": "Par défaut, le même chambranle des deux côtés. Choisissez autre chose seulement si ce côté diffère.",
+    "buy": "À acheter",
+    "kind": {
+      "smooth": "lisse",
+      "profiled": "profilé"
+    }
   },
   "welcome": {
     "chooseLanguage": "Choisissez votre langue",
@@ -9371,7 +9389,8 @@
     "railing": "Garde-corps",
     "railingShort": "garde-corps",
     "drawers": "Tiroirs des meubles",
-    "spots": "Spots sur rails"
+    "spots": "Spots sur rails",
+    "trim": "Chambranle"
   },
   "openingDetails": {
     "niche": "Niche",
@@ -9756,10 +9775,18 @@
   "planTakeoff": {
     "skirtingUnchosen": "pièces sans plinthe choisie",
     "rooms_one": "{{count}} pièce",
-    "rooms_other": "{{count}} pièces"
+    "rooms_other": "{{count}} pièces",
+    "openings_other": "{{count}} ouvertures",
+    "openings_one": "{{count}} ouverture"
   },
   "skirtingDetails": {
     "whiteShort": "blanc",
     "onLabelMany": "Plinthe dans les pièces"
+  },
+  "trimOffer": {
+    "doors": "Même chambranle sur {{count}} autres portes ?",
+    "windows": "Même chambranle sur {{count}} autres fenêtres ?",
+    "door": "Porte {{n}}",
+    "window": "Fenêtre {{n}}"
   }
 }

@@ -10,6 +10,7 @@ import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../t
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial, sideFinish } from '../../editor/geometry/wallSides';
 import { nicheOf, openingHeights, windowGlassOf, type WindowGlass } from '../../editor/geometry/openingGeometry';
+import { trimSides } from '../../editor/geometry/openingTrim';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
 import { washRoomColor } from '../../editor/render/roomTone';
 import type { WallBend } from './wallBends';
@@ -61,6 +62,8 @@ export interface ResolvedOpening {
    * door is selected): hinged at the start or the end, opening to the wall's normal side (1) or the other (-1).
    */
   leaf?: { hingeAtStart: boolean; side: 1 | -1 };
+  /** Fodret per wall side (dom 8 dec § 3): a flat strip at its width round the opening; the side's own colour. */
+  trim?: { front?: { widthMM: number; color: string | null }; back?: { widthMM: number; color: string | null } };
 }
 
 export interface WallPiece {
@@ -289,7 +292,7 @@ function at(f: WallFrame, along: number): Point {
  * openings are placed from positionOnWall + widthMM (authoritative); legacy
  * line openings are matched to the wall their centerline lies on.
  */
-export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[]): ResolvedOpening[] {
+export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[], shapes: FloorMapShape[] = [...walls, ...openings]): ResolvedOpening[] {
   const frames = new Map<string, WallFrame>();
   for (const wall of walls) {
     const f = frameOf(wall);
@@ -346,6 +349,7 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
       ...(kind === 'niche' ? { niche: nicheOf({ openingKind: kind, metadata: meta }, hostFrame?.thickness)! } : {}),
       ...(windowGlassOf(meta) !== 'clear' ? { glass: windowGlassOf(meta) } : {}),
       ...(kind === 'door' || kind === 'sliding' ? { leaf: leafOf(opening.openingDirection, meta.swingSide) } : {}),
+      ...trimOf3D(opening, shapes),
     });
   }
   return result;
@@ -533,4 +537,13 @@ export function buildWallRenderData(
     data.endCap = bent('end') ? undefined : colourOf(shift.endFace);
   }
   return result;
+}
+
+/** The opening's foder per side for 3D, or nothing when it has none. */
+function trimOf3D(opening: FloorMapShape, shapes: FloorMapShape[]): Pick<ResolvedOpening, 'trim'> {
+  const sides = trimSides(opening, shapes);
+  if (sides.length === 0) return {};
+  const trim: NonNullable<ResolvedOpening['trim']> = {};
+  for (const s of sides) trim[s.side] = { widthMM: s.sort.widthMM, color: s.sort.color };
+  return { trim };
 }

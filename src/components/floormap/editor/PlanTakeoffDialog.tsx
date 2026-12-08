@@ -6,6 +6,7 @@
  * paste into a quote or a spreadsheet. Same counter as each room's Mängder.
  */
 import type { RoomSkirting } from './geometry/roomSurfaces';
+import { TRIM_KINDS, type TrimSort } from './geometry/openingTrim';
 import { useSkirtingWords } from '../details/SkirtingRow';
 import { wallPaintChip } from '../utils/roomFinish';
 import { paintLabel } from '@/lib/paintColour';
@@ -76,6 +77,12 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
     const colour = paintLabel(sk.paint) ?? (chip ? t(chip.labelKey, chip.fallback).toLowerCase() : t('skirtingDetails.whiteShort', 'vit'));
     return `${words(sk)} ${colour}`;
   };
+  const trimName = (sort: TrimSort) => {
+    const kind = TRIM_KINDS.find((k) => k.value === sort.kind);
+    const chip = wallPaintChip(sort.color ?? null);
+    const colour = paintLabel(sort.paint) ?? (chip ? t(chip.labelKey, chip.fallback).toLowerCase() : t('skirtingDetails.whiteShort', 'vit'));
+    return `${sort.widthMM} mm ${kind ? t(kind.labelKey, kind.fallback) : ''} ${colour}`.replace(/\s+/g, ' ');
+  };
   const roomsWord = (n: number) => t('planTakeoff.rooms', { count: n, defaultValue: '{{count}} rum' });
   const lines: Line[] = [];
   if (takeoff) {
@@ -103,6 +110,21 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
         );
       }
       lines.push({ label: t('takeoff.cornice', 'Taklist'), qty: takeoff.corniceMm / 1000, unit: 'm' });
+    }
+    // Foder per sort, both sides of a door counted (domen 8 dec § 3); a row marks its openings.
+    if (takeoff.trims.length > 0) {
+      lines.push({ label: t('takeoff.trim', 'Foder'), qty: takeoff.trims.reduce((n, g) => n + g.mm, 0) / 1000, unit: 'm' });
+      takeoff.trims.forEach((g, i) =>
+        lines.push({
+          label: trimName(g.sort),
+          qty: g.mm / 1000,
+          unit: 'm',
+          sub: true,
+          extra: t('planTakeoff.openings', { count: g.openingIds.length, defaultValue: '{{count}} öppningar' }),
+          roomIds: g.openingIds,
+          testId: `plan-takeoff-trim-${i}`,
+        }),
+      );
     }
     if (takeoff.railingMm > 0) lines.push({ label: t('takeoff.railing', 'Räcke'), qty: takeoff.railingMm / 1000, unit: 'm' });
     if (takeoff.worktopMm > 0) {
