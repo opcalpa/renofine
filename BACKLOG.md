@@ -79,13 +79,16 @@ hörnets grepp → taklinjen. Rättar 3 dec § 5 punkt 1: vitt behöver inget sp
 
 ---
 id: 3d-round-verdict-2026-12-08
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, 3d, ux-rond, pelare-smart, pelare-visuell, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
+owner: renofine-5e [e266c6]
+claimed: 2026-12-08 09:46
 ---
 ## 3D-ronden 8 dec: raden vid klicket, skivan mot väggen, aldrig in i något, köket i 3D, vyn som står still
+Rör: src/components/floormap/3d src/components/floormap/editor/objects src/components/floormap/details e2e
 
 **Action:** bygga rondens fem domar i ordning, D1 först. **Goal:** en nybörjare byter färg på en soffa i 3D utan
 högerklick, och en hyllsida står vinkelrätt mot väggen på första försöket (i dag: ~10 s tvekan resp. 8 min, sju försök).
@@ -160,6 +163,26 @@ rummet och öppningen, inte biblioteket; hörnet får ett grepp på det man såg
 
 ### Läge 2026-12-08
 D1, D2 (tre lägen + ny skiva), D3 byggda (cd6e0151, 7f08e412, 610db58d). Kvar: D2 avståndsfälten och väggsnäppets vridning, D4 köket i 3D + förslag på utseendet, D5 vyn, D6 småskav. Nya önskemål på kortet och på house-wide-finishes-and-forms-2026-12-08 (omdömesmodellen först).
+
+### Läge 2026-12-08 kväll (arbetshästen, renofine-5e)
+Byggt lokalt, ej pushat:
+- **D2 rest** (0319e539): en skiva tvärs mot väggen behåller vridningen och stannar mot väggytan; avståndsfälten säger
+  vad de mäter mot ("Bak till väggen", "Vänster till Soffa").
+- **D4 lagningarna** (6a6398c3): diskhon nersänkt i bänkskivan med blandare, hällen svart glas med zoner, kylens galler
+  vid foten, inga kodbokstäver på 3D-fronterna, "spis" hittar häll och ugn.
+- **D5 dubbelklicket** (8be577d9): centrerar bara på vägg, golv eller sak, aldrig tomt rutnät.
+- **D6**: `4000,3000` i rumsverktyget = 4 000 × 3 000; andra "Hyllplan mellan" i största fria luckan; "Gör till en
+  möbel" svarar med Ångra, och 3D-menyn heter "Egen möbel" i stället för "8 markerade".
+
+Föll eller mättes inte:
+- **Föll:** a-59, markeringen efter Rotera 90°, återskapades inte. Ett e2e står kvar som vakt.
+- **Kameran:** minns redan sin plats (`cameraMemory`).
+- **D5 omätt:** zoomsteget, "Markera efter bytet" (b-33) och "kameran stannar vid väggens insida" är hypoteser.
+
+Kvar:
+- **D4:s förslag på utseendet** (tre utseenden på canvasen).
+- **D6:** kopian med 100 mm glapp (b-79, orsaken okänd), Cmd+A i 3D tar väggarna (fråga: ska Cmd+A vara "alla saker" i
+  alla vyer?), mattan i 3D (a-52).
 
 ---
 id: import-units-on-legs-carry-worktop-2026-12-07
