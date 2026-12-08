@@ -1,5 +1,5 @@
 import { Trash2, DoorOpen, AlertCircle, Hammer, Handshake, ShoppingCart, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -60,6 +60,32 @@ const SOURCE_STYLES: Record<QuoteItemSource, string> = {
 export function QuoteItemRow({ item, onChange, onDelete, onImportRoom, showRot = true }: QuoteItemRowProps) {
   const { t } = useTranslation();
 
+  // Expand-on-focus: comment textarea stays hidden until the row gets focus,
+  // and stays visible while it has content. Removes visual noise when most rows
+  // don't carry a comment (the common case).
+  const [hasFocus, setHasFocus] = useState(false);
+  const showComment = hasFocus || !!(item.comment && item.comment.length > 0);
+
+  // Collapsing on blur moves every row below up. When the blur comes from a mouse press on a later row's ROT box,
+  // that move lands between mousedown and mouseup and the click misses the box (provlistan 8 dec). So while the
+  // button is down the collapse waits for it to be released; a keyboard blur collapses at once.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const pointerDown = useRef(false);
+  useEffect(() => {
+    if (!hasFocus) return;
+    const down = () => { pointerDown.current = true; };
+    const up = () => { pointerDown.current = false; };
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+    };
+  }, [hasFocus]);
+  const collapseUnlessRefocused = () => {
+    if (!rowRef.current?.contains(document.activeElement)) setHasFocus(false);
+  };
+
   // Section header — render as a simple divider
   if (item.sectionHeader) {
     return (
@@ -75,21 +101,20 @@ export function QuoteItemRow({ item, onChange, onDelete, onImportRoom, showRot =
 
   const lineTotal = item.quantity * item.unitPrice * (1 - (item.discountPercent ?? 0) / 100);
   const isMissing = item.source === "missing";
-  // Expand-on-focus: comment textarea stays hidden until the row gets focus,
-  // and stays visible while it has content. Removes visual noise when most rows
-  // don't carry a comment (the common case).
-  const [hasFocus, setHasFocus] = useState(false);
-  const showComment = hasFocus || !!(item.comment && item.comment.length > 0);
-
   return (
     <div
+      ref={rowRef}
       onFocus={() => setHasFocus(true)}
       onBlur={(e) => {
         // Only collapse when focus leaves the row entirely — moving between
         // inputs within the row keeps the comment expanded.
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+        if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+        if (!pointerDown.current) {
           setHasFocus(false);
+          return;
         }
+        // After the click that follows this pointerup has been dispatched.
+        window.addEventListener("click", () => setTimeout(collapseUnlessRefocused, 0), { once: true, capture: true });
       }}
       className={cn(
         "rounded-lg border bg-card p-4 space-y-3",
@@ -182,6 +207,7 @@ export function QuoteItemRow({ item, onChange, onDelete, onImportRoom, showRot =
               <Checkbox
                 checked={item.isRotEligible}
                 onCheckedChange={(checked) => onChange(item.id, { isRotEligible: !!checked })}
+                data-testid="quote-item-rot"
               />
               <span className="text-sm">{t("quotes.rotEligible")}</span>
             </label>
