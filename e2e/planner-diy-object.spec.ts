@@ -96,22 +96,22 @@ test('custom object: B×D×H, floor elevation and colour from the selection row,
   expect(id).toBeTruthy();
   await expect(page.getByTestId('selection-toolbar')).toBeVisible();
 
-  // Defaults the fields show: the catalog box, standing on the floor.
+  // Defaults the fields show: the catalog board, 600 × 300 × 19, lying on the floor (Carl 8 dec).
   await expect(page.getByTestId('object-width')).toHaveValue('600');
   await openSelectionMore(page);
-  await expect(page.getByTestId('object-height')).toHaveValue('750');
+  await expect(page.getByTestId('object-height')).toHaveValue('19');
   await expect(page.getByTestId('object-elevation')).toHaveValue('0');
 
   await setField(page, 'object-width', '2400');
   await expectOneUndoStep(page, id, (f) => f.w, undefined, 2400);
 
-  // B×D commit together, so the width step already stored the depth (600).
+  // B×D commit together, so the width step already stored the depth (300).
   await setField(page, 'object-depth', '900');
-  await expectOneUndoStep(page, id, (f) => f.d, 600, 900);
+  await expectOneUndoStep(page, id, (f) => f.d, 300, 900);
 
   await openSelectionMore(page);
   await setField(page, 'object-height', '820');
-  await expectOneUndoStep(page, id, (f) => f.h, 750, 820);
+  await expectOneUndoStep(page, id, (f) => f.h, 19, 820);
 
   await openSelectionMore(page);
   await setField(page, 'object-elevation', '150');

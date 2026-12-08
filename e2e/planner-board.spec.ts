@@ -48,7 +48,7 @@ test('skivan: material behåller måtten, 7 mm går att skriva, hål i kaplistan
   await page.getByTestId('row-board-holes-toggle').click();
   await page.getByTestId('board-hole-add-circle').click();
   await page.getByTestId('row-board-cut-toggle').click();
-  await expect.poll(() => text(page, 'board-cut-line')).toBe('1 × 600 × 600 × 7 mm plywood · hål ø60 vid 300/300');
+  await expect.poll(() => text(page, 'board-cut-line')).toBe('1 × 600 × 300 × 7 mm plywood · hål ø60 vid 300/150');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/board-panel.png` });
 
   // On the wall: a shelf at 1 200, same board.
@@ -100,6 +100,12 @@ test('hålet ritas: en skiva på kant mot väggen visar sitt runda hål med måt
   // A board against the north wall, stood on edge, with a round hole from the panel.
   const id = await page.evaluate((c) => (window.__rfEditorDebug!.execute('object.place', { definitionId: 'custom_box', center: { x: c.x, y: c.y - 190 } }) as { id: string }).id, c);
   await page.keyboard.press('Escape');
+  // A board big enough for its hole to be written at 100 % (a new board is 600 × 300 × 19 since 8 dec).
+  await page.evaluate((id) => {
+    const d = window.__rfEditorDebug!;
+    const s = d.getShapes().find((x) => x.id === id) as unknown as { metadata: Record<string, unknown> };
+    d.execute('shape.update', { id, updates: { metadata: { ...s.metadata, customWidthMM: 1200, customDepthMM: 600, elevationHeight: 19 } } });
+  }, id);
   await page.evaluate((id) => window.__rfEditorDebug!.getUi().setObjectDetailsId(id), id);
   await page.getByTestId('row-object-size-toggle').click();
   await page.getByTestId('board-mount-edge').click();

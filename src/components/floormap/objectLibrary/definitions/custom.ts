@@ -19,7 +19,8 @@ export const CUSTOM_BOX: UnifiedObjectDefinition = grammarObject({
   name: 'Skiva',
   nameKey: 'objects.custom.box',
   category: 'custom',
-  dimensions: { width: 600, height: 750, depth: 600 },
+  // Born as a board, lying: 600 × 300 × 19 (Carl 8 dec; a 600 × 600 × 750 box read as a cube, ux-rond b-17).
+  dimensions: { width: 600, height: 19, depth: 300 },
   // A plain box in the same line as the cabinets: a board, a shelf, a bench
   // reads as what it is, with its measurements written on it.
   grammar: { kind: 'box' },

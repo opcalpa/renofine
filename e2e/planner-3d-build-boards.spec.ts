@@ -67,7 +67,8 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), ids.foot);
   await expect(page.getByTestId('board-stand')).toHaveText('Ställ på kant');
   await page.getByTestId('board-stand').click();
-  await expect(page.getByTestId('board-stand')).toHaveText('Lägg ner');
+  // The next press stands it up on its end (Carl 8 dec: Ligger → På kant → Står upp).
+  await expect(page.getByTestId('board-stand')).toHaveText('Res upp');
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), ids.seat);
 
   await page.getByTestId('view-3d').click();
@@ -339,6 +340,12 @@ test('Utseende först i 3D-menyn: material och kulör på en skiva utan Detaljer
   await page.keyboard.press('Escape');
   const id = await page.evaluate(() =>
     (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: Record<string, unknown> }[]).find((s) => s.metadata?.unifiedObjectId === 'custom_box')!.id);
+  // A board to hit with a right-click: 600 high on edge (a new one lies 19 mm thin since 8 dec).
+  await page.evaluate((id) => {
+    const d = window.__rfEditorDebug!;
+    const s = d.getShapes().find((x) => x.id === id) as unknown as { metadata: Record<string, unknown> };
+    d.execute('shape.update', { id, updates: { metadata: { ...s.metadata, customDepthMM: 600, elevationHeight: 750 } } });
+  }, id);
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), id);
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 1 });

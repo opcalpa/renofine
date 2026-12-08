@@ -19,7 +19,7 @@ const object = (id: string, unifiedObjectId: string, x: number, w: number, d: nu
     metadata: { isUnifiedObject: true, unifiedObjectId, placementX: x, placementY: 0, scale: 1, rotation: 0, customWidthMM: w, customDepthMM: d, elevationHeight: h, elevationBottom: 0 },
   }) as unknown as FloorMapShape;
 
-test('a board lying 1200 × 400 × 18 stands on edge 1200 long, 400 high, 18 deep, and lies down again', () => {
+test('a board lying 1200 × 400 × 18 stands on edge 1200 long, 400 high, 18 deep, then up on its end, and lies down again', () => {
   useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
   const board = object('b', 'custom_box', 0, 1200, 400, 18);
   assert.equal(boardStandOf(board), 'flat');
@@ -27,7 +27,12 @@ test('a board lying 1200 × 400 × 18 stands on edge 1200 long, 400 high, 18 dee
   const s = objectSize(up)!;
   assert.deepEqual([Math.round(s.width), Math.round(s.height ?? 0), Math.round(s.depth ?? 0)], [1200, 400, 18]);
   assert.equal(boardStandOf(up), 'edge');
-  const down = { ...up, ...boardStandUpdates(up, [up]) } as FloorMapShape;
+  // Up on its end, as a bookcase side (Carl 8 dec): 1200 high, 400 out into the room, 18 along the wall.
+  const end = { ...up, ...boardStandUpdates(up, [up]) } as FloorMapShape;
+  const e = objectSize(end)!;
+  assert.deepEqual([Math.round(e.width), Math.round(e.depth ?? 0), Math.round(e.height ?? 0)], [18, 400, 1200]);
+  assert.equal(boardStandOf(end), 'upright');
+  const down = { ...end, ...boardStandUpdates(end, [end]) } as FloorMapShape;
   const d = objectSize(down)!;
   assert.deepEqual([Math.round(d.width), Math.round(d.depth ?? 0), Math.round(d.height ?? 0)], [1200, 400, 18]);
   assert.equal(down.metadata?.boardMount, undefined);

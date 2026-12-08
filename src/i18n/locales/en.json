@@ -11390,6 +11390,7 @@
     "mount": {
       "lying": "Lying",
       "edge": "On edge",
+      "upright": "Standing up",
       "wall": "On the wall"
     },
     "mountLabel": "Position",
@@ -11414,10 +11415,12 @@
     "holesHint": "The hole's centre, from the board's left end and the edge nearest you. Goes into the cut list.",
     "stand": "Stand on edge",
     "layDown": "Lay down",
-    "standTitle": "Stand the board on its edge, as a side or a plinth. Length, width and thickness stay the same.",
+    "standTitle": "Stand the board on its edge, like a plinth or a back. Length, width and thickness stay the same.",
     "layDownTitle": "Lay the board down. Length, width and thickness stay the same.",
     "shelfBetween": "Shelf between",
-    "shelfBetweenTitle": "Add a shelf that fits between the boards: {{mm}} mm long, as deep and thick as they are. Move it up or down with the arrow above."
+    "shelfBetweenTitle": "Add a shelf that fits between the boards: {{mm}} mm long, as deep and thick as they are. Move it up or down with the arrow above.",
+    "standUp": "Stand up",
+    "standUpTitle": "Stand the board on its end, like a bookcase side. Length, width and thickness stay the same."
   },
   "spots": {
     "puckValue": "{{count}} on a round plate",

@@ -29,9 +29,13 @@ export const BOARD_THICKNESSES: Record<SlabMaterial, number[]> = {
   steel: [2, 3],
 };
 
-/** Lying (on the floor or a frame), standing on edge (a side, a plinth), or on the wall at a height (a shelf). */
-export type BoardMount = 'lying' | 'edge' | 'wall';
-export const BOARD_MOUNTS: BoardMount[] = ['lying', 'edge', 'wall'];
+/**
+ * Lying (on the floor or a frame), on edge (a plinth, a back: its length along the floor), standing up on its end (a
+ * bookcase's side: its length up, its width out into the room; Carl 8 dec: "horisontella och vertikala skivor som möter
+ * varandra"), or on the wall at a height (a shelf). The same board in every one: only how it stands changes.
+ */
+export type BoardMount = 'lying' | 'edge' | 'upright' | 'wall';
+export const BOARD_MOUNTS: BoardMount[] = ['lying', 'edge', 'upright', 'wall'];
 
 /** Thinner than this a measure is a board's thickness, not a block's side. */
 const BOARD_MAX_MM = 100;
@@ -39,9 +43,10 @@ const BOARD_MAX_MM = 100;
 /** How the board lies: as chosen, else told by which measure is thin. */
 export function boardMountOf(shape: FloorMapShape, size: { width: number; depth: number; height: number; bottom: number }): BoardMount {
   const m = shape.metadata?.boardMount;
-  if (m === 'lying' || m === 'edge' || m === 'wall') return m;
+  if (m === 'lying' || m === 'edge' || m === 'upright' || m === 'wall') return m;
   if (size.height <= BOARD_MAX_MM) return size.bottom > 0 && shape.wallRelative ? 'wall' : 'lying';
   if (size.depth <= BOARD_MAX_MM) return 'edge';
+  if (size.width <= BOARD_MAX_MM) return 'upright';
   return 'lying';
 }
 
@@ -53,6 +58,7 @@ export interface BoardMeasures {
 
 /** Length × width × thickness read off the object's width, depth and height for its mount. */
 export function boardMeasures(mount: BoardMount, size: { width: number; depth: number; height: number }): BoardMeasures {
+  if (mount === 'upright') return { lengthMM: size.height, widthMM: size.depth, thicknessMM: size.width };
   return mount === 'edge'
     ? { lengthMM: size.width, widthMM: size.height, thicknessMM: size.depth }
     : { lengthMM: size.width, widthMM: size.depth, thicknessMM: size.height };
@@ -60,6 +66,7 @@ export function boardMeasures(mount: BoardMount, size: { width: number; depth: n
 
 /** The object size that gives these board measures in this mount. */
 export function sizeForBoard(mount: BoardMount, b: Partial<BoardMeasures>): { width?: number; depth?: number; height?: number } {
+  if (mount === 'upright') return { height: b.lengthMM, depth: b.widthMM, width: b.thicknessMM };
   return mount === 'edge'
     ? { width: b.lengthMM, height: b.widthMM, depth: b.thicknessMM }
     : { width: b.lengthMM, depth: b.widthMM, height: b.thicknessMM };
@@ -167,7 +174,8 @@ export function boardHolePrims(
   box: { w: number; h: number },
   opts: { hidden?: boolean } = {}
 ): Prim[] {
-  if (!holes.length) return [];
+  // Standing up, its face looks sideways: seen neither from above nor from the front, so the holes are drawn in its own view.
+  if (!holes.length || mount === 'upright') return [];
   const face = boardFaceOf(mount);
   const faceBox = { x: 0, y: 0, w: box.w, h: box.h };
   const line: LineWeight = opts.hidden ? 'hidden' : 'hair';

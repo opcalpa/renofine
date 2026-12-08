@@ -11390,6 +11390,7 @@
     "mount": {
       "lying": "Ligger",
       "edge": "Står på kant",
+      "upright": "Står upp",
       "wall": "På väggen"
     },
     "mountLabel": "Läge",
@@ -11414,10 +11415,12 @@
     "holesHint": "Mitten av hålet, mätt från skivans vänstra ände och från kanten närmast dig. Hamnar i kaplistan.",
     "stand": "Ställ på kant",
     "layDown": "Lägg ner",
-    "standTitle": "Res skivan på kant, som en sida eller en sockel. Längd, bredd och tjocklek är desamma.",
+    "standTitle": "Ställ skivan på kant, som en sockel eller en rygg. Längd, bredd och tjocklek är desamma.",
     "layDownTitle": "Lägg skivan ner. Längd, bredd och tjocklek är desamma.",
     "shelfBetween": "Hyllplan mellan",
-    "shelfBetweenTitle": "Lägg ett hyllplan som passar mellan skivorna: {{mm}} mm långt, lika djupt och tjockt som de. Flytta det upp eller ner med pilen ovanför."
+    "shelfBetweenTitle": "Lägg ett hyllplan som passar mellan skivorna: {{mm}} mm långt, lika djupt och tjockt som de. Flytta det upp eller ner med pilen ovanför.",
+    "standUp": "Res upp",
+    "standUpTitle": "Res skivan på kortändan, som en hyllsida. Längd, bredd och tjocklek är desamma."
   },
   "spots": {
     "puckValue": "{{count}} på en rund platta",
