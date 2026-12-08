@@ -82,12 +82,14 @@ listen runt öppningen på väggens yta, och det är den som skiljer sig mellan 
   karm ("Utan karm, glaset sitter i väggen"). Sorten avgör, och ett innerfönster heter redan så av sig självt (3 dec).
 - **Samma fråga:** "Samma foder på 9 andra dörrar? Ja · Välj…". Dörrar och fönster frågas var för sig, innerfönster är
   aldrig med.
-- **Ett värde per öppning i första bygget.** En dörr sitter mellan två rum och kan ha olika foder på sidorna. Det byggs
-  när någon ber om det, med ett band per sida som väggen har.
+- **Båda sidor som standard, varje sida går att ändra (Carl 8 dec).** En dörr får samma foder på båda sidor och alla
+  dörrar samma, så det vanliga kräver inget val. Varje sida går att ändra för sig: inget foder, en annan sort eller ett
+  annat mått, som ett band per sida i raden "Karm och foder" (som väggens band per sida). En sida som avviker räknas
+  för sig i Mängder och står kvar när frågan "Samma foder på 9 andra dörrar?" besvaras.
 - **Ritas** i väggvyn som en hårfin kontur i fodrets bredd runt öppningen, och i 3D som en platt list. Inte i planen:
   ett foder syns inte uppifrån i den skalan.
-- **Räknas** i Mängder som löpmeter per sort (två sidor och överstycke, per väggsida). Det är effekten: listerna att
-  köpa står på samma lista som golvlisten.
+- **Räknas** i Mängder som löpmeter per sort, per väggsida (två stående och ett överstycke på varje sida, alltså båda
+  sidor av en innerdörr, ungefär 10 m per dörr). Det är effekten: listerna att köpa står på samma lista som golvlisten.
 - Måtten 58, 70, 95 är min minnesbild av bygghandelns sortiment. Arbetshästen tar listan ur en bygghandels sortiment
   med källa, som för kulörerna.
 
@@ -116,8 +118,11 @@ raden Form på saken.** Orden är virkeshandelns, som redan säger rundstav, hal
   raden vid klicket, och "Gör kvartsrund i hörnet" i ett hörn. En hel pelare intill en vägg kan vara avsikten.
 - **Platsbyggt får två kort: Skiva och Stav.** Skivan har yta, staven har längd och ett tvärsnitt. Stavens Form:
   Kantig · Rund · Halvrund · Kvartsrund · Rör · Vinkel. Vanliga mått som snabbval (45 × 45, 22 × 45, 45 × 95, Ø 28).
-  Sökorden regel, ribba, rundstav, kvartsstav, rör och vinkelprofil leder till Stav med rätt form och mått. Kaplistan
-  får raden "Regel 45 × 45 · 2 100 mm" eller "Rundstav Ø 28 · 900 mm": sorten i listan följer formen.
+  Kaplistan använder bygghandelns ord för sorten, så att raden går att handla efter (Carl 8 dec: "det som är mest
+  vedertaget för marknaden"): Kantig heter Regel från 45 mm, annars Ribba; Rund heter Rundstav, Halvrund Halvrundstav,
+  Kvartsrund Kvartsstav, Rör Rör, och Vinkel Vinkellist i trä och Vinkelprofil i metall. Raden blir "Regel 45 × 45 ·
+  2 100 mm" eller "Kvartsstav 15 × 15 · 900 mm". Sökorden är samma ord plus kvartsrundlist och halvrundlist. Orden är
+  min bedömning av vad bygghandeln skriver; arbetshästen stämmer av dem mot en bygghandels sortiment innan bygget.
 - **Golvlist, foder och taklist är inte objekt.** De hör till rummet och öppningen (§ 1 och § 3) och räknas där. En
   list på en möbel är en Stav.
 - **Rundade hörn** går på det man sågar själv: skiva, bänkskiva, egen möbel. Greppet följer grammatiken 3 dec: andra

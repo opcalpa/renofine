@@ -71,6 +71,9 @@ Done först när domen är skriven och förslaget ligger på canvasen https://cl
    Rör · Vinkel). Sökordet pekar på formen; det gamla halvpelar-objektet läses som Pelare, halvrund. Rundade hörn får
    ett grepp på det man sågar själv.
 
+**Carls svar 8 dec:** foder är standard på båda sidor och lika på alla dörrposter, men varje sida ska gå att ändra
+(inget foder, annan sort, annat mått). Namnen på stavar och lister: bygghandelns vedertagna ord (domen § 3 och § 5
+uppdaterade). Resten av domen väntar på hans ja.
 Byggordning (arbetshästen, efter Carls ja): golvlisten i hela bostaden → pelarens form → karm och foder → stav →
 hörnets grepp → taklinjen. Rättar 3 dec § 5 punkt 1: vitt behöver inget sparat värde på planen.
 
