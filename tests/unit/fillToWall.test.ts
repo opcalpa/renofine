@@ -50,3 +50,17 @@ test('a door stops the row; a unit already in the row is part of it', () => {
   assert.equal(end.stop, 'door');
   assert.equal(end.restMM, 50);
 });
+
+test('a wall meeting this one in a T stops the row at its face; a T on the far side does not (provlistan 8 dec)', () => {
+  setup();
+  // The stem between kitchen and bathroom: x = 3 000 mm, 100 thick, on the cabinets' side. Another stem at 2 000 mm
+  // stands on the wall's other side, in the next room, and is not in the row's way.
+  const stem = { id: 's', type: 'wall', planId: 'p', coordinates: { x1: 300, y1: 0, x2: 300, y2: 200 }, thicknessMM: 100 } as unknown as FloorMapShape;
+  const behind = { id: 'b', type: 'wall', planId: 'p', coordinates: { x1: 200, y1: 0, x2: 200, y2: -200 }, thicknessMM: 100 } as unknown as FloorMapShape;
+  const shapes = [wall, stem, behind, cabinet('c', 1000)];
+  const end = fillToWallPlan(shapes[3], shapes).find((s) => s.toward === 'end')!;
+  // The stem's face is at 2 950: 1 350 − 40 holds two 600s, 150 left as the passbit.
+  assert.deepEqual(end.slots, [{ from: 1600, width: 600 }, { from: 2200, width: 600 }]);
+  assert.equal(end.stop, 'wall');
+  assert.equal(end.restMM, 150);
+});

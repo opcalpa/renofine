@@ -9,7 +9,7 @@
  */
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import { worldPerMm } from '../core/units';
-import { objectFootprintWorld, objectPlacement, wallEndInsetsMM, isUnifiedObjectShape } from './objectModel';
+import { objectFootprintWorld, objectPlacement, wallEndInsetsMM, wallHalfThicknessMM, isUnifiedObjectShape } from './objectModel';
 import { wallNeighbours } from './objectSnap';
 import { openingHeights } from '../geometry/openingGeometry';
 
@@ -95,6 +95,27 @@ export function fillToWallPlan(shape: FloorMapShape, shapes: FloorMapShape[]): F
     units.push([Math.min(...along), Math.max(...along)]);
   }
 
+  // A wall standing across the row stops it at its face, like the wall's own end: the stem of a T (the wall between the
+  // kitchen and the bathroom against the long outer wall, provlistan 8 dec), or any wall reaching into the strip.
+  const walls: Interval[] = [];
+  for (const s of shapes) {
+    if (s.type !== 'wall' || s.id === wall.id || (wall.planId && s.planId && s.planId !== wall.planId)) continue;
+    const o = s.coordinates as LineCoordinates;
+    if (typeof o?.x1 !== 'number') continue;
+    const ol = Math.hypot(o.x2 - o.x1, o.y2 - o.y1);
+    if (!ol) continue;
+    const half = wallHalfThicknessMM(s) * ppm;
+    const nx = (-(o.y2 - o.y1) / ol) * half, ny = ((o.x2 - o.x1) / ol) * half;
+    const corners = [
+      { x: o.x1 + nx, y: o.y1 + ny }, { x: o.x1 - nx, y: o.y1 - ny },
+      { x: o.x2 + nx, y: o.y2 + ny }, { x: o.x2 - nx, y: o.y2 - ny },
+    ];
+    const along = corners.map((p) => ((p.x - c.x1) * ux + (p.y - c.y1) * uy) / ppm);
+    const off = corners.map((p) => ((p.x - c.x1) * -uy + (p.y - c.y1) * ux) / ppm);
+    if (Math.max(...off) <= across[0] + 1 || Math.min(...off) >= across[1] - 1) continue;
+    walls.push([Math.min(...along), Math.max(...along)]);
+  }
+
   // The row: the cabinet and the units edge to edge with it.
   let from = rel.distanceFromWallStart;
   let to = from + rel.width;
@@ -117,8 +138,9 @@ export function fillToWallPlan(shape: FloorMapShape, shapes: FloorMapShape[]): F
   {
     const unit = Math.min(...units.filter(([a]) => a >= to - TOUCH_MM).map(([a]) => a), Infinity);
     const door = Math.min(...doors.filter(([, b]) => b > to).map(([a]) => a), Infinity);
-    const stopAt = Math.min(unit, door, hi);
-    const stop: FillSide['stop'] = stopAt === hi ? 'wall' : stopAt === door ? 'door' : 'unit';
+    const wallAt = Math.min(hi, ...walls.filter(([a]) => a >= to - TOUCH_MM).map(([a]) => a));
+    const stopAt = Math.min(unit, door, wallAt);
+    const stop: FillSide['stop'] = stopAt === wallAt ? 'wall' : stopAt === door ? 'door' : 'unit';
     const space = stopAt - to - (stop === 'unit' ? 0 : PASSBIT_MIN_MM);
     const widths = fillWidths(Math.max(0, space), rel.width);
     let at = to;
@@ -128,8 +150,9 @@ export function fillToWallPlan(shape: FloorMapShape, shapes: FloorMapShape[]): F
   {
     const unit = Math.max(...units.filter(([, b]) => b <= from + TOUCH_MM).map(([, b]) => b), -Infinity);
     const door = Math.max(...doors.filter(([a]) => a < from).map(([, b]) => b), -Infinity);
-    const stopAt = Math.max(unit, door, lo);
-    const stop: FillSide['stop'] = stopAt === lo ? 'wall' : stopAt === door ? 'door' : 'unit';
+    const wallAt = Math.max(lo, ...walls.filter(([, b]) => b <= from + TOUCH_MM).map(([, b]) => b));
+    const stopAt = Math.max(unit, door, wallAt);
+    const stop: FillSide['stop'] = stopAt === wallAt ? 'wall' : stopAt === door ? 'door' : 'unit';
     const space = from - stopAt - (stop === 'unit' ? 0 : PASSBIT_MIN_MM);
     const widths = fillWidths(Math.max(0, space), rel.width);
     let at = from;
