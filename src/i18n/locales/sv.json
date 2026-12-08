@@ -6837,7 +6837,8 @@
       "downlight": "Downlight",
       "spotlight": "Spot",
       "spotTrack": "Spotskena",
-      "pendant": "Pendel"
+      "pendant": "Pendel",
+      "panel": "Elcentral"
     },
     "kitchen": {
       "baseCabinet": "Underskåp",
@@ -12394,5 +12395,35 @@
     "hint": "Målaren drar takfärgen en bit ned på väggen, så skarven blir en rak linje. Ändrar inte hur mycket färg som går åt.",
     "same": "Samma taklinje i {{count}} andra rum?",
     "onWall": "Takfärg ned {{mm}} mm"
+  },
+  "circuits": {
+    "undo": "Grupp i elcentralen",
+    "nr": "Nr",
+    "label": "Matar",
+    "labelPlaceholder": "Kök, uttag",
+    "remove": "Ta bort gruppen",
+    "fuse": "Säkring",
+    "rcd": "Jordfel",
+    "threePhase": "3-fas",
+    "feedsCount_one": "{{count}} sak",
+    "feedsCount_other": "{{count}} saker",
+    "done": "Klar",
+    "link": "Koppla saker",
+    "title": "Grupper",
+    "count_one": "{{count}} grupp",
+    "count_other": "{{count}} grupper",
+    "loose_one": "{{count}} sak utan grupp",
+    "loose_other": "{{count}} saker utan grupp",
+    "none": "inga grupper",
+    "add": "+ Lägg till en grupp",
+    "linkHint": "Klicka på uttag, lampor och vitvaror i planen. Klicka igen för att ta bort dem från gruppen.",
+    "hint": "Skriv det som står på elcentralens etikett. Musen över en grupp visar vad den matar.",
+    "group": "Grupp",
+    "noGroup": "ingen grupp",
+    "takeOff": "Ta bort från gruppen",
+    "noneYet": "Elcentralen har inga grupper än. Lägg till dem i elcentralens Grupper.",
+    "legendTitle": "Grupper i elcentralen",
+    "legendLoose": "Utan grupp",
+    "takeoff": "El per grupp"
   }
 }

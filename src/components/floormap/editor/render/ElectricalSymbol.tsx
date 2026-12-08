@@ -33,6 +33,8 @@ export function symbolSize(zoom?: number): number {
 }
 /** A light with no switch, or a switch with no light (El & tak). */
 export const LONE_COLOR = '#d97706';
+/** The group in hand while things are put on it: the app's primary green. */
+export const CIRCUIT_STRONG = '#2F5D4E';
 
 export interface Box {
   x: number;
@@ -132,6 +134,19 @@ const DRAW: Record<Exclude<ElectricalSpec['symbol'], 'track'>, (spec: Electrical
     lightPoint(c, 0, y0 + S * 0.08 + S * 0.2, S * 0.2);
   },
   downlight: () => (c, S) => lightPoint(c, 0, 0, S * 0.13),
+  // Distribution board: a rectangle against the wall, split by its diagonal, the far half hatched.
+  panel: () => (c, S, y0) => {
+    const w = S * 0.62;
+    const h = S * 0.3;
+    c.rect(-w / 2, y0, w, h);
+    c.moveTo(-w / 2, y0 + h);
+    c.lineTo(w / 2, y0);
+    for (let i = 1; i < 4; i++) {
+      const f = i / 4;
+      c.moveTo(-w / 2 + w * f, y0 + h);
+      c.lineTo(w / 2, y0 + h * f);
+    }
+  },
   spot: () => (c, S) => {
     lightPoint(c, 0, 0, S * 0.13);
     c.moveTo(0, S * 0.18);
@@ -174,7 +189,11 @@ export const ElectricalSymbol: React.FC<{
   spots?: number;
   /** Fasning: a point torn out is drawn dashed, a new one heavier. */
   phase?: Phase;
-}> = ({ spec, w, d, widthMM, onWall, zoom, rotation, symbolOnly, lone, ink = OBJECT_STYLE.ink, spots, phase = 'existing' }) => {
+  /** The elcentral's group that feeds it ("3"), as the electrician writes it beside the point. */
+  circuitTag?: string;
+  /** The group in hand ("Koppla saker"): its points' numbers stand out. */
+  circuitStrong?: boolean;
+}> = ({ spec, w, d, widthMM, onWall, zoom, rotation, symbolOnly, lone, ink = OBJECT_STYLE.ink, spots, phase = 'existing', circuitTag, circuitStrong }) => {
   const S = symbolSize(zoom);
   const y0 = onWall ? -d / 2 : 0;
   const line = (OBJECT_STYLE.linePx.outline * (phase === 'new' ? PHASE_STYLE.newLineScale : 1)) / zoom;
@@ -222,6 +241,19 @@ export const ElectricalSymbol: React.FC<{
         c.textAlign = 'right';
       }
       c.fillText(spec.label, 0, 0);
+      c.restore();
+    }
+
+    if (circuitTag) {
+      // Upper left of the symbol, upright whichever wall it is on; the lone dot keeps the upper right.
+      c.save();
+      c.translate(box.x + S * 0.08, box.y + S * 0.2);
+      c.rotate((-turn * Math.PI) / 180);
+      c.fillStyle = circuitStrong ? CIRCUIT_STRONG : ink;
+      c.font = `${circuitStrong ? 600 : 500} ${S * 0.42}px Inter, system-ui, sans-serif`;
+      c.textAlign = 'right';
+      c.textBaseline = 'middle';
+      c.fillText(circuitTag, 0, 0);
       c.restore();
     }
 

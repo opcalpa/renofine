@@ -14,6 +14,7 @@ import type { UnifiedObjectDefinition } from '../objectLibrary/types';
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
 import { getObjectDef } from './objects/objectModel';
 import { switchLinks } from './objects/switchLinks';
+import { allCircuits, fedBy, unassigned } from './objects/circuits';
 import { activeSheet } from './sheets';
 import { LONE_COLOR, traceSymbol } from './render/ElectricalSymbol';
 
@@ -58,7 +59,7 @@ export function useElectricalLegend(): ReactNode {
   const patterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const onSheet = activeSheet({ hiddenObjectCategories: hidden ?? [], showSurfacePatterns: !!patterns })?.id === 'electrical';
 
-  const { rows, lone } = useMemo(() => {
+  const { rows, lone, groups, loose } = useMemo(() => {
     const onPlan = shapes.filter((s) => !planId || s.planId === planId || !s.planId);
     const counts = new Map<string, { def: UnifiedObjectDefinition; n: number }>();
     for (const s of onPlan) {
@@ -69,7 +70,9 @@ export function useElectricalLegend(): ReactNode {
       counts.set(def.id, row);
     }
     const links = switchLinks(onPlan);
-    return { rows: [...counts.values()], lone: links.loneLights.length + links.loneSwitches.length };
+    // Elcentralens grupper: what each feeds, a way in to its points (BACKLOG electrical-panel-circuits).
+    const groups = allCircuits(onPlan).map(({ panel, circuit }) => ({ key: `${panel.id}:${circuit.id}`, circuit, ids: fedBy(circuit, onPlan).map((x) => x.id) }));
+    return { rows: [...counts.values()], lone: links.loneLights.length + links.loneSwitches.length, groups, loose: unassigned(onPlan).map((x) => x.id) };
   }, [shapes, planId]);
 
   if (!onSheet || rows.length === 0) return null;
@@ -83,6 +86,29 @@ export function useElectricalLegend(): ReactNode {
           <span className="tabular-nums text-gray-500">{n}</span>
         </li>
       ))}
+      {groups.length > 0 && (
+        <li className="border-t pt-2 text-[10px] font-medium uppercase tracking-wide text-gray-500" data-testid="el-legend-circuits">
+          {t('circuits.legendTitle', 'Grupper i elcentralen')}
+        </li>
+      )}
+      {groups.map(({ key, circuit, ids }) => (
+        <li key={key} className={`flex items-center gap-2 ${REACH_CLASS}`} {...reachProps(() => ids, `el-legend-circuit-${circuit.nr}`)}>
+          <span className="w-8 shrink-0 text-center font-mono text-gray-900">{circuit.nr}</span>
+          <span className="min-w-0 flex-1 truncate text-gray-900">
+            {[circuit.label, `${circuit.amps} A${circuit.threePhase ? ' 3-fas' : ''}`].filter(Boolean).join(' · ')}
+          </span>
+          <span className="tabular-nums text-gray-500">{ids.length}</span>
+        </li>
+      ))}
+      {groups.length > 0 && loose.length > 0 && (
+        <li className={`flex items-center gap-2 ${REACH_CLASS}`} {...reachProps(() => loose, 'el-legend-loose')}>
+          <span className="flex w-8 shrink-0 justify-center">
+            <span className="h-[5px] w-[5px] rounded-full" style={{ backgroundColor: LONE_COLOR }} />
+          </span>
+          <span className="flex-1 text-gray-900">{t('circuits.legendLoose', 'Utan grupp')}</span>
+          <span className="tabular-nums text-gray-500">{loose.length}</span>
+        </li>
+      )}
       {lone > 0 && (
         <li className="flex items-center gap-2 border-t pt-2" data-testid="el-legend-lone">
           <span className="flex w-8 shrink-0 justify-center">

@@ -6492,7 +6492,8 @@
       "downlight": "Downlight",
       "spotlight": "Strahler",
       "spotTrack": "Stromschiene",
-      "pendant": "Pendelleuchte"
+      "pendant": "Pendelleuchte",
+      "panel": "Sicherungskasten"
     },
     "kitchen": {
       "baseCabinet": "Unterschrank",
@@ -9839,5 +9840,35 @@
     "shapeHint": "Eine eigene Skizze, die keine Wand ist. Start und Ende klicken.",
     "import": "Zeichnung oder Foto hinzufügen",
     "importHint": "Zeichnungen, Raumfotos, Belege. Sie sehen, was passiert, bevor etwas hinzugefügt wird."
+  },
+  "circuits": {
+    "undo": "Stromkreis im Sicherungskasten",
+    "nr": "Nr.",
+    "label": "Versorgt",
+    "labelPlaceholder": "Küche, Steckdosen",
+    "remove": "Stromkreis entfernen",
+    "fuse": "Sicherung",
+    "rcd": "FI",
+    "threePhase": "3-phasig",
+    "feedsCount_one": "{{count}} Teil",
+    "feedsCount_other": "{{count}} Teile",
+    "done": "Fertig",
+    "link": "Teile verbinden",
+    "title": "Stromkreise",
+    "count_one": "{{count}} Stromkreis",
+    "count_other": "{{count}} Stromkreise",
+    "loose_one": "{{count}} Teil ohne Stromkreis",
+    "loose_other": "{{count}} Teile ohne Stromkreis",
+    "none": "keine Stromkreise",
+    "add": "+ Stromkreis hinzufügen",
+    "linkHint": "Klicken Sie Steckdosen, Leuchten und Geräte im Plan an. Erneut klicken entfernt sie.",
+    "hint": "Schreiben Sie, was auf dem Etikett des Sicherungskastens steht. Maus über einen Stromkreis zeigt, was er versorgt.",
+    "group": "Stromkreis",
+    "noGroup": "kein Stromkreis",
+    "takeOff": "Vom Stromkreis entfernen",
+    "noneYet": "Der Sicherungskasten hat noch keine Stromkreise.",
+    "legendTitle": "Stromkreise im Sicherungskasten",
+    "legendLoose": "Ohne Stromkreis",
+    "takeoff": "Elektro pro Stromkreis"
   }
 }

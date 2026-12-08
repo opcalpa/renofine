@@ -41,6 +41,7 @@ import { ElectricalSymbol, electricalBox } from './ElectricalSymbol';
 import { ObjectCornerGrips } from './ObjectCornerGrips';
 import { SwitchLinksLayer } from './SwitchLinksLayer';
 import { switchLinks } from '../objects/switchLinks';
+import { allCircuits, isPanel } from '../objects/circuits';
 import { activeSheet } from '../sheets';
 import { isHiddenOnPlan, planCategory } from '../planLayers';
 import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
@@ -241,7 +242,10 @@ const ObjectShape: React.FC<{
   hiddenLine?: 'dashed' | 'silent' | null;
   /** The row's one finish text (finishLabels): null = a neighbour in the row writes it. */
   finishLabel?: FinishLabelSpan | null;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel }) => {
+  /** The elcentral's group number beside the point (El & tak, or while a group is in hand). */
+  circuitTag?: string;
+  circuitStrong?: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel, circuitTag, circuitStrong }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -341,6 +345,8 @@ const ObjectShape: React.FC<{
               lone={lone}
               phase={phase}
               ink={muted ? PHASE_STYLE.existingInk : undefined}
+              circuitTag={circuitTag}
+              circuitStrong={circuitStrong}
             />
           ) : inside ? null : (
             <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} phase={phase} muted={muted} underFloor={underFloor} />
@@ -599,6 +605,8 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const showPatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const ghost = useEditorUiStore((s) => s.objectGhost);
   const linking = useEditorUiStore((s) => s.linkingSwitchId ?? s.linkingLightId);
+  // The group in hand ("Koppla saker"): its numbers turn green.
+  const circuitInHand = useEditorUiStore((s) => s.linkingCircuit);
   const sheet = activeSheet({ hiddenObjectCategories: hiddenCategories ?? [], showSurfacePatterns: !!showPatterns });
   const onElectricalSheet = sheet?.id === 'electrical';
   const onPlanSheet = sheet?.id === 'plan';
@@ -638,6 +646,16 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
     onFloorSheet ? 'hidden' : worktopLookOf(phasing, worktopPhase(w.ids.map((id) => phaseById.get(id) ?? 'existing')));
   const links = switchLinks(objects);
   const lone = new Set(onElectricalSheet ? [...links.loneLights, ...links.loneSwitches] : []);
+  // Group numbers: always on El & tak; elsewhere only while a group is in hand or its panel is selected.
+  const panelSelected = objects.some((s) => isPanel(s) && selected.has(s.id));
+  const circuitTags = new Map<string, { nr: string; strong: boolean }>();
+  if (onElectricalSheet || circuitInHand || panelSelected) {
+    for (const { panel, circuit } of allCircuits(objects)) {
+      const strong = !!circuitInHand && circuitInHand.panelId === panel.id && circuitInHand.circuitId === circuit.id;
+      if (!onElectricalSheet && circuitInHand && !strong && !panelSelected) continue;
+      for (const id of circuit.feeds) circuitTags.set(id, { nr: circuit.nr, strong });
+    }
+  }
   const under = new Set(worktops.flatMap((w) => w.ids).filter((id) => !selected.has(id)));
   const finishSpans = finishLabelSpans(
     objects.flatMap((s) => {
@@ -667,6 +685,8 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       muted={phasing && phaseOfObject(shape) === 'existing'}
       hiddenLine={dashedHere(shape) ? (under.has(shape.id) ? 'silent' : 'dashed') : null}
       finishLabel={finishSpans.get(shape.id)}
+      circuitTag={circuitTags.get(shape.id)?.nr}
+      circuitStrong={circuitTags.get(shape.id)?.strong}
     />
   );
 

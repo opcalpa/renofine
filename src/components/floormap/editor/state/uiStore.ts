@@ -93,6 +93,9 @@ interface EditorUiState {
   linkingSwitchId: string | null;
   /** "Välj brytare" on a light: the same linking, from the light's side — a click on a switch links it. */
   linkingLightId: string | null;
+  /** "Koppla saker" on a group of the elcentral: a click on a socket, light or appliance puts it on the group. */
+  linkingCircuit: { panelId: string; circuitId: string } | null;
+  setLinkingCircuit: (c: { panelId: string; circuitId: string } | null) => void;
   /** Wall whose details panel is open (dblclick on a wall). One details panel at a time. */
   wallDetailsId: string | null;
   /** The face the wall view was looking at when it opened Väggdetaljer: listed first, marked. */
@@ -292,6 +295,7 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   objectDetailsId: null,
   linkingSwitchId: null,
   linkingLightId: null,
+  linkingCircuit: null,
   wallDetailsId: null,
   wallDetailsSide: null, wallDetailsRoomId: null,
   wallDetailsCorner: null,
@@ -354,14 +358,15 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   setNamingShapeId: (id) => set({ namingShapeId: id }),
   // One details panel at a time: opening one closes the others.
   setObjectDetailsId: (id) =>
-    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null, linkingLightId: s.linkingLightId === id ? id : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null, linkingLightId: null })),
+    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null, linkingLightId: s.linkingLightId === id ? id : null, linkingCircuit: s.linkingCircuit?.panelId === id ? s.linkingCircuit : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null, linkingLightId: null, linkingCircuit: null })),
   objectDetailsRow: null,
   openObjectRow: (id, row, corner) => {
     get().setObjectDetailsId(id);
     set({ objectDetailsRow: { id, row, corner, at: Date.now() } });
   },
-  setLinkingSwitchId: (id) => set({ linkingSwitchId: id, linkingLightId: null }),
-  setLinkingLightId: (id) => set({ linkingLightId: id, linkingSwitchId: null }),
+  setLinkingSwitchId: (id) => set({ linkingSwitchId: id, linkingLightId: null, linkingCircuit: null }),
+  setLinkingLightId: (id) => set({ linkingLightId: id, linkingSwitchId: null, linkingCircuit: null }),
+  setLinkingCircuit: (c) => set({ linkingCircuit: c, linkingSwitchId: null, linkingLightId: null }),
   setWallDetailsId: (id, side = null, roomId = null) =>
     set((s) =>
       id

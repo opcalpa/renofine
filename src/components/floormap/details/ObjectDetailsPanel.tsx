@@ -56,6 +56,7 @@ import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { bottomForGap, moveForGap, objectGaps, type GapSide, objectGapTargets, verticalGaps } from '../editor/objects/objectGaps';
 import { SwitchLinksRow } from './SwitchLinksRow';
+import { PanelCircuitsRow, ThingCircuitRow } from './CircuitsRow';
 import { HostRow, hostLabel } from './HostRow';
 import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/objectHost';
 import { WorktopRow } from './WorktopRow';
@@ -445,8 +446,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       e.preventDefault();
       // The first Escape ends "Koppla lampor"; the next closes the panel.
       const ui = useEditorUiStore.getState();
-      if (ui.linkingSwitchId || ui.linkingLightId) {
-        // ...and keeps the switch (or light) selected: the canvas must not see this Escape.
+      if (ui.linkingSwitchId || ui.linkingLightId || ui.linkingCircuit) {
+        // ...and keeps the switch (or light, or panel) selected: the canvas must not see this Escape.
         e.stopImmediatePropagation();
         ui.setLinkingSwitchId(null);
       } else close();
@@ -692,6 +693,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
         {def?.category === 'custom' && def.grammar?.kind !== 'rod' && <CornerRadiiRow key={shape.id} shape={shape} disabled={disabled} open={openId === 'object-corners'} onToggle={toggle} />}
         <SwitchLinksRow shape={shape} disabled={disabled} open={openId === 'object-lights' || openId === 'object-switches'} onToggle={toggle} />
+        <PanelCircuitsRow shape={shape} disabled={disabled} open={openId === 'object-circuits'} onToggle={toggle} />
+        <ThingCircuitRow shape={shape} disabled={disabled} open={openId === 'object-circuit'} onToggle={toggle} />
         <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
         <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />

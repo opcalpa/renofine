@@ -50,7 +50,7 @@ export interface SVGSymbol {
  * SS-EN 60617 / SEK handbok 406: the electrician reads the symbol, not the
  * product. Lights and switches are what a switch→lamp link joins.
  */
-export type ElectricalSymbolKind = 'outlet' | 'switch' | 'dimmer' | 'lamp' | 'wallLamp' | 'downlight' | 'spot' | 'track';
+export type ElectricalSymbolKind = 'outlet' | 'switch' | 'dimmer' | 'lamp' | 'wallLamp' | 'downlight' | 'spot' | 'track' | 'panel';
 
 export interface ElectricalSpec {
   symbol: ElectricalSymbolKind;

@@ -155,7 +155,7 @@ export const FloatingSelectionToolbar = () => {
   // measurement and the guides above the object appear.
   const gestureActive = useEditorUiStore((s) => s.gestureActive);
   // While linking lights the plan is for clicking lights; the bar would cover them.
-  const linking = useEditorUiStore((s) => !!s.linkingSwitchId || !!s.linkingLightId);
+  const linking = useEditorUiStore((s) => !!s.linkingSwitchId || !!s.linkingLightId || !!s.linkingCircuit);
   const detailsId = useEditorUiStore((s) => s.objectDetailsId);
   const wallDetailsId = useEditorUiStore((s) => s.wallDetailsId);
   const panelInset = usePanelInset();

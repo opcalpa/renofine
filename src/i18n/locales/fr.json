@@ -6492,7 +6492,8 @@
       "downlight": "Spot encastré",
       "spotlight": "Spot",
       "spotTrack": "Rail de spots",
-      "pendant": "Suspension"
+      "pendant": "Suspension",
+      "panel": "Tableau électrique"
     },
     "kitchen": {
       "baseCabinet": "Meuble bas",
@@ -9839,5 +9840,35 @@
     "shapeHint": "Un croquis à vous qui n'est pas un mur. Cliquez début et fin.",
     "import": "Ajouter un plan ou une photo",
     "importHint": "Plans, photos de pièces, reçus. Vous voyez ce qui se passe avant tout ajout."
+  },
+  "circuits": {
+    "undo": "Circuit du tableau électrique",
+    "nr": "N°",
+    "label": "Alimente",
+    "labelPlaceholder": "Cuisine, prises",
+    "remove": "Supprimer le circuit",
+    "fuse": "Disjoncteur",
+    "rcd": "Différentiel",
+    "threePhase": "Triphasé",
+    "feedsCount_one": "{{count}} élément",
+    "feedsCount_other": "{{count}} éléments",
+    "done": "Terminé",
+    "link": "Relier des éléments",
+    "title": "Circuits",
+    "count_one": "{{count}} circuit",
+    "count_other": "{{count}} circuits",
+    "loose_one": "{{count}} élément sans circuit",
+    "loose_other": "{{count}} éléments sans circuit",
+    "none": "aucun circuit",
+    "add": "+ Ajouter un circuit",
+    "linkHint": "Cliquez sur les prises, luminaires et appareils du plan. Cliquez à nouveau pour les retirer.",
+    "hint": "Écrivez ce qui figure sur l'étiquette du tableau. Survolez un circuit pour voir ce qu'il alimente.",
+    "group": "Circuit",
+    "noGroup": "aucun circuit",
+    "takeOff": "Retirer du circuit",
+    "noneYet": "Le tableau n'a pas encore de circuits.",
+    "legendTitle": "Circuits du tableau",
+    "legendLoose": "Sans circuit",
+    "takeoff": "Électricité par circuit"
   }
 }

@@ -36,6 +36,8 @@ import {
 import { Point, useEditorUiStore } from '../state/uiStore';
 import { fixRoomGap } from '../roomGapFix';
 import { isLight, isSwitch, toggleControl } from '../objects/switchLinks';
+import { assignToCircuit, isPowered } from '../objects/circuits';
+import { mirrorCircuitsToList } from '../../utils/circuitList';
 import { objectHostOf } from '../objects/objectHost';
 import { planRooms, planZoneAt, polygonAreaM2, zoneAt } from '../../utils/floorZones';
 import type { FloorMapShape } from '../../types';
@@ -149,6 +151,23 @@ export class SelectTool extends BaseTool {
         execute('shape.update', { id: e.hitShape.id, updates: { metadata: toggleControl(e.hitShape, linkingLight) } });
       } else if (!e.hitShape) {
         useEditorUiStore.getState().setLinkingLightId(null);
+      }
+      this.pressAt = null;
+      return;
+    }
+    // "Koppla saker" on a group of the elcentral: a click on a socket, light or appliance puts it on the group
+    // (again takes it off); a click on empty floor ends it.
+    const linkingCircuit = useEditorUiStore.getState().linkingCircuit;
+    if (linkingCircuit) {
+      if (e.hitShape && isPowered(e.hitShape)) {
+        const changes = assignToCircuit(store.shapes, e.hitShape.id, linkingCircuit).map((c) => ({ id: c.id, updates: { metadata: c.metadata } }));
+        if (changes.length) {
+          const before = store.shapes;
+          execute('shapes.update', { label: i18n.t('circuits.undo', 'Grupp i elcentralen'), changes });
+          mirrorCircuitsToList(before);
+        }
+      } else if (!e.hitShape) {
+        useEditorUiStore.getState().setLinkingCircuit(null);
       }
       this.pressAt = null;
       return;
@@ -893,7 +912,7 @@ export class SelectTool extends BaseTool {
     // the keyboard.
     if (this.lastPressDragged) return;
     // Linking lights: two quick clicks link and unlink, they open nothing.
-    if (useEditorUiStore.getState().linkingSwitchId) return;
+    if (useEditorUiStore.getState().linkingSwitchId || useEditorUiStore.getState().linkingCircuit) return;
     // A double-click on one of several selected shapes edits them all.
     const selection = useFloorMapStore.getState().selectedShapeIds;
     if (selection.length > 1 && e.hitShape && selection.includes(e.hitShape.id)) {

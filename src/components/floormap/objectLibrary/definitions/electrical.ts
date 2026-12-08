@@ -880,6 +880,32 @@ export const PENDANT_LAMP: UnifiedObjectDefinition = {
 };
 
 /**
+ * Elcentral (gruppcentral): the box with the fuses, on the wall in the hall. Its groups and what each feeds live
+ * in `metadata.circuits` (editor/objects/circuits.ts). Plan symbol: the rectangle against the wall, half of it
+ * hatched, as the electrician draws a distribution board.
+ */
+export const ELECTRICAL_PANEL: UnifiedObjectDefinition = {
+  id: 'electrical_panel',
+  name: 'Elcentral',
+  nameKey: 'objects.electrical.panel',
+  category: 'electrical',
+  electrical: { symbol: 'panel' },
+  dimensions: { width: 450, height: 500, depth: 110 },
+  floorPlanSymbol: {
+    viewBox: '0 0 80 80',
+    paths: [{ d: 'M8,24 h64 v32 h-64 z M8,56 L72,24', fill: 'none', stroke: '#374151', strokeWidth: 3 }],
+    defaultStroke: '#374151',
+  },
+  elevationSymbol: {
+    viewBox: '0 0 80 80',
+    paths: [{ d: 'M12,8 h56 v64 h-56 z M20,20 h40 M20,30 h40 M20,40 h40', fill: 'none', stroke: '#374151', strokeWidth: 2 }],
+    defaultStroke: '#374151',
+  },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 1500, side: 'interior', canFlip: false, canRotate: false },
+  tags: ['el', 'elcentral', 'elskåp', 'gruppcentral', 'säkringsskåp', 'proppskåp', 'centralen', 'säkring', 'säkringar', 'propp', 'proppar', 'jordfelsbrytare', 'grupp', 'fuse box', 'consumer unit', 'electrical panel', 'breaker'],
+};
+
+/**
  * All electrical objects
  */
 export const ELECTRICAL_OBJECTS: UnifiedObjectDefinition[] = [
@@ -897,6 +923,7 @@ export const ELECTRICAL_OBJECTS: UnifiedObjectDefinition[] = [
   DOWNLIGHT,
   SPOTLIGHT,
   SPOT_TRACK,
+  ELECTRICAL_PANEL,
 ];
 
 export default ELECTRICAL_OBJECTS;

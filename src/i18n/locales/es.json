@@ -6492,7 +6492,8 @@
       "downlight": "Downlight",
       "spotlight": "Foco",
       "spotTrack": "Carril de focos",
-      "pendant": "Lámpara colgante"
+      "pendant": "Lámpara colgante",
+      "panel": "Cuadro eléctrico"
     },
     "kitchen": {
       "baseCabinet": "Armario bajo",
@@ -9839,5 +9840,35 @@
     "shapeHint": "Un boceto propio que no es una pared. Haz clic en inicio y fin.",
     "import": "Añadir un plano o una foto",
     "importHint": "Planos, fotos de habitaciones, recibos. Ves lo que pasa antes de añadir nada."
+  },
+  "circuits": {
+    "undo": "Circuito del cuadro eléctrico",
+    "nr": "N.º",
+    "label": "Alimenta",
+    "labelPlaceholder": "Cocina, enchufes",
+    "remove": "Quitar el circuito",
+    "fuse": "Fusible",
+    "rcd": "Diferencial",
+    "threePhase": "Trifásico",
+    "feedsCount_one": "{{count}} elemento",
+    "feedsCount_other": "{{count}} elementos",
+    "done": "Listo",
+    "link": "Conectar elementos",
+    "title": "Circuitos",
+    "count_one": "{{count}} circuito",
+    "count_other": "{{count}} circuitos",
+    "loose_one": "{{count}} elemento sin circuito",
+    "loose_other": "{{count}} elementos sin circuito",
+    "none": "sin circuitos",
+    "add": "+ Añadir un circuito",
+    "linkHint": "Haz clic en enchufes, luces y electrodomésticos del plano. Otro clic los quita.",
+    "hint": "Escribe lo que pone en la etiqueta del cuadro. Pasa el ratón por un circuito para ver qué alimenta.",
+    "group": "Circuito",
+    "noGroup": "sin circuito",
+    "takeOff": "Quitar del circuito",
+    "noneYet": "El cuadro aún no tiene circuitos.",
+    "legendTitle": "Circuitos del cuadro",
+    "legendLoose": "Sin circuito",
+    "takeoff": "Electricidad por circuito"
   }
 }

@@ -6837,7 +6837,8 @@
       "downlight": "Downlight",
       "spotlight": "Spotlight",
       "spotTrack": "Spot Track",
-      "pendant": "Pendant"
+      "pendant": "Pendant",
+      "panel": "Fuse box"
     },
     "kitchen": {
       "baseCabinet": "Base Cabinet",
@@ -12394,5 +12395,35 @@
     "hint": "The painter takes the ceiling colour a little way down the wall, so the joint is a straight line. Does not change how much paint is used.",
     "same": "Same ceiling line in {{count}} other rooms?",
     "onWall": "Ceiling colour down {{mm}} mm"
+  },
+  "circuits": {
+    "undo": "Circuit in the fuse box",
+    "nr": "No.",
+    "label": "Feeds",
+    "labelPlaceholder": "Kitchen, sockets",
+    "remove": "Remove the circuit",
+    "fuse": "Fuse",
+    "rcd": "RCD",
+    "threePhase": "3-phase",
+    "feedsCount_one": "{{count}} thing",
+    "feedsCount_other": "{{count}} things",
+    "done": "Done",
+    "link": "Connect things",
+    "title": "Circuits",
+    "count_one": "{{count}} circuit",
+    "count_other": "{{count}} circuits",
+    "loose_one": "{{count}} thing without a circuit",
+    "loose_other": "{{count}} things without a circuit",
+    "none": "no circuits",
+    "add": "+ Add a circuit",
+    "linkHint": "Click sockets, lights and appliances on the plan. Click again to take them off the circuit.",
+    "hint": "Write what the fuse box label says. Hover a circuit to see what it feeds.",
+    "group": "Circuit",
+    "noGroup": "no circuit",
+    "takeOff": "Take off the circuit",
+    "noneYet": "The fuse box has no circuits yet. Add them under the fuse box's Circuits.",
+    "legendTitle": "Circuits in the fuse box",
+    "legendLoose": "Without a circuit",
+    "takeoff": "Electrical per circuit"
   }
 }

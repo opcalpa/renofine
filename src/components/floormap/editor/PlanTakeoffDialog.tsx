@@ -17,6 +17,7 @@ import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useFloorMapStore } from '../store';
+import { allCircuits, circuitLine, fedBy, unassigned } from './objects/circuits';
 import { getAdminDefaults } from '../canvas/constants';
 import { floorMaterialLabel } from '../utils/roomFinish';
 import { useEditorUiStore } from './state/uiStore';
@@ -143,6 +144,18 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
       lines.push({ label: t(key, fallback), qty: n, unit: 'st' });
     }
     for (const o of takeoff.objects) lines.push({ label: t(o.nameKey, o.name), qty: o.count, unit: 'st' });
+    // Elcentralens grupper: the points each feeds, a row marks them (BACKLOG electrical-panel-circuits).
+    const onPlan = shapes.filter((x) => !planId || !x.planId || x.planId === planId);
+    const groups = allCircuits(onPlan);
+    if (groups.length) {
+      const loose = unassigned(onPlan);
+      const fedIds = groups.map(({ circuit }) => fedBy(circuit, onPlan).map((x) => x.id));
+      lines.push({ label: t('circuits.takeoff', 'El per grupp'), qty: fedIds.reduce((n, ids) => n + ids.length, 0), unit: 'st' });
+      groups.forEach(({ circuit }, i) =>
+        lines.push({ label: `${t('circuits.group', 'Grupp')} ${circuitLine(circuit)}`, qty: fedIds[i].length, unit: 'st', sub: true, roomIds: fedIds[i], testId: `plan-takeoff-circuit-${circuit.nr}` }),
+      );
+      if (loose.length) lines.push({ label: t('circuits.legendLoose', 'Utan grupp'), qty: loose.length, unit: 'st', sub: true, roomIds: loose.map((x) => x.id), testId: 'plan-takeoff-circuit-loose' });
+    }
     if (takeoff.spots > 0) lines.push({ label: t('takeoff.spots', 'Spottar på skenor'), qty: takeoff.spots, unit: 'st' });
     if (takeoff.drawers > 0) lines.push({ label: t('takeoff.drawers', 'Lådor i skåpen'), qty: takeoff.drawers, unit: 'st' });
     if (takeoff.hearthSqm > 0) lines.push({ label: t('takeoff.hearth', 'Golvskydd framför spisen'), qty: takeoff.hearthSqm, unit: 'm²' });
