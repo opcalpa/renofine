@@ -18,7 +18,8 @@ interface Props {
 
 export function ShelfBetweenButton({ selected, className, onDone }: Props) {
   const { t } = useTranslation();
-  const fit = selected.length === 2 ? shelfBetween(selected[0], selected[1]) : null;
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const fit = selected.length === 2 ? shelfBetween(selected[0], selected[1], shapes) : null;
   if (!fit) return null;
   return (
     <button

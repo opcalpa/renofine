@@ -83,6 +83,12 @@ test('"Hyllplan mellan": two gables 800 apart give a shelf 800 long, as deep and
   // Touching, or a chair: no shelf.
   assert.equal(shelfBetween(left, object('t', 'custom_box', 27, 18, 400, 2000)), null);
   assert.equal(shelfBetween(left, object('c', 'furniture_armchair', 827, 18, 400, 2000)), null);
+  // A second click: the first shelf lies at 991, so the next goes halfway up the larger free gap, not on top of it (b-54).
+  const first = object('s1', 'custom_box', 418, 800, 400, 18, 991);
+  const next = shelfBetween(left, right, [left, right, first])!;
+  assert.ok(Math.abs(next.bottomMM - 991) > 100, `a new height, got ${next.bottomMM}`);
+  // Two gaps alike (0–991, 1 009–2 000): the lower one first.
+  assert.equal(next.bottomMM, Math.round(991 / 2 - 9));
 });
 
 import { stackedCopyBottom } from '@/components/floormap/editor/objects/boardSnap';

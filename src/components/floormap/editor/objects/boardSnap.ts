@@ -124,7 +124,7 @@ export interface ShelfBetween {
  * their inner faces, as deep as they overlap, as thick as the thinner of them, halfway up what they share. Null when the
  * two do not face each other.
  */
-export function shelfBetween(a: FloorMapShape, b: FloorMapShape): ShelfBetween | null {
+export function shelfBetween(a: FloorMapShape, b: FloorMapShape, shapes: FloorMapShape[] = []): ShelfBetween | null {
   if (!isBoard(a) || !isBoard(b)) return null;
   const A = clearBoxOf(a);
   const B = clearBoxOf(b);
@@ -142,6 +142,27 @@ export function shelfBetween(a: FloorMapShape, b: FloorMapShape): ShelfBetween |
     const thicknessMM = Math.round(Math.min(A[max] - A[min], B[max] - B[min]) / ppm);
     const along = (first[max] + second[min]) / 2;
     const mid = (Math.max(A[oMin], B[oMin]) + Math.min(A[oMax], B[oMax])) / 2;
+    // The shelves already lying between them: the new one goes halfway up the largest free gap, never on top of one
+    // (3D-ronden 8 dec, b-54: a second click put an invisible shelf at the first one's height).
+    const lo = Math.max(A[oMin], B[oMin]);
+    const hi = Math.min(A[oMax], B[oMax]);
+    const inside = (o: ClearBox) =>
+      Math.min(o[max], second[min]) - Math.max(o[min], first[max]) > gap / 2 && Math.min(o[oMax], hi) - Math.max(o[oMin], lo) > across / 2;
+    const taken = shapes
+      .filter((s) => s.id !== a.id && s.id !== b.id && isBoard(s))
+      .map((s) => clearBoxOf(s))
+      .filter((o): o is ClearBox => !!o && inside(o) && o.top > low && o.bottom < high)
+      .sort((p, q) => p.bottom - q.bottom);
+    let best = { from: low, to: high };
+    let from = low;
+    const gaps: { from: number; to: number }[] = [];
+    for (const o of taken) {
+      gaps.push({ from, to: o.bottom });
+      from = Math.max(from, o.top);
+    }
+    gaps.push({ from, to: high });
+    if (taken.length) best = gaps.reduce((x, y) => (y.to - y.from > x.to - x.from ? y : x));
+    if (best.to - best.from < thicknessMM) return null;
     return {
       center: axis === 'x' ? { x: along, y: mid } : { x: mid, y: along },
       // A board's width runs along x at 0°: across a gap along y it is turned a quarter.
@@ -149,7 +170,7 @@ export function shelfBetween(a: FloorMapShape, b: FloorMapShape): ShelfBetween |
       lengthMM: Math.round(gap / ppm),
       depthMM: Math.round(across / ppm),
       thicknessMM,
-      bottomMM: Math.round((low + high) / 2 - thicknessMM / 2),
+      bottomMM: Math.round((best.from + best.to) / 2 - thicknessMM / 2),
     };
   }
   return null;

@@ -1907,7 +1907,10 @@
       "deleteWall": "Retirer du plan (Suppr). Mur à démolir : ⋯ → Démolir",
       "groupFurniture": "En faire un meuble (se déplace et se copie d'un bloc)",
       "ungroupFurniture": "Séparer le meuble en ses pièces",
-      "furnitureName": "Meuble sur mesure"
+      "furnitureName": "Meuble sur mesure",
+      "ungroupedToast": "Séparé en ses {{n}} parties",
+      "groupedFurnitureToast": "{{n}} parties forment maintenant un meuble : un clic sélectionne tout",
+      "groupedToast": "{{n}} parties forment maintenant un objet"
     },
     "view2d": "2D",
     "viewSettings": "Affichage",

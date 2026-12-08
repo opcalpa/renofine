@@ -202,7 +202,8 @@ export class RoomRectTool extends BaseTool {
       this.refresh();
       return true;
     }
-    if (e.key === 'Tab' || e.key === 'x' || e.key === '*') {
+    // A comma as in SketchUp ("4000,3000"): the measure is whole millimetres, so it is never a decimal here (b-06).
+    if (e.key === 'Tab' || e.key === 'x' || e.key === '*' || e.key === ',') {
       this.typed = { ...this.typed, field: this.typed.field === 'w' ? 'd' : 'w' };
       this.refresh();
       return true;

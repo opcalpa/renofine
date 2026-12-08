@@ -1907,7 +1907,10 @@
       "deleteWall": "Quitar del plano (Supr). Muro a derribar: ⋯ → Derribo",
       "groupFurniture": "Convertir en un mueble (se mueve y copia como uno)",
       "ungroupFurniture": "Separar el mueble en sus piezas",
-      "furnitureName": "Mueble propio"
+      "furnitureName": "Mueble propio",
+      "ungroupedToast": "Dividido en sus {{n}} partes",
+      "groupedFurnitureToast": "{{n}} partes son ahora un mueble: un clic lo selecciona todo",
+      "groupedToast": "{{n}} partes son ahora un objeto"
     },
     "view2d": "2D",
     "viewSettings": "Vista",

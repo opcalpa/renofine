@@ -1907,7 +1907,10 @@
       "deleteWall": "Aus der Zeichnung entfernen (Entf). Wand wird abgerissen: ⋯ → Abriss",
       "groupFurniture": "Zu einem Möbel machen (wird als eins bewegt und kopiert)",
       "ungroupFurniture": "Möbel in seine Teile zerlegen",
-      "furnitureName": "Eigenes Möbel"
+      "furnitureName": "Eigenes Möbel",
+      "ungroupedToast": "In seine {{n}} Teile aufgeteilt",
+      "groupedFurnitureToast": "{{n}} Teile sind jetzt ein Möbel: ein Klick wählt alles",
+      "groupedToast": "{{n}} Teile sind jetzt ein Objekt"
     },
     "view2d": "2D",
     "viewSettings": "Ansicht",

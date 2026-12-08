@@ -84,3 +84,16 @@ test('typed mid-drag: 2100, Tab, 2400, Enter gives a room 2100 × 2400 inside', 
   // Enter did its job on the canvas, not on a menu behind it.
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
+
+test('a comma between the measures works like Tab: 4000,3000 is 4 000 × 3 000, not 400 030 (3D-ronden 8 dec, b-06)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  await page.keyboard.press('r');
+  await page.mouse.move(box.x + 300, box.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 450, box.y + 300, { steps: 5 });
+  await page.keyboard.type('4000,3000');
+  await page.keyboard.press('Enter');
+  await page.mouse.up();
+  expect(await lastRect(page)).toMatchObject({ walls: 4, insideW: 4000, insideD: 3000 });
+});

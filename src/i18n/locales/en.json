@@ -3316,7 +3316,10 @@
       "deleteWall": "Remove from the drawing (Delete). To demolish the wall: ⋯ → Demolish",
       "groupFurniture": "Make it one piece of furniture (moves and copies as one)",
       "ungroupFurniture": "Split the furniture into its parts",
-      "furnitureName": "Custom furniture"
+      "furnitureName": "Custom furniture",
+      "ungroupedToast": "Split into its {{n}} parts",
+      "groupedFurnitureToast": "{{n}} parts are now one piece of furniture: one click selects it all",
+      "groupedToast": "{{n}} parts are now one object"
     },
     "view2d": "2D",
     "viewSettings": "View",

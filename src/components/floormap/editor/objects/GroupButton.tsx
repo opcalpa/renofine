@@ -7,8 +7,10 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Group, Ungroup } from 'lucide-react';
+import { toast } from 'sonner';
 import type { FloorMapShape } from '../../types';
 import { execute } from '../core/commands';
+import { undo } from '../core/executor';
 import { isGroupable } from '../core/selectionOps';
 import { isSizedObject } from './objectSize';
 
@@ -55,6 +57,16 @@ export function GroupButton({ selected, className, onDone }: Props) {
           ids: selected.map((s) => s.id),
           ...(ungroup || !label.name ? {} : { name: label.name }),
         });
+        // Say what happened, with the way back (3D-ronden 8 dec, b-70: nothing showed that it took).
+        const n = selected.length;
+        toast.success(
+          ungroup
+            ? t('floormap.selection.ungroupedToast', 'Uppdelad i sina {{n}} delar', { n })
+            : label.name
+              ? t('floormap.selection.groupedFurnitureToast', '{{n}} delar är nu en möbel: ett klick markerar hela', { n })
+              : t('floormap.selection.groupedToast', '{{n}} delar är nu ett objekt', { n }),
+          { action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } }
+        );
         onDone?.();
       }}
     >
