@@ -1573,7 +1573,7 @@
     "drawingOnComputer": "El plano se queda aquí en Archivos. Abre el planificador en un ordenador para añadirlo."
   },
   "multiDetails": {
-    "mixed": "distintos",
+    "mixed": "mixto",
     "walls": "{{count}} paredes",
     "objects": "{{count}} objetos",
     "title": "Varios seleccionados",

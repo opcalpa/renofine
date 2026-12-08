@@ -1573,7 +1573,7 @@
     "drawingOnComputer": "Die Zeichnung bleibt hier in Dateien. Öffne den Planer am Computer, um sie einzufügen."
   },
   "multiDetails": {
-    "mixed": "unterschiedlich",
+    "mixed": "gemischt",
     "walls": "{{count}} Wände",
     "objects": "{{count}} Objekte",
     "title": "Mehrere ausgewählt",

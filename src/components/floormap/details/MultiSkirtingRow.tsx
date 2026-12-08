@@ -49,7 +49,7 @@ export function MultiSkirtingRow({ rooms, disabled, open, onToggle }: Props) {
         ? t('skirtingDetails.none', 'ingen')
         : onState === 'unset'
           ? t('skirtingDetails.notChosen', 'inte vald')
-          : t('multiDetails.mixed', 'olika');
+          : t('multiDetails.mixed', 'blandat');
 
   return (
     <Row id="multi-skirting" label={t('skirtingDetails.row', 'Golvlist')} value={value} unset={onState !== 'on'} open={open} onToggle={onToggle}>
