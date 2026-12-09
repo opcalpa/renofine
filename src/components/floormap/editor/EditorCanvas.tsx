@@ -19,6 +19,7 @@ import { KonvaEventObject } from 'konva/lib/Node';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
+import { storeReaders } from './debug/storeReaders';
 import { FloorMapShape } from '../types';
 import { supabase } from '@/integrations/supabase/client';
 import { loadShapesForPlan } from '../utils/plans';
@@ -596,22 +597,10 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
     if (!import.meta.env.DEV) return;
     const w = window as unknown as Record<string, unknown>;
     w.__rfEditorDebug = {
-      getShapes: () => useFloorMapStore.getState().shapes,
-      getSelection: () => useFloorMapStore.getState().selectedShapeIds,
+      // What is stored: the same readers 3D's handle has, so a test reads one thing in every view.
+      ...storeReaders,
       getUi: () => useEditorUiStore.getState(),
-      getView: () => useFloorMapStore.getState().viewState,
-      // Scale calibration turns world units into millimetres, so a test that
-      // asserts millimetres has to know the conversion rather than re-derive it
-      // from the code under test.
-      getScale: () => useFloorMapStore.getState().scaleSettings,
-      // Pin the view. Geometry tests translate screen pixels into millimetres,
-      // which only holds at a known zoom and pan — otherwise they measure the
-      // camera instead of the editor.
-      setView: (v: { zoom?: number; panX?: number; panY?: number }) =>
-        useFloorMapStore.getState().setViewState(v),
-      getTool: () => useFloorMapStore.getState().activeTool,
       execute,
-      select: (ids: string[]) => useFloorMapStore.getState().setSelectedShapeIds(ids),
       placeRoom: (req: { roomId: string; name: string; color?: string | null; areaSqm?: number | null }) =>
         useFloorMapStore.getState().setPendingPlaceRoom(req),
       // The palette's own placement (wall snap, room, list mirroring), at a world point.
