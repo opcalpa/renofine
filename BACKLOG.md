@@ -926,6 +926,15 @@ updated: 2026-12-08
 - **Measure:** `wc -l` under 1 000 och e2e för 3D gröna.
 - **Plan B:** bara felsökningskroken flyttas.
 
+### Läge 2026-12-09
+Carl frågade om delningen blir skalbar och ger synergier med resten av appen. Omdömesmodellens dom:
+`docs/beslut-fable-2026-12-09-en-sanning-per-sak.md`. Filen delas inte för sig utan som steg 1 i en målbild
+med fyra lager (modellen, planens fakta, handens regler, vyn) och sex steg (0 spärrtest, 1 3D delas, 2 små
+sanningar som är riktiga fel, 3 raden vid klicket läser menySpec, 4 väggvyn går med, 5 greppen ur
+`measuresOf` efter egen dom). Den riktigt långa filen är `RoomElevationView.tsx` (3 855 rader).
+**Väntar på Carls ja.** Inga kort skrivna för stegen än; de skrivs när han valt. Steg 1 till 4 börjar efter
+att de 87 opushade är granskade och pushade.
+
 ---
 id: board-length-stops-near-two-metres-2026-12-06
 status: done
