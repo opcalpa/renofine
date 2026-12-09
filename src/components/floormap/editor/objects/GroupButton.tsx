@@ -35,6 +35,23 @@ export function groupLabel(selected: FloorMapShape[], t: TFunction): { title: st
       };
 }
 
+/**
+ * Group or ungroup, and say what happened with the way back (3D-ronden 8 dec, b-70: nothing showed that it took).
+ * One function for every way in, the plan's ⋯ as well as the menu (provlistan 9 dec: the plan's ⋯ said nothing).
+ */
+export function groupOrUngroup(ids: string[], ungroup: boolean, label: ReturnType<typeof groupLabel>, t: TFunction): void {
+  execute(ungroup ? 'selection.ungroup' : 'selection.group', { ids, ...(ungroup || !label.name ? {} : { name: label.name }) });
+  const n = ids.length;
+  toast.success(
+    ungroup
+      ? t('floormap.selection.ungroupedToast', 'Uppdelad i sina {{n}} delar', { n })
+      : label.name
+        ? t('floormap.selection.groupedFurnitureToast', '{{n}} delar är nu en möbel: ett klick markerar hela', { n })
+        : t('floormap.selection.groupedToast', '{{n}} delar är nu ett objekt', { n }),
+    { action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } }
+  );
+}
+
 interface Props {
   selected: FloorMapShape[];
   className: string;
@@ -53,20 +70,7 @@ export function GroupButton({ selected, className, onDone }: Props) {
       className={className}
       data-testid={ungroup ? 'ungroup-shapes' : 'group-shapes'}
       onClick={() => {
-        execute(ungroup ? 'selection.ungroup' : 'selection.group', {
-          ids: selected.map((s) => s.id),
-          ...(ungroup || !label.name ? {} : { name: label.name }),
-        });
-        // Say what happened, with the way back (3D-ronden 8 dec, b-70: nothing showed that it took).
-        const n = selected.length;
-        toast.success(
-          ungroup
-            ? t('floormap.selection.ungroupedToast', 'Uppdelad i sina {{n}} delar', { n })
-            : label.name
-              ? t('floormap.selection.groupedFurnitureToast', '{{n}} delar är nu en möbel: ett klick markerar hela', { n })
-              : t('floormap.selection.groupedToast', '{{n}} delar är nu ett objekt', { n }),
-          { action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } }
-        );
+        groupOrUngroup(selected.map((s) => s.id), ungroup, label, t);
         onDone?.();
       }}
     >

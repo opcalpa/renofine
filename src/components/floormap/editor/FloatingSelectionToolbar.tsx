@@ -70,7 +70,7 @@ import { straightRun } from './geometry/wallRun';
 import { hideSelection, isHideable } from './layers';
 import type { AlignMode } from './core/selectionOps';
 import { isGroupable, STYLABLE_TYPES } from './core/selectionOps';
-import { groupLabel as groupLabelOf } from './objects/GroupButton';
+import { groupLabel as groupLabelOf, groupOrUngroup } from './objects/GroupButton';
 import { isolateOffer, showOnly, showOnlyLabel } from '../3d/isolate';
 import { pointInPolygon } from '../utils/roomItemLink';
 import { getObjectDef } from './objects/objectModel';
@@ -367,7 +367,7 @@ export const FloatingSelectionToolbar = () => {
       icon={isCoherentGroup ? Ungroup : Group}
       testId={isCoherentGroup ? 'ungroup-shapes' : 'group-shapes'}
       label={isCoherentGroup ? groupLabel.ungroup : groupLabel.title}
-      onClick={() => execute(isCoherentGroup ? 'selection.ungroup' : 'selection.group', isCoherentGroup || !groupLabel.name ? { ids } : { ids, name: groupLabel.name })}
+      onClick={() => groupOrUngroup(ids, isCoherentGroup, groupLabel, t)}
     />
   );
 
