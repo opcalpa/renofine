@@ -6,6 +6,7 @@
  */
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
+import { clickWallAboveSovrum } from './lib/sovrumWall';
 
 type Dbg = NonNullable<typeof window.__rfEditorDebug>;
 // The wall view unmounts the plan's debug hook; the test keeps a copy.
@@ -188,7 +189,7 @@ test('väggvyn: en ruta som börjar på fönstret bakom köket markerar, fönstr
     const top = Math.min(...flat.map((w) => w.coordinates.y1));
     return flat.filter((w) => Math.abs(w.coordinates.y1 - top) < 1).sort((a, b) => Math.min(a.coordinates.x1, a.coordinates.x2) - Math.min(b.coordinates.x1, b.coordinates.x2))[0].id;
   });
-  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), wallId);
+  await clickWallAboveSovrum(page, wallId);
   await dbg(page);
   await page.getByTestId('show-wall-view').click();
   await page.getByTestId('elevation-import-open').click();

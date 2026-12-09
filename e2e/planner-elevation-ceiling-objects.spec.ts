@@ -25,8 +25,9 @@ test('spotskenan och downlighten hänger från taklinjen och följer en högre t
       thicknessMM: 120,
       heightMM: 2700,
     });
-    dbg.execute('object.place', { definitionId: 'spot_track', center: { x: c.x, y: c.y - 120 } });
-    dbg.execute('object.place', { definitionId: 'downlight', center: { x: c.x + 120, y: c.y - 120 } });
+    // Close to the north wall: the wall view draws only what is within 150 mm of it (c94d5cd3).
+    dbg.execute('object.place', { definitionId: 'spot_track', center: { x: c.x, y: c.y - 188 } });
+    dbg.execute('object.place', { definitionId: 'downlight', center: { x: c.x + 120, y: c.y - 188 } });
     return dbg.getShapes().find((s) => s.type === 'wall' && Math.abs((s.coordinates as { y1: number }).y1 - (c.y - 200)) < 0.5)!.id;
   }, c);
   const naming = page.getByRole('dialog');

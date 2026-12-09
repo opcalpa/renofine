@@ -11,6 +11,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
+import { clickWallAboveSovrum } from './lib/sovrumWall';
 
 interface Shape {
   id: string;
@@ -41,7 +42,7 @@ test('a kitchen elevation puts its cabinets on the open wall at their drawn size
     const top = Math.min(...flat.map((w) => w.coordinates.y1 ?? 0));
     return flat.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - top) < 1).sort((a, b) => Math.min(a.coordinates.x1!, a.coordinates.x2!) - Math.min(b.coordinates.x1!, b.coordinates.x2!))[0].id;
   });
-  await page.evaluate((id) => window.__rfEditorDebug?.select?.([id]), wallId);
+  await clickWallAboveSovrum(page, wallId);
   // The plan canvas (and its debug handle) unmounts behind the wall view.
   await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
   await page.getByTestId('show-wall-view').click();
@@ -84,9 +85,11 @@ test('a kitchen elevation puts its cabinets on the open wall at their drawn size
     expect(u.wallRelative?.elevationBottom).toBeCloseTo(1500, -1);
     expect(u.wallRelative?.height).toBeCloseTo(800, -1);
   }
+  // Drawn 80–880: they stand on the floor, the gap under them their plinth (218db5b2).
   for (const b of lower) {
-    expect(b.wallRelative?.elevationBottom).toBeCloseTo(80, -1);
-    expect(b.wallRelative?.height).toBeCloseTo(800, -1);
+    expect(b.wallRelative?.elevationBottom).toBe(0);
+    expect(b.wallRelative?.height).toBeCloseTo(880, -1);
+    expect((b.metadata as { plinthMM?: number } | undefined)?.plinthMM).toBe(80);
   }
   // A kitchen wall: no mirrors.
   expect(added.some((s) => s.metadata?.unifiedObjectId === 'plumbing_mirror')).toBe(false);
@@ -109,7 +112,7 @@ test('the next revision of the same wall view: what it no longer draws goes, wha
     const top = Math.min(...flat.map((w) => w.coordinates.y1 ?? 0));
     return flat.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - top) < 1).sort((a, b) => Math.min(a.coordinates.x1!, a.coordinates.x2!) - Math.min(b.coordinates.x1!, b.coordinates.x2!))[0].id;
   });
-  await page.evaluate((id) => window.__rfEditorDebug?.select?.([id]), wallId);
+  await clickWallAboveSovrum(page, wallId);
   await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
   await page.getByTestId('show-wall-view').click();
   const all = () => page.evaluate(() => (window as unknown as { __keepDbg: { getShapes: () => unknown[] } }).__keepDbg.getShapes() as Shape[]);
@@ -141,7 +144,7 @@ async function openSovrumWall(page: import('@playwright/test').Page) {
     const top = Math.min(...flat.map((w) => w.coordinates.y1 ?? 0));
     return flat.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - top) < 1).sort((a, b) => Math.min(a.coordinates.x1!, a.coordinates.x2!) - Math.min(b.coordinates.x1!, b.coordinates.x2!))[0].id;
   });
-  await page.evaluate((id) => window.__rfEditorDebug?.select?.([id]), wallId);
+  await clickWallAboveSovrum(page, wallId);
   await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
   await page.getByTestId('show-wall-view').click();
   const all = () => page.evaluate(() => (window as unknown as { __keepDbg: { getShapes: () => unknown[] } }).__keepDbg.getShapes() as (Shape & { area?: number })[]);
@@ -156,7 +159,11 @@ test('a wall view that draws the wall longer than the plan asks which length hol
     return Math.hypot(w.coordinates.x2! - w.coordinates.x1!, w.coordinates.y2! - w.coordinates.y1!);
   };
   const roomArea = async () => (await all()).filter((s) => s.type === 'room').reduce((sum, r) => sum + (r.area ?? 0), 0);
-  const before = { shapes: (await all()).length, length: await lengthOf(), area: await roomArea() };
+  const sovrumWidth = async () => {
+    const xs = ((await all()).find((r) => r.type === 'room' && (r as Shape & { name?: string }).name === 'SOVRUM')!.coordinates as unknown as { points: { x: number }[] }).points.map((q) => q.x);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+  const before = { shapes: (await all()).length, length: await lengthOf(), area: await roomArea(), sovrum: await sovrumWidth() };
 
   await page.getByTestId('elevation-import-open').click();
   await page.getByTestId('elevation-import-file').setInputFiles('e2e/fixtures/vaggvy-kok-langre.pdf');
@@ -172,10 +179,10 @@ test('a wall view that draws the wall longer than the plan asks which length hol
   await expect(dialog).toBeHidden();
 
   await expect.poll(async () => (await all()).filter((s) => s.metadata?.source === 'vector-pdf-elevation').length).toBe(8);
-  // The inside face goes 3 500 → 3 800; the centre line grows by the same 300 mm.
-  const k = (await lengthOf()) / before.length;
-  expect(k).toBeGreaterThan(1.07);
-  expect(k).toBeLessThan(1.1);
+  // SOVRUM's part of the face goes 3 500 → 3 800; the wall (on past KÖK and BAD) grows by the same 300 mm.
+  const grew = ((await lengthOf()) - before.length) / before.sovrum;
+  expect(grew).toBeGreaterThan(300 / 3500 - 0.01);
+  expect(grew).toBeLessThan(300 / 3500 + 0.01);
   expect(await roomArea()).toBeGreaterThan(before.area + 0.5);
   await expect(page.getByText(/Väggen blev 3\s800\./)).toBeVisible();
 
