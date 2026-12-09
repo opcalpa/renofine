@@ -77,16 +77,13 @@ Ersätter split-three-d-floor-plan-2026-12-08.
 
 ---
 id: one-truth-step2-2026-12-09
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, refactor, en-sanning, pelare-basal]
 created: 2026-12-09
 updated: 2026-12-09
-owner: renofine-64 [4c7c2f]
-claimed: 2026-12-09 23:05
 ---
 ## En sanning per sak, steg 2: små sanningar som är riktiga fel
-Rör: details/openDetails.ts, SelectionDetailsButton, MenuRows, SelectTool, useSceneClicks, SceneContent, RoomElevationView, sceneModel, wallSides
 
 Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
 
