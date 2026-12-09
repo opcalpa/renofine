@@ -111,7 +111,7 @@ const COPY_CEILINGS: Record<string, number> = {
   '3d/hooks/useObjectDrag.ts': 1,
   '3d/hooks/useObjectResize.ts': 1,
   '3d/scene/PlaceObject3D.tsx': 1,
-  '3d/utils/sceneModel.ts': 2,
+  '3d/utils/sceneModel.ts': 1,
   'editor/EditorCanvas.tsx': 1,
   'editor/HoverRow.tsx': 1,
   'editor/geometry/objectRooms.ts': 1,

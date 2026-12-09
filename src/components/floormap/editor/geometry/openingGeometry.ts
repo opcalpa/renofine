@@ -25,6 +25,14 @@ export const OPENING_DEFAULT_WIDTH_MM: Record<string, number> = {
   niche: 600,
 };
 
+/** An opening's width (mm): its own, else its sort's standard. One rule for plan, wall view, 3D and Mängder. */
+export function openingWidthMM(
+  opening: { metadata?: FloorMapShape['metadata']; openingKind?: FloorMapShape['openingKind'] },
+  kind: string = opening.openingKind ?? 'door'
+): number {
+  return (opening.metadata?.widthMM as number) || OPENING_DEFAULT_WIDTH_MM[kind] || 900;
+}
+
 /** Standard heights (mm): a window 1 200 tall on a 900 sill, doors 2 100 from the floor. */
 export const OPENING_DEFAULT_HEIGHT_MM: Record<string, number> = {
   door: 2100,
@@ -179,7 +187,7 @@ export function openingPlacement(
   const frame = wallFrame(wall);
   if (!frame) return null;
   // Never wider than its wall: every view (plan, wall view, 3D) shows the same width.
-  const widthWorld = Math.min(mmToWorld((opening.metadata?.widthMM as number) ?? 900), frame.length);
+  const widthWorld = Math.min(mmToWorld(openingWidthMM(opening)), frame.length);
   const t = clampPosition(opening.positionOnWall ?? 0.5, widthWorld, frame);
   const center = {
     x: frame.a.x + frame.u.x * t * frame.length,
@@ -263,7 +271,7 @@ export function openingCopySlot(opening: FloorMapShape, shapes: FloorMapShape[])
   const wall = shapes.find((s) => s.id === opening.parentWallId);
   const frame = wall && wallFrame(wall);
   if (!frame) return null;
-  const widthOf = (o: FloorMapShape) => mmToWorld((o.metadata?.widthMM as number) ?? OPENING_DEFAULT_WIDTH_MM[o.openingKind ?? 'door'] ?? 900);
+  const widthOf = (o: FloorMapShape) => mmToWorld(openingWidthMM(o));
   const w = widthOf(opening);
   const at = (opening.positionOnWall ?? 0.5) * frame.length;
   const step = w + mmToWorld(OPENING_COPY_GAP_MM);

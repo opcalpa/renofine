@@ -9,7 +9,7 @@
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial, sideFinish } from '../../editor/geometry/wallSides';
-import { nicheOf, openingHeights, windowGlassOf, type WindowGlass } from '../../editor/geometry/openingGeometry';
+import { nicheOf, openingHeights, openingWidthMM, windowGlassOf, type WindowGlass } from '../../editor/geometry/openingGeometry';
 import { trimSides } from '../../editor/geometry/openingTrim';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
 import { washRoomColor } from '../../editor/render/roomTone';
@@ -20,14 +20,6 @@ export const DEFAULT_WALL_THICKNESS_MM = 150;
 const NEUTRAL_WALL = '#f3f1ed';
 const NEUTRAL_FLOOR = '#e8e4df';
 
-const DEFAULT_OPENING_WIDTH_MM: Record<OpeningKind, number> = {
-  door: 890,
-  window: 1200,
-  balcony_door: 900,
-  sliding: 1590,
-  passage: 900,
-  niche: 600,
-};
 
 export type OpeningKind = 'door' | 'window' | 'balcony_door' | 'sliding' | 'passage' | 'niche';
 
@@ -309,7 +301,7 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
     let end: Point | null = null;
 
     if (host && hostId && typeof opening.positionOnWall === 'number') {
-      const width = Math.min((meta.widthMM as number) || DEFAULT_OPENING_WIDTH_MM[kind], host.length);
+      const width = Math.min(openingWidthMM(opening, kind), host.length);
       const center = Math.max(width / 2, Math.min(host.length - width / 2, opening.positionOnWall * host.length));
       wallId = hostId;
       start = at(host, center - width / 2);

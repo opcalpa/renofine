@@ -20,7 +20,7 @@ import { hearthArea } from '../objects/hearth';
 import { areaUnder, hasShapedTop, topEdge, wallTopOf } from '../geometry/wallTop';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import type { ObjectCategory } from '../../objectLibrary/types';
-import { wallFrame, openingHeights } from '../geometry/openingGeometry';
+import { wallFrame, openingHeights, openingWidthMM } from '../geometry/openingGeometry';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { getObjectDef, objectGrammarContext, objectPlacement } from '../objects/objectModel';
 import { mmToWorld, worldToMm } from '../core/units';
@@ -250,7 +250,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
         ? areaUnder(topEdge(wallTopOf(face.wall), worldToMm(wallFrame(face.wall)!.length)), face.fromMm, face.toMm)
         : lengthMm * heightMm;
       for (const o of faceOpenings(face, openings, points)) {
-        if ((o.openingKind ?? 'door') !== 'niche') goneMm2 -= ((o.metadata?.widthMM as number | undefined) ?? 900) * Math.min(openingHeights(o).heightMM, heightMm);
+        if ((o.openingKind ?? 'door') !== 'niche') goneMm2 -= openingWidthMM(o) * Math.min(openingHeights(o).heightMM, heightMm);
         demolishedOpenings.add(o.id);
       }
       demolishedWallMm2 += Math.max(0, goneMm2);
@@ -260,7 +260,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     const doorGaps: Array<[number, number]> = [];
     const wallLengthMm = worldToMm(wallFrame(face.wall)!.length);
     for (const o of faceOpenings(face, openings, points)) {
-      const widthMm = (o.metadata?.widthMM as number | undefined) ?? 900;
+      const widthMm = openingWidthMM(o);
       const kind = o.openingKind ?? 'door';
       if (goes(o)) {
         // A door taken out of a wall that stays is bricked up: the wall is whole there again.
