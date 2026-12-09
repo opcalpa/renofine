@@ -29,8 +29,16 @@ const GroupLine = ({ panel, circuit, disabled }: { panel: FloorMapShape; circuit
   const shapes = useFloorMapStore((s) => s.shapes);
   const inHand = useEditorUiStore((s) => s.linkingCircuit?.panelId === panel.id && s.linkingCircuit.circuitId === circuit.id);
   const fed = fedBy(circuit, shapes);
-  const set = (patch: Partial<Omit<Circuit, 'id'>>) =>
+  // A changed or removed group rewrites the line on every thing it fed, in the room's list too (as linking does).
+  const set = (patch: Partial<Omit<Circuit, 'id'>>) => {
     execute('shape.update', { id: panel.id, updates: { metadata: updateCircuit(panel, circuit.id, patch) } });
+    mirrorCircuitsToList(shapes);
+  };
+  const remove = () => {
+    if (inHand) useEditorUiStore.getState().setLinkingCircuit(null);
+    execute('shape.update', { id: panel.id, updates: { metadata: removeCircuit(panel, circuit.id) } });
+    mirrorCircuitsToList(shapes);
+  };
   const field = 'h-7 rounded border border-gray-200 bg-white px-1.5 text-xs text-gray-900 focus:border-gray-400 focus:outline-none disabled:bg-gray-50';
 
   return (
@@ -62,7 +70,7 @@ const GroupLine = ({ panel, circuit, disabled }: { panel: FloorMapShape; circuit
         {!disabled && (
           <button
             type="button"
-            onClick={() => execute('shape.update', { id: panel.id, updates: { metadata: removeCircuit(panel, circuit.id) } })}
+            onClick={remove}
             className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
             aria-label={t('circuits.remove', 'Ta bort gruppen')}
           >

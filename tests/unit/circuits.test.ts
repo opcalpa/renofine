@@ -67,3 +67,10 @@ test('only sockets, lights and appliances are fed; a deleted socket drops out; u
   assert.deepEqual(fedBy(circuitsOf(without[0])[1], without), []);
   assert.deepEqual(unassigned(shapes.slice(1)), [], 'no panel, nothing is missing yet');
 });
+
+test('a group deleted while in hand takes nothing: the thing keeps the group it has (kodgranskning 9 dec)', () => {
+  let shapes = plan();
+  shapes = apply(shapes, assignToCircuit(shapes, 'u1', { panelId: 'ec', circuitId: 'g1' }));
+  assert.deepEqual(assignToCircuit(shapes, 'u1', { panelId: 'ec', circuitId: 'gone' }), []);
+  assert.equal(circuitOf(shapes[1], shapes)?.circuit.nr, '1');
+});

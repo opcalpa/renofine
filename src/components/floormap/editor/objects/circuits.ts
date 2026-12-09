@@ -128,6 +128,8 @@ export function assignToCircuit(
   thingId: string,
   target: { panelId: string; circuitId: string } | null,
 ): Array<{ id: string; metadata: FloorMapShape['metadata'] }> {
+  // A group that no longer exists (deleted while in hand) takes nothing: the thing keeps the group it has.
+  if (target && !allCircuits(shapes).some((r) => r.panel.id === target.panelId && r.circuit.id === target.circuitId)) return [];
   const current = circuitOf({ id: thingId } as FloorMapShape, shapes);
   const toggleOff = !!target && current?.panel.id === target.panelId && current.circuit.id === target.circuitId;
   const out: Array<{ id: string; metadata: FloorMapShape['metadata'] }> = [];
