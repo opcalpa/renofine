@@ -41,7 +41,7 @@ import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
 import { clearBoxOf } from '../../editor/objects/objectClearance';
 import { stoppedAgainstLabel } from '../../editor/objects/settleMove';
-import { applySettledUnit, inPlaceCopy, settleUnit } from '../../editor/objects/settleUnit';
+import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
 import { useSnapFaces3D } from '../scene/SnapFaces3D';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
@@ -167,7 +167,9 @@ export function useObjectDrag(readOnly: boolean) {
             })
         : [];
       // The unit a standing lead carries: the rest of the selection (a furniture is selected whole).
-      let unitIds: string[] = hung ? [] : group.map((g) => g.id);
+      // Only a standing unit moves as one box; a hung member (a wall cabinet over the base unit) keeps to its wall.
+      const standing = !hung && isStandingUnit([shape, ...shapes.filter((s) => group.some((g) => g.id === s.id))]);
+      let unitIds: string[] = standing ? group.map((g) => g.id) : [];
       const offset = { x: center.x - grab.x * ppm, y: center.y - grab.z * ppm };
 
       const raycaster = new THREE.Raycaster();
@@ -232,8 +234,9 @@ export function useObjectDrag(readOnly: boolean) {
           lastTarget = target;
           attached = moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand);
         }
-        // A hung lead (a row of wall cabinets): the rest slides along with it, each along its own wall.
-        if (hung && group.length) {
+        // A hung lead (a row of wall cabinets), or a selection with hung members: the rest moves along with the
+        // lead, each hung one along its own wall.
+        if (group.length && !unitIds.length) {
           const state = useFloorMapStore.getState();
           const moved = state.shapes.find((s) => s.id === dragId);
           if (!moved) return;
