@@ -799,24 +799,54 @@ tags: [floorplanner, 3d, pelare-basal]
 created: 2026-12-09
 updated: 2026-12-09
 ---
-## Vrid en sak eller en hel möbel fritt i 3D med ett grepp
+## Vrid en hel möbel eller flera markerade fritt i 3D med samma grepp som en sak
 
-- **Action:** ett vridgrepp på golvet runt den markerade saken eller möbeln i 3D; steg om 15°, Shift 45°, siffran visas
-  medan man drar.
-- **Goal:** Carl ställer en möbel snett (ett hörn, en vinklad vägg) utan att byta till planen.
-- **Evidence:** sett i koden 9 dec: 3D har bara Rotera 90° (raden, R), inget grepp (`ObjectGrips3D.tsx` har storlek och lyft,
-  ingen vridning). Planen har vridhandtaget. Regeln "vyn är en vinkel, inte ett verktyg" (30 nov) säger samma grepp i alla
-  vyer. Hur ofta någon vill vrida fritt i 3D: okänt.
+- **Action:** samma vridgrepp som en enskild sak har i 3D (`useObjectTurn`, i `ObjectGrips3D`) också för en hel möbel och
+  för flera markerade, kring enhetens mitt.
+- **Goal:** Carl ställer sitt sängskåp snett (ett hörn, en vinklad vägg) utan att byta till planen.
+- **Evidence:** sett i koden 9 dec: greppen ritas bara för en ensam markerad sak (`ThreeDFloorPlan.tsx` ~672, `singleShape`);
+  en hel möbel har bara Rotera 90° (raden, R). Rättat 9 dec: kortet sa först att 3D saknade vridgrepp helt, det var fel.
+  Hur ofta någon vill vrida en möbel fritt i 3D: okänt.
 - **Measure:** en blind provare vrider en fåtölj 30° i 3D; e2e drar greppet och läser `rotationOf`.
 - **Plan B:** fastnar provaren eller kolliderar greppet med kameran: skriv vinkeln i raden i stället och släpp greppet.
 
 ### Plan (förberedd 9 dec, renofine-ed)
-1. Grepp i `ObjectGrips3D.tsx` (en sak) och för hela möbeln (samma ställe som `FurnitureLabel3D` läser enheten).
+1. Ett vridgrepp för enheten (samma läsning av enheten som `FurnitureLabel3D`), samma regel som saken (`turnedRotation`).
 2. Draget kör `selection.rotate` med vinkel (lägg till `angle` vid sidan av 90°) inne i `beginGesture`/`endGesture`;
    `unitTurnShift` håller den ur väggen varje steg.
 3. Lag: vridning i 15°-steg av möbeln mot en vägg lämnar ingen del i väggen.
-Rör: `ObjectGrips3D.tsx`, `selectionOps.ts`, ny `TurnGrip3D.tsx`. Lägg inget i `ThreeDFloorPlan.tsx` (kortet
+Rör: `selectionOps.ts`, ny `UnitTurnGrip3D.tsx`, `useObjectTurn.ts`. Lägg inget i `ThreeDFloorPlan.tsx` (kortet
 [[split-three-d-floor-plan-2026-12-08]]).
+
+---
+id: box-select-in-3d-2026-12-09
+status: todo
+priority: P3
+tags: [floorplanner, 3d, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## Markera flera saker i 3D med en ruta
+
+- **Action:** dra en ruta med musen i 3D med en tangent nedhållen och markera de saker som ligger helt inne i rutan;
+  väggar, golv och tak följer aldrig med.
+- **Goal:** Carl markerar alla lösa skivor i sitt nattduksbord på en gång innan han gör dem till en möbel, i stället för att
+  Shift-klicka fem skivor och träffa rätt varje gång.
+- **Evidence:** Carls fråga 9 dec (skärmbild, nattduksbordet). Sett i koden: Shift-klick lägger till och tar bort i 3D,
+  Shift-drag flyttar vyn, men ingen ruta finns (sökt marquee, boxSelect, lasso). Planen har rutan. Att proffsverktygen
+  har rutan i 3D: min bedömning, inte uppslaget i `docs/forvantningslistan.md`.
+- **Measure:** en blind provare får "gör de här fem skivorna till en möbel" i 3D och markerar dem utan att fråga.
+- **Plan B:** krockar tangenten med kameran eller hittar provaren den inte: "Markera hela" i raden när en skiva rör andra
+  skivor (markerar skivorna som rör varandra), ingen ruta.
+
+### Plan (förberedd 9 dec, renofine-ed)
+1. Tangenten: Shift är upptagen (drag = flytta vyn). Förslag: Cmd-drag på tomt ritar rutan. Kolla mot
+   `CameraControls.tsx:240`, som släpper Cmd i dag, och mot Cmd = fritt vid drag av en sak (draget börjar på en sak,
+   rutan på tomt, så de krockar inte).
+2. Rutan i skärmkoordinater; en sak är med när alla hörn i dess låda (`__rf3dScene.screenAt`-räkningen) ligger i rutan.
+   Bara saker (`isUnifiedObjectShape`), aldrig väggar, golv, öppningar.
+3. Ny `BoxSelect3D.tsx`; inget nytt i `ThreeDFloorPlan.tsx` utöver en rad ([[split-three-d-floor-plan-2026-12-08]]).
+4. e2e: fem skivor, en ruta, fem markerade och väggen inte med.
 
 ---
 id: own-furniture-name-in-plan-2026-12-08
