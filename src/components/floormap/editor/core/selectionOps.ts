@@ -12,7 +12,7 @@ import { FloorMapShape } from '../../types';
 import { commit, getShapes } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '../geometry/bounds';
-import { isUnifiedObjectShape, objectPlacement, objectVerticalUpdates, worldFromWallRelative } from '../objects/objectModel';
+import { getObjectDef, isUnifiedObjectShape, objectPlacement, objectVerticalUpdates, worldFromWallRelative } from '../objects/objectModel';
 import { wallNeighbourSlot, wallRowShift } from '../objects/objectSize';
 import { cornerCopyPlacement } from '../objects/cornerCopy';
 import { besideFreeShift } from '../geometry/besideFree';
@@ -210,6 +210,8 @@ export const selectionOps = {
     // One object turns by the object's own rule: where it stands, never into anything (3D-ronden 8 dec).
     const only = params.ids.length === 1 ? getShapes().find((s) => s.id === params.ids[0]) : undefined;
     if (only && isUnifiedObjectShape(only) && !only.groupId) {
+      // Locked, or a sort that never turns (object.rotate's own rule): nothing happens, as before the shortcut.
+      if (only.locked || getObjectDef(only)?.wallBehavior.canRotate === false) return;
       commit('Rotera objekt', [turnedObjectPatch(only, 90 * (params.quarterTurns ?? 1))]);
       return;
     }
