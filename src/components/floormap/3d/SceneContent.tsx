@@ -2,7 +2,7 @@
  * The 3D scene inside the canvas: what is drawn, and what a click, a drag or a grip on it does.
  * The shell around it (tools in hand, menus, toolbars) is ThreeDFloorPlan.tsx.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,8 @@ import { useFloorMapStore } from '../store';
 import { useSceneDebugHook } from './debug/useSceneDebugHook';
 import { useSceneModel } from './hooks/useSceneModel';
 import { useSceneCamera } from './hooks/useSceneCamera';
+import { ObjectSelection3D } from './scene/ObjectSelection3D';
+import { useSceneClicks } from './hooks/useSceneClicks';
 import type { FloorMapShape } from '../types';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
@@ -24,12 +26,7 @@ import { WalkControls } from './controls/WalkControls';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useObjectDrag } from './hooks/useObjectDrag';
 import { PlaceObject3D, type FloorPick } from './scene/PlaceObject3D';
-import { shownObjectName } from '../editor/objects/objectName';
 import { execute } from '../editor/core/commands';
-import { getObjectDef, liesOnFloor } from '../editor/objects/objectModel';
-import { isSizedObject } from '../editor/objects/objectSize';
-import { ObjectGrips3D } from './scene/ObjectGrips3D';
-import { SelectionRow3D } from './scene/SelectionRow3D';
 import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
 import { OpeningGrips3D } from './scene/OpeningGrips3D';
 import { useOpeningMove } from './hooks/useOpeningMove';
@@ -38,8 +35,6 @@ import { OpeningPlace3D } from './scene/OpeningPlace3D';
 import { openingGhost, type OpeningKind } from './utils/openingGhost';
 import { planWalls } from './utils/openingFace';
 import { planCeilingMM } from '../editor/geometry/wallHeight';
-import { ShelfGaps3D } from './scene/ShelfGaps3D';
-import { FurnitureLabel3D } from './scene/FurnitureLabel3D';
 import { type WallMenuAt } from './WallMenu3D';
 import { useWallFace } from './hooks/useWallFace';
 import { getWallGeometry } from './utils/geometryBuilder';
@@ -99,8 +94,6 @@ export interface SceneContentProps {
   wheelScrollsPage?: boolean;
 }
 
-/** A click on one of several selected waits this long for a second click before it selects only that one. */
-const COLLAPSE_DELAY_MS = 300;
 
 export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, placingOpening = null, onOpeningPlaced, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
@@ -134,54 +127,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
     setOpeningAt(null);
     onOpeningPlaced?.();
   };
-  /** What was selected before a wall's click, so the double-click that follows can put it back. */
-  const collapse = useRef<number | null>(null);
-  const cancelCollapse = () => {
-    if (collapse.current !== null) window.clearTimeout(collapse.current);
-    collapse.current = null;
-  };
-  useEffect(() => cancelCollapse, []);
-
-  /** Shift adds or takes away; a plain click on one of several selects only it, unless a double-click follows. */
-  const clickObject = useCallback((id: string, adding: boolean) => {
-    useEditorUiStore.getState().setWorktopDetailsIds(null);
-    cancelCollapse();
-    const store = useFloorMapStore.getState();
-    const ids = store.selectedShapeIds;
-    if (adding) {
-      store.setSelectedShapeIds(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
-      return;
-    }
-    if (ids.length > 1 && ids.includes(id)) {
-      collapse.current = window.setTimeout(() => useFloorMapStore.getState().setSelectedShapeId(id), COLLAPSE_DELAY_MS);
-      return;
-    }
-    // A part of a möbel selects the whole möbel, as in the plan; a second click goes in to the part.
-    const groupId = store.shapes.find((s) => s.id === id)?.groupId;
-    if (groupId) {
-      store.setSelectedShapeIds(store.shapes.filter((s) => s.groupId === groupId).map((s) => s.id));
-      return;
-    }
-    store.setSelectedShapeId(id);
-  }, []);
-  const openObject = useCallback((id: string) => {
-    cancelCollapse();
-    const store = useFloorMapStore.getState();
-    const ids = store.selectedShapeIds;
-    const several = ids.length > 1 && ids.includes(id);
-    if (several && store.shapes.filter((s) => ids.includes(s.id)).every(isSizedObject)) {
-      useEditorUiStore.getState().setMultiDetailsOpen(true);
-      return;
-    }
-    store.setSelectedShapeId(id);
-    useEditorUiStore.getState().setObjectDetailsId(id);
-  }, []);
-  const menuOnObject = useCallback((id: string, x: number, y: number) => {
-    cancelCollapse();
-    const store = useFloorMapStore.getState();
-    if (!store.selectedShapeIds.includes(id)) store.setSelectedShapeId(id);
-    onMenu(x, y);
-  }, [onMenu]);
+  const { cancelCollapse, clickObject, openObject, menuOnObject } = useSceneClicks(onMenu);
 
   const selectedWall = selectedIds.length === 1 ? walls.find((w) => w.id === selectedIds[0]) ?? null : null;
   const wallFace = useWallFace(selectedWall);
@@ -213,24 +159,6 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
     });
     return [...onRooms, ...onWalls, ...onObjects];
   }, [instructionsShown, objects, rooms, walls, shapes, t, hiddenCategories]);
-  const single = selectedIds.length === 1 ? objects.find((o) => o.id === selectedIds[0]) : undefined;
-  const singleShape = single ? shapes.find((s) => s.id === single.id) : undefined;
-  // What lies on the floor (a rug) has nothing to lift.
-  const liftless = useMemo(() => new Set(shapes.filter((s) => selectedIds.includes(s.id) && liesOnFloor(s)).map((s) => s.id)), [shapes, selectedIds]);
-  const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
-  const singleName = shownObjectName(singleShape?.name, singleDef, t);
-  const gripWords = useMemo(
-    () => ({
-      width: t('floormap.3dGrip.width', 'Bredd'),
-      depth: t('floormap.3dGrip.depth', 'Djup'),
-      height: t('floormap.3dGrip.height', 'Höjd'),
-      aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
-      lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under.'),
-      turn: t('floormap.3dGrip.turn', 'Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.'),
-      typeSize: t('floormap.3dGrip.typeSize', 'Dubbelklicka för att skriva in exakta mått'),
-    }),
-    [t]
-  );
 
   const { resolvedOpenings, phasing, phases, phaseOf, worktops, fixtureTops, corners, wallRenderData, bounds } = useSceneModel(planId, walls, rooms, openings, objects, shapes);
   const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
@@ -394,47 +322,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
         />
       ))}
 
-      {single && singleShape && (
-        <ObjectGrips3D
-          key={single.id}
-          object={single}
-          onWall={!!singleShape.wallRelative?.wallId}
-          name={singleName}
-          grips={!readOnly && !placingId && isSizedObject(singleShape) && single.spec?.kind !== 'light' ? 'all' : 'none'}
-          ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
-          portal={overlay}
-          words={gripWords}
-          lift={!liesOnFloor(singleShape)}
-          turn={!!getObjectDef(singleShape)?.wallBehavior.canRotate}
-          sized={isSizedObject(singleShape)}
-          row={!readOnly && !placingId && mode !== 'walk' ? (
-            <SelectionRow3D id={single.id} canRotate={!!getObjectDef(singleShape)?.wallBehavior.canRotate} onMenu={onMenu} />
-          ) : undefined}
-        />
-      )}
-      {/* A shelf in its compartment: the openings over and under it, face to face (Carl 1 dec). */}
-      {single && singleShape && !readOnly && !placingId && (
-        <ShelfGaps3D object={single} portal={overlay} title={t('floormap.3dGrip.typeGap', 'Fritt mått till nästa yta. Dubbelklicka för att skriva in det.')} />
-      )}
-      {/* Several selected: ONE lift arrow lifts them all (one grip per action, beslut 2 dec kväll), on the top of the lot. */}
-      {!single && !readOnly && !placingId && selectedIds.length > 1 && (() => {
-        const o = liftCarrier(objects.filter((x) => selectedIds.includes(x.id) && x.spec?.kind !== 'light' && !x.footprint && !liftless.has(x.id)));
-        return o ? (
-          <ObjectGrips3D
-            key={o.id}
-            object={o}
-            onWall={!!o.wallId}
-            name=""
-            grips="lift"
-            ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
-            portal={overlay}
-            words={gripWords}
-          />
-        ) : null;
-      })()}
-
-      {/* A whole furniture selected: its name, size and row, as one thing gets (blind review 8 dec). */}
-      {!single && !readOnly && !placingId && mode !== 'walk' && <FurnitureLabel3D selectedIds={selectedIds} shapes={shapes} objects={objects} portal={overlay} onMenu={onMenu} />}
+      <ObjectSelection3D objects={objects} bounds={bounds} overlay={overlay} readOnly={readOnly} placingId={placingId} mode={mode} onMenu={onMenu} />
 
       {/* A selected wall is shaped where you see it: height, sloping or rounded top (beslut 3 dec). */}
       {drawingWall && onWallDrawn && !readOnly && mode === 'orbit' && (
@@ -499,15 +387,3 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
     </>
   );
 }
-
-/** The one that carries the lift arrow for several: the highest top, then the nearest the middle of them all. */
-function liftCarrier<T extends { centerX: number; centerY: number; height: number; bottom: number }>(things: T[]): T | null {
-  if (!things.length) return null;
-  const mx = things.reduce((a, o) => a + o.centerX, 0) / things.length;
-  const my = things.reduce((a, o) => a + o.centerY, 0) / things.length;
-  const top = Math.max(...things.map((o) => o.bottom + o.height));
-  const high = things.filter((o) => o.bottom + o.height >= top - 1);
-  return high.reduce((best, o) => (Math.hypot(o.centerX - mx, o.centerY - my) < Math.hypot(best.centerX - mx, best.centerY - my) ? o : best));
-}
-
-

@@ -90,7 +90,8 @@ const PLACEMENT_CEILINGS: Record<string, number> = {
   'elevation/ElevationResizeHandles.tsx': 2,
 };
 const DETAILS_CEILINGS: Record<string, number> = {
-  '3d/SceneContent.tsx': 5,
+  '3d/SceneContent.tsx': 3,
+  '3d/hooks/useSceneClicks.ts': 2,
   '3d/WallMenu3D.tsx': 1,
   '3d/scene/WallFaceRow3D.tsx': 1,
   'RoomElevationView.tsx': 6,
