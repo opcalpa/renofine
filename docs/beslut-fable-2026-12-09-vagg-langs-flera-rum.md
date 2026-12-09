@@ -56,6 +56,22 @@ Planens rad säger redan "går mot Kök och Badrum"; den får ingen ton på ytan
 **D6. "Dela väggen här" är fortfarande användarens verktyg** när bitarna verkligen ska bli olika väggar (annan
 tjocklek eller höjd). Det nämns inte i samband med kulör.
 
+**D7. Tonen följer klicket, inte kameran (Carls följdfråga 9 dec).** Klick från korridoren: hela korridorsidan tonad.
+Klick inifrån sovrum 1: bara sovrum 1:s del tonad. Vrider man sedan vyn till andra sidan syns konturen runt väggen men
+ingen ton där, för den sidan är inte vald. Ett nytt klick på den sidan flyttar tonen dit.
+
+**D8. Dubbelklick på en vägg öppnar Väggdetaljer, också i 3D (rättar 2 dec).** I dag centrerar dubbelklicket vyn på en
+vägg men öppnar Detaljer på golv och saker; Carl dubbelklickade 9 dec och väntade sig Detaljer (sedd). Regeln
+"Dubbelklick betyder Detaljer i alla vyer" (30 nov) gäller utan undantag. Panelen öppnas på den klickade sidan och
+rummet (`setWallDetailsId(wall.id, side, roomId)` finns). Att titta närmare finns kvar som "Titta närmare" i menyn.
+Raden vid klicket får också "Detaljer", som planens rad har.
+
+**D9. Golvlisten nås från väggen, hör till rummet, och frågan är den som finns.** Högerklick på en väggyta får raden
+"Golvlist i Sovrum 1 ›" (samma val som i Väggdetaljer och Rumsdetaljer, en mekanism). Valet skrivs på rummet, och
+följs av frågan från 8 dec: "Samma i 5 andra rum? Ja · Välj…". Ja = alla rum, Välj… = flera, inget svar = bara detta.
+Våtrum står utanför frågan. "Ingen golvlist längs den här väggen" är väggytans eget val och ställer ingen fråga.
+Mönstret gäller allt som hör till rummet men syns på väggen (golvlist, taklinje, kulör): raden bär rummets namn.
+
 ## 3. Bygget (arbetshästen, efter Carls ja)
 
 1. Spara sida och läge med markeringen: ett fält i uiStore (`wallFaceAt: { wallId, side, t } | null`), sätts i
@@ -66,6 +82,8 @@ tjocklek eller höjd). Det nämns inte i samband med kulör.
    `menuSpec` så raden beskrivs en gång.
 4. Test: enhetstest för delen ur klicket (tre rum längs en sida, klick i varje); e2e med riktig mus: klick i
    sovrum 2, kulör i raden, de andra rummens `byRoom` orörda. Sedan blind granskning med Measure-meningen.
-5. Stopp för Carls prov på localhost:5002 före full svit. Litet bygge, ingen ny uppbyggnad av vyn: ingen canvas först.
+5. D8: dubbelklicket i `ThreeDFloorPlan.tsx` öppnar Väggdetaljer, e2e som väntar sig centrering rättas (grep först).
+   D9: raden `skirting` i `menuSpec` för `wall`, ritad med `WallSkirtingRow`:s val och frågan från hela bostaden.
+6. Stopp för Carls prov på localhost:5002 före full svit. Litet bygge, ingen ny uppbyggnad av vyn: ingen canvas först.
 
 Rör inte: `wallSides.ts` (datan räcker), väggmodellen, importen.
