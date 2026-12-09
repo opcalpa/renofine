@@ -18,6 +18,7 @@ import { onSizeLabel } from '../objects/sizeLabel';
 import { settleMove, applySettled, settleTurn, stoppedAgainstLabel } from '../objects/settleMove';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../objects/settleUnit';
 import { turnedRotation } from '../../3d/utils/objectGrips';
+import { wallFaceAtPoint } from '../../3d/wallFace';
 import { alongWallGuides, snapFreeEdge, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
@@ -352,6 +353,10 @@ export class SelectTool extends BaseTool {
         if (!already) store.setSelectedShapeIds(groupMembers);
       } else if (!selected.includes(id)) {
         store.setSelectedShapeIds([id]);
+      }
+      if (hit.type === 'wall' && !e.shiftKey) {
+        const face = wallFaceAtPoint(hit, e.world, store.shapes, store.currentPlanId);
+        useEditorUiStore.getState().setWallFace(face ? { wallId: hit.id, ...face } : null);
       }
       const ids = useFloorMapStore.getState().selectedShapeIds;
       // Option/Alt-drag copies, as in every drawing program (Carl 2026-10-15).

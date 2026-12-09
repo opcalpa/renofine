@@ -57,6 +57,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
+import { faceRoomAt } from '../3d/wallFace';
 import { execute } from './core/commands';
 import { deleteWithUndo } from './core/deleteWithUndo';
 import { beginGesture, endGesture } from './core/executor';
@@ -209,6 +210,7 @@ export const FloatingSelectionToolbar = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `left` is read to know a position exists, not to follow it
   }, [anchor, selected, detailsId, gestureActive, marquee, linking, released, selectionKey, panelInset]);
 
+  const wallFace = useEditorUiStore((st) => st.wallFace);
   if (activeTool !== 'select' || marquee || gestureActive || linking || selected.length === 0 || !anchor) return null;
 
   const ids = selected.map((s) => s.id);
@@ -223,8 +225,11 @@ export const FloatingSelectionToolbar = () => {
     selected.length >= 1 && selected.every((s) => STYLABLE_TYPES.has(s.type) && !getObjectDef(s));
   const singleText = selected.length === 1 && selected[0].type === 'text';
   const wallRun = singleWall ? straightRun(selected[0], shapes) : [];
+  // The room on the part of the wall that was clicked; a wall selected without a click falls back to its midpoint.
   const wallRoom = singleWall
-    ? findRoomForWall(selected[0], shapes, useFloorMapStore.getState().currentPlanId)
+    ? (wallFace?.wallId === selected[0].id
+        ? faceRoomAt(selected[0], wallFace.side, wallFace.t, shapes, useFloorMapStore.getState().currentPlanId).room
+        : null) ?? findRoomForWall(selected[0], shapes, useFloorMapStore.getState().currentPlanId)
     : null;
   const singleObject = selected.length === 1 && !!getObjectDef(selected[0]);
 

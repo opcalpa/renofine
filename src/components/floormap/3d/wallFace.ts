@@ -33,3 +33,21 @@ export function faceSpanAt(wall: FloorMapShape, side: WallSideKey, t: number, sh
   const { room, roomId } = faceRoomAt(wall, side, t, shapes, planId);
   return { room, roomId, from: part?.from ?? 0, to: part?.to ?? 1 };
 }
+
+/**
+ * A click on a wall in the plan, read as a face and a place along it: the side of the centre line the click fell on,
+ * unless only the other side has a room there (a click on the outer half of an outside wall means the room inside).
+ */
+export function wallFaceAtPoint(wall: FloorMapShape, p: { x: number; y: number }, shapes: FloorMapShape[], planId: string | null): { side: WallSideKey; t: number } | null {
+  const c = wall.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
+  if (typeof c?.x1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y1 !== 'number' || typeof c.y2 !== 'number') return null;
+  const dx = c.x2 - c.x1;
+  const dy = c.y2 - c.y1;
+  const L2 = dx * dx + dy * dy;
+  if (!L2) return null;
+  const t = Math.max(0, Math.min(1, ((p.x - c.x1) * dx + (p.y - c.y1) * dy) / L2));
+  const clicked: WallSideKey = -dy * (p.x - c.x1) + dx * (p.y - c.y1) >= 0 ? 'front' : 'back';
+  const other: WallSideKey = clicked === 'front' ? 'back' : 'front';
+  const has = (side: WallSideKey) => !!faceRoomAt(wall, side, t, shapes, planId).room;
+  return { side: !has(clicked) && has(other) ? other : clicked, t };
+}

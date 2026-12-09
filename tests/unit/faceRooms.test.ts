@@ -65,3 +65,18 @@ test('a click picks the room\'s part of the face, the corridor side is the whole
   const corridor = faceSpanAt(bar, 'back', 0.8, shapes, 'p');
   assert.deepEqual([corridor.room?.id, corridor.from, corridor.to], ['hall', 0, 1]);
 });
+
+test('a click in the plan reads the room at the click, not at the wall\'s midpoint (9 dec)', async () => {
+  const { wallFaceAtPoint, faceRoomAt } = await import('@/components/floormap/3d/wallFace');
+  const roomAt = (x: number, y: number) => {
+    const f = wallFaceAtPoint(bar, { x: x * K, y: y * K }, shapes, 'p')!;
+    return faceRoomAt(bar, f.side, f.t, shapes, 'p').room?.id;
+  };
+  assert.equal(roomAt(1000, 10), 'bath', 'the bath half of the bar, front side');
+  assert.equal(roomAt(3500, 10), 'wc', 'the WC half: the midpoint (2 000) would say bath');
+  assert.equal(roomAt(3500, -10), 'hall', 'the corridor side');
+  // An outside wall: a click on its outer half means the room inside.
+  const outer = wall('outer', 0, 2000, 4000, 2000);
+  const f = wallFaceAtPoint(outer, { x: 1000 * K, y: 2010 * K }, shapes, 'p')!;
+  assert.equal(faceRoomAt(outer, f.side, f.t, shapes, 'p').room?.id, 'bath');
+});
