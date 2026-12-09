@@ -856,6 +856,7 @@ Kvar: D10 (stegen `spreadOf`, en frågekomponent) som eget kort efter provet. `T
 gränsen; delas enligt [[split-three-d-floor-plan-2026-12-08]].
 Sidofynd: `planner-wall-paint-3d` (golvklicket efter väggklicket når inte golvet) och `planner-wall-details`
 (bandgreppet 1 200) är röda också på f2ab93f1, provat i en egen arbetskopia på :5012. Inte mina; inget kort ännu.
+Lagat 9 dec i 5711d24d: båda var testfel (golvklicket träffade väggens rad; draget räknade mot 5 000 mm i stället för insidans 4 880).
 
 ### Läge 2026-12-09
 Väntar på Carls prov (5 sista raderna i provlistan), sedan blind granskning; D10 eget kort
