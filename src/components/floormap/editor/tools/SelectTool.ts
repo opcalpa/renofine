@@ -72,7 +72,7 @@ type DragMode =
   /** `release`: the room still follows its walls; the first move gives it a shape of its own. */
   | { kind: 'room-vertex'; roomId: string; index: number; release?: true }
   | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
-  | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number }
+  | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number; startShape: FloorMapShape }
   /** The golvskydd's front edge on a fireplace: how far out it goes. */
   | { kind: 'hearth-front'; id: string }
   | {
@@ -204,6 +204,7 @@ export class SelectTool extends BaseTool {
           center,
           startPointerAngle: (Math.atan2(e.world.y - center.y, e.world.x - center.x) * 180) / Math.PI,
           startRotation: rotation,
+          startShape: shape,
         };
         beginGesture('Rotera objekt');
         return;
@@ -780,12 +781,12 @@ export class SelectTool extends BaseTool {
   /** Rotation-grip drag: 15° steps, Cmd free (Carl 8 dec); never into anything, as a move. */
   private rotateObject(e: ToolPointerEvent): void {
     if (this.drag.kind !== 'object-rotate') return;
-    const { center, startPointerAngle, startRotation, id } = this.drag;
+    const { center, startPointerAngle, startRotation, startShape, id } = this.drag;
     const pointerAngle = (Math.atan2(e.world.y - center.y, e.world.x - center.x) * 180) / Math.PI;
     const rotation = turnedRotation(startRotation, startPointerAngle, pointerAngle, e.metaOrCtrl);
-    const shapes = useFloorMapStore.getState().shapes;
-    const stored = shapes.find((s) => s.id === id);
-    const at = e.metaOrCtrl || !stored ? center : settleTurn({ ...stored, metadata: { ...stored.metadata, placementX: center.x, placementY: center.y } }, rotation, shapes);
+    // Settled from where the turn began, as 3D does: the shape as it stands now has already been pushed clear by the
+    // last frame, so it would stand in the table and count the table as something it began in.
+    const at = e.metaOrCtrl ? center : settleTurn(startShape, rotation, useFloorMapStore.getState().shapes);
     execute('object.moveTo', { id, center: at, rotation, wallRelative: null });
     // Live angle readout at the cursor
     useEditorUiStore.getState().setDraft([], e.world, `${Math.round(rotation)}°`);
