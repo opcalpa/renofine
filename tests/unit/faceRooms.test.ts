@@ -81,3 +81,14 @@ test('a click in the plan reads the room at the click, not at the wall\'s midpoi
   const f = wallFaceAtPoint(outer, { x: 1000 * K, y: 2010 * K }, shapes, 'p')!;
   assert.equal(faceRoomAt(outer, f.side, f.t, shapes, 'p').room?.id, 'bath');
 });
+
+test('a face\'s colour in a room: the room\'s part, else the face\'s own, else the room\'s wall colour (en sanning per sak)', async () => {
+  const { wallFaceColor } = await import('@/components/floormap/editor/geometry/wallSides');
+  const painted = { ...bar, sides: withSideFinish(bar, 'front', { color: '#ffffff' }) } as FloorMapShape;
+  const parted = { ...painted, sides: withSideFinish(painted, 'front', { color: '#aa0000' }, 'bath') } as FloorMapShape;
+  const bathRoom = { ...bath, wallSurfaceColor: '#00aa00' } as FloorMapShape;
+  const wcRoom = { ...wc, wallSurfaceColor: '#0000aa' } as FloorMapShape;
+  assert.equal(wallFaceColor(parted, 'front', bathRoom), '#aa0000', 'the bath\'s part');
+  assert.equal(wallFaceColor(parted, 'front', wcRoom), '#ffffff', 'the face\'s own in the WC');
+  assert.equal(wallFaceColor(bar, 'front', wcRoom), '#0000aa', 'the room\'s wall colour');
+});

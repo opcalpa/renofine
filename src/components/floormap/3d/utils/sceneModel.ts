@@ -17,7 +17,8 @@ import type { WallBend } from './wallBends';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
 export const DEFAULT_WALL_THICKNESS_MM = 150;
-const NEUTRAL_WALL = '#f3f1ed';
+/** A wall face with no colour of its own or its room's. */
+export const NEUTRAL_WALL = '#f3f1ed';
 const NEUTRAL_FLOOR = '#e8e4df';
 
 

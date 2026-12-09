@@ -107,9 +107,12 @@ export function roomsBesideOpening(opening: FloorMapShape, shapes: FloorMapShape
   return roomsBesideWall(wall, shapes, wall.planId ?? null, [opening.positionOnWall ?? 0.5]);
 }
 
-/** The paint colour that shows on a face: the wall's own, else the room's. */
+/**
+ * The paint colour that shows on a face, in the room it is seen from: the room's part of the face, else the face's own,
+ * else the room's wall colour. One rule for the plan, the wall view and 3D (en sanning per sak, steg 2).
+ */
 export function wallFaceColor(wall: FloorMapShape, side: WallSideKey, room: FloorMapShape | null): string | null {
-  return wall.sides?.[side]?.color ?? room?.wallSurfaceColor ?? null;
+  return sideFinish(wall, side, room?.id)?.color ?? room?.wallSurfaceColor ?? null;
 }
 
 /** The sides' paint codes as one line ("NCS S 0502-Y · Alcro / NCS S 1002-Y"), or null. */

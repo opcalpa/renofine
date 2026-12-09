@@ -83,7 +83,7 @@ import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
 import { ElevationEndPanels } from './elevation/ElevationEndPanels';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
-import { bandMaterial, sideFinish, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
+import { bandMaterial, sideFinish, wallFaceColor, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { WorktopDetailsPanel } from './details/WorktopDetailsPanel';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
@@ -963,7 +963,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const viewedBand = viewedFinish?.lower ?? null;
   const viewedBandPreset = viewedBand ? bandMaterial(viewedBand.material) : null;
   const viewedBandImg = viewedBandPreset?.pattern ? getPatternImage(viewedBandPreset.pattern) : null;
-  const facePaint = viewedFinish?.color ?? room?.wallSurfaceColor ?? null;
+  const facePaint = currentSegment?.wall ? wallFaceColor(currentSegment.wall, viewedSide, room ?? null) : room?.wallSurfaceColor ?? null;
 
   /**
    * A position picked in the view (mm from the view's left end) → the wall it

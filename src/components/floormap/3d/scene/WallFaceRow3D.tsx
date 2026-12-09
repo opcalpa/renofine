@@ -6,7 +6,8 @@
 import { useTranslation } from 'react-i18next';
 import { PanelRight } from 'lucide-react';
 import type { FloorMapShape } from '../../types';
-import { sideFinish } from '../../editor/geometry/wallSides';
+import { wallFaceColor } from '../../editor/geometry/wallSides';
+import { NEUTRAL_WALL } from '../utils/sceneModel';
 import { useEditorUiStore } from '../../editor/state/uiStore';
 import { isGlassWall } from '../../utils/wallGlass';
 import type { useWallFace } from '../hooks/useWallFace';
@@ -27,7 +28,7 @@ export function WallFaceRow3D({ wall, face, lengthMM, onFaceMenu }: Props) {
   const room = face.room;
   const name = room?.name?.trim();
   const part = face.to - face.from < 0.999 ? (face.to - face.from) * lengthMM : null;
-  const shown = sideFinish(wall, face.side, face.roomId)?.color ?? room?.wallSurfaceColor ?? '#f3f1ed';
+  const shown = wallFaceColor(wall, face.side, room) ?? NEUTRAL_WALL;
   const paintable = !isGlassWall(wall) && !wall.locked && !!room;
   return (
     <>

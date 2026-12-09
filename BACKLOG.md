@@ -32,6 +32,12 @@ updated: 2026-12-09
   `selectedShapeId`; 3D markerar ibland med `setSelectedShapeIds`, som kanske inte sätter det.
 - **Measure:** båda gröna, eller testet ändrat med skäl ur regeln.
 
+### Läge 2026-12-09 kväll
+Två till, också röda på 9ff1a89a (provat i egen arbetskopia på :5012): `planner-paint.spec.ts:24` (Väggdetaljer
+öppnas rätt, men `wall-front-paint-presets` dyker aldrig upp efter `row-wall-front-paint-toggle`, rad 67) och
+`planner-band-per-room.spec.ts:26` (två knappar heter Planritning: `plan-menu-trigger` och väggvyns tillbaka-knapp,
+rad 74, efter att detaljpanelen redan gjort rätt). Troligen testfel efter ändrade vyer, inte appfel; avgör först.
+
 ---
 id: one-truth-step0-2026-12-09
 status: done

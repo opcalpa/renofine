@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as THREE from 'three';
 import { useFloorMapStore } from '../store';
-import { sideFinish, type WallSideKey } from '../editor/geometry/wallSides';
+import { sideFinish, wallFaceColor, type WallSideKey } from '../editor/geometry/wallSides';
 import { PaintSwatches } from '../editor/objects/PaintSwatches';
 import { MenuRows } from '../editor/menu/MenuRows';
 import { useEditorUiStore } from '../editor/state/uiStore';
@@ -63,7 +63,7 @@ export function WallMenu3D({ menu, onClose }: { menu: WallMenuAt; onClose: () =>
   const roomName = face.room?.name?.trim();
   const finish = sideFinish(wall, menu.side, face.roomId);
   const own = finish?.color ?? null;
-  const shown = (own ?? face.room?.wallSurfaceColor ?? null)?.toLowerCase() ?? null;
+  const shown = wallFaceColor(wall, menu.side, face.room)?.toLowerCase() ?? null;
   const paintable = !isGlassWall(wall) && !wall.locked;
   const top = Math.max(8, Math.min(menu.y, window.innerHeight - 360));
 
