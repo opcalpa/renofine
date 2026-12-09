@@ -13,6 +13,26 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: two-red-3d-e2e-selection-2026-12-09
+status: todo
+priority: P2
+tags: [floorplanner, 3d, e2e, bugfix]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## Två 3D-e2e röda redan före 9 dec: markeringen efter Shift-klick och efter drag
+
+- **Påstående:** `planner-3d-insert-opening.spec.ts:17` (Shift-klick på väggen efter fönstret ger 1 markerad, väntat 2,
+  rad 100) och `planner-3d.spec.ts:132` (efter drag av ett utställt objekt är `selected` null, väntat objektets id,
+  rad 197) är röda.
+- **Motbevisförsök:** inte orsakade av dagens ändringar: lika röda på 9ff1a89a (pushen 9 dec, före kodgranskningens
+  lagningar och steg 1), provat i en egen arbetskopia på :5012. Var de blev röda är inte bisektat.
+- **Att avgöra först:** testfel eller appfel. Shift-klick i 3D lägger bara till en vägg när allt markerat är väggar
+  (SceneContent, onClick på WallMesh), så test 1 kan förvänta sig något regeln säger nej till. Test 2 läser
+  `selectedShapeId`; 3D markerar ibland med `setSelectedShapeIds`, som kanske inte sätter det.
+- **Measure:** båda gröna, eller testet ändrat med skäl ur regeln.
+
+---
 id: one-truth-step0-2026-12-09
 status: done
 priority: P1
@@ -32,13 +52,16 @@ Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.m
 
 ---
 id: one-truth-step1-2026-12-09
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, refactor, en-sanning, pelare-basal]
 created: 2026-12-09
 updated: 2026-12-09
+owner: renofine-64 [4c7c2f]
+claimed: 2026-12-09 22:40
 ---
 ## En sanning per sak, steg 1: 3D delas längs målbilden
+Rör: src/components/floormap/3d/ThreeDFloorPlan.tsx, 3d/SceneContent.tsx, 3d/hooks/useScene*.ts, editor/EditorCanvas.tsx (debug)
 
 Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
 
