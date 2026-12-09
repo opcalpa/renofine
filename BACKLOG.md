@@ -824,7 +824,7 @@ Rör: `selectionOps.ts`, ny `UnitTurnGrip3D.tsx`, `useObjectTurn.ts`. Lägg inge
 id: wall-along-rooms-select-per-room-2026-12-09
 status: todo
 priority: P3
-tags: [floorplanner, reflektion, pelare-basal]
+tags: [floorplanner, 3d, pelare-basal]
 created: 2026-12-09
 updated: 2026-12-09
 ---
@@ -838,6 +838,15 @@ updated: 2026-12-09
   27 okt), och 3D och Mängder delar väggen där rummet byter. Det som är oavgjort är markeringen och vägen in, inte datan.
   Gällande regler: "En vägg längs flera rum" (4 nov) och "Hover visar, klick väljer" (3 dec, ett klick till går in till delen).
 - **Measure:** en blind provare får "måla sovrum 2:s vägg mot korridoren grön" och gör det utan att de andra rummen ändras.
+- **Plan B:** läser provaren den tända ytan som "bara den biten flyttas" tas tonen bort och raden får bara texten
+  "mot Sovrum 2". Väggen delas aldrig upp som utväg.
+
+### Dom 9 dec (omdömesmodellen, väntar på Carls ja)
+`docs/beslut-fable-2026-12-09-vagg-langs-flera-rum.md`. Väggen förblir en vägg (D1). Ett klick i 3D ritar väggens
+kontur som hårlinje och tonar bara rummets del av den klickade sidan (D2); raden får "mot Sovrum 1 · 2 689 mm" och en
+kulörruta som skriver samma ställe som högerklicket (D3). Ingen ny fråga, inget i planen. Bygget i fem steg står i
+domens § 3: arbetshäst-jobb. Rör: `ThreeDFloorPlan.tsx` (vänsterklicket), `3d/scene/WallMesh.tsx`,
+`3d/scene/SelectionRow3D.tsx`, `editor/menu/menuSpec.ts`, `editor/state/uiStore.ts`.
 
 ---
 id: box-select-in-3d-2026-12-09

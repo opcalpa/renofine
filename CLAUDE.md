@@ -259,6 +259,11 @@ supabase/
   till rummet och öppningen och räknas i Mängder; de är inte objekt. En sort får ett kort i biblioteket när den ändrar
   greppen eller kaplistans rad, annars är det raden Form på saken (pelare och stav: Rund · Halvrund · Kvartsrund ·
   Kantig), och sökordet pekar på formen. Underlag: `docs/beslut-fable-2026-12-08-hela-bostaden.md`.
+- **Väggen är en, ytan är rummets (omdömesmodellen 2026-12-09, väntar på Carls ja).** En vägg längs flera rum delas
+  aldrig för kulörens skull. Markeringen skiljer på de två: konturen runt hela väggen är det som flyttas, tonen ligger
+  bara på den del av den klickade sidan som hör till rummet där klicket landade, och raden säger delen ("mot Sovrum 1 ·
+  2 689 mm") och bär kulören. En ton betyder aldrig både "flyttas" och "målas". Underlag:
+  `docs/beslut-fable-2026-12-09-vagg-langs-flera-rum.md`.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
