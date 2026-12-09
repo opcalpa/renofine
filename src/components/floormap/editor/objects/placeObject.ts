@@ -157,6 +157,8 @@ export function placeObjectWithLinkage(
     roomId: linkedRoomId,
     metadata: preset,
   });
+  // A drop from the library is one placement: the form goes with it, not with the next card from elsewhere.
+  if (picked && !store.pendingObjectId) useEditorUiStore.getState().setPlaceMetadata(null);
   if (shape) {
     resolveRoomItemLinkage(shape, def);
     pushRecentObject(definitionId);

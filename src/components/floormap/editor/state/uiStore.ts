@@ -8,6 +8,7 @@
 
 import { create } from 'zustand';
 import type { ImportPreview } from '../vectorImport';
+import { useFloorMapStore } from '../../store';
 
 export interface Point {
   x: number;
@@ -448,3 +449,14 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
         : { elevationRequest: r }
     ),
 }));
+
+// The clicked face belongs to the click that chose the wall (kodgranskning 9 dec): once the wall is no longer
+// selected, the face goes too, so a wall chosen later some other way (layers, search, marquee) has no face.
+useFloorMapStore.subscribe((state, prev) => {
+  // The library search's form (halvpelare) lasts while its card is in hand; put down, it is forgotten, so the next
+  // Pelare from Senaste objekt or the toolbar is a plain one (kodgranskning 9 dec).
+  if (prev.pendingObjectId && !state.pendingObjectId && useEditorUiStore.getState().placeMetadata) useEditorUiStore.getState().setPlaceMetadata(null);
+  if (state.selectedShapeIds === prev.selectedShapeIds) return;
+  const face = useEditorUiStore.getState().wallFace;
+  if (face && !state.selectedShapeIds.includes(face.wallId)) useEditorUiStore.getState().setWallFace(null);
+});
