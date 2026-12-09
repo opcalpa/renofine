@@ -927,11 +927,11 @@ updated: 2026-12-08
 
 ---
 id: board-length-stops-near-two-metres-2026-12-06
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, 3d, kök, bugfix, pelare-basal]
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-09
 ---
 ## Stenskivan går inte att dra längre än ungefär 2 m
 
@@ -951,6 +951,11 @@ som en granne i samma höjd och stannade kant i kant med det: vänster ände 14 
 Test: `objectGrips3d` "Carl's stone board 7 dec" (sjunken stannar, vilande på skåpen växer fritt). Lagas av landningen i
 kortet ovan; ingen egen ändring. Kvar: Carl provar. Sett i datan: skåpet vid x 15 409 är 820 högt, de andra 800, så skivan
 vilar på 900 och står 2 cm över de andra skåpen. Ett glapp som "Rätta till" eller kontrollerna borde säga.
+
+### Läge 2026-12-09: stängt
+Lagat av landningen i 66bb5670 (skivan landar på skåpen, inte inne i dem), bevisat av testet `objectGrips3d`
+"Carl's stone board 7 dec" (99a8f020). Carls prov bor i `.claude/provlista.md` rad 37, inte på det här kortet.
+Glappet på 2 cm över skåpen är inte en del av det här kortet.
 
 ---
 id: window-missing-in-wall-view-slanted-wall-2026-12-06
