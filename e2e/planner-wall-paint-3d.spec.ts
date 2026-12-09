@@ -64,7 +64,8 @@ test('en vägg klickad i 3D visar bara väggens rad; golvet ger rummets rad, som
   // The floor selects the room: its row paints every wall in it.
   const floor = await page.evaluate(
     (p) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(p[0], p[1], p[2]),
-    [c + W / 2, 0, c + 700] as [number, number, number],
+    // Beside the wall's row, which sits over the middle of the floor at the bottom of the view.
+    [c + 600, 0, c + 300] as [number, number, number],
   );
   await page.mouse.click(box.x + floor.x, box.y + floor.y);
   await expect(strip).toBeVisible();

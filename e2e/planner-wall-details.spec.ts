@@ -111,7 +111,8 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
     return a !== 'null' && a === JSON.stringify(await gripAt());
   }).toBe(true);
   const grip = (await gripAt())!;
-  const pxPerMm = grip.width / 5000;
+  // The wall view draws the inside face (4 880 mm on this 5 000 mm wall), so the grip is that wide.
+  const pxPerMm = grip.width / 4880;
   await page.mouse.move(grip.x, grip.y);
   await page.mouse.down();
   await page.mouse.move(grip.x, grip.y + 400 * pxPerMm, { steps: 4 });
