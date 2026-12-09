@@ -72,6 +72,27 @@ följs av frågan från 8 dec: "Samma i 5 andra rum? Ja · Välj…". Ja = alla 
 Våtrum står utanför frågan. "Ingen golvlist längs den här väggen" är väggytans eget val och ställer ingen fråga.
 Mönstret gäller allt som hör till rummet men syns på väggen (golvlist, taklinje, kulör): raden bär rummets namn.
 
+**D10. Frågan om fler är en stege, beskriven en gång per egenskap (Carl 9 dec: golvlisten var bara ett exempel).**
+Varje egenskap som brukar delas säger på ett ställe hur långt den brukar gå: ytan → resten av rummet → andra rum.
+Efter ett val ställs EN fråga, nästa steg på stegen, med samma tre svar överallt: Ja · Välj… · (inget svar = bara här).
+Efter Ja kommer nästa steg, om det finns ett. Samma fråga oavsett väg in (högerklick, raden, Detaljer), för att
+frågan hör till egenskapen och inte till panelen. Rumstypen avgör vilka rum som står utanför (våtrum för golvlist och
+väggfärg, bara kök för handtag).
+
+| Egenskap | Bor på | Stegen |
+|---|---|---|
+| Väggfärg | rummets del av väggsidan | resten av rummet → andra rum |
+| Kakel, panel (band) | rummets del av väggsidan | resten av rummet |
+| Golvlist, taklinje, takfärg, golv | rummet | andra rum |
+| Foder, dörrblad, trycke | öppningen | rummets andra dörrar → alla dörrar |
+| Handtag, sockel, front | skåpet | raden → rummets skåp |
+| Uttagens höjd och sort | uttaget | rummets uttag → alla rum |
+
+I dag finns två mekanismer: `utils/siblings.ts` ("Samma i resten av rummet?", allmän) och frågan från hela bostaden
+(egna texter för golvlist och taklinje). De blir en: tabellen ovan som data (`spreadOf`, som `measuresOf` för mått), en
+komponent som ritar frågan, och ett test som kräver frågan för varje rad i tabellen på varje väg in. En ny egenskap
+får frågan genom en rad i tabellen, aldrig genom en ny dialog.
+
 ## 3. Bygget (arbetshästen, efter Carls ja)
 
 1. Spara sida och läge med markeringen: ett fält i uiStore (`wallFaceAt: { wallId, side, t } | null`), sätts i
@@ -84,6 +105,7 @@ Mönstret gäller allt som hör till rummet men syns på väggen (golvlist, takl
    sovrum 2, kulör i raden, de andra rummens `byRoom` orörda. Sedan blind granskning med Measure-meningen.
 5. D8: dubbelklicket i `ThreeDFloorPlan.tsx` öppnar Väggdetaljer, e2e som väntar sig centrering rättas (grep först).
    D9: raden `skirting` i `menuSpec` för `wall`, ritad med `WallSkirtingRow`:s val och frågan från hela bostaden.
-6. Stopp för Carls prov på localhost:5002 före full svit. Litet bygge, ingen ny uppbyggnad av vyn: ingen canvas först.
+6. D10 är ett eget bygge efter 1–5 (eget kort): `spreadOf`-tabellen, en frågekomponent, testet. Väggfärg och golvlist först.
+7. Stopp för Carls prov på localhost:5002 före full svit. Litet bygge, ingen ny uppbyggnad av vyn: ingen canvas först.
 
 Rör inte: `wallSides.ts` (datan räcker), väggmodellen, importen.
