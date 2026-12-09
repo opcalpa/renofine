@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: one-truth-step0-2026-12-09
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, refactor, en-sanning, pelare-basal]
 created: 2026-12-09
 updated: 2026-12-09
-owner: renofine-64 [4c7c2f]
-claimed: 2026-12-09 22:20
 ---
 ## En sanning per sak, steg 0: spärrtestet
-Rör: tests/unit/oneTruthGuard.test.ts
 
 Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
 
