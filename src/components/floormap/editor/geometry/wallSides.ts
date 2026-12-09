@@ -172,6 +172,23 @@ export function faceRooms(wall: FloorMapShape, side: WallSideKey, shapes: FloorM
     if (room && last?.room.id === room.id) last.to = (i + 1) / steps;
     else if (room) parts.push({ room, from: i / steps, to: (i + 1) / steps });
   }
+  // The samples find which room; the room's own corners say where (kodgranskning 9 dec): a part ends at the
+  // nearest corner of its room that lies on this face, within a step and a half, so "mot Sovrum · 2 689 mm" is the
+  // room's inside, not a 100 mm step.
+  const reach = mmToWorld((wall.thicknessMM ?? 100) / 2 + 200);
+  const snapTo = (room: FloorMapShape, t: number): number => {
+    const pts = rooms.find((r) => r.room.id === room.id)?.points ?? [];
+    let best = t;
+    let gap = 1.5 / steps;
+    for (const p of pts) {
+      const across = ((p.x - c.x1) * -uy + (p.y - c.y1) * ux) * sign;
+      if (across < 0 || across > reach) continue;
+      const along = ((p.x - c.x1) * ux + (p.y - c.y1) * uy) / L;
+      if (Math.abs(along - t) < gap) [best, gap] = [Math.min(1, Math.max(0, along)), Math.abs(along - t)];
+    }
+    return best;
+  };
+  for (const p of parts) [p.from, p.to] = [snapTo(p.room, p.from), snapTo(p.room, p.to)];
   const minT = FACE_PART_MIN_MM / worldToMm(L);
   const kept = parts.filter((p) => p.to - p.from >= minT);
   // A part dropped as a slip between two of the same room joins them.

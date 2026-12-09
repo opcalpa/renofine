@@ -57,11 +57,12 @@ test('a click picks the room\'s part of the face, the corridor side is the whole
   const { faceSpanAt } = await import('@/components/floormap/3d/wallFace');
   const inBath = faceSpanAt(bar, 'front', 0.3, shapes, 'p');
   assert.equal(inBath.room?.id, 'bath');
-  assert.equal(inBath.from, 0);
-  assert.ok(Math.abs(inBath.to - 0.625) < 0.03, 'the bath\'s part ends at the stem');
+  // The part is the room's inside, from its own corners (kodgranskning 9 dec), not 100 mm steps: 50 → 2 450 = 2 400 mm.
+  assert.ok(Math.abs(inBath.from * 4000 - 50) < 1, `the bath's part starts at its corner, ${inBath.from * 4000}`);
+  assert.ok(Math.abs(inBath.to * 4000 - 2450) < 1, `the bath's part ends at the stem's face, ${inBath.to * 4000}`);
   const inWc = faceSpanAt(bar, 'front', 0.8, shapes, 'p');
   assert.equal(inWc.room?.id, 'wc');
-  assert.ok(Math.abs(inWc.from - 0.625) < 0.03 && inWc.to > 0.97, 'the WC\'s part runs from the stem to the end');
+  assert.ok(Math.abs(inWc.from * 4000 - 2550) < 1 && Math.abs(inWc.to * 4000 - 3950) < 1, 'the WC\'s part runs from the stem\'s face to its corner');
   const corridor = faceSpanAt(bar, 'back', 0.8, shapes, 'p');
   assert.deepEqual([corridor.room?.id, corridor.from, corridor.to], ['hall', 0, 1]);
 });
