@@ -4,13 +4,13 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
 import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { useSceneDebugHook } from './debug/useSceneDebugHook';
 import { useSceneModel } from './hooks/useSceneModel';
-import type { FloorMapShape, PolygonCoordinates } from '../types';
+import { useSceneCamera } from './hooks/useSceneCamera';
+import type { FloorMapShape } from '../types';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { Daylight } from './scene/Daylight';
@@ -21,14 +21,10 @@ import { WorktopMesh } from './scene/WorktopMesh';
 import { SelectedWorktopGrips } from './scene/WorktopGrips3D';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
-import { keepCamera, keptCamera, onScreenPart, planOnScreenMM } from './controls/cameraMemory';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
-import { useCutaway } from './hooks/useCutaway';
 import { useObjectDrag } from './hooks/useObjectDrag';
 import { PlaceObject3D, type FloorPick } from './scene/PlaceObject3D';
 import { shownObjectName } from '../editor/objects/objectName';
-import { registerLookAt } from '../editor/viewJump';
-import { registerViewDir } from './utils/nudge3d';
 import { execute } from '../editor/core/commands';
 import { getObjectDef, liesOnFloor } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
@@ -50,15 +46,13 @@ import { getWallGeometry } from './utils/geometryBuilder';
 import { faceRoomAt } from './wallFace';
 import { WallShift3D } from './scene/WallShift3D';
 import { WallFootLine } from './scene/WallFootLine';
-import { withBendPartners } from './utils/cutaway';
-import { wallFacingView, wallsBetween } from './utils/wallView';
 import { fadedFloor, look3d } from './utils/phase3d';
 import { InstructionProjector, type Anchor3d } from '../editor/instructions/Instructions3D';
 import { instructionLabel, useInstructionsShown } from '../editor/instructions/InstructionCallouts';
 import { isHiddenOnPlan } from '../editor/planLayers';
 import { shapeBounds } from '../editor/geometry/bounds';
 import { worktopPhase } from '../elevation/worktops';
-import { DEFAULT_WALL_HEIGHT_MM, walkRoomOf, walkStartPoint } from './utils/sceneModel';
+import { DEFAULT_WALL_HEIGHT_MM } from './utils/sceneModel';
 import { SnapFaces3D } from './scene/SnapFaces3D';
 
 // Placeholder until CameraControls frames the plan; a stable reference so
@@ -241,95 +235,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
   const { resolvedOpenings, phasing, phases, phaseOf, worktops, fixtureTops, corners, wallRenderData, bounds } = useSceneModel(planId, walls, rooms, openings, objects, shapes);
   const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
-  const focusRoom = focusRoomId ? rooms.find((r) => r.id === focusRoomId) : undefined;
-  // Opening 3D (cameraMemory): where it stood last, else what the plan showed. Read once; "Återställ vy" frames it all.
-  const opening = useMemo(() => {
-    const st = useFloorMapStore.getState();
-    return { selected: st.selectedShapeIds, plan: st.viewState, ppm: st.scaleSettings.pixelsPerMm || 0.1, fit: fitRequest, isolated: !!isolated };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- what the plan showed when 3D opened
-  }, []);
-  const fromOpening = !opening.isolated && fitRequest === opening.fit;
-  const keptView = useMemo(
-    () => (fromOpening ? keptCamera(planId, opening.selected, opening.plan) : null),
-    [fromOpening, planId, opening],
-  );
-  const startBox = useMemo(() => {
-    if (!fromOpening || keptView || !bounds) return null;
-    const things = objects.map((o) => ({ id: o.id, x: o.centerX, y: o.centerY }));
-    const room = walkRoomOf(opening.selected, rooms, things);
-    return room ? roomBox(room) : onScreenPart(bounds, planOnScreenMM(opening.plan, opening.ppm));
-  }, [fromOpening, keptView, bounds, objects, rooms, opening]);
-  // Framed on a room: its own box on the floor, the plan's wall height.
-  const framed = focusRoom && bounds ? { ...bounds, ...roomBox(focusRoom) } : startBox && bounds ? { ...bounds, ...startBox } : bounds;
-  const walkRoom = walkRoomId ? rooms.find((r) => r.id === walkRoomId) : undefined;
-  // Vägg → 3D: stand in the room in front of that wall. Read once per request (the key below), not per resize.
-  const focusWall = focusWallId ? walls.find((w) => w.id === focusWallId) : undefined;
-  const cameraAspect = useThree((st) => st.size.width / Math.max(1, st.size.height));
-  const wallView = useMemo(() => {
-    const c = focusWall?.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
-    const pts = (focusRoom?.coordinates as PolygonCoordinates | undefined)?.points;
-    if (!focusWall || !pts || typeof c?.x1 !== 'number') return null;
-    return wallFacingView(
-      { x1: c.x1, y1: c.y1!, x2: c.x2!, y2: c.y2!, thickness: focusWall.thicknessMM || 150, height: focusWall.heightMM || DEFAULT_WALL_HEIGHT_MM },
-      pts,
-      50,
-      cameraAspect
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per wall asked for
-  }, [focusWall?.id, focusRoom?.id]);
-  // Where the orbit camera looks; walk mode stands you there (or in the room asked for).
-  const targetRef = useRef(new THREE.Vector3());
-  // Where the camera looks, for a plan tool that takes you to the plan: it opens there.
-  useEffect(() => {
-    registerLookAt(() => ({ x: targetRef.current.x, y: targetRef.current.z }));
-    return () => registerLookAt(null);
-  }, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per switch into walk mode
-  const walkStart = useMemo(() => {
-    const things = objects.map((o) => ({ id: o.id, x: o.centerX, y: o.centerY }));
-    const room = walkRoom ?? walkRoomOf(useFloorMapStore.getState().selectedShapeIds, rooms, things);
-    const p = walkStartPoint({ x: targetRef.current.x, y: targetRef.current.z }, room ? [room] : rooms);
-    return p ? { x: p.x, z: p.y } : { x: targetRef.current.x, z: targetRef.current.z };
-  }, [mode, walkRoom?.id]);
-  // Walls between the orbit camera and its target are drawn cut down.
-  const sightCut = useCutaway(walls, rooms, targetRef, mode === 'orbit');
-  // Vägg → 3D from behind a shallow room's far wall: what stands between the camera and the wall is cut down.
-  const viewCut = useMemo(() => {
-    if (!wallView || !focusWall || mode !== 'orbit') return [];
-    const lines = walls.flatMap((w) => {
-      const c = w.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
-      return typeof c?.x1 === 'number' ? [{ id: w.id, x1: c.x1, y1: c.y1!, x2: c.x2!, y2: c.y2! }] : [];
-    });
-    return wallsBetween(wallView.from, wallView.at, lines, focusWall.id);
-  }, [wallView, focusWall, walls, mode]);
-  const cut = useMemo(
-    () => withBendPartners(viewCut.length ? new Set([...sightCut, ...viewCut]) : sightCut, corners),
-    [sightCut, viewCut, corners]
-  );
-
-  // Dev-only: what the scene drew, for e2e (a screenshot cannot say which wall is cut).
-  const camera = useThree((st) => st.camera);
-  // Leaving 3D: keep where the orbit camera stood, so coming back with nothing new picked stands you there again.
-  const modeRef = useRef(mode);
-  modeRef.current = mode;
-  useEffect(
-    () => () => {
-      if (!planId || modeRef.current !== 'orbit') return;
-      const st = useFloorMapStore.getState();
-      const at = targetRef.current;
-      keepCamera(planId, { from: [camera.position.x, camera.position.y, camera.position.z], at: [at.x, at.y, at.z] }, st.selectedShapeIds, st.viewState);
-    },
-    [camera, planId],
-  );
-  // Which way the camera looks on the floor, for the arrow keys' nudge.
-  useEffect(() => {
-    const dir = new THREE.Vector3();
-    registerViewDir(() => {
-      camera.getWorldDirection(dir);
-      return { x: dir.x, z: dir.z };
-    });
-    return () => registerViewDir(null);
-  }, [camera]);
+  const { focusRoom, focusWall, walkRoom, framed, keptView, wallView, walkStart, targetRef, cut } = useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, bounds, corners, focusRoomId, walkRoomId, focusWallId });
   useSceneDebugHook({ walls, rooms, resolvedOpenings, objects, worktops, cut, wallRenderData, focusWallId, phasing, phases, isolated, targetRef });
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
@@ -594,7 +500,6 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
   );
 }
 
-/** A room polygon's box on the floor (mm). */
 /** The one that carries the lift arrow for several: the highest top, then the nearest the middle of them all. */
 function liftCarrier<T extends { centerX: number; centerY: number; height: number; bottom: number }>(things: T[]): T | null {
   if (!things.length) return null;
@@ -605,9 +510,4 @@ function liftCarrier<T extends { centerX: number; centerY: number; height: numbe
   return high.reduce((best, o) => (Math.hypot(o.centerX - mx, o.centerY - my) < Math.hypot(best.centerX - mx, best.centerY - my) ? o : best));
 }
 
-function roomBox(room: FloorMapShape): { minX: number; maxX: number; minZ: number; maxZ: number } {
-  const pts = (room.coordinates as PolygonCoordinates).points;
-  const xs = pts.map((p) => p.x), zs = pts.map((p) => p.y);
-  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
-}
 
