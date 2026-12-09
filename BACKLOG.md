@@ -821,6 +821,25 @@ Rör: `selectionOps.ts`, ny `UnitTurnGrip3D.tsx`, `useObjectTurn.ts`. Lägg inge
 [[split-three-d-floor-plan-2026-12-08]]).
 
 ---
+id: wall-along-rooms-select-per-room-2026-12-09
+status: todo
+priority: P3
+tags: [floorplanner, reflektion, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## En vägg längs tre sovrum: vad markerar ett klick inifrån ett av rummen?
+
+- **Action:** avgöra på omdömesmodellen om ett klick på en lång vägg sett från ett rum markerar hela väggen (som i dag)
+  eller rummets del av väggsidan, och hur man målar om bara sovrum 1:s del.
+- **Goal:** Carl målar om ett sovrum utan att undra om de andra två följer med, och väggen är ändå en sak att flytta.
+- **Evidence:** Carls fråga 9 dec med två skärmbilder (korridorväggen 7 930 mm, tre sovrum på andra sidan): hela längan
+  lyser i varje sovrum. Sett i koden: datan har redan ett band per rum på en väggsida (`sides.<sida>.byRoom`, F607,
+  27 okt), och 3D och Mängder delar väggen där rummet byter. Det som är oavgjort är markeringen och vägen in, inte datan.
+  Gällande regler: "En vägg längs flera rum" (4 nov) och "Hover visar, klick väljer" (3 dec, ett klick till går in till delen).
+- **Measure:** en blind provare får "måla sovrum 2:s vägg mot korridoren grön" och gör det utan att de andra rummen ändras.
+
+---
 id: box-select-in-3d-2026-12-09
 status: todo
 priority: P3
