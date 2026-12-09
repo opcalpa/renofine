@@ -560,6 +560,21 @@ Carls tre fel 8 dec (möbeln går isär, skåpet vrids, skåpet byter rum) sitte
 den. `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md`: S0 lagarna som test (alla sorter), S1 enheten, S2 läget och
 ursprunget, sedan P3–P5 härifrån som S3. Nya grepp i planeraren pausas tills S0–S2 är gröna.
 
+### Läge 2026-12-09 (renofine-ed): S3 förberett, S0–S2 gröna lokalt (f18f24e1, 635e8fa1)
+Pausen för nya grepp kan släppas när Carl provat S0–S2. S3 i ordning, läst i koden 9 dec:
+- **P5 först (liten):** ett test som läser importerna och tillåter `trySnapObjectToWall`, `snapFreeObject`, `keepClearAt`,
+  `clearShift` bara i `editor/objects/` (settleMove, settleUnit, objectModel, objectClearance, objectSnap). Röd i dag på
+  de fyra filerna nedan; de blir grönlistan att beta av.
+- **P3 ställa ut (mellan):** fyra vägar anropar väggfångsten själva: `editor/tools/ObjectPlaceTool.ts:70`,
+  `editor/objects/placeObject.ts:89,102`, `3d/scene/PlaceObject3D.tsx:64,72`, `editor/objects/swapForObject.ts:40`. De
+  ska ge `settleMove` en avsikt utan `from` (ny sak: ingen sida att behålla, ryggen mot väggen är rätt här). Lag: varje
+  sort ställd vid en vägg hamnar kant i kant, i rummet där handen är.
+- **P4 väggvyn (mellan till stor):** draget bor i `RoomElevationView.tsx` (3 855 rader, egen snäpp kring rad 668–750).
+  Bryt ut draget till en egen fil först, låt det sedan ge `settleMove` en avsikt längs väggen.
+- **Kvar från P2:** "Stannar mot" i planens storleksgrepp och i väggvyn.
+- Egna kort för resterna: [[hung-along-wall-stops-2026-12-09]], [[back-to-wall-in-row-2026-12-09]],
+  [[turn-handle-3d-2026-12-09]].
+
 
 ---
 id: corner-snap-fireplace-hearth-2026-12-07
@@ -716,6 +731,92 @@ genom väggen utan Cmd. Kvar: Carls prov, blind granskning, "Ställ ryggen mot v
 
 Samma familj som [[furniture-moves-as-one-2026-12-08]]: placeringsregeln gissar ur handens punkt i stället för ur
 sakens läge och avsikt. Hör till [[one-placement-rule-all-views-2026-12-07]].
+
+---
+id: hung-along-wall-stops-2026-12-09
+status: todo
+priority: P2
+tags: [floorplanner, 3d, bugfix, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## Ett överskåp som dras längs väggen i 3D går in i nästa överskåp
+
+- **Action:** låt 3D-dragets väg för hängande saker (`moveAlongWall` i `3d/hooks/useObjectDrag.ts`) stanna mot första
+  saken på vägen, med samma regel som golvets skåp (`alongWallStop` i `editor/objects/settleMove.ts`, 635e8fa1).
+- **Goal:** en rad överskåp kan skjutas ihop i 3D utan att två hamnar i varandra, och raden säger "Stannar mot Överskåp".
+- **Evidence:** läst i koden 9 dec, inte sett i appen: `moveAlongWall` klämmer mot väggens ändar och snäpper kant i kant
+  inom räckvidden (`snapAlongWall`), men kollar ingen krock. Samma hål som renofine-5e:s underskåp i planen 8 dec, som
+  lagades bara i `settleMove`. Motbevisförsök: ingen annan kontroll på vägen till `object.moveTo` hittad.
+- **Measure:** en lag i `tests/unit/placementLaws.test.ts` som drar varje hängande sort förbi en annan på samma vägg;
+  röd före, grön efter. e2e: ett överskåp draget med riktig mus förbi nästa.
+- **Plan B:** går `moveAlongWall` inte att låta regeln styra: flytta de hängande in i `settleMove` (väggens gren klarar
+  redan `wallRelative`) och ta bort `moveAlongWall`.
+
+### Plan (förberedd 9 dec, renofine-ed)
+1. Lagen först: hängande sorter (`elevationBottom > 0`, `wall_cabinet` m.fl.) × dra 4 steg förbi en granne. Röd.
+2. Exportera `alongWallStop`; anropa den i `moveAlongWall` efter `snapAlongWall`, utom med Cmd (`free`).
+3. `stoppedBy` till `setStopLabel` som i `moveStanding`.
+4. Hela raden överskåp (`groupMoveTargets`-följet) stannar på ledarens stopp, inte var för sig.
+Rör: `useObjectDrag.ts`, `settleMove.ts` (bara export), `placementLaws.test.ts`.
+
+---
+id: back-to-wall-in-row-2026-12-09
+status: todo
+priority: P2
+tags: [floorplanner, 3d, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## "Ställ ryggen mot väggen" i raden vid klicket
+
+- **Action:** ett val i raden (plan och 3D, samma menybeskrivning) som vrider saken eller möbeln med ryggen mot närmaste
+  vägg och ställer den kant i kant, som ett Ångra.
+- **Goal:** Carl ställer en fri soffa eller sitt sängskåp mot väggen med ett klick, nu när ett drag inte längre vrider
+  saken (dom 8 dec, "en flytt flyttar").
+- **Evidence:** domen 8 dec § "Det jag är osäker på" lovar valet som vägen om ett drag som inte vrider känns fel.
+  Vägen i dag är Rotera 90° tills ryggen vetter mot väggen och sedan dra: tre till fem klick, min bedömning, inte provat
+  av någon. Inget kort finns (sökt "ryggen", "back to wall" 9 dec).
+- **Measure:** en blind provare får "ställ soffan mot väggen" och gör det utan att fråga; e2e klickar valet och läser att
+  `wallRelative` är satt och att ingen del är i väggen.
+- **Plan B:** hittar provaren inte valet i raden: låt draget erbjuda det vid väggen ("Vänd ryggen mot väggen? R") i
+  stället för en egen rad.
+
+### Plan (förberedd 9 dec, renofine-ed)
+1. Kommando `selection.backToWall` i `editor/core/selectionOps.ts`: enheten (hela gruppen, `isStandingUnit`), närmaste
+   raka vägg inom ~600 mm ur enhetens låda, vridning så ryggen vetter mot den, sedan `settleUnit` mot väggen. En patch.
+2. Visas bara när en vägg finns inom räckvidden och ryggen inte redan vetter mot den (annars göms raden, ingen död knapp).
+3. Raden: `SelectionRow3D` (också i `FurnitureLabel3D`) och planens rad; menyn beskrivs en gång (regeln "en meny per sak").
+4. Lag i `placementLaws`: alla stående sorter × 4 vridningar, en vägg i varje väderstreck: efter valet står ryggen mot
+   väggen, kant i kant, ingen del i väggen.
+Rör: `selectionOps.ts`, `settleUnit.ts`, `SelectionRow3D.tsx`, planens objektrad, i18n en/sv.
+
+---
+id: turn-handle-3d-2026-12-09
+status: todo
+priority: P3
+tags: [floorplanner, 3d, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## Vrid en sak eller en hel möbel fritt i 3D med ett grepp
+
+- **Action:** ett vridgrepp på golvet runt den markerade saken eller möbeln i 3D; steg om 15°, Shift 45°, siffran visas
+  medan man drar.
+- **Goal:** Carl ställer en möbel snett (ett hörn, en vinklad vägg) utan att byta till planen.
+- **Evidence:** sett i koden 9 dec: 3D har bara Rotera 90° (raden, R), inget grepp (`ObjectGrips3D.tsx` har storlek och lyft,
+  ingen vridning). Planen har vridhandtaget. Regeln "vyn är en vinkel, inte ett verktyg" (30 nov) säger samma grepp i alla
+  vyer. Hur ofta någon vill vrida fritt i 3D: okänt.
+- **Measure:** en blind provare vrider en fåtölj 30° i 3D; e2e drar greppet och läser `rotationOf`.
+- **Plan B:** fastnar provaren eller kolliderar greppet med kameran: skriv vinkeln i raden i stället och släpp greppet.
+
+### Plan (förberedd 9 dec, renofine-ed)
+1. Grepp i `ObjectGrips3D.tsx` (en sak) och för hela möbeln (samma ställe som `FurnitureLabel3D` läser enheten).
+2. Draget kör `selection.rotate` med vinkel (lägg till `angle` vid sidan av 90°) inne i `beginGesture`/`endGesture`;
+   `unitTurnShift` håller den ur väggen varje steg.
+3. Lag: vridning i 15°-steg av möbeln mot en vägg lämnar ingen del i väggen.
+Rör: `ObjectGrips3D.tsx`, `selectionOps.ts`, ny `TurnGrip3D.tsx`. Lägg inget i `ThreeDFloorPlan.tsx` (kortet
+[[split-three-d-floor-plan-2026-12-08]]).
 
 ---
 id: own-furniture-name-in-plan-2026-12-08
