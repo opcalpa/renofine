@@ -9,6 +9,7 @@ import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { useSceneDebugHook } from './debug/useSceneDebugHook';
+import { useSceneModel } from './hooks/useSceneModel';
 import type { FloorMapShape, PolygonCoordinates } from '../types';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
@@ -18,7 +19,6 @@ import { Skirting3D } from './scene/Skirting3D';
 import { EndPanelMeshes } from './scene/EndPanelMesh';
 import { WorktopMesh } from './scene/WorktopMesh';
 import { SelectedWorktopGrips } from './scene/WorktopGrips3D';
-import { sceneWorktops } from './utils/sceneWorktops';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
 import { keepCamera, keptCamera, onScreenPart, planOnScreenMM } from './controls/cameraMemory';
@@ -50,19 +50,15 @@ import { getWallGeometry } from './utils/geometryBuilder';
 import { faceRoomAt } from './wallFace';
 import { WallShift3D } from './scene/WallShift3D';
 import { WallFootLine } from './scene/WallFootLine';
-import { getWallGraph } from '../editor/geometry/wallGraph';
-import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
 import { withBendPartners } from './utils/cutaway';
 import { wallFacingView, wallsBetween } from './utils/wallView';
 import { fadedFloor, look3d } from './utils/phase3d';
-import { usePlanPhasing } from '../editor/phaseState';
 import { InstructionProjector, type Anchor3d } from '../editor/instructions/Instructions3D';
 import { instructionLabel, useInstructionsShown } from '../editor/instructions/InstructionCallouts';
 import { isHiddenOnPlan } from '../editor/planLayers';
 import { shapeBounds } from '../editor/geometry/bounds';
-import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
-import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
+import { DEFAULT_WALL_HEIGHT_MM, walkRoomOf, walkStartPoint } from './utils/sceneModel';
 import { SnapFaces3D } from './scene/SnapFaces3D';
 
 // Placeholder until CameraControls frames the plan; a stable reference so
@@ -242,56 +238,9 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
     [t]
   );
 
-  const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls, shapes), [openings, walls, shapes]);
+  const { resolvedOpenings, phasing, phases, phaseOf, worktops, fixtureTops, corners, wallRenderData, bounds } = useSceneModel(planId, walls, rooms, openings, objects, shapes);
   const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
-  // Fasning, as the plan draws it: what stays grey, what is torn out a ghost (a door or a cabinet goes with its wall).
-  const phasing = usePlanPhasing();
-  const phases = useMemo(() => {
-    const byId = new Map(shapes.map((s) => [s.id, s]));
-    const out = new Map<string, Phase>();
-    if (!phasing) return out;
-    for (const s of shapes) out.set(s.id, shownPhase(s, true, byId.get(hostWallId(s) ?? '')));
-    return out;
-  }, [shapes, phasing]);
-  const phaseOf = (id: string): Phase => phases.get(id) ?? 'existing';
-  // A torn-out run gets its own worktop, torn out with it; the run that stays keeps its own.
-  const worktops = useMemo(() => {
-    if (!phasing) return sceneWorktops(objects);
-    const torn = (o: (typeof objects)[number]) => phases.get(o.id) === 'demolish';
-    return [...sceneWorktops(objects.filter((o) => !torn(o))), ...sceneWorktops(objects.filter(torn))];
-  }, [objects, phasing, phases]);
-  // A sink or a hob set into a worktop: the top it sits in, so it is drawn sunk in it, not as a box on it (D4).
-  const fixtureTops = useMemo(() => {
-    const tops = new Map<string, number>();
-    for (const w of worktops) for (const c of w.cutouts) tops.set(c.id, w.bottom + w.thickness);
-    return tops;
-  }, [worktops]);
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
-  // Rounded corners come from the plan's wall graph (the same bend the plan draws), in mm.
-  const pixelsPerMm = useFloorMapStore((s) => s.scaleSettings.pixelsPerMm);
-  // Keyed by value: dragging an object hands a new shapes array, but leaves the bends (and the walls) alone.
-  const cornersKey = useMemo(
-    () => JSON.stringify(bendCornersInMm(getWallGraph(shapes, planId), pixelsPerMm || 0.1)),
-    [shapes, planId, pixelsPerMm]
-  );
-  const corners = useMemo(() => JSON.parse(cornersKey) as ReturnType<typeof bendCornersInMm>, [cornersKey]);
-  const bends = useMemo(() => {
-    if (!corners.length) return new Map<string, WallBend[]>();
-    const lines = walls.flatMap((w) => {
-      const c = w.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
-      return typeof c?.x1 === 'number' ? [{ id: w.id, x1: c.x1, y1: c.y1!, x2: c.x2!, y2: c.y2!, thickness: w.thicknessMM || 150 }] : [];
-    });
-    return wallBends(lines, corners);
-  }, [corners, walls]);
-  const wallRenderData = useMemo(
-    () => buildWallRenderData(walls, rooms, resolvedOpenings, bends),
-    [walls, rooms, resolvedOpenings, bends]
-  );
-
-  const bounds = useMemo(
-    () => getSceneBounds(walls, rooms, objects.map((o) => ({ x: o.centerX, y: o.centerY }))),
-    [walls, rooms, objects]
-  );
   const focusRoom = focusRoomId ? rooms.find((r) => r.id === focusRoomId) : undefined;
   // Opening 3D (cameraMemory): where it stood last, else what the plan showed. Read once; "Återställ vy" frames it all.
   const opening = useMemo(() => {
