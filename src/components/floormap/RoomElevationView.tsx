@@ -45,11 +45,10 @@ import { ElevationInstructions, CALLOUT_GUTTER_PX } from './editor/instructions/
 import { useInstructionsShown } from './editor/instructions/InstructionCallouts';
 import { FloorMapShape, PolygonCoordinates, LineCoordinates, WallObjectCategory, WallRelativePosition } from './types';
 import { v2OpeningsAsLegacy } from './editor/geometry/openingSync';
-import { WallDirection, getDirectionLabel, getDirectionIcon } from './utils/roomWalls';
+import { WallDirection, getDirectionIcon } from './utils/roomWalls';
 import { getAdminDefaults } from './canvas/constants';
 import { getPatternImage, onPatternLoad, resolveWallPattern } from './canvas/utils/surfacePatterns';
 import { cn } from '@/lib/utils';
-import { formatMeasurement } from './utils/formatting';
 import { useMeasurement } from "@/contexts/MeasurementContext";
 import { wallRelativeToElevation, elevationToWallRelative } from './canvas/utils/wallCoordinates';
 import { keepsDoors } from './editor/objects/cabinetDefaults';
@@ -78,6 +77,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
 import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
+import { openDetailsFor } from './details/openDetails';
 import { SaveStatus } from './editor/SaveStatus';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
@@ -87,7 +87,7 @@ import { bandMaterial, sideFinish, wallSideOf, type WallSideKey } from './editor
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { WorktopDetailsPanel } from './details/WorktopDetailsPanel';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
-import { getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
+import { getUnifiedObjectById, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
 import { EditorToolbar } from './editor/EditorToolbar';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
@@ -3102,13 +3102,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           return;
                         }
                         // One of several selected: the panel that edits them all.
-                        if (elevSel.multiIds.includes(obj.id)) {
-                          useEditorUiStore.getState().setMultiDetailsOpen(true);
-                          return;
-                        }
-                        // Other objects: the same Objektdetaljer panel as the plan and 3D
-                        elevSel.clickObject(obj.id, false);
-                        useEditorUiStore.getState().setObjectDetailsId(obj.id);
+                        // (The rule every way in shares, details/openDetails.ts: several that can be edited together.)
+                        if (!elevSel.multiIds.includes(obj.id)) elevSel.clickObject(obj.id, false);
+                        openDetailsFor(obj.id);
                       }}
                       onMouseDown={(e) => {
                         // Immediately set ref to block Stage dragging (sync, before drag starts)

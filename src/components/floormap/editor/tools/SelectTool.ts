@@ -18,7 +18,8 @@ import { onSizeLabel } from '../objects/sizeLabel';
 import { settleMove, applySettled, settleTurn, stoppedAgainstLabel } from '../objects/settleMove';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../objects/settleUnit';
 import { turnedRotation } from '../../3d/utils/objectGrips';
-import { wallFaceAtPoint } from '../../3d/wallFace';
+import { faceRoomAt, wallFaceAtPoint } from '../../3d/wallFace';
+import { editTogether, openDetailsFor } from '../../details/openDetails';
 import { alongWallGuides, snapFreeEdge, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
@@ -963,8 +964,10 @@ export class SelectTool extends BaseTool {
     if (useEditorUiStore.getState().linkingSwitchId || useEditorUiStore.getState().linkingCircuit) return;
     // A double-click on one of several selected shapes edits them all.
     const selection = useFloorMapStore.getState().selectedShapeIds;
-    if (selection.length > 1 && e.hitShape && selection.includes(e.hitShape.id)) {
-      useEditorUiStore.getState().setMultiDetailsOpen(true);
+    // (When they can be edited together: the rule every way in shares, details/openDetails.ts.)
+    const all = useFloorMapStore.getState().shapes.filter((s) => selection.includes(s.id));
+    if (selection.length > 1 && e.hitShape && selection.includes(e.hitShape.id) && editTogether(all)) {
+      openDetailsFor(e.hitShape.id);
       return;
     }
     if (this.editRoomCorners(e)) return;
@@ -983,17 +986,17 @@ export class SelectTool extends BaseTool {
       useEditorUiStore.getState().setObjectSizeEditId(e.hitShape.id);
       return;
     }
-    if (e.hitShape && isSizedObject(e.hitShape)) {
-      useEditorUiStore.getState().setObjectDetailsId(e.hitShape.id);
-      return;
-    }
-    if (e.hitShape?.type === 'opening') {
-      useEditorUiStore.getState().setOpeningDetailsId(e.hitShape.id);
+    if (e.hitShape && (isSizedObject(e.hitShape) || e.hitShape.type === 'opening')) {
+      openDetailsFor(e.hitShape.id);
       return;
     }
     if (e.hitShape?.type === 'wall') {
-      // The face clicked comes first, as from 3D and the wall view.
-      useEditorUiStore.getState().setWallDetailsId(e.hitShape.id, wallSideOf(e.hitShape, e.world));
+      // The face clicked and the room it looks into come first, as from 3D and the wall view.
+      const store = useFloorMapStore.getState();
+      const face = wallFaceAtPoint(e.hitShape, e.world, store.shapes, store.currentPlanId);
+      const side = face?.side ?? wallSideOf(e.hitShape, e.world);
+      const at = face ? faceRoomAt(e.hitShape, face.side, face.t, store.shapes, store.currentPlanId) : null;
+      openDetailsFor(e.hitShape.id, { side, roomId: at?.roomId ?? at?.room?.id ?? null });
       return;
     }
     // Rooms open Golvdetaljer beside the canvas, like walls and objects; the

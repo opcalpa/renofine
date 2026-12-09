@@ -8,12 +8,12 @@
 import { Maximize2, PanelRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
-import { isPhaseable } from './phase';
 import { useEditorUiStore } from './state/uiStore';
-import { getObjectDef } from './objects/objectModel';
 import { isSizedObject } from './objects/objectSize';
 import { useFloorMapStore } from '../store';
 import { useFurnitureFocus } from '../furniture/focusStore';
+import { detailsKindOf, editTogether, openDetailsFor } from '../details/openDetails';
+import { faceRoomAt } from '../3d/wallFace';
 
 const CLASS =
   'flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900';
@@ -28,50 +28,34 @@ export function SelectionDetailsButton({ selected }: { selected: FloorMapShape[]
   const ui = useEditorUiStore.getState;
 
   let target: { label: string; title: string; open: () => void; testId: string } | null = null;
+  // Which panel: the one rule every way in shares (details/openDetails.ts). A wall opens on the face last clicked.
+  const open = (id: string) => () => {
+    const face = ui().wallFace;
+    const st = useFloorMapStore.getState();
+    const wall = face?.wallId === id ? st.shapes.find((s) => s.id === id) : undefined;
+    const at = wall && face ? faceRoomAt(wall, face.side, face.t, st.shapes, st.currentPlanId) : null;
+    openDetailsFor(id, face?.wallId === id ? { side: face.side, roomId: at?.roomId ?? at?.room?.id ?? null } : {});
+  };
   if (selected.length === 1) {
     const shape = selected[0];
-    if (getObjectDef(shape) && objectId !== shape.id) {
-      target = {
-        label: t('objectDetails.openShort', 'Detaljer'),
-        title: t('objectDetails.open', 'Visa detaljer (dubbelklick)'),
-        open: () => ui().setObjectDetailsId(shape.id),
-        testId: 'open-object-details',
-      };
-    } else if (shape.type === 'wall' && wallId !== shape.id) {
-      target = {
-        label: t('objectDetails.openShort', 'Detaljer'),
-        title: t('floormap.selection.wallDetailsTitle', 'Tjocklek, sort (t.ex. glasvägg) och ytan på varje sida. Dubbelklick på väggen öppnar samma.'),
-        open: () => ui().setWallDetailsId(shape.id),
-        testId: 'open-wall-details',
-      };
-    } else if (shape.type === 'room' && roomId !== shape.id) {
-      target = {
-        label: t('objectDetails.openShort', 'Detaljer'),
-        title: t('floormap.selection.roomDetailsTitle', 'Golvet, golvlist och zoner i rummet. Dubbelklick på golvet öppnar samma.'),
-        open: () => ui().setRoomPanelId(shape.id),
-        testId: 'open-room-details',
-      };
-    } else if (shape.type === 'opening' && openingId !== shape.id) {
-      target = {
-        label: t('objectDetails.openShort', 'Detaljer'),
-        title: t('floormap.selection.openingDetailsTitle', 'Bredd, höjd, karm och åt vilket håll den öppnar. Dubbelklick öppnar samma.'),
-        open: () => ui().setOpeningDetailsId(shape.id),
-        testId: 'open-opening-details',
-      };
+    const kind = detailsKindOf(shape);
+    const shown = { object: objectId, wall: wallId, room: roomId, opening: openingId };
+    const titles = {
+      object: t('objectDetails.open', 'Visa detaljer (dubbelklick)'),
+      wall: t('floormap.selection.wallDetailsTitle', 'Tjocklek, sort (t.ex. glasvägg) och ytan på varje sida. Dubbelklick på väggen öppnar samma.'),
+      room: t('floormap.selection.roomDetailsTitle', 'Golvet, golvlist och zoner i rummet. Dubbelklick på golvet öppnar samma.'),
+      opening: t('floormap.selection.openingDetailsTitle', 'Bredd, höjd, karm och åt vilket håll den öppnar. Dubbelklick öppnar samma.'),
+    };
+    if (kind && shown[kind] !== shape.id) {
+      target = { label: t('objectDetails.openShort', 'Detaljer'), title: titles[kind], open: open(shape.id), testId: `open-${kind}-details` };
     }
-  } else if (selected.length > 1 && !multiOpen) {
-    const allWalls = selected.every((s) => s.type === 'wall');
-    const allObjects = selected.every((s) => isSizedObject(s));
-    const allRooms = selected.every((s) => s.type === 'room');
-    // A wall with its door, a cabinet with its wall: they share their phase (Fas). Rooms share their skirting.
-    if (allWalls || allObjects || allRooms || selected.every(isPhaseable)) {
-      target = {
-        label: t('floormap.selection.multiDetails', 'Detaljer för alla {{count}}', { count: selected.length }),
-        title: t('floormap.selection.multiDetailsTitle', 'Ändra alla på en gång: det du ställer in gäller varenda en.'),
-        open: () => ui().setMultiDetailsOpen(true),
-        testId: 'open-multi-details',
-      };
-    }
+  } else if (selected.length > 1 && !multiOpen && editTogether(selected)) {
+    target = {
+      label: t('floormap.selection.multiDetails', 'Detaljer för alla {{count}}', { count: selected.length }),
+      title: t('floormap.selection.multiDetailsTitle', 'Ändra alla på en gång: det du ställer in gäller varenda en.'),
+      open: open(selected[0].id),
+      testId: 'open-multi-details',
+    };
   }
   // A whole group of objects (a nightstand of boards): open it on its own, straight from the row (blind review 26 nov).
   const groupId = selected.length > 1 ? selected[0].groupId : undefined;

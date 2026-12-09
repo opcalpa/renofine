@@ -79,6 +79,7 @@ import { openingGhost } from '../../3d/utils/openingGhost';
 import { planWalls } from '../../3d/utils/openingFace';
 import { useLookCloser } from '../../3d/controls/lookCloser';
 import { FOLD_OF, menuKindOf, menuOf, type MenuFold, type MenuGroup, type MenuRowId, type MenuView } from './menuSpec';
+import { editTogether, openDetailsFor } from '../../details/openDetails';
 
 export const MENU_ITEM_CLASS =
   'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
@@ -289,11 +290,10 @@ export function MenuRows(ctx: MenuContext) {
   };
   const store = useFloorMapStore.getState;
   const ui = useEditorUiStore.getState;
+  // Which panel: the one rule every way in shares (details/openDetails.ts).
   const openDetails = () => {
-    if (singleWall) ui().setWallDetailsId(singleWall.id, ctx.wallAt?.side ?? null, ctx.faceRoom?.roomId ?? null);
-    else if (singleOpening) ui().setOpeningDetailsId(singleOpening.id);
-    else if (single) ui().setObjectDetailsId(single.id);
-    else ui().setMultiDetailsOpen(true);
+    const id = singleWall?.id ?? singleOpening?.id ?? single?.id ?? store().selectedShapeIds[0];
+    if (id) openDetailsFor(id, { side: ctx.wallAt?.side ?? null, roomId: ctx.faceRoom?.roomId ?? null });
   };
   // On the spot clicked, in steps of 50 from the wall's start and seen from the clicked side, as the tool sets it.
   const insertAt = (opening: 'door' | 'window') => {
@@ -388,7 +388,8 @@ export function MenuRows(ctx: MenuContext) {
       ),
     details: () => {
       if (kind === 'object' && !selected.every(isSizedObject)) return null;
-      if ((kind === 'wall' || kind === 'opening') && !single) return null;
+      // Several: shown when they can be edited together, the same rule the row's button and a double-click use.
+      if (!single && !editTogether(selected)) return null;
       const label = singleWall
         ? t('floormap.wallMenu.details', 'Väggdetaljer')
         : singleOpening

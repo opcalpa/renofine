@@ -66,7 +66,8 @@ test('views call snap and collision helpers no more than today (they should go t
 
 test('a detail panel is opened from no more places than today (should be one openDetailsFor)', () => {
   const pattern = /\bset(Wall|Object|Opening|Worktop)Details(Id|Ids)\((?!\s*null)|\bsetMultiDetailsOpen\(\s*true/;
-  const files = allFiles.filter((f) => !f.endsWith('uiStore.ts'));
+  // The store's own setters and the one rule (details/openDetails.ts) are the allowed places.
+  const files = allFiles.filter((f) => !f.endsWith('uiStore.ts') && !f.endsWith('details/openDetails.ts'));
   assertCeilings('detail panel openers', count(files, pattern), DETAILS_CEILINGS);
 });
 
@@ -90,22 +91,18 @@ const PLACEMENT_CEILINGS: Record<string, number> = {
   'elevation/ElevationResizeHandles.tsx': 2,
 };
 const DETAILS_CEILINGS: Record<string, number> = {
-  '3d/SceneContent.tsx': 3,
-  '3d/hooks/useSceneClicks.ts': 2,
+  '3d/SceneContent.tsx': 1,
   '3d/WallMenu3D.tsx': 1,
   '3d/scene/WallFaceRow3D.tsx': 1,
-  'RoomElevationView.tsx': 6,
+  'RoomElevationView.tsx': 4,
   'details/HostRow.tsx': 1,
   'details/ObjectDetailsPanel.tsx': 1,
   'details/OpeningDetailsPanel.tsx': 1,
   'details/WallDetailsPanel.tsx': 1,
   'details/WorktopRow.tsx': 1,
   'editor/FeatureSearchResults.tsx': 4,
-  'editor/SelectionDetailsButton.tsx': 4,
   'editor/instructions/InstructionCallouts.tsx': 3,
   'editor/layersTree/treeActions.ts': 3,
-  'editor/menu/MenuRows.tsx': 4,
-  'editor/tools/SelectTool.ts': 4,
   'editor/viewerGestures.ts': 3,
   'elevation/ElevationObjectRow.tsx': 1,
   'elevation/ElevationWorktops.tsx': 1,

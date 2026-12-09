@@ -6,8 +6,8 @@
  */
 import { useCallback, useEffect, useRef } from 'react';
 import { useFloorMapStore } from '../../store';
+import { editTogether, openDetailsFor } from '../../details/openDetails';
 import { useEditorUiStore } from '../../editor/state/uiStore';
-import { isSizedObject } from '../../editor/objects/objectSize';
 
 /** A click on one of several selected waits this long for a second click before it selects only that one. */
 const COLLAPSE_DELAY_MS = 300;
@@ -47,13 +47,9 @@ export function useSceneClicks(onMenu: (x: number, y: number) => void) {
     cancelCollapse();
     const store = useFloorMapStore.getState();
     const ids = store.selectedShapeIds;
-    const several = ids.length > 1 && ids.includes(id);
-    if (several && store.shapes.filter((s) => ids.includes(s.id)).every(isSizedObject)) {
-      useEditorUiStore.getState().setMultiDetailsOpen(true);
-      return;
-    }
-    store.setSelectedShapeId(id);
-    useEditorUiStore.getState().setObjectDetailsId(id);
+    const together = ids.length > 1 && ids.includes(id) && editTogether(store.shapes.filter((s) => ids.includes(s.id)));
+    if (!together) store.setSelectedShapeId(id);
+    openDetailsFor(id);
   }, []);
   const menuOnObject = useCallback((id: string, x: number, y: number) => {
     cancelCollapse();

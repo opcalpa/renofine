@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
+import { openDetailsFor } from '../details/openDetails';
 import { useSceneDebugHook } from './debug/useSceneDebugHook';
 import { useSceneModel } from './hooks/useSceneModel';
 import { useSceneCamera } from './hooks/useSceneCamera';
@@ -262,7 +263,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
             // The stored wall: the scene's copy is not in the plan's units, and would find no room.
             const stored = st.shapes.find((x) => x.id === wall.id) ?? wall;
             const { roomId, room } = faceRoomAt(stored, side, t, st.shapes, st.currentPlanId);
-            useEditorUiStore.getState().setWallDetailsId(wall.id, side, roomId ?? room?.id ?? null);
+            openDetailsFor(wall.id, { side, roomId: roomId ?? room?.id ?? null });
           }}
           onContextMenu={readOnly ? undefined : (side, at, point, x, y) => {
             cancelCollapse();
@@ -283,7 +284,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
           // Walking, a double-click walks there; in orbit it opens Golvdetaljer, as on the plan.
           onDoubleClick={mode === 'walk' ? undefined : () => {
             selectShape(room.id);
-            useEditorUiStore.getState().setRoomPanelId(room.id);
+            openDetailsFor(room.id);
           }}
         />
       ))}
@@ -299,7 +300,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
           onClick={(adding) => (adding ? clickObject(opening.id, true) : selectShape(opening.id))}
           onDoubleClick={() => {
             selectShape(opening.id);
-            useEditorUiStore.getState().setOpeningDetailsId(opening.id);
+            openDetailsFor(opening.id);
           }}
           onContextMenu={readOnly ? undefined : (x, y) => menuOnObject(opening.id, x, y)}
         />
