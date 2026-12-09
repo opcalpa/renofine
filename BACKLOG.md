@@ -661,16 +661,13 @@ Lagat lokalt (restOnTop efter väggsnäppet i 3D, enhetstest). Kvar: e2e med rik
 
 ---
 id: furniture-moves-as-one-2026-12-08
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, 3d, bugfix, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
-owner: renofine-ed [602d5f]
-claimed: 2026-12-08 23:18
 ---
 ## En egen möbel flyttas som en: draget ställer hela möbeln, inte delen man tog i
-Rör: settleMove.ts, objectModel.ts (väggfångst), useObjectDrag.ts, groupMove.ts, SelectTool.ts (drag), useScene3DKeys.ts (pilar), tests/unit/placementLaws.test.ts
 
 - **Action:** när den dragna delen hör till en möbel (groupId) eller en flermarkering: låt `settleMove` ställa hela
   enhetens låda (väggen, grannen, aldrig in i något, vila på det under) och flytta alla delar med samma steg och vridning.
@@ -697,18 +694,19 @@ genom den. Lagarna gröna (`placementLaws.test.ts`). Kvar: Carls prov, blind gra
 Hör till [[one-placement-rule-all-views-2026-12-07]] (P1: en regel för alla vyer; en möbel är också en sak). Kopian som gick
 med i originalets möbel lagades 8 dec (`regroupCopies`, Duplicera och Klistra in).
 
+### Läge 2026-12-09
+Byggt och provat av Claude (e2e riktig mus, blind granskning). Kvar: Carls prov, provlistans rader om sängskåpet och Alt-kopian; sedan done. Resterna har egna kort: back-to-wall-in-row-2026-12-09, turn-handle-3d-2026-12-09, hung-along-wall-stops-2026-12-09.
+
+
 ---
 id: wall-snap-turns-and-crosses-wall-2026-12-08
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, 3d, bugfix, pelare-basal]
 created: 2026-12-08
 updated: 2026-12-08
-owner: renofine-ed [602d5f]
-claimed: 2026-12-08 23:18
 ---
 ## Väggsnäppet vrider saken och tar den igenom väggen till nästa rum
-Rör: samma som furniture-moves-as-one
 
 - **Action:** låt väggsnäppet behålla sakens vridning (eller välja den sida som redan vetter mot väggen) och aldrig byta
   sida på väggen under ett drag.
@@ -731,6 +729,10 @@ genom väggen utan Cmd. Kvar: Carls prov, blind granskning, "Ställ ryggen mot v
 
 Samma familj som [[furniture-moves-as-one-2026-12-08]]: placeringsregeln gissar ur handens punkt i stället för ur
 sakens läge och avsikt. Hör till [[one-placement-rule-all-views-2026-12-07]].
+
+### Läge 2026-12-09
+Byggt och provat av Claude. Kvar: Carls prov (provlistans rad: skåpet med sidan mot väggen vrids inte och byter inte rum); sedan done.
+
 
 ---
 id: hung-along-wall-stops-2026-12-09
