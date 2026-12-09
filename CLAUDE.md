@@ -107,7 +107,8 @@ Rum och väggar
 - **En väggs längd är insidan på den sida man ser den från.** Varje annan siffra säger vad den är ("väggmitt",
   "utvändigt"). En glasvägg delar aldrig ett rum. Fliken heter Ritning.
 - **En vägg längs flera rum:** längden är hela insidan utan rumsnamn; varje rums avsnitt säger sin del. Rummet vid en
-  sida väljs ur hela sidan, aldrig ur stickprov.
+  sida väljs ur hela sidan, aldrig ur stickprov (3D:s kulör gör det ännu inte, steg 2 i
+  `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md`).
 - **Väggen är en, ytan är rummets.°** En vägg delas aldrig för kulörens skull. Konturen runt hela väggen = det som
   flyttas; tonen ligger bara på rummets del av den klickade sidan, och raden säger delen ("mot Sovrum 1 · 2 689 mm")
   och bär kulören. En ton betyder aldrig både "flyttas" och "målas".
@@ -142,7 +143,8 @@ Verktyg, menyer och vyer
   markerar saken, ett klick till går in till delen. Inga menyer som fälls ut av hover. Väggens höjd och övre hörn dras
   i väggvyn och i 3D med samma grepp. Väggverktyget ritar också i 3D; Rum byter till Ritning.
 - **Ett mått som syns går att dra och skriva.°** Ett framräknat mått ändrar det som avgör det, och raden säger vad
-  som hände. Varje sort beskriver sina mått i `measuresOf`, med test för skrivkommando och grepp. En tangent som inte
+  som hände. Varje sort beskriver sina mått i `measuresOf`, med test för skrivkommando och grepp (ingen vy läser den än,
+  steg 5 i en-sanning-per-sak). En tangent som inte
   gör något är ett fel.
 
 3D, placering och bygge
@@ -154,7 +156,8 @@ Verktyg, menyer och vyer
   på skärmen: kulören en rad, två fällor (Bygg och ordna, Mer), Radera längst ner.
 - **Vyn säger var handen är, en regel säger var saken hamnar.** Dra, ställa ut och ändra storlek går genom EN
   placeringsregel i alla vyer: väggen, grannen, aldrig in i något, vila på det under; raden säger vad saken stannade
-  mot. En vy anropar aldrig snäpp eller krock själv. En rad underskåp har en bänkskiva.
+  mot. En vy anropar aldrig snäpp eller krock själv (sant för plan och 3D
+  i drag; väggvyn och greppen från steg 4 i en-sanning-per-sak, spärrtestet håller antalet). En rad underskåp har en bänkskiva.
 - **En flytt flyttar: den vrider inte, delar inte och byter inte rum av sig själv.** Regeln får enheten, läget och
   ursprunget; genom en vägg bara med Cmd. Regelns fil frågar aldrig vilken sort saken är. Ett flyttfel lagas som en lag
   i `tests/unit/placementLaws.test.ts` för alla sorter, aldrig som ett `if` för en sort.

@@ -13,6 +13,118 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: one-truth-step0-2026-12-09
+status: doing
+priority: P1
+tags: [floorplanner, refactor, en-sanning, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+owner: renofine-64 [4c7c2f]
+claimed: 2026-12-09 22:20
+---
+## En sanning per sak, steg 0: spärrtestet
+Rör: tests/unit/oneTruthGuard.test.ts
+
+Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
+
+- **Action:** ett enhetstest som räknar ställena där en vy (3d/, elevation/, RoomElevationView, editor/tools/) anropar snäpp, krock eller egen härledning direkt, med dagens antal som tak.
+- **Goal:** en ny kopia gör bygget rött; antalet kan bara gå nedåt.
+- **Evidence:** kartläggningen 9 dec (läst i koden).
+- **Measure:** testet grönt i dag, rött om en ny direktanrop läggs till.
+- **Plan B:** räkna bara snäpp/krock-anropen, inte härledningarna.
+
+---
+id: one-truth-step1-2026-12-09
+status: todo
+priority: P2
+tags: [floorplanner, refactor, en-sanning, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## En sanning per sak, steg 1: 3D delas längs målbilden
+
+Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
+
+- **Action:** ThreeDFloorPlan.tsx blir skal + SceneContent + lager som läser själva; den delade härledningen i en hook; felsökningskroken flyttas ur EditorCanvas till en delad som lever i alla vyer, och 3D:s tio kopior tas bort.
+- **Goal:** nästa sak i 3D är en ny fil och en rad; ingen fil över 500 rader.
+- **Evidence:** kartläggningen 9 dec (läst i koden).
+- **Measure:** wc -l, 3D-e2e och golden lika gröna som före.
+- **Plan B:** kameran stannar i SceneContent, resten flyttas.
+Ersätter split-three-d-floor-plan-2026-12-08.
+
+---
+id: one-truth-step2-2026-12-09
+status: todo
+priority: P2
+tags: [floorplanner, refactor, en-sanning, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## En sanning per sak, steg 2: små sanningar som är riktiga fel
+
+Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
+
+- **Action:** en openDetailsFor i stället för sex; fönstrets förvalda bredd ur OPENING_DEFAULT_WIDTH_MM överallt; 3D:s rum vid väggsida via faceRooms; kulören via wallFaceColor; snäppavstånd och knuffsteg som en konstant var.
+- **Goal:** samma panel, bredd och kulör oavsett vy.
+- **Evidence:** kartläggningen 9 dec (läst i koden).
+- **Measure:** lagtest per fix; spärrens tak sänks.
+- **Plan B:** ta openDetailsFor och fönsterbredden, resten blir egna kort.
+
+---
+id: one-truth-step3-2026-12-09
+status: todo
+priority: P2
+tags: [floorplanner, refactor, en-sanning, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## En sanning per sak, steg 3: raden vid klicket läser menySpec
+
+Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
+
+- **Action:** planens ⋯ öppnar samma meny som högerklick; raderna vid klicket i alla vyer tar ord och handlingar ur menySpec/MenuRows.
+- **Goal:** 'En meny per sak, två vägar in' blir sant i planen; samma ord överallt.
+- **Evidence:** kartläggningen 9 dec (läst i koden).
+- **Measure:** menySpec-testet täcker raden; Carls prov.
+- **Plan B:** bara planens ⋯ byts.
+
+---
+id: one-truth-step4-2026-12-09
+status: todo
+priority: P3
+tags: [floorplanner, refactor, en-sanning, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## En sanning per sak, steg 4: väggvyn går med
+
+Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
+
+- **Action:** tangenter, urklipp, radera och markering genom de delade; drag och utställning genom settleMove; RoomElevationView.tsx (3 855 rader) delas under tiden.
+- **Goal:** väggvyn beter sig som plan och 3D: krock, Cmd+D, hela möbeln.
+- **Evidence:** kartläggningen 9 dec (läst i koden).
+- **Measure:** spärrens tak ned, väggvyns e2e gröna, blind granskning, Carls prov.
+- **Plan B:** stanna efter tangenter och placering; filen delas ändå.
+
+---
+id: one-truth-step5-2026-12-09
+status: todo
+priority: P4
+tags: [floorplanner, refactor, en-sanning, pelare-basal]
+created: 2026-12-09
+updated: 2026-12-09
+---
+## En sanning per sak, steg 5: greppen ur en beskrivning (egen dom först)
+
+Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
+
+- **Action:** avgör på omdömesmodellen om measuresOf ska driva greppen i alla vyer eller tas bort.
+- **Goal:** ett nytt mått på en sort får grepp och skrivfält i alla vyer av sig självt, eller så slutar regeln lova det.
+- **Evidence:** kartläggningen 9 dec (läst i koden).
+- **Measure:** domen skriven; regeln i CLAUDE.md sann.
+- **Plan B:** ta bort measuresOf och regelraden.
+
+---
 id: house-wide-finishes-and-forms-2026-12-08
 status: todo
 priority: P2
