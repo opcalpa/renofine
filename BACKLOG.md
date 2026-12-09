@@ -848,6 +848,19 @@ kulörruta som skriver samma ställe som högerklicket (D3). Ingen ny fråga, in
 domens § 3: arbetshäst-jobb. Rör: `ThreeDFloorPlan.tsx` (vänsterklicket), `3d/scene/WallMesh.tsx`,
 `3d/scene/SelectionRow3D.tsx`, `editor/menu/menuSpec.ts`, `editor/state/uiStore.ts`.
 
+### Läge 2026-12-09 (renofine-ed, arbetshästen)
+D1–D3, D7–D9 byggda i 85bb0853, lokalt: `3d/hooks/useWallFace.ts`, `3d/scene/WallFaceRow3D.tsx`, tonen och konturen i
+`WallMesh.tsx`, raden "roomSkirting" i menyn. Enhetstest (faceRooms), e2e `planner-3d-wall-face` grön med riktig mus.
+Väntar på Carls prov (5 rader sist i provlistan), sedan blind granskning med Measure-meningen.
+Kvar: D10 (stegen `spreadOf`, en frågekomponent) som eget kort efter provet. `ThreeDFloorPlan.tsx` 1 033 rader, över
+gränsen; delas enligt [[split-three-d-floor-plan-2026-12-08]].
+Sidofynd: `planner-wall-paint-3d` (golvklicket efter väggklicket når inte golvet) och `planner-wall-details`
+(bandgreppet 1 200) är röda också på f2ab93f1, provat i en egen arbetskopia på :5012. Inte mina; inget kort ännu.
+
+### Läge 2026-12-09
+Väntar på Carls prov (5 sista raderna i provlistan), sedan blind granskning; D10 eget kort
+
+
 ---
 id: box-select-in-3d-2026-12-09
 status: todo
