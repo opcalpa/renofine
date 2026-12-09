@@ -37,7 +37,10 @@ import {
   SlidersHorizontal,
   Spline,
   Trash2,
+  Baseline,
 } from 'lucide-react';
+import { useSkirtingWords } from '../../details/SkirtingRow';
+import type { RoomSkirting } from '../geometry/roomSurfaces';
 import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
@@ -273,7 +276,13 @@ export function MenuRows(ctx: MenuContext) {
       }));
   }, [singleOpening, singleObject, t]);
 
+  const skirtingWords = useSkirtingWords();
+
   if (!kind) return null;
+  const skirtingValue = (room: FloorMapShape) => {
+    const s = room.metadata?.skirting as RoomSkirting | undefined;
+    return !s ? t('skirtingDetails.notChosen', 'inte vald') : s.on ? skirtingWords(s) : t('skirtingDetails.none', 'ingen');
+  };
   const run = (fn: () => void) => () => {
     fn();
     onClose();
@@ -362,6 +371,21 @@ export function MenuRows(ctx: MenuContext) {
           {wallChoices.length === 1 ? t('floormap.mergeWalls.button', 'Slå ihop väggarna') : choiceLabel(c, t)}
         </button>
       )),
+    roomSkirting: () =>
+      singleWall &&
+      wallRoom?.type === 'room' && (
+        <button
+          className={MENU_ITEM_CLASS}
+          data-testid={tid(view, 'wall-room-skirting')}
+          onClick={run(() => ui().setRoomPanelId(wallRoom.id, null, 'room-skirting'))}
+        >
+          <Baseline className="h-4 w-4" />
+          {t('floormap.wallMenu.roomSkirting', 'Golvlist i {{room}}: {{value}}', {
+            room: wallRoom.name?.trim() || t('floormap.wallMenu.theRoom', 'rummet'),
+            value: skirtingValue(wallRoom),
+          })}
+        </button>
+      ),
     details: () => {
       if (kind === 'object' && !selected.every(isSizedObject)) return null;
       if ((kind === 'wall' || kind === 'opening') && !single) return null;

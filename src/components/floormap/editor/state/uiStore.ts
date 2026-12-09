@@ -96,6 +96,12 @@ interface EditorUiState {
   /** "Koppla saker" on a group of the elcentral: a click on a socket, light or appliance puts it on the group. */
   linkingCircuit: { panelId: string; circuitId: string } | null;
   setLinkingCircuit: (c: { panelId: string; circuitId: string } | null) => void;
+  /**
+   * The face a click in 3D landed on, and where along it (dom 9 dec D2): the wall is selected, the face is what is
+   * painted. Read only while that wall alone is selected.
+   */
+  wallFace: { wallId: string; side: 'front' | 'back'; t: number } | null;
+  setWallFace: (f: { wallId: string; side: 'front' | 'back'; t: number } | null) => void;
   /** Wall whose details panel is open (dblclick on a wall). One details panel at a time. */
   wallDetailsId: string | null;
   /** The face the wall view was looking at when it opened Väggdetaljer: listed first, marked. */
@@ -296,6 +302,8 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   linkingSwitchId: null,
   linkingLightId: null,
   linkingCircuit: null,
+  wallFace: null,
+  setWallFace: (f) => set({ wallFace: f }),
   wallDetailsId: null,
   wallDetailsSide: null, wallDetailsRoomId: null,
   wallDetailsCorner: null,

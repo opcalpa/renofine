@@ -3497,7 +3497,9 @@
       "paintSide": "Kulör på den här sidan",
       "roomColour": "Samma som resten av rummet",
       "details": "Väggdetaljer",
-      "lookCloser": "Titta närmare (flytta vyn hit)"
+      "lookCloser": "Titta närmare (flytta vyn hit)",
+      "roomSkirting": "Golvlist i {{room}}: {{value}}",
+      "theRoom": "rummet"
     },
     "wallTop": {
       "undoCorner": "Väggens hörn",
@@ -3548,6 +3550,12 @@
     "3dRow": {
       "colour": "Färg och utseende",
       "more": "Mer (som högerklick)"
+    },
+    "wallFace": {
+      "toward": "mot {{room}}",
+      "colour": "Kulör på väggen mot {{room}}",
+      "details": "Väggdetaljer (dubbelklick)",
+      "detailsButton": "Detaljer"
     }
   },
   "canvas": {

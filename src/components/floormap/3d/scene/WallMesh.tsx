@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
+import { Line } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import type { FloorMapShape } from '../../types';
@@ -29,7 +30,13 @@ interface WallMeshProps {
   demolish?: boolean;
   /** The face the click landed on (front is the wall's local +z, the plan's normal side) and where along it, 0–1. */
   onClick?: (side: 'front' | 'back', t: number, adding: boolean) => void;
-  onDoubleClick?: () => void;
+  /** A double-click, on which face and where along it: Väggdetaljer opens there (dom 9 dec D8). */
+  onDoubleClick?: (side: 'front' | 'back', t: number) => void;
+  /**
+   * The part of a face the click picked (dom 9 dec D2): only that part is toned, and the whole wall gets a hairline
+   * outline. Without it a selected wall is toned all over, as before.
+   */
+  face?: { side: 'front' | 'back'; from: number; to: number } | null;
   /** A right-click: the face, where along it, the spot in the scene and on the screen. */
   onContextMenu?: (side: 'front' | 'back', t: number, at: THREE.Vector3, clientX: number, clientY: number) => void;
   /** The pointer came over the wall's top, or left it (hover shows the top with its height). */
@@ -60,9 +67,10 @@ const shade = (hex: string) => {
 
 type Look = Pick<WallRun, 'frontBand' | 'backBand'> & { frontColor?: string; backColor?: string };
 const SELECTED_COLOR = '#64B5F6';
+const tone = (color: string) => `#${new THREE.Color(color).lerp(new THREE.Color(SELECTED_COLOR), 0.35).getHexString()}`;
 const NICHE_SHADE = '#cfcac2';
 
-export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick, onContextMenu, onTopHover, onFaceMove, onFaceOut }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, face = null, cut, demolish = false, onClick, onDoubleClick, onContextMenu, onTopHover, onFaceMove, onFaceOut }: WallMeshProps) {
   const overTop = useRef(false);
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
@@ -84,9 +92,11 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
     // A selected wall keeps its paint, tinted toward the selection blue: picking a colour for it in 3D
     // shows the colour at once (Carl 30 nov). Welded walls overlap at corners and coplanar faces flicker
     // as the camera moves; pulled toward the camera, the selected wall wins every tie.
+    // With a face picked, only that part is toned (dom 9 dec D2): the rest keeps its own colour.
+    const toneAll = isSelected && !face;
     const make = (color: string) =>
       new THREE.MeshStandardMaterial({
-        color: isSelected ? new THREE.Color(color).lerp(new THREE.Color(SELECTED_COLOR), 0.35) : color,
+        color: toneAll ? tone(color) : color,
         roughness: 0.85,
         metalness: 0,
         ...(isSelected ? { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 } : {}),
@@ -132,7 +142,20 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
       };
     };
     return { ...setOf({ frontColor, backColor, frontBand, backBand }), runs: runs?.map(setOf) };
-  }, [frontColor, backColor, frontBand, backBand, runs, startCap, endCap, isSelected, glass, demolish]);
+  }, [frontColor, backColor, frontBand, backBand, runs, startCap, endCap, isSelected, !!face, glass, demolish]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The picked face's part in the selection's tone: one toned copy per material, made when first asked for.
+  const toned = useMemo(() => new Map<THREE.Material, THREE.Material>(), [materials]); // eslint-disable-line react-hooks/exhaustive-deps -- a fresh map for each set of materials
+  useEffect(() => () => toned.forEach((m) => m.dispose()), [toned]);
+  const tonedOf = (m: THREE.Material): THREE.Material => {
+    let c = toned.get(m);
+    if (!c) {
+      c = m.clone();
+      if (c instanceof THREE.MeshStandardMaterial) c.color = new THREE.Color(tone(`#${c.color.getHexString()}`));
+      toned.set(m, c);
+    }
+    return c;
+  };
 
   useEffect(
     () => () =>
@@ -150,7 +173,8 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
     : solid;
   const splits = [frontBand?.top, backBand?.top, ...(runs ?? []).flatMap((r) => [r.frontBand?.top, r.backBand?.top])].filter((v): v is number => typeof v === 'number');
   // Where a face's room changes, the pieces are cut along the wall too (in the box's frame: 0 at the wall's start).
-  const runCuts = (runs ?? []).slice(1).map((r) => r.start);
+  const faceSpan = isSelected && face && !glass ? { start: face.from * length, end: face.to * length } : null;
+  const runCuts = [...(runs ?? []).slice(1).map((r) => r.start), ...(faceSpan ? [faceSpan.start, faceSpan.end] : [])];
   // A rounded corner's bend stands full height (cut down like the rest), split at the band tops as the pieces are.
   const bendTop = cut ? Math.min(height, CUT_HEIGHT_MM) : height;
   const bendEdges = [0, ...[...new Set(splits.filter((v) => v > 0 && v < bendTop))].sort((a, b) => a - b), bendTop];
@@ -176,7 +200,12 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
     const mid = (piece.bottom + piece.top) / 2;
     const f = !!look.frontBand && mid < look.frontBand.top;
     const b = !!look.backBand && mid < look.backBand.top;
-    return f && b ? set.bothLow : f ? set.frontLow : b ? set.backLow : set.upper;
+    const m = f && b ? set.bothLow : f ? set.frontLow : b ? set.backLow : set.upper;
+    if (!faceSpan || !face || piece.start === undefined || piece.end === undefined) return m;
+    const centre = (piece.start + piece.end) / 2;
+    if (centre < faceSpan.start || centre > faceSpan.end) return m;
+    const faceIndex = face.side === 'front' ? 4 : 5;
+    return m.map((x, k) => (k === faceIndex ? tonedOf(x) : x));
   };
 
   const visibleTop = cut ? Math.min(height, CUT_HEIGHT_MM) : height;
@@ -226,10 +255,13 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
         const f = faceAt(e, length);
         onClick?.(f.side, f.t, e.nativeEvent.shiftKey);
       }}
-      // Not prevented: the camera centres on the spot, as a double-click does in two of three references.
+      // Väggdetaljer, on the face double-clicked (dom 9 dec D8): prevented, so the camera does not also centre.
       onDoubleClick={(e) => {
         e.stopPropagation();
-        onDoubleClick?.();
+        if (!onDoubleClick || wasDrag(e)) return;
+        e.nativeEvent.preventDefault();
+        const f = faceAt(e, length);
+        onDoubleClick(f.side, f.t);
       }}
       onContextMenu={(e) => {
         if (!onContextMenu) return;
@@ -263,7 +295,8 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
         </mesh>
       ))}
       {/* The band's joints and top edge as hairlines, as the wall view draws them: a near-white glaze still reads in 3D (blind review 27 okt). */}
-      {!isSelected && bandEdges.map((e) => <BandJoints key={`band-${e.side}-${e.start}`} {...e} x0={-length / 2} z={e.side === 'front' ? thickness / 2 + 1 : -thickness / 2 - 1} />)}
+      {(!isSelected || !!faceSpan) && bandEdges.map((e) => <BandJoints key={`band-${e.side}-${e.start}`} {...e} x0={-length / 2} z={e.side === 'front' ? thickness / 2 + 1 : -thickness / 2 - 1} />)}
+      {faceSpan && <WallOutline length={length} thickness={thickness} top={visibleTop} edge={cut ? null : edge} />}
       {renderData?.bends?.map((bend) =>
         bendSpans.map((span) => {
           const m = materialFor(span);
@@ -354,6 +387,23 @@ function BendMesh({
   }, [bend, frame.centre.x, frame.centre.y, frame.u.x, frame.u.y, bottom, top]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => geometry.dispose(), [geometry]);
   return <mesh geometry={geometry} material={materials} castShadow={shadows} receiveShadow={shadows} />;
+}
+
+/** A selected wall's outline as a hairline on both faces: the wall is what moves, the toned part is what is painted. */
+function WallOutline({ length, thickness, top, edge }: { length: number; thickness: number; top: number; edge: [number, number][] | null }) {
+  const loops = useMemo(() => {
+    const topLine: [number, number][] = edge ? [...edge].reverse() : [[length, top], [0, top]];
+    return [thickness / 2 + 2, -thickness / 2 - 2].map((z) =>
+      [[0, 0] as [number, number], [length, 0] as [number, number], ...topLine, [0, 0] as [number, number]].map(([x, y]) => [x - length / 2, Math.max(1, y), z] as [number, number, number])
+    );
+  }, [length, thickness, top, edge]);
+  return (
+    <>
+      {loops.map((pts, i) => (
+        <Line key={i} points={pts} color={SELECTED_COLOR} lineWidth={1.5} raycast={() => null} />
+      ))}
+    </>
+  );
 }
 
 /** The pane's frame as hairlines, so the glass reads as a pane and not as a missing wall. */

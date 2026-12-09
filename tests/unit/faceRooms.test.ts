@@ -52,3 +52,16 @@ test('a paint code given to one room\'s part is in the wall\'s colour line', () 
   const sides = withSideFinish(bar, 'front', { paint: { system: 'ncs', code: 'S 0502-Y' } as never }, 'wc');
   assert.ok(sidesPaintLine(sides)?.includes('0502'));
 });
+
+test('a click picks the room\'s part of the face, the corridor side is the whole face (dom 9 dec D2)', async () => {
+  const { faceSpanAt } = await import('@/components/floormap/3d/wallFace');
+  const inBath = faceSpanAt(bar, 'front', 0.3, shapes, 'p');
+  assert.equal(inBath.room?.id, 'bath');
+  assert.equal(inBath.from, 0);
+  assert.ok(Math.abs(inBath.to - 0.625) < 0.03, 'the bath\'s part ends at the stem');
+  const inWc = faceSpanAt(bar, 'front', 0.8, shapes, 'p');
+  assert.equal(inWc.room?.id, 'wc');
+  assert.ok(Math.abs(inWc.from - 0.625) < 0.03 && inWc.to > 0.97, 'the WC\'s part runs from the stem to the end');
+  const corridor = faceSpanAt(bar, 'back', 0.8, shapes, 'p');
+  assert.deepEqual([corridor.room?.id, corridor.from, corridor.to], ['hall', 0, 1]);
+});

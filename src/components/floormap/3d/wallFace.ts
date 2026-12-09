@@ -22,3 +22,14 @@ export function faceRoomAt(wall: FloorMapShape, side: WallSideKey, t: number, sh
   return { room, roomId: partRoomId(wall, side, room?.id, shapes, planId) };
 }
 
+
+/**
+ * The part of a face a click landed on (dom 9 dec D2): the room's stretch of the face, 0–1 along the wall, and its
+ * length in mm. A face with one room, or none, is the whole face.
+ */
+export function faceSpanAt(wall: FloorMapShape, side: WallSideKey, t: number, shapes: FloorMapShape[], planId: string | null) {
+  const parts = faceRooms(wall, side, shapes, planId);
+  const part = parts.length > 1 ? parts.find((p) => t >= p.from && t <= p.to) ?? null : null;
+  const { room, roomId } = faceRoomAt(wall, side, t, shapes, planId);
+  return { room, roomId, from: part?.from ?? 0, to: part?.to ?? 1 };
+}

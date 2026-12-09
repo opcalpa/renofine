@@ -27,6 +27,8 @@ import { getWallGeometry } from '../utils/geometryBuilder';
 import { heightAlong, heightText, topEdge, wallTopOf, type WallEnd, type WallTop } from '../../editor/geometry/wallTop';
 import { sceneGesture, swallowClick } from './clickSlop';
 import { RowMeasure } from './RowMeasure3D';
+import { WallFaceRow3D } from './WallFaceRow3D';
+import { useWallFace } from '../hooks/useWallFace';
 
 /** Heights step by this, mm (Cmd/Ctrl: free). */
 export const WALL_TOP_STEP_MM = 50;
@@ -46,6 +48,8 @@ interface Props {
   /** All walls of the scene, for the heights the grip catches. */
   walls: FloorMapShape[];
   portal: React.MutableRefObject<HTMLElement>;
+  /** The picked face's colour menu at a point on the screen (dom 9 dec D3). */
+  onFaceMenu?: (x: number, y: number) => void;
 }
 
 /** The heights of the walls that meet this one at an end. */
@@ -71,7 +75,8 @@ function stepHeight(raw: number, free: boolean, catchAt: number[]): number {
 
 const fmt = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
 
-export function WallTopGrips3D({ wall, walls, portal }: Props) {
+export function WallTopGrips3D({ wall, walls, portal, onFaceMenu }: Props) {
+  const face = useWallFace(wall);
   const { t } = useTranslation();
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
@@ -329,6 +334,7 @@ export function WallTopGrips3D({ wall, walls, portal }: Props) {
                 title={t('floormap.wallTop.typeMeasure', 'Klicka för att skriva måttet')}
                 onCommit={(mm) => mm >= 100 && execute('wall.setHeight', { ids: [wall.id], heightMM: mm })}
               />
+              {face && onFaceMenu && <WallFaceRow3D wall={wall} face={face} lengthMM={length} onFaceMenu={onFaceMenu} />}
             </>
           )}
         </div>

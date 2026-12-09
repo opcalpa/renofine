@@ -59,6 +59,9 @@ import { FurnitureLabel3D } from './scene/FurnitureLabel3D';
 import { gripPoints, turnPoint } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { WallMenu3D, type WallMenuAt } from './WallMenu3D';
+import { useWallFace } from './hooks/useWallFace';
+import { getWallGeometry } from './utils/geometryBuilder';
+import { faceRoomAt } from './wallFace';
 import { WallShift3D } from './scene/WallShift3D';
 import { WallFootLine } from './scene/WallFootLine';
 import { getWallGraph } from '../editor/geometry/wallGraph';
@@ -132,8 +135,6 @@ interface SceneContentProps {
 
 /** A click on one of several selected waits this long for a second click before it selects only that one. */
 const COLLAPSE_DELAY_MS = 300;
-/** A second click on a wall within this, ms, is a double-click: it puts the selection back. */
-const DOUBLE_CLICK_MS = 500;
 
 function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, placingOpening = null, onOpeningPlaced, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
@@ -168,7 +169,6 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
     onOpeningPlaced?.();
   };
   /** What was selected before a wall's click, so the double-click that follows can put it back. */
-  const wallClick = useRef<{ before: string[]; at: number } | null>(null);
   const collapse = useRef<number | null>(null);
   const cancelCollapse = () => {
     if (collapse.current !== null) window.clearTimeout(collapse.current);
@@ -218,6 +218,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
   }, [onMenu]);
 
   const selectedWall = selectedIds.length === 1 ? walls.find((w) => w.id === selectedIds[0]) ?? null : null;
+  const wallFace = useWallFace(selectedWall);
   const hoveredWall = topHover ? walls.find((w) => w.id === topHover) ?? null : null;
   // The one selected object gets its name and, when it may change, its grips.
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -578,6 +579,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
           wall={wall}
           renderData={wallRenderData.get(wall.id)}
           isSelected={selectedIds.includes(wall.id)}
+          face={wallFace && selectedWall?.id === wall.id ? wallFace : null}
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
           onTopHover={readOnly || mode !== 'orbit' ? undefined : (over) => setTopHover((h) => (over ? wall.id : h === wall.id ? null : h))}
@@ -594,21 +596,17 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
               if (store.selectedShapeIds.every((id) => store.shapes.find((x) => x.id === id)?.type === 'wall')) clickObject(wall.id, true);
               return;
             }
-            // A double-click's second click keeps what the first one found selected.
-            const now = performance.now();
-            const prior = wallClick.current;
-            const before = prior && now - prior.at < DOUBLE_CLICK_MS ? prior.before : useFloorMapStore.getState().selectedShapeIds;
-            wallClick.current = { before, at: now };
             selectShape(wall.id);
+            useEditorUiStore.getState().setWallFace({ wallId: wall.id, side, t });
           }}
-          // A double-click centres the view there (CameraControls) and leaves the selection as it was before its
-          // first click: looking closer is not picking the wall (våg 4). Kept over "dubbelklick = Väggdetaljer"
-          // (2 dec): two of three references centre the view on a double-click (docs/forvantningslistan-referenser.md);
-          // Väggdetaljer is in the wall's menu.
-          onDoubleClick={() => {
-            const prior = wallClick.current;
-            if (prior && performance.now() - prior.at < DOUBLE_CLICK_MS) useFloorMapStore.getState().setSelectedShapeIds(prior.before);
-            wallClick.current = null;
+          // Dubbelklick betyder Detaljer, också på en vägg (dom 9 dec D8, rättar 2 dec): Väggdetaljer on the face and the
+          // room double-clicked. "Titta närmare" in the menu still moves the view.
+          onDoubleClick={(side, t) => {
+            const st = useFloorMapStore.getState();
+            // The stored wall: the scene's copy is not in the plan's units, and would find no room.
+            const stored = st.shapes.find((x) => x.id === wall.id) ?? wall;
+            const { roomId, room } = faceRoomAt(stored, side, t, st.shapes, st.currentPlanId);
+            useEditorUiStore.getState().setWallDetailsId(wall.id, side, roomId ?? room?.id ?? null);
           }}
           onContextMenu={readOnly ? undefined : (side, at, point, x, y) => {
             cancelCollapse();
@@ -730,7 +728,19 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
       )}
       {selectedWall && !drawingWall && !readOnly && !placingId && mode === 'orbit' && !isolated && (
         <>
-          <WallTopGrips3D key={selectedWall.id} wall={selectedWall} walls={walls} portal={overlay} />
+          <WallTopGrips3D
+            key={selectedWall.id}
+            wall={selectedWall}
+            walls={walls}
+            portal={overlay}
+            onFaceMenu={readOnly || !wallFace ? undefined : (x, y) => {
+              // As a right-click on the face: the wall let go, so the colour being tried shows as it is.
+              const g = getWallGeometry(selectedWall);
+              const at = new THREE.Vector3(g?.centerX ?? 0, 1200, g?.centerZ ?? 0);
+              useFloorMapStore.getState().setSelectedShapeIds([]);
+              onWallMenu({ wallId: selectedWall.id, side: wallFace.side, t: wallFace.t, at, x, y });
+            }}
+          />
           {!selectedWall.locked && <WallShift3D key={`shift-${selectedWall.id}`} wall={selectedWall} walls={walls} portal={overlay} onDrawOn={onDrawOn} />}
         </>
       )}

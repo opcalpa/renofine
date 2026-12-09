@@ -22,6 +22,7 @@ export type MenuRowId =
   | 'mergeRooms'
   | 'mergeWalls'
   | 'details'
+  | 'roomSkirting'
   | 'rotate'
   | 'flip'
   | 'swap'
@@ -108,6 +109,8 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     { id: 'insertWindow', group: 'place' },
     { id: 'mergeWalls', group: 'change' },
     details,
+    // What belongs to the room but shows on the wall (dom 9 dec D9): the room's own row, reached from the wall.
+    { id: 'roomSkirting', group: 'change' },
     rotate,
     { id: 'splitWall', group: 'change' },
     {
