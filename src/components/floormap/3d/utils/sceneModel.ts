@@ -8,7 +8,7 @@
 
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
-import { bandMaterial, sideFinish } from '../../editor/geometry/wallSides';
+import { bandMaterial, sideFinish, type FaceRoom } from '../../editor/geometry/wallSides';
 import { nicheOf, openingHeights, openingWidthMM, windowGlassOf, type WindowGlass } from '../../editor/geometry/openingGeometry';
 import { trimSides } from '../../editor/geometry/openingTrim';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
@@ -407,7 +407,12 @@ export function buildWallRenderData(
   walls: FloorMapShape[],
   rooms: FloorMapShape[],
   openings: ResolvedOpening[],
-  bends: Map<string, WallBend[]> = new Map()
+  bends: Map<string, WallBend[]> = new Map(),
+  /**
+   * The rooms along each face, read the plan's way (faceRooms: over the whole face, to the room's own corners). The
+   * scene passes it; without it (unit tests of the shapes alone) the face is read from three samples as before.
+   */
+  facesOf?: (wallId: string, side: 'front' | 'back') => FaceRoom[] | null
 ): Map<string, WallRenderData> {
   const roomEntries = rooms
     .map((room) => ({ room, points: polygonPoints(room) }))
@@ -471,8 +476,13 @@ export function buildWallRenderData(
         return { x: p.x + n.x * offset * sign, y: p.y + n.y * offset * sign };
       });
     const fallback = wallColorFallback(wall);
-    const frontRoom = roomAt(samplesOn(1), roomEntries);
-    const backRoom = roomAt(samplesOn(-1), roomEntries);
+    // The plan's rooms along each face, as the scene's own copies (same id, mm): the longest part names the face.
+    const sceneRoom = (r: FloorMapShape) => rooms.find((x) => x.id === r.id) ?? r;
+    const frontParts = facesOf?.(wall.id, 'front') ?? null;
+    const backParts = facesOf?.(wall.id, 'back') ?? null;
+    const longest = (parts: FaceRoom[]) => (parts.length ? sceneRoom(parts.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a)).room) : null);
+    const frontRoom = frontParts ? longest(frontParts) : roomAt(samplesOn(1), roomEntries);
+    const backRoom = backParts ? longest(backParts) : roomAt(samplesOn(-1), roomEntries);
     const faceColor = (side: 'front' | 'back', room: FloorMapShape | null) => {
       const own = sideFinish(wall, side, room?.id)?.color;
       if (isCssColor(own)) return own;
@@ -491,6 +501,12 @@ export function buildWallRenderData(
     if (shared) {
       const steps = Math.max(1, Math.ceil(f.length / RUN_STEP_MM));
       const roomOn = (along: number, sign: number) => {
+        const parts = sign === 1 ? frontParts : backParts;
+        if (parts) {
+          const t = along / f.length;
+          const part = parts.find((x) => t >= x.from && t <= x.to);
+          return part ? sceneRoom(part.room) : null;
+        }
         const p = at(f, along);
         return roomAt([{ x: p.x + n.x * offset * sign, y: p.y + n.y * offset * sign }], roomEntries);
       };

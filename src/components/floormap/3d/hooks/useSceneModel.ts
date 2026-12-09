@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape } from '../../types';
 import { getWallGraph } from '../../editor/geometry/wallGraph';
+import { faceRooms } from '../../editor/geometry/wallSides';
 import { hostWallId, shownPhase, type Phase } from '../../editor/phase';
 import { usePlanPhasing } from '../../editor/phaseState';
 import { bendCornersInMm, wallBends, type WallBend } from '../utils/wallBends';
@@ -55,8 +56,18 @@ export function useSceneModel(planId: string | null, walls: FloorMapShape[], roo
     return wallBends(lines, corners);
   }, [corners, walls]);
   const wallRenderData = useMemo(
-    () => buildWallRenderData(walls, rooms, resolvedOpenings, bends),
-    [walls, rooms, resolvedOpenings, bends]
+    () => {
+      // Which room each face looks into: the plan's own reading (faceRooms), on the stored walls and rooms. Read from
+      // the store, keyed on the scene's walls and rooms: dragging an object must not read every face again.
+      const stored = useFloorMapStore.getState().shapes;
+      const byId = new Map(stored.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
+      const facesOf = (id: string, side: 'front' | 'back') => {
+        const w = byId.get(id);
+        return w ? faceRooms(w, side, stored, planId) : null;
+      };
+      return buildWallRenderData(walls, rooms, resolvedOpenings, bends, facesOf);
+    },
+    [walls, rooms, resolvedOpenings, bends, planId]
   );
 
   const bounds = useMemo(
