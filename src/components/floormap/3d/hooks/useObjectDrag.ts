@@ -34,7 +34,7 @@ import {
   wallEndInsetsMM,
   worldFromWallRelative,
 } from '../../editor/objects/objectModel';
-import { snapAlongWall } from '../../editor/objects/objectSnap';
+import { snapAlongWall, EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
 import { boardFitUpdates } from '../../editor/objects/boardSnap';
 import { startShelfLift } from './shelfLift';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
@@ -48,7 +48,6 @@ import { useSnapFaces3D } from '../scene/SnapFaces3D';
 const CAPTURE_MM = 150;
 const RELEASE_MM = 250;
 /** Edges this close to another unit, a wall face or a corner go flush. */
-const EDGE_SNAP_MM = 60;
 
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
 

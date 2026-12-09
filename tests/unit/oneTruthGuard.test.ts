@@ -73,7 +73,7 @@ test('a detail panel is opened from no more places than today (should be one ope
 
 test('no new private copy of a shared geometry helper', () => {
   const pattern = /\b(function|const)\s+(pointInPolygon|roomAt|EDGE_SNAP_MM|DEFAULT_OPENING_WIDTH_MM)\b/;
-  const files = allFiles.filter((f) => !f.endsWith('geometry/pointInPolygon.ts') && !f.endsWith('geometry/openingGeometry.ts'));
+  const files = allFiles.filter((f) => !f.endsWith('geometry/pointInPolygon.ts') && !f.endsWith('geometry/openingGeometry.ts') && !f.endsWith('objects/objectSnap.ts'));
   assertCeilings('private copies', count(files, pattern), COPY_CEILINGS);
 });
 
@@ -108,9 +108,6 @@ const DETAILS_CEILINGS: Record<string, number> = {
   'elevation/ElevationWorktops.tsx': 1,
 };
 const COPY_CEILINGS: Record<string, number> = {
-  '3d/hooks/useObjectDrag.ts': 1,
-  '3d/hooks/useObjectResize.ts': 1,
-  '3d/scene/PlaceObject3D.tsx': 1,
   '3d/utils/sceneModel.ts': 1,
   'editor/EditorCanvas.tsx': 1,
   'editor/HoverRow.tsx': 1,

@@ -26,7 +26,7 @@ import { beginGesture, endGesture } from '../../editor/core/executor';
 import { execute } from '../../editor/core/commands';
 import { worldPerMm } from '../../editor/core/units';
 import { gripLimits, objectSize, objectSizeUpdates, type SizeAnchor } from '../../editor/objects/objectSize';
-import { snapWallEdge, wallGapAround } from '../../editor/objects/objectSnap';
+import { snapWallEdge, wallGapAround, EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
 import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
 import {
   centreForSpan,
@@ -47,7 +47,6 @@ import { liesOnFloor } from '../../editor/objects/objectModel';
 import { alignedBottom, boardsBeside } from '../../editor/objects/boardSnap';
 
 /** A side this close to the next unit's edge or a corner face goes flush. */
-const EDGE_SNAP_MM = 60;
 /** A board this close beside another lines its height up with it when lifted. */
 const BESIDE_MM = 150;
 

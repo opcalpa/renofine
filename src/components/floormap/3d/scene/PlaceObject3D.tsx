@@ -21,7 +21,7 @@ import { getUnifiedObjectById } from '../../objectLibrary';
 import { mmToWorld, worldPerMm } from '../../editor/core/units';
 import { placeObjectWithLinkage, type ObjectPlacement } from '../../editor/objects/placeObject';
 import { trySnapObjectToWall, worldFromWallRelative } from '../../editor/objects/objectModel';
-import { snapAlongWall } from '../../editor/objects/objectSnap';
+import { snapAlongWall, EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from './clickSlop';
 import { wallCrossedTo, wallSidePoint } from '../utils/wallPick';
 import { GRID_NAME } from '../controls/CameraControls';
@@ -49,7 +49,6 @@ function wallIdOf(object: THREE.Object3D | null): string | null {
 const CAPTURE_MM = 150;
 /** Out in the room it still turns square to the nearest wall within this reach. */
 const PARALLEL_REACH_MM = 6000;
-const EDGE_SNAP_MM = 60;
 
 /**
  * The plan's placement steps (wall snap, flush to the next unit, square to the
