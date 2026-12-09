@@ -17,7 +17,8 @@ import { wasDrag } from './clickSlop';
 interface FloorMeshProps {
   room: FloorMapShape;
   isSelected?: boolean;
-  onClick?: () => void;
+  /** `adding`: Shift was held (the floor never joins a selection of things). */
+  onClick?: (adding: boolean) => void;
   onDoubleClick?: () => void;
 }
 
@@ -116,7 +117,7 @@ export function FloorMesh({ room, isSelected, onClick, onDoubleClick }: FloorMes
         position={[0, 1, 0]} // Slightly above 0 to avoid z-fighting
         onClick={(e) => {
           e.stopPropagation();
-          if (!wasDrag(e)) onClick?.();
+          if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey);
         }}
         onDoubleClick={(e) => {
           // Only when the floor is what was hit first: a double-click on a cabinet standing on it is the cabinet's.

@@ -588,8 +588,10 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
               placeOpening(wall, side, openingAt?.wallId === wall.id ? openingAt.t : t, openingAt?.free ?? false);
               return;
             }
+            // Shift adds walls to walls; a Shift-click that misses a part lands on the wall behind and changes nothing.
             if (adding) {
-              clickObject(wall.id, true);
+              const store = useFloorMapStore.getState();
+              if (store.selectedShapeIds.every((id) => store.shapes.find((x) => x.id === id)?.type === 'wall')) clickObject(wall.id, true);
               return;
             }
             // A double-click's second click keeps what the first one found selected.
@@ -623,7 +625,7 @@ function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, plac
           key={room.id}
           room={phasing ? fadedFloor(room) : room}
           isSelected={room.id === selectedShapeId}
-          onClick={() => selectShape(room.id)}
+          onClick={(adding) => { if (!adding) selectShape(room.id); }}
           // Walking, a double-click walks there; in orbit it opens Golvdetaljer, as on the plan.
           onDoubleClick={mode === 'walk' ? undefined : () => {
             selectShape(room.id);
