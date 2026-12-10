@@ -166,6 +166,7 @@ export function MenuRows(ctx: MenuContext) {
   const recent = useEditorUiStore((s) => s.recentMenuRows);
   const rememberMenuRow = useEditorUiStore((s) => s.rememberMenuRow);
   const [swapOpen, setSwapOpen] = useState(false);
+  const [swapQuery, setSwapQuery] = useState('');
 
   const kind = menuKindOf(selected, (s) => !!getObjectDef(s as FloorMapShape));
   const single = selected.length === 1 ? selected[0] : null;
@@ -249,7 +250,8 @@ export function MenuRows(ctx: MenuContext) {
   const swapChoices = useMemo(() => {
     if (singleOpening) {
       const current = singleOpening.openingKind ?? 'door';
-      return [
+      const q = swapQuery.trim().toLowerCase();
+      const all = [
         ...OPENING_KINDS.filter((k) => k.kind !== current).map((k) => ({
           id: k.kind,
           label: t(k.labelKey, k.fallback),
@@ -263,6 +265,7 @@ export function MenuRows(ctx: MenuContext) {
             pick: () => swapOpeningForObject(singleOpening.id, def.id),
           })),
       ];
+      return q ? all.filter((c) => c.label.toLowerCase().includes(q)) : all;
     }
     if (!singleObject) return [];
     const current = getObjectDef(singleObject);
@@ -272,7 +275,14 @@ export function MenuRows(ctx: MenuContext) {
     // A name nobody chose follows the new type; one the user wrote stays.
     const name = singleObject.name;
     const named = !!name?.trim() && name !== current?.name && name !== (current ? t(current.nameKey, current.name) : '');
-    return group.defs
+    // Typed letters search every type the thing can become, not only its own family (Carl 10 dec).
+    const q = swapQuery.trim().toLowerCase();
+    const defs = q
+      ? [...new Map(groups.flatMap((g) => g.defs).map((d) => [d.id, d])).values()].filter((d) =>
+          `${t(d.nameKey, d.name)} ${d.name}`.toLowerCase().includes(q)
+        )
+      : group.defs;
+    return defs
       .filter((d) => d.id !== current?.id)
       .map((def) => ({
         id: def.id,
@@ -283,7 +293,7 @@ export function MenuRows(ctx: MenuContext) {
             if (updates) execute('shape.update', { id: singleObject.id, updates });
           }),
       }));
-  }, [singleOpening, singleObject, t]);
+  }, [singleOpening, singleObject, swapQuery, t]);
 
   const skirtingWords = useSkirtingWords();
 
@@ -441,13 +451,16 @@ export function MenuRows(ctx: MenuContext) {
         </button>
       ),
     swap: () =>
-      swapChoices.length > 0 && (
+      (swapChoices.length > 0 || swapQuery) && (
         <>
           <button
             className={MENU_ITEM_CLASS}
             data-testid={tid(view, 'swap')}
             aria-expanded={swapOpen}
-            onClick={() => setSwapOpen((o) => !o)}
+            onClick={() => {
+              setSwapOpen((o) => !o);
+              setSwapQuery('');
+            }}
           >
             <ArrowLeftRight className="h-4 w-4" />
             {t('contextMenu.swapWith', 'Byt mot…')}
@@ -455,6 +468,23 @@ export function MenuRows(ctx: MenuContext) {
           </button>
           {swapOpen && (
             <div className="mb-1 ml-6 max-h-48 overflow-y-auto border-l pl-1" data-testid={tid(view, 'swap-list')}>
+              {/* Letters filter the list where it stands; no field until the list is open (Carl 10 dec). */}
+              <input
+                autoFocus
+                value={swapQuery}
+                onChange={(e) => setSwapQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  // Letters are the search, not the planner's shortcuts; Esc still closes the menu.
+                  if (e.key !== 'Escape') e.stopPropagation();
+                  if (e.key === 'Enter' && swapChoices[0]) run(swapChoices[0].pick)();
+                }}
+                placeholder={t('contextMenu.swapSearch', 'Skriv för att söka…')}
+                data-testid={tid(view, 'swap-search')}
+                className="mb-0.5 h-7 w-full rounded border-0 bg-transparent px-2 text-xs text-gray-700 placeholder:text-gray-400 focus:bg-gray-50 focus:outline-none"
+              />
+              {swapQuery && swapChoices.length === 0 && (
+                <p className="px-2 py-1 text-xs text-gray-400">{t('contextMenu.swapNone', 'Inget som heter så')}</p>
+              )}
               {swapChoices.map((c) => (
                 <button key={c.id} className={MENU_ITEM_CLASS} data-testid={`${tid(view, 'swap')}-${c.id}`} onClick={run(c.pick)}>
                   {c.label}

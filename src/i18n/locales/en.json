@@ -64,7 +64,9 @@
     "splitWallOpening": "Split the wall: not through a door or window. Click beside it.",
     "splitWallUndo": "Split the wall",
     "foldBuild": "Build and arrange",
-    "foldMore": "More"
+    "foldMore": "More",
+    "swapSearch": "Type to search…",
+    "swapNone": "Nothing by that name"
   },
   "templates": {
     "tabLabel": "Templates",
@@ -4001,7 +4003,8 @@
       "lift": "Drag to raise or lower it. It lands on whatever stands below.",
       "turn": "Drag round to turn it. Holds at every 45°, Shift = steps of 15°.",
       "typeSize": "Double-click to type exact measures",
-      "typeGap": "Clear height to the next surface. Double-click to type it."
+      "typeGap": "Clear height to the next surface. Double-click to type it.",
+      "rename": "Click to rename"
     },
     "3dSelectedHelp": "Drag the small squares to change the size · Drag the arrow above to lift it · Drag the round arrow on the floor to turn it · Shift-click more objects to select them too · Right-click for more · Double-click for every measure",
     "3dSeveralHelp": "{{count}} selected · Drag one to move them all · Drag the arrow above one to raise or lower them all · Right-click to line them up or change them all at once",

@@ -54,3 +54,16 @@ test("the plan's guides run from the inside corners, the gap written on each", a
   assert.match(start.distanceLabel, /500/);
   assert.match(end.distanceLabel, /2[\s ]?500/);
 });
+
+// Carl 10 dec: a window in a long wall shared by several rooms measured through the room's own walls.
+test('a wall meeting the face along the way stops the gap at its inside, on that side only', () => {
+  const long = wall('long', 0, 0, 8000, 0);
+  const tee = wall('tee', 4000, 0, 4000, 3000); // meets the long wall's south face (screen down) at 4 000
+  const face = { side: sideSeenFrom(long, { x: 2000 * PPM, y: 1500 * PPM }), walls: [long, tee] };
+  const window_ = { ...door(0), parentWallId: 'long', positionOnWall: 2000 / 8000 } as FloorMapShape;
+  const g = openingGaps(window_, long, face)!;
+  assert.equal(Math.round(g.startMM), 2000 - 450);
+  assert.equal(Math.round(g.endMM), 4000 - 50 - 2450);
+  const other = { side: sideSeenFrom(long, { x: 2000 * PPM, y: -1500 * PPM }), walls: [long, tee] };
+  assert.equal(Math.round(openingGaps(window_, long, other)!.endMM), 8000 - 2450);
+});

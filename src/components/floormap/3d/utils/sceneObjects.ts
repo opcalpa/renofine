@@ -6,6 +6,7 @@
  * plus the user's colour and, for drawn custom objects, the outline to extrude.
  */
 
+import type { ElectricalSpec } from '../../objectLibrary/types';
 import type { FloorMapShape, SymbolCoordinates } from '../../types';
 import {
   getObjectDef,
@@ -54,6 +55,8 @@ export interface SceneObject {
   section?: RodSection;
   /** The drawing grammar's spec and context, for the front the wall view draws. */
   spec?: GrammarSpec;
+  /** An outlet or a switch: drawn as its plate and cup or button, not a box. */
+  electrical?: ElectricalSpec;
   grammarCtx?: GrammarContext;
   /** The wall it stands against, so a kitchen run is read per wall. */
   wallId?: string;
@@ -223,6 +226,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     footprint,
     ...(unified?.grammar?.kind === 'rod' ? { section: rodSection(rodFormOf(meta), depth, height) } : {}),
     spec: unified?.grammar,
+    ...(unified?.electrical ? { electrical: unified.electrical } : {}),
     grammarCtx,
     wallId: rel?.wallId,
     worktop: worktopOf(meta),

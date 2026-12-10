@@ -70,13 +70,62 @@ export function openingGaps(
   const widthMM = worldToMm(placement.widthWorld);
   const centre = worldToMm(Math.hypot(placement.center.x - frame.a.x, placement.center.y - frame.a.y));
   const inset = face ? faceInsetsMm(wall, face) : { a: 0, b: 0 };
+  // A wall meeting the face along the way (a T) is the room's own edge: the gaps stop at its inside, never run through
+  // it (Carl 10 dec: a window in a bedroom's wall to the corridor measured past the bedroom's walls).
+  let lo = inset.a;
+  let hi = lengthMM - inset.b;
+  if (face) {
+    for (const [s, e] of faceStopsMm(wall, face)) {
+      if (e <= centre - widthMM / 2 + 1) lo = Math.max(lo, e);
+      else if (s >= centre + widthMM / 2 - 1) hi = Math.min(hi, s);
+    }
+  }
   return {
-    startMM: centre - widthMM / 2 - inset.a,
-    endMM: lengthMM - centre - widthMM / 2 - inset.b,
+    startMM: centre - widthMM / 2 - lo,
+    endMM: hi - centre - widthMM / 2,
     widthMM,
-    lengthMM: lengthMM - inset.a - inset.b,
-    insetMM: inset.a,
+    lengthMM: hi - lo,
+    insetMM: lo,
   };
+}
+
+/**
+ * Where other walls meet a face along the way, mm along the wall from its start: each as the stretch its thickness
+ * covers. Only walls that end on the face and run away on its side count; the corners at the ends are the face's own.
+ */
+function faceStopsMm(wall: FloorMapShape, face: OpeningFace): [number, number][] {
+  const c = wall.coordinates as LineCoordinates | undefined;
+  if (typeof c?.x1 !== 'number') return [];
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  if (!L) return [];
+  const ux = (c.x2 - c.x1) / L;
+  const uy = (c.y2 - c.y1) / L;
+  const sign = face.side === 'front' ? 1 : -1;
+  const nx = -uy * sign;
+  const ny = ux * sign;
+  const half = mmToWorld((wall.thicknessMM ?? 100) / 2);
+  const tol = mmToWorld(20);
+  const stops: [number, number][] = [];
+  for (const other of face.walls) {
+    if (other.id === wall.id) continue;
+    const o = other.coordinates as LineCoordinates | undefined;
+    if (typeof o?.x1 !== 'number') continue;
+    const ol = Math.hypot(o.x2 - o.x1, o.y2 - o.y1);
+    if (!ol || Math.abs(((o.x2 - o.x1) * ux + (o.y2 - o.y1) * uy) / ol) > 0.5) continue;
+    for (const [p, q] of [
+      [{ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }],
+      [{ x: o.x2, y: o.y2 }, { x: o.x1, y: o.y1 }],
+    ]) {
+      const off = (p.x - c.x1) * nx + (p.y - c.y1) * ny;
+      const away = (q.x - p.x) * nx + (q.y - p.y) * ny;
+      if (off < -tol || off > half + tol || away <= 0) continue;
+      const along = (p.x - c.x1) * ux + (p.y - c.y1) * uy;
+      const h = mmToWorld((other.thicknessMM ?? 100) / 2);
+      if (along - h <= tol || along + h >= L - tol) continue;
+      stops.push([worldToMm(along - h), worldToMm(along + h)]);
+    }
+  }
+  return stops;
 }
 
 /** The face an opening's gaps are read on: its side, and the plan's walls that make its corners. */

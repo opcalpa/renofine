@@ -42,6 +42,9 @@ interface Props {
   sized?: boolean;
   /** The row at the click, under the name (3D-ronden 8 dec, D1). */
   row?: React.ReactNode;
+  /** A click on the name writes a new one (Carl 10 dec: name your own furniture where you see it). */
+  onRename?: (name: string) => void;
+  renameTitle?: string;
 }
 
 const CURSOR: Record<GripEdge, string> = {
@@ -56,11 +59,12 @@ const CURSOR: Record<GripEdge, string> = {
 /** Above the grips and the canvas, below the toolbar and the panels. */
 const Z_RANGE = [15, 5];
 
-export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true, turn = false, sized = false, row }: Props) {
+export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, portal, words, lift = true, turn = false, sized = false, row, onRename, renameTitle }: Props) {
   const startResize = useObjectResize();
   const startTurn = useObjectTurn();
   const [turning, setTurning] = useState<number | null>(null);
   const [typing, setTyping] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [active, setActive] = useState<{ edge: GripEdge; mm: number; stop?: string } | null>(null);
   const readout = useCallback((edge: GripEdge | null, mm: number, stop?: string) => setActive(edge ? { edge, mm, stop } : null), []);
   const grips = gripPoints(object, onWall)
@@ -80,7 +84,39 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
           data-testid="3d-selection-name"
           className={`pointer-events-none -translate-x-1/2 ${arrow ? '-translate-y-[calc(100%+44px)]' : '-translate-y-[calc(100%+12px)]'} whitespace-nowrap bg-white/85 px-1 text-center text-[11px] leading-4 text-blue-600`}
         >
-          {name}
+          {renaming && onRename ? (
+            <input
+              autoFocus
+              defaultValue={name}
+              data-testid="3d-selection-name-input"
+              className="pointer-events-auto w-40 rounded border border-blue-300 bg-white px-1 text-center text-[11px] text-gray-800 outline-none"
+              onFocus={(e) => e.currentTarget.select()}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') e.currentTarget.blur();
+                if (e.key === 'Escape') setRenaming(false);
+              }}
+              onBlur={(e) => {
+                const next = e.currentTarget.value.trim();
+                if (renaming && next && next !== name) onRename(next);
+                setRenaming(false);
+              }}
+            />
+          ) : onRename ? (
+            <span
+              data-testid="3d-selection-name-edit"
+              title={renameTitle}
+              className="pointer-events-auto cursor-text hover:underline"
+              onClick={(e) => {
+                e.stopPropagation();
+                setRenaming(true);
+              }}
+            >
+              {name}
+            </span>
+          ) : (
+            name
+          )}
           {sized && shown === 'all' && !typing && (
             <div
               data-testid="3d-selection-size"

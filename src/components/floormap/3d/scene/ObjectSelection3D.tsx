@@ -4,6 +4,7 @@
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { execute } from '../../editor/core/commands';
 import { useFloorMapStore } from '../../store';
 import { getObjectDef, liesOnFloor } from '../../editor/objects/objectModel';
 import { isSizedObject } from '../../editor/objects/objectSize';
@@ -63,6 +64,8 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
       lift={!liesOnFloor(singleShape)}
       turn={!!getObjectDef(singleShape)?.wallBehavior.canRotate}
       sized={isSizedObject(singleShape)}
+      onRename={readOnly || singleShape.locked ? undefined : (next) => execute('shape.update', { id: single.id, updates: { name: next } })}
+      renameTitle={t('floormap.3dGrip.rename', 'Klicka för att byta namn')}
       row={!readOnly && !placingId && mode !== 'walk' ? (
         <SelectionRow3D id={single.id} canRotate={!!getObjectDef(singleShape)?.wallBehavior.canRotate} onMenu={onMenu} />
       ) : undefined}

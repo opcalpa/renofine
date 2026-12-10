@@ -22,6 +22,7 @@ import { execute } from '../../editor/core/commands';
 import { useFloorMapStore } from '../../store';
 import { roomsBesideWall, type WallSideKey } from '../../editor/geometry/wallSides';
 import { wallLengthReadout, wallLengthText } from '../../editor/geometry/wallLengthReadout';
+import { wallFaceLengthMm } from '../../editor/geometry/faceLength';
 import { beginGesture, endGesture } from '../../editor/core/executor';
 import { getWallGeometry } from '../utils/geometryBuilder';
 import { heightAlong, heightText, topEdge, wallTopOf, type WallEnd, type WallTop } from '../../editor/geometry/wallTop';
@@ -88,16 +89,21 @@ export function WallTopGrips3D({ wall, walls, portal, onFaceMenu }: Props) {
 
   const shapes = useFloorMapStore((s) => s.shapes);
   const inside = useFloorMapStore((s) => s.projectSettings.dimensionReference) === 'inside';
+  const seenSide = face?.side ?? null;
   const length3d = useMemo(() => {
     const stored = shapes.find((s) => s.id === wall.id);
     if (!stored) return null;
     const readout = wallLengthReadout(shapes, stored, inside ? 'inside' : 'centre', null);
     if (!readout) return null;
     const beside = roomsBesideWall(stored, shapes, stored.planId ?? null);
-    const face: WallSideKey | null = inside ? (beside.front ? 'front' : beside.back ? 'back' : null) : null;
-    const mm = readout.kind === 'twoRooms' ? readout.sides[0].mm : readout.mm;
+    // The side the wall was clicked from (rule: a wall's length is the inside on the side one sees it from); a wall
+    // picked without a click falls back to the first side with a room.
+    const seen = inside && seenSide && beside[seenSide] ? seenSide : null;
+    const face: WallSideKey | null = inside ? (seen ?? (beside.front ? 'front' : beside.back ? 'back' : null)) : null;
+    const sideMm = seen ? wallFaceLengthMm(shapes, wall.id, seen) : null;
+    const mm = sideMm ?? (readout.kind === 'twoRooms' ? readout.sides[0].mm : readout.mm);
     return { mm, face, title: wallLengthText(readout, t) };
-  }, [shapes, wall.id, inside, t]);
+  }, [shapes, wall.id, inside, seenSide, t]);
 
   const g = getWallGeometry(wall);
   const top = wallTopOf(wall);
