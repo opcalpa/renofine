@@ -78,10 +78,11 @@ export function SelectionMenu({ selected }: { selected: FloorMapShape[] }) {
       <PopoverContent
         align="end"
         side="bottom"
-        avoidCollisions={false}
+        // Near the bottom of the screen it opens upward (blind review 10 dec: half the wall's menu was below the edge).
+        avoidCollisions
         collisionPadding={12}
         onOpenAutoFocus={(e) => e.preventDefault()}
-        className="flex max-h-[var(--radix-popover-content-available-height)] w-60 flex-col items-stretch overflow-y-auto p-1"
+        className="flex max-h-[var(--radix-popover-content-available-height)] w-64 flex-col items-stretch overflow-y-auto p-1"
         data-testid="selection-more-menu"
       >
         <MenuRows view="plan" selected={selected} wallAt={wallAt} onClose={() => setOpen(false)} />

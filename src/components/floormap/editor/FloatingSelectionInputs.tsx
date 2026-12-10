@@ -688,7 +688,7 @@ export const WallTypeSelect = ({ walls, inRow = false }: { walls: FloorMapShape[
             aria-expanded={open}
             title={t('floormap.selection.wallType', 'Väggtyp')}
           >
-            <span data-testid="wall-type-current">{currentLabel ?? t('floormap.selection.wallType', 'Väggtyp')}</span>
+            <span data-testid="wall-type-current">{currentLabel ?? (thickness !== null ? `${thickness} mm` : t('floormap.selection.wallType', 'Väggtyp'))}</span>
             <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
           </button>
         </PopoverTrigger>

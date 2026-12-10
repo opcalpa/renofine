@@ -184,7 +184,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
     <div
       ref={menuRef}
       data-testid="editor-context-menu"
-      className="fixed z-[120] w-60 overflow-y-auto rounded-lg border bg-white p-1 shadow-xl"
+      className="fixed z-[120] w-64 overflow-y-auto rounded-lg border bg-white p-1 shadow-xl"
       style={style}
       onContextMenu={(e) => e.preventDefault()}
     >

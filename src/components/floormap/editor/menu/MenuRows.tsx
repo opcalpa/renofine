@@ -485,9 +485,15 @@ export function MenuRows(ctx: MenuContext) {
               {swapQuery && swapChoices.length === 0 && (
                 <p className="px-2 py-1 text-xs text-gray-400">{t('contextMenu.swapNone', 'Inget som heter så')}</p>
               )}
-              {swapChoices.map((c) => (
-                <button key={c.id} className={MENU_ITEM_CLASS} data-testid={`${tid(view, 'swap')}-${c.id}`} onClick={run(c.pick)}>
+              {swapChoices.map((c, i) => (
+                <button
+                  key={c.id}
+                  className={`${MENU_ITEM_CLASS} ${swapQuery && i === 0 ? 'bg-gray-100' : ''}`}
+                  data-testid={`${tid(view, 'swap')}-${c.id}`}
+                  onClick={run(c.pick)}
+                >
                   {c.label}
+                  {swapQuery && i === 0 && <span className="ml-auto text-[11px] text-gray-400">↵</span>}
                 </button>
               ))}
             </div>

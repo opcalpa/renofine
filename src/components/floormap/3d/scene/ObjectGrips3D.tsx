@@ -106,7 +106,7 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
             <span
               data-testid="3d-selection-name-edit"
               title={renameTitle}
-              className="pointer-events-auto cursor-text hover:underline"
+              className="pointer-events-auto cursor-text border-b border-dashed border-blue-300 hover:border-blue-600"
               onClick={(e) => {
                 e.stopPropagation();
                 setRenaming(true);
