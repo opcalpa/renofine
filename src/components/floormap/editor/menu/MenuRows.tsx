@@ -717,7 +717,7 @@ export function MenuRows(ctx: MenuContext) {
           })}
         >
           <Trash2 className="h-4 w-4" />
-          {t('contextMenu.delete', 'Radera')}
+          {t('contextMenu.delete', 'Ta bort')}
           <Shortcut>⌫</Shortcut>
         </button>
       ),
@@ -725,7 +725,7 @@ export function MenuRows(ctx: MenuContext) {
 
   // A thin line between groups. A row can still draw nothing (a button that does not apply), so lines that end up
   // side by side or at an end are hidden by the wrapper.
-  // The folded rows gather in their two folds, drawn after the open rows; Radera is last and stays in sight when the
+  // The folded rows gather in their two folds, drawn after the open rows; Ta bort is last and stays in sight when the
   // menu scrolls on a low screen.
   const out: React.ReactNode[] = [];
   const folded: Record<MenuFold, React.ReactNode[]> = { build: [], more: [] };
@@ -762,7 +762,7 @@ export function MenuRows(ctx: MenuContext) {
     );
   if (removeRow)
     out.push(
-      // The plan's menu goes on after these rows (På väggen här), so Radera is pinned only where it ends the menu.
+      // The plan's menu goes on after these rows (På väggen här), so Ta bort is pinned only where it ends the menu.
       <div
         key="remove"
         className={view === 'plan' ? 'border-t border-gray-100 pt-1' : 'sticky -bottom-1 -mx-1 -mb-1 border-t border-gray-100 bg-white px-1 pb-1 pt-1'}

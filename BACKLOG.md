@@ -120,6 +120,9 @@ https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-KlickRad2 — raden v
 dem; menyn bara verb, högst åtta rader, sällsynt en nivå ner (› öppnas med klick); Senast överst, högst två rader
 ur undermenyerna, per sort, tom från början, aldrig Radera. Väntar på Carls ja; bygget blir större än version 1
 (raden ur faktabeskrivning per sort, menySpec får nivåer, Senast sparas per sort).
+Domen 10 dec (omdömesmodellen, Carl: kör): ordlistan och "fakta i raden, verb i menyn" är regler
+(`docs/planerarens-regler.md`, CLAUDE.md "Ord och disposition", ui-proffs). Planerarens meny säger Ta bort, inte
+Radera (går att ångra). Version 2 på canvasen rättad. Bygget av version 2 väntar på Carls ja på canvasen.
 
 ---
 id: one-truth-step4-2026-12-09

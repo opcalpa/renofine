@@ -195,6 +195,25 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   bara på den del av den klickade sidan som hör till rummet där klicket landade, och raden säger delen ("mot Sovrum 1 ·
   2 689 mm") och bär kulören. En ton betyder aldrig både "flyttas" och "målas". Underlag:
   `docs/beslut-fable-2026-12-09-vagg-langs-flera-rum.md`.
+- **Ordlistan: ett verb per handling, på alla språk (omdömesmodellen 2026-12-10, Carl: kör).** Svenskan är
+  hantverkarens ord, inte översatt programengelska; engelskan följer det proffsverktyg säger. Lägg till · Add (ny rad
+  eller sak i en lista). Lägg in · Add (en fil, ett foto, en ritning). Sätt in · Insert (byggs in i en vägg: dörr,
+  fönster). Ta bort · Remove (ur ritningen eller listan, Ångra tar tillbaka). Radera · Delete (borta för gott, ingen
+  Ångra). Ändra · Edit (inte Redigera). Markera · Select (peka ut saker). Välj · Choose (ett alternativ bland flera).
+  Byt mot… · Replace with…. Detaljer · Details (sakens panel, inte Egenskaper). Gränsen mellan Ta bort och Radera går
+  vid Ångra: planerarens meny säger Ta bort. Skäl: räkningen 10 dec fann "Ta bort" 91 gånger mot "Radera" 6, engelskan
+  "Delete" för båda och "Put" för Sätt in. Hålls av `tests/unit/vocabulary.test.ts`, med ett tak per avvikelse som bara
+  får sänkas; en ny text som bryter mot listan gör testet rött.
+- **Fakta i raden, verb i menyn (omdömesmodellen 2026-12-10, Carl: kör).** Det en sak ÄR (mått, kulör, skick, sort,
+  belopp, datum) visas där saken står och ändras med ett klick på värdet; den nya läser det som en etikett, proffset
+  skriver i det. Det man GÖR med saken står i sakens enda meny (⋯ och högerklick, samma i alla vyer). Gäller lika för
+  en tabellrad: cellerna är fakta, radens ⋯ är verben. Raden har bara två verb, Ta bort och ⋯, plus sortens eget
+  vanligaste (Rotera på möbler, Vänd på dörrar). Menyn har högst åtta rader på en nivå; resten ligger under en
+  förälder med ›, som öppnas med klick, aldrig med hover. Tangenten står till höger på raden. "Senast" får stå överst:
+  högst två rader ur undermenyerna, per sort, tom från början, aldrig Ta bort, och den ändras bara när något väljs ur
+  en undermeny. Raden, menyn, detaljpanelen och tabellens kolumner läser samma beskrivning av saken, så de inte kan
+  glida isär. Ingen meny som ordnar om sig själv och inget proffsläge. Förslaget:
+  https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-KlickRad2 (steg 3 i en-sanning-per-sak).
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

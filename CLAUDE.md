@@ -181,6 +181,14 @@ Kök och rumstyper
   ett lås. Saker beskrivs med mått, sort och material, aldrig märke. Svenska regler som mängder och rekommendationer
   med källa och år, aldrig "godkänd".
 
+Ord och disposition
+- **Ordlistan:** Lägg till/Add · Lägg in/Add · Sätt in/Insert · Ta bort/Remove (går att ångra) · Radera/Delete (för
+  gott) · Ändra/Edit · Markera/Select · Välj/Choose · Byt mot…/Replace with… · Detaljer/Details. Ett verb per handling,
+  hålls av `tests/unit/vocabulary.test.ts` (tak som bara sänks).
+- **Fakta i raden, verb i menyn.** Det saken är ändras med ett klick på värdet där den står; det man gör står i sakens
+  enda meny, högst åtta rader per nivå, sällsynt under › (klick), tangenten på raden, "Senast" högst två överst.
+  Gäller tabellrader och detaljpaneler också.
+
 Pengar
 - **Ekonomins fem ord:** Kundpris, Kostnad, Vinst (kundpris − kostnad), Marginal (vinst / kundpris), Påslag
   (procentsatsen på UE och material). Ordet "Resultat" används inte. En formel per ord i `shared/budgetCalc.ts`.

@@ -50,7 +50,7 @@ export function SelectionRow3D({ id, ids, canRotate, onMenu }: Props) {
       <button className={BUTTON} data-testid="3d-row-duplicate" title={t('floormap.selection.duplicate', 'Duplicera (Cmd+D)')} onClick={() => execute('selection.duplicate', { ids: all })}>
         <Copy className="h-4 w-4" />
       </button>
-      <button className={`${BUTTON} hover:bg-red-50 hover:text-red-600`} data-testid="3d-row-delete" title={t('floormap.selection.delete', 'Radera (Delete)')} onClick={() => deleteWithUndo(all)}>
+      <button className={`${BUTTON} hover:bg-red-50 hover:text-red-600`} data-testid="3d-row-delete" title={t('floormap.selection.delete', 'Ta bort (Delete)')} onClick={() => deleteWithUndo(all)}>
         <Trash2 className="h-4 w-4" />
       </button>
       <button className={BUTTON} data-testid="3d-row-more" title={t('floormap.3dRow.more', 'Mer (som högerklick)')} onClick={menuAt}>

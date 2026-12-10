@@ -678,7 +678,7 @@ export const commands = {
           }),
         ),
     );
-    commit('Radera', patches);
+    commit('Ta bort', patches);
     useFloorMapStore.getState().clearSelection();
   },
 

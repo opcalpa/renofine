@@ -2281,7 +2281,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
               </button>
               <button
                 className="flex h-7 w-7 items-center justify-center rounded-md text-gray-600 hover:bg-red-50 hover:text-red-600"
-                title={t('floormap.selection.delete', 'Radera')}
+                title={t('floormap.selection.delete', 'Ta bort')}
                 onClick={() => {
                   execute('shape.delete', { ids: [op.id] });
                   setSelectedElevOpeningId(null);
@@ -3823,7 +3823,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         />
 
         {/* Right-click: the same menu as 3D (En meny, tre vyer § 5): Utseende first, then likadana, Gör till en möbel,
-            Ordna for several, Detaljer, Radera. */}
+            Ordna for several, Detaljer, Ta bort. */}
         {showContextMenu && !viewOnly && <ObjectMenu3D view="elevation" x={showContextMenu.x} y={showContextMenu.y} onClose={() => setShowContextMenu(null)} />}
 
         </div>

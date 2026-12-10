@@ -275,7 +275,7 @@ export const FloatingSelectionToolbar = () => {
     </button>
   );
   const deleteBtn = (
-    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={kind === 'wall' ? t('floormap.selection.deleteWall', 'Ta bort från ritningen (Delete). Ska väggen rivas: ⋯ → Rivs') : t('floormap.selection.delete', 'Radera (Delete)')} data-testid="selection-delete" onClick={() => deleteWithUndo(ids)}>
+    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={kind === 'wall' ? t('floormap.selection.deleteWall', 'Ta bort från ritningen (Delete). Ska väggen rivas: ⋯ → Rivs') : t('floormap.selection.delete', 'Ta bort (Delete)')} data-testid="selection-delete" onClick={() => deleteWithUndo(ids)}>
       <Trash2 className="h-4 w-4" />
     </button>
   );

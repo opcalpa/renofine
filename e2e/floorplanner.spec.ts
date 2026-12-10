@@ -1285,7 +1285,7 @@ test.describe('Floor planner v2', () => {
     // Right-click ON the wall: selects it and offers wall actions
     await page.mouse.click(box.x + 350, box.y + 300, { button: 'right' });
     await expect(menu).toBeVisible();
-    await expect(menu.getByText('Radera')).toBeVisible();
+    await expect(menu.getByTestId('menu-remove')).toHaveText(/^Ta bort/);
     await expect(menu.getByText('Rotera 90°')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
