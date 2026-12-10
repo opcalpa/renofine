@@ -115,6 +115,11 @@ Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.m
 Förslaget ritat på canvasen (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-KlickRad): i dag mot förslag
 per vy och sort. Väntar på Carls ja, och på en fråga: Spegla och Dölj på planen in i menyn (alla vyer), Väggtyp och
 Inbyggd höjd till Detaljer.
+Version 2 samma dag (Carl: sikta mot proffsappar men förenkla för gemene man; omdömesmodellens dom):
+https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-KlickRad2 — raden visar sakens fakta och ett klick ändrar
+dem; menyn bara verb, högst åtta rader, sällsynt en nivå ner (› öppnas med klick); Senast överst, högst två rader
+ur undermenyerna, per sort, tom från början, aldrig Radera. Väntar på Carls ja; bygget blir större än version 1
+(raden ur faktabeskrivning per sort, menySpec får nivåer, Senast sparas per sort).
 
 ---
 id: one-truth-step4-2026-12-09
