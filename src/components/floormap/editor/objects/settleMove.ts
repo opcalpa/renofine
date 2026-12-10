@@ -20,6 +20,8 @@ import { objectLabel } from '../layersTree/homeTree';
 import { cornerFit } from './cornerFit';
 import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
 import { defWithPillarWall } from './pillarForm';
+import { worldToMm } from '../core/units';
+import { openingHeights, openingWidthMM } from '../geometry/openingGeometry';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -166,6 +168,13 @@ export function settleMove(i: MoveIntent): Settled {
       const placed = worldFromWallRelative(wallRelative, wall);
       if (placed) ({ center, rotation: turned } = placed);
     }
+    // 3b. Never in a door or an opening at its own height (Carl 10 dec): past the opening's middle it is on the far side.
+    const clear = free ? null : clearOfOpenings(wallRelative, shapes);
+    if (clear && wall) {
+      wallRelative = clear;
+      const placed = worldFromWallRelative(wallRelative, wall);
+      if (placed) ({ center, rotation: turned } = placed);
+    }
     // 4. Rest on what is under it (a board along the wall over the base units).
     const bottom = free ? undefined : restBottom(shape, center, turned, shapes, skip);
     return { center, rotation: turned, wallRelative, bottom, attached: true, guides: [], faces: [], form, stoppedBy: stop?.id };
@@ -214,6 +223,42 @@ function alongWallStop(shape: FloorMapShape, next: WallRel, shapes: FloorMapShap
     }
   }
   return best;
+}
+
+/**
+ * A thing on a wall moved out of the doors, windows and openings in that wall that it would cover at its own height: to
+ * the side of the opening its middle is on, so a drag across one jumps it. Null when it covers none.
+ */
+export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[]): WallRel | null {
+  const wall = shapes.find((s) => s.id === next.wallId);
+  const c = wall?.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
+  if (typeof c?.x1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y1 !== 'number' || typeof c.y2 !== 'number') return null;
+  const lengthMM = worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1));
+  const bottom = next.elevationBottom ?? 0;
+  const top = bottom + (next.height ?? 0);
+  const spans = shapes
+    .filter((s) => s.type === 'opening' && s.parentWallId === next.wallId)
+    .filter((o) => {
+      const { heightMM, sillMM } = openingHeights(o);
+      return Math.min(top, sillMM + heightMM) - Math.max(bottom, sillMM) > 1;
+    })
+    .map((o) => {
+      const mid = (o.positionOnWall ?? 0.5) * lengthMM;
+      const half = openingWidthMM(o) / 2;
+      return { s0: mid - half, s1: mid + half, mid };
+    });
+  let start = next.distanceFromWallStart;
+  let moved = false;
+  for (let round = 0; round < 3; round++) {
+    const hit = spans.find((o) => Math.min(start + next.width, o.s1) - Math.max(start, o.s0) > 1);
+    if (!hit) break;
+    const before = hit.s0 - next.width;
+    const after = hit.s1;
+    const wantsBefore = start + next.width / 2 < hit.mid;
+    start = (wantsBefore && before >= 0) || after + next.width > lengthMM ? before : after;
+    moved = true;
+  }
+  return moved ? { ...next, distanceFromWallStart: start } : null;
 }
 
 /**

@@ -71,7 +71,7 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
  * One step of a standing object's drag: the placement rule every view uses (dom 7 dec), for the whole unit it belongs to
  * (dom 8 dec): the furniture or the selection moves as one, held by the part the hand is on.
  */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }): boolean {
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }, onWallOnly = false): boolean {
   const store = useFloorMapStore.getState();
   const seen = sceneShapes(store.shapes);
   const members = seen.filter((s) => unitIds.includes(s.id) && s.id !== shape.id);
@@ -87,6 +87,8 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     hand,
     reach: { capture: mmToWorld(CAPTURE_MM), release: mmToWorld(RELEASE_MM), edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM },
   });
+  // A thing hung above the floor never comes off its walls into the air: a step that would is not taken.
+  if (onWallOnly && !settled.attached) return attached;
   // The face it will lie against lights up while the hand is down (domen 1 dec).
   useSnapFaces3D.getState().set(settled.faces);
   applySettledUnit(settled);
@@ -180,6 +182,16 @@ export function useObjectDrag(readOnly: boolean) {
         raycaster.setFromCamera(ndc, camera);
         return raycaster.ray.intersectPlane(plane, hit);
       };
+      // A hung thing goes through the same placement rule as everything else (Carl 10 dec: a switch dragged toward the
+      // meeting wall went on along its own wall into the next room). The hand is read on a level plane at the grab's
+      // height, so pointing at the meeting wall means the meeting wall; looked at nearly level, the wall's own plane.
+      const level = new THREE.Plane(new THREE.Vector3(0, 1, 0), -grab.y);
+      const levelHit = new THREE.Vector3();
+      const handOnLevel = (): THREE.Vector3 | null => {
+        if (Math.abs(raycaster.ray.direction.y) < 0.12) return null;
+        const at = raycaster.ray.intersectPlane(level, levelHit);
+        return at && at.distanceTo(grab) * ppm < mmToWorld(6000) ? at : null;
+      };
 
       const pointerId = e.pointerId;
       const startX = e.nativeEvent.clientX;
@@ -222,7 +234,14 @@ export function useObjectDrag(readOnly: boolean) {
         const current = useFloorMapStore.getState().shapes.find((s) => s.id === dragId);
         if (!p || !current) return;
         const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
-        if (hung && wallF) {
+        const flat = hung && wallF && !free ? handOnLevel() : null;
+        if (hung && wallF && flat) {
+          const target = { x: flat.x * ppm + offset.x, y: flat.z * ppm + offset.y };
+          const moved = lastTarget ? { x: target.x - lastTarget.x, y: target.y - lastTarget.y } : undefined;
+          if (moved && Math.hypot(moved.x, moved.y) > 0.01) hand = moved;
+          lastTarget = target;
+          attached = moveStanding(current, target, true, free, false, [], hand, true);
+        } else if (hung && wallF) {
           const alongMm = ((p.x * ppm - wallF.x1) * wallF.ux + (p.z * ppm - wallF.y1) * wallF.uy) / ppm;
           moveAlongWall(current, current.wallRelative ?? hung.rel, hung.wall, alongMm + alongOffset, free);
         } else {

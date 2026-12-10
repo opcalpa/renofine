@@ -257,3 +257,62 @@ test('a base unit dragged along its row stops at the next unit, never in it nor 
   const dw = now.find((p) => p.id === 'dw')!;
   assert.ok(Math.abs(held.wallRelative!.distanceFromWallStart - (dw.wallRelative!.distanceFromWallStart + dw.wallRelative!.width)) < 1, `against the dishwasher's end: held ${held.wallRelative!.distanceFromWallStart}, dishwasher ends ${dw.wallRelative!.distanceFromWallStart + dw.wallRelative!.width}`);
 });
+
+// Carl 10 dec: a switch dragged along its wall went on past the meeting wall into the next room, and could stop in a
+// door. Laws for every sort that belongs against a wall, standing or hung.
+const ON_WALL = ALL_OBJECTS.filter((d) => d.wallBehavior.attachesToWall && !d.wallBehavior.penetratesWall && d.wallBehavior.mount !== 'ceiling');
+const DOOR = { id: 'door', type: 'opening', openingKind: 'door', parentWallId: 'w', positionOnWall: 0.5, coordinates: { x1: 0, y1: 0, x2: 0, y2: 0 }, metadata: { widthMM: 900 } } as unknown as FloorMapShape;
+
+function along(def: (typeof ON_WALL)[number], fromY: number, hand: (i: number) => { x: number; y: number }, steps: number, extra: FloorMapShape[]) {
+  const snapped = trySnapObjectToWall(def, { x: (FACE - def.dimensions.depth / 2) * K, y: fromY * K }, [wall], null, reach.capture);
+  if (!snapped) return null;
+  let now = object('o', def.id, snapped.center.x / K, snapped.center.y / K, { rotation: snapped.rotation }, { wallRelative: snapped.wallRelative });
+  let attached = true;
+  const seen: FloorMapShape[] = [];
+  for (let i = 1; i <= steps; i++) {
+    const all = [now, wall, ...extra];
+    const at = hand(i);
+    const s = settleUnit({ lead: now, members: [], target: { x: at.x * K, y: at.y * K }, shapes: all, planId: null, attached, free: false, reach, hand: { x: 0, y: 25 * K } });
+    attached = s.attached;
+    const part = s.parts.find((m) => m.id === 'o');
+    if (part) now = movedShape(now, part, all);
+    seen.push(now);
+  }
+  return seen;
+}
+
+test('L7 Inte i en öppning: dragged along its wall across a door, a thing never stands in the door at its height, and ends past it', () => {
+  const b: Broken = {};
+  for (const def of ON_WALL) {
+    const x = FACE - def.dimensions.depth / 2;
+    const steps = along(def, 2500, (i) => ({ x, y: 2500 + i * 25 }), 120, [DOOR]);
+    if (!steps) continue;
+    for (const st of steps) {
+      const rel = st.wallRelative;
+      if (!rel?.wallId) continue;
+      const bottom = rel.elevationBottom ?? 0;
+      if (bottom >= 2100) continue;
+      if (Math.min(rel.distanceFromWallStart + rel.width, 4450) - Math.max(rel.distanceFromWallStart, 3550) > 1) {
+        broke(b, 'L7', `${def.id} i dörren vid ${Math.round(rel.distanceFromWallStart)}`);
+        break;
+      }
+    }
+  }
+  assert.equal(b.L7?.length ?? 0, 0, report(b, 'L7'));
+});
+
+test('L8 Runt hörnet: a thing on a wall, taken toward the wall that meets it in the same room, goes onto that wall', () => {
+  const b: Broken = {};
+  // The meeting wall runs east–west at y 6 000 and ends in the long wall, which goes on into the next room.
+  const meeting = { id: 'm', type: 'wall', thicknessMM: 120, heightMM: 2400, coordinates: { x1: 0, y1: 6000 * K, x2: 3000 * K, y2: 6000 * K } } as unknown as FloorMapShape;
+  for (const def of ON_WALL) {
+    const x = FACE - def.dimensions.depth / 2;
+    const toFace = 5940 - def.dimensions.depth / 2;
+    // The hand goes along the long wall to the corner, then along the meeting wall into the room's corner and on.
+    const steps = along(def, 4500, (i) => (i <= 56 ? { x, y: Math.min(toFace, 4500 + i * 25) } : { x: x - (i - 56) * 25, y: toFace }), 110, [meeting]);
+    if (!steps) continue;
+    const end = steps[steps.length - 1];
+    if (end.wallRelative?.wallId !== 'm') broke(b, 'L8', `${def.id} på ${end.wallRelative?.wallId ?? 'ingen vägg'}`);
+  }
+  assert.equal(b.L8?.length ?? 0, 0, report(b, 'L8'));
+});
