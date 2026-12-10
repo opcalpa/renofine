@@ -128,6 +128,17 @@ Kvar från granskningen, inte gjort: verktygsradens etiketter klipps nertill (fa
 vardagsrummet, 3D-radens tomma kulörcirkel saknar förklaring, startsidan på engelska trots svensk webbläsare.
 Väntar på Carls prov på localhost:5002, sedan push.
 
+### Beslut linjalen 2026-12-10 (omdömesmodellen), väntar på Carls ja
+Ordning: (1) två markerade saker visar det fria måttet mellan dem, i plan, väggvy och 3D, och siffran går att skriva
+(den senast markerade flyttas genom placeringsregeln). En ren funktion bredvid `editor/objects/objectGaps.ts`, som
+redan räknar en saks avstånd bakåt, åt sidorna och i höjd och har flytten som sätter dem (`moveForGap`, `bottomForGap`).
+(2) Mät (T) i 3D, med samma fästpunkter som planens Mät (ändar, mitt, hörn) tagna ur sakernas lådor och väggarnas
+sidor, ⌘ fritt; i dag hoppar verktyget till Ritning. (3) ⌥ och peka byggs INTE nu: det blir en tredje väg till samma
+siffra och ingen hittar den utan att få den berättad. Tas upp igen bara om Carl saknar den efter (1) och (2).
+Skäl: (1) är det Carl själv bad om ("mått visas mer automatiskt när jag markerar flera objekt"), kräver inget nytt
+verktyg och följer regeln Ett mått som syns går att dra och skriva. Antagande, inte uppmätt: att (1) räcker för
+hyllplanen; mäts genom att Carl gör det i sin möbel utan att fråga.
+
 ---
 id: one-truth-step3-2026-12-09
 status: doing
