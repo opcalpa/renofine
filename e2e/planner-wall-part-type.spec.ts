@@ -5,7 +5,7 @@
  * piece becomes its own wall and the rest keeps its thickness.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
+import { openDemoPlanner } from './lib/demoPlanner';
 
 type W = { id: string; type: string; thicknessMM?: number };
 const walls = (page: Page) => page.evaluate(() => (window.__rfEditorDebug!.getShapes() as unknown as W[]).filter((s) => s.type === 'wall').map((w) => ({ id: w.id, t: w.thicknessMM ?? 150 })));
@@ -27,7 +27,6 @@ test('Väggtyp på en vägg mot tre rum frågar vilken bit: bara köket blir lä
   const id = await selectLongWall(page);
   const before = await walls(page);
   const thick = before.find((w) => w.id === id)!.t;
-  await openSelectionMore(page);
   await page.getByTestId('wall-preset').click();
   await page.getByRole('menuitem', { name: /Lättvägg/ }).click();
   const parts = page.getByTestId('wall-type-parts');

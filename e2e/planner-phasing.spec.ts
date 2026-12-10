@@ -5,7 +5,7 @@
  * drawn while it is on is new; the whole thing undoes in one step.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner, openLegend, openSelectionMore } from './lib/demoPlanner';
+import { openDemoPlanner, openLegend } from './lib/demoPlanner';
 
 const SHOTS = process.env.PHASE_SHOTS; // folder for the before/after pictures
 
@@ -185,17 +185,16 @@ test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, be
   await page.keyboard.press('Escape');
   const second = await toPage(page, c.x + 150, c.y - 150);
   await page.mouse.click(second.x, second.y);
-  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-new').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'new', 'existing']);
   await expect(page.getByTestId('toolbar-phase-new')).toHaveAttribute('aria-pressed', 'true');
-  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-demolish').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'demolish', 'existing']);
-  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-demolish').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'existing', 'existing']);
-  await openSelectionMore(page);
+  // The note about Visa överst lies over the row's place for a moment: wait it out, as a person would.
+  await page.mouse.move(5, 5);
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10000 });
   await page.getByTestId('toolbar-phase-new').click();
   await page.keyboard.press('Escape');
   await canvasShot(page, 'C-5-fasning-efter.png');
@@ -266,7 +265,6 @@ test('fasning på en del av en lång vägg: högerklick river bara kökets bit, 
   // The wall's bar asks which piece: Nytt → only the bathroom's.
   const bathTop = await toPage(page, c.x - 200, c.y - 150);
   await page.mouse.click(bathTop.x, bathTop.y);
-  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-new').click();
   const parts = page.getByTestId('toolbar-phase-new-parts');
   await expect(parts).toContainText('Bara biten mot Badrum (väggen delas)');

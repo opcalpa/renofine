@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
+import { openDemoPlanner } from './lib/demoPlanner';
 
 /**
  * The DIY object grows up: a custom box gets width, depth, height, a floor
@@ -98,7 +98,6 @@ test('custom object: B×D×H, floor elevation and colour from the selection row,
 
   // Defaults the fields show: the catalog board, 600 × 300 × 19, lying on the floor (Carl 8 dec).
   await expect(page.getByTestId('object-width')).toHaveValue('600');
-  await openSelectionMore(page);
   await expect(page.getByTestId('object-height')).toHaveValue('19');
   await expect(page.getByTestId('object-elevation')).toHaveValue('0');
 
@@ -109,15 +108,12 @@ test('custom object: B×D×H, floor elevation and colour from the selection row,
   await setField(page, 'object-depth', '900');
   await expectOneUndoStep(page, id, (f) => f.d, 300, 900);
 
-  await openSelectionMore(page);
   await setField(page, 'object-height', '820');
   await expectOneUndoStep(page, id, (f) => f.h, 19, 820);
 
-  await openSelectionMore(page);
   await setField(page, 'object-elevation', '150');
   await expectOneUndoStep(page, id, (f) => f.bottom, 0, 150);
 
-  await openSelectionMore(page);
   await page.getByTestId('object-color').click();
   await page.getByTestId('object-color-terrakotta').click();
   await expectOneUndoStep(page, id, (f) => f.color, 'transparent', '#c4704f');
@@ -125,7 +121,6 @@ test('custom object: B×D×H, floor elevation and colour from the selection row,
   // The row reflects the stored object; the swatch shows the colour.
   await expect(page.getByTestId('object-width')).toHaveValue('2400');
   await expect(page.getByTestId('object-depth')).toHaveValue('900');
-  await openSelectionMore(page);
   await expect(page.getByTestId('object-height')).toHaveValue('820');
   await expect(page.getByTestId('object-elevation')).toHaveValue('150');
   await expect(page.getByTestId('object-color-chip')).toBeVisible();
@@ -191,7 +186,6 @@ test('Rita eget objekt: six clicks make an L-shaped object with a 6-point footpr
   expect(await page.evaluate(() => (window.__rfEditorDebug as unknown as { getTool: () => string }).getTool())).toBe(
     'select'
   );
-  await openSelectionMore(page);
   await expect(page.getByTestId('object-height')).toHaveValue('18');
 
   // The whole drawing is ONE undo step.

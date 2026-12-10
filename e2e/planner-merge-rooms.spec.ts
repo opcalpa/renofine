@@ -3,7 +3,7 @@
  * click; the button says whether a wall goes; one Ångra makes them two again.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner, openSelectionMore, answerNaming } from './lib/demoPlanner';
+import { openDemoPlanner, answerNaming } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
 
@@ -89,7 +89,6 @@ test('en vägg som görs till skiljevägg (duschvägg) delar inte rummet: två r
   // Selecting asks the second room's name; answered first, or its field takes the focus from ⋯.
   await page.waitForTimeout(600);
   await answerNaming(page);
-  await openSelectionMore(page);
   await page.getByTestId('wall-preset').click();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/wall-type-menu.png` });
   await page.getByTestId('wall-type-partition').click();

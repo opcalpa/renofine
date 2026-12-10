@@ -95,7 +95,8 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     {
       id: 'showOnly',
       group: 'change',
-      notIn: { plan: ONLY_3D, elevation: ONLY_3D },
+      // From the plan it opens 3D with only them (Bygg vidare på bara de här); the wall view has no such filter.
+      notIn: { elevation: ONLY_3D },
     },
     { id: 'group', group: 'change' },
     arrange,

@@ -39,6 +39,8 @@ import {
   Trash2,
   Baseline,
   EyeOff,
+  FlipVertical2,
+  MoveHorizontal,
 } from 'lucide-react';
 import { useSkirtingWords } from '../../details/SkirtingRow';
 import type { RoomSkirting } from '../geometry/roomSurfaces';
@@ -80,6 +82,7 @@ import { openingGhost } from '../../3d/utils/openingGhost';
 import { planWalls } from '../../3d/utils/openingFace';
 import { useLookCloser } from '../../3d/controls/lookCloser';
 import { hideSelection, isHideable } from '../layers';
+import { straightRun } from '../geometry/wallRun';
 import { foldOf, menuKindOf, menuOf, type MenuFold, type MenuGroup, type MenuRowId, type MenuView } from './menuSpec';
 import { editTogether, openDetailsFor } from '../../details/openDetails';
 
@@ -216,6 +219,7 @@ export function MenuRows(ctx: MenuContext) {
   );
   const wallChoices = useMemo(() => wallMergeChoices(selected), [selected]);
   const chain = useMemo(() => chainOf(selected, shapes, planId), [selected, shapes, planId]);
+  const wallRun = useMemo(() => (singleWall ? straightRun(singleWall, shapes) : []), [singleWall, shapes]);
   const similar = useMemo(() => {
     if (!single || single.type === 'room') return null;
     const inPlan = similarShapeIds(single, shapes, planId, 'plan');
@@ -533,8 +537,14 @@ export function MenuRows(ctx: MenuContext) {
       return (
         <Sub icon={ListChecks} label={t('contextMenu.selectMenu', 'Markera')} testId={tid(view, 'sub-select')}>
           {singleWall && !chain && <ChainMissing />}
+          {wallRun.length > 1 && (
+            <button className={MENU_ITEM_CLASS} data-testid={view === 'plan' ? 'select-wall-run' : '3d-select-wall-run'} onClick={run(() => store().setSelectedShapeIds(wallRun))}>
+              <MoveHorizontal className="h-4 w-4" />
+              {t('floormap.selection.wallRunMore', 'Markera hela väggen ({{n}} delar)', { n: wallRun.length })}
+            </button>
+          )}
           {chain && (
-            <button className={MENU_ITEM_CLASS} data-testid={tid(view, 'select-wall-chain')} onClick={run(() => selectChain(chain))}>
+            <button className={MENU_ITEM_CLASS} data-testid={view === 'plan' ? 'select-wall-chain' : '3d-select-wall-chain'} onClick={run(() => selectChain(chain))}>
               <Spline className="h-4 w-4" />
               {chainLabel(chain, t)}
             </button>
@@ -656,20 +666,30 @@ export function MenuRows(ctx: MenuContext) {
       ),
     mirror: () =>
       selected.some((s) => s.type !== 'opening' && s.type !== 'wall' && s.type !== 'room' && !s.locked) && (
-        <button
-          className={MENU_ITEM_CLASS}
-          data-testid={tid(view, 'menu-mirror')}
-          onClick={run(() => execute('selection.mirror', { ids, direction: 'horizontal' }))}
-        >
-          <FlipHorizontal2 className="h-4 w-4" />
-          {t('contextMenu.mirror', 'Spegla')}
-        </button>
+        <>
+          <button
+            className={MENU_ITEM_CLASS}
+            data-testid={tid(view, 'menu-mirror')}
+            onClick={run(() => execute('selection.mirror', { ids, direction: 'horizontal' }))}
+          >
+            <FlipHorizontal2 className="h-4 w-4" />
+            {t('floormap.selection.mirrorH', 'Spegla horisontellt')}
+          </button>
+          <button
+            className={MENU_ITEM_CLASS}
+            data-testid={tid(view, 'menu-mirror-v')}
+            onClick={run(() => execute('selection.mirror', { ids, direction: 'vertical' }))}
+          >
+            <FlipVertical2 className="h-4 w-4" />
+            {t('floormap.selection.mirrorV', 'Spegla vertikalt')}
+          </button>
+        </>
       ),
     hide: () =>
       selected.some(isHideable) && (
         <button
           className={MENU_ITEM_CLASS}
-          data-testid={tid(view, 'menu-hide')}
+          data-testid={view === 'plan' ? 'selection-hide' : '3d-menu-hide'}
           onClick={run(() => {
             if (ids.some((id) => !store().selectedShapeIds.includes(id))) store().setSelectedShapeIds(ids);
             hideSelection();

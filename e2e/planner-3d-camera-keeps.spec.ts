@@ -4,7 +4,7 @@
  * möbelvy (a filter on the same 3D) never moves it.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 test.use({ locale: 'sv-SE' });
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
@@ -102,7 +102,7 @@ test('3D öppnar vid rummet som är markerat i planen, kommer tillbaka dit det s
   const box = await page.evaluate(() =>
     (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: Record<string, unknown> }[]).find((s) => s.metadata?.unifiedObjectId === 'custom_box')!.id);
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), box);
-  await page.getByTestId('selection-more').click();
+  await openSelectionMore(page, 'build');
   await page.getByTestId('show-only').click();
   await expect(page.getByTestId('isolation-bar')).toBeVisible({ timeout: 60000 });
   await expect.poll(() => camera(page).then((k) => k?.at ?? null), { timeout: 30000 }).not.toBeNull();

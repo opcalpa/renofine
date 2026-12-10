@@ -35,7 +35,7 @@ test('Lager: dölj markerade, dölj en grupp, visa allt', async ({ page }) => {
 
   // Two selected, ⌘⇧H: hidden, not drawn, not in select-all, still in the plan.
   await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids.slice(0, 2));
-  await openSelectionMore(page);
+  await openSelectionMore(page, 'more');
   await expect(page.getByTestId('selection-hide')).toBeVisible();
   await page.keyboard.press('ControlOrMeta+Shift+h');
   await expect.poll(hiddenIds).toEqual(expect.arrayContaining(ids.slice(0, 2)));

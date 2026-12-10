@@ -324,7 +324,7 @@ test.describe('Floor planner v2', () => {
     await page.keyboard.press('v');
     await page.mouse.click(box.x + 400, box.y + 350);
     await expect(page.getByTestId('selection-toolbar')).toBeVisible();
-    await openSelectionMore(page);
+    await openSelectionMore(page, 'more');
     await page.getByTestId('selection-more-menu').getByText('Rotera 90°').click();
 
     const wall = await page.evaluate(() => {
@@ -1286,6 +1286,8 @@ test.describe('Floor planner v2', () => {
     await page.mouse.click(box.x + 350, box.y + 300, { button: 'right' });
     await expect(menu).toBeVisible();
     await expect(menu.getByTestId('menu-remove')).toHaveText(/^Ta bort/);
+    // A wall's Rotera is under Mer › (fakta i raden, verb i menyn, 10 dec).
+    await menu.getByTestId('context-fold-more').click();
     await expect(menu.getByText('Rotera 90°')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
@@ -1490,7 +1492,7 @@ test.describe('Floor planner v2', () => {
       dbg.select([run[1]]);
       return run;
     });
-    await openSelectionMore(page);
+    await openSelectionMore(page, 'select');
     await page.getByTestId('select-wall-run').click();
     const selection = await page.evaluate(() => window.__rfEditorDebug!.getSelection());
     expect([...selection].sort()).toEqual([...ids].sort());

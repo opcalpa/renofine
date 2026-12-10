@@ -3,7 +3,7 @@
  * alone, the wall it hangs on is only a line on the floor; the shelf keeps its height on it.
  */
 import { test, expect } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 test.use({ locale: 'sv-SE' });
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
@@ -44,7 +44,7 @@ test('möbelvyn: hyllan på väggen syns ensam, väggen är bara en linje på go
   expect(onWall).toBe(true);
 
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), id);
-  await page.getByTestId('selection-more').click();
+  await openSelectionMore(page, 'build');
   await page.getByTestId('show-only').click();
   await expect(page.getByTestId('isolation-bar')).toBeVisible({ timeout: 60000 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

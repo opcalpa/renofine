@@ -4,7 +4,7 @@
  * in the wall view; it stays inside the unit, and the wall view draws it there.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
+import { openDemoPlanner } from './lib/demoPlanner';
 
 type Shape = { id: string; type: string; metadata?: { unifiedObjectId?: string; host?: { id?: string } }; wallRelative?: { elevationBottom: number; height: number } };
 const U = 0.1;
@@ -38,7 +38,7 @@ test('ugnen i högskåpet: skriv 450 i verktygsraden, den sitter 450 från golve
 
   await page.keyboard.press('Escape');
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), unit.id);
-  await openSelectionMore(page);
+  // The height is a fact: it stands in the row (fakta i raden, verb i menyn, 10 dec).
   const field = page.getByTestId('selection-builtin-height');
   await expect(field).toHaveValue('800');
   await expect(page.getByText('Ugnen sitter')).toBeVisible();

@@ -140,12 +140,19 @@ export function shapeIds(page: Page, type: string): Promise<string[]> {
   );
 }
 
-/** The selection row's ⋯ (avskalningen 31 okt): opened before what is used now and then (Väggtyp, Spegla, Dölj, Höjd). */
-export async function openSelectionMore(page: Page): Promise<void> {
+/**
+ * The selection row's ⋯, which is the right-click menu (fakta i raden, verb i menyn, 10 dec). `fold` opens a level
+ * under it first: Mer, Bygg och ordna, Sätt in, or Markera.
+ */
+export async function openSelectionMore(page: Page, fold?: 'more' | 'build' | 'insert' | 'select'): Promise<void> {
   const menu = page.getByTestId('selection-more-menu');
-  if (await menu.isVisible()) return;
-  await page.getByTestId('selection-toolbar').getByTestId('selection-more').click();
-  await expect(menu).toBeVisible();
+  if (!(await menu.isVisible())) {
+    await page.getByTestId('selection-toolbar').getByTestId('selection-more').click();
+    await expect(menu).toBeVisible();
+  }
+  if (!fold) return;
+  const opener = menu.getByTestId(fold === 'select' ? 'context-sub-select' : `context-fold-${fold}`);
+  if ((await opener.getAttribute('aria-expanded')) !== 'true') await opener.click();
 }
 
 /** The rooms' "Namnge rummet" questions, answered with Behåll until none is left (they can come late and take the focus). */

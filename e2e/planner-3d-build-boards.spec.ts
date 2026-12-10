@@ -4,7 +4,7 @@
  * One board over another is never pushed off it.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 test.use({ locale: 'sv-SE' });
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
@@ -272,7 +272,7 @@ test('Möbelvyn: bara skivorna syns i 3D, en kopia går med i möbeln, Esc visar
 
   // From the plan's ⋯: "Bygg vidare på bara de här" opens 3D with only them.
   await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), boards);
-  await page.getByTestId('selection-more').click();
+  await openSelectionMore(page, 'build');
   await expect(page.getByTestId('show-only')).toContainText('Bygg vidare på bara de här');
   await page.getByTestId('show-only').click();
   await expect(page.getByTestId('isolation-bar')).toBeVisible({ timeout: 60000 });

@@ -42,7 +42,7 @@ test('Ta bort allt: Delete efter Cmd+A frågar om det dolda och underlaget, töm
 
   // Hide the cabinet the way a person does: select it, ⌘⇧H.
   await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), ids.cabinet);
-  await openSelectionMore(page);
+  await openSelectionMore(page, 'more');
   await expect(page.getByTestId('selection-hide')).toBeVisible();
   await page.keyboard.press('ControlOrMeta+Shift+h');
   await expect.poll(async () => (await shapes(page)).find((s) => s.id === ids.cabinet)?.hidden).toBe(true);
