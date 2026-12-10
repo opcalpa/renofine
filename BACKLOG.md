@@ -94,14 +94,52 @@ Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.m
 - **Plan B:** ta openDetailsFor och fönsterbredden, resten blir egna kort.
 
 ---
+id: carl-feedback-2026-12-10
+status: doing
+priority: P2
+tags: [floorplanner, feedback, pelare-basal, pelare-visuell]
+created: 2026-12-10
+updated: 2026-12-10
+owner: renofine-64 [4c7c2f]
+claimed: 2026-12-10 11:40
+---
+## Carls prov 10 dec: punkterna efter steg 3
+Rör: 3d/scene/WallTopGrips3D.tsx, editor/geometry/openingResize.ts, editor/menu/MenuRows.tsx, 3d/scene/ObjectGrips3D.tsx,
+3d/scene/ObjectSelection3D.tsx, 3d/scene/ObjectMesh.tsx, 3d/utils/electricalForms.ts, 3d/utils/sceneObjects.ts,
+3d/hooks/useObjectDrag.ts, editor/objects/settleMove.ts, tests/unit/placementLaws.test.ts
+
+| Punkt | Läge |
+|---|---|
+| Dubbelklick två gånger stänger panelen? | Nej i koden: varje dubbelklick öppnar Detaljer; stängs med × eller Esc. Svar till Carl |
+| Diskhon i 3D | Har form (ho, kant, kran) sedan 8 dec när den sitter i en bänkskiva; nu även på skåp utan skiva |
+| Byt mot… med fritext | Byggt: sökrad i listan, söker bland alla typer saken kan bli, Enter väljer första |
+| Väggens längd lika från båda sidor i 3D | Fel, rättat: 3D läste alltid första sidan; nu sidan man klickade från |
+| Döp om egen möbel i 3D | Byggt: klick på namnet över saken |
+| Strömbrytare och uttag i 3D | Byggt: platta, runda skålar med stifthål, rund knapp |
+| Fönstrets avstånd genom rummets väggar | Fel, rättat i plan och 3D: avståndet stannar vid en vägg som möter sidan (T) |
+| Linjal och mått mellan saker | Förslag på canvasen (artboard Linjal), väntar på Carls ja och omdömesmodellens val |
+| Sak på väggen följer inte hörnet (alla fria objekt) | Fel, rättat: upphängda saker går genom placeringsregeln i 3D; lag L7 (aldrig i en öppning, hoppar över) och L8 (runt hörnet) för alla sorter |
+
+### Läge 2026-12-10 eftermiddag
+Allt ovan committat lokalt (dd5ffaaa, 94a5a3b6, db24d2f3), inte pushat; golden 51/51, enhetstester 1378/1378, 3D-e2e grönt
+utom planner-3d-insert-opening (rött redan före, kortet för röda e2e). Blind granskning gjord: alla tre önskemålen
+lyckades; rättat samma dag: menyn vänder uppåt, Enter-raden markerad, namnet ser skrivbart ut, väggtypen visar mm.
+Kvar från granskningen, inte gjort: verktygsradens etiketter klipps nertill (fanns före), raden täcker möbler i
+vardagsrummet, 3D-radens tomma kulörcirkel saknar förklaring, startsidan på engelska trots svensk webbläsare.
+Väntar på Carls prov på localhost:5002, sedan push.
+
+---
 id: one-truth-step3-2026-12-09
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, refactor, en-sanning, pelare-basal]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
+owner: renofine-64 [4c7c2f]
+claimed: 2026-12-10 09:28
 ---
 ## En sanning per sak, steg 3: raden vid klicket läser menySpec
+Rör: editor/menu/*, editor/FloatingSelectionToolbar.tsx, editor/state/uiStore.ts, 3d/scene/SelectionRow3D.tsx, 3d/scene/WallFaceRow3D.tsx, elevation/ElevationObjectRow.tsx, RoomElevationView.tsx (rad + meny), i18n
 
 Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
 
@@ -123,6 +161,12 @@ ur undermenyerna, per sort, tom från början, aldrig Radera. Väntar på Carls 
 Domen 10 dec (omdömesmodellen, Carl: kör): ordlistan och "fakta i raden, verb i menyn" är regler
 (`docs/planerarens-regler.md`, CLAUDE.md "Ord och disposition", ui-proffs). Planerarens meny säger Ta bort, inte
 Radera (går att ångra). Version 2 på canvasen rättad. Bygget av version 2 väntar på Carls ja på canvasen.
+Byggt 10 dec (Carl: ja kör), lokalt, inte pushat: 3a 1f5b0cfa (nivåer Sätt in › Bygg och ordna › Mer ›, Senast högst
+två per sort, Spegla och Dölj i menyn), 3b 48752fbb (planens ⋯ = högerklicksmenyn; väggtyp, fas, höjd, kulör i raden),
+3c 28071034 (3D-väggen Ta bort + ⋯, väggvyns rad ⋯, högst åtta rader per nivå som spärrtest). Kvar: Carls prov på
+localhost:5002, sedan golden + push. Inte gjort: rummets ⋯ är kvar för sig (golvets form saknar menyrader), måtten
+står inte i 3D-objektets rad, Utseende och Fas står kvar i menyn (regeln Vyn är en vinkel: Utseende först). Fynd:
+fasens notis "Visa överst" lägger sig över raden när raden står högt, och står kvar så länge musen är på den.
 
 ---
 id: one-truth-step4-2026-12-09
