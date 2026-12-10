@@ -76,6 +76,7 @@ test('3D: Öppning → Dörr i raden, dörren syns på väggen med avstånden, e
   // The wall's menu: a window where it was right-clicked.
   const q = await page.evaluate(({ x, z }) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(x, 1400, z), { x: c.x / 0.1 + 1500, z: (c.y - 200) / 0.1 + 70 });
   await page.mouse.click(canvas.x + q.x, canvas.y + q.y, { button: 'right' });
+  await page.getByTestId('3d-fold-insert').click();
   await page.getByTestId('3d-wall-insert-window').click();
   await expect.poll(async () => (await openings()).filter((o) => o.openingKind === 'window').length).toBe(1);
   await expect(page.getByTestId('3d-opening-row')).toContainText('Fönster');

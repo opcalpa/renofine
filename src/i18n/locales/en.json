@@ -29,6 +29,9 @@
     "invoiceBodyGuest": "Sign in with the address the email came to and the invoice opens."
   },
   "contextMenu": {
+    "foldInsert": "Insert",
+    "recent": "Recent",
+    "mirror": "Mirror",
     "roundCorner": "Round the corner: a bend instead of a sharp corner",
     "roundCornerChange": "Change the rounded corner ({{mm}} mm)",
     "selection": "Selection",

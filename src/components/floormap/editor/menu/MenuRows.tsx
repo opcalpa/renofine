@@ -38,6 +38,7 @@ import {
   Spline,
   Trash2,
   Baseline,
+  EyeOff,
 } from 'lucide-react';
 import { useSkirtingWords } from '../../details/SkirtingRow';
 import type { RoomSkirting } from '../geometry/roomSurfaces';
@@ -78,7 +79,8 @@ import { isolateOffer, showOnly, showOnlyLabel } from '../../3d/isolate';
 import { openingGhost } from '../../3d/utils/openingGhost';
 import { planWalls } from '../../3d/utils/openingFace';
 import { useLookCloser } from '../../3d/controls/lookCloser';
-import { FOLD_OF, menuKindOf, menuOf, type MenuFold, type MenuGroup, type MenuRowId, type MenuView } from './menuSpec';
+import { hideSelection, isHideable } from '../layers';
+import { foldOf, menuKindOf, menuOf, type MenuFold, type MenuGroup, type MenuRowId, type MenuView } from './menuSpec';
 import { editTogether, openDetailsFor } from '../../details/openDetails';
 
 export const MENU_ITEM_CLASS =
@@ -158,6 +160,8 @@ export function MenuRows(ctx: MenuContext) {
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
+  const recent = useEditorUiStore((s) => s.recentMenuRows);
+  const rememberMenuRow = useEditorUiStore((s) => s.rememberMenuRow);
   const [swapOpen, setSwapOpen] = useState(false);
 
   const kind = menuKindOf(selected, (s) => !!getObjectDef(s as FloorMapShape));
@@ -650,6 +654,32 @@ export function MenuRows(ctx: MenuContext) {
           <PhaseMenuItems shapes={selected} part={wallPart} itemClass={MENU_ITEM_CLASS} onDone={onClose} />
         </Sub>
       ),
+    mirror: () =>
+      selected.some((s) => s.type !== 'opening' && s.type !== 'wall' && s.type !== 'room' && !s.locked) && (
+        <button
+          className={MENU_ITEM_CLASS}
+          data-testid={tid(view, 'menu-mirror')}
+          onClick={run(() => execute('selection.mirror', { ids, direction: 'horizontal' }))}
+        >
+          <FlipHorizontal2 className="h-4 w-4" />
+          {t('contextMenu.mirror', 'Spegla')}
+        </button>
+      ),
+    hide: () =>
+      selected.some(isHideable) && (
+        <button
+          className={MENU_ITEM_CLASS}
+          data-testid={tid(view, 'menu-hide')}
+          onClick={run(() => {
+            if (ids.some((id) => !store().selectedShapeIds.includes(id))) store().setSelectedShapeIds(ids);
+            hideSelection();
+          })}
+        >
+          <EyeOff className="h-4 w-4" />
+          {t('floormap.selection.hideShort', 'Dölj på planen (räknas ändå i mängder)')}
+          <Shortcut>⌘⇧H</Shortcut>
+        </button>
+      ),
     duplicate: () => (
       <button className={MENU_ITEM_CLASS} data-testid={tid(view, 'duplicate')} onClick={run(() => execute('selection.duplicate', { ids }))}>
         <CopyPlus className="h-4 w-4" />
@@ -725,18 +755,39 @@ export function MenuRows(ctx: MenuContext) {
 
   // A thin line between groups. A row can still draw nothing (a button that does not apply), so lines that end up
   // side by side or at an end are hidden by the wrapper.
-  // The folded rows gather in their two folds, drawn after the open rows; Ta bort is last and stays in sight when the
-  // menu scrolls on a low screen.
+  // Fakta i raden, verb i menyn (dom 10 dec): the seldom rows lie in a fold (Sätt in where its rows would stand,
+  // Bygg och ordna and Mer after the open rows); Senast lifts the two last used out of their folds to the top; Ta bort
+  // is last and stays in sight when the menu scrolls on a low screen.
+  const recentIds = (recent[kind] ?? []).filter((id): id is MenuRowId => menuOf(kind, view).some((r) => r.id === id) && !!foldOf(kind, id as MenuRowId));
+  // A click on a row in a fold (not on one that only opens a list under it) makes it the newest in Senast.
+  const remember = (id: MenuRowId) => (e: React.MouseEvent) => {
+    const button = (e.target as Element).closest('button');
+    // After the click has done its work: remembering moves the row to Senast, which would remount it mid-click.
+    if (button && !button.hasAttribute('aria-expanded')) window.setTimeout(() => rememberMenuRow(kind, id), 0);
+  };
   const out: React.ReactNode[] = [];
-  const folded: Record<MenuFold, React.ReactNode[]> = { build: [], more: [] };
+  const lifted: React.ReactNode[] = [];
+  const folded: Record<MenuFold, React.ReactNode[]> = { insert: [], build: [], more: [] };
+  let insertSlot = -1;
   let removeRow: React.ReactNode = null;
   let lastGroup: MenuGroup | null = null;
   for (const spec of menuOf(kind, view)) {
     const node = rows[spec.id]();
     if (node === null || node === false || node === undefined || (Array.isArray(node) && !node.length)) continue;
-    const fold = FOLD_OF[spec.id];
+    const fold = foldOf(kind, spec.id);
     if (fold) {
-      folded[fold].push(<React.Fragment key={spec.id}>{node}</React.Fragment>);
+      const kept = (
+        <div key={spec.id} className="contents" onClickCapture={remember(spec.id)}>
+          {node}
+        </div>
+      );
+      if (recentIds.includes(spec.id)) lifted[recentIds.indexOf(spec.id)] = kept;
+      else folded[fold].push(kept);
+      if (fold === 'insert' && insertSlot < 0) {
+        if (lastGroup && lastGroup !== spec.group) out.push(<div key={`line-${spec.id}`} className="menu-line my-1 h-px bg-gray-100" />);
+        insertSlot = out.length;
+        lastGroup = spec.group;
+      }
       continue;
     }
     if (spec.group === 'remove') {
@@ -747,6 +798,23 @@ export function MenuRows(ctx: MenuContext) {
     out.push(<React.Fragment key={spec.id}>{node}</React.Fragment>);
     lastGroup = spec.group;
   }
+  if (insertSlot >= 0 && folded.insert.length)
+    out.splice(
+      insertSlot,
+      0,
+      <Fold key="fold-insert" icon={DoorOpen} label={t('contextMenu.foldInsert', 'Sätt in')} testId={tid(view, 'fold-insert')}>
+        {folded.insert}
+      </Fold>,
+    );
+  const shownLifted = lifted.filter(Boolean);
+  if (shownLifted.length)
+    out.unshift(
+      <p key="recent-label" className="px-2 pb-0.5 pt-1 text-[11px] text-gray-500" data-testid={tid(view, 'menu-recent')}>
+        {t('contextMenu.recent', 'Senast')}
+      </p>,
+      ...shownLifted,
+      <div key="line-recent" className="menu-line my-1 h-px bg-gray-100" />,
+    );
   if (folded.build.length || folded.more.length) out.push(<div key="line-folds" className="menu-line line-folds my-1 h-px bg-gray-100" />);
   if (folded.build.length)
     out.push(

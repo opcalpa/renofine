@@ -32,6 +32,8 @@ test('högerklick på en vägg sätter in ett fönster, och Byt mot gör det til
   });
   const at = await wallMiddle(page, wall);
   await page.mouse.click(at.x, at.y, { button: 'right' });
+  // Sätt in › folds out on a click (fakta i raden, verb i menyn, 10 dec).
+  await page.getByTestId('context-fold-insert').click();
   await page.getByTestId('context-insert-window').click();
   const window_ = await page.evaluate((wall) => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'opening' && s.parentWallId === wall)?.id ?? null, wall);
   expect(window_).toBeTruthy();

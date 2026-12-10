@@ -50,6 +50,8 @@ test('fyll till väggen: raden fylls åt båda hållen, passbiten sägs, ett Ån
   // Its menu: Fyll till väggen, with how many it will add.
   const on = await toPage(c.x, c.y + 165);
   await page.mouse.click(on.x, on.y, { button: 'right' });
+  // Under Bygg och ordna › (fakta i raden, verb i menyn, 10 dec).
+  await page.getByTestId('editor-context-menu').getByTestId('context-fold-build').click();
   const row = page.getByTestId('editor-context-menu').getByTestId('fill-to-wall');
   await expect(row).toContainText(/Fyll till väggen \(\d+ skåp\)/);
   const promised = Number((await row.textContent())!.match(/\((\d+) skåp\)/)![1]);

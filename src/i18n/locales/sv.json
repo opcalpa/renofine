@@ -29,6 +29,9 @@
     "invoiceBodyGuest": "Logga in med adressen mejlet kom till, så öppnas fakturan."
   },
   "contextMenu": {
+    "foldInsert": "Sätt in",
+    "recent": "Senast",
+    "mirror": "Spegla",
     "roundCorner": "Runda hörnet: en böj i stället för ett skarpt hörn",
     "roundCornerChange": "Ändra det rundade hörnet ({{mm}} mm)",
     "selection": "Markering",

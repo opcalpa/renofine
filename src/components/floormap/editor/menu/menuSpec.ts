@@ -42,6 +42,8 @@ export type MenuRowId =
   | 'roomPapers'
   | 'phase'
   | 'duplicate'
+  | 'mirror'
+  | 'hide'
   | 'copy'
   | 'saveTemplate'
   | 'rescale'
@@ -75,6 +77,9 @@ const order: MenuRowSpec = {
 };
 const remove: MenuRowSpec = { id: 'delete', group: 'remove' };
 const rotate: MenuRowSpec = { id: 'rotate', group: 'change' };
+const HIDE_PLAN = 'hides the thing on the sheet; the wall view and 3D show the room as it stands';
+const mirror: MenuRowSpec = { id: 'mirror', group: 'change' };
+const hide: MenuRowSpec = { id: 'hide', group: 'copy', notIn: { elevation: HIDE_PLAN, '3d': HIDE_PLAN } };
 const arrange: MenuRowSpec = { id: 'arrange', group: 'change' };
 
 const MENU: Record<MenuKind, MenuRowSpec[]> = {
@@ -94,15 +99,17 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     },
     { id: 'group', group: 'change' },
     arrange,
+    mirror,
     select,
     phase,
     duplicate,
     copy,
     saveTemplate,
+    hide,
     order,
     remove,
   ],
-  opening: [details, { id: 'flip', group: 'change' }, { id: 'swap', group: 'change' }, select, phase, duplicate, copy, remove],
+  opening: [details, { id: 'flip', group: 'change' }, { id: 'swap', group: 'change' }, select, phase, duplicate, copy, hide, remove],
   wall: [
     appearance,
     { id: 'insertDoor', group: 'place' },
@@ -133,6 +140,7 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     duplicate,
     copy,
     saveTemplate,
+    hide,
     {
       id: 'rescale',
       group: 'order',
@@ -170,23 +178,40 @@ export const KIND_NOT_IN: Partial<Record<MenuKind, Partial<Record<MenuView, stri
 };
 
 /**
- * Two folds, the same in every menu (dom 6 dec): what builds and arranges, and the rest that is seldom used. They fold
- * out on a click, as Markera does, so the menu fits on a screen 720 px high and Ta bort stays in sight. What one does
- * with this thing most often stays open.
+ * Fakta i raden, verb i menyn (dom 10 dec, Carl: kör): at most eight rows at the first level; what is seldom used lies
+ * one level down, under a row with › that opens on a click. A fold whose rows all turn out not to apply hides itself.
+ * The folds are the same words in every menu; which rows go in them depends on the sort of thing, because what is
+ * seldom done with a wall (rotate it) is often done with a cabinet.
  */
-export type MenuFold = 'build' | 'more';
-export const FOLD_OF: Partial<Record<MenuRowId, MenuFold>> = {
+export type MenuFold = 'insert' | 'build' | 'more';
+export const FOLD_ORDER: MenuFold[] = ['insert', 'build', 'more'];
+
+const FOLD_DEFAULT: Partial<Record<MenuRowId, MenuFold>> = {
   boardStand: 'build',
   shelfBetween: 'build',
   tidyUp: 'build',
   showOnly: 'build',
   group: 'build',
   arrange: 'build',
+  fillToWall: 'build',
+  mirror: 'more',
   copy: 'more',
   saveTemplate: 'more',
+  hide: 'more',
   order: 'more',
   rescale: 'more',
 };
+const FOLD_BY_KIND: Partial<Record<MenuKind, Partial<Record<MenuRowId, MenuFold | null>>>> = {
+  wall: { insertDoor: 'insert', insertWindow: 'insert', roomSkirting: 'more', rotate: 'more', roundCorner: 'more', duplicate: 'more' },
+  opening: { duplicate: 'more' },
+};
+
+/** The fold a row lies in for this sort of thing, or null when it stands at the first level. */
+export function foldOf(kind: MenuKind, id: MenuRowId): MenuFold | null {
+  const own = FOLD_BY_KIND[kind];
+  if (own && id in own) return own[id] ?? null;
+  return FOLD_DEFAULT[id] ?? null;
+}
 
 export function menuOf(kind: MenuKind, view: MenuView): MenuRowSpec[] {
   if (KIND_NOT_IN[kind]?.[view]) return [];

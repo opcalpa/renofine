@@ -102,6 +102,12 @@ interface EditorUiState {
    * painted. Read only while that wall alone is selected.
    */
   wallFace: { wallId: string; side: 'front' | 'back'; t: number } | null;
+  /**
+   * Senast (dom 10 dec): per sort of thing, the rows last used from the menu's folds, newest first, at most two. Kept
+   * in this browser between visits; empty for someone who has not used a fold yet.
+   */
+  recentMenuRows: Record<string, string[]>;
+  rememberMenuRow: (kind: string, id: string) => void;
   setWallFace: (f: { wallId: string; side: 'front' | 'back'; t: number } | null) => void;
   /** Wall whose details panel is open (dblclick on a wall). One details panel at a time. */
   wallDetailsId: string | null;
@@ -283,6 +289,22 @@ interface EditorUiState {
   setIsolatedGroupId: (id: string | null) => void;
 }
 
+const RECENT_MENU_KEY = 'rf-menu-recent';
+function readRecentMenuRows(): Record<string, string[]> {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(RECENT_MENU_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const out: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (Array.isArray(v)) out[k] = v.filter((x): x is string => typeof x === 'string').slice(0, 2);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   draftPoints: [],
   draftCursor: null,
@@ -305,6 +327,18 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   linkingCircuit: null,
   wallFace: null,
   setWallFace: (f) => set({ wallFace: f }),
+  recentMenuRows: readRecentMenuRows(),
+  rememberMenuRow: (kind, id) =>
+    set((s) => {
+      const list = [id, ...(s.recentMenuRows[kind] ?? []).filter((x) => x !== id)].slice(0, 2);
+      const recentMenuRows = { ...s.recentMenuRows, [kind]: list };
+      try {
+        localStorage.setItem(RECENT_MENU_KEY, JSON.stringify(recentMenuRows));
+      } catch {
+        // Private mode or a full store: Senast lasts this visit only.
+      }
+      return { recentMenuRows };
+    }),
   wallDetailsId: null,
   wallDetailsSide: null, wallDetailsRoomId: null,
   wallDetailsCorner: null,

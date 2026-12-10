@@ -117,6 +117,8 @@ test('ett slutet rum: rundat ytterhörn, golvet följer bågen', async ({ page }
   // The right-click menu offers it too, for the corner nearest the click.
   const nearEnd = await toPage(page, c.x + 150, c.y - 200);
   await page.mouse.click(nearEnd.x, nearEnd.y, { button: 'right' });
+  // A wall's corner is under Mer › (fakta i raden, verb i menyn, 10 dec); a room's stands at the first level.
+  await page.getByTestId('context-fold-more').click();
   await page.getByTestId('context-round-corner').click();
   await expect(page.getByTestId('wall-details-panel')).toBeVisible();
   await expect(page.getByTestId('wall-corner-end')).toHaveAttribute('aria-checked', 'true');
