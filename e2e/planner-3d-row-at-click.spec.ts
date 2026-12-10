@@ -101,6 +101,8 @@ test('3D: Rotera 90° i högerklicksmenyn lämnar soffan markerad, inte rummet (
   await page.mouse.click(box.x + on.x, box.y + on.y, { button: 'right' });
   const menu = page.getByTestId('3d-object-menu');
   await expect(menu).toBeVisible();
+  // Rotera stands in the object's row; in the menu it is under Mer › (fakta i raden, verb i menyn, 10 dec).
+  await menu.getByTestId('3d-fold-more').click();
   await menu.getByText('Rotera 90°').click();
   await expect(menu).toBeHidden();
   await page.waitForTimeout(400);

@@ -1,10 +1,10 @@
 /**
  * The row at the click in 3D (3D-ronden 8 dec, D1): a click on a thing shows what can be done with it, as in the plan,
- * so nobody has to know about the right-click. The thing's colour, turn, the board's stand, copy, delete, and ⋯ that
- * opens the same menu as a right-click. Hover shows, click picks, the row is the menu (dom 3 dec).
+ * so nobody has to know about the right-click. Facts in the row (colour, the board's stand), Rotera, Ta bort, and ⋯
+ * that opens the same menu as a right-click, where Duplicera is (fakta i raden, verb i menyn, 10 dec). Hover shows, click picks, the row is the menu (dom 3 dec).
  */
 import { useTranslation } from 'react-i18next';
-import { Copy, MoreHorizontal, RotateCw, Trash2 } from 'lucide-react';
+import { MoreHorizontal, RotateCw, Trash2 } from 'lucide-react';
 import { useFloorMapStore } from '../../store';
 import { execute } from '../../editor/core/commands';
 import { deleteWithUndo } from '../../editor/core/deleteWithUndo';
@@ -47,9 +47,6 @@ export function SelectionRow3D({ id, ids, canRotate, onMenu }: Props) {
         </button>
       )}
       {!ids && <BoardStandButton selected={[shape]} className="flex h-7 items-center gap-1 rounded px-1.5 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900" />}
-      <button className={BUTTON} data-testid="3d-row-duplicate" title={t('floormap.selection.duplicate', 'Duplicera (Cmd+D)')} onClick={() => execute('selection.duplicate', { ids: all })}>
-        <Copy className="h-4 w-4" />
-      </button>
       <button className={`${BUTTON} hover:bg-red-50 hover:text-red-600`} data-testid="3d-row-delete" title={t('floormap.selection.delete', 'Ta bort (Delete)')} onClick={() => deleteWithUndo(all)}>
         <Trash2 className="h-4 w-4" />
       </button>

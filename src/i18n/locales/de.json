@@ -1907,7 +1907,7 @@
       "imageLock": "Fixieren",
       "imageUnlockHint": "Entsperren, um das Bild zu verschieben und die Größe zu ändern",
       "imageLockHint": "Bild fixieren, damit du darauf zeichnen kannst, ohne es zu verschieben",
-      "deleteWall": "Aus der Zeichnung entfernen (Entf). Wand wird abgerissen: ⋯ → Abriss",
+      "deleteWall": "Aus der Zeichnung entfernen (Entf). Wand wird abgerissen: Abriss in der Leiste",
       "groupFurniture": "Zu einem Möbel machen (wird als eins bewegt und kopiert)",
       "ungroupFurniture": "Möbel in seine Teile zerlegen",
       "furnitureName": "Eigenes Möbel",

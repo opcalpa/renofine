@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GROUP_ORDER, KIND_NOT_IN, allRows, menuKindOf, menuOf, type MenuKind, type MenuView } from '@/components/floormap/editor/menu/menuSpec';
+import { GROUP_ORDER, KIND_NOT_IN, allRows, foldOf, menuKindOf, menuOf, type MenuKind, type MenuView } from '@/components/floormap/editor/menu/menuSpec';
 
 const VIEWS: MenuView[] = ['plan', 'elevation', '3d'];
 const KINDS: MenuKind[] = ['object', 'opening', 'wall', 'room', 'mixed'];
@@ -63,6 +63,25 @@ test('no view draws menu rows of its own: the three menus draw MenuRows', () => 
     assert.match(src, /<MenuRows\b/, file);
     for (const own of ["'selection.duplicate'", "'shape.delete'", 'splitWallByHand', 'PhaseMenuItems', 'similarShapeIds']) {
       assert.ok(!src.includes(own), `${file} draws ${own} itself`);
+    }
+  }
+});
+
+// Fakta i raden, verb i menyn (dom 10 dec): at most eight rows at a level, a fold (Sätt in ›, Bygg och ordna ›, Mer ›)
+// counted as one. Rows only offered for several selected (Slå ihop) never stand together with a single thing's rows.
+const SEVERAL_ONLY = new Set(['mergeRooms', 'mergeWalls', 'arrange']);
+test('a menu level holds at most eight rows, a fold counted as one', () => {
+  for (const kind of ['object', 'opening', 'wall'] as MenuKind[]) {
+    for (const view of VIEWS) {
+      const rows = menuOf(kind, view).filter((r) => !SEVERAL_ONLY.has(r.id));
+      const open = rows.filter((r) => foldOf(kind, r.id) === null);
+      const folds = new Set(rows.map((r) => foldOf(kind, r.id)).filter(Boolean));
+      const level = open.length + folds.size;
+      assert.ok(level <= 8, `${kind} in ${view}: ${level} rows at the first level (${open.map((r) => r.id).join(', ')} + ${[...folds].join(', ')})`);
+      for (const fold of folds) {
+        const inside = rows.filter((r) => foldOf(kind, r.id) === fold).length;
+        assert.ok(inside <= 8, `${kind} in ${view}: ${inside} rows under ${fold}`);
+      }
     }
   }
 });

@@ -2240,7 +2240,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           objectDetailsOpenId !== selectedObjectId && (() => {
             const obj = segmentObjects.find((o) => o.id === selectedObjectId && o.type !== 'text' && o.wallRelative);
             const stored = obj ? shapes.find((s) => s.id === obj.id) : undefined;
-            return stored ? <ElevationObjectRow shape={stored} disabled={viewOnly} onDelete={removeSelectedObject} /> : null;
+            return stored ? <ElevationObjectRow
+                shape={stored}
+                disabled={viewOnly}
+                onDelete={removeSelectedObject}
+                onMenu={(x, y) => setShowContextMenu({ x, y, objectId: stored.id })}
+              /> : null;
           })()}
 
         {/* v2: editing chip for the selected opening — width, flip, delete */}

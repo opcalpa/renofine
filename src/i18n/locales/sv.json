@@ -2657,7 +2657,7 @@
       "wallRunMore": "Markera hela väggen ({{n}} delar)",
       "hideShort": "Dölj på planen (räknas ändå i mängder)",
       "partitionShort": "Skiljevägg",
-      "deleteWall": "Ta bort från ritningen (Delete). Ska väggen rivas: ⋯ → Rivs",
+      "deleteWall": "Ta bort från ritningen (Delete). Ska väggen rivas: Rivs i raden",
       "groupFurniture": "Gör till en möbel (flyttas och kopieras som en)",
       "ungroupFurniture": "Dela upp möbeln i sina delar",
       "furnitureName": "Egen möbel",

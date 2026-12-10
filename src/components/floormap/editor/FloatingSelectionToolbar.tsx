@@ -248,7 +248,7 @@ export const FloatingSelectionToolbar = () => {
     </button>
   );
   const deleteBtn = (
-    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={kind === 'wall' ? t('floormap.selection.deleteWall', 'Ta bort från ritningen (Delete). Ska väggen rivas: ⋯ → Rivs') : t('floormap.selection.delete', 'Ta bort (Delete)')} data-testid="selection-delete" onClick={() => deleteWithUndo(ids)}>
+    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={kind === 'wall' ? t('floormap.selection.deleteWall', 'Ta bort från ritningen (Delete). Ska väggen rivas: Rivs i raden') : t('floormap.selection.delete', 'Ta bort (Delete)')} data-testid="selection-delete" onClick={() => deleteWithUndo(ids)}>
       <Trash2 className="h-4 w-4" />
     </button>
   );
@@ -395,7 +395,7 @@ export const FloatingSelectionToolbar = () => {
       {kind === 'wall' && (
         <>
           {singleWall && <WallLengthButton wall={selected[0]} room={wallRoom} />}
-          <WallTypeSelect walls={selected} />
+          <WallTypeSelect walls={selected} inRow />
           {!(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
           {phased && <PhaseToggles shapes={selected} />}
           {selected.length === 2 && <MergeWallsAction walls={selected} />}

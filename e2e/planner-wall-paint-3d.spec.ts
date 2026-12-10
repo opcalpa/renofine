@@ -127,6 +127,7 @@ test('högerklick på en vägg i 3D: kulör på den sidan, Väggdetaljer och Tit
   expect(await menu.getByTestId('wall-side-swatch').count()).toBeLessThanOrEqual(6);
   await expect(menu.getByTestId('wall-side-swatch-more')).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Terrakotta' })).toHaveCount(0);
+  await menu.getByTestId('3d-fold-more').click();
   await expect(menu.getByTestId('3d-wall-look-closer')).toBeVisible();
   await menu.getByRole('button', { name: 'Greige' }).click();
   // The menu stays to try another; only this wall's inside face got the colour, the room's own is untouched.

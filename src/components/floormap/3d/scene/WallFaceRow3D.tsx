@@ -1,10 +1,12 @@
 /**
  * The face's part of the wall's row in 3D (dom 9 dec D3): which room the click looked into, how long that room's part
- * of the face is, its colour, and Detaljer. The colour opens the same choice as a right-click on the face, and writes
+ * of the face is, its colour, Detaljer, then Ta bort and ⋯, which opens the wall's menu as a right-click on the face does
+ * (fakta i raden, verb i menyn, 10 dec). The colour opens the same choice as a right-click on the face, and writes
  * the same place: the room's part of a face two rooms share.
  */
 import { useTranslation } from 'react-i18next';
-import { PanelRight } from 'lucide-react';
+import { MoreHorizontal, PanelRight, Trash2 } from 'lucide-react';
+import { deleteWithUndo } from '../../editor/core/deleteWithUndo';
 import type { FloorMapShape } from '../../types';
 import { wallFaceColor } from '../../editor/geometry/wallSides';
 import { NEUTRAL_WALL } from '../utils/sceneModel';
@@ -62,6 +64,30 @@ export function WallFaceRow3D({ wall, face, lengthMM, onFaceMenu }: Props) {
       >
         <PanelRight className="h-4 w-4" />
         {t('floormap.wallFace.detailsButton', 'Detaljer')}
+      </button>
+      <span className="mx-1 h-5 w-px bg-gray-200" />
+      {!wall.locked && (
+        <button
+          type="button"
+          data-testid="3d-wall-row-delete"
+          title={t('floormap.selection.delete', 'Ta bort (Delete)')}
+          className="flex h-7 w-7 items-center justify-center rounded text-gray-600 hover:bg-red-50 hover:text-red-600"
+          onClick={() => deleteWithUndo([wall.id])}
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      )}
+      <button
+        type="button"
+        data-testid="3d-wall-row-more"
+        title={t('floormap.3dRow.more', 'Mer (som högerklick)')}
+        className="flex h-7 w-7 items-center justify-center rounded text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          onFaceMenu(r.left, r.bottom + 4);
+        }}
+      >
+        <MoreHorizontal className="h-4 w-4" />
       </button>
     </>
   );

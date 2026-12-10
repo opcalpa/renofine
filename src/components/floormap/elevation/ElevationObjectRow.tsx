@@ -7,7 +7,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { Trash2 } from 'lucide-react';
+import { MoreHorizontal, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
@@ -27,7 +27,8 @@ export function isModuleUnit(shape: FloorMapShape): boolean {
   return def.grammar?.kind === 'cabinet' || /garderob|skåp|wardrobe|cabinet/i.test(`${shape.name ?? ''} ${def.name}`);
 }
 
-export function ElevationObjectRow({ shape, disabled, onDelete }: { shape: FloorMapShape; disabled?: boolean; onDelete?: () => void }) {
+/** `onMenu` opens the thing's menu at a point on the screen, as a right-click there (fakta i raden, verb i menyn, 10 dec). */
+export function ElevationObjectRow({ shape, disabled, onDelete, onMenu }: { shape: FloorMapShape; disabled?: boolean; onDelete?: () => void; onMenu?: (x: number, y: number) => void }) {
   const { t } = useTranslation();
   const def = getObjectDef(shape);
   const size = objectSize(shape);
@@ -96,6 +97,20 @@ export function ElevationObjectRow({ shape, disabled, onDelete }: { shape: Floor
           onClick={onDelete}
         >
           <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      )}
+      {!disabled && onMenu && (
+        <button
+          type="button"
+          className="flex h-7 w-7 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+          title={t('floormap.3dRow.more', 'Mer (som högerklick)')}
+          data-testid="elevation-object-more"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            onMenu(r.left, r.bottom + 4);
+          }}
+        >
+          <MoreHorizontal className="h-3.5 w-3.5" />
         </button>
       )}
     </div>

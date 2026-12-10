@@ -174,6 +174,8 @@ test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, be
   // Right-click the first wall: Rivs is a row in the menu, and picking it switches fasning on.
   const first = await toPage(page, c.x - 150, c.y - 150);
   await page.mouse.click(first.x, first.y, { button: 'right' });
+  // A wall's Fas is under Mer › in the menu, and in its row (fakta i raden, verb i menyn, 10 dec).
+  await page.getByTestId('context-fold-more').click();
   await page.getByTestId('context-sub-phase').click();
   await expect(page.getByTestId('context-phase-demolish')).toContainText('Rivs');
   await page.getByTestId('context-phase-demolish').click();
@@ -243,6 +245,8 @@ test('fasning på en del av en lång vägg: högerklick river bara kökets bit, 
   // Right-click the top wall from inside the kitchen: the menu offers the kitchen's piece by name.
   const kitchenTop = await toPage(page, c.x + 150, c.y - 148);
   await page.mouse.click(kitchenTop.x, kitchenTop.y, { button: 'right' });
+  // A wall's Fas is under Mer › in the menu, and in its row (fakta i raden, verb i menyn, 10 dec).
+  await page.getByTestId('context-fold-more').click();
   await page.getByTestId('context-sub-phase').click();
   const row = page.getByTestId('context-phase-demolish-part');
   await expect(row).toHaveText('Rivs: bara biten mot Kök (väggen delas)');

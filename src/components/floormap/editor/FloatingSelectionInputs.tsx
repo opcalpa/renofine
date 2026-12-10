@@ -48,6 +48,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { TFunction } from 'i18next';
 import {
   DropdownMenu,
@@ -603,7 +604,8 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
  * Väggtyp behind the selection row's ⋯ (avskalningen 31 okt): the thickness presets and Skiljevägg
  * fold out as rows in the ⋯ list, not as a second menu over it.
  */
-export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
+/** `inRow`: a value in the selection row ("Innervägg ▾") that opens the list below it (fakta i raden, verb i menyn, 10 dec). */
+export const WallTypeSelect = ({ walls, inRow = false }: { walls: FloorMapShape[]; inRow?: boolean }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // A wall along several rooms asks first which stretch (beslut 1 nov § 2), as Rivs and Nytt do.
@@ -625,25 +627,8 @@ export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
   const current = WALL_THICKNESS_PRESETS.find((p) => p.mm === thickness);
   const tick = (on: boolean) => <Check className={`h-3.5 w-3.5 shrink-0 text-gray-700 ${on ? '' : 'invisible'}`} />;
   const row = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-100';
-  return (
-    <div className="w-full">
-      <button
-        className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
-        data-testid="wall-preset"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Columns3 className="h-4 w-4 text-gray-500" />
-        <span className="flex-1 text-left">{t('floormap.selection.wallType', 'Väggtyp')}</span>
-        {!open && (current || allPartitions) && (
-          <span className="text-gray-500" data-testid="wall-type-current">
-            {allPartitions ? t('floormap.selection.partitionShort', 'Skiljevägg') : t(current!.labelKey, current!.fallback)}
-          </span>
-        )}
-        <ChevronDown className={`h-3.5 w-3.5 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <div className="ml-6 border-l pl-1" role="menu">
+  const list = (
+        <div className={inRow ? '' : 'ml-6 border-l pl-1'} role="menu">
           {WALL_THICKNESS_PRESETS.map((p) => (
             <div key={p.mm}>
               <button role="menuitem" aria-checked={thickness === p.mm} className={row} onClick={() => choose(p.mm, () => execute('wall.setThickness', { ids, thicknessMM: p.mm }))}>
@@ -691,7 +676,46 @@ export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
             />
           )}
         </div>
-      )}
+  );
+  const currentLabel = allPartitions ? t('floormap.selection.partitionShort', 'Skiljevägg') : current ? t(current.labelKey, current.fallback) : null;
+  if (inRow) {
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+            data-testid="wall-preset"
+            aria-expanded={open}
+            title={t('floormap.selection.wallType', 'Väggtyp')}
+          >
+            <span data-testid="wall-type-current">{currentLabel ?? t('floormap.selection.wallType', 'Väggtyp')}</span>
+            <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-64 p-1" onOpenAutoFocus={(e) => e.preventDefault()}>
+          {list}
+        </PopoverContent>
+      </Popover>
+    );
+  }
+  return (
+    <div className="w-full">
+      <button
+        className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+        data-testid="wall-preset"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Columns3 className="h-4 w-4 text-gray-500" />
+        <span className="flex-1 text-left">{t('floormap.selection.wallType', 'Väggtyp')}</span>
+        {!open && (current || allPartitions) && (
+          <span className="text-gray-500" data-testid="wall-type-current">
+            {allPartitions ? t('floormap.selection.partitionShort', 'Skiljevägg') : t(current!.labelKey, current!.fallback)}
+          </span>
+        )}
+        <ChevronDown className={`h-3.5 w-3.5 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && list}
     </div>
   );
 };
