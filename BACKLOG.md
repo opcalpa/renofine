@@ -111,6 +111,11 @@ Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.m
 - **Measure:** menySpec-testet täcker raden; Carls prov.
 - **Plan B:** bara planens ⋯ byts.
 
+### Läge 2026-12-10
+Förslaget ritat på canvasen (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-KlickRad): i dag mot förslag
+per vy och sort. Väntar på Carls ja, och på en fråga: Spegla och Dölj på planen in i menyn (alla vyer), Väggtyp och
+Inbyggd höjd till Detaljer.
+
 ---
 id: one-truth-step4-2026-12-09
 status: todo
