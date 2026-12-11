@@ -902,6 +902,55 @@ Byggt och provat av Claude (e2e riktig mus, blind granskning). Kvar: Carls prov,
 
 
 ---
+id: move-thing-to-another-room-2026-12-11
+status: todo
+priority: P1
+tags: [floorplanner, 3d, pelare-basal, vantar-pa-carl]
+created: 2026-12-11
+updated: 2026-12-11
+---
+## Flytta en sak till ett annat rum: peka på golvet där, eller klipp ut och klistra in där pekaren står
+
+- **Action:** tre ändringar. (1) Draget: saken byter rum när handen pekar på golvet i ett annat rum och saken får
+  plats där; pekar handen på väggen stannar den mot väggen som i dag. (2) Klipp ut och Klistra in: saken hamnar där
+  pekaren står, genom placeringsregeln. (3) Raden "Stannar mot väggen" säger också hur man går vidare.
+- **Goal:** Carl flyttar skåpet från vardagsrummet tillbaka till lilla sovrum 3 genom att dra det dit, utan att
+  känna till en tangent; och han kan klippa ut en sak, gå till ett annat rum och klistra in den där.
+- **Evidence (sett i koden 11 dec, Carls bild 10.37, skåp 204 × 750 × 1150):** draget släpper bara igenom väggen
+  med Cmd (`3d/hooks/useObjectDrag.ts` 236, 253), och inget i appen säger det. Cmd+X och Cmd+V finns i 3D
+  (`useScene3DKeys.ts` 177), men ett urklipp klistras in där det stod (`editor/core/clipboard.ts` 80–87, dx = 0),
+  så det kan inte flytta något.
+- **Measure:** lag i `tests/unit/placementLaws.test.ts` för alla sorter: hand på golvet i grannrummet → saken står
+  där, klar från väggen; hand på eller i väggen → kvar på sin sida; hand utanför bostaden → kvar (Cmd släpper).
+  e2e med riktig mus i en importerad ritning: dra ett skåp till grannrummet, och klipp ut + klistra in i ett tredje.
+  Blind granskning: "flytta skåpet till sovrummet".
+- **Plan B:** ger pekandet på golvet oavsiktliga rumsbyten i låg kameravinkel: ta bort (1), behåll (2) och (3).
+
+### Dom 11 dec (omdömesmodellen), väntar på Carls ja
+Regeln från 8 dec ("byter inte rum av sig själv, genom en vägg bara med Cmd") lagade ett fel där saken bytte rum
+när handen siktade på väggen. Den blev för hård: nu går det inte att byta rum ens när man menar det. Skillnaden
+mellan de två fallen är vad handen pekar på, inte hur länge den håller.
+
+1. **Handen på golvet i ett annat rum = flytta dit.** I 3D räknas det första strålen träffar: en väggyta är väggen
+   (saken stannar mot den), synligt golv i ett annat rum är det rummet. I planen: pekaren över ett annat rums golv,
+   och saken ryms klar från väggen. Raden säger "Flyttas till Sovrum 3" under draget. Ut ur bostaden går fortfarande
+   bara med Cmd. Regeltexten ändras till "byter inte rum av sig själv: bara när handen pekar på golvet där, eller med Cmd".
+2. **Håll kvar länge: nej.** En tidsgräns är lika svår att hitta som Cmd, gör varje drag mot en vägg osäkert
+   (tvekar man byter saken rum) och går inte att visa före släpp.
+3. **Klipp ut är en flytt, Kopiera är en till.** Efter Klipp ut hamnar saken där pekaren står. Efter Kopiera hamnar
+   kopian bredvid originalet som i dag (Carl 30 nov: hyllor till ben), utom när pekaren står i ett annat rum: då där.
+   Pekaren utanför ritningen: som i dag. Högerklick på golv får raden "Klistra in här" (samma kommando).
+4. **Markera rum och klistra in: behövs inte för sig.** Den som klickat på ett rum har pekaren i det rummet, så
+   regel 3 ger samma utfall. En egen regel för markerat rum vore en andra sanning om var saken hamnar.
+5. **Raden vid stoppet:** "Stannar mot väggen · peka på golvet i nästa rum för att flytta dit". Inget att rita på
+   canvasen: det är två rader text och ingen ny uppbyggnad.
+
+Okontrollerat före bygget: att 3D:s `pointerAt` kan skilja väggträff från golvträff (i dag projiceras handen på
+golvplanet), och hur klippta väggar i hög vy ska räknas. Hör till [[wall-snap-turns-and-crosses-wall-2026-12-08]]
+och [[one-placement-rule-all-views-2026-12-07]].
+
+
+---
 id: wall-snap-turns-and-crosses-wall-2026-12-08
 status: todo
 priority: P1
