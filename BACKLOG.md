@@ -13,6 +13,24 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: switch-project-from-header-2026-12-11
+status: doing
+priority: P2
+tags: [navigation, ux]
+created: 2026-12-11
+updated: 2026-12-11
+owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
+claimed: 2026-12-11 19:31
+---
+## Byt projekt direkt från projektnamnet i sidhuvudet
+Rör: AppHeader.tsx, hooks/useMyProjects.ts, ProjectSwitcher.tsx, pages/ProjectDetail.tsx (namnet i sidhuvudet), i18n
+
+- **Carl 11 dec:** "i dropdown ändå kunde se lista och byta projekt direkt från denna meny alltså inifrån ett projekt".
+  I dag har sidhuvudet inne i ett projekt bara ← och namnet; listan Mina Projekt finns bara på Start ▾.
+- **Bygg:** namnet blir en knapp med ▾ som fäller ut samma lista som Start ▾ (Mina Projekt, aktuellt projekt bockat).
+  Listan hämtas av en delad hook, så Start ▾ och projektnamnet visar samma projekt.
+
+---
 id: two-red-3d-e2e-selection-2026-12-09
 status: todo
 priority: P2

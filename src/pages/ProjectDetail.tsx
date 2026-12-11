@@ -30,6 +30,7 @@ import { useProjectPermissions } from "@/hooks/useProjectPermissions";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
 import { AppHeader } from "@/components/AppHeader";
+import { ProjectSwitcher } from "@/components/project/ProjectSwitcher";
 import { Button } from "@/components/ui/button";
 import { GuestPlannerGate } from "@/components/project/GuestPlannerGate";
 import { ProjectUnavailable } from "@/components/project/ProjectUnavailable";
@@ -1964,9 +1965,12 @@ const ProjectDetail = () => {
             </Button>
             {/* Project name — visible on xl+ screens where tabs have enough room */}
             {project?.name && (
-              <span className="hidden xl:inline text-sm font-medium text-foreground truncate max-w-[180px] shrink-0" title={project.name}>
-                {project.name}
-              </span>
+              <ProjectSwitcher
+                projectId={project.id}
+                projectName={project.name}
+                enabled={!!user && !isGuest}
+                className="hidden xl:inline-flex shrink-0"
+              />
             )}
             {(() => {
               const responsiveTabs: ResponsiveTabDefinition[] = [];

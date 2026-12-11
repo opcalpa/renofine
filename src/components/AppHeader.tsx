@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 import { NotificationBell } from "@/components/NotificationBell";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { supabase } from "@/integrations/supabase/client";
-import { PUBLIC_DEMO_PROJECT_ID, PUBLIC_DEMO_PROJECT_TYPE } from "@/constants/publicDemo";
 import { isDemoProject } from "@/services/demoProjectService";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import {
@@ -26,6 +25,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAvatarColor } from "@/lib/avatarColor";
 import { useIsProfessional } from "@/hooks/useIsProfessional";
+import { useMyProjects } from "@/hooks/useMyProjects";
 
 const LANGUAGES = [
   { code: 'en', name: 'English', flag: '\u{1F1EC}\u{1F1E7}' },
@@ -33,18 +33,6 @@ const LANGUAGES = [
   { code: 'pl', name: 'Polish', flag: '\u{1F1F5}\u{1F1F1}' },
   { code: 'uk', name: 'Ukrainian', flag: '\u{1F1FA}\u{1F1E6}' },
 ];
-
-interface SimpleProject {
-  id: string;
-  name: string;
-  project_type: string | null;
-}
-
-interface SimpleQuote {
-  id: string;
-  title: string;
-  project_name: string | null;
-}
 
 interface AppHeaderProps {
   userName?: string;
@@ -62,8 +50,7 @@ export const AppHeader = ({ userName, userEmail, avatarUrl, onSignOut, children,
   const location = useLocation();
   const { i18n, t } = useTranslation();
   const { user } = useAuthSession();
-  const [projects, setProjects] = useState<SimpleProject[]>([]);
-  const [quotes, setQuotes] = useState<SimpleQuote[]>([]);
+  const { projects, quotes } = useMyProjects(!isGuest, true);
   const { isProfessional } = useIsProfessional();
 
   const isProjectMode = !!children;
@@ -89,90 +76,6 @@ export const AppHeader = ({ userName, userEmail, avatarUrl, onSignOut, children,
     : 'U';
 
   const currentLanguage = LANGUAGES.find(lang => lang.code === i18n.language) || LANGUAGES[0];
-
-  useEffect(() => {
-    // Skip data fetching for guest users
-    if (!user || isGuest) return;
-
-    let cancelled = false;
-    (async () => {
-      // Resolve profile.id so we can scope explicitly. RLS lets system_admins
-      // see every project across the DB, which would turn "Mina Projekt" into
-      // "All projects". Trust the user's scope, not the policy.
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      const profileId = profile?.id;
-      if (!profileId || cancelled) return;
-
-      // Own projects + shared with me. Exclude the global public demo since
-      // its RLS exposes it to every logged-in user.
-      //
-      // The OR-with-IS-NULL pattern is required because SQL `!=` is unsafe
-      // against NULL — `NULL != 'public_demo'` evaluates to NULL, not TRUE,
-      // which silently drops every project_type=NULL row from the result.
-      const publicDemoFilter = `project_type.is.null,project_type.neq.${PUBLIC_DEMO_PROJECT_TYPE}`;
-      const [ownRes, sharesRes] = await Promise.all([
-        supabase
-          .from("projects")
-          .select("id, name, project_type, created_at")
-          .eq("owner_id", profileId)
-          .is("deleted_at", null)
-          .or(publicDemoFilter)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("project_shares")
-          .select("project_id")
-          .eq("shared_with_user_id", profileId),
-      ]);
-
-      let sharedRows: SimpleProject[] = [];
-      const sharedIds = (sharesRes.data || []).map((s) => s.project_id);
-      if (sharedIds.length > 0) {
-        const { data } = await supabase
-          .from("projects")
-          .select("id, name, project_type, created_at")
-          .in("id", sharedIds)
-          .is("deleted_at", null)
-          .or(publicDemoFilter);
-        sharedRows = (data || []) as SimpleProject[];
-      }
-
-      if (cancelled) return;
-      const merged = [...(ownRes.data || []) as SimpleProject[]];
-      for (const sp of sharedRows) {
-        if (!merged.some((p) => p.id === sp.id)) merged.push(sp);
-      }
-      setProjects(merged);
-
-      // Quotes for the same project scope (own + shared). Limit 10, newest
-      // updated first. Skipping quotes whose project is the public demo too.
-      const projectIds = merged.map((p) => p.id);
-      if (projectIds.length === 0) {
-        setQuotes([]);
-        return;
-      }
-      const { data: quotesData } = await supabase
-        .from("quotes")
-        .select("id, title, project:projects!quotes_project_id_fkey(name)")
-        .in("project_id", projectIds)
-        .neq("project_id", PUBLIC_DEMO_PROJECT_ID)
-        .order("updated_at", { ascending: false })
-        .limit(10);
-      if (cancelled) return;
-      if (quotesData) {
-        setQuotes(quotesData.map((q) => ({
-          id: q.id,
-          title: q.title,
-          project_name: (q.project as { name: string } | null)?.name || null,
-        })));
-      }
-    })();
-
-    return () => { cancelled = true; };
-  }, [user, isGuest]);
 
   const handleLanguageChange = async (langCode: string) => {
     await i18n.changeLanguage(langCode);
