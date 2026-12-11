@@ -33,14 +33,19 @@ export function usePlanWorktops(objects: FloorMapShape[]): SceneWorktop[] {
  * Every piece of the worktop these units belong to (two for an L), read from
  * the current plan — what Bänkskivedetaljer and Objektdetaljer show.
  */
-export function useWorktopGroup(unitIds: string[] | null): SceneWorktop[] {
+/** Every worktop on the current plan: the pieces on the other side of a joint. */
+export function useAllWorktops(): SceneWorktop[] {
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const objects = useMemo(
     () => shapes.filter((s) => s.metadata?.isUnifiedObject && (!planId || !s.planId || s.planId === planId)),
     [shapes, planId]
   );
-  const worktops = usePlanWorktops(objects);
+  return usePlanWorktops(objects);
+}
+
+export function useWorktopGroup(unitIds: string[] | null): SceneWorktop[] {
+  const worktops = useAllWorktops();
   return useMemo(() => {
     if (!unitIds?.length) return [];
     const hit = worktops.find((w) => w.groupIds.some((id) => unitIds.includes(id)));

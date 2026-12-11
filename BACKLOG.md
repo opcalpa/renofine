@@ -970,16 +970,21 @@ Rör: elevation/worktops.ts, 3d/utils/sceneWorktops.ts, editor/core/commands.ts 
    som hålls nere gör klicket till ett snitt direkt, utan meny (vilken tangent: väljs vid bygget, får inte krocka
    med Cmd = genom väggen). Ett verktyg som stannar kvar byggs först om Carl ofta gör många snitt i följd.
 
-### Läge 2026-12-11 (steg a, bänkskivan i 3D: byggt, väntar på Carls prov på localhost:5002)
-Byggt: "Dela" med sax i bänkskivans rad i 3D. Blå linjer och "Dela här" vid varje skåpkant under skivan, ett klick
-delar; en befintlig skarv visar "Slå ihop här". Skarven sparas på ETT skåp (`metadata.worktopJoint`, läses av
-`worktopOf`), aldrig i skivans beskrivning (Bänkskivedetaljer skriver hela beskrivningen till varje skåp). Delen till
-vänster tappar överhänget åt höger, delen till höger överhänget åt vänster; Slå ihop tar vänstra delens beskrivning och
-högra delens bortre ände. Kommandon `worktop.split` / `worktop.join`, ett Ångra-steg var.
-Vakter: unit `worktops` +4, `sceneWorktops` +3; e2e `planner-3d-worktop-split` (dela, Ångra, Gör om, slå ihop).
-Kvar i steg (a): raden i väggvyn och planen; den lösa skivan (väntar på one-size-per-object, storleken sparas om);
-en ö delas inte än (en rad ensam skulle klippa halva skivan, inga snitt erbjuds); fristående spis i biblioteket.
-Menyraden "Dela här" i sakens meny: menyfilerna är fria (renofine-64 11 dec), inte gjort, raden i 3D räckte för bänkskivan.
+### Läge 2026-12-11 (steg a byggt i alla vyer, väntar på Carls prov på localhost:5002)
+Carl 11 dec: "det måste funka i alla lägen". Byggt:
+- **Bänkskivan, i plan, väggvy och 3D:** raden "Dela eller slå ihop" i Bänkskivedetaljer (öppnas likadant i alla tre
+  vyerna) med "Dela vid 600" per skåpkant och "Slå ihop 600 + 1 200" vid en skarv; i 3D dessutom saxen i skivans rad
+  med blå linjer på skivan. En väg för båda: `details/worktopJoints.ts`.
+- **Ön:** snittet går genom båda raderna, bara där båda har en skåpkant (aldrig genom ett skåp). Ett snitt skriver en
+  skarv per rad; Slå ihop parar raderna.
+- **Lös skiva, stång, bänk, bastulav, sänkt tak:** Bygg och ordna › "Dela vid [300] av 600 mm", förifylld med klicket i
+  planen, annars mitten; Enter delar. `object.split` går genom den delade storleksskrivaren, så en del på väggen behåller
+  ryggen mot väggen. Inte på möbler, skåp eller apparater.
+Skarven sparas på ETT skåp (`metadata.worktopJoint`), aldrig i skivans beskrivning. Ett Ångra-steg per delning.
+Vakter: unit `worktops` +4, `sceneWorktops` +7 (ö, annan vägg), `splitObject` 5; e2e `planner-3d-worktop-split`,
+`planner-split` (lös skiva via menyn, bänkskiva via panelen). Enhetssviten 1409/1409.
+Kvar: (b) sockel och lister, (c) golv och väggsida (ritas på canvasen först). Väggvyn och 3D:s meny vet inte var man
+klickade, så "Dela vid" börjar i mitten där; skrivs om när menyn får klickpunkten.
 
 Öppet: ska en fristående spis finnas i biblioteket och bryta bänkskivan själv (i dag finns bara häll och
 inbyggnadsugn)? Eget litet kort om Carl vill.

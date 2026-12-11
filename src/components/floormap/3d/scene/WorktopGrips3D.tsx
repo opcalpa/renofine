@@ -18,14 +18,14 @@ import { useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import { execute } from '../../editor/core/commands';
-import { openWorktopDetails } from '../../details/openDetails';
 import { copyShapes } from '../../editor/core/clipboard';
 import { worktopAsBoard } from '../utils/worktopBoard';
 import { useFloorMapStore } from '../../store';
-import { beginGesture, endGesture, undo } from '../../editor/core/executor';
+import { beginGesture, endGesture } from '../../editor/core/executor';
 import { WORKTOP_OVERHANG_FRONT_MM } from '../../elevation/worktops';
 import { worktopAxes, worktopDepthTo, worktopFreeEnds, worktopWidthTo, type Standing, type WallLine } from '../../elevation/worktopMeasures';
-import { joinWorktops, pieceAfterJoint, splitWorktopAt, type SceneWorktop } from '../utils/sceneWorktops';
+import type { SceneWorktop } from '../utils/sceneWorktops';
+import { canCutOrJoin, cutWorktop, joinPieces, piecesAtJoints } from '../../details/worktopJoints';
 import type { SceneObject } from '../utils/sceneObjects';
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import { sceneGesture, swallowClick } from './clickSlop';
@@ -168,9 +168,9 @@ export function WorktopGrips3D({ worktop: w, all, walls, standing, portal }: Pro
   };
 
   // The joints at this piece's ends: on its right its own, on its left the one the piece before it ends at.
-  const nextPiece = pieceAfterJoint(all, w);
-  const prevPiece = all.find((p) => p !== w && pieceAfterJoint(all, p) === w) ?? null;
-  const canCut = w.joints.length > 0 || !!nextPiece || !!prevPiece;
+  // The pieces on the other side of a joint, each at the end of this one it touches.
+  const neighbours = piecesAtJoints(all, w).map((p) => ({ p, end: ((p.centerX - w.centerX) * u.x + (p.centerY - w.centerY) * u.y > 0 ? 1 : -1) as 1 | -1 }));
+  const canCut = canCutOrJoin(all, w);
 
   useEffect(() => {
     if (!cutting) return;
@@ -184,28 +184,10 @@ export function WorktopGrips3D({ worktop: w, all, walls, standing, portal }: Pro
   }, [cutting]);
 
   const cutAt = (fromLeftMM: number) => {
-    const split = splitWorktopAt(w, fromLeftMM);
-    if (!split) return;
-    execute('worktop.split', { ...split, label: t('worktop3d.splitUndo', 'Dela bänkskivan') });
-    setCutting(false);
-    openWorktopDetails(split.leftIds);
-    toast.success(
-      t('worktop3d.splitDone', 'Två skivor: {{a}} och {{b}} mm. Klicka på en av dem för att ändra den.', {
-        a: fmt(fromLeftMM),
-        b: fmt(w.length - fromLeftMM),
-      }),
-      { action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } }
-    );
+    if (cutWorktop(w, fromLeftMM)) setCutting(false);
   };
-  const joinWith = (left: SceneWorktop, right: SceneWorktop) => {
-    const joined = joinWorktops(left, right);
-    if (!joined) return;
-    execute('worktop.join', { ...joined, label: t('worktop3d.joinUndo', 'Slå ihop bänkskivan') });
-    setCutting(false);
-    openWorktopDetails(joined.ids);
-    toast.success(t('worktop3d.joinDone', 'En skiva igen: {{mm}} mm', { mm: fmt(left.length + right.length) }), {
-      action: { label: t('common.undo', 'Ångra'), onClick: () => undo() },
-    });
+  const joinWith = (other: SceneWorktop) => {
+    if (joinPieces(w, other)) setCutting(false);
   };
 
   const square = 'pointer-events-auto flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center';
@@ -254,14 +236,13 @@ export function WorktopGrips3D({ worktop: w, all, walls, standing, portal }: Pro
     <>
       {cutting && (
         <>
-          {w.joints.map((j) => cutLine(j.fromLeftMM - w.length / 2, `cut-${j.afterId}`))}
+          {w.joints.map((j) => cutLine(j.fromLeftMM - w.length / 2, `cut-${j.fromLeftMM}`))}
           {w.joints.map((j) =>
-            marker(`cutm-${j.afterId}`, j.fromLeftMM - w.length / 2, `3d-worktop-cut-${j.afterId}`, t('worktop3d.splitHere', 'Dela här'), <Scissors className="h-3 w-3" />, () => cutAt(j.fromLeftMM))
+            marker(`cutm-${j.fromLeftMM}`, j.fromLeftMM - w.length / 2, `3d-worktop-cut-${j.fromLeftMM}`, t('worktop3d.splitHere', 'Dela här'), <Scissors className="h-3 w-3" />, () => cutAt(j.fromLeftMM))
           )}
-          {nextPiece &&
-            marker('join-right', w.length / 2, '3d-worktop-join-right', t('worktop3d.joinHere', 'Slå ihop här'), <Combine className="h-3 w-3" />, () => joinWith(w, nextPiece))}
-          {prevPiece &&
-            marker('join-left', -w.length / 2, '3d-worktop-join-left', t('worktop3d.joinHere', 'Slå ihop här'), <Combine className="h-3 w-3" />, () => joinWith(prevPiece, w))}
+          {neighbours.map(({ p, end }) =>
+            marker(`join-${p.ids[0]}`, (end * w.length) / 2, `3d-worktop-join-${end > 0 ? 'right' : 'left'}`, t('worktop3d.joinHere', 'Slå ihop här'), <Combine className="h-3 w-3" />, () => joinWith(p))
+          )}
         </>
       )}
       {grip('left', at(-w.length / 2, 0), sideTitle)}

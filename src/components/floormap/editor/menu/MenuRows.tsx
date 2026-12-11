@@ -62,6 +62,7 @@ import { BoardStandButton } from '../objects/BoardStandButton';
 import { ShelfBetweenButton } from '../objects/ShelfBetweenButton';
 import { TidyUpButton } from '../objects/TidyUpButton';
 import { FillToWallButton } from '../objects/FillToWallButton';
+import { SplitObjectRow } from '../objects/SplitObjectRow';
 import { GroupButton } from '../objects/GroupButton';
 import { ArrangeMenuItems } from '../ArrangeMenu';
 import { PhaseMenuItems } from '../PhaseQuickActions';
@@ -504,6 +505,7 @@ export function MenuRows(ctx: MenuContext) {
     shelfBetween: () => <ShelfBetweenButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     tidyUp: () => <TidyUpButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     fillToWall: () => <FillToWallButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
+    splitObject: () => <SplitObjectRow selected={selected} at={ctx.worldAt ?? null} className={MENU_ITEM_CLASS} onDone={onClose} />,
     showOnly: () =>
       offer &&
       !isolated && (

@@ -24,6 +24,7 @@ import { thicknessShift } from '../geometry/wallThickness';
 import { wallTopFields, wallTopOf, type WallTop } from '../geometry/wallTop';
 import { faceToCentreMm } from '../geometry/faceLength';
 import type { WorktopSpec } from '../../elevation/worktops';
+import { splitObjectAt } from '../objects/splitObject';
 import { RESCALE_MAX, RESCALE_MIN, rescalePatches } from './planRescale';
 import {
   wallFrame,
@@ -727,33 +728,48 @@ export const commands = {
   },
 
   /**
-   * "Dela här" on a worktop (Carl 11 dec): a joint after one cabinet, stored on that cabinet alone, and no end
-   * overhang at the joint on either piece. One undo step.
+   * "Dela här" on a worktop (Carl 11 dec): in each row it goes through (an island has two), a joint after one cabinet,
+   * stored on that cabinet alone, and no end overhang at the joint on either side. One undo step.
    */
-  'worktop.split'(params: { afterId: string; leftIds: string[]; rightIds: string[]; label?: string }): void {
-    const left = new Set(params.leftIds), right = new Set(params.rightIds);
+  'worktop.split'(params: { cuts: { afterId: string; leftIds: string[]; rightIds: string[] }[]; label?: string }): void {
+    const left = new Set(params.cuts.flatMap((c) => c.leftIds));
+    const right = new Set(params.cuts.flatMap((c) => c.rightIds));
+    const joint = new Set(params.cuts.map((c) => c.afterId));
     const patches = getShapes()
       .filter((s) => left.has(s.id) || right.has(s.id))
       .map((s) => {
         const now = (s.metadata?.worktop ?? {}) as WorktopSpec;
         const worktop = left.has(s.id) ? { ...now, overhangRightMM: 0 } : { ...now, overhangLeftMM: 0 };
-        return makeUpdatePatch(s, {
-          metadata: { ...s.metadata, worktop, ...(s.id === params.afterId ? { worktopJoint: true } : {}) },
-        });
+        return makeUpdatePatch(s, { metadata: { ...s.metadata, worktop, ...(joint.has(s.id) ? { worktopJoint: true } : {}) } });
       });
     if (patches.length) commit(params.label ?? 'Dela bänkskivan', patches);
   },
 
-  /** "Slå ihop" at a worktop joint: the joint gone, one description on every cabinet of the whole top. */
-  'worktop.join'(params: { afterId: string; ids: string[]; spec: WorktopSpec; label?: string }): void {
-    const ids = new Set(params.ids);
+  /** "Slå ihop" at a worktop joint: per row, the joint gone and one description on every cabinet of it. One undo step. */
+  'worktop.join'(params: { parts: { afterId: string; ids: string[]; spec: WorktopSpec }[]; label?: string }): void {
+    const specOf = new Map(params.parts.flatMap((p) => p.ids.map((id) => [id, p.spec] as const)));
     const patches = getShapes()
-      .filter((s) => ids.has(s.id))
+      .filter((s) => specOf.has(s.id))
       .map((s) => {
         const { worktopJoint: _joint, ...metadata } = s.metadata ?? {};
-        return makeUpdatePatch(s, { metadata: { ...metadata, worktop: params.spec } });
+        return makeUpdatePatch(s, { metadata: { ...metadata, worktop: specOf.get(s.id) } });
       });
     if (patches.length) commit(params.label ?? 'Slå ihop bänkskivan', patches);
+  },
+
+  /**
+   * "Dela här" on a board, a rod, a bench (Carl 11 dec): the thing becomes the left piece and a new thing the right
+   * one, as one undo step. Returns the new piece's id, or null when the cut does not fit.
+   */
+  'object.split'(params: { id: string; fromLeftMM: number; label?: string }): string | null {
+    const shapes = getShapes();
+    const shape = shapes.find((s) => s.id === params.id);
+    if (!shape) return null;
+    const cut = splitObjectAt(shape, shapes, params.fromLeftMM);
+    if (!cut) return null;
+    const piece = { ...cut.piece, id: uuidv4() } as FloorMapShape;
+    commit(params.label ?? 'Dela', [makeUpdatePatch(shape, cut.keep), { op: 'add', shape: piece }]);
+    return piece.id;
   },
 
   'shapes.update'(params: { label: string; changes: ShapeUpdateParams[] }): void {

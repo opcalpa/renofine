@@ -34,6 +34,7 @@ export type MenuRowId =
   | 'group'
   | 'arrange'
   | 'splitWall'
+  | 'splitObject'
   | 'roundCorner'
   | 'select'
   | 'wallView'
@@ -89,6 +90,8 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     rotate,
     { id: 'swap', group: 'change' },
     { id: 'fillToWall', group: 'change' },
+    // A board, a rod, a bench: two pieces where there was one (Carl 11 dec). The row hides on everything else.
+    { id: 'splitObject', group: 'change' },
     { id: 'boardStand', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     { id: 'shelfBetween', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     { id: 'tidyUp', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
@@ -195,6 +198,7 @@ const FOLD_DEFAULT: Partial<Record<MenuRowId, MenuFold>> = {
   group: 'build',
   arrange: 'build',
   fillToWall: 'build',
+  splitObject: 'build',
   mirror: 'more',
   copy: 'more',
   saveTemplate: 'more',

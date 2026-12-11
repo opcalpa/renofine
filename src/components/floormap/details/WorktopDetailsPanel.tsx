@@ -9,7 +9,7 @@
 import { useEffect, useRef } from 'react';
 import { BelongsToRow } from './BelongsToRow';
 import { useTranslation } from 'react-i18next';
-import { Copy, Trash2, X } from 'lucide-react';
+import { Combine, Copy, Scissors, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
@@ -18,7 +18,8 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { paletteChip } from '../utils/paintPalettes';
-import { useWorktopGroup } from '../editor/render/WorktopsPlan';
+import { useAllWorktops, useWorktopGroup } from '../editor/render/WorktopsPlan';
+import { cutWorktop, joinPieces, piecesAtJoints } from './worktopJoints';
 import { worktopCutList } from '../3d/utils/sceneWorktops';
 import {
   OVERHANG_WARN_MM,
@@ -47,6 +48,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   // The worktop as it is drawn now, all its pieces: a unit added to or dragged
   // out of a row changes what the panel edits.
   const pieces = useWorktopGroup(ids);
+  const all = useAllWorktops();
   const found = pieces.length ? pieces : null;
   const firstCabinet = ids ? shapes.find((s) => s.id === ids[0]) ?? null : null;
 
@@ -266,6 +268,57 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
               {t('worktopDetails.cutoutsHint', 'Diskho och häll som står på raden blir urtag i skivan. Flytta eller byt dem i ritningen.')}
             </p>
           </Row>
+
+          {!disabled && (() => {
+            // "Dela" and "Slå ihop" (Carl 11 dec): the cabinet ends under each piece, and the joints at its ends.
+            const cuts = found.flatMap((p, i) => p.joints.map((j) => ({ p, i, j })));
+            const joins = found.flatMap((p) =>
+              piecesAtJoints(all, p).map((o) => ({ key: [p.ids[0], o.ids[0]].sort().join('|'), left: p, right: o }))
+            );
+            if (!cuts.length && !joins.length) return null;
+            const joinsValue = joins.length ? t('worktopDetails.joints.count', '{{count}} skarv', { count: joins.length }) : t('worktopDetails.joints.none', 'ingen skarv');
+            return (
+              <Row id="worktop-joints" label={t('worktopDetails.joints.row', 'Dela eller slå ihop')} value={joinsValue} open={openId === 'worktop-joints'} onToggle={toggle}>
+                {cuts.length > 0 && (
+                  <>
+                    <p className="text-xs text-gray-500">{t('worktopDetails.joints.cutHint', 'Dela skivan vid en skåpkant, mätt från vänstra änden:')}</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {cuts.map(({ p, i, j }) => (
+                        <button
+                          key={`${i}-${j.fromLeftMM}`}
+                          type="button"
+                          data-testid={`worktop-cut-${j.fromLeftMM}`}
+                          onClick={() => cutWorktop(p, j.fromLeftMM)}
+                          className="flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs text-gray-700 hover:bg-gray-50"
+                        >
+                          <Scissors className="h-3.5 w-3.5" />
+                          {found.length > 1
+                            ? t('worktopDetails.joints.cutAtPiece', 'Bit {{n}}: dela vid {{mm}}', { n: i + 1, mm: mm(j.fromLeftMM) })
+                            : t('worktopDetails.joints.cutAt', 'Dela vid {{mm}}', { mm: mm(j.fromLeftMM) })}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {joins.length > 0 && (
+                  <div className={`flex flex-wrap gap-1.5 ${cuts.length ? 'mt-3' : ''}`}>
+                    {[...new Map(joins.map((x) => [x.key, x])).values()].map(({ key, left: l, right: r }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        data-testid="worktop-join"
+                        onClick={() => joinPieces(l, r)}
+                        className="flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs text-gray-700 hover:bg-gray-50"
+                      >
+                        <Combine className="h-3.5 w-3.5" />
+                        {t('worktopDetails.joints.join', 'Slå ihop {{a}} + {{b}}', { a: mm(l.length), b: mm(r.length) })}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </Row>
+            );
+          })()}
 
           <Row
             id="worktop-cutlist"

@@ -29,6 +29,12 @@
     "invoiceBodyGuest": "Sign in with the address the email came to and the invoice opens."
   },
   "contextMenu": {
+    "splitObjectAt": "Split at",
+    "splitObjectOf": "of {{mm}} mm",
+    "splitObjectInput": "Where it is split, mm from the left",
+    "splitObjectTitle": "Split into two pieces, measured from the left end. Each piece can be changed on its own.",
+    "splitObjectUndo": "Split",
+    "splitObjectDone": "Two pieces: {{a}} and {{b}} mm",
     "foldInsert": "Insert",
     "recent": "Recent",
     "mirror": "Mirror",
@@ -10685,6 +10691,16 @@
     "outsideShort": "Belongs to no room"
   },
   "worktopDetails": {
+    "joints": {
+      "row": "Split or join",
+      "none": "no joint",
+      "count_one": "{{count}} joint",
+      "count_other": "{{count}} joints",
+      "cutHint": "Split the top at a cabinet edge, measured from the left end:",
+      "cutAt": "Split at {{mm}}",
+      "cutAtPiece": "Piece {{n}}: split at {{mm}}",
+      "join": "Join {{a}} + {{b}}"
+    },
     "title": "Worktop details",
     "worktop": "Worktop",
     "undo": "Change worktop",

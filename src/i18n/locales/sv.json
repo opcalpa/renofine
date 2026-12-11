@@ -29,6 +29,12 @@
     "invoiceBodyGuest": "Logga in med adressen mejlet kom till, så öppnas fakturan."
   },
   "contextMenu": {
+    "splitObjectAt": "Dela vid",
+    "splitObjectOf": "av {{mm}} mm",
+    "splitObjectInput": "Var den delas, mm från vänster",
+    "splitObjectTitle": "Dela i två delar, mätt från vänstra änden. Varje del går att ändra för sig.",
+    "splitObjectUndo": "Dela",
+    "splitObjectDone": "Två delar: {{a}} och {{b}} mm",
     "foldInsert": "Sätt in",
     "recent": "Senast",
     "mirror": "Spegla",
@@ -10685,6 +10691,16 @@
     "outsideShort": "Hör inte till något rum"
   },
   "worktopDetails": {
+    "joints": {
+      "row": "Dela eller slå ihop",
+      "none": "ingen skarv",
+      "count_one": "{{count}} skarv",
+      "count_other": "{{count}} skarvar",
+      "cutHint": "Dela skivan vid en skåpkant, mätt från vänstra änden:",
+      "cutAt": "Dela vid {{mm}}",
+      "cutAtPiece": "Bit {{n}}: dela vid {{mm}}",
+      "join": "Slå ihop {{a}} + {{b}}"
+    },
     "title": "Bänkskivedetaljer",
     "worktop": "Bänkskiva",
     "undo": "Ändra bänkskiva",
