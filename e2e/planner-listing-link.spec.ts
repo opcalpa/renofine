@@ -131,6 +131,11 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
     return count;
   });
   console.log('på planen:', JSON.stringify(landed, null, 1));
+  // Before the facit: a red facit still shows where every opening landed.
+  if (process.env.RF_LISTING_OPENINGS) {
+    const openings = await page.evaluate(() => ((window.__rfEditorDebug?.getShapes() ?? []) as unknown as Record<string, unknown>[]).filter((s) => s.type === 'opening' || s.type === 'door' || s.type === 'window').map((s) => JSON.stringify(s).slice(0, 700)));
+    console.log(openings.join('\n'));
+  }
   // facit.json beside the listing: what a person reads off the plan, so the run is a check and not just a print.
   const facitFile = path.join(DIR, 'facit.json');
   if (fs.existsSync(facitFile)) {
@@ -151,9 +156,5 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
     expect(Math.abs(total - facit.totalM2), `golv ${total.toFixed(1)} m²`).toBeLessThanOrEqual(facit.toleranceM2);
     const objects = Object.fromEntries(Object.keys(facit.objects).map((k) => [k, Object.entries(landed).filter(([key]) => key.endsWith(`:${k}`)).reduce((n, [, c]) => n + c, 0)]));
     expect(objects).toEqual(facit.objects);
-  }
-  if (process.env.RF_LISTING_OPENINGS) {
-    const openings = await page.evaluate(() => ((window.__rfEditorDebug?.getShapes() ?? []) as unknown as Record<string, unknown>[]).filter((s) => s.type === 'opening' || s.type === 'door' || s.type === 'window').map((s) => JSON.stringify(s).slice(0, 420)));
-    console.log(openings.join('\n'));
   }
 });
