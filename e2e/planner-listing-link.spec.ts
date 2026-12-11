@@ -77,7 +77,7 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
 
   // The link is one more way in under the file button; the file button stays the dialog's one primary.
   const link = page.getByTestId('listing-link');
-  await expect(link).toContainText('Eller klistra in länken till annonsen');
+  await expect(link).toContainText('Eller klistra in länken till mäklarens annons');
   await expect(page.getByTestId('underlay-picker').locator('button.bg-primary')).toHaveCount(1);
   if (SHOTS) await page.getByTestId('underlay-picker').screenshot({ path: `${SHOTS}/1-lagg-in-med-lank.png` });
 
@@ -131,6 +131,27 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
     return count;
   });
   console.log('på planen:', JSON.stringify(landed, null, 1));
+  // facit.json beside the listing: what a person reads off the plan, so the run is a check and not just a print.
+  const facitFile = path.join(DIR, 'facit.json');
+  if (fs.existsSync(facitFile)) {
+    const facit = JSON.parse(fs.readFileSync(facitFile, 'utf8')) as { rooms: string[]; minM2?: Record<string, number>; totalM2: number; toleranceM2: number; objects: Record<string, number> };
+    const areas = await page.evaluate(() => {
+      const ppm = (window.__rfEditorDebug?.getScale() as { pixelsPerMm?: number } | undefined)?.pixelsPerMm ?? 1;
+      return Object.fromEntries((window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'room').map((s) => {
+        const p = (s.coordinates as { points?: { x: number; y: number }[] }).points ?? [];
+        let a = 0;
+        for (let i = 0; i < p.length; i++) a += p[i].x * p[(i + 1) % p.length].y - p[(i + 1) % p.length].x * p[i].y;
+        return [(s as { name?: string }).name ?? '', Math.abs(a) / 2 / (ppm * ppm) / 1e6];
+      }));
+    });
+    console.log('rummens golv m²:', JSON.stringify(areas));
+    expect(Object.keys(areas).sort()).toEqual([...facit.rooms].sort());
+    for (const [room, min] of Object.entries(facit.minM2 ?? {})) expect(areas[room], room).toBeGreaterThan(min);
+    const total = Object.values(areas).reduce((a, b) => a + b, 0);
+    expect(Math.abs(total - facit.totalM2), `golv ${total.toFixed(1)} m²`).toBeLessThanOrEqual(facit.toleranceM2);
+    const objects = Object.fromEntries(Object.keys(facit.objects).map((k) => [k, Object.entries(landed).filter(([key]) => key.endsWith(`:${k}`)).reduce((n, [, c]) => n + c, 0)]));
+    expect(objects).toEqual(facit.objects);
+  }
   if (process.env.RF_LISTING_OPENINGS) {
     const openings = await page.evaluate(() => ((window.__rfEditorDebug?.getShapes() ?? []) as unknown as Record<string, unknown>[]).filter((s) => s.type === 'opening' || s.type === 'door' || s.type === 'window').map((s) => JSON.stringify(s).slice(0, 420)));
     console.log(openings.join('\n'));
