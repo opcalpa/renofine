@@ -300,6 +300,19 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   const connTitle = (c: SeenConnection) =>
     c.kind === 'glass_partition' ? t('photos.addGlass', 'Lägga till glaspartiet?') : t('photos.addBalconyDoor', 'Lägga till balkongdörren?');
 
+  // Photos that are of no room (the facade, the park, a door handle) are let go: gone through, never waiting
+  // again (Carl 11 dec: a listing always has some). The next room's photos open, or the card closes.
+  const skipPhotos = (skipped: File[]) => {
+    usePhotoSession.getState().roomDone(skipped);
+    setSheet(null);
+    const [next, ...rest] = queue;
+    if (next) {
+      setQueue(rest);
+      openGroup(next, planRooms);
+    } else onClose();
+  };
+  const onlyRoomless = queue.length === 1 && queue[0].room === null;
+
   const nextRoom = () => {
     pastFirstRoom.current = true;
     setFiles([]);
@@ -570,6 +583,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
               <button type="button" className="h-10 text-sm font-medium text-primary" onClick={() => setSheet({ type: 'room' })}>
                 {t('photos.otherRoom', 'Ett annat rum')}
               </button>
+              <button type="button" className="h-10 text-sm text-muted-foreground" onClick={() => skipPhotos(files)} data-testid="room-photos-skip-group">
+                {t('photos.skipGroup', { count: files.length, defaultValue_one: 'Hoppa över fotot, det hör inte till något rum', defaultValue_other: 'Hoppa över de {{count}} fotona, de hör inte till något rum' })}
+              </button>
             </div>
           </>
         )}
@@ -716,8 +732,32 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                 ? t('photos.roomDoneListed', { count: listedCount, done: drawnCount, defaultValue_one: '{{done}} saker ifyllda. 1 möbel väntar i rummets lista: ställ ut den på datorn, där den står.', defaultValue_other: '{{done}} saker ifyllda. {{count}} möbler väntar i rummets lista: ställ ut dem på datorn, där de står.' })
                 : t('photos.roomDoneFilled', '{{count}} saker ifyllda i ritningen.', { count: drawnCount })}
             </p>
+            {onlyRoomless && (
+              <p className="mt-4 text-sm text-muted-foreground" data-testid="room-photos-roomless">
+                {t('photos.roomless', { count: queue[0].pairs.length, defaultValue_one: '1 foto hörde inte till något rum, till exempel fasaden eller en detalj.', defaultValue_other: '{{count}} foton hörde inte till något rum, till exempel fasaden eller en detalj.' })}
+              </p>
+            )}
             <div className="mt-8 flex w-full flex-col gap-2">
-              {queue.length > 0 ? (
+              {onlyRoomless ? (
+                <>
+                  <Button className="h-12" onClick={() => skipPhotos(queue[0].pairs.map((p) => p.file))} data-testid="room-photos-finish">
+                    {t('photos.finish', 'Klart, visa ritningen')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="h-12"
+                    onClick={() => {
+                      const [next] = queue;
+                      setQueue([]);
+                      setSheet(null);
+                      openGroup(next, planRooms);
+                    }}
+                    data-testid="room-photos-next-group"
+                  >
+                    {t('photos.pickRoomsForThem', 'Välj rum för dem')}
+                  </Button>
+                </>
+              ) : queue.length > 0 ? (
                 <Button
                   className="h-12"
                   onClick={() => {
@@ -742,7 +782,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                   {t('photos.nextRoom', 'Fota nästa rum')}
                 </Button>
               )}
-              {(queue.length > 0 || !initialFiles?.length) && (
+              {!onlyRoomless && (queue.length > 0 || !initialFiles?.length) && (
                 <Button variant="ghost" className="h-12" onClick={onClose}>
                   {t('photos.later', 'Resten senare')}
                 </Button>

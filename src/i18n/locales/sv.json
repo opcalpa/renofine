@@ -12186,6 +12186,11 @@
     "later": "Resten senare",
     "whatsMissing": "Vad saknas?",
     "insteadTitle": "Vad är det i stället?",
+    "skipGroup_one": "Hoppa över fotot, det hör inte till något rum",
+    "skipGroup_other": "Hoppa över de {{count}} fotona, de hör inte till något rum",
+    "roomless_one": "1 foto hörde inte till något rum, till exempel fasaden eller en detalj.",
+    "roomless_other": "{{count}} foton hörde inte till något rum, till exempel fasaden eller en detalj.",
+    "pickRoomsForThem": "Välj rum för dem",
     "seen": {
       "count": "{{room}} ({{count}})",
       "noRoom": "Inget rum",
