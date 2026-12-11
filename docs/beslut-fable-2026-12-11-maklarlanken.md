@@ -49,7 +49,26 @@ Regeln "fotona säger vad, ritningen säger var" står kvar, och det här ryms i
 - **Sålla före läsningen:** en annons har fasad, gård och närbilder. Hur många av 34 som ger något är inte mätt än;
   först en körning, sedan avgörs om något ska sållas bort innan AI:n får bilden.
 
+## § 4 Skalan bestäms före läsningen, och det som vacklar blir en fråga (Carl 11 dec kväll: "skaljustering innan tolkning på varje bild?")
+Läget i dag: bilden läses vid en gissad skala, och när ytan ges skalas det lästa om (§ 1). Det låser det som lästs,
+men den första läsningen är själv känslig: städskåpet finns vid 9,1 mm/px och saknas vid 9,3. Carls tanke är rätt
+håll, och den blir tre delar. Allt här är min bedömning tills det mätts på facit-annonserna.
+- **Ett ankare per bild, bestämt innan något sorteras.** Skalan tas i fast ordning: skrivna mått på bilden, rummens
+  skrivna ytor, annonsens boarea, och sist det bilden själv visar oavsett skala (dörrbladens bredd är 7 till 9 dm,
+  en spis och ett K/F är 60 cm). Ordningen finns redan som `scaleSource`; det nya är att konturen mäts FÖRST (den
+  behöver ingen sortering), skalan sätts ur den och ytan, och sakerna sorteras EN gång vid den skalan. I dag sorteras
+  de vid gissningen och skalas sedan om.
+- **Vackelprovet.** Läs sorteringen vid skalan och vid 3 % över och under (ren räkning, ingen AI, ingen kostnad).
+  Det som blir samma sak alla tre gånger är säkert. Det som byter sort eller försvinner läggs in som det lästes vid
+  ankaret och får en rad i "Se över ritningen": "Skåp eller städskåp vid kylen?". Då blir en regel på gränsen en fråga
+  i stället för ett tyst fel, och det gäller alla bilder, inte bara den vi lagat.
+- **Facit håller det på plats** (§ 1): varje annons i `Eval/Annonser/` räknas per sort, och antalet vackelfrågor per
+  annons är mätaren. Går det över tre på en vanlig mäklarplan är reglerna för smala och ska breddas, inte frågorna döljas.
+Det som inte löses av detta: fel som inte beror på skalan (fönsternischen, AI:n som kallar ytterdörren fönster).
+Bygget är omdömesmodell-jobb för ordningen och provet, arbetshäst för raden i "Se över ritningen".
+
 ## Ordning
 1. Arbetshästen: fotoläsningen på Gotlandsgatans 34 bilder en gång (siffror), takhöjden och "Ur annonsen" steg a
    (canvas först: det är en ny rad i importens slut), texterna genom copywriter, blind granskning.
-2. Omdömesmodellen: fönsternischen (kortet ovan), och § 3:s sortfråga när fotosiffrorna finns.
+2. Omdömesmodellen: § 4 (ankare före sortering, vackelprovet), fönsternischen (kortet ovan), och § 3:s sortfråga
+   när fotosiffrorna finns.

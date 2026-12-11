@@ -13,6 +13,97 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: picture-window-niche-becomes-entrance-2026-12-11
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-smart]
+created: 2026-12-11
+updated: 2026-12-11
+---
+## Bildimporten: ett fönster i en nisch blir också en ytterdörr i väggen innanför
+Påstående: när rummet läses in i fönsternischen (ytterväggen är tunnare vid fönstret) får rummets sida innanför
+nischen en egen vägg med en glugg, och gluggen blir ytterdörr. Sett 11 dec på Gotlandsgatan 71 (köket): fönstret ligger
+rätt i ytterväggen (945 mm, vägg x = 16 025 mm), och 21 cm innanför ligger en dörr på 1 134 mm i en parallell vägg.
+Händer vid varje skala (62 och 69 m²), så det är inte omläsningen. Motbevisat 11 dec, två gissningar som inte höll:
+dörren finns INTE i förslagets dörrar, passager eller dörrvägar (loggat), och att låta fönstret räknas som vägg 300 mm
+djupare (`drawnOrGlass`) tog inte bort den. Nästa steg: följ gluggen genom `toPlanWalls` (var väggen x ≈ 15 750 får sin
+öppning, och `isEntrance`). Kör om med `RF_LISTING_OPENINGS=1 RF_LISTING_DIR=<Gotlandsgatan-mappen>` (AI-svaren är
+inspelade, så körningarna går att jämföra). Sovrummets och vardagsrummets fönster har samma nisch men blir rätt.
+
+---
+id: router-gate-red-2026-12-11
+status: todo
+priority: P1
+tags: [renaida, eval, router]
+created: 2026-12-11
+updated: 2026-12-11
+---
+## Eval-grinden är röd på routern: ingen edge-funktion går att deploya med `deploy:fn`
+Påstående: routern (gpt-4o-mini) föreslår fel åtgärd i fall som var gröna 23 och 26 nov, utan att `agent-route` eller
+datasetet ändrats sedan dess. Motbevisförsök 11 dec: körd två gånger i rad, röd båda (`toggle-checklist-item`: "Montera
+lister är klar" blir set_progress 100 % i stället för att bocka av punkten; andra körningen också `ambiguous-same-trade`).
+Inget engångsfel alltså; inga ocommittade ändringar i `supabase/functions/agent-route` eller `evals/dataset`. Återstår
+att avgöra: modellen har glidit (samma modellnamn, nytt beteende) eller är fallet för hårt. Tills det är avgjort stoppar
+grinden varje deploy, också funktioner utan modellanrop (read-listing, kort listing-link-to-plan-2026-12-11).
+Resultat: `evals/results/router-2026-12-11T19-03-50-963Z.json` och `…T19-05-59-710Z.json`.
+
+---
+id: listing-link-to-plan-2026-12-11
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-smart]
+created: 2026-12-11
+updated: 2026-12-11
+---
+## Klistra in länken till annonsen: planritningen och fotona hämtas till Lägg in
+
+Carl 11 dec: "kan det bli en verktygsfunktion? och kanske behandla olika typer av länkar, som skannar igenom en
+planritning någonstans i länken, samt bilder på objektet så att även material, färger och objekt kan styras korrekt?"
+Första exemplet att bemästra: https://tradition.se/bostad/lagenhet/gotlandsgatan-71-stockholm-obj5q465m62gwgcv3r6br
+Ersätter steg 1 och 2 i `docs/beslut-fable-2026-11-27-foton-import.md` § 11 (för hand först): Carl valde 11 dec att
+bygga verktyget och prova det på Gotlandsgatan 71 i samma pass.
+
+**Action:** ett fält i Lägg in, "eller klistra in länken till annonsen". Sidan hämtas, planritningen hittas bland bilderna, boarean följer med, fotona går till Foton fyller rummet.
+**Goal:** den som just köpt klistrar in en länk och får väggar, rum i rätt storlek och rummens ytor utan att spara ned en enda bild.
+**Evidence:** sedd 11 dec: Traditions sida ger 35 bilder varav en är planritningen (ren PNG, 1920 × 1280), "2 rok", "64 kvm" och takhöjden i texten; robots.txt tillåter. Bilderna saknar CORS, så hämtningen måste gå genom en edge-funktion.
+**Measure:** Gotlandsgatan via länken: planritningen hittad av sig själv, 6 rum, 4 garderober, 1 spis, 1 diskho, 1 wc, 1 tvättställ, kapprum över 4 m², totalt 64 m² ± 10 %.
+**Plan B:** en sajt som säger nej (robots.txt, 403, inloggning) får nej: raden säger "ta en skärmbild av planritningen", den vägen finns redan.
+
+### Läge 2026-12-11 natt (178db5, omdömesmodellen)
+Byggt lokalt och committat, inte pushat. `read-listing` är DEPLOYAD (Carls ja, förbi eval-grinden som är röd på
+routern, kort `router-gate-red-2026-12-11`; funktionen anropar ingen modell). Live-prov med testkontot: Traditions sida
+läst på 1,6 s, bilden som bilddata, egen adress med lånad signatur 403, Hemnet nej (403), localhost 400.
+- **Dom på Carls frågor och tre tankar:** `docs/beslut-fable-2026-12-11-maklarlanken.md` (läst en gång; annonsens text
+  som antaganden i "Ur annonsen"; fotona får fråga om sorten). Två regler med ° i CLAUDE.md, väntar på Carls ja.
+- **Så fungerar det:** en läsare för alla sajter (bilder ur sidan, varje bild en gång i största storlek,
+  adress/boarea/rum/takhöjd ur texten eller JSON-LD). Planritningen hittas på pixlarna utan modell (18 av 18
+  mäklarplaner, 0 av 34 foton fel). Ritningen går in först, fotona väntar tills planen har rum ("34 foton väntar").
+  En länk rakt till en bild eller PDF blir den filen. Robots.txt nej, 403 eller inloggning: nej, ta en skärmbild.
+- **Filer:** `supabase/functions/read-listing/`, `_shared/listing.ts`, `floormap/import/{listingLink,planPicture,
+  ListingLinkRow}`, `addStore` (laterPhotos), `AddSheet` (LaterPhotos), `pictureImport.ts` (atArea, writtenTotalM2),
+  `PictureSuggestion.tsx`, `vectorPlan/fixtures.ts` (readAs), tester `tests/unit/{listing,fixtureReadAs}.test.ts`,
+  `e2e/planner-listing-link.spec.ts` (RF_LISTING_DIR=mapp med url.txt, page.html, img/ kör en sparad annons på riktigt,
+  AI-svaren sparas i mappen så att två körningar går att jämföra; RF_LISTING_NO_AREA, RF_LISTING_OPENINGS).
+- **Sett på Gotlandsgatan (gästritning, inspelade AI-svar):** 1 ritning + 34 foton → 6 rum, golv 62,2 m² mot annonsens
+  64 m² boarea, 4 garderober, spis, diskho, wc, tvättställ, TM, SK, K/F. Rättat: en yta på bilden eller i filnamnet är
+  boarean (förut 72,6 m² golv), och att ge ytan skalar om det lästa i stället för att tolka om det.
+- **Nästa session (arbetshästen), i ordning:** (a) kör om hela importurvalet ensamt (17 filer, 68 e2e), (b) fotoläsningen
+  på Gotlandsgatans 34 bilder i ett testprojekt: träffar per rum, vad som är skräp, kostnad, (c) takhöjden + listan
+  "Ur annonsen" steg a som förslag på Renofine-canvasen, bygge först på Carls ja, (d) de 17 texterna genom copywriter,
+  (e) blind granskning av länkflödet, (f) facit-fil för `Eval/Annonser/Gotlandsgatan 71 (Tradition)/` (antal per sort).
+  Omdömesmodellen sedan: § 4 i beslutet (skalan före sorteringen + vackelprovet) och fönsternischen.
+- **Kvar:** (1) köksfönstrets nisch blir en ytterdörr (eget kort). (2) ST saknas när bilden läses vid 9,3 mm/px men
+  finns vid 9,1: första läsningen är själv skalkänslig. (3) Ytterdörren i kapprummet läses som fönster (AI:n säger
+  fönster). (4) Fotoläsningen av de 34 bilderna inte körd. (5) Takhöjden används inte än ("Ur annonsen" steg a).
+  (6) Gäster får nej. (7) Blind granskning, copywriter, Carls prov i sitt eget projekt (ägs av hans riktiga konto).
+  (8) Hela importurvalet (17 filer, 68 e2e) ska köras om ensamt före push: 40 föll när evals och en annan session
+  körde samtidigt (planeraren laddade inte), bildimportens 7 är gröna ensamma.
+
+### Läge 2026-12-11
+Se Läge 2026-12-11 natt: nästa session (arbetshästen) a–f, sedan § 4 och fönsternischen på omdömesmodellen
+
+
+---
 id: switch-project-from-header-2026-12-11
 status: doing
 priority: P2
