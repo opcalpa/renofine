@@ -43,7 +43,7 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
       depth: t('floormap.3dGrip.depth', 'Djup'),
       height: t('floormap.3dGrip.height', 'Höjd'),
       aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
-      lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under.'),
+      lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under. ⌥ + dra = en kopia rakt upp eller ner.'),
       turn: t('floormap.3dGrip.turn', 'Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.'),
       typeSize: t('floormap.3dGrip.typeSize', 'Klicka för att skriva in exakta mått'),
     }),

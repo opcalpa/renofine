@@ -32,7 +32,7 @@ const ROTATE_PER_PX = 0.005;
 const MIN_CAMERA_Y = 100;
 
 /** The nearest thing of the model under the ray: a wall, a floor, an object; never the ground grid. */
-function modelHit(raycaster: THREE.Raycaster, scene: THREE.Scene): THREE.Intersection | undefined {
+export function modelHit(raycaster: THREE.Raycaster, scene: THREE.Scene): THREE.Intersection | undefined {
   return raycaster
     .intersectObjects(scene.children, true)
     .find((h) => (h.object as THREE.Mesh).isMesh && h.object.name !== GRID_NAME && h.object.parent?.name !== GRID_NAME);

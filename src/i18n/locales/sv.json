@@ -2348,6 +2348,10 @@
       "window": "Markera det som ligger helt inuti",
       "dragLeft": "Dra en ruta åt vänster",
       "crossing": "Markera allt rutan rör (streckad)",
+      "shiftDragKey": "Shift + dra",
+      "boxSelect3d": "I 3D: markera saker i en ruta, aldrig väggen bakom",
+      "altLiftKey": "⌥ + dra pilen ↕",
+      "altLift": "Lyft en kopia rakt upp eller ner",
       "shift": "Håll när du ritar: raka vinklar",
       "title": "Kortkommandon",
       "hint": "Tryck ? på planen för att visa dem igen.",
@@ -2512,7 +2516,7 @@
       "underlay": "Underlag & import",
       "calibrate": "Kalibrera skala",
       "niche": "Nisch",
-      "selectHint": "Klicka på något för att markera det, dra för att flytta det.",
+      "selectHint": "Klicka på något för att markera det, dra för att flytta det. Shift + dra = markera flera.",
       "wallHint": "Klicka punkt för punkt. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.",
       "roomHint": "Klicka två hörn eller dra upp ett rum. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.",
       "openingHint": "Dörr, fönster, skjutdörr, öppning utan dörr eller nisch. Välj sort, klicka sedan på en vägg.",
@@ -3349,7 +3353,7 @@
       "width": "Bredd",
       "depth": "Djup",
       "height": "Höjd",
-      "lift": "Dra för att lyfta eller sänka. Landar på det som står under.",
+      "lift": "Dra för att lyfta eller sänka. Landar på det som står under. ⌥ + dra = en kopia rakt upp eller ner.",
       "turn": "Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.",
       "typeSize": "Klicka för att skriva in exakta mått",
       "typeGap": "Fritt mått till nästa yta. Klicka för att skriva in det.",
@@ -3535,6 +3539,9 @@
       "endRadius": "Rundat hörn vid slutet",
       "radius": "Radie",
       "typeMeasure": "Klicka för att skriva måttet"
+    },
+    "measure3d": {
+      "hint": "Klicka två punkter så visas avståndet. Punkten fäster i hörn, kanter och mitten · Cmd = var som helst · Shift = rakt åt ett håll · Esc avslutar."
     },
     "wallDraw3d": {
       "hint": "Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Nästa vägg börjar där den förra slutade. Skriv en längd och tryck Enter för exakt mått. Esc avslutar."

@@ -38,6 +38,16 @@ Två till, också röda på 9ff1a89a (provat i egen arbetskopia på :5012): `pla
 `planner-band-per-room.spec.ts:26` (två knappar heter Planritning: `plan-menu-trigger` och väggvyns tillbaka-knapp,
 rad 74, efter att detaljpanelen redan gjort rätt). Troligen testfel efter ändrade vyer, inte appfel; avgör först.
 
+### Läge 2026-12-11 (e5ff47)
+`planner-3d.spec.ts:132` faller nu tidigare, rad 193: underskåpet dras från södra till norra väggen och står vid den
+men får ingen `wallId` (väntat norra väggen). Lika rött på 2237c744, före rumsflytten af0ad867 (egen arbetskopia på
+:5012), alltså inte den. Troligen regeln 8 dec "en flytt vrider inte": ryggen mot norra väggen kräver ett halvt varv,
+så testets förväntan går emot regeln; avgör och skriv om testet. Ett till, testfel: `planner-view-parity-rail.spec.ts:36`
+räknar 11 knappar i raden, men Sök (48bf3476, 8 dec) gör dem 12: rättat till 12. Sedan faller det på rad 58 (Esc släpper
+inte väggverktyget i 3D) både med och utan dagens ändringar (HEAD 2d4476fd i egen arbetskopia, gick igenom en gång
+av tre): troligen trycks Esc innan WallDraw3D hunnit lyssna; inte lagat. `planner-3d-wall-shift.spec.ts:25` röd i
+lång körning, grön ensam.
+
 ---
 id: one-size-per-object-2026-12-11
 status: todo
@@ -1044,6 +1054,15 @@ Byggs ihop med, samma tur (Carl 11 dec "sen bygger vi allt tillsammans"): Mät (
 carl-feedback-2026-12-10 (linjalen del 2), och en hjälptext vid lyftpilen: "⌥ + dra = kopia rakt upp eller ner"
 (funktionen finns sedan 1 dec, `3d/hooks/useObjectResize.ts` 201, men inget säger det).
 
+### Läge 2026-12-11 (e5ff47, Opus), Carl: kör
+Byggt, committat lokalt, inte pushat: rutan (`3d/utils/boxSelect.ts`, `3d/hooks/useBoxSelect3D.ts`), Mät i 3D
+(`3d/utils/measureSnap.ts`, `3d/scene/Measure3D.tsx`; knappen Mät och T stannar i 3D, Mät släpper markeringen så att
+raden inte ligger över hörnen), hjälptexten vid lyftpilen, Markera-knappens hjälptext och två rader i Kortkommandon.
+Lagar `tests/unit/boxSelect3d.test.ts`, e2e `planner-3d-box-select-measure.spec.ts` med riktig mus. Linjalen del 2
+på kortet carl-feedback-2026-12-10 (paxat av renofine-64) är därmed byggd här. Äldre kortet
+`box-select-in-3d-2026-12-09` (nattduksbordets skivor) stängt som byggt här.
+Kvar: Carls prov, blind granskning ("markera alla tre hyllorna och lyft dem"), de/fr/es.
+
 ---
 id: move-thing-to-another-room-2026-12-11
 status: doing
@@ -1271,11 +1290,11 @@ Väntar på Carls prov (5 sista raderna i provlistan), sedan blind granskning; D
 
 ---
 id: box-select-in-3d-2026-12-09
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, 3d, pelare-basal]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 ## Markera flera saker i 3D med en ruta
 
@@ -1298,6 +1317,10 @@ updated: 2026-12-09
    Bara saker (`isUnifiedObjectShape`), aldrig väggar, golv, öppningar.
 3. Ny `BoxSelect3D.tsx`; inget nytt i `ThreeDFloorPlan.tsx` utöver en rad ([[split-three-d-floor-plan-2026-12-08]]).
 4. e2e: fem skivor, en ruta, fem markerade och väggen inte med.
+
+### Stängt 2026-12-11: byggt i `box-select-in-3d-2026-12-11`
+Domen 11 dec valde Shift + dra, inte Cmd (Shift betyder redan "mer i markeringen", Cmd + dra skjuter kameran och
+flyttar fritt). Lagar `tests/unit/boxSelect3d.test.ts`, e2e `planner-3d-box-select-measure.spec.ts`.
 
 ---
 id: own-furniture-name-in-plan-2026-12-08

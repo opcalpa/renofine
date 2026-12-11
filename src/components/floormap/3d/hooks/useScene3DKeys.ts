@@ -33,6 +33,7 @@ export function useScene3DKeys({
   setPlacingId,
   setPlacingOpening,
   setDrawingWall,
+  toggleMeasuring,
 }: {
   isReadOnly: boolean;
   mode: 'orbit' | 'walk';
@@ -41,6 +42,8 @@ export function useScene3DKeys({
   setPlacingId: (id: string | null) => void;
   setPlacingOpening: (kind: OpeningKind | null) => void;
   setDrawingWall: (on: boolean) => void;
+  /** T: Mät in hand, or put down. */
+  toggleMeasuring: () => void;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -139,6 +142,11 @@ export function useScene3DKeys({
           execute('opening.flip', { id: one.id });
           return;
         }
+        if (letter === 't') {
+          e.preventDefault();
+          toggleMeasuring();
+          return;
+        }
         if (letter === 'o') {
           e.preventDefault();
           useEditorUiStore.getState().requestPalette();
@@ -188,5 +196,5 @@ export function useScene3DKeys({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isReadOnly, mode, tools, setPlacingId, setPlacingOpening, setDrawingWall]);
+  }, [isReadOnly, mode, tools, setPlacingId, setPlacingOpening, setDrawingWall, toggleMeasuring]);
 }

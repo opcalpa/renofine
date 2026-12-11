@@ -3009,6 +3009,10 @@
       "window": "Select what lies fully inside",
       "dragLeft": "Drag a box to the left",
       "crossing": "Select everything the box touches (dashed)",
+      "shiftDragKey": "Shift + drag",
+      "boxSelect3d": "In 3D: select things in a box, never the wall behind",
+      "altLiftKey": "⌥ + drag the ↕ arrow",
+      "altLift": "Lift a copy straight up or down",
       "shift": "Hold while drawing: straight angles",
       "title": "Keyboard shortcuts",
       "hint": "Press ? on the plan to show them again.",
@@ -3173,7 +3177,7 @@
       "underlay": "Base layer & import",
       "calibrate": "Calibrate scale",
       "niche": "Niche",
-      "selectHint": "Click something to select it, drag to move it.",
+      "selectHint": "Click something to select it, drag to move it. Shift + drag = select several.",
       "wallHint": "Click point by point. Type a length and press Enter for an exact measure. Esc ends.",
       "roomHint": "Click two corners or drag out a room. Type width, Tab, depth and Enter: the measures are the room's inside.",
       "openingHint": "Door, window, sliding door, opening without a door, or niche. Pick the kind, then click a wall.",
@@ -4010,7 +4014,7 @@
       "width": "Width",
       "depth": "Depth",
       "height": "Height",
-      "lift": "Drag to raise or lower it. It lands on whatever stands below.",
+      "lift": "Drag to raise or lower it. It lands on whatever stands below. ⌥ + drag = a copy straight up or down.",
       "turn": "Drag round to turn it. Holds at every 45°, Shift = steps of 15°.",
       "typeSize": "Click to type exact measures",
       "typeGap": "Clear height to the next surface. Click to type it.",
@@ -4196,6 +4200,9 @@
       "endRadius": "Rounded corner at the end",
       "radius": "Radius",
       "typeMeasure": "Click to type the measure"
+    },
+    "measure3d": {
+      "hint": "Click two points to see the distance. The point holds to corners, edges and middles · Cmd = anywhere · Shift = straight one way · Esc ends."
     },
     "wallDraw3d": {
       "hint": "Click where the wall starts and where it ends, on a wall or on the floor. The next wall starts where the last one ended. Type a length and press Enter for an exact measure. Esc finishes."

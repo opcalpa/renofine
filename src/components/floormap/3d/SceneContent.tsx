@@ -33,6 +33,8 @@ import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
 import { OpeningGrips3D } from './scene/OpeningGrips3D';
 import { useOpeningMove } from './hooks/useOpeningMove';
 import { WallDraw3D } from './scene/WallDraw3D';
+import { Measure3D } from './scene/Measure3D';
+import { useBoxSelect3D } from './hooks/useBoxSelect3D';
 import { OpeningPlace3D } from './scene/OpeningPlace3D';
 import { openingGhost, type OpeningKind } from './utils/openingGhost';
 import { planWalls } from './utils/openingFace';
@@ -66,6 +68,9 @@ export interface SceneContentProps {
   planId: string | null;
   /** The wall tool in hand in 3D (beslut 3 dec): a wall is drawn on the floor. */
   drawingWall?: boolean;
+  /** Mät (T) is in hand: two clicks lay a measure. */
+  measuring?: boolean;
+  onMeasured?: () => void;
   onWallDrawn?: () => void;
   /** A free wall end's "+": the wall tool takes over from there. */
   onDrawOn?: () => void;
@@ -97,7 +102,7 @@ export interface SceneContentProps {
 }
 
 
-export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawOn, placingOpening = null, onOpeningPlaced, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
+export function SceneContent({ planId, drawingWall = false, measuring = false, onMeasured, onWallDrawn, onDrawOn, placingOpening = null, onOpeningPlaced, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, onWallMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
@@ -167,6 +172,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
   const { focusRoom, focusWall, walkRoom, framed, keptView, wallView, walkStart, targetRef, cut } = useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, bounds, corners, focusRoomId, walkRoomId, focusWallId });
   usePointerFloor();
+  useBoxSelect3D(!readOnly && mode === 'orbit' && !placingId && !placingOpening && !drawingWall && !measuring, objects, walls);
   useSceneDebugHook({ walls, rooms, resolvedOpenings, objects, worktops, cut, wallRenderData, focusWallId, phasing, phases, isolated, targetRef });
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
@@ -335,6 +341,9 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
           portal={overlay}
           onDone={onWallDrawn}
         />
+      )}
+      {measuring && onMeasured && mode === 'orbit' && (
+        <Measure3D objects={objects} walls={walls} portal={overlay} onDone={onMeasured} />
       )}
       {placingOpening && openingAt && (() => {
         const wall = walls.find((w) => w.id === openingAt.wallId);

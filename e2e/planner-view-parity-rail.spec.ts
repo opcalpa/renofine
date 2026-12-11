@@ -42,7 +42,7 @@ test('Vägg ritar i 3D, Rum i 3D tar dig till planen med verktyget i handen, och
   const rail = page.getByTestId('editor-v2-toolbar');
   await expect(rail).toBeVisible();
   // The same rail as the plan: the same buttons in the same order.
-  await expect(rail.getByRole('button')).toHaveCount(11);
+  await expect(rail.getByRole('button')).toHaveCount(12);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rail-3d.png` });
   // Objekt stays in 3D.
   await page.getByTestId('tool-objects').click();

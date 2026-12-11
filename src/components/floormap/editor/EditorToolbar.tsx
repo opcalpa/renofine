@@ -292,7 +292,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
         label={t('floormap.tools.select', 'Välj')}
         word={t('floormap.tools.select', 'Välj')}
         shortcut="V · M"
-        hint={t('floormap.tools.selectHint', 'Klicka på något för att markera det, dra för att flytta det.')}
+        hint={t('floormap.tools.selectHint', 'Klicka på något för att markera det, dra för att flytta det. Shift + dra = markera flera.')}
         onClick={() => (here ? here.onSelect() : setActiveTool('select'))}
         testId="tool-select"
       >

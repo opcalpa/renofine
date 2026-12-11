@@ -142,6 +142,9 @@ Verktyg, menyer och vyer
 - **Hover visar, klick väljer, raden är menyn.** Hover tänder delen med sin siffra och ändrar aldrig något; klick
   markerar saken, ett klick till går in till delen. Inga menyer som fälls ut av hover. Väggens höjd och övre hörn dras
   i väggvyn och i 3D med samma grepp. Väggverktyget ritar också i 3D; Rum byter till Ritning.
+- **Rutan markerar saker, aldrig väggen bakom.** I 3D ritar Shift + dra rutan (kameran skjuts med Cmd + dra): den tar
+  det man ser, en möbel hel, åt höger det som ligger helt inuti, åt vänster det den rör. Ritningens ruta är som förr.
+  Mät (T) mäter i 3D också.
 - **Ett mått som syns går att dra och skriva.°** Ett framräknat mått ändrar det som avgör det, och raden säger vad
   som hände. Varje sort beskriver sina mått i `measuresOf`, med test för skrivkommando och grepp (ingen vy läser den än,
   steg 5 i en-sanning-per-sak). En tangent som inte

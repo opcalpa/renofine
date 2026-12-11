@@ -62,6 +62,8 @@ export function KeyboardShortcutsDialog() {
         [t('floormap.shortcuts.deleteKey', 'Delete'), t('floormap.shortcuts.delete', 'Ta bort det markerade')],
         [t('floormap.shortcuts.dragRight', 'Dra en ruta åt höger'), t('floormap.shortcuts.window', 'Markera det som ligger helt inuti')],
         [t('floormap.shortcuts.dragLeft', 'Dra en ruta åt vänster'), t('floormap.shortcuts.crossing', 'Markera allt rutan rör (streckad)')],
+        [t('floormap.shortcuts.shiftDragKey', 'Shift + dra'), t('floormap.shortcuts.boxSelect3d', 'I 3D: markera saker i en ruta, aldrig väggen bakom')],
+        [t('floormap.shortcuts.altLiftKey', '⌥ + dra pilen ↕'), t('floormap.shortcuts.altLift', 'Lyft en kopia rakt upp eller ner')],
         ['Shift', t('floormap.shortcuts.shift', 'Håll när du ritar: raka vinklar')],
       ],
     },

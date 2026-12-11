@@ -54,10 +54,22 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const [placingId, setPlacingId] = useState<string | null>(null);
   const [drawingWall, setDrawingWall] = useState(false);
   const wallDrawn = useCallback(() => setDrawingWall(false), []);
+  const [measuring, setMeasuring] = useState(false);
+  const measured = useCallback(() => setMeasuring(false), []);
+  const toggleMeasuring = useCallback(() => {
+    setPlacingId(null);
+    setPlacingOpening(null);
+    setDrawingWall(false);
+    setMode('orbit');
+    // The selection's row and grips would lie over the corners one measures between.
+    useFloorMapStore.getState().setSelectedShapeIds([]);
+    setMeasuring((on) => !on);
+  }, []);
   const drawOn = useCallback(() => {
     showRoomAgain();
     setPlacingId(null);
     setPlacingOpening(null);
+    setMeasuring(false);
     setDrawingWall(true);
   }, []);
   const [placingOpening, setPlacingOpening] = useState<OpeningKind | null>(null);
@@ -112,7 +124,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const onPlaced = useCallback(() => setPlacingId(null), []);
   tools.current = { placingId, placingOpening, drawingWall };
 
-  useScene3DKeys({ isReadOnly, mode, tools, setPlacingId, setPlacingOpening, setDrawingWall });
+  useScene3DKeys({ isReadOnly, mode, tools, setPlacingId, setPlacingOpening, setDrawingWall, toggleMeasuring });
 
   return (
     <div
@@ -148,6 +160,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
           <SceneContent
             planId={currentPlanId}
             drawingWall={drawingWall}
+            measuring={measuring}
+            onMeasured={measured}
             onWallDrawn={wallDrawn}
             onDrawOn={drawOn}
             placingOpening={placingOpening}
@@ -194,6 +208,11 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
           {t('floormap.openingPlace3d.hint', 'Klicka på en vägg där den ska sitta. Den hamnar i steg om 50 mm, Cmd för fritt. Esc avslutar.')}
         </div>
       )}
+      {measuring && (
+        <div data-testid="3d-measure-hint" className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-gray-900/85 px-3 py-1.5 text-[12px] text-white">
+          {t('floormap.measure3d.hint', 'Klicka två punkter så visas avståndet. Punkten fäster i hörn, kanter och mitten · Cmd = var som helst · Shift = rakt åt ett håll · Esc avslutar.')}
+        </div>
+      )}
       {drawingWall && (
         <div data-testid="3d-wall-draw-hint" className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-gray-900/85 px-3 py-1.5 text-[12px] text-white">
           {t('floormap.wallDraw3d.hint', 'Klicka där väggen börjar och där den slutar, på en vägg eller på golvet. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.')}
@@ -206,8 +225,9 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
           projectId={projectId}
           here={{
             from: () => ({ view: '3d', roomId: roomInView3d() }),
-            selectActive: !placingId && !drawingWall && !placingOpening,
+            selectActive: !placingId && !drawingWall && !placingOpening && !measuring,
             onSelect: () => {
+              setMeasuring(false);
               setPlacingId(null);
               setDrawingWall(false);
               setPlacingOpening(null);
@@ -227,6 +247,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
                 setPlacingId(null);
                 setDrawingWall(false);
                 setMode('orbit');
+                setMeasuring(false);
                 setPlacingOpening(key as OpeningKind);
               },
             },
@@ -237,12 +258,15 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
               onPick: (def) => {
                 setDrawingWall(false);
                 setPlacingOpening(null);
+                setMeasuring(false);
                 setPlacingId(def.id);
               },
             },
+            measure: { active: measuring, onToggle: toggleMeasuring },
             wall: {
               active: drawingWall,
               onToggle: () => {
+                setMeasuring(false);
                 if (!drawingWall) showRoomAgain();
                 setPlacingId(null);
                 setPlacingOpening(null);

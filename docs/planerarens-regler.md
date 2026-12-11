@@ -141,6 +141,17 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   En väggs höjd och övre hörn dras i väggvyn och i 3D med samma grepp (rättar 2 dec: inte bara väggvyn). Väggverktyget
   ritar också i 3D, på golvet, med riktningen låst mot husets väggar och längden i steg eller som siffra; Rum byter
   fortfarande till Ritning. Underlag: BACKLOG `wall-top-profile-2026-12-02`, Dom 3 dec.
+- **Rutan markerar saker, aldrig väggen bakom (omdömesmodellen 2026-12-11, Carl: kör).** I 3D ritar Shift + dra en
+  ruta på skärmen, var dragningen än börjar; Shift betyder redan "mer i markeringen" (Shift + klick här, Shift + ruta i
+  Ritning). Kameran skjuts med Cmd + dra, höger musknapp och två fingrar; den förlorade Shift + dra. Rutan tar bara
+  saker, aldrig vägg, golv, rum, dörr eller fönster: i 3D står väggen bakom allt man ringar in, så handen kan inte
+  välja bort den. Åt höger tar den det som ligger helt i rutan, åt vänster det den rör (streckad ram), mätt på sakens
+  låda som den syns. Bara det man ser: en sak vars mitt står bakom en vägg från ögat tas inte, annars följer
+  grannrummets möbler med. En möbel kommer hel; i "Visa bara möbeln" tas delarna. Det rutan tar markeras medan man
+  drar, Esc lämnar tillbaka markeringen som den var. Ritningens ruta ändras inte. Håll inne och dra avslogs (en
+  tidsgräns syns inte). Samma dag: Mät (T) i 3D, med fästpunkter i lådornas hörn och kantmitt och väggytornas ändar
+  och mitt vid golv och tak, bara punkter man ser; Cmd fritt, Shift rakt åt ett håll. Underlag: BACKLOG
+  `box-select-in-3d-2026-12-11`.
 - **En öppning är en öppning hela vägen upp (omdömesmodellen 2026-12-03, väntar på Carls ja).** Ett grepp byter aldrig
   sort på saken i sitt ändläge: en öppning dragen upp till taket är fortfarande en öppning, och dras den ner kommer
   överstycket tillbaka. "Till taket" sparas som en relation, inte en siffra, och följer väggens höjd och överkant. Två
