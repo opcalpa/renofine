@@ -5542,6 +5542,45 @@ telefon är Carls beslut. Kön ligger över 100 todo-kort; det här är nytt byg
 **Nästa:** steg 1 ritas på förslags-canvasen (Renofine – förslag, artboard "11 dec · Renaida på ritytan"), bygget
 börjar på Carls ja till ritningen.
 
+### Renaida kan mer än laga: en rörelse, många mål (Carl 11 dec kväll, omdömesmodellen; Carl: kör)
+
+Carl ville ha känslan av en enkel agentyta: släppa filer, beställa, be henne rita kakel eller en egen bokhylla ur
+foton eller text, och sedan vrida och justera själv. Han ville också att hon ser över el, gör en digital kopia ur
+mäklarens planritning och brainstormar idéer som "köket i sovrummet".
+
+**En rörelse, många mål.** Du släpper eller skriver, hon säger vad hon förstod och frågar med val, förslaget syns
+där saken bor, du tar med. Ingen ny yta med funktioner:
+- **Rutan tar text och släppta filer.** Den öppnar samma "Lägg in"-ark som ritytan, så det finns en väg in.
+- **Svaret hamnar där saken bor, aldrig i chatten.** En säng på ritningen, ett köp i inköpslistan, en anmärkning
+  i "Se över ritningen".
+- **De tre förslagen i rutan räknas ur läget.** Efter en import står "Rätta 7 saker"; ett badrum utan ytor ger "Kakla väggarna".
+
+**Kakel är en yta, inte ett objekt.** Väggsidan kan redan vara `tile` (`types.ts`) och golvet har rutmönster. Det som
+saknas är format, läggning, fog och startpunkt. Med dem ritas mönstret i väggvyn, antalet plattor räknas i Mängder och
+blir ett inköp. Ett foto visar att det är kakel men inte plattans mått: formatet blir en fråga med val. Om väggvyn
+ritar fogar i dag är inte kontrollerat.
+
+**Idéläget är det enda nya.** "Pröva en idé" gör en kopia med önskans namn; originalet rörs inte. En rad överst:
+"Idé: Köket i sovrummet · Jämför · Gör till ritningen · Släng". Byggs på planversioner, skillnadsvisningen och ärvda
+planer (`editor/versions/`, `planInheritance.ts`). I en idé får hon göra stora drag utan en fråga per steg. Följderna
+säger hon som saker att kolla (avlopp, ventilation, bärande vägg), aldrig som godkänt. Var stammarna går vet hon bara
+om de är ritade; annars frågar hon.
+
+**Frågor ur foton har två hem.** Det som hindrar det du bad om frågas i rutan nu. Det hon såg men du inte bad om
+blir rader i "Se över ritningen". Fotofrågor med val finns redan (`photos/photoProposal.ts`).
+
+**Ny ordning (ersätter ordningen ovan):**
+1. Laga, nu med kakel och andra ytor, och el som läsning ("grupp 4 har 14 uttag").
+2. Ställa ut och bygga möbel ur text eller foto. Bokhyllan blir vanliga skivor man vrider och drar själv.
+3. Släppa filer i rutan och beställa ur ritningen: hon lägger förslaget i inköpslistan, du skickar.
+4. Idéläget.
+
+**Risken:** sex löften på en gång blir inget vasst, så mätningen ligger kvar på steg 1. Känslan av att hon kan allt
+kommer billigt ur de tre förslagen som byter med läget. Idéläget kräver en starkare modell; kostnaden är inte mätt.
+Utom det som finns i koden är allt min bedömning.
+
+**Ritat 11 dec:** "Idéläget" och "Foto blir bokhylla" på förslags-canvasen, bredvid steg 1.
+
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). arkitekturbeslut 23 okt, ingen kod. Kvar: allt. ersätter mcp-server-fragas-innan-den-byggs och mcp-server-plan-written
 
