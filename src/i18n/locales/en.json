@@ -12186,6 +12186,23 @@
     "later": "The rest later",
     "whatsMissing": "What is missing?",
     "insteadTitle": "What is it instead?",
+    "seen": {
+      "count": "{{room}} ({{count}})",
+      "noRoom": "No room",
+      "noRoomLong": "No room in the drawing",
+      "tiles": "tiles on the walls",
+      "mosaic": "mosaic on the walls",
+      "nothing": "nothing to fill in"
+    },
+    "sheet": {
+      "floor": "Floor in {{room}}",
+      "walls": "Wall paint in {{room}}",
+      "tiles": "Tiles in {{room}}",
+      "ceiling": "Ceiling in {{room}}",
+      "worktop": "Worktop in {{room}}",
+      "fronts": "Cabinet fronts in {{room}}",
+      "item": "{{thing}} in {{room}}"
+    },
     "searchLibrary": "Search the library",
     "remove": "Remove, not here",
     "back": "Back",

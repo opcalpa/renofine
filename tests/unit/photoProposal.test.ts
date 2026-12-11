@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { proposeRoom, rowsToApply, meanHex, OFF_WHITE, corrections } from '../../src/components/floormap/photos/photoProposal';
+import { proposeRoom, rowsToApply, meanHex, OFF_WHITE, corrections, seenColors, colorWord, photoSeen } from '../../src/components/floormap/photos/photoProposal';
 import type { RoomPhotoAnswer } from '../../supabase/functions/_shared/roomPhotos';
 
 const c = (hex: string, name = 'vit', certainty: 'sure' | 'likely' | 'guess' = 'likely') => ({ hex, name, certainty });
@@ -180,4 +180,32 @@ test('a floor and walls of different tiles, or far apart in colour, keep their o
   const wood = proposeRoom([answer({ walls: { finish: 'tile', height: 'half', color: c('#C49A66', 'ek'), aboveColor: c('#F6F4EF') } })], {}, ROOMS);
   assert.equal(wood.rows.find((r) => r.kind === 'floor')!.colorName, 'ek');
   assert.equal(wood.rows.find((r) => r.kind === 'tiles')!.hex, '#C49A66');
+});
+
+test('the colours offered on Ändra are this room\'s, its own sort of surface first, alike ones as one, at most six', () => {
+  const beiges = ['#D8CCB8', '#DACEBA', '#D6CAB6', '#DDD0BC'].map((hex, i) => answer({ walls: { finish: 'paint', height: 'unknown', color: c(hex, `beige ${i}`), aboveColor: null } }));
+  const hall = answer({ room: { planRoom: 'Rum 1', alternatives: [], use: '', why: '' }, walls: { finish: 'paint', height: 'unknown', color: c('#2E4A3A', 'mörkgrön'), aboveColor: null } });
+  const seen = seenColors([...beiges, hall], { room: 'Rum 2', kind: 'floor' });
+  assert.equal(seen[0].hex, '#C49A66', 'the floor\'s own colour first');
+  assert.equal(seen.filter((x) => x.name.startsWith('Beige')).length, 1, 'four near-alike beiges are one');
+  assert.ok(!seen.some((x) => x.hex === '#2E4A3A'), 'another room\'s wall is not offered');
+  const many = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#00FFFF', '#FF00FF', '#000000', '#FFFFFF'].map((hex) => answer({ walls: { finish: 'paint', height: 'unknown', color: c(hex, hex), aboveColor: null } }));
+  assert.equal(seenColors(many, { room: 'Rum 2', kind: 'walls' }).length, 6);
+});
+
+test('a room no photo was read in still gets the photos\' colours', () => {
+  assert.ok(seenColors([answer()], { room: 'Rum 9', kind: 'walls' }).length > 0);
+});
+
+test('the model\'s parenthesis is material, not colour, and leaves the name', () => {
+  assert.equal(colorWord('ljus gråbeige (tvättad/sågad furu)'), 'Ljus gråbeige');
+  const p = proposeRoom([answer({ floor: { material: 'wood_parquet', pattern: 'straight', color: c('#C49A66', 'ljus ek (oljad)'), certainty: 'sure' } })], {}, ROOMS);
+  assert.equal(p.rows.find((r) => r.kind === 'floor')!.colorName, 'ljus ek');
+});
+
+test('a photo being read says its room, floor and first things; a photo of no plan room says only what it saw', () => {
+  const kitchen = answer({ walls: { finish: 'tile', height: 'half', color: c('#FFFFFF'), aboveColor: null }, items: [{ label: 'Spis', libraryId: 'none', count: 1, keep: 'twin' }, { label: 'spis', libraryId: 'none', count: 1, keep: 'twin' }] } as Partial<RoomPhotoAnswer>);
+  assert.deepEqual(photoSeen(kitchen, ROOMS), { room: 'Rum 2', floor: 'parkett', wallTiles: 'tile', things: ['spis'] });
+  const facade = answer({ room: { planRoom: 'okänt', alternatives: [], use: '', why: '' } });
+  assert.deepEqual(photoSeen(facade, ROOMS), { room: null, floor: null, wallTiles: null, things: [] });
 });

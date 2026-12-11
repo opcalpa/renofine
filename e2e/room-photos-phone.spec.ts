@@ -445,16 +445,38 @@ test('a bathroom: the floor is set to the walls\' mosaic in one tap, and a ceili
       items: [],
       connections: [],
     };
-    await page.route('**/functions/v1/read-room-photos', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: bath }) }));
+    // The last photo waits until the first are shown: while reading, each read photo says what it was read as.
+    let release = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    let calls = 0;
+    await page.route('**/functions/v1/read-room-photos', async (route) => {
+      if (++calls === 3) await held;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: bath }) });
+    });
     await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
     await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
     await page.getByTestId('tool-import-drawing').click({ timeout: 45_000 });
     const chooser = page.waitForEvent('filechooser');
     await page.getByTestId('add-tile-photos').click();
-    await (await chooser).setFiles(['e2e/fixtures/kamerafoto-rum.jpg']);
+    const jpg = readFileSync('e2e/fixtures/kamerafoto-rum.jpg');
+    await (await chooser).setFiles([1, 2, 3].map((n) => ({ name: `bad-${n}.jpg`, mimeType: 'image/jpeg', buffer: jpg })));
+    await expect(page.getByTestId('room-photos-read-row')).toHaveCount(2, { timeout: 30_000 });
+    await expect(page.getByTestId('room-photos-read-row').first()).toContainText('Badrum');
+    await expect(page.getByTestId('room-photos-read-row').first()).toContainText(/(mosaik på väggarna|mosaic on the walls)/);
+    await expect(page.getByTestId('room-photos-reading-rooms')).toHaveText('Badrum (2)');
+    await page.screenshot({ path: 'test-results/room-photos-reading.png' });
+    release();
     const floor = page.getByTestId('room-photos-row').filter({ hasText: /(Golv|Floor)/ }).first();
     await expect(floor).toBeVisible({ timeout: 30_000 });
+    // The strip of photos keeps its height beside the rows.
+    expect((await page.getByTestId('room-photos-strip').boundingBox())!.height).toBeGreaterThan(70);
     await floor.locator('button').first().click();
+    // The sheet stays inside the card on a desktop: its title says what changes, and is not cut off above.
+    const title = page.getByTestId('room-photos-sheet-title');
+    await expect(title).toHaveText(/(Golv i Badrum|Floor in Badrum)/);
+    const card = (await page.getByTestId('room-photos-flow').boundingBox())!;
+    expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(card.y);
+    await page.screenshot({ path: 'test-results/room-photos-sheet-desktop.png' });
     await page.getByTestId('room-photos-same-as').click();
     await expect(floor).toContainText(/(Mosaik|Mosaic)/);
     // The ceiling the photos did not see: added from Lägg till något vi missade, then its colour chosen.

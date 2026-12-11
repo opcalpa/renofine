@@ -12186,6 +12186,23 @@
     "later": "Resten senare",
     "whatsMissing": "Vad saknas?",
     "insteadTitle": "Vad är det i stället?",
+    "seen": {
+      "count": "{{room}} ({{count}})",
+      "noRoom": "Inget rum",
+      "noRoomLong": "Inget rum i ritningen",
+      "tiles": "kakel på väggarna",
+      "mosaic": "mosaik på väggarna",
+      "nothing": "inget att fylla i"
+    },
+    "sheet": {
+      "floor": "Golv i {{room}}",
+      "walls": "Väggfärg i {{room}}",
+      "tiles": "Kakel i {{room}}",
+      "ceiling": "Tak i {{room}}",
+      "worktop": "Bänkskiva i {{room}}",
+      "fronts": "Skåpluckor i {{room}}",
+      "item": "{{thing}} i {{room}}"
+    },
     "searchLibrary": "Sök i biblioteket",
     "remove": "Ta bort, finns inte här",
     "back": "Tillbaka",

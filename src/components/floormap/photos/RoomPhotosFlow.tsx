@@ -24,7 +24,7 @@ import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, planRo
 import { usePhotoLook, usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
-import { corrections, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
+import { corrections, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 
@@ -73,6 +73,15 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   const [step, setStep] = useState<Step>('camera');
   const [files, setFiles] = useState<File[]>([]);
   const [readCount, setReadCount] = useState(0);
+  // Each photo as it is read, newest first: its picture and what it was read as (Carl 11 dec: not a spinner).
+  const [readSoFar, setReadSoFar] = useState<{ src: string; seen: ReturnType<typeof photoSeen> }[]>([]);
+  const readUrls = useRef<string[]>([]);
+  const forgetReadSoFar = () => {
+    readUrls.current.forEach((u) => URL.revokeObjectURL(u));
+    readUrls.current = [];
+    setReadSoFar([]);
+  };
+  useEffect(() => () => readUrls.current.forEach((u) => URL.revokeObjectURL(u)), []);
   const [answers, setAnswers] = useState<RoomPhotoAnswer[]>([]);
   const [proposal, setProposal] = useState<RoomProposal | null>(null);
   const [roomName, setRoomName] = useState<string | null>(null);
@@ -168,8 +177,16 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     setFiles(list);
     setStep('reading');
     setReadCount(0);
+    forgetReadSoFar();
     setPlanRooms(rooms);
-    const { pairs, failed, unopenable } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount);
+    const names = rooms.map((r) => r.name!.trim());
+    const { pairs, failed, unopenable } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount, ({ file, answer }) =>
+      {
+        const src = URL.createObjectURL(file);
+        readUrls.current.push(src);
+        setReadSoFar((rs) => [{ src, seen: photoSeen(answer, names) }, ...rs]);
+      },
+    );
     if (!pairs.length) {
       toast.error(
         unopenable === failed
@@ -363,6 +380,15 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     if (r.before) return t('photos.today', '{{kind}} · i dag {{was}}', { kind, was: r.before.label ?? t('photos.anotherColor', 'en annan färg') });
     return kind;
   };
+  const seenLine = (seen: ReturnType<typeof photoSeen>) => {
+    const floor = seen.floor ? floorMaterialLabel(seen.floor) : null;
+    const parts = [
+      floor ? t(floor.key, floor.fallback).toLowerCase() : null,
+      seen.wallTiles === 'mosaic' ? t('photos.seen.mosaic', 'mosaik på väggarna') : seen.wallTiles === 'tile' ? t('photos.seen.tiles', 'kakel på väggarna') : null,
+      ...seen.things,
+    ].filter(Boolean);
+    return parts.length ? parts.join(', ') : t('photos.seen.nothing', 'inget att fylla i');
+  };
   const listNames = (things: { libraryId: string }[]) => things.map((x) => thingName(x.libraryId).toLowerCase()).join(', ');
 
   const furniture = FURNITURE_OBJECTS.filter((d) => !search.trim() || t(d.nameKey, d.name).toLowerCase().includes(search.trim().toLowerCase()));
@@ -380,6 +406,20 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   const backLeaves = !sheet && step === 'camera' && !!(initialFiles?.length || presetRoomProp);
   const shownRoom = roomName ?? t('photos.thisRoom', 'Rummet');
   const changing = sheet?.type === 'change' ? rows.find((r) => r.id === sheet.rowId) : undefined;
+  // The row a colour sheet changes, also from a question's Annan färg: the title says what and where.
+  const sheetRow = changing ?? (sheet?.type === 'other' ? rows.find((r) => r.id === sheet.q.rowId) : undefined);
+  const sheetTitle = (r: PhotoRow) => {
+    const room = shownRoom;
+    if (r.kind === 'item') return t('photos.sheet.item', '{{thing}} i {{room}}', { thing: thingName(r.libraryId), room });
+    return {
+      floor: t('photos.sheet.floor', 'Golv i {{room}}', { room }),
+      walls: t('photos.sheet.walls', 'Väggfärg i {{room}}', { room }),
+      tiles: t('photos.sheet.tiles', 'Kakel i {{room}}', { room }),
+      ceiling: t('photos.sheet.ceiling', 'Tak i {{room}}', { room }),
+      worktop: t('photos.sheet.worktop', 'Bänkskiva i {{room}}', { room }),
+      fronts: t('photos.sheet.fronts', 'Skåpluckor i {{room}}', { room }),
+    }[r.kind];
+  };
   const q = colorQuestions[qi];
   // The same tiles on floor and walls in one tap (Carl 27 nov: the bathroom's mosaic was read on the walls only).
   const TILE_FOR_FLOOR: Record<string, string> = { mosaic: 'mosaik', tile: 'klinker' };
@@ -485,9 +525,30 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
         )}
 
         {step === 'reading' && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-sm">{t('photos.reading', 'Läser fotona, {{done}} av {{count}}', { done: readCount, count: files.length })}</p>
+          <div className="flex flex-col" data-testid="room-photos-reading">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+              {t('photos.reading', 'Läser fotona, {{done}} av {{count}}', { done: readCount, count: files.length })}
+            </p>
+            {readSoFar.length > 0 && (
+              <p className="mt-2 text-xs text-muted-foreground" data-testid="room-photos-reading-rooms">
+                {[...readSoFar.reduce((m, r) => m.set(r.seen.room, (m.get(r.seen.room) ?? 0) + 1), new Map<string | null, number>())]
+                  .sort((a, b) => (a[0] === null ? 1 : b[0] === null ? -1 : b[1] - a[1]))
+                  .map(([room, n]) => t('photos.seen.count', '{{room}} ({{count}})', { room: room ?? t('photos.seen.noRoom', 'Inget rum'), count: n }))
+                  .join(' · ')}
+              </p>
+            )}
+            <ul className="mt-3 flex flex-col gap-2">
+              {readSoFar.map((r) => (
+                <li key={r.src} className="flex items-center gap-3" data-testid="room-photos-read-row">
+                  <img src={r.src} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
+                  <span className="flex min-w-0 flex-col">
+                    <span className={cn('truncate text-sm', !r.seen.room && 'text-muted-foreground')}>{r.seen.room ?? t('photos.seen.noRoomLong', 'Inget rum i ritningen')}</span>
+                    <span className="truncate text-xs text-muted-foreground">{seenLine(r.seen)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
@@ -529,7 +590,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                 {t('photos.changeRoom', 'Byt rum')}
               </button>
             </p>
-            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1" data-testid="room-photos-strip">
+            <div className="-mx-4 mt-3 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1" data-testid="room-photos-strip">
               {previews.map((src) => (
                 <img key={src} src={src} alt="" className="h-20 w-28 shrink-0 rounded-md object-cover" />
               ))}
@@ -694,10 +755,16 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
       {sheet && (
         <>
           <div className="fixed inset-0 z-[101] bg-black/30" onClick={() => setSheet(null)} aria-hidden="true" />
-          <div className="fixed inset-x-0 bottom-0 z-[102] max-h-[75vh] overflow-y-auto rounded-t-2xl bg-background p-4" data-testid="room-photos-sheet">
-            <h3 className="mb-3 text-base font-medium">
-              {sheet.type === 'add' ? t('photos.whatsMissing', 'Vad saknas?') : sheet.type === 'room' ? t('photos.whichRoom', 'Vilket rum är det här?') : t('photos.insteadTitle', 'Vad är det i stället?')}
-            </h3>
+          {/* Inside the card on a desktop (its transform makes it the sheet's frame): the title stays on top, the
+              buttons at the bottom, only the choices scroll (Carl 11 dec: the title was cut off above the card). */}
+          <div className="fixed inset-x-0 bottom-0 z-[102] flex max-h-[75vh] flex-col rounded-t-2xl bg-background md:absolute md:max-h-[85%]" data-testid="room-photos-sheet">
+            <div className="shrink-0 px-4 pb-3 pt-4">
+              <h3 className="text-base font-medium" data-testid="room-photos-sheet-title">
+                {sheet.type === 'add' ? t('photos.whatsMissing', 'Vad saknas?') : sheet.type === 'room' ? t('photos.whichRoom', 'Vilket rum är det här?') : sheetRow ? sheetTitle(sheetRow) : t('photos.insteadTitle', 'Vad är det i stället?')}
+              </h3>
+              {sheetRow && <p className="mt-0.5 text-sm text-muted-foreground">{t('photos.insteadTitle', 'Vad är det i stället?')}</p>}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4">
 
             {sheet.type === 'room' && (
               <div className="flex flex-col gap-1">
@@ -750,7 +817,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                 <div className="grid grid-cols-4 gap-3" data-testid="room-photos-palette">
                   {[
                     // The colours read in these photos first: the same mosaic on floor and wall is one tap.
-                    ...seenColors(answers).map((c) => ({ hex: c.hex, name: c.name, seen: true })),
+                    ...seenColors(answers, { room: roomName, kind: sheetRow?.kind }).map((c) => ({ hex: c.hex, name: c.name, seen: true })),
                     ...WALL_PAINT_CHIPS.map((c) => ({ hex: c.hex, name: t(c.labelKey, c.fallback), seen: false })),
                   ].map((c) => (
                     <button
@@ -785,7 +852,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
             {(sheet.type === 'add' || changing?.kind === 'item') && (
               <>
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('photos.searchLibrary', 'Sök i biblioteket')} className="mb-2" />
-                <div className="flex max-h-[40vh] flex-col gap-1 overflow-y-auto">
+                <div className="flex flex-col gap-1 pb-2">
                   {furniture.map((d) => (
                     <button
                       key={d.id}
@@ -807,14 +874,17 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
               </>
             )}
 
-            {changing && (
-              <button type="button" className="mt-3 h-11 w-full rounded-md text-sm text-destructive" onClick={() => removeRow(changing.id)}>
-                {t('photos.remove', 'Ta bort, finns inte här')}
-              </button>
-            )}
-            <Button variant="ghost" className="mt-2 h-11 w-full" onClick={() => setSheet(null)}>
-              {changing?.kind === 'floor' ? t('common.done', 'Klar') : t('common.cancel', 'Avbryt')}
-            </Button>
+            </div>
+            <div className="shrink-0 border-t px-4 pb-4 pt-2">
+              {changing && (
+                <button type="button" className="h-11 w-full rounded-md text-sm text-destructive" onClick={() => removeRow(changing.id)}>
+                  {t('photos.remove', 'Ta bort, finns inte här')}
+                </button>
+              )}
+              <Button variant="ghost" className="h-11 w-full" onClick={() => setSheet(null)}>
+                {changing?.kind === 'floor' ? t('common.done', 'Klar') : t('common.cancel', 'Avbryt')}
+              </Button>
+            </div>
           </div>
         </>
       )}

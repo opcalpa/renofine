@@ -32,6 +32,7 @@ export async function readRoomPhotos(
   files: File[],
   rooms: PlanRoomForPhotos[],
   onProgress: (done: number) => void,
+  onRead?: (pair: { file: File; answer: RoomPhotoAnswer }) => void,
 ): Promise<{ answers: RoomPhotoAnswer[]; pairs: { file: File; answer: RoomPhotoAnswer }[]; failed: number; unopenable: number }> {
   const answers: RoomPhotoAnswer[] = [];
   const pairs: { file: File; answer: RoomPhotoAnswer }[] = [];
@@ -48,6 +49,7 @@ export async function readRoomPhotos(
         if (known) {
           answers.push(known.answer);
           pairs.push(known);
+          onRead?.(known);
           onProgress(++done);
           continue;
         }
@@ -57,6 +59,7 @@ export async function readRoomPhotos(
           const answer = await readRoomPhoto(f, rooms);
           answers.push(answer);
           pairs.push({ file: f, answer });
+          onRead?.({ file: f, answer });
           rememberReading(original, f, answer);
         } catch (e) {
           console.error('Reading a room photo failed:', e);

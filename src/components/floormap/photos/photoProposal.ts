@@ -157,7 +157,7 @@ function surface(colors: (PhotoColor | null | undefined)[]) {
   const seen = colors.filter((c): c is PhotoColor => !!c);
   return {
     hex: meanHex(seen.map((c) => c.hex)),
-    name: majority(seen.map((c) => c.name)),
+    name: majority(seen.map((c) => colorWord(c.name).toLowerCase() || null)),
     guess: seen.some((c) => c.certainty === 'guess'),
   };
 }
@@ -308,13 +308,61 @@ export function corrections(proposed: PhotoRow[], final: PhotoRow[]) {
   };
 }
 
-/** The colours the photos saw, one per name: offered first when a colour is changed by hand. */
-export function seenColors(answers: RoomPhotoAnswer[]): { hex: string; name: string }[] {
-  const out = new Map<string, string>();
-  for (const a of answers) {
-    for (const c of [a.floor?.color, a.walls?.color, a.walls?.aboveColor, a.ceiling?.color, a.worktop?.color, a.cabinetFronts?.color]) {
-      if (c && hexOk(c.hex) && c.name && !out.has(c.name.toLowerCase())) out.set(c.name.toLowerCase(), c.hex.toUpperCase());
+/** The kind of surface each answer field is, so a change offers its own sort of colour first. */
+const SURFACE_COLORS: Record<Exclude<PhotoRowKind, 'item'>, (a: RoomPhotoAnswer) => (PhotoColor | null | undefined)[]> = {
+  floor: (a) => [a.floor?.color],
+  walls: (a) => [a.walls?.color, a.walls?.aboveColor],
+  tiles: (a) => [a.walls?.color],
+  ceiling: (a) => [a.ceiling?.color],
+  worktop: (a) => [a.worktop?.color],
+  fronts: (a) => [a.cabinetFronts?.color],
+};
+const SEEN_MAX = 6;
+
+/**
+ * The colours the photos of THIS room saw, offered first when a colour is changed by hand (Carl 11 dec: 34 photos
+ * gave 17 near-alike beiges). The same sort of surface first, then the room's other surfaces; colours a person
+ * would call the same are one (by colour, not by name), the most seen first, at most six.
+ */
+export function seenColors(answers: RoomPhotoAnswer[], opts: { room?: string | null; kind?: PhotoRowKind } = {}): { hex: string; name: string }[] {
+  const inRoom = opts.room ? answers.filter((a) => a.room?.planRoom === opts.room) : [];
+  const pool = inRoom.length ? inRoom : answers;
+  const own = opts.kind && opts.kind !== 'item' ? SURFACE_COLORS[opts.kind] : null;
+  const all = (a: RoomPhotoAnswer) => Object.values(SURFACE_COLORS).flatMap((f) => f(a));
+  const tally = (pick: (a: RoomPhotoAnswer) => (PhotoColor | null | undefined)[]) => {
+    const found: { hex: string; name: string; n: number }[] = [];
+    for (const c of pool.flatMap(pick)) {
+      const name = c && colorWord(c.name);
+      if (!c || !hexOk(c.hex) || !name) continue;
+      const same = found.find((f) => near(f.hex, c.hex));
+      if (same) same.n++;
+      else found.push({ hex: c.hex.toUpperCase(), name, n: 1 });
     }
+    return found.sort((a, b) => b.n - a.n);
+  };
+  const out: { hex: string; name: string }[] = [];
+  for (const c of [...(own ? tally(own) : []), ...tally(all)]) {
+    if (out.length >= SEEN_MAX) break;
+    if (!out.some((o) => near(o.hex, c.hex))) out.push({ hex: c.hex, name: c.name });
   }
-  return [...out].map(([name, hex]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), hex }));
+  return out;
+}
+
+/** A colour's everyday name: the model's parenthesis is material, not colour ("ljus gråbeige (tvättad furu)"). */
+export function colorWord(name: string | null | undefined): string {
+  const w = (name ?? '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+
+/**
+ * What one photo was read as, said while the rest are read (Carl 11 dec: a spinner for 34 photos says nothing):
+ * the room, the floor's material in the panel's words, tiles on the walls, and the first things seen. Only
+ * what the model answered; a photo of no plan room says so.
+ */
+export function photoSeen(a: RoomPhotoAnswer, planRooms: string[]): { room: string | null; floor: string | null; wallTiles: 'tile' | 'mosaic' | null; things: string[] } {
+  const room = planRooms.includes(a.room?.planRoom) ? a.room.planRoom : null;
+  const floor = a.floor && a.floor.material !== 'unknown' ? FLOOR_MATERIAL[a.floor.material] ?? null : null;
+  const wallTiles = a.walls?.finish === 'tile' || a.walls?.finish === 'mosaic' ? a.walls.finish : null;
+  const things = [...new Set((a.items ?? []).map((i) => i.label?.trim().toLowerCase()).filter((x): x is string => !!x))].slice(0, 3);
+  return { room, floor: room ? floor : null, wallTiles: room ? wallTiles : null, things };
 }
