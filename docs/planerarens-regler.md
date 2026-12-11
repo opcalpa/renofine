@@ -87,6 +87,17 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   en gissad plats. En kontroll av en tolkning är värd något först när den kommer ur en annan källa än läsningen (bläcket,
   bokstäverna i rutorna, en siffra i annonsen), aldrig samma modell en gång till på samma bild. Underlag:
   `docs/beslut-fable-2026-11-27-foton-import.md`.
+- **Läst en gång, måtten får ändras (omdömesmodellen 2026-12-11, väntar på Carls ja).** En bild tolkas en gång. Det som
+  ges efteråt (boarean, en skala, ett foto, annonsens text) ändrar måtten eller ställer en fråga; det tolkar aldrig om
+  det som redan lästs, och det skriver aldrig över något användaren bekräftat eller ändrat. Skälet: Gotlandsgatan 11 dec,
+  samma bild gav 3 eller 1 garderober och fönster eller dörr i köket av att skalan ändrades 2 %, för att varje regel i
+  mm flyttar sig med skalan. Byggt för sakerna (`atArea`, `readAs`, `tests/unit/fixtureReadAs.test.ts`). Varje annons
+  vi bemästrat är ett facit som bara får bli bättre. Underlag: `docs/beslut-fable-2026-12-11-maklarlanken.md` § 1.
+- **Annonsen säger vad, du säger ja (omdömesmodellen 2026-12-11, väntar på Carls ja).** Det annonsens text ger (boarea,
+  antal rum, takhöjd, material i löptexten) är antaganden: de står i en lista sist i importen, "Ur annonsen", en rad
+  per antagande med var det står, det säkra i klump och det osäkra en fråga i taget. Texten säger som fotona vad,
+  aldrig var. Ett foto får ifrågasätta sorten på något som redan finns på planen ("fönster, inte dörr?"), aldrig
+  flytta det eller lägga dit något nytt. Underlag: samma dokument § 2–3.
 - **En meny per sak, två vägar in (omdömesmodellen 2026-11-27, väntar på Carls ja).** Raden vid ett klick visar sakens
   vanligaste val; ⋯ och högerklick öppnar samma meny. Menyn handlar bara om det man klickade på: det som gäller planen,
   en vägg eller verktygen står där det hör hemma. Fler än åtta rader grupperas. Underlag: BACKLOG `room-menus-review-2026-11-27`.

@@ -56,6 +56,11 @@ export interface Fixture {
   part?: { kind: 'stair' | 'chimney'; across: number; along: number; rotationDeg: number };
   /** Read off a picture (a broker's plan): its sizes are the drawing's approximation, a wardrobe often drawn shallow. */
   picture?: boolean;
+  /**
+   * What the first reading said this is. Set when a reading is laid in again at another size (the home's area
+   * given afterwards): the sizes change, what the thing is does not (classifyFixtures answers with this).
+   */
+  readAs?: import('./fixtures.ts').FixtureClass;
 }
 
 export interface FixtureLine {

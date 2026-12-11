@@ -127,6 +127,10 @@ Import och foton
 - **Importen bevisas genom efterarbetet.** Tester av efterarbetet börjar alltid i en importerad ritning.
 - **Fotona säger vad, ritningen säger var.°** Ett foto ger ytor, material och vilka saker som finns, aldrig läge:
   lösa möbler blir rummets lista att ställa ut. En kontroll av en tolkning ska komma ur en annan källa än läsningen.
+- **Läst en gång, måtten får ändras.°** En bild tolkas en gång; boarea, skala, foto eller text som ges efteråt ändrar
+  måtten eller ställer en fråga, tolkar aldrig om det lästa och skriver aldrig över något användaren bekräftat.
+- **Annonsen säger vad, du säger ja.°** Annonsens text (boarea, rum, takhöjd, material) blir antaganden i listan "Ur
+  annonsen" sist i importen. Ett foto får ifrågasätta sorten på något som finns på planen, aldrig flytta eller lägga till.
 
 Verktyg, menyer och vyer
 - **Esc gör en sak i alla ritverktyg:** behåller det färdiga, släpper det ofärdiga, går till Markera. En obekräftad

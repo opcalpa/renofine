@@ -11,7 +11,7 @@
  * page rather than silently taking the first.
  */
 
-import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, FileText, ImageIcon, Loader2, Maximize2, Receipt, Ruler, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -65,6 +65,8 @@ interface Props {
   examples?: boolean;
   /** Lägg in: a tile was used to pick, so its kind is known and nothing is asked. */
   onUploadKind?: (files: File[], kind: 'drawing' | 'photos' | 'receipt') => void;
+  /** Lägg in: one more way in under the file button (the link to a listing). */
+  linkRow?: ReactNode;
 }
 
 /** A stored file's name without the upload's time stamp ("1792141848344-05_Layout.png" → "05_Layout.png"). */
@@ -159,6 +161,7 @@ export const UnderlayPicker = ({
   onUploadMany,
   examples,
   onUploadKind,
+  linkRow,
 }: Props) => {
   const { t } = useTranslation();
   const localInputRef = useRef<HTMLInputElement>(null);
@@ -398,6 +401,8 @@ export const UnderlayPicker = ({
             />
           </div>
         )}
+
+        {linkRow && !pending && !preview && linkRow}
 
         {preview ? (
           <div className="space-y-3" data-testid="underlay-preview">

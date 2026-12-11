@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useAddStore } from './addStore';
+import { useFloorMapStore } from '../store';
+import { useEditorUiStore } from '../editor/state/uiStore';
+import { useDrawingHandoff } from '../editor/state/drawingHandoff';
 import { sortAdded, type AddedFile, type AddedKind } from './sortAdded';
 
 const HEAPS: Exclude<AddedKind, 'unsure'>[] = ['drawing', 'photos', 'receipt'];
@@ -147,12 +150,69 @@ export function AddSheet() {
 
 const RoomPhotosFlow = lazy(() => import('../photos/RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
 
+/**
+ * Photos that came with a drawing (a listing link) wait until the drawing is in: a photo is read against the
+ * rooms on the plan. Offered once the plan has rooms and nothing else is being asked.
+ */
+function LaterPhotos() {
+  const { t } = useTranslation();
+  const later = useAddStore((s) => s.laterPhotos);
+  const hasRooms = useFloorMapStore((s) => s.shapes.some((sh) => sh.type === 'room'));
+  const asking = useEditorUiStore((s) => !!s.importStages || !!s.importQuestions || !!s.importPreview);
+  const queued = useDrawingHandoff((s) => s.queue.length > 0 || !!s.folder);
+  const sheetOpen = useAddStore((s) => !!s.sorted || !!s.photos);
+  const ready = later.length > 0 && hasRooms && !asking && !queued && !sheetOpen;
+  // Dialogs hand over to each other in the same tick or the next: wait a beat so the offer never flashes between two.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!ready) return setShown(false);
+    const id = window.setTimeout(() => setShown(true), 900);
+    return () => window.clearTimeout(id);
+  }, [ready]);
+  if (!shown) return null;
+  return (
+    <div className="fixed bottom-6 left-1/2 z-50 flex w-[min(92vw,28rem)] -translate-x-1/2 flex-col gap-3 rounded-xl border bg-background p-4 shadow-sm" role="status" data-testid="later-photos">
+      <div className="flex items-center gap-3">
+        <span className="flex">
+          {later.slice(0, 3).map((f, i) => (
+            <span key={i} className={cn(i > 0 && '-ml-3')}>
+              <Thumb file={f} size={44} />
+            </span>
+          ))}
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="text-[15px] font-medium">
+            {t('addSheet.laterPhotos', { count: later.length, defaultValue_one: 'Ritningen är inne. 1 foto väntar', defaultValue_other: 'Ritningen är inne. {{count}} foton väntar' })}
+          </span>
+          <span className="text-sm text-muted-foreground">{t('addSheet.laterPhotosBecome', 'De blir golv, färg och möbler, rum för rum')}</span>
+        </span>
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button variant="ghost" onClick={() => useAddStore.getState().dropLaterPhotos()} data-testid="later-photos-skip">
+          {t('addSheet.laterPhotosSkip', 'Hoppa över')}
+        </Button>
+        <Button
+          onClick={() => {
+            const files = useAddStore.getState().laterPhotos;
+            useAddStore.getState().dropLaterPhotos();
+            useAddStore.getState().openPhotos(files);
+          }}
+          data-testid="later-photos-read"
+        >
+          {t('addSheet.laterPhotosRead', 'Läs fotona')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** Where the sheet and the photos it hands on live: mounted once in the planner. */
 export function AddSheetHost() {
   const photos = useAddStore((s) => s.photos);
   return (
     <>
       <AddSheet />
+      <LaterPhotos />
       {photos && (
         <Suspense fallback={null}>
           <RoomPhotosFlow onClose={() => useAddStore.getState().closePhotos()} presetRoom={photos.room} roomSoft={photos.roomSoft} initialFiles={photos.files} />

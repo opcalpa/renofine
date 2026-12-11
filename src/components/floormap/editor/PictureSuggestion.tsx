@@ -115,7 +115,7 @@ interface Landing {
  * dock asks for the home's area beside them (beslut 5 nov: a question asked before anything shows is
  * skipped, blind review 4 nov); the answer lays them in again at that size, one Ångra step each.
  */
-function landPicture(l: Landing, givenM2: number | null, staged = false): void {
+function landPicture(l: Landing, givenM2: number | null, staged = false, typed = true): void {
   let read = (givenM2 && l.found.withTotalM2?.(givenM2)) || l.found;
   // The candidate is in pixels of the read picture, so the layer's size is too.
   const underlay = l.storagePath ? { storagePath: l.storagePath, name: l.name, pageWidthPt: read.sheet.width, pageHeightPt: read.sheet.height } : undefined;
@@ -143,7 +143,8 @@ function landPicture(l: Landing, givenM2: number | null, staged = false): void {
   const importOptions = optionsFor(read);
   const before = new Set(useFloorMapStore.getState().shapes.map((sh) => sh.id));
   const sayArea = () => {
-    if (!givenM2) return;
+    // An area read off the picture is not said back: the suggestion already said the measures follow it.
+    if (!givenM2 || !typed) return;
     // Said back as the legend measures it, on the import's own shapes (blind review 19 okt: the legend summed
     // the demo's plan and the garage too, and 128 read as 197,8).
     toast.info(tr('floormap.pictureImport.areaKept', 'Bostaden blev ≈ {{boa}} m² boarea (du skrev {{given}} m²).', { boa: Math.round(addedBoarea(before)), given: givenM2 }));
@@ -230,7 +231,10 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
     } catch (error) {
       console.error('Storing the picture underlay failed:', error);
     }
-    landPicture({ found, name, storagePath, viewCenter, roomFallbackName, writtenM2 }, null);
+    // An area written on the picture is the boarea, as one typed by hand is (Gotlandsgatan 11 dec: 64 m² in the
+    // listing landed as 72,6 m² of floor when it was spread over the rooms' open floor only).
+    const written = found.scaleSource === 'totalArea' ? found.writtenTotalM2 ?? null : null;
+    landPicture({ found, name, storagePath, viewCenter, roomFallbackName, writtenM2 }, written, false, !written);
     setPlacing(false);
     onDone();
   };

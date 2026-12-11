@@ -17,6 +17,7 @@
 
 import { sortAdded, onlyDrawings } from '../import/sortAdded';
 import { useAddStore } from '../import/addStore';
+import { ListingLinkRow } from '../import/ListingLinkRow';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -270,6 +271,15 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
           'floormap.drawingImport.description',
           'En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.'
         )}
+        linkRow={
+          <ListingLinkRow
+            onRead={(read) => {
+              // What the link gave opens as dropped files do: the heaps, each with what it becomes.
+              onOpenChange(false);
+              useAddStore.getState().open(read.sorted);
+            }}
+          />
+        }
         onUploadLocal={(file) => void routeAdded([file], () => void handleLocal(file))}
         onUploadMany={(files) =>
           void routeAdded(files, () => {

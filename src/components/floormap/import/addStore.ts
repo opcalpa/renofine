@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { useRenaidaStore } from '@/stores/renaidaStore';
 import { useDrawingHandoff } from '../editor/state/drawingHandoff';
+import { useFloorMapStore } from '../store';
 import type { AddedFile } from './sortAdded';
 
 interface AddState {
@@ -18,6 +19,12 @@ interface AddState {
   /** Photos handed to Foton fyller rummet; drawings wait until it closes, so two dialogs never stack. */
   photos: { files: File[]; room?: string; roomSoft?: boolean } | null;
   laterDrawings: File[];
+  /**
+   * Photos that came with a drawing into a plan without rooms (a listing link, a folder): a photo is read
+   * against the rooms on the plan, so they wait until the drawing is in and are then offered (LaterPhotos).
+   */
+  laterPhotos: File[];
+  dropLaterPhotos: () => void;
   open: (sorted: AddedFile[], where?: { at?: { x: number; y: number }; room?: string; roomSoft?: boolean }) => void;
   setSorted: (sorted: AddedFile[]) => void;
   close: () => void;
@@ -35,6 +42,8 @@ export const useAddStore = create<AddState>((set, get) => ({
   sorted: null,
   photos: null,
   laterDrawings: [],
+  laterPhotos: [],
+  dropLaterPhotos: () => set({ laterPhotos: [] }),
   open: (sorted, where) => set({ sorted, at: where?.at, room: where?.room, roomSoft: where?.roomSoft }),
   setSorted: (sorted) => set({ sorted }),
   close: () => set({ sorted: null }),
@@ -51,7 +60,11 @@ export const useAddStore = create<AddState>((set, get) => ({
       useRenaidaStore.getState().setPendingShareFiles(receipts);
       useRenaidaStore.getState().setPanelOpen(true);
     }
-    if (photos.length) set({ photos: { files: photos, room, roomSoft }, laterDrawings: drawings });
+    const hasRooms = useFloorMapStore.getState().shapes.some((s) => s.type === 'room');
+    if (photos.length && drawings.length && !hasRooms && !room) {
+      set({ laterPhotos: photos });
+      handDrawings(drawings, at);
+    } else if (photos.length) set({ photos: { files: photos, room, roomSoft }, laterDrawings: drawings });
     else handDrawings(drawings, at);
   },
   openPhotos: (files, room) => set({ photos: { files, room } }),

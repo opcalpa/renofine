@@ -304,7 +304,8 @@ export function classifyFixtures(
     const holds = fixtures.some((g, j) => (kinds[j].kind === 'kitchen_sink' || kinds[j].kind === 'stove') && g.room === f.room && Math.abs(g.x - f.x) <= f.w / 2 && Math.abs(g.y - f.y) <= f.h / 2);
     if (holds) kinds[i] = as('kitchen_unit');
   });
-  return kinds;
+  // A reading laid in again at another size keeps what each thing was read as (pictureImport.ts, atArea).
+  return kinds.map((k, i) => fixtures[i].readAs ?? k);
 }
 
 /**

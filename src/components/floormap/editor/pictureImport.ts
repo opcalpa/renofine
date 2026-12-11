@@ -8,7 +8,7 @@
  */
 import { rasterizePdfPage } from '@/lib/pdfRaster';
 import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
-import type { RoomLabel } from '@/lib/vectorPlan/labels';
+import { nameRooms, type RoomLabel } from '@/lib/vectorPlan/labels';
 import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
@@ -66,6 +66,11 @@ export interface PictureCandidate {
   withTotalM2?: (m2: number) => PictureCandidate | null;
   /** The picture names no room: the rooms were found by their walls and are called Rum 1, Rum 2 … */
   nameless?: boolean;
+  /**
+   * The home's area as written on the picture or in its name ("Gotlandsgatan 71 64 m²", a listing link): the
+   * boarea, so the rooms are laid in at the size whose boarea lands on it, as for an area typed by hand.
+   */
+  writtenTotalM2?: number;
 }
 
 interface Decoded {
@@ -165,9 +170,59 @@ export async function readImageAsPicture(file: Blob, fileName: string, roomName:
       // A black block in a kitchen is the hob, not a chimney (Treor's stove).
       solidFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k, tone: b.tone })), rooms, (room) => roomTypeFromName(rooms[room]?.name) === 'kitchen'),
     asked, true, labels.filter((l) => isFixtureCode(l.text)));
-    return found && { ...found, withTotalM2: (m2: number) => read(m2), ...(nameless ? { nameless } : {}) };
+    return found && { ...found, ...(nameless ? { nameless } : {}) };
   };
-  return read(totalM2FromTexts([...labels.map((l) => l.text), fileName]));
+  const written = totalM2FromTexts([...labels.map((l) => l.text), fileName]);
+  const found = read(written);
+  if (!found) return null;
+  // Read ONCE. An area given afterwards changes the measures, never what was read: the same rooms, doors,
+  // windows and things, larger or smaller (Gotlandsgatan 11 dec: read again 7 % smaller, the kitchen window
+  // became a door, one ST two and the basin was gone, because every rule in mm moved with the scale).
+  return { ...found, withTotalM2: (m2: number) => atArea(found, m2, roomName), ...(written ? { writtenTotalM2: written } : {}) };
+}
+
+/**
+ * The same reading at another size: the home's rooms add up to `m2`. Everything measured is scaled; what each
+ * opening and thing is stays as it was read.
+ */
+export function atArea(found: PictureCandidate, m2: number, roomName: (n: number) => string): PictureCandidate | null {
+  if (!(found.totalM2 > 0) || !(m2 > 0)) return null;
+  const f = Math.sqrt(m2 / found.totalM2);
+  const r = found.candidate.result;
+  const pt = <P extends { x: number; y: number }>(p: P): P => ({ ...p, x: p.x * f, y: p.y * f });
+  const line = <L extends { x1: number; y1: number; x2: number; y2: number }>(l: L): L => ({ ...l, x1: l.x1 * f, y1: l.y1 * f, x2: l.x2 * f, y2: l.y2 * f });
+  // What each thing is, as the import names it at the size it was read in (vectorImport.ts asks the same way).
+  const k = found.candidate.mmPerUnit;
+  const names = nameRooms(r.rooms, found.labels, k, roomName).map((n, i) => (r.rooms[i].kind !== 'balcony' && n === roomName(i + 1) ? undefined : n));
+  const kinds = classifyFixtures(r.fixtures, names, found.labels.map((l) => ({ text: l.text, x: l.x * k, y: l.y * k })));
+  const drawn = r.drawn;
+  return {
+    ...found,
+    candidate: {
+      ...found.candidate,
+      mmPerUnit: k * f,
+      totalM2: found.candidate.totalM2 * f * f,
+      result: {
+        ...r,
+        doors: r.doors.map((d) => ({ ...line(d), ...(d.swing ? { swing: { hinge: pt(d.swing.hinge), leaf: pt(d.swing.leaf) } } : {}) })),
+        passages: r.passages.map(line),
+        rooms: r.rooms.map((room) => ({ ...room, points: room.points.map(pt), areaMm2: room.areaMm2 * f * f })),
+        fixtures: r.fixtures.map((fx, i) => ({
+          ...pt(fx),
+          w: fx.w * f,
+          h: fx.h * f,
+          ...(fx.part ? { part: { ...fx.part, across: fx.part.across * f, along: fx.part.along * f } } : {}),
+          readAs: fx.readAs ?? kinds[i],
+        })),
+        windows: r.windows?.map((w) => ({ ...line(w), ...('thicknessMm' in w ? { thicknessMm: (w as { thicknessMm: number }).thicknessMm * f } : {}) })),
+        // The picture is asked where it was read: a point at the new size is the same place on the sheet.
+        ...(drawn ? { drawn: (p: { x: number; y: number }, along?: { x: number; y: number }) => drawn({ x: p.x / f, y: p.y / f }, along) } : {}),
+      },
+    },
+    scaleSource: 'totalArea',
+    totalM2: m2,
+    withTotalM2: (next: number) => atArea(found, next, roomName),
+  };
 }
 
 /** The doors and windows the vision model sees on the picture, in its pixels; null when not read. */
