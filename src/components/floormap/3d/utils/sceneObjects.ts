@@ -170,10 +170,19 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     category = legacy.category;
   }
 
-  if (shape.dimensions3D) {
-    width = shape.dimensions3D.width || width;
-    depth = shape.dimensions3D.depth || depth;
-    height = shape.dimensions3D.height || height;
+  // dimensions3D is the import's first reading. A library object's own size
+  // (what the grips, the typed figures and the plan write) wins; the import's
+  // figure only fills an axis the object has never been given.
+  const d3 = shape.dimensions3D;
+  if (d3 && unified) {
+    const own = (v: unknown) => typeof v === 'number' && v > 0;
+    if (!own(meta.customWidthMM)) width = d3.width || width;
+    if (!own(meta.customDepthMM)) depth = d3.depth || depth;
+    if (!own(rel?.height) && !own(meta.elevationHeight)) height = d3.height || height;
+  } else if (d3) {
+    width = d3.width || width;
+    depth = d3.depth || depth;
+    height = d3.height || height;
   }
   if (!width || !depth || !height) return null;
 
