@@ -15,6 +15,7 @@
  * much ("höj alla överskåp lika mycket", blind review 21 okt).
  */
 
+import { NameEdit3D } from './NameEdit3D';
 import { useCallback, useState } from 'react';
 import { Html } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
@@ -64,7 +65,6 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
   const startTurn = useObjectTurn();
   const [turning, setTurning] = useState<number | null>(null);
   const [typing, setTyping] = useState(false);
-  const [renaming, setRenaming] = useState(false);
   const [active, setActive] = useState<{ edge: GripEdge; mm: number; stop?: string } | null>(null);
   const readout = useCallback((edge: GripEdge | null, mm: number, stop?: string) => setActive(edge ? { edge, mm, stop } : null), []);
   const grips = gripPoints(object, onWall)
@@ -84,39 +84,7 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
           data-testid="3d-selection-name"
           className={`pointer-events-none -translate-x-1/2 ${arrow ? '-translate-y-[calc(100%+44px)]' : '-translate-y-[calc(100%+12px)]'} whitespace-nowrap bg-white/85 px-1 text-center text-[11px] leading-4 text-blue-600`}
         >
-          {renaming && onRename ? (
-            <input
-              autoFocus
-              defaultValue={name}
-              data-testid="3d-selection-name-input"
-              className="pointer-events-auto w-40 rounded border border-blue-300 bg-white px-1 text-center text-[11px] text-gray-800 outline-none"
-              onFocus={(e) => e.currentTarget.select()}
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                if (e.key === 'Enter') e.currentTarget.blur();
-                if (e.key === 'Escape') setRenaming(false);
-              }}
-              onBlur={(e) => {
-                const next = e.currentTarget.value.trim();
-                if (renaming && next && next !== name) onRename(next);
-                setRenaming(false);
-              }}
-            />
-          ) : onRename ? (
-            <span
-              data-testid="3d-selection-name-edit"
-              title={renameTitle}
-              className="pointer-events-auto cursor-text border-b border-dashed border-blue-300 hover:border-blue-600"
-              onClick={(e) => {
-                e.stopPropagation();
-                setRenaming(true);
-              }}
-            >
-              {name}
-            </span>
-          ) : (
-            name
-          )}
+          <NameEdit3D name={name} onRename={onRename} title={renameTitle} testId="3d-selection-name" />
           {sized && shown === 'all' && !typing && (
             <div
               data-testid="3d-selection-size"

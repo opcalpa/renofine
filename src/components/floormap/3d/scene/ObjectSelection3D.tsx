@@ -98,7 +98,7 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
   })()}
 
   {/* A whole furniture selected: its name, size and row, as one thing gets (blind review 8 dec). */}
-  {!single && !readOnly && !placingId && mode !== 'walk' && <FurnitureLabel3D selectedIds={selectedIds} shapes={shapes} objects={objects} portal={overlay} onMenu={onMenu} />}
+  {!single && !readOnly && !placingId && mode !== 'walk' && <FurnitureLabel3D selectedIds={selectedIds} shapes={shapes} objects={objects} portal={overlay} onMenu={onMenu} renameTitle={readOnly ? undefined : t('floormap.3dGrip.rename', 'Klicka för att byta namn')} />}
     </>
   );
 }

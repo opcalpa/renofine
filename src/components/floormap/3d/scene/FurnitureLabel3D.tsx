@@ -8,6 +8,8 @@ import type { SceneObject } from '../utils/sceneObjects';
 import type { FloorMapShape } from '../../types';
 import { SelectionRow3D } from './SelectionRow3D';
 import { wholeGroupName } from '../ObjectMenu3D';
+import { NameEdit3D } from './NameEdit3D';
+import { execute } from '../../editor/core/commands';
 
 const Z_RANGE = [15, 5];
 
@@ -17,6 +19,8 @@ interface Props {
   objects: SceneObject[];
   portal: React.MutableRefObject<HTMLElement>;
   onMenu: (x: number, y: number) => void;
+  /** Absent when the plan is read-only. */
+  renameTitle?: string;
 }
 
 /** The furniture's size in its own frame (its parts share one turn), mm. */
@@ -38,13 +42,14 @@ function sizeOf(parts: SceneObject[]) {
   return { width: maxA - minA, depth: maxB - minB, height: top - bottom, top };
 }
 
-export function FurnitureLabel3D({ selectedIds, shapes, objects, portal, onMenu }: Props) {
+export function FurnitureLabel3D({ selectedIds, shapes, objects, portal, onMenu, renameTitle }: Props) {
   if (selectedIds.length < 2) return null;
   const picked = shapes.filter((s) => selectedIds.includes(s.id));
   const name = wholeGroupName(picked);
   const groupId = picked[0]?.groupId;
   // Only a whole furniture: every part of one group, and nothing else.
   if (!name || !groupId || shapes.some((s) => s.groupId === groupId && !selectedIds.includes(s.id))) return null;
+  const leader = picked.find((s) => s.isGroupLeader);
   const parts = objects.filter((o) => selectedIds.includes(o.id));
   if (!parts.length) return null;
   const size = sizeOf(parts);
@@ -56,7 +61,12 @@ export function FurnitureLabel3D({ selectedIds, shapes, objects, portal, onMenu 
         data-testid="3d-furniture-name"
         className="pointer-events-none -translate-x-1/2 -translate-y-[calc(100%+44px)] whitespace-nowrap bg-white/85 px-1 text-center text-[11px] leading-4 text-blue-600"
       >
-        {name}
+        <NameEdit3D
+          name={name}
+          testId="3d-furniture-name"
+          title={renameTitle}
+          onRename={renameTitle && leader && !leader.locked ? (next) => execute('shape.update', { id: leader.id, updates: { name: next, templateInfo: leader.templateInfo ? { ...leader.templateInfo, templateName: next } : undefined } }) : undefined}
+        />
         <div data-testid="3d-furniture-size" className="tabular-nums text-gray-700">
           {Math.round(size.width)} × {Math.round(size.depth)} × {Math.round(size.height)} mm
         </div>
