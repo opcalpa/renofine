@@ -2581,6 +2581,10 @@
       "thicknessShort": "Tjocklek",
       "widthCapped": "högst {{mm}} här, väggen är inte längre",
       "widthShort": "Bredd",
+      "pairGap": "Fritt mått mellan",
+      "pairGapHeight": "Fritt mått i höjd",
+      "pairGapHint": "Skriv ett nytt mått: den senast markerade flyttas.",
+      "pairGapRefused": "den sitter på väggen och flyttas inte ut från den här",
       "heightShort": "Höjd",
       "hide": "Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.",
       "rotate90": "Rotera 90°",
@@ -3343,6 +3347,7 @@
       "turn": "Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.",
       "typeSize": "Dubbelklicka för att skriva in exakta mått",
       "typeGap": "Fritt mått till nästa yta. Dubbelklicka för att skriva in det.",
+      "typePairGap": "Fritt mått mellan de två. Dubbelklicka för att skriva in det; den senast markerade flyttas.",
       "rename": "Klicka för att byta namn"
     },
     "3dSelectedHelp": "Dra i de små rutorna för att ändra storleken · Dra i pilen ovanför för att lyfta · Dra den runda pilen på golvet för att vrida · Shift-klicka på fler objekt för att markera dem också · Högerklicka för fler val · Dubbelklicka för alla mått",

@@ -14,6 +14,7 @@ import type { SceneObject } from '../utils/sceneObjects';
 import { ObjectGrips3D } from './ObjectGrips3D';
 import { SelectionRow3D } from './SelectionRow3D';
 import { ShelfGaps3D } from './ShelfGaps3D';
+import { PairGap3D } from './PairGap3D';
 import { FurnitureLabel3D } from './FurnitureLabel3D';
 
 interface Props {
@@ -74,6 +75,10 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
   {/* A shelf in its compartment: the openings over and under it, face to face (Carl 1 dec). */}
   {single && singleShape && !readOnly && !placingId && (
     <ShelfGaps3D object={single} portal={overlay} title={t('floormap.3dGrip.typeGap', 'Fritt mått till nästa yta. Dubbelklicka för att skriva in det.')} />
+  )}
+  {/* Two selected: the free gap between them (Carl 10 dec). */}
+  {selectedIds.length === 2 && !placingId && (
+    <PairGap3D portal={overlay} title={t('floormap.3dGrip.typePairGap', 'Fritt mått mellan de två. Dubbelklicka för att skriva in det; den senast markerade flyttas.')} />
   )}
   {/* Several selected: ONE lift arrow lifts them all (one grip per action, beslut 2 dec kväll), on the top of the lot. */}
   {!single && !readOnly && !placingId && selectedIds.length > 1 && (() => {

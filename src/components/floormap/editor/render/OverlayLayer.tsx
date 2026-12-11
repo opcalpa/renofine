@@ -16,9 +16,11 @@ import { useFloorMapStore } from '../../store';
 import { shapeOutline } from '../geometry/outline';
 import { hoverOutline } from '../tools/hoverTarget';
 import { useImportDock } from '../review/dockState';
+import { pairGap } from '../objects/pairGap';
+import { worldPerMm } from '../core/units';
 
 /** A finished measure-tool distance: line, end ticks, centered mm badge. */
-const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> = ({ m, px }) => {
+const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number; color?: string }> = ({ m, px, color = '#dc2626' }) => {
   const dx = m.to.x - m.from.x;
   const dy = m.to.y - m.from.y;
   const length = Math.hypot(dx, dy) || 1;
@@ -33,7 +35,7 @@ const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> =
     <Group listening={false}>
       <Line
         points={[m.from.x, m.from.y, m.to.x, m.to.y]}
-        stroke="#dc2626"
+        stroke={color}
         strokeWidth={px(1.5)}
         perfectDrawEnabled={false}
       />
@@ -41,7 +43,7 @@ const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> =
         <Line
           key={i}
           points={[p.x - nx, p.y - ny, p.x + nx, p.y + ny]}
-          stroke="#dc2626"
+          stroke={color}
           strokeWidth={px(1.5)}
           perfectDrawEnabled={false}
         />
@@ -51,7 +53,7 @@ const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> =
         y={midY - px(22)}
         width={labelWidth}
         height={px(16)}
-        fill="#dc2626"
+        fill={color}
         cornerRadius={px(3)}
         perfectDrawEnabled={false}
       />
@@ -286,6 +288,19 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
     [litIds, litPool]
   );
 
+  // Two things selected: the free gap between them on the plan (a gap in height is in the row only).
+  const pairIds = useFloorMapStore((s) => (s.selectedShapeIds.length === 2 ? s.selectedShapeIds.join('|') : ''));
+  const pairPool = useFloorMapStore((s) => (pairIds ? s.shapes : NO_SHAPES));
+  const pairLine = useMemo((): Measurement | null => {
+    if (!pairIds) return null;
+    const [a, b] = pairIds.split('|').map((id) => pairPool.find((s) => s.id === id));
+    const objectish = (s: FloorMapShape | undefined) => s && s.type !== 'wall' && s.type !== 'opening' && s.type !== 'room';
+    const g = objectish(a) && objectish(b) ? pairGap(a!, b!) : null;
+    if (!g || g.axis === 'z') return null;
+    const k = worldPerMm();
+    return { from: { x: g.from.x * k, y: g.from.y * k }, to: { x: g.to.x * k, y: g.to.y * k } };
+  }, [pairIds, pairPool]);
+
   const px = (n: number) => n / zoom;
 
   const committedFlat = draftPoints.flatMap((p) => [p.x, p.y]);
@@ -335,6 +350,9 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
           name="legend-lit"
         />
       ))}
+
+      {/* Two things selected: the free gap between them, face to face (Carl 10 dec). Blue like the drag guides. */}
+      {pairLine && <MeasurementMark m={pairLine} px={px} color="#2563eb" />}
 
       {/* Laid-down measurements */}
       {measurements.map((m, i) => (

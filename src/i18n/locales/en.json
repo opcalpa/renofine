@@ -3242,6 +3242,10 @@
       "thicknessShort": "Thickness",
       "widthCapped": "at most {{mm}} here, the wall is no longer",
       "widthShort": "Width",
+      "pairGap": "Free gap between",
+      "pairGapHeight": "Free gap in height",
+      "pairGapHint": "Type a new figure: the one selected last moves.",
+      "pairGapRefused": "it sits on the wall and does not move out from it here",
       "heightShort": "Height",
       "hide": "Hide on the plan (⌘⇧H). Still counts in quantities and the quote.",
       "rotate90": "Rotate 90°",
@@ -4004,6 +4008,7 @@
       "turn": "Drag round to turn it. Holds at every 45°, Shift = steps of 15°.",
       "typeSize": "Double-click to type exact measures",
       "typeGap": "Clear height to the next surface. Double-click to type it.",
+      "typePairGap": "Free gap between the two. Double-click to type it; the one selected last moves.",
       "rename": "Click to rename"
     },
     "3dSelectedHelp": "Drag the small squares to change the size · Drag the arrow above to lift it · Drag the round arrow on the floor to turn it · Shift-click more objects to select them too · Right-click for more · Double-click for every measure",
