@@ -34,6 +34,7 @@ export interface SceneDebugInput {
 export function useSceneDebugHook({ walls, rooms, resolvedOpenings, objects, worktops, cut, wallRenderData, focusWallId, phasing, phases, isolated, targetRef }: SceneDebugInput): void {
   const camera = useThree((st) => st.camera);
   const size = useThree((st) => st.size);
+  const controls = useThree((st) => st.controls);
 useEffect(() => {
   if (!import.meta.env.DEV) return;
   const w = window as unknown as { __rf3dScene?: unknown };
@@ -51,6 +52,16 @@ useEffect(() => {
     camera: () => camera.position.toArray(),
     /** Where the orbit camera looks (mm). */
     target: () => targetRef.current.toArray(),
+    /** Stand the camera somewhere and look at a point (mm), as a hand in the room would (a mirror seen at eye height). */
+    lookFrom: (from: [number, number, number], at: [number, number, number]) => {
+      camera.position.set(...from);
+      targetRef.current.set(...at);
+      const orbit = controls as unknown as { target?: THREE.Vector3; update?: () => void } | null;
+      orbit?.target?.set(...at);
+      orbit?.update?.();
+      camera.lookAt(...at);
+      camera.updateMatrixWorld();
+    },
     /** Vägg → 3D: the wall the camera was stood in front of. */
     focusWall: () => focusWallId,
     /** Where an object's grips are in the scene (mm), whether or not they are shown. */
@@ -107,5 +118,5 @@ useEffect(() => {
     },
   };
   return () => { delete w.__rf3dScene; };
-}, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId, phasing, phases, isolated, targetRef]);
+}, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId, phasing, phases, isolated, targetRef, controls]);
 }

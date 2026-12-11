@@ -25,7 +25,7 @@ export const storeReaders = {
   /** A stored shape's type and metadata (an opening's height and Till taket). */
   shape: (id: string) => {
     const s = byId(id);
-    return s ? { id: s.id, type: s.type, positionOnWall: s.positionOnWall, metadata: s.metadata } : null;
+    return s ? { id: s.id, type: s.type, positionOnWall: s.positionOnWall, metadata: s.metadata, wallRelative: s.wallRelative } : null;
   },
   /** The openings as stored: kind and wall. */
   openings: () =>

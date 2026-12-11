@@ -45,7 +45,7 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
       aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
       lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under.'),
       turn: t('floormap.3dGrip.turn', 'Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.'),
-      typeSize: t('floormap.3dGrip.typeSize', 'Dubbelklicka för att skriva in exakta mått'),
+      typeSize: t('floormap.3dGrip.typeSize', 'Klicka för att skriva in exakta mått'),
     }),
     [t]
   );
@@ -74,11 +74,11 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
   )}
   {/* A shelf in its compartment: the openings over and under it, face to face (Carl 1 dec). */}
   {single && singleShape && !readOnly && !placingId && (
-    <ShelfGaps3D object={single} portal={overlay} title={t('floormap.3dGrip.typeGap', 'Fritt mått till nästa yta. Dubbelklicka för att skriva in det.')} />
+    <ShelfGaps3D object={single} portal={overlay} title={t('floormap.3dGrip.typeGap', 'Fritt mått till nästa yta. Klicka för att skriva in det.')} />
   )}
   {/* Two selected: the free gap between them (Carl 10 dec). */}
   {selectedIds.length === 2 && !placingId && (
-    <PairGap3D portal={overlay} title={t('floormap.3dGrip.typePairGap', 'Fritt mått mellan de två. Dubbelklicka för att skriva in det; den senast markerade flyttas.')} />
+    <PairGap3D portal={overlay} title={t('floormap.3dGrip.typePairGap', 'Fritt mått mellan de två. Klicka för att skriva in det; den senast markerade flyttas.')} />
   )}
   {/* Several selected: ONE lift arrow lifts them all (one grip per action, beslut 2 dec kväll), on the top of the lot. */}
   {!single && !readOnly && !placingId && selectedIds.length > 1 && (() => {

@@ -2287,8 +2287,8 @@
     "3dGrip": {
       "lift": "Ziehen zum Anheben oder Absenken. Landet auf dem, was darunter steht.",
       "turn": "Zum Drehen herumziehen. Rastet alle 45° ein, Umschalt = 15°-Schritte.",
-      "typeSize": "Doppelklicken, um genaue Maße einzugeben",
-      "typeGap": "Lichtes Maß bis zur nächsten Fläche. Doppelklicken, um es einzugeben."
+      "typeSize": "Klicken, um genaue Maße einzugeben",
+      "typeGap": "Lichtes Maß bis zur nächsten Fläche. Klicken, um es einzugeben."
     },
     "isolate": {
       "showingNamed": "{{name}} wird allein gezeigt. Der Platz im Plan bleibt.",

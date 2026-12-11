@@ -53,7 +53,7 @@ export function PairGap3D({ portal, title }: { portal: React.MutableRefObject<HT
             title={title}
             className="pointer-events-auto ml-2 -translate-y-1/2 cursor-text whitespace-nowrap bg-white/85 px-1 text-[11px] leading-4 tabular-nums text-blue-600 hover:underline"
             onPointerDown={(e) => e.stopPropagation()}
-            onDoubleClick={(e) => {
+            onClick={(e) => {
               e.stopPropagation();
               setTyping(true);
             }}

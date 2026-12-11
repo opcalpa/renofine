@@ -3345,9 +3345,9 @@
       "height": "Höjd",
       "lift": "Dra för att lyfta eller sänka. Landar på det som står under.",
       "turn": "Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.",
-      "typeSize": "Dubbelklicka för att skriva in exakta mått",
-      "typeGap": "Fritt mått till nästa yta. Dubbelklicka för att skriva in det.",
-      "typePairGap": "Fritt mått mellan de två. Dubbelklicka för att skriva in det; den senast markerade flyttas.",
+      "typeSize": "Klicka för att skriva in exakta mått",
+      "typeGap": "Fritt mått till nästa yta. Klicka för att skriva in det.",
+      "typePairGap": "Fritt mått mellan de två. Klicka för att skriva in det; den senast markerade flyttas.",
       "rename": "Klicka för att byta namn"
     },
     "3dSelectedHelp": "Dra i de små rutorna för att ändra storleken · Dra i pilen ovanför för att lyfta · Dra den runda pilen på golvet för att vrida · Shift-klicka på fler objekt för att markera dem också · Högerklicka för fler val · Dubbelklicka för alla mått",

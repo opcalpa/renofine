@@ -2287,8 +2287,8 @@
     "3dGrip": {
       "lift": "Faites glisser pour monter ou descendre. Se pose sur ce qui est en dessous.",
       "turn": "Faites glisser autour pour tourner. S’arrête tous les 45°, Maj = pas de 15°.",
-      "typeSize": "Double-cliquez pour saisir les mesures exactes",
-      "typeGap": "Hauteur libre jusqu’à la surface suivante. Double-cliquez pour la saisir."
+      "typeSize": "Cliquez pour saisir les mesures exactes",
+      "typeGap": "Hauteur libre jusqu’à la surface suivante. Cliquez pour la saisir."
     },
     "isolate": {
       "showingNamed": "{{name}} est affiché seul. Sa place dans le plan reste.",

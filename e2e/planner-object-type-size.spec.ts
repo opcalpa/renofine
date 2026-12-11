@@ -66,7 +66,7 @@ test('skivans mått skrivs in med ett dubbelklick, i planen och i 3D', async ({ 
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   const size = page.getByTestId('3d-selection-size');
   await expect(size).toBeVisible({ timeout: 30000 });
-  await size.dblclick();
+  await size.click();
   await expect(fields).toBeVisible();
   await page.getByTestId('object-size-depth').fill('333');
   await page.getByTestId('object-size-depth').press('Enter');

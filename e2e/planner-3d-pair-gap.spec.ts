@@ -47,7 +47,7 @@ test('3D: två hyllplan, 312 mm fritt mellan dem, skriv 300 så flyttas det sena
   const figure = page.getByTestId('3d-pair-gap');
   await expect(figure).toHaveText('312', { timeout: 30000 });
   await page.screenshot({ path: test.info().outputPath('pair-gap-3d.png') });
-  await figure.dblclick();
+  await figure.click();
   const input = page.getByTestId('3d-pair-gap-input');
   await input.fill('300');
   await input.press('Enter');

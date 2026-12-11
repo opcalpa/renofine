@@ -90,7 +90,7 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
               data-testid="3d-selection-size"
               title={words.typeSize}
               className="pointer-events-auto cursor-text tabular-nums text-gray-700 hover:underline"
-              onDoubleClick={(e) => {
+              onClick={(e) => {
                 e.stopPropagation();
                 setTyping(true);
               }}
