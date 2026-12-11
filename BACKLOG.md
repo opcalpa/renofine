@@ -5382,17 +5382,14 @@ Verifierat byggt (genomlysningen). 765baf9a, c0f22a37, 511a0832, 7df39231; vecto
 
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, mcp, arkitektur, pelare-smart, carl-request, fable-beslut, renaida]
 created: 2026-10-23
 updated: 2026-12-11
 resources: [MCP-planen sep 2026 | /Users/calpa/Developer/Renofine/docs/mcp-server-plan-2026-09.md, Supabase: MCP på Edge Functions | https://supabase.com/docs/guides/ai-tools/byo-mcp, Supabase: MCP-inloggning via Auth | https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication]
-owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
-claimed: 2026-12-11 08:52
 ---
 ## MCP för planeraren: Claude Code, ChatGPT och Codex ritar i tvillingen med användarens eget konto
-Rör: BACKLOG.md
 
 Carl frågade 23 okt (omdömesmodellen) hur användare via Claude Code, ChatGPT/Codex eller andra AI-gränssnitt
 ska kunna skapa projekt och planering, och framför allt rita i ritverktyget: möblera tvillingen av sitt boende
@@ -5583,6 +5580,10 @@ Utom det som finns i koden är allt min bedömning.
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). arkitekturbeslut 23 okt, ingen kod. Kvar: allt. ersätter mcp-server-fragas-innan-den-byggs och mcp-server-plan-written
+
+
+### Läge 2026-12-11
+Väntar på Carls ja till de tre artboardsen 11 dec (Renaida på ritytan, Idéläget, Foto blir bokhylla). Sedan steg 1: ~10 verktyg + 30–40 evalfall. Kakel som yta är inte ritat; kolla om väggvyn ritar fogar.
 
 
 ---
