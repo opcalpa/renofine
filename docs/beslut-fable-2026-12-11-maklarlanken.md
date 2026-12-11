@@ -67,6 +67,29 @@ håll, och den blir tre delar. Allt här är min bedömning tills det mätts på
 Det som inte löses av detta: fel som inte beror på skalan (fönsternischen, AI:n som kallar ytterdörren fönster).
 Bygget är omdömesmodell-jobb för ordningen och provet, arbetshäst för raden i "Se över ritningen".
 
+## § 5 Länken går hela vägen (Carl 11 dec 21.21: "varför ska en ny användare först få valet om att sätta skala? hur kan det bli ett mer autonomt flöde?")
+Förslag, väntar på Carls ja. Canvas: artboard `LankHelaVagen` (I dag: 5 tryck · Förslaget: 2 tryck).
+Sett 11 dec: länkvägen är Hämta, Lägg in 35, Hämta rummen ur bilden, Lägg in 6 rum som förslag, Fyll rummen. De tre
+i mitten är byggda för någon som släpper en okänd bild; den som klistrar in en annons har redan sagt vad hen vill.
+- **Regeln:** ett steg går av sig självt när avsikten redan är sagd, det kostar ören och går att ångra. Ett steg
+  frågar när det kostar kronor, inte går att ångra, eller vi inte vet. Samtycket till AI-läsningen (≈ 3 öre) står
+  under länkfältet, så Hämta bär det.
+- **Bladet "Lägg in 35" visas bara när sorteringen är osäker** (ingen eller flera planritningar, kvitton, osäkra bilder).
+- **Valet Hämta rummen / Sätt skalan visas bara när vi inte vet vad bilden är.** En bild som pixlarna säger är en
+  planritning (18 av 18) läses direkt, också när den släpps som fil. Skalan räknas ur boarean; saknas den tas den ur
+  § 4:s ankare och står som ett antagande i "Se över ritningen", aldrig som en grind före.
+- **Ett kort i slutet i stället för ja i varje steg:** "Gotlandsgatan 71 är inne. 6 rum, 62,2 m² golv. Måtten följer
+  boarean 64 m², takhöjden är 2,7 m." Ser rätt ut · Ångra allt (ett steg) · Visa vad som gjordes (varje rad med sin
+  väg in: Sätt skalan själv, Ändra takhöjd). "Ur annonsen" (§ 2 steg a) blir rader här, inte en egen panel; bara ett
+  rumsantal som inte stämmer är en egen fråga. °-regeln "Annonsen säger vad, du säger ja" ändras då till: ett ja för
+  klumpen, och Ångra allt tar tillbaka den.
+- **Fotona frågar fortfarande** (≈ 9 kr, två minuter). Inte nu sparar länken på projektet, inte bilderna, så de går
+  att hämta igen med ett tryck. Rubriken visar adressen, inte filnamnet med ytan.
+- **Vad det kostar:** fel landar på planen utan att användaren sett ordet "förslag" i tre steg. Det bärs av kortets
+  rad om ungefärliga väggar, av "Se över ritningen" och av § 4 (vackelprovet gör gränsfallen till frågor). § 4 bör
+  därför byggas före eller samtidigt, inte efter.
+- Plan B: märks fel sämre än i dag i blind granskning, öppnar kortet "Se över ritningen" av sig självt.
+
 ## Ordning
 1. Arbetshästen: fotoläsningen på Gotlandsgatans 34 bilder en gång (siffror), takhöjden och "Ur annonsen" steg a
    (canvas först: det är en ny rad i importens slut), texterna genom copywriter, blind granskning.

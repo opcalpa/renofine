@@ -48,6 +48,57 @@ grinden varje deploy, också funktioner utan modellanrop (read-listing, kort lis
 Resultat: `evals/results/router-2026-12-11T19-03-50-963Z.json` och `…T19-05-59-710Z.json`.
 
 ---
+id: photos-change-sheets-overflow-2026-12-11
+status: todo
+priority: P2
+tags: [floorplanner, photos, ux, pelare-visuell]
+created: 2026-12-11
+updated: 2026-12-11
+---
+## Fotonas Ändra-blad: rubriken klipps och färglistan fylls av 17 nästan lika beige
+Carl 11 dec 21.27, skärmbild efter 34 annonsfoton i Gotlandsgatan 71: "se över alla dessa bekräftelsemenyer, mycket som
+inte får plats". Läst i koden (`photos/RoomPhotosFlow.tsx` rad 694–820, `photoProposal.ts` seenColors), inte provat i appen än.
+
+**Action:** bladet får plats i panelen, och färgvalet visar få, olika färger ur det här rummet.
+**Goal:** den som trycker Ändra på en färg ser rubriken, väljer bland högst sex färger och är klar på ett tryck.
+**Evidence:** sedd: Carls skärmbild (rubriken avklippt, 17 "sedda" färger före bibliotekets 11). Orsakerna är lästa i koden.
+**Measure:** samma 34 foton: bladet visar rubriken, högst sex sedda färger, Ta bort och Avbryt utan att scrolla.
+**Plan B:** räcker inte urvalet per rum: en rad "Fler färger" som fäller ut resten.
+
+Fynd, vart och ett prövat mot koden:
+1. **Bladet är mobilens och sitter fel på dator.** `fixed inset-x-0 bottom-0 max-h-[75vh]` inne i panelen som har
+   `md:-translate-y-1/2` (transform gör panelen till bladets ram) och `md:overflow-hidden`, höjd högst 760 px. På en skärm
+   över ~1 010 px är 75vh högre än panelen: toppen med rubriken klipps och går inte att scrolla fram. Dator: `md:absolute
+   md:max-h-full`, rubriken fast överst, Ta bort och Avbryt fasta nederst, bara listan scrollar.
+2. **"Sedda färger" tar alla foton i hela bostaden, alla ytor, och skiljer dem bara på namnet.** Byggt för tre foton av
+   ett rum; med 34 blir det 17. Ska vara: det här rummets foton, först samma sorts yta, färger som ligger nära varandra
+   slås ihop (avstånd i färg, inte namn), högst sex.
+3. **Modellens parenteser följer med i namnet** ("Ljus gråbeige (tvättad/sågad furu)"). Parentesen är material, inte
+   färg: klipps i namnet.
+4. **Rubriken säger inte vad som ändras.** "Vad är det i stället?" → "Väggfärg i Hall" med frågan under.
+5. **Samma blad bär fem olika saker** (rum, golv, kakel, sak, färg, lägg till). Att gå igenom: varje sort i appen med
+   34 foton, dator och 390 px, innan fler fynd skrivs (ux-rond, när ingen läsning pågår).
+6. **Väntan "Läser fotona, 25 av 34" är en snurra** (Carl 21.25: miniatyrer och vad som görs?). Förslag: en rad per läst
+   foto, nyast överst: miniatyr, rum och det som sågs ("Kök · trägolv, vitt kakel, spis"), skräp sägs ("Fasaden · inget
+   rum"), räknare per rum. Det modellen svarade, inga påhittade tankar. `readRoomPhotos` har redan paret fil + svar.
+7. **Bildremsan finns men trycks ihop** (Carl 21.28, skärmbild Badrum: bara överkanten av två bilder syns). Remsan
+   (`room-photos-strip`, rad 532) har `overflow-x-auto` och saknar `shrink-0` i en flex-kolumn: när listan är längre än
+   panelen krymper just den. Lagning: `shrink-0`.
+8. **Syna varje rad (Carl 21.28, önskan):** "markera objektet på ritningen från listan, men även se thumbnail och markering
+   på faktiska bilderna för vardera sak, så man kan syna vad som synats, ex en bänkskiva till ett visst material och färg".
+   Förslag i tre steg, omdömesmodellen 11 dec:
+   a. **Raden minns sina foton** (ingen modelländring): `PhotoRow` får vilka foton som sa det; raden visar en liten bild,
+      tryck öppnar fotot stort med radens ord under. Flera foton: bläddra.
+   b. **Raden pekar på ritningen:** hover eller tryck tänder ytan eller saken på planen (golv = rummets ton, väggar =
+      rummets sidor, bänkskiva = skivan, sak = saken eller "ställs ut i rummet"). Hover ändrar inget.
+   c. **Rutan på fotot, eval först:** modellen ger i dag inga lägen i bilden. Svarsformen får en ruta per yta och sak;
+      mäts på home-a (28 foton) innan något visas: träffar rutan rätt sak i minst 9 av 10? Annars stannar det vid a.
+      Kostar fler tecken per foto (min bedömning: ören). read-room-photos går genom eval-grinden.
+   Sett i samma bild: badrummet får "Bänkskiva" och "Skåpluckor" (kommodens), och wc och tvättställ ligger på varandra
+   på planen. Inte prövat.
+
+
+---
 id: listing-link-to-plan-2026-12-11
 status: todo
 priority: P2
@@ -68,6 +119,55 @@ bygga verktyget och prova det på Gotlandsgatan 71 i samma pass.
 **Evidence:** sedd 11 dec: Traditions sida ger 35 bilder varav en är planritningen (ren PNG, 1920 × 1280), "2 rok", "64 kvm" och takhöjden i texten; robots.txt tillåter. Bilderna saknar CORS, så hämtningen måste gå genom en edge-funktion.
 **Measure:** Gotlandsgatan via länken: planritningen hittad av sig själv, 6 rum, 4 garderober, 1 spis, 1 diskho, 1 wc, 1 tvättställ, kapprum över 4 m², totalt 64 m² ± 10 %.
 **Plan B:** en sajt som säger nej (robots.txt, 403, inloggning) får nej: raden säger "ta en skärmbild av planritningen", den vägen finns redan.
+
+### Läge 2026-12-11 sen natt (178db5, arbetshästen)
+- **(a) Importurvalet ensamt:** 90 e2e i 15 filer, 87 gröna i första körningen; om ensamma: listing (körde mot texten jag
+  bytte mitt i) och one-door:181 (överlast) gröna, `planner-import-review-dock:33` röd också ensam = den kända sedan 6 dec.
+- **(b) Fotona, 34 st mot planens 6 rum** (samma prompt och modell som read-room-photos, Sonnet 5.5, 1 gång):
+  240 k in + 42 k ut ≈ 0,90 USD (≈ 28 öre per foto), 106 s med fyra åt gången. Svaren i
+  `Eval/Annonser/Gotlandsgatan 71 (Tradition)/photo-answers.json`. Träffar: Vardagsrum 8, Sovrum 6, Hall 5, Kök 3,
+  Badrum 3 (tvättmaskinen i nischen räknad dit, rätt enligt planens TM), **Kapprum 0**. Okänt 9: sex är rätt skräp
+  (trapphus, gård, fasad ×2, park, en tom), tre är närbilder (två fönsternischer, ett dörrhandtag).
+  **Fel:** samma skrivbord vid fönster hamnar i tre rum (20 Vardagsrum, 21 Sovrum, 26 Hall). Min bedömning (antagande):
+  det står i kapprummet, som har fönster och används som arbetsrum, så modellen letar efter en garderob och hittar inget.
+  Golv: trägolv i 24 av 25 rumsfoton, två "carpet" är en matta på trägolvet. Inga svar föll.
+- **(d) Texterna genom copywriter:** sex av 17 omskrivna (sv + en, standardvärden, e2e): "mäklarens annons" (Hemnet
+  säger nej), inget "jag" i Lägg in, stängd sida pekar på mäklarens egen sida, Hoppa över säger att fotona går förlorade,
+  "Läs fotona" → "Fyll rummen".
+- **(c) Ur annonsen:** artboard `UrAnnonsen` på Renofine-canvasen (11 dec natt); Carl: "bra vi kör på det" → byggs.
+- **(f) Facit:** `facit.json` i annonsmappen, spec:en dömer mot den när den finns. Röd på en punkt: **kapprummet 3,8 m²**
+  mot facit > 4 m²; resten stämmer (6 rum, golv 62,2 m² mot 64 ± 6,4, 4 garderober, spis, diskho, wc, tvättställ, TM).
+  Facit sänks inte: hör till § 4 (skalan före sorteringen).
+- **Fynd (Carl 11 dec natt: "gotlandsgatan har ju redan en ritning?"):** länken i ett projekt som redan har rum lägger
+  in planritningen en gång till efter fotona (addStore.commit: hasRooms → fotona först, ritningen som laterDrawings).
+  Förslag: finns rum redan, föreslås ritningshögen som "Ta bort ur listan" förvalt, med raden "Projektet har redan en
+  ritning". Inte byggt.
+- **Reflektion till omdömesmodellen (Carl 11 dec 21.21, skärmbild av "Bilden ligger under planen" med Hämta rummen /
+  Sätt skalan):** "varför ska en ny användare först få valet om att sätta skala och eller annars hämta rum ur bilden? hur
+  kan det bli ett mer autonomt flöde?" Önskan: önskat resultat med så få interaktioner och beslut som möjligt, några
+  enkla tryck för att acceptera, alltid kunna backa och gå in och styra detalj om man vill, minimalt krav på input.
+  Sett: länken ändrade bara hur filerna kommer in; därefter samma bildimport (val mellan AI-rum och skala), fast boarean
+  redan är känd. Rubriken visar filnamnet "Gotlandsgatan 71 64 m²". Hör ihop med § 4. "Ur annonsen" (FromListing.tsx,
+  listingFacts.ts, test gröna) är skriven men INTE inkopplad: kan bli en rad med Ångra i ett autonomt flöde i stället
+  för en egen panel. Förslag på canvasen först.
+- **Förslag (omdömesmodellen 11 dec natt), väntar på Carls ja:** beslutet § 5 "Länken går hela vägen" och artboard
+  `LankHelaVagen`: två tryck i stället för fem, ett kort i slutet (Ser rätt ut · Ångra allt · Visa vad som gjordes),
+  fotona frågar fortfarande, § 4 före eller samtidigt.
+- **(e) Blind granskning 11 dec natt** ("Du har en länk till en mäklarannons och vill ha bostaden som ritning", testkontot,
+  engelskt UI, bilder i scratchpad/blind). STÖRD: sidan laddade om gång på gång under körningen (jag skapade två nya
+  filer under src/ samtidigt, mot regeln om frusen källkod; granskarens egen uppkoppling kan också vara orsaken). Det
+  som håller oavsett störningen:
+  1. Länken har ingen dörr där man letar. Granskaren klistrade in den i Nytt projekt › "What": ignorerades tyst. Den
+     tomma ritytan säger "rita ett rum eller släpp en ritning", inget om länk. Fältet hittades först inne i Lägg in.
+  2. Hämtningen fungerade: 1 ritning + 34 foton rätt sorterade, texterna om kostnad och sparande lästes som ärliga.
+  3. Tappas panelen "Hämta rummen ur bilden" (omladdning, stängd flik) kommer den inte tillbaka. Vägen som återstår är
+     Trace på bilden, och den känner inte boarean: 4 rum på 3,1 m² i ett hörn, "lagret har ingen skala". Inte prövat
+     utan omladdning; att importen inte går att återuppta är sant i koden (tillståndet bor i minnet).
+  4. "Ritningen är inne. 34 foton väntar" visades ovanpå Trace steg 2 av 3 och erbjöd att fylla rum på 0,4–1,4 m².
+  5. "Se över ritningen" sa inget om golv 3,1 m² mot annonsens 64 m².
+  Att köra om ostört (ingen src-ändring, ingen annan i appen) innan 3–5 blir egna kort. 1 och 3 talar för § 5: länken som
+  egen dörr på tom rityta och i Nytt projekt, och färre lägen att tappa. Testprojektet "Gotlandsgatan 71 blindtest
+  11 dec" ligger kvar i testkontot.
 
 ### Läge 2026-12-11 natt (178db5, omdömesmodellen)
 Byggt lokalt och committat, inte pushat. `read-listing` är DEPLOYAD (Carls ja, förbi eval-grinden som är röd på
@@ -101,6 +201,10 @@ läst på 1,6 s, bilden som bilddata, egen adress med lånad signatur 403, Hemne
 
 ### Läge 2026-12-11
 Se Läge 2026-12-11 natt: nästa session (arbetshästen) a–f, sedan § 4 och fönsternischen på omdömesmodellen
+
+
+### Läge 2026-12-11
+Se Läge 2026-12-11 sen natt: a, b, d, f klara; Carls ja väntar på § 5 (Länken hela vägen), syna rader a+b+c, Jämför med ritningen; Ur annonsen skriven men inte inkopplad; blind granskning ska köras om ostört
 
 
 ---
