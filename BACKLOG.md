@@ -5382,14 +5382,17 @@ Verifierat byggt (genomlysningen). 765baf9a, c0f22a37, 511a0832, 7df39231; vecto
 
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
-status: todo
+status: doing
 priority: P2
-tags: [floorplanner, mcp, arkitektur, pelare-smart, carl-request, fable-beslut]
+tags: [floorplanner, mcp, arkitektur, pelare-smart, carl-request, fable-beslut, renaida]
 created: 2026-10-23
-updated: 2026-11-05
+updated: 2026-12-11
 resources: [MCP-planen sep 2026 | /Users/calpa/Developer/Renofine/docs/mcp-server-plan-2026-09.md, Supabase: MCP på Edge Functions | https://supabase.com/docs/guides/ai-tools/byo-mcp, Supabase: MCP-inloggning via Auth | https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication]
+owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
+claimed: 2026-12-11 08:52
 ---
 ## MCP för planeraren: Claude Code, ChatGPT och Codex ritar i tvillingen med användarens eget konto
+Rör: BACKLOG.md
 
 Carl frågade 23 okt (omdömesmodellen) hur användare via Claude Code, ChatGPT/Codex eller andra AI-gränssnitt
 ska kunna skapa projekt och planering, och framför allt rita i ritverktyget: möblera tvillingen av sitt boende
@@ -5499,6 +5502,45 @@ deterministiskt (innanför konturen, mot rätt vägg). Vad den INTE hittar: hur 
 👤 Du säger till Claude "ställ en säng 160 mot fönsterväggen i sovrummet" och den dyker upp i din ritning, med
 rätt mått, flyttbar som allt annat, och ett klick tar dig tillbaka om det blev fel.
 
+
+### Renaida är första dörren (Carl 11 dec, omdömesmodellen; förslag, inte byggt)
+
+Carl frågade 11 dec om Renaida kan bli superproffs på att laga ritningar och, i andra hand, bygga upp dem från
+noll ur fritext, med svarsval och följdfrågor som preciserar önskan, och sedan faktiskt göra det. Hon ska vara en
+medarbetare på ritytan som känner projektets filer, material och arbeten. Carl sa ja till riktningen samma dag.
+
+**Ett ordförråd, två dörrar.** Verktygen ovan (`read_plan`, `place_object`, `sketch_custom`, flytta, ta bort) byggs
+en gång. Renaida i appen använder dem först, i webbläsaren, där kommandona (`editor/core/commands.ts`) och Ångra
+redan bor. MCP-dörren för Claude Code och ChatGPT får samma verktyg senare och följer mognadstestet ovan.
+I dag kan Renaida bara skapa en ny plan ur en skiss (`create_plan_sketch`); en befintlig ritning rör hon inte.
+
+**Tre regler:**
+1. **Modellen väljer vad, geometrin väljer var.** Hon säger "säng mot fönsterväggen, 300 från hörnet";
+   placeringsregeln räknar läget. Modellen skriver aldrig koordinater.
+2. **Svarsvalen räknas ur ritningen, inte ur modellen.** "Vilken vägg? Norra · 3 400 / Mot hallen · 2 689",
+   väggen tänds när man pekar på valet. Det markerade är "den här".
+3. **Förslaget syns på ritytan före ja**, med Ta med (förval) · Ändra · Hoppa över, och blir ett Ångra-steg.
+
+**Ordning:**
+1. Läsa och laga: flytta, ändra mått, byta, ta bort, kulör, rättningarna ur "Se över ritningen".
+2. Ställa ut och möblera efter relation (mot, bredvid, mitt på).
+3. Bygga från noll: "badrum 2,4 × 1,8 med dörr på kortsidan".
+4. Projektet in på ritningen: "ryms kylen från offerten?", "sätt kaklet vi köpt på badrumsväggarna".
+
+**Action:** steg 1, ungefär tio verktyg, plus ett eval-set med 30 till 40 önskemål mot importerade ritningar
+(mätt på sluttillståndet, deterministiskt).
+**Goal:** Carl skriver "flytta dörren 30 cm åt vänster" och det händer rätt, eller så får han en fråga med rätt val.
+**Evidence:** sedd: kommandona, placeringsregeln, routern med strikt schema, bekräfta-vyn och eval-grinden finns.
+Att det känns som en medarbetare är min bedömning.
+**Measure:** evalen över 85 % rätt sluttillstånd; en blind granskare klarar tre lagningar utan att röra verktygsraden.
+**Plan B:** når vi inte dit blir fritexten en sökväg till rätt menyrad för det markerade, och steg 2 till 4 stryks.
+
+**Öppet hos Carl:** kostnaden per önskan är inte mätt, och flerstegsbyggen (ett helt kök) kräver troligen en starkare
+modell än gpt-4o-mini. Mobilen granskar: ett tryck på hennes förslag är granskning, men att skriva önskemål på
+telefon är Carls beslut. Kön ligger över 100 todo-kort; det här är nytt bygge.
+
+**Nästa:** steg 1 ritas på förslags-canvasen (Renofine – förslag, artboard "11 dec · Renaida på ritytan"), bygget
+börjar på Carls ja till ritningen.
 
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). arkitekturbeslut 23 okt, ingen kod. Kvar: allt. ersätter mcp-server-fragas-innan-den-byggs och mcp-server-plan-written
