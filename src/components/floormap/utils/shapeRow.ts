@@ -11,6 +11,7 @@
  */
 import type { FloorMapShape } from '../types';
 import { MM_SCHEMA, shapeDataInMm, shapeDataInWorld } from '@/lib/shapeUnits';
+import { withOneSize } from '../editor/objects/oneSize';
 
 /**
  * The shape contract a row is written with. 1 = world units, 2 = millimetres (lib/shapeUnits.ts).
@@ -60,8 +61,10 @@ export interface ShapeRow {
   schema_version?: number | null;
 }
 
-/** A floor_map_shapes row as the shape it was saved from. */
-export const rowToShape = (row: ShapeRow): FloorMapShape => {
+/** A floor_map_shapes row as the shape it was saved from, with one size (oneSize.ts). */
+export const rowToShape = (row: ShapeRow): FloorMapShape => withOneSize(rowToRawShape(row));
+
+const rowToRawShape = (row: ShapeRow): FloorMapShape => {
   const { points, ...data } = shapeDataInWorld(row.shape_data ?? {}, row.schema_version) as Record<string, unknown> & {
     points?: FloorMapShape['coordinates'];
     coordinates?: FloorMapShape['coordinates'];

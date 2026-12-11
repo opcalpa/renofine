@@ -11,8 +11,8 @@ sanning. Det stämmer för skrivningen (`objectSizeUpdates`) men inte för sparn
   1950 × 1020 i 3D. 4 av 18 importerade saker i projektet skiljer. Importen skriver djupet bara till kopian
   (`dimensions3D.depth` 30) medan planen läser katalogens 50. Höjden läses kopian först, bredden originalet
   först (`objectHeightMM` mot `objectDimensionsMM`). 51 filer läser fälten direkt.
-- **Measure:** lagtestet (steg B) grönt för alla sorter och alla skrivvägar; SQL-kontrollen "skiljer kopiorna"
-  ger 0 rader i Carls projekt efter steg C; taket för direkta läsningar går bara nedåt.
+- **Measure:** lagtestet (steg B) grönt för alla sorter och alla skrivvägar; appen visar samma mått i alla vyer för de fyra
+  sakerna i Furusundsgatan som skilde (Carls prov); taket för direkta läsningar går bara nedåt.
 - **Plan B:** blir vakten i lagret (steg A) för ingripande stannar vi vid lagtestet och rättar skrivarna en
   och en. Då hålls sanningen av test i stället för av lagret, vilket är svagare men ofarligt.
 
@@ -38,7 +38,8 @@ sanning. Det stämmer för skrivningen (`objectSizeUpdates`) men inte för sparn
 4. **Gamla ritningar rättas när de läses, inte med en engångskörning.** `rowToShape` kör samma funktion: ett
    mått saken saknar fylls ur `dimensions3D` (importens djup), sedan tas `dimensions3D` bort. Skiljer original
    och kopia vinner originalet, utom höjden där kopian vinner (det är vad alla vyer visar i dag, så inget
-   ändrar sig på skärmen). Raden sparas rättad nästa gång ritningen sparas. Ingen SQL mot produktion behövs.
+   ändrar sig på skärmen). Raden i databasen skrivs rättad när saken ändras nästa gång; tills dess rättas den vid
+   varje läsning. Ingen SQL mot produktion behövs.
 
 ## Ordningen
 
@@ -58,3 +59,13 @@ kopior skiljer i dag byter till det sparade måttet (i Furusundsgatan: två speg
 - **Att skriva om alla 51 läsare.** Stor diff i geometrikod utan synlig effekt; vakten i lagret ger samma
   skydd.
 - **En SQL-migrering av sparade ritningar.** Rättning vid läsning räcker och går att ångra.
+
+## Byggt 11 dec (arbetshästen)
+- Vakten: `editor/objects/oneSize.ts` (`withOneSize`, `withOneSizeAll`), körs i lagrets `set` och `setState`
+  (alla skrivvägar, även kommandona) och i `rowToShape`. Katalogen ligger i `objectLibrary/catalog.ts` så att
+  lagret kan läsa den utan importcykel.
+- Importen, väggvyns utställning och "Se över ritningen" skriver inte längre `dimensions3D` på bibliotekssaker;
+  väggvyns utställning skriver bredden till `customWidthMM`, importen djupet till `customDepthMM`.
+- 3D och hover-rutan läser storleken genom `objectSize` respektive utan `dimensions3D`.
+- Lagtest `tests/unit/sizeLaws.test.ts` (alla sorter × fri/på vägg × grepp, väggvyns skrivning, laddning);
+  spärrtest "direct size reads" i `tests/unit/oneTruthGuard.test.ts`, 51 filer med dagens antal som tak.

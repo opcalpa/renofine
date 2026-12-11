@@ -11,6 +11,7 @@ import { getObjectDef } from './editor/objects/objectModel';
 import { shownObjectName } from './editor/objects/objectName';
 import { formatMeasurement } from './utils/formatting';
 import { getPixelsPerMeter } from './canvas/utils/scale';
+import { objectSize } from './editor/objects/objectSize';
 import { useMeasurement } from "@/contexts/MeasurementContext";
 
 interface HoverInfoTooltipProps {
@@ -140,10 +141,11 @@ function getShapeDimensions(shape: FloorMapShape, pixelsPerMm: number): {
       // Check for unified objects (new SVG-based library)
       if (shape.metadata?.isUnifiedObject && shape.metadata?.unifiedObjectId) {
         const objectId = shape.metadata.unifiedObjectId as string;
+        const size = objectSize(shape);
         return {
-          width: shape.wallRelative?.width || shape.dimensions3D?.width,
-          height: shape.wallRelative?.height || shape.dimensions3D?.height,
-          depth: shape.wallRelative?.depth || shape.dimensions3D?.depth,
+          width: size?.width,
+          height: size?.height ?? undefined,
+          depth: size?.depth ?? undefined,
           type: objectId,
         };
       }

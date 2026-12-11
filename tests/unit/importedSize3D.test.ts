@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { resolveSceneObject } from '@/components/floormap/3d/utils/sceneObjects';
+import { withOneSize } from '@/components/floormap/editor/objects/oneSize';
 
 const U = 0.1;
 const mirror = (meta: Record<string, unknown>, rel?: Record<string, unknown>): FloorMapShape =>
@@ -25,7 +26,7 @@ test('a resized imported mirror shows its own size in 3D, not the import reading
   assert.deepEqual([o.width, o.depth, o.height].map(Math.round), [650, 50, 750]);
 });
 
-test('an axis the object was never given keeps the import reading', () => {
-  const o = resolveSceneObject(mirror({}), U)!;
+test('an axis the object was never given keeps the import reading, as the store or the loader hands it on', () => {
+  const o = resolveSceneObject(withOneSize(mirror({})), U)!;
   assert.deepEqual([o.width, o.depth, o.height].map(Math.round), [1950, 30, 1020]);
 });

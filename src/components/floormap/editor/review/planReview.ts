@@ -744,7 +744,6 @@ function liftedFindings(shapes: FloorMapShape[], planId: string | null): Finding
       updates: {
         metadata: { ...s.metadata, elevationBottom: 0, elevationHeight: floor.heightMM, plinthMM: floor.plinthMM },
         ...(s.wallRelative ? { wallRelative: { ...s.wallRelative, elevationBottom: 0, height: floor.heightMM } } : {}),
-        ...(s.dimensions3D ? { dimensions3D: { ...s.dimensions3D, height: floor.heightMM } } : {}),
       },
     });
     groups.set(key, g);

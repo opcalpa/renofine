@@ -1,4 +1,5 @@
-import { create } from 'zustand';
+import { create, type StateCreator } from 'zustand';
+import { withOneSizeAll } from './editor/objects/oneSize';
 import { FloorMapShape, FloorMapPlan, ViewMode, Tool, GridSettings, ViewState, SymbolType, ScaleSettings, ScalePreset, GridPreset, WallRelativePosition, WallObjectCategory, LineCoordinates } from './types';
 import { Unit, Scale, getDefaultGridInterval } from './utils/formatting';
 import { snapObjectToWall, syncFromElevation, setObjectCategory as setObjectCategoryUtil } from './canvas/utils/viewSync';
@@ -319,7 +320,23 @@ interface FloorMapStore {
   getGroupIdForShape: (shapeId: string) => string | null;
 }
 
-export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
+/**
+ * Every shapes list the store takes, from its own actions, the command executor or a
+ * setState from outside, goes through withOneSizeAll: an object's size and its copy
+ * on the wall cannot drift whoever writes (docs/beslut-fable-2026-12-11-ett-matt-per-sak.md).
+ */
+const oneSize = (config: StateCreator<FloorMapStore>): StateCreator<FloorMapStore> => (set, get, api) => {
+  const guarded: typeof set = ((partial: Parameters<typeof set>[0], replace?: boolean) =>
+    set((state) => {
+      const next = typeof partial === 'function' ? partial(state) : partial;
+      if (!next || !('shapes' in next) || !next.shapes || next.shapes === state.shapes) return next;
+      return { ...next, shapes: withOneSizeAll(next.shapes, state.shapes) };
+    }, replace as false)) as typeof set;
+  api.setState = guarded;
+  return config(guarded, get, api);
+};
+
+export const useFloorMapStore = create<FloorMapStore>()(oneSize((set, get) => ({
   // Initial state
   currentProjectId: null,
   simplified: false,
@@ -581,13 +598,14 @@ export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
   // Center view on a specific room by roomId
   centerOnRoom: (roomId) => set((state) => {
     const roomShape = state.shapes.find(s => s.roomId === roomId && s.type === 'room');
-    if (!roomShape || !roomShape.coordinates?.points) {
+    const roomPoints = (roomShape?.coordinates as { points?: { x: number; y: number }[] } | undefined)?.points;
+    if (!roomShape || !roomPoints) {
       console.warn('centerOnRoom: Room shape not found for roomId:', roomId);
       return state;
     }
 
     // Calculate center of room (coordinates are in pixels)
-    const points = roomShape.coordinates.points;
+    const points = roomPoints;
     const centerX = points.reduce((sum, p) => sum + p.x, 0) / points.length;
     const centerY = points.reduce((sum, p) => sum + p.y, 0) / points.length;
 
@@ -1196,4 +1214,4 @@ export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
       historyIndex: newHistory.length - 1,
     };
   }),
-}));
+})));

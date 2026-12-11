@@ -144,7 +144,6 @@ export function cabinetShapes(
     const shape: FloorMapShape = {
       ...built,
       ...(isWet(view) && box.kind === 'base' && at.vanityName ? { name: at.vanityName } : {}),
-      dimensions3D: { width, height, depth },
       metadata: {
         ...built.metadata,
         placedInElevation: true,
@@ -152,6 +151,7 @@ export function cabinetShapes(
         placementY: placed.center.y,
         rotation: placed.rotation,
         customWidthMM: Math.round(width),
+        customDepthMM: Math.round(depth),
         elevationHeight: Math.round(height),
         elevationBottom: Math.round(bottom),
         ...(floor ? { plinthMM: floor.plinthMM } : {}),

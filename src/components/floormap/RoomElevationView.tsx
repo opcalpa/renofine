@@ -1884,11 +1884,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         strokeWidth: 2,
         name: selectedUnifiedObject.name,
         objectCategory: selectedUnifiedObject.category,
-        dimensions3D: {
-          width: objWidth,
-          height: objHeight,
-          depth: selectedUnifiedObject.dimensions.depth,
-        },
         wallRelative: placedRelative,
         metadata: {
           isUnifiedObject: true,
@@ -1898,6 +1893,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           placementY: placed.center.y,
           scale: 1,
           rotation: placed.rotation,
+          customWidthMM: objWidth,
           elevationHeight: objHeight,
           elevationBottom: placedRelative.elevationBottom,
           depth: selectedUnifiedObject.dimensions.depth,

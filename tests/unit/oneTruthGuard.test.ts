@@ -117,3 +117,67 @@ const COPY_CEILINGS: Record<string, number> = {
   'elevation/edgeRuns.ts': 1,
   'utils/floorZones.ts': 1,
 };
+
+// Ett mått per sak (docs/beslut-fable-2026-12-11-ett-matt-per-sak.md): a size is read through objectSize. The store
+// keeps the stored fields equal (oneSize.ts), so these reads are safe, but a new one is a new place to get wrong.
+const SIZE_HOME = ['editor/objects/objectModel.ts', 'editor/objects/objectSize.ts', 'editor/objects/oneSize.ts', 'types.ts'];
+test('a size is read from its stored fields in no more places than today (should be objectSize)', () => {
+  const pattern = /\b(customWidthMM|customDepthMM|elevationHeight|dimensions3D)\b|\b(wallRelative|rel)\??\.(width|depth|height)\b/;
+  const files = allFiles.filter((f) => !SIZE_HOME.includes(f));
+  assertCeilings('direct size reads', count(files, pattern), SIZE_READ_CEILINGS);
+});
+
+// Ceilings, 11 dec 2026. Only ever lower them.
+const SIZE_READ_CEILINGS: Record<string, number> = {
+  '3d/hooks/useObjectDrag.ts': 1,
+  '3d/hooks/useObjectResize.ts': 1,
+  '3d/utils/groupMove.ts': 1,
+  '3d/utils/sceneObjects.ts': 3,
+  '3d/utils/worktopBoard.ts': 3,
+  'canvas/utils/viewSync.ts': 11,
+  'canvas/utils/wallCoordinates.ts': 6,
+  'details/HostRow.tsx': 1,
+  'details/StairRow.tsx': 2,
+  'editor/core/commands.ts': 2,
+  'editor/electricalImport.ts': 1,
+  'editor/export/wallView.ts': 5,
+  'editor/FeatureSearchResults.tsx': 1,
+  'editor/geometry/wallMerge.ts': 3,
+  'editor/HoverRow.tsx': 1,
+  'editor/importMerge.ts': 1,
+  'editor/importOnWall.ts': 1,
+  'editor/objects/cornerCopy.ts': 4,
+  'editor/objects/drawnObject.ts': 3,
+  'editor/objects/fillRowAbove.ts': 5,
+  'editor/objects/fillToWall.ts': 6,
+  'editor/objects/FillToWallButton.tsx': 1,
+  'editor/objects/hearth.ts': 1,
+  'editor/objects/housing.ts': 6,
+  'editor/objects/objectArrange.ts': 2,
+  'editor/objects/objectGaps.ts': 6,
+  'editor/objects/objectHost.ts': 2,
+  'editor/objects/objectRetype.ts': 5,
+  'editor/objects/objectSnap.ts': 10,
+  'editor/objects/pillarForm.ts': 2,
+  'editor/objects/placeObject.ts': 1,
+  'editor/objects/rodForm.ts': 2,
+  'editor/objects/settleMove.ts': 2,
+  'editor/objects/ShelfBetweenButton.tsx': 1,
+  'editor/review/planReview.ts': 1,
+  'editor/review/wallFitFindings.ts': 5,
+  'editor/takeoff/roomTakeoff.ts': 3,
+  'editor/tools/SelectTool.ts': 2,
+  'editor/vectorImport.ts': 2,
+  'elevation/ElevationFrontJoints.tsx': 2,
+  'elevation/elevationImport.ts': 3,
+  'elevation/ElevationResizeHandles.tsx': 1,
+  'elevation/ElevationWorktops.tsx': 1,
+  'elevation/endPanelsOfPlan.ts': 2,
+  'elevation/freeObjects.ts': 1,
+  'elevation/plinthRow.ts': 3,
+  'furniture/furnitureGeometry.ts': 1,
+  'HoverInfoTooltip.tsx': 13,
+  'objectLibraryDefinitions.ts': 22,
+  'RoomElevationView.tsx': 8,
+  'shapes/ImageObjectShape.tsx': 6,
+};
