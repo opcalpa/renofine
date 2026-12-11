@@ -7,6 +7,7 @@ import { useRenaidaStore } from '@/stores/renaidaStore';
 import { useDrawingHandoff } from '../editor/state/drawingHandoff';
 import { useFloorMapStore } from '../store';
 import type { AddedFile } from './sortAdded';
+import type { ListingFacts } from './listingFacts';
 
 interface AddState {
   /** The sheet's heaps; null = the sheet is closed. */
@@ -25,6 +26,10 @@ interface AddState {
    */
   laterPhotos: File[];
   dropLaterPhotos: () => void;
+  /** What the listing's text said (Ur annonsen): kept until the drawing is in and the owner has answered. Not set by anything yet. */
+  listing: ListingFacts | null;
+  setListing: (facts: ListingFacts | null) => void;
+  dropListing: () => void;
   open: (sorted: AddedFile[], where?: { at?: { x: number; y: number }; room?: string; roomSoft?: boolean }) => void;
   setSorted: (sorted: AddedFile[]) => void;
   close: () => void;
@@ -44,6 +49,9 @@ export const useAddStore = create<AddState>((set, get) => ({
   laterDrawings: [],
   laterPhotos: [],
   dropLaterPhotos: () => set({ laterPhotos: [] }),
+  listing: null,
+  setListing: (listing) => set({ listing }),
+  dropListing: () => set({ listing: null }),
   open: (sorted, where) => set({ sorted, at: where?.at, room: where?.room, roomSoft: where?.roomSoft }),
   setSorted: (sorted) => set({ sorted }),
   close: () => set({ sorted: null }),
