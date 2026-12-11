@@ -39,6 +39,26 @@ Två till, också röda på 9ff1a89a (provat i egen arbetskopia på :5012): `pla
 rad 74, efter att detaljpanelen redan gjort rätt). Troligen testfel efter ändrade vyer, inte appfel; avgör först.
 
 ---
+id: one-size-per-object-2026-12-11
+status: todo
+priority: P1
+tags: [floorplanner, refactor, en-sanning, pelare-basal]
+created: 2026-12-11
+updated: 2026-12-11
+---
+## Ett mått per sak: storleken sparas en gång
+
+Dom med skäl: `docs/beslut-fable-2026-12-11-ett-matt-per-sak.md` (Carl 11 dec: "one source of truth på mått, för alla sorters objekt?" · kör).
+
+- **Action:** en funktion i lagret (`withOneSize`) håller sakens mått och kopian på väggen lika vid varje skrivning och när ritningen läses; `dimensions3D` tas bort från bibliotekssaker; lagtest för alla sorter och skrivvägar; spärrtest för direkta läsningar.
+- **Goal:** samma mått i plan, väggvy, 3D och Mängder vilken väg det än ändrades. Spegelfelet (flyttas men ändrar inte storlek) kan inte uppstå för någon sort.
+- **Evidence:** sedd i Carls data: spegeln i Furusundsgatan sparad 650 × 750, visad 1950 × 1020; 4 av 18 importerade saker skiljer; 51 filer läser fälten direkt.
+- **Measure:** `sizeLaws.test.ts` grönt; SQL-kontrollen ger 0 rader som skiljer efter Carls prov.
+- **Plan B:** bara lagtestet, skrivarna rättas en och en.
+
+Steg A (vakten i lagret), B (lagtest), C (spärrtest + tre läsare), D (Carls prov). Arbetshäst-jobb. Första lagningen av spegeln i 3D: `8ed582f5` (undantaget där tas bort i steg A).
+
+---
 id: one-truth-step0-2026-12-09
 status: done
 priority: P1
@@ -903,13 +923,16 @@ Byggt och provat av Claude (e2e riktig mus, blind granskning). Kvar: Carls prov,
 
 ---
 id: move-thing-to-another-room-2026-12-11
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, 3d, pelare-basal, vantar-pa-carl]
 created: 2026-12-11
 updated: 2026-12-11
+owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
+claimed: 2026-12-11 10:46
 ---
 ## Flytta en sak till ett annat rum: peka på golvet där, eller klipp ut och klistra in där pekaren står
+Rör: 3d/hooks/useObjectDrag.ts, editor/objects/settleMove.ts (+ ursprungsregeln), editor/core/clipboard.ts, tests/unit/placementLaws.test.ts, i18n
 
 - **Action:** tre ändringar. (1) Draget: saken byter rum när handen pekar på golvet i ett annat rum och saken får
   plats där; pekar handen på väggen stannar den mot väggen som i dag. (2) Klipp ut och Klistra in: saken hamnar där
