@@ -68,3 +68,40 @@ export function stackSpacing(objects: FloorMapShape[], shapes: FloorMapShape[]):
   }
   return { bottoms, gapMM: Math.round(gap), openings };
 }
+
+/**
+ * "Fördela jämnt" with a typed gap (Carl 11 dec: "markera alla och fördela jämnt men styra vad det gemensamma avståndet
+ * är"): the anchor (the one selected first) stays, the others stack from it with `gapMM` free between each, upwards
+ * above it and downwards below it. Null when they are not one stack or one would land under the floor.
+ */
+export function stackAtGap(objects: FloorMapShape[], gapMM: number, anchorId: string): Map<string, number> | null {
+  const items = objects
+    .map((shape) => ({ shape, box: clearBoxOf(shape) }))
+    .filter((x): x is { shape: FloorMapShape; box: ClearBox } => !!x.box)
+    .sort((a, b) => a.box.bottom - b.box.bottom);
+  if (items.length < 2 || items.length !== objects.length || !(gapMM >= 0)) return null;
+  for (let i = 1; i < items.length; i++) {
+    if (!sameColumn(items[0].box, items[i].box)) return null;
+  }
+  const k = Math.max(0, items.findIndex((x) => x.shape.id === anchorId));
+  const thick = (i: number) => items[i].box.top - items[i].box.bottom;
+  const at = new Array<number>(items.length);
+  at[k] = items[k].box.bottom;
+  for (let i = k + 1; i < items.length; i++) at[i] = at[i - 1] + thick(i - 1) + gapMM;
+  for (let i = k - 1; i >= 0; i--) at[i] = at[i + 1] - gapMM - thick(i);
+  if (at[0] < -0.5) return null;
+  const bottoms = new Map<string, number>();
+  items.forEach((x, i) => {
+    const bottom = Math.round(at[i]);
+    if (Math.abs(bottom - x.box.bottom) >= 0.5) bottoms.set(x.shape.id, bottom);
+  });
+  return bottoms;
+}
+
+/** The free height between neighbours when it is the same everywhere (±1 mm), else null. */
+export function commonStackGap(objects: FloorMapShape[]): number | null {
+  const boxes = objects.map(clearBoxOf).filter((b): b is ClearBox => !!b).sort((a, b) => a.bottom - b.bottom);
+  if (boxes.length < 2 || boxes.length !== objects.length) return null;
+  const gaps = boxes.slice(1).map((b, i) => b.bottom - boxes[i].top);
+  return gaps.every((g) => Math.abs(g - gaps[0]) <= 1) ? Math.round(gaps[0]) : null;
+}

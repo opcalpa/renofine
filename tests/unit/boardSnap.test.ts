@@ -126,6 +126,27 @@ test('"Fördela jämnt" on stacked shelves: ends stay, openings equal whatever t
   assert.equal(stackSpacing([left, right], [left, right]), null);
 });
 
+import { commonStackGap, stackAtGap } from '@/components/floormap/editor/objects/stackSpacing';
+
+test('"Fördela jämnt" with a typed gap: the first selected stays, the rest stack from it up and down', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } } as never);
+  const a = object('a', 'custom_box', 418, 800, 400, 20, 100);
+  const b = object('b', 'custom_box', 418, 800, 400, 20, 400);
+  const c = object('c', 'custom_box', 418, 800, 400, 20, 700);
+  const d = object('d', 'custom_box', 418, 800, 400, 20, 935);
+  // Anchor d (top) stays at 935; 235 free under each: c 680, b 425, a 170.
+  const down = stackAtGap([d, c, b, a], 235, 'd')!;
+  assert.deepEqual([down.get('c'), down.get('b'), down.get('a'), down.has('d')], [680, 425, 170, false]);
+  // Anchor a (bottom) stays at 100: b 355, c 610, d 865.
+  const up = stackAtGap([a, b, c, d], 235, 'a')!;
+  assert.deepEqual([up.get('b'), up.get('c'), up.get('d'), up.has('a')], [355, 610, 865, false]);
+  // Too big a gap below the anchor would put one under the floor.
+  assert.equal(stackAtGap([d, c, b, a], 400, 'd'), null);
+  // The common gap is shown only when every opening is the same.
+  assert.equal(commonStackGap([a, b, c]), 280);
+  assert.equal(commonStackGap([a, b, c, d]), null);
+});
+
 import { bottomForGap, verticalGaps } from '@/components/floormap/editor/objects/objectGaps';
 
 test('Avstånd over and under: face to face, from the top up and the underside down; a typed gap moves it', () => {
