@@ -60,6 +60,12 @@ export interface WorktopSpec {
    * the run there (a cabinet under a window sill, a 600 left over by itself).
    */
   none?: boolean;
+  /**
+   * "Dela här" (Carl 11 dec): the worktop has a joint at this cabinet's right end as you face it, and a new piece
+   * starts after it. Read only: it lives in `metadata.worktopJoint` on that one cabinet, because the description is
+   * written whole to every cabinet of a piece, and a joint copied there would cut at every cabinet.
+   */
+  jointAfter?: boolean;
 }
 
 export const SPLASHBACK_CHOICES = [0, 100, 150] as const;
@@ -73,7 +79,10 @@ export const worktopColor = (s: WorktopSpec | undefined): string | null =>
 
 export function worktopOf(metadata: Record<string, unknown> | undefined): WorktopSpec | undefined {
   const w = metadata?.worktop;
-  return w && typeof w === 'object' ? (w as WorktopSpec) : undefined;
+  const spec = w && typeof w === 'object' ? (w as WorktopSpec) : undefined;
+  const { jointAfter: _stray, ...rest } = spec ?? {};
+  if (metadata?.worktopJoint === true) return { ...rest, jointAfter: true };
+  return spec && 'jointAfter' in spec ? rest : spec;
 }
 
 export interface WallUnit {
@@ -110,6 +119,8 @@ export interface Worktop {
   ids: string[];
   /** The leftmost unit's description that has one: the run's. */
   spec?: WorktopSpec;
+  /** The run ends at a joint ("Dela här") after this unit; the next piece starts there. */
+  jointAfterId?: string;
 }
 
 /** Past the run's ends beyond this, a worktop needs a leg or a bracket under it. */
@@ -177,11 +188,16 @@ export function worktopRuns(units: WallUnit[]): Worktop[] {
     .sort((a, b) => a.leftMM - b.leftMM);
   const runs: (Worktop & { cabinet: boolean })[] = [];
   let cur: (Worktop & { cabinet: boolean }) | null = null;
+  // A joint after a cabinet: where the next piece starts, along the wall.
+  let cut: number | null = null;
   for (const u of under) {
     const setIn = isSetIn(u);
-    if (cur && u.leftMM <= cur.leftMM + cur.widthMM + RUN_GAP_MM) {
-      cur.widthMM = Math.max(cur.widthMM, u.leftMM + u.widthMM - cur.leftMM);
+    const past = cut !== null && u.leftMM >= cut - 1;
+    if (cur && !past && u.leftMM <= cur.leftMM + cur.widthMM + RUN_GAP_MM) {
+      // A sink or a hob across the joint stays in the piece it starts in, which still ends at the joint.
+      cur.widthMM = Math.max(cur.widthMM, Math.min(u.leftMM + u.widthMM, cut ?? Infinity) - cur.leftMM);
     } else {
+      cut = null;
       cur = { leftMM: u.leftMM, widthMM: u.widthMM, bottomMM: 0, depthMM: 0, ids: [], cabinet: false };
       runs.push(cur);
     }
@@ -192,7 +208,13 @@ export function worktopRuns(units: WallUnit[]): Worktop[] {
     cur.depthMM = Math.max(cur.depthMM, u.depthMM ?? 0);
     cur.cabinet ||= isBaseUnit(u);
     if (u.id) cur.ids.push(u.id);
-    cur.spec ??= u.worktop;
+    // The joint is that cabinet's, not the piece's: the description handed on never carries it.
+    const { jointAfter: _joint, ...own } = u.worktop ?? {};
+    if (!cur.spec && Object.keys(own).length) cur.spec = own;
+    if (u.worktop?.jointAfter && u.id) {
+      cut = u.leftMM + u.widthMM;
+      cur.jointAfterId = u.id;
+    }
   }
   return runs.filter((r) => r.cabinet).map(({ cabinet: _cabinet, ...r }) => r);
 }

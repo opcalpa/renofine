@@ -922,6 +922,66 @@ Byggt och provat av Claude (e2e riktig mus, blind granskning). Kvar: Carls prov,
 
 
 ---
+id: split-here-for-everything-with-extent-2026-12-11
+status: doing
+priority: P1
+tags: [floorplanner, 3d, pelare-basal]
+created: 2026-12-11
+updated: 2026-12-11
+owner: Sax-funktion för bänkskivor [fc080f]
+claimed: 2026-12-11 10:56
+---
+## "Dela här" på allt som har en utsträckning: vägg, skiva, bänkskiva, list, golv och väggyta
+Rör: elevation/worktops.ts, 3d/utils/sceneWorktops.ts, editor/core/commands.ts (worktop.split/join), tests/unit/worktops.test.ts, tests/unit/sceneWorktops.test.ts
+
+- **Action:** en rad, "Dela här", i menyn för varje sak som har längd eller yta: vägg (finns), lös skiva, bänkskiva,
+  sockel, golvlist och taklist, golv och väggsida. Inte möbler, apparater eller annat som är en hel sak.
+- **Goal:** Carl klickar där brottet ska vara, får två delar och ändrar mått eller material på var del för sig,
+  medan han ritar, utan att radera och rita om.
+- **Evidence:** Carl 11 dec (bild 10.48, kök i 3D): en lång stenbänkskiva skulle bli en kort till vänster om spisen
+  och en ny till höger, och inget i menyn delar den. Sett i koden: bara väggen har raden (`menuSpec.ts` `splitWall`);
+  bänkskivan räknas ur skåpraden (`3d/utils/sceneWorktops.ts`) och bryts i dag bara av ett skåp märkt "Ingen
+  bänkskiva här" (`elevation/worktops.ts` 59). Att det behövs "allmänt" är Carls bedömning, inte uppmätt.
+- **Measure:** Carl delar bänkskivan i sitt kök i 3D, ger delarna olika längd, och Mängder visar två skivor.
+  Samma klick på en lös skiva, en golvyta och en väggsida ger två delar med var sitt material.
+- **Plan B:** blir raden otydlig på ytor (golv, väggsida), behåll den på kroppar (vägg, skiva, bänkskiva, list)
+  och låt ytorna ha kvar zon och band som i dag.
+
+### Dom 11 dec (omdömesmodellen). Carl 11 dec: kör ("Dela här", inte en sax som verktyg)
+1. **Ett ord, en plats.** "Dela här" står i sakens meny och på högerklick, i alla vyer. Ingen sax i verktygsraden
+   (Verktygsraden skapar, saken ändras där den står).
+2. **Det man klickade på är det som delas.** Klick på en kropp delar kroppen: två väggar, två skivor. Klick på en
+   yta delar ytan: golvet får en gräns (det som i dag heter zon), väggsidan får två fält. En vägg delas aldrig för
+   kulörens skull (Väggen är en, ytan är rummets), så raden på en väggsida delar ytan, inte väggen.
+3. **Snittet går tvärs över saken där man klickade,** och fäster vid det som ligger nära: skåpkant, tvärvägg,
+   rumsgräns, annars 50 mm som väggen. Linjen visas före klicket.
+4. **Framräknade saker minns snittet.** Bänkskiva, sockel och lister räknas ur skåp och rum, så delningen sparas som
+   en skarv på det de räknas ur och följer med när ett skåp flyttas. "Slå ihop" på skarven tar bort den.
+5. **Delarna är vanliga saker:** egna grepp, egna mått, eget material, egen rad i Mängder. Appen slår inte ihop
+   dem igen av sig själv och föreslår det inte.
+6. **Ordning att bygga:** (a) lös skiva och bänkskiva, (b) sockel och lister, (c) golv och väggsida, där (c) först
+   ritas som förslag på canvasen eftersom den möter zon och band.
+
+7. **Saxen är radens ikon, inte ett verktyg.** Sökningen hittar raden på "sax", "klipp" och "dela". En tangent
+   som hålls nere gör klicket till ett snitt direkt, utan meny (vilken tangent: väljs vid bygget, får inte krocka
+   med Cmd = genom väggen). Ett verktyg som stannar kvar byggs först om Carl ofta gör många snitt i följd.
+
+### Läge 2026-12-11 (steg a, bänkskivan i 3D: byggt, väntar på Carls prov på localhost:5002)
+Byggt: "Dela" med sax i bänkskivans rad i 3D. Blå linjer och "Dela här" vid varje skåpkant under skivan, ett klick
+delar; en befintlig skarv visar "Slå ihop här". Skarven sparas på ETT skåp (`metadata.worktopJoint`, läses av
+`worktopOf`), aldrig i skivans beskrivning (Bänkskivedetaljer skriver hela beskrivningen till varje skåp). Delen till
+vänster tappar överhänget åt höger, delen till höger överhänget åt vänster; Slå ihop tar vänstra delens beskrivning och
+högra delens bortre ände. Kommandon `worktop.split` / `worktop.join`, ett Ångra-steg var.
+Vakter: unit `worktops` +4, `sceneWorktops` +3; e2e `planner-3d-worktop-split` (dela, Ångra, Gör om, slå ihop).
+Kvar i steg (a): raden i väggvyn och planen; den lösa skivan (väntar på one-size-per-object, storleken sparas om);
+en ö delas inte än (en rad ensam skulle klippa halva skivan, inga snitt erbjuds); fristående spis i biblioteket.
+Menyraden "Dela här" i sakens meny: menyfilerna är fria (renofine-64 11 dec), inte gjort, raden i 3D räckte för bänkskivan.
+
+Öppet: ska en fristående spis finnas i biblioteket och bryta bänkskivan själv (i dag finns bara häll och
+inbyggnadsugn)? Eget litet kort om Carl vill.
+
+
+---
 id: move-thing-to-another-room-2026-12-11
 status: doing
 priority: P1

@@ -60,3 +60,8 @@ export function openDetailsFor(id: string, at: DetailsAt = {}): DetailsKind | nu
   else if (kind === 'opening') ui.setOpeningDetailsId(id);
   return kind;
 }
+
+/** Open Bänkskivedetaljer for the worktop over these cabinets (after "Dela" or "Slå ihop": the piece you are on). */
+export function openWorktopDetails(ids: string[]): void {
+  useEditorUiStore.getState().setWorktopDetailsIds(ids);
+}

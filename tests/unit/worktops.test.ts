@@ -78,3 +78,31 @@ test('an oven or a freezer under the bench carries the worktop on; a washer alon
   const washer = cab('washer', 0, { heightMM: 850, spec: { kind: 'appliance', code: 'washer', front: 'drum' } as WallUnit['spec'] });
   assert.deepEqual(worktopRuns([washer]), []);
 });
+
+test('"Dela här": a joint after a cabinet starts a new piece there, even edge to edge (Carl 11 dec)', () => {
+  const runs = worktopRuns([cab('a', 0), cab('b', 600, { worktop: { jointAfter: true } }), cab('c', 1200), cab('d', 1800)]);
+  assert.deepEqual(runs.map((r) => r.ids), [['a', 'b'], ['c', 'd']]);
+  assert.equal(runs[0].widthMM, 1200);
+  assert.equal(runs[0].jointAfterId, 'b');
+  assert.equal(runs[1].leftMM, 1200);
+  assert.equal(runs[1].jointAfterId, undefined);
+});
+
+test('a hob across the joint stays in the piece it starts in, and that piece still ends at the joint', () => {
+  const hob: WallUnit = { id: 'hob', leftMM: 900, widthMM: 600, bottomMM: 900, heightMM: 50, depthMM: 520, spec: { kind: 'hob' } as WallUnit['spec'] };
+  const runs = worktopRuns([cab('a', 0), cab('b', 600, { worktop: { jointAfter: true } }), hob, cab('c', 1200)]);
+  assert.deepEqual(runs.map((r) => [r.leftMM, r.widthMM]), [[0, 1200], [1200, 600]]);
+});
+
+test('the joint is never part of the piece description handed on', () => {
+  const [run] = worktopRuns([cab('a', 0, { worktop: { material: 'stone', jointAfter: true } })]);
+  assert.deepEqual(run.spec, { material: 'stone' });
+});
+
+test('worktopOf reads the joint from its own key only: a copied jointAfter in the description cuts nothing', async () => {
+  const { worktopOf } = await import('@/components/floormap/elevation/worktops');
+  assert.deepEqual(worktopOf({ worktop: { material: 'stone', jointAfter: true } }), { material: 'stone' });
+  assert.deepEqual(worktopOf({ worktop: { material: 'stone' }, worktopJoint: true }), { material: 'stone', jointAfter: true });
+  assert.deepEqual(worktopOf({ worktopJoint: true }), { jointAfter: true });
+  assert.equal(worktopOf({}), undefined);
+});

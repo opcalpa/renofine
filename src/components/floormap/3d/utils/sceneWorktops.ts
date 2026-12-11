@@ -53,6 +53,13 @@ export interface SceneWorktop {
   canBar: boolean;
   /** Its back is against a wall: it can have a splashback there. */
   againstWall: boolean;
+  /**
+   * Where "Dela här" can cut it: a cabinet's right end inside the piece, from the piece's left end (as `cutouts`).
+   * `afterId` is the cabinet the joint is stored on.
+   */
+  joints: { afterId: string; fromLeftMM: number; leftIds: string[] }[];
+  /** It ends at a joint after this cabinet: "Slå ihop" there takes the joint away. */
+  jointAfterId?: string;
 }
 
 type Pt = { x: number; y: number };
@@ -74,7 +81,13 @@ interface Slab {
   rects: Pt[][];
   bottom: number;
   spec?: WorktopSpec;
+  /** Cabinet right ends inside the slab, along u. */
+  joints: { afterId: string; at: number; leftIds: string[] }[];
+  jointAfterId?: string;
 }
+
+/** A joint closer to an end than this leaves a sliver no one would order, mm. */
+const MIN_PIECE_MM = 100;
 
 const norm = (deg: number) => ((Math.round(deg) % 360) + 360) % 360;
 const frame = (rot: number) => {
@@ -125,6 +138,16 @@ function rows(objects: SceneObject[]): Slab[] {
     for (const run of worktopRuns(units)) {
       const mine = units.filter((x) => x.id && run.ids.includes(x.id));
       const back = Math.min(...mine.map((x) => x.back));
+      const end = run.leftMM + run.widthMM;
+      const joints = mine
+        .map((x) => ({
+          afterId: x.id!,
+          at: x.leftMM + x.widthMM,
+          leftIds: run.ids.filter((id) => mine.some((m) => m.id === id && m.leftMM + m.widthMM / 2 < x.leftMM + x.widthMM)),
+        }))
+        .filter((j) => j.at > run.leftMM + MIN_PIECE_MM && j.at < end - MIN_PIECE_MM)
+        .sort((p, q) => p.at - q.at)
+        .filter((j, i, all) => i === 0 || j.at - all[i - 1].at > 1);
       out.push({
         rot,
         u,
@@ -152,6 +175,8 @@ function rows(objects: SceneObject[]): Slab[] {
         }),
         bottom: run.bottomMM,
         spec: run.spec,
+        joints,
+        jointAfterId: run.jointAfterId,
       });
     }
   }
@@ -317,6 +342,9 @@ export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
         cutouts,
         canBar: s.free && !s.merged && pieces.length === 1,
         againstWall: !s.free && !s.merged,
+        // An island's two rows are one slab: a joint in one row alone would cut half of it, so it waits.
+        joints: s.merged ? [] : s.joints.filter((j) => j.at > s.a0 && j.at < s.a1).map((j) => ({ afterId: j.afterId, fromLeftMM: Math.round(j.at - s.a0), leftIds: j.leftIds })),
+        ...(s.jointAfterId ? { jointAfterId: s.jointAfterId } : {}),
       });
     }
   }
@@ -341,4 +369,48 @@ export function worktopCutList(pieces: SceneWorktop[]): WorktopCutList {
     thicknessMM: pieces[0]?.thickness ?? 0,
     totalLengthMM: round(pieces.reduce((n, p) => n + p.length, 0)),
   };
+}
+
+/** What "Dela här" writes: the joint on one cabinet, and no end overhang on either side of it. */
+export interface WorktopSplit {
+  afterId: string;
+  leftIds: string[];
+  rightIds: string[];
+}
+
+/** "Dela här" at `fromLeftMM` along the piece: the cabinet end nearest the click, or null when there is none. */
+export function splitWorktopAt(w: SceneWorktop, fromLeftMM: number): WorktopSplit | null {
+  const j = [...w.joints].sort((p, q) => Math.abs(p.fromLeftMM - fromLeftMM) - Math.abs(q.fromLeftMM - fromLeftMM))[0];
+  if (!j) return null;
+  return { afterId: j.afterId, leftIds: j.leftIds, rightIds: w.ids.filter((id) => !j.leftIds.includes(id)) };
+}
+
+/** A piece's two ends in plan, mm: left and right as you face the fronts. */
+function endsOf(w: SceneWorktop) {
+  const { u } = frame(w.rotationDeg);
+  const h = w.length / 2;
+  return {
+    left: { x: w.centerX - u.x * h, y: w.centerY - u.y * h },
+    right: { x: w.centerX + u.x * h, y: w.centerY + u.y * h },
+  };
+}
+
+/** The piece that starts at `left`'s joint, or null: same row, its left end where `left` ends. */
+export function pieceAfterJoint(all: SceneWorktop[], left: SceneWorktop): SceneWorktop | null {
+  if (!left.jointAfterId) return null;
+  const end = endsOf(left).right;
+  return (
+    all.find((w) => {
+      if (w === left || norm(w.rotationDeg) !== norm(left.rotationDeg) || Math.abs(w.bottom - left.bottom) > 50) return false;
+      const start = endsOf(w).left;
+      return Math.hypot(start.x - end.x, start.y - end.y) < 5;
+    }) ?? null
+  );
+}
+
+/** "Slå ihop" two pieces at a joint: one worktop again, the left piece's description, the right piece's far end. */
+export function joinWorktops(left: SceneWorktop, right: SceneWorktop): { afterId: string; ids: string[]; spec: WorktopSpec } | null {
+  if (!left.jointAfterId) return null;
+  const { jointAfter: _joint, ...spec } = { ...(left.spec ?? {}), overhangRightMM: right.spec?.overhangRightMM ?? 0 };
+  return { afterId: left.jointAfterId, ids: [...left.ids, ...right.ids], spec };
 }

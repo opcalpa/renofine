@@ -726,6 +726,36 @@ export const commands = {
     if (patches.length) commit(params.label ?? 'Ändra bänkskiva', patches);
   },
 
+  /**
+   * "Dela här" on a worktop (Carl 11 dec): a joint after one cabinet, stored on that cabinet alone, and no end
+   * overhang at the joint on either piece. One undo step.
+   */
+  'worktop.split'(params: { afterId: string; leftIds: string[]; rightIds: string[]; label?: string }): void {
+    const left = new Set(params.leftIds), right = new Set(params.rightIds);
+    const patches = getShapes()
+      .filter((s) => left.has(s.id) || right.has(s.id))
+      .map((s) => {
+        const now = (s.metadata?.worktop ?? {}) as WorktopSpec;
+        const worktop = left.has(s.id) ? { ...now, overhangRightMM: 0 } : { ...now, overhangLeftMM: 0 };
+        return makeUpdatePatch(s, {
+          metadata: { ...s.metadata, worktop, ...(s.id === params.afterId ? { worktopJoint: true } : {}) },
+        });
+      });
+    if (patches.length) commit(params.label ?? 'Dela bänkskivan', patches);
+  },
+
+  /** "Slå ihop" at a worktop joint: the joint gone, one description on every cabinet of the whole top. */
+  'worktop.join'(params: { afterId: string; ids: string[]; spec: WorktopSpec; label?: string }): void {
+    const ids = new Set(params.ids);
+    const patches = getShapes()
+      .filter((s) => ids.has(s.id))
+      .map((s) => {
+        const { worktopJoint: _joint, ...metadata } = s.metadata ?? {};
+        return makeUpdatePatch(s, { metadata: { ...metadata, worktop: params.spec } });
+      });
+    if (patches.length) commit(params.label ?? 'Slå ihop bänkskivan', patches);
+  },
+
   'shapes.update'(params: { label: string; changes: ShapeUpdateParams[] }): void {
     const shapes = getShapes();
     const patches = params.changes.flatMap((c) => {

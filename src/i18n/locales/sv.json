@@ -12281,6 +12281,15 @@
     "left_other": "{{count}} glapp större än {{mm}} mm lämnade, de ser avsiktliga ut"
   },
   "worktop3d": {
+    "split": "Dela",
+    "splitTitle": "Dela skivan vid en skåpkant, eller slå ihop två skivor",
+    "splitHint": "Klicka på Dela här där skarven ska vara. Esc avbryter.",
+    "splitHere": "Dela här",
+    "splitUndo": "Dela bänkskivan",
+    "splitDone": "Två skivor: {{a}} och {{b}} mm. Klicka på en av dem för att ändra den.",
+    "joinHere": "Slå ihop här",
+    "joinUndo": "Slå ihop bänkskivan",
+    "joinDone": "En skiva igen: {{mm}} mm",
     "outLeft": "Sticker ut {{mm}} åt vänster",
     "outRight": "Sticker ut {{mm}} åt höger",
     "outFront": "Överhäng fram {{mm}}",

@@ -126,3 +126,39 @@ test('the cut list: each piece with its cut-outs, a splashback per piece on a wa
   assert.equal(list.thicknessMM, 20);
   assert.equal(list.totalLengthMM, 2380);
 });
+
+test('"Dela här": a piece offers its cabinet ends as joints, never its own ends', async () => {
+  const { splitWorktopAt } = await import('@/components/floormap/3d/utils/sceneWorktops');
+  const [w] = sceneWorktops([unit('a', 300, 300), unit('b', 900, 300), unit('c', 1500, 300)]);
+  assert.deepEqual(w.joints.map((j) => j.fromLeftMM), [600, 1200]);
+  // A click at 1 000 from the left lands on the nearest cabinet end, 1 200.
+  assert.deepEqual(splitWorktopAt(w, 1000), { afterId: 'b', leftIds: ['a', 'b'], rightIds: ['c'] });
+});
+
+test('split, then join: two pieces with no overhang at the joint, then one top with both far ends', async () => {
+  const { pieceAfterJoint, joinWorktops } = await import('@/components/floormap/3d/utils/sceneWorktops');
+  // What worktop.split leaves: the joint on b, no right overhang on the left piece, no left overhang on the right.
+  const pieces = sceneWorktops([
+    unit('a', 300, 300, { worktop: { overhangLeftMM: 50, overhangRightMM: 0, material: 'stone' } }),
+    unit('b', 900, 300, { worktop: { overhangLeftMM: 50, overhangRightMM: 0, material: 'stone', jointAfter: true } }),
+    unit('c', 1500, 300, { worktop: { overhangLeftMM: 0, overhangRightMM: 30, material: 'oak' } }),
+  ]);
+  assert.deepEqual(pieces.map((p) => [p.ids, Math.round(p.length)]), [[['a', 'b'], 1250], [['c'], 630]]);
+  assert.equal(pieces[1].spec?.material, 'oak');
+  const right = pieceAfterJoint(pieces, pieces[0]);
+  assert.equal(right, pieces[1]);
+  assert.equal(pieceAfterJoint(pieces, pieces[1]), null);
+  const joined = joinWorktops(pieces[0], right!);
+  assert.deepEqual(joined, { afterId: 'b', ids: ['a', 'b', 'c'], spec: { overhangLeftMM: 50, overhangRightMM: 30, material: 'stone' } });
+});
+
+test('an island offers no joint yet: one row alone would cut half of it', () => {
+  const ws = sceneWorktops([
+    unit('a', 300, 300, { wallId: undefined }),
+    unit('b', 900, 300, { wallId: undefined }),
+    unit('c', 300, -300, { wallId: undefined, rotationDeg: 180 }),
+    unit('d', 900, -300, { wallId: undefined, rotationDeg: 180 }),
+  ]);
+  assert.equal(ws.length, 1);
+  assert.deepEqual(ws[0].joints, []);
+});

@@ -12281,6 +12281,15 @@
     "left_other": "{{count}} gaps over {{mm}} mm left, they look intended"
   },
   "worktop3d": {
+    "split": "Split",
+    "splitTitle": "Split the top at a cabinet edge, or join two tops",
+    "splitHint": "Click Split here where the joint should be. Esc cancels.",
+    "splitHere": "Split here",
+    "splitUndo": "Split the worktop",
+    "splitDone": "Two tops: {{a}} and {{b}} mm. Click one to change it.",
+    "joinHere": "Join here",
+    "joinUndo": "Join the worktop",
+    "joinDone": "One top again: {{mm}} mm",
     "outLeft": "Sticks out {{mm}} to the left",
     "outRight": "Sticks out {{mm}} to the right",
     "outFront": "Front overhang {{mm}}",
