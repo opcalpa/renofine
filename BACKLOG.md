@@ -927,16 +927,13 @@ Byggt och provat av Claude (e2e riktig mus, blind granskning). Kvar: Carls prov,
 
 ---
 id: split-here-for-everything-with-extent-2026-12-11
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, 3d, pelare-basal]
 created: 2026-12-11
 updated: 2026-12-11
-owner: Sax-funktion för bänkskivor [fc080f]
-claimed: 2026-12-11 10:56
 ---
 ## "Dela här" på allt som har en utsträckning: vägg, skiva, bänkskiva, list, golv och väggyta
-Rör: elevation/worktops.ts, 3d/utils/sceneWorktops.ts, editor/core/commands.ts (worktop.split/join), tests/unit/worktops.test.ts, tests/unit/sceneWorktops.test.ts
 
 - **Action:** en rad, "Dela här", i menyn för varje sak som har längd eller yta: vägg (finns), lös skiva, bänkskiva,
   sockel, golvlist och taklist, golv och väggsida. Inte möbler, apparater eller annat som är en hel sak.
@@ -988,6 +985,10 @@ klickade, så "Dela vid" börjar i mitten där; skrivs om när menyn får klickp
 
 Öppet: ska en fristående spis finnas i biblioteket och bryta bänkskivan själv (i dag finns bara häll och
 inbyggnadsugn)? Eget litet kort om Carl vill.
+
+
+### Läge 2026-12-11
+Steg a byggt i alla vyer, väntar på Carls prov på :5002. Kvar: (b) sockel och lister, (c) golv och väggsida (canvas först), klickpunkt till väggvyns och 3D:s meny.
 
 
 ---
