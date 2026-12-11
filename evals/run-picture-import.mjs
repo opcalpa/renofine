@@ -40,7 +40,7 @@ import { drawnLines, pictureFixtures, roomSizes } from '../src/lib/rasterPlan/pi
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const files = args.filter((a, i) => !a.startsWith('--') && !['--dpi', '--out', '--model', '--rules', '--seeds', '--union'].includes(args[i - 1]));
+const files = args.filter((a, i) => !a.startsWith('--') && !['--dpi', '--out', '--model', '--rules', '--seeds', '--union', '--area-factor'].includes(args[i - 1]));
 // --no-windows: leave window gaps open (windowGaps.ts is on by default).
 // --seeds file.json: { "<file name>": [["Kök", x, y], …] } in pixels, the free stand-in for --ask.
 // With --ask, the model's answers are written back into the same file (so a picture is paid for once).
@@ -210,7 +210,9 @@ for (const file of files) {
   } else if (seedBook[base]) texts = seedBook[base].map(([text, x, y]) => ({ text, x, y }));
   const seeds = seedsFromTexts(texts, img.width, img.height, { listed: !isPdf });
   const written = isPdf ? scalesFromText(texts.map((t) => t.text))[0] : null;
-  const totalM2 = totalM2FromTexts([...texts.map((t) => t.text), base]);
+  // --area-factor f: the written total times f, so the same picture is sorted at another scale (the wobble test,
+  // beslut 11 dec § 4: ±3 % in length is 0.94 and 1.06 in area).
+  let totalM2 = ((v) => (v ? v * Number(flag('--area-factor', '1')) : v))(totalM2FromTexts([...texts.map((t) => t.text), base]));
   const rulesFlag = flag('--rules', 'confine');
   const sheetRules = { confine: ['both', 'confine'].includes(rulesFlag), escape: ['both', 'escape'].includes(rulesFlag) };
   // --union k: every island two seeds reach and at least k × the voted island's size joins the plan's frame (default 0.2, 0 = off).
@@ -219,6 +221,12 @@ for (const file of files) {
   const trueMmPerPx = written ? (25.4 * written) / DPI : null;
   const blind = args.includes('--noscale');
   // A picture (PNG) is read walls first as the app reads a broker's picture; a PDF page as drawn.
+  // A picture that states no area: the factor is taken on the area the guessed scale gives, so every picture can be wobbled.
+  if (!totalM2 && !isPdf && flag('--area-factor', null)) {
+    const guessed = readPicturePlan(img, seeds, { sheetRules, windows: !args.includes('--no-windows'), thinPen: true });
+    const indoor = guessed.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);
+    if (indoor > 0) totalM2 = indoor * Number(flag('--area-factor', '1'));
+  }
   const picture = readPicturePlan(img, seeds, { writtenMmPerPx: blind ? null : trueMmPerPx, totalM2: blind ? null : totalM2, sheetRules, windows: !args.includes('--no-windows'), thinPen: !isPdf });
   if (blind && trueMmPerPx) {
     const shutPx = (picture.plan.shut ?? []).filter((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1) >= 2.5 * g.thickness).map((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1)).sort((a, b) => a - b);
@@ -323,6 +331,7 @@ for (const file of files) {
     const of = want ? Object.values(want).reduce((a, b) => a + b, 0) : 0;
     console.log(`  inredning: ${fx.length} (${Object.entries(byKind).map(([kind, n]) => `${kind} ${n}`).join(', ')})${want ? ` · mot facit ${hit}/${of}` : ''}`);
     if (want) console.log(`FIXTURES|${base}|${hit}|${of}|${fx.length}`);
+    console.log(`FXLIST|${base}|${fx.map((f, i) => `${classes[i].kind}@${Math.round(f.x / k)},${Math.round(f.y / k)}`).join(';')}`);
     // Every box, the dropped ones too (marked ✗): what the reader saw and why it left it out.
     if (args.includes('--dump')) all.forEach((f, i) => console.log(`  ${fx.includes(f) ? ' ' : '✗'} ${allClasses[i].kind.padEnd(13)} ${planNames[f.room] ?? '?'} vid ${Math.round(f.x / k)},${Math.round(f.y / k)} px, ${Math.round(f.w)}×${Math.round(f.h)} mm${f.againstWall ? ' mot vägg' : ''}${f.inner ? ' inre' : ''}${f.drains ? ` brunn ${f.drains}` : ''}${f.rounded ? ' rundad' : ''}`));
   }

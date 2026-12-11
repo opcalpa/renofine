@@ -67,6 +67,23 @@ håll, och den blir tre delar. Allt här är min bedömning tills det mätts på
 Det som inte löses av detta: fel som inte beror på skalan (fönsternischen, AI:n som kallar ytterdörren fönster).
 Bygget är omdömesmodell-jobb för ordningen och provet, arbetshäst för raden i "Se över ritningen".
 
+**Mätt 11 dec natt, och det ändrar paragrafen** (omdömesmodellen; `evals/run-picture-import.mjs --area-factor`, ny flagga).
+- **Sorteringen sker redan en gång vid ett fast ankare när ytan är känd före läsningen** (länken): skalan där rummens
+  golv tillsammans blir boarean. Den är ungefär 7 % större i längd än skalan ritningen till slut landar på (boarean
+  räknar innerväggarna). Alla regler i mm är inställda vid just den skalan, för att evalen mäter på samma sätt.
+- **Att sortera vid den landade skalan gör det sämre i dag.** Gotlandsgatan genom appen vid nio skalor: toaletten
+  försvinner under 0,91 av ytan och ett skåp till dyker upp. På 16 bilder (12 held-out, Killinge ×3, Treor) ändras
+  28 saker vid −7 %. Del ett byggs därför inte: ankaret står kvar som det är, och får sitt namn här (sorteringsskalan).
+- **Vackelprovet som frågor håller inte än.** Vid ±3 % i längd byter 26 av 91 saker sort, kommer till eller försvinner.
+  Tre bilder av 16 går över tre frågor (ho01 4, ho03 4, Killinge Entréplan 6), och paragrafens egen mätare säger då
+  att reglerna är för smala. På Gotlandsgatan ger provet en fråga, och den är rätt: städskåpet vid kylen (ST), som
+  saknas vid ankaret och finns 3 % under.
+- **Ordningen blir alltså:** först breddas reglerna med vacklet som mätare (mål: under en sak per bild i snitt, ingen
+  bild över tre), sedan blir det som ändå vacklar frågor i "Se över ritningen". Mätaren finns nu: samma bild med
+  `--area-factor 0.94`, `1` och `1.06`, raderna `FXLIST|` jämförs. § 5 kan inte luta sig mot vackelfrågorna förrän dess.
+- Underlag: sakerna är lästa ur evalens egen körning (sedd), tolkningen att reglerna är inställda vid ankaret är min
+  bedömning av hur evalen räknar skalan. De 16 bilderna saknar skriven yta, så deras ankare är den gissade skalans yta.
+
 ## § 5 Länken går hela vägen (Carl 11 dec 21.21: "varför ska en ny användare först få valet om att sätta skala? hur kan det bli ett mer autonomt flöde?")
 Förslag, väntar på Carls ja. Canvas: artboard `LankHelaVagen` (I dag: 5 tryck · Förslaget: 2 tryck).
 Sett 11 dec: länkvägen är Hämta, Lägg in 35, Hämta rummen ur bilden, Lägg in 6 rum som förslag, Fyll rummen. De tre
@@ -89,6 +106,35 @@ i mitten är byggda för någon som släpper en okänd bild; den som klistrar in
   rad om ungefärliga väggar, av "Se över ritningen" och av § 4 (vackelprovet gör gränsfallen till frågor). § 4 bör
   därför byggas före eller samtidigt, inte efter.
 - Plan B: märks fel sämre än i dag i blind granskning, öppnar kortet "Se över ritningen" av sig självt.
+
+## § 6 Är det imponerande? (Carl 11 dec 22: "planen ser inte särskilt imponerande ut, är en vanlig bildimport bättre?")
+Sett 11 dec natt: Carls projekt Gotlandsgatan 71 (kopierat till testkontot, plan och 3D), dagens länkimport på samma
+annons, och mäklarens planritning bredvid.
+- **Planen i Carls projekt är inte länkens.** Den är en skärmbild importerad 26 nov med den läsare som fanns då
+  (kapprummet 2,7 m² på fel ställe, tre diskhoar, ingen spis, ingen toalett, två fönster), och fotona lades ovanpå i dag.
+  Länken och bildimporten är samma läsare: länken hämtar bara bilden, boarean och fotona.
+- **Dagens läsning av samma annons** ger sex rum på rätt plats, 62,2 m² golv, spis, diskho, SK, K/F, fyra garderober,
+  wc, tvättställ och TM. Fel mot mäklarens ritning: entrén saknas (kapprummets vägg är stängd), köksfönstret är en
+  ytterdörr med slagbåge (kortet om fönsternischen), städskåpet saknas, sovrummet har fått en dörr med blad där
+  ritningen visar en öppning, och kapprummet är 3,8 m².
+- **Det som saknas för wow är inte planen, det är det man ser i 3D när man är klar.** I dag: tomma rum med samma
+  trägolv och beige väggar, vita lådor med svarta konturer i köket, inget ljus genom fönstren, inga möbler (fotona
+  lägger dem i rummets lista), och flödet slutar i planvyn. Ingen känner igen sin kommande bostad i det.
+
+Förslag i den ordning jag tror ger mest (min bedömning, inget av det är mätt på en användare):
+
+| Action | Goal | Evidence | Measure |
+|---|---|---|---|
+| 1. Flödet slutar i 3D: sista gröna knappen efter fotona är "Titta i 3D", med kameran i vardagsrummet mot fönstren | den som är klar ser bostaden, inte en ritning | beslutat 27 nov § 6, inte byggt: knappen heter "Klart, visa ritningen" | blind granskning: hamnar i 3D utan att leta |
+| 2. Möblerat förslag: möblerna fotona såg ställs ut av placeringsregeln (säng mot fri vägg, soffa mot längsta väggen, aldrig framför dörr eller fönster), märkta som förslag, "Ta bort möbleringen" i ett tryck | bostaden ser bebodd ut och går att känna igen från annonsens bilder | sedd: 34 foton gav möbler per rum som i dag bara blir en lista; antagande: att regeln ställer dem trovärdigt | Gotlandsgatan: minst säng, soffa och matbord står rimligt i 3D utan att någon dragit i dem |
+| 3. Höljet rätt: entrén finns, köksfönstret är ett fönster, fönster släpper in ljus i 3D | 3D har ljus och en väg in | sedd: båda felen i dagens läsning; kortet picture-window-niche-becomes-entrance | facit får öppningar per sort, och de stämmer |
+| 4. Köket som kök: skåpraden får bänkskiva och luckfärg ur fotona i stället för vita lådor, städskåpet med | köket liknar annonsens kök | sedd: fotona läser bänkskiva och luckor; lådorna i 3D är vita med svart kontur | köksbilden och 3D bredvid varandra: samma färg på luckor och skiva |
+| 5. Fotot bredvid rummet: i 3D visas annonsens bild av rummet man står i, liten, i hörnet | man ser att det är samma rum | antagande | blind granskning nämner likheten |
+
+**Plan B:** ger 1 och 3 ingen märkbar skillnad i blind granskning är det möblerna (2) som bär, och då byggs 2 före 4.
+Ställer regeln möblerna otroligt i mer än vart tredje rum: bara säng, soffa och matbord ställs ut, resten stannar i listan.
+Punkt 2 ändrar °-regeln "Fotona säger vad, ritningen säger var": läget kommer då ur placeringsregeln, inte ur fotot,
+och sägs som förslag. Det är Carls beslut. Punkt 1 och 5 ritas på canvasen först (ny yta i flödets slut).
 
 ## Ordning
 1. Arbetshästen: fotoläsningen på Gotlandsgatans 34 bilder en gång (siffror), takhöjden och "Ur annonsen" steg a
