@@ -30,6 +30,26 @@ djupare (`drawnOrGlass`) tog inte bort den. Nästa steg: följ gluggen genom `to
 öppning, och `isEntrance`). Kör om med `RF_LISTING_OPENINGS=1 RF_LISTING_DIR=<Gotlandsgatan-mappen>` (AI-svaren är
 inspelade, så körningarna går att jämföra). Sovrummets och vardagsrummets fönster har samma nisch men blir rätt.
 
+### Läge 2026-12-11 natt (178db5, omdömesmodellen)
+Sett i en ny körning (`RF_LISTING_OPENINGS=1`, utskriften ligger nu före facit så den syns fast facit är rött), tolv öppningar:
+- **Entrén finns, men som fönster.** Överst i kapprummet ligger ett fönster på 980 mm (x 658, y 144). På mäklarens
+  ritning är det entrén (vit glugg i ytterväggen, inget blad). AI-svaret är inspelat, så det är läsningen av öppningar
+  som kallar den fönster. Därför saknar planen en väg in, och det är troligen också därför nischens glugg får bli dörr.
+- **Dörren i köket** (1 134 mm, vägg a82b88) ligger 21 px innanför köksfönstret (945 mm, vägg 0c7b4c, samma vägg som
+  vardagsrummets fönster). Köket har alltså en egen vägg innanför ytterväggen.
+- **En passage på 532 mm i samma yttervägg** (y 449), där väggstumpen mellan kök och vardagsrum möter ytterväggen. Också fel.
+- Antagande, inte prövat: dörren kommer ur `closeLineGaps` i `planWalls.ts`. Väggbitarna ovanför och under nischen har
+  lösa ändar på en linje, bryggas ihop, bryggan blir en passage, och `isEntrance` gör den till dörr (700–1 300 mm, ute
+  på ena sidan). Sovrummets och vardagsrummets nischer är bredare än 1 300 och klarar sig därför.
+- Förslag till lag (alla bilder, inget `if` för köket): en brygga som ligger längs ett av bildens fönster, inom en
+  väggtjocklek, är fönstrets nisch och blir aldrig passage eller dörr; och en glugg i ytterväggen utan glaslinjer som
+  ligger i ett rum av typen hall eller kapprum är entrén, också när AI:n kallar den fönster. Båda mäts på de 16 bilderna
+  före och efter. Facit bör få öppningar per sort (1 entré, 4 fönster).
+
+### Läge 2026-12-11
+pröva antagandet om closeLineGaps, bygg de två lagarna, mät på 16 bilder
+
+
 ---
 id: router-gate-red-2026-12-11
 status: todo
@@ -96,6 +116,19 @@ Fynd, vart och ett prövat mot koden:
       Kostar fler tecken per foto (min bedömning: ören). read-room-photos går genom eval-grinden.
    Sett i samma bild: badrummet får "Bänkskiva" och "Skåpluckor" (kommodens), och wc och tvättställ ligger på varandra
    på planen. Inte prövat.
+
+### Läge 2026-12-11 natt (178db5, arbetshästen)
+Byggt i 630ea43b: punkt 1 (bladet `md:absolute md:max-h-[85%]`, rubrik och knappar fasta, bara valen scrollar), 2
+(`seenColors(answers, { room, kind })`: rummets foton, samma sorts yta först, lika färger slås ihop med `near`, högst sex),
+3 (`colorWord` klipper parenteser, också i radernas namn), 4 (rubriken "Golv i Badrum" med frågan under), 6 (väntläget:
+en rad per läst foto via `photoSeen`, nyast överst, räknare per rum), 7 (`shrink-0` på remsan). e2e room-photos-phone
+9/9 med nya kontroller (rubriken inom panelen, läsraderna medan sista fotot väntar), unit 1 435.
+Kvar: Carls prov (provlistan, sista raden), sedan ux-rond över övriga blad med 34 foton (punkt 5) och punkt 8 (syna
+rader) som väntar på Carls ja till a, b, c.
+
+
+### Läge 2026-12-11
+Carls prov (provlistans sista rad), sedan ux-rond över övriga blad (punkt 5); punkt 8 väntar på Carls ja till a, b, c
 
 
 ---
@@ -207,23 +240,35 @@ Se Läge 2026-12-11 natt: nästa session (arbetshästen) a–f, sedan § 4 och f
 Se Läge 2026-12-11 sen natt: a, b, d, f klara; Carls ja väntar på § 5 (Länken hela vägen), syna rader a+b+c, Jämför med ritningen; Ur annonsen skriven men inte inkopplad; blind granskning ska köras om ostört
 
 
+### Förslag 2026-12-11 natt (178db5, arbetshästen, läst i koden, inte byggt: rör samma flöde som § 5)
+- **Länken i ett projekt som redan har rum lägger in ritningen en gång till.** Orsak: `DrawingImport` lämnar
+  `read.sorted` (ritning + foton) till `useAddStore.open` utan att se på planen. Förslag: finns det rum med namn
+  läggs bara fotona i högen, och raden säger "Ritningen finns redan. Fotona fyller rummen", med "Lägg in ritningen
+  också" som andra val. Effekt: den som klistrar in länken efter att ha ritat själv får rummen ifyllda, inte dubbla
+  väggar. Med § 5 blir det slutkortets fall "planen finns", så det byggs tillsammans med § 5 om Carl säger ja.
+- **Rubriken visar filnamnet "Gotlandsgatan 71 64 m²".** Orsak: `listingLink.ts` lägger boarean i ritningens filnamn
+  med flit, för att bildimporten läser skalan ur namnet (`isRoomName`-vägen). Att flytta den till data betyder ett fält
+  på `AddedFile` (areaM2) som bildimporten läser före namnet, alltså samma väg som § 4 (skalan före sorteringen).
+  Förslag: byggs med § 4, inte före, så att skalan inte får två källor under en övergång.
+
 ---
 id: switch-project-from-header-2026-12-11
-status: doing
+status: todo
 priority: P2
 tags: [navigation, ux]
 created: 2026-12-11
 updated: 2026-12-11
-owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
-claimed: 2026-12-11 19:31
 ---
 ## Byt projekt direkt från projektnamnet i sidhuvudet
-Rör: AppHeader.tsx, hooks/useMyProjects.ts, ProjectSwitcher.tsx, pages/ProjectDetail.tsx (namnet i sidhuvudet), i18n
 
 - **Carl 11 dec:** "i dropdown ändå kunde se lista och byta projekt direkt från denna meny alltså inifrån ett projekt".
   I dag har sidhuvudet inne i ett projekt bara ← och namnet; listan Mina Projekt finns bara på Start ▾.
 - **Bygg:** namnet blir en knapp med ▾ som fäller ut samma lista som Start ▾ (Mina Projekt, aktuellt projekt bockat).
   Listan hämtas av en delad hook, så Start ▾ och projektnamnet visar samma projekt.
+
+### Läge 2026-12-11
+Kvar: Carls prov (provlistan). Byggt ca0bacfc; namnet syns bara från ca 1280 px, smalare skärm är ett eget beslut.
+
 
 ---
 id: two-red-3d-e2e-selection-2026-12-09
@@ -1216,16 +1261,13 @@ Steg a byggt i alla vyer, väntar på Carls prov på :5002. Kvar: (b) sockel och
 
 ---
 id: box-select-in-3d-2026-12-11
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, 3d, pelare-basal, vantar-pa-carl]
 created: 2026-12-11
 updated: 2026-12-11
-owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
-claimed: 2026-12-11 13:35
 ---
 ## Markera flera saker i 3D med en ruta: Shift + dra, rutan tar saker och aldrig väggen bakom
-Rör: 3d/controls/CameraControls.tsx, 3d/hooks/useObjectDrag.ts, 3d/hooks/useBoxSelect3D.ts, 3d/SceneContent.tsx, 3d/utils (mät + ruta), i18n
 
 - **Action:** Shift + dra i 3D ritar en ruta på skärmen, och sakerna i rutan läggs till i markeringen.
 - **Goal:** Carl markerar sina tre hyllplan i 3D med en dragning och flyttar eller lyfter dem ihop, utan att väggen
@@ -1276,18 +1318,19 @@ på kortet carl-feedback-2026-12-10 (paxat av renofine-64) är därmed byggd hä
 `box-select-in-3d-2026-12-09` (nattduksbordets skivor) stängt som byggt här.
 Kvar: Carls prov, blind granskning ("markera alla tre hyllorna och lyft dem"), de/fr/es.
 
+### Läge 2026-12-11
+Kvar: Carls prov (provlistan), blind granskning, de/fr/es. Byggt 3df3f3a5; Fördela jämnt med skrivet mellanrum b9fddcb6 hör till samma prov.
+
+
 ---
 id: move-thing-to-another-room-2026-12-11
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, 3d, pelare-basal, vantar-pa-carl]
 created: 2026-12-11
 updated: 2026-12-11
-owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
-claimed: 2026-12-11 10:46
 ---
 ## Flytta en sak till ett annat rum: peka på golvet där, eller klipp ut och klistra in där pekaren står
-Rör: 3d/hooks/useObjectDrag.ts, editor/objects/settleMove.ts (+ ursprungsregeln), editor/core/clipboard.ts, tests/unit/placementLaws.test.ts, i18n
 
 - **Action:** tre ändringar. (1) Draget: saken byter rum när handen pekar på golvet i ett annat rum och saken får
   plats där; pekar handen på väggen stannar den mot väggen som i dag. (2) Klipp ut och Klistra in: saken hamnar där
@@ -1335,6 +1378,10 @@ Klistra in, 3D via `usePointerFloor`), raderna "Flyttas till …" och "Stannar m
 e2e `planner-move-to-another-room` + 43 närliggande gröna. Inte gjort: raden "Klistra in här" i högerklick på golv i
 3D (menyfilerna är paxade av renofine-64), blind granskning, de/fr/es-översättning. Klippta väggar (cutaway) räknas med
 full höjd: från utsidan lågt kan handen inte nå golvet bakom en klippt vägg.
+
+
+### Läge 2026-12-11
+Kvar: Carls prov (provlistan). Byggt af0ad867.
 
 
 ---
