@@ -16,7 +16,8 @@ import { flatOnWall } from './objectSnap';
 import { execute } from '../core/commands';
 import { useFloorMapStore } from '../../store';
 import i18n from '@/i18n/config';
-import { objectLabel } from '../layersTree/homeTree';
+import { objectLabel, roomLabel } from '../layersTree/homeTree';
+import { landedIn, otherRoomAt, setDownAt, withSetDown } from './crossRoom';
 import { cornerFit } from './cornerFit';
 import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
 import { defWithPillarWall } from './pillarForm';
@@ -54,6 +55,8 @@ export interface MoveIntent {
   skip?: ReadonlySet<string>;
   /** The way the hand went since the last step: snaps pull that way, never back. */
   hand?: Point;
+  /** The floor point the hand points at, when it is on a floor (not on or in a wall): another room's takes it there. */
+  into?: Point;
 }
 
 export interface Settled {
@@ -70,6 +73,8 @@ export interface Settled {
   stoppedBy?: string;
   /** A fireplace's form where it ends up: in an inside corner a corner fireplace, elsewhere straight (dom 7 dec § 1). */
   form?: 'corner' | 'straight';
+  /** The room it was taken into (dom 11 dec): the hand pointed at that room's floor. */
+  movedInto?: string;
 }
 
 /** The same turn, give or take half a degree. */
@@ -111,6 +116,19 @@ function restBottom(shape: FloorMapShape, center: Point, rotation: number, shape
 }
 
 export function settleMove(i: MoveIntent): Settled {
+  // Rule 6 (dom 11 dec): the hand on another room's floor takes it there, set down where the hand puts it and settled
+  // from there as if it had stood in that room. If it does not fit there, it stays this side and stops at the wall.
+  const room = i.free || i.noWall ? null : otherRoomAt([i.shape], i.into, i.shapes, i.planId);
+  if (room) {
+    const there = setDownAt(i.shape, i.target);
+    const shapes = withSetDown(i.shapes, [there]);
+    const settled = settleHere({ ...i, shape: there, shapes, attached: false });
+    if (landedIn(room, settled.center, shapes, i.planId)) return { ...settled, movedInto: room.id };
+  }
+  return settleHere(i);
+}
+
+function settleHere(i: MoveIntent): Settled {
   const { shape, target, shapes, planId, free, reach } = i;
   const skip = i.skip ?? new Set<string>();
   const rotation = objectPlacement(shape).rotation;
@@ -337,9 +355,28 @@ export function applySettled(id: string, s: Settled): void {
 }
 
 /** Rule 5: what the row at the hand says when the thing stopped instead of going in. */
-export function stoppedAgainstLabel(stoppedBy: string, shapes: FloorMapShape[]): string {
+export function stoppedAgainstLabel(stoppedBy: string, shapes: FloorMapShape[], moving = false): string {
   const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
   const other = shapes.find((s) => s.id === stoppedBy);
-  const name = other ? objectLabel(other, t) : t('floormap.stop.wall', 'väggen');
-  return t('floormap.stop.against', 'Stannar mot {{name}}', { name });
+  // A move says the way on (dom 11 dec: nothing told Carl how to get the cabinet back into the bedroom).
+  if (!other && moving) return t('floormap.stop.againstWallMove', 'Stannar mot väggen · peka på golvet i nästa rum för att flytta dit');
+  if (!other) return t('floormap.stop.against', 'Stannar mot {{name}}', { name: t('floormap.stop.wall', 'väggen') });
+  return t('floormap.stop.against', 'Stannar mot {{name}}', { name: objectLabel(other, t) });
+}
+
+/** Rule 6: what the row at the hand says while the hand takes it into another room. */
+export function movedIntoLabel(roomId: string, shapes: FloorMapShape[]): string {
+  const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
+  const room = shapes.find((s) => s.id === roomId);
+  return t('floormap.stop.movedInto', 'Flyttas till {{room}}', { room: room ? roomLabel(room, t) : '' });
+}
+
+/**
+ * The row at the hand after a step: the room it was taken to (this step, or `nowIn` when that is not where the drag
+ * began), else what it stopped against, else nothing.
+ */
+export function moveRowLabel(s: { movedInto?: string; stoppedBy?: string }, shapes: FloorMapShape[], nowIn?: string | null): string | null {
+  const into = s.movedInto ?? nowIn;
+  if (into) return movedIntoLabel(into, shapes);
+  return s.stoppedBy ? stoppedAgainstLabel(s.stoppedBy, shapes, true) : null;
 }

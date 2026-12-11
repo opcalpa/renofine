@@ -11,6 +11,7 @@ import { clearBoxOf, clearShift, clearanceOthersWithIds, restOnTop, wallClearBox
 import { worldPerMm } from '../core/units';
 import { execute } from '../core/commands';
 import { useFloorMapStore } from '../../store';
+import { landedIn, otherRoomAt, setDownAt, withSetDown } from './crossRoom';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -37,6 +38,8 @@ export interface SettledUnit {
   guides: Settled['guides'];
   faces: Settled['faces'];
   stoppedBy?: string;
+  /** The room the hand took it into (dom 11 dec). */
+  movedInto?: string;
   /** The lead's own answer when it moves alone (a fireplace's form rides on it). */
   single?: Settled;
 }
@@ -45,7 +48,27 @@ export function settleUnit(i: UnitIntent): SettledUnit {
   if (!i.members.length) {
     const lead = settleMove({ ...i, shape: i.lead });
     const part: PartMove = { id: i.lead.id, center: lead.center, rotation: lead.rotation, wallRelative: lead.wallRelative, bottom: lead.bottom };
-    return { parts: [part], attached: lead.attached, guides: lead.guides, faces: lead.faces, stoppedBy: lead.stoppedBy, single: lead };
+    return { parts: [part], attached: lead.attached, guides: lead.guides, faces: lead.faces, stoppedBy: lead.stoppedBy, movedInto: lead.movedInto, single: lead };
+  }
+  // Rule 6 (dom 11 dec): the hand on another room's floor takes the whole unit there, if it fits there clear of walls.
+  const room = i.free || i.noWall ? null : otherRoomAt([i.lead, ...i.members], i.into, i.shapes, i.planId);
+  if (room) {
+    const from = objectPlacement(i.lead).center;
+    const d = { x: i.target.x - from.x, y: i.target.y - from.y };
+    const down = (p: FloorMapShape) => {
+      const c = objectPlacement(p).center;
+      return setDownAt(p, { x: c.x + d.x, y: c.y + d.y });
+    };
+    const lead = down(i.lead);
+    const members = i.members.map(down);
+    const shapes = withSetDown(i.shapes, [lead, ...members]);
+    const there = settleUnit({ ...i, lead, members, shapes, into: undefined, attached: false });
+    const walls = wallClearBoxes(shapes, i.planId);
+    const clear = there.parts.every((part) => {
+      const box = clearBoxOf(movedShape(shapes.find((s) => s.id === part.id)!, part, shapes));
+      return !box || !walls.some((w) => overlaps(box, w));
+    });
+    if (clear && landedIn(room, there.parts[0].center, shapes, i.planId)) return { ...there, movedInto: room.id };
   }
   const parts = [i.lead, ...i.members];
   const ids = new Set(parts.map((p) => p.id));

@@ -3556,6 +3556,8 @@
     },
     "stop": {
       "against": "Stannar mot {{name}}",
+      "againstWallMove": "Stannar mot väggen · peka på golvet i nästa rum för att flytta dit",
+      "movedInto": "Flyttas till {{room}}",
       "wall": "väggen"
     },
     "3dRow": {

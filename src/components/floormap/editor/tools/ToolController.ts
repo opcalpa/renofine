@@ -222,10 +222,14 @@ export class ToolController {
     return this.pressed || ui.draftPoints.length > 0 || ui.dimensionInput.length > 0;
   }
 
+  /** Where the pointer last was on the drawing: a paste of something cut out goes there (dom 11 dec). */
+  private pointerWorld: { x: number; y: number } | null = null;
+
   onPointerMove(e: KonvaEventObject<MouseEvent | PointerEvent>, stage: Konva.Stage): void {
     if (this.transformerGesture) return;
     const event = this.toEvent(e, stage);
     if (!event) return;
+    this.pointerWorld = event.world;
     if (this.middlePan) {
       const store = useFloorMapStore.getState();
       store.setViewState({
@@ -297,7 +301,7 @@ export class ToolController {
       return cutSelection() > 0;
     }
     if (mod && e.key.toLowerCase() === 'v') {
-      return pasteClipboard().length > 0;
+      return pasteClipboard(this.pointerWorld).length > 0;
     }
     if (mod && e.key.toLowerCase() === 'd') {
       if (store.selectedShapeIds.length === 0) return false;

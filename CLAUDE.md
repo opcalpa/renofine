@@ -159,8 +159,9 @@ Verktyg, menyer och vyer
   mot. En vy anropar aldrig snäpp eller krock själv (sant för plan och 3D
   i drag; väggvyn och greppen från steg 4 i en-sanning-per-sak, spärrtestet håller antalet). En rad underskåp har en bänkskiva.
 - **En flytt flyttar: den vrider inte, delar inte och byter inte rum av sig själv.** Regeln får enheten, läget och
-  ursprunget; genom en vägg bara med Cmd. Regelns fil frågar aldrig vilken sort saken är. Ett flyttfel lagas som en lag
-  i `tests/unit/placementLaws.test.ts` för alla sorter, aldrig som ett `if` för en sort.
+  ursprunget; till ett annat rum när handen pekar på golvet där (raden "Flyttas till …"), annars bara med Cmd. Klipp ut
+  + Klistra in lägger saken där pekaren står. Regelns fil frågar aldrig vilken sort saken är. Ett flyttfel lagas som en
+  lag i `tests/unit/placementLaws.test.ts` (rumsbyte: `crossRoomLaws.test.ts`) för alla sorter, aldrig som ett `if`.
 - **Handen säger vad man menar, programmet gör det exakt.°** Exakthet kommer ur relationen, sedan siffran, sist
   handen. Snäppen visar sitt mål före släpp. "Rätta till" stänger små glapp inom en tolerans, med Ångra, och säger vad
   den gjorde; utanför toleransen rörs inget.

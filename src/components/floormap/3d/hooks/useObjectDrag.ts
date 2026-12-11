@@ -40,7 +40,9 @@ import { startShelfLift } from './shelfLift';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
 import { clearBoxOf } from '../../editor/objects/objectClearance';
-import { stoppedAgainstLabel } from '../../editor/objects/settleMove';
+import { moveRowLabel } from '../../editor/objects/settleMove';
+import { floorUnderHand } from '../utils/handOnFloor';
+import { roomOfThing } from '../../editor/objects/crossRoom';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
 import { useSnapFaces3D } from '../scene/SnapFaces3D';
 
@@ -71,7 +73,7 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
  * One step of a standing object's drag: the placement rule every view uses (dom 7 dec), for the whole unit it belongs to
  * (dom 8 dec): the furniture or the selection moves as one, held by the part the hand is on.
  */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }, onWallOnly = false): boolean {
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }, onWallOnly = false, into?: { x: number; y: number }, startRoom?: string | null): boolean {
   const store = useFloorMapStore.getState();
   const seen = sceneShapes(store.shapes);
   const members = seen.filter((s) => unitIds.includes(s.id) && s.id !== shape.id);
@@ -85,6 +87,7 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     free,
     noWall,
     hand,
+    into,
     reach: { capture: mmToWorld(CAPTURE_MM), release: mmToWorld(RELEASE_MM), edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM },
   });
   // A thing hung above the floor never comes off its walls into the air: a step that would is not taken.
@@ -93,14 +96,12 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
   useSnapFaces3D.getState().set(settled.faces);
   applySettledUnit(settled);
   const faces = useSnapFaces3D.getState();
-  const moved = settled.stoppedBy ? useFloorMapStore.getState().shapes.find((s) => s.id === shape.id) : undefined;
-  const box = moved ? clearBoxOf(moved) : null;
   const ppm = worldPerMm();
-  faces.setStop(
-    box && settled.stoppedBy
-      ? { text: stoppedAgainstLabel(settled.stoppedBy, seen), at: [(box.minX + box.maxX) / 2 / ppm, box.top, (box.minY + box.maxY) / 2 / ppm] }
-      : null
-  );
+  const placed = useFloorMapStore.getState().shapes.find((s) => s.id === shape.id);
+  const box = placed ? clearBoxOf(placed) : null;
+  const nowIn = placed && startRoom !== undefined ? roomOfThing(placed, seen, store.currentPlanId)?.id : undefined;
+  const text = moveRowLabel(settled, seen, nowIn && nowIn !== startRoom ? nowIn : null);
+  faces.setStop(box && text ? { text, at: [(box.minX + box.maxX) / 2 / ppm, box.top, (box.minY + box.maxY) / 2 / ppm] } : null);
   return settled.attached;
 }
 
@@ -193,6 +194,18 @@ export function useObjectDrag(readOnly: boolean) {
         return at && at.distanceTo(grab) * ppm < mmToWorld(6000) ? at : null;
       };
 
+      // Where the hand is on the floor, unless a wall is in front of it: another room's floor takes the thing there.
+      const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const groundHit = new THREE.Vector3();
+      const handOnFloor = (): { x: number; y: number } | undefined => {
+        const at = raycaster.ray.intersectPlane(ground, groundHit);
+        if (!at) return undefined;
+        const { shapes: all, currentPlanId } = useFloorMapStore.getState();
+        const walls = sceneShapes(all).filter((s) => s.type === 'wall' && (!currentPlanId || s.planId === currentPlanId));
+        return floorUnderHand(raycaster.ray.origin, at, walls, ppm) ?? undefined;
+      };
+
+      const startRoom = roomOfThing(shape, shapes, useFloorMapStore.getState().currentPlanId)?.id ?? null;
       const pointerId = e.pointerId;
       const startX = e.nativeEvent.clientX;
       const startY = e.nativeEvent.clientY;
@@ -250,7 +263,7 @@ export function useObjectDrag(readOnly: boolean) {
           const moved = lastTarget ? { x: target.x - lastTarget.x, y: target.y - lastTarget.y } : undefined;
           if (moved && Math.hypot(moved.x, moved.y) > 0.01) hand = moved;
           lastTarget = target;
-          attached = moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand);
+          attached = moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand, false, handOnFloor(), startRoom);
         }
         // A hung lead (a row of wall cabinets), or a selection with hung members: the rest moves along with the
         // lead, each hung one along its own wall.

@@ -26,6 +26,7 @@ import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useObjectDrag } from './hooks/useObjectDrag';
+import { usePointerFloor } from './hooks/usePointerFloor';
 import { PlaceObject3D, type FloorPick } from './scene/PlaceObject3D';
 import { execute } from '../editor/core/commands';
 import { WallTopGrips3D, WallTopHover } from './scene/WallTopGrips3D';
@@ -165,6 +166,7 @@ export function SceneContent({ planId, drawingWall = false, onWallDrawn, onDrawO
   const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
   const { focusRoom, focusWall, walkRoom, framed, keptView, wallView, walkStart, targetRef, cut } = useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, bounds, corners, focusRoomId, walkRoomId, focusWallId });
+  usePointerFloor();
   useSceneDebugHook({ walls, rooms, resolvedOpenings, objects, worktops, cut, wallRenderData, focusWallId, phasing, phases, isolated, targetRef });
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by

@@ -270,7 +270,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
       {clipboardSize() > 0 && (
         <>
           <div className="my-1 h-px bg-gray-100" />
-          <button className={ITEM_CLASS} onClick={run(() => pasteClipboard())}>
+          <button className={ITEM_CLASS} onClick={run(() => pasteClipboard(worldAt))}>
             <ClipboardPaste className="h-4 w-4" />
             {t('contextMenu.paste', 'Klistra in')}
             <Shortcut>⌘V</Shortcut>

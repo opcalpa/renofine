@@ -15,7 +15,8 @@ import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } 
 import { boardFitUpdates } from '../objects/boardSnap';
 import { hasTypedSize } from '../ObjectSizeFields';
 import { onSizeLabel } from '../objects/sizeLabel';
-import { settleMove, applySettled, settleTurn, stoppedAgainstLabel } from '../objects/settleMove';
+import { settleMove, applySettled, settleTurn, moveRowLabel } from '../objects/settleMove';
+import { roomOfThing } from '../objects/crossRoom';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../objects/settleUnit';
 import { turnedRotation } from '../../3d/utils/objectGrips';
 import { faceRoomAt, wallFaceAtPoint } from '../../3d/wallFace';
@@ -128,6 +129,8 @@ export class SelectTool extends BaseTool {
   readonly id = 'select';
 
   private drag: DragMode = { kind: 'none' };
+  /** The room the moved thing stood in when the drag began: the row says "Flyttas till …" while it is in another. */
+  private startRoom: string | null | undefined;
   /** Where the last press started, and whether it turned into a drag before release. */
   private pressAt: Point | null = null;
   private lastPressDragged = false;
@@ -143,6 +146,7 @@ export class SelectTool extends BaseTool {
     if (e.button !== 0) return;
     const store = useFloorMapStore.getState();
     this.pressAt = e.world;
+    this.startRoom = undefined;
     useEditorUiStore.getState().setHoverShapeId(null);
 
     // "Koppla lampor": a click on a light links it to the switch (again unlinks);
@@ -574,6 +578,15 @@ export class SelectTool extends BaseTool {
     if (d * useFloorMapStore.getState().viewState.zoom > 36) ui.setHoverWallId(null);
   }
 
+  /** The row's room while moving: the room the thing is in now, when that is not where the drag began. */
+  private roomNow(lead: FloorMapShape): string | null {
+    const store = useFloorMapStore.getState();
+    if (this.startRoom === undefined) this.startRoom = roomOfThing(lead, store.shapes, store.currentPlanId)?.id ?? null;
+    const moved = store.shapes.find((s) => s.id === lead.id);
+    const now = moved ? roomOfThing(moved, store.shapes, store.currentPlanId)?.id ?? null : null;
+    return now !== this.startRoom ? now : null;
+  }
+
   /** A furniture or several standing objects, by the placement rule as one box (dom 8 dec), held by the part hit. */
   private dragUnit(e: ToolPointerEvent, ids: string[], unit: { lead: string; grab: Point }): void {
     const store = useFloorMapStore.getState();
@@ -582,6 +595,7 @@ export class SelectTool extends BaseTool {
     const zoom = store.viewState.zoom || 1;
     const edge = EDGE_SNAP_PX / zoom;
     const free = e.metaOrCtrl || !store.projectSettings.objectSnapEnabled;
+    this.roomNow(lead);
     const settled = settleUnit({
       lead,
       members: store.shapes.filter((s) => ids.includes(s.id) && s.id !== lead.id),
@@ -591,10 +605,12 @@ export class SelectTool extends BaseTool {
       attached: false,
       free,
       noWall: e.metaOrCtrl,
+      into: e.world,
       reach: { capture: edge, release: edge, edge, alongMm: edge / worldPerMm() },
     });
     applySettledUnit(settled);
-    useEditorUiStore.getState().setDraft([], settled.stoppedBy ? e.world : null, settled.stoppedBy ? stoppedAgainstLabel(settled.stoppedBy, store.shapes) : null);
+    const row = moveRowLabel(settled, store.shapes, this.roomNow(lead));
+    useEditorUiStore.getState().setDraft([], row ? e.world : null, row);
   }
 
   private dragObject(e: ToolPointerEvent): void {
@@ -619,6 +635,7 @@ export class SelectTool extends BaseTool {
     // The magnet's object switch (or Cmd) frees the edges; Cmd also lets go of the wall.
     const objFree = e.metaOrCtrl || !store.projectSettings.objectSnapEnabled;
     // One rule in every view (dom 7 dec): the wall, the neighbour, never into anything, rest on what is under it.
+    this.roomNow(shape);
     const settled = settleMove({
       shape,
       target,
@@ -627,6 +644,7 @@ export class SelectTool extends BaseTool {
       attached: this.drag.attached,
       free: objFree,
       noWall: e.metaOrCtrl,
+      into: e.world,
       reach: {
         capture: captureMargin,
         release: releaseMargin,
@@ -635,9 +653,11 @@ export class SelectTool extends BaseTool {
       },
     });
     applySettled(shape.id, settled);
+    const nowIn = this.roomNow(shape);
     const guides = settled.wallRelative && !objFree ? alongWallGuides(shape.id, settled.wallRelative, useFloorMapStore.getState().shapes) : settled.guides;
     ui.setSnapFeedback([], guides);
-    ui.setDraft([], settled.stoppedBy ? e.world : null, settled.stoppedBy ? stoppedAgainstLabel(settled.stoppedBy, store.shapes) : null);
+    const row = moveRowLabel(settled, store.shapes, nowIn);
+    ui.setDraft([], row ? e.world : null, row);
     this.drag = { ...this.drag, attached: settled.attached };
   }
 

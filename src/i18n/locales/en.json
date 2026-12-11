@@ -4217,6 +4217,8 @@
     },
     "stop": {
       "against": "Stops at {{name}}",
+      "againstWallMove": "Stops at the wall · point at the floor in the next room to move it there",
+      "movedInto": "Moves to {{room}}",
       "wall": "the wall"
     },
     "3dRow": {

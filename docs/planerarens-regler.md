@@ -183,6 +183,15 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   ursprunget (saken står kvar på sin sida av väggen; genom en vägg bara med Cmd). Sorten bor i datan: regelns fil frågar aldrig vilken sort saken är.
   Ett flyttfel lagas som en lag i `tests/unit/placementLaws.test.ts` som prövar alla sorter, aldrig som ett `if` för en
   sort. Underlag: `docs/beslut-fable-2026-12-08-placeringens-tre-fragor.md`.
+  **Rättelse 11 dec (omdömesmodellen, Carl: kör):** "genom en vägg bara med Cmd" blev för hårt, eftersom ett skåp som
+  hamnat i vardagsrummet inte gick att dra tillbaka till sovrummet, och inget sa att Cmd fanns. Det som skiljer "mot
+  väggen" från "till nästa rum" är vad handen pekar på, inte hur länge den håller: handen på golvet i ett annat rum tar
+  saken dit om den får plats klar från väggen (raden säger "Flyttas till Sovrum 3"); handen på eller i väggen stannar
+  den mot väggen, och raden säger "Stannar mot väggen · peka på golvet i nästa rum för att flytta dit". I 3D är en hand
+  på väggens yta på väggen, aldrig på golvet bakom (`3d/utils/handOnFloor.ts`). Ut ur bostaden går fortfarande bara med
+  Cmd. Klipp ut är en flytt: Klistra in lägger saken där pekaren står; en kopia hamnar bredvid originalet som förut,
+  utom när pekaren står i ett annat rum. Att hålla kvar handen länge avslogs: lika svårt att hitta som Cmd, och varje
+  tvekan vid en vägg skulle byta rum. Lagar i `tests/unit/crossRoomLaws.test.ts`, e2e `planner-move-to-another-room`.
 - **Bostaden har inga egna inställningar (omdömesmodellen 2026-12-08, Carl: kör).** Det som gäller hela
   bostaden är det rummen har gemensamt: ett val i ett rum följs av frågan "Samma i 5 andra rum? Ja · Välj…", som
   skriver rummens egna värden i ett steg. Rumstypen avgör vilka rum som står utanför frågan (våtrum för golvlist),

@@ -58,6 +58,10 @@ Dom med skäl: `docs/beslut-fable-2026-12-11-ett-matt-per-sak.md` (Carl 11 dec: 
 
 Steg A (vakten i lagret), B (lagtest), C (spärrtest + tre läsare), D (Carls prov). Arbetshäst-jobb. Första lagningen av spegeln i 3D: `8ed582f5` (undantaget där tas bort i steg A).
 
+### Läge 2026-12-11
+Kvar: Carls prov i Furusundsgatan (speglarna och köksskåpet visar samma mått i plan, väggvy och 3D), sedan done.
+
+
 ---
 id: one-truth-step0-2026-12-09
 status: done
@@ -1031,6 +1035,15 @@ mellan de två fallen är vad handen pekar på, inte hur länge den håller.
 Okontrollerat före bygget: att 3D:s `pointerAt` kan skilja väggträff från golvträff (i dag projiceras handen på
 golvplanet), och hur klippta väggar i hög vy ska räknas. Hör till [[wall-snap-turns-and-crosses-wall-2026-12-08]]
 och [[one-placement-rule-all-views-2026-12-07]].
+
+### Läge 2026-12-11 (e5ff47, Opus): byggt lokalt, väntar på Carls prov
+Byggt: regel 6 i `settleMove`/`settleUnit` (`editor/objects/crossRoom.ts`), handen på golvet i 3D med väggkontroll
+(`3d/utils/handOnFloor.ts`), Klistra in vid pekaren (`editor/objects/pasteSpot.ts`, planens tangent, högerklicksmenyns
+Klistra in, 3D via `usePointerFloor`), raderna "Flyttas till …" och "Stannar mot väggen · peka på golvet …". Lagar
+`tests/unit/crossRoomLaws.test.ts` (alla sorter × 4 vridningar, möbel hållen i varje del, paste), unit 1 388 gröna,
+e2e `planner-move-to-another-room` + 43 närliggande gröna. Inte gjort: raden "Klistra in här" i högerklick på golv i
+3D (menyfilerna är paxade av renofine-64), blind granskning, de/fr/es-översättning. Klippta väggar (cutaway) räknas med
+full höjd: från utsidan lågt kan handen inte nå golvet bakom en klippt vägg.
 
 
 ---

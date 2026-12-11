@@ -14,6 +14,7 @@ import { beginGesture, endGesture, redo, undo } from '../../editor/core/executor
 import { execute } from '../../editor/core/commands';
 import { deleteWithUndo } from '../../editor/core/deleteWithUndo';
 import { copySelection, cutSelection, pasteClipboard } from '../../editor/core/clipboard';
+import { pointerFloor } from './usePointerFloor';
 import { isUnifiedObjectShape, objectPlacement } from '../../editor/objects/objectModel';
 import { keepClear } from '../../editor/objects/objectClearance';
 import { applySettledUnit, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
@@ -180,7 +181,7 @@ export function useScene3DKeys({
         const done =
           key === 'c' ? copySelection() > 0
           : key === 'x' ? cutSelection() > 0
-          : key === 'v' ? pasteClipboard().length > 0
+          : key === 'v' ? pasteClipboard(pointerFloor()).length > 0
           : ids.length > 0 && (execute('selection.duplicate', { ids }), true);
         if (done) e.preventDefault();
       }

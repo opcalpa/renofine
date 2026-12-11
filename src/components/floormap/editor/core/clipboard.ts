@@ -25,9 +25,12 @@ import { isUnifiedObjectShape } from '../objects/objectModel';
 import { remapHost, withHostedDescendants } from '../objects/objectHost';
 import { withRoomWalls } from '../geometry/roomWalls';
 import { asNew } from '../phase';
+import { pasteSpot } from '../objects/pasteSpot';
 import { isPhasingOn } from '../phaseState';
 
 let clipboard: FloorMapShape[] = [];
+/** The clipboard came from Klipp ut: a paste is the move's second half, and goes where the pointer is (dom 11 dec). */
+let cut = false;
 
 /** Step for a paste with no extent to step by (a lone text, a point). */
 const PASTE_OFFSET_WORLD = 30; // = 300 mm at standard scale
@@ -38,12 +41,14 @@ export function copySelection(): number {
   // them, come along. Alone it pasted as a floor nobody could see (C-F33).
   const idSet = withHostedDescendants(withRoomWalls(selectedShapeIds, shapes), shapes);
   clipboard = structuredClone(shapes.filter((s) => idSet.has(s.id) && !s.locked));
+  cut = false;
   return clipboard.length;
 }
 
 /** Put shapes made for the occasion on the clipboard (a worktop copied as a loose board, dom 3 dec § 2.3). */
 export function copyShapes(shapes: FloorMapShape[]): number {
   clipboard = structuredClone(shapes);
+  cut = false;
   return clipboard.length;
 }
 
@@ -58,11 +63,16 @@ export function cutSelection(): number {
         .map((s) => ({ op: 'remove' as const, shape: s }))
     );
     useFloorMapStore.getState().clearSelection();
+    cut = true;
   }
   return count;
 }
 
-export function pasteClipboard(): string[] {
+/**
+ * Paste. `at` is where the pointer is on the floor (world), when it is: things cut out go there, and copies go there
+ * when it is another room than theirs (dom 11 dec); either way through the placement rule. Else as before.
+ */
+export function pasteClipboard(at?: { x: number; y: number } | null): string[] {
   if (clipboard.length === 0) return [];
   const planId = useFloorMapStore.getState().currentPlanId || undefined;
   // Beside the original while it is still there — on top of it, a pasted
@@ -77,14 +87,19 @@ export function pasteClipboard(): string[] {
     .map(shapeBounds)
     .filter((b): b is Bounds => b !== null);
   const near = besideOriginal ? nearCopyShift(clipboard, getShapes().filter((s) => (s.planId ?? planId) === planId)) : null;
-  const dx = near
+  let dx = near
     ? near.x
     : !besideOriginal
       ? 0
       : bounds && bounds.maxX > bounds.minX
         ? besideFreeShift(bounds, others, besideGap(clipboard))
         : PASTE_OFFSET_WORLD;
-  const dy = near ? near.y : 0;
+  let dy = near ? near.y : 0;
+  const spot = at ? pasteSpot(clipboard, at, cut, getShapes(), planId ?? null) : null;
+  if (spot) {
+    dx = spot.x;
+    dy = spot.y;
+  }
   const idMap = new Map(clipboard.map((s) => [s.id, uuidv4()]));
 
   const patches: Patch[] = [];
