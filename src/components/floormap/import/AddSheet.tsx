@@ -184,7 +184,7 @@ function LaterPhotos() {
           <span className="text-[15px] font-medium">
             {t('addSheet.laterPhotos', { count: later.length, defaultValue_one: 'Ritningen är inne. 1 foto väntar', defaultValue_other: 'Ritningen är inne. {{count}} foton väntar' })}
           </span>
-          <span className="text-sm text-muted-foreground">{t('addSheet.laterPhotosBecome', 'De blir golv, färg och möbler, rum för rum')}</span>
+          <span className="text-sm text-muted-foreground">{t('addSheet.laterPhotosBecome', 'De blir golv, färg och möbler, rum för rum. Hoppar du över: klistra in länken igen när du vill ha dem.')}</span>
         </span>
       </div>
       <div className="flex justify-end gap-2">
@@ -199,7 +199,7 @@ function LaterPhotos() {
           }}
           data-testid="later-photos-read"
         >
-          {t('addSheet.laterPhotosRead', 'Läs fotona')}
+          {t('addSheet.laterPhotosRead', 'Fyll rummen')}
         </Button>
       </div>
     </div>

@@ -18,9 +18,9 @@ export function ListingLinkRow({ onRead }: { onRead: (read: ListingRead) => void
 
   const why: Record<ListingRefusal, string> = {
     bad_url: t('addSheet.linkBadUrl', 'Det där ser inte ut som en länk. Klistra in hela adressen till annonsen.'),
-    refused: t('addSheet.linkRefused', 'Den sidan släpper inte in mig. Ta en skärmbild av planritningen och släpp den här i stället.'),
-    empty: t('addSheet.linkEmpty', 'Jag hittade inga bilder på sidan. Ta en skärmbild av planritningen och släpp den här i stället.'),
-    signin: t('addSheet.linkSignin', 'Att hämta från en länk kräver ett konto. Utan konto: ta en skärmbild av planritningen och släpp den här.'),
+    refused: t('addSheet.linkRefused', 'Den sidan går inte att hämta från. Prova mäklarens egen sida, eller ta en skärmbild av planritningen och släpp den här.'),
+    empty: t('addSheet.linkEmpty', 'Sidan har inga bilder som går att hämta. Ta en skärmbild av planritningen och släpp den här i stället.'),
+    signin: t('addSheet.linkSignin', 'Att hämta från en länk går när du har ett konto. Utan konto: ta en skärmbild av planritningen och släpp den här.'),
     busy: t('addSheet.linkBusy', 'För många länkar på kort tid. Försök igen om en stund.'),
     failed: t('addSheet.linkFailed', 'Det gick inte att hämta sidan just nu. Försök igen, eller släpp en skärmbild av planritningen här.'),
   };
@@ -51,7 +51,7 @@ export function ListingLinkRow({ onRead }: { onRead: (read: ListingRead) => void
       }}
     >
       <label htmlFor="listing-link-input" className="text-sm font-medium">
-        {t('addSheet.linkLabel', 'Eller klistra in länken till annonsen')}
+        {t('addSheet.linkLabel', 'Eller klistra in länken till mäklarens annons')}
       </label>
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
@@ -93,7 +93,7 @@ export function ListingLinkRow({ onRead }: { onRead: (read: ListingRead) => void
             ? progress
               ? t('addSheet.linkFetching', 'Hämtar bilderna · {{done}} av {{of}}', progress)
               : t('addSheet.linkOpening', 'Öppnar sidan …')
-            : t('addSheet.linkHint', 'Jag hämtar planritningen och bilderna från sidan. Du ser vad som läggs in innan något händer, och fotona sparas inte.')}
+            : t('addSheet.linkHint', 'Planritningen och bilderna hämtas från sidan. Fotona sparas inte.')}
       </p>
     </form>
   );
