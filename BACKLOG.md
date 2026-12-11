@@ -986,6 +986,59 @@ inbyggnadsugn)? Eget litet kort om Carl vill.
 
 
 ---
+id: box-select-in-3d-2026-12-11
+status: doing
+priority: P2
+tags: [floorplanner, 3d, pelare-basal, vantar-pa-carl]
+created: 2026-12-11
+updated: 2026-12-11
+owner: Renaida som AI-medarbetare i ritverktyget [e5ff47]
+claimed: 2026-12-11 13:35
+---
+## Markera flera saker i 3D med en ruta: Shift + dra, rutan tar saker och aldrig väggen bakom
+Rör: 3d/controls/CameraControls.tsx, 3d/hooks/useObjectDrag.ts, 3d/hooks/useBoxSelect3D.ts, 3d/SceneContent.tsx, 3d/utils (mät + ruta), i18n
+
+- **Action:** Shift + dra i 3D ritar en ruta på skärmen, och sakerna i rutan läggs till i markeringen.
+- **Goal:** Carl markerar sina tre hyllplan i 3D med en dragning och flyttar eller lyfter dem ihop, utan att väggen
+  de sitter på följer med och utan att gå över till Ritning.
+- **Evidence (sett i koden 11 dec):** 3D har Shift + klick (`3d/hooks/useSceneClicks.ts` 30) och Cmd + A, ingen ruta.
+  Dragning på tom yta vrider kameran (`CameraControls.tsx` 240); Shift, Cmd och Ctrl + dra skjuter kameran alla tre
+  (OrbitControls 785). Planens ruta finns (`SelectTool.ts` 859) och tar väggar när den dras höger till vänster.
+  Carls fråga 11 dec: "ifall jag gjort 3 hyllplan mot en vägg, ska själva väggen markeras? så är ju sällan fallet".
+- **Measure:** lag i enhetstest för den rena funktionen (saker i rutan, vägg aldrig, sak bakom vägg aldrig, möbel
+  hel); e2e med riktig mus: tre hyllor mot en vägg, en Shift-dragning, tre markerade och väggen inte. Carl gör det
+  i sin möbel utan att fråga.
+- **Plan B:** saknar Carl Shift + dra för att skjuta kameran: rutan flyttas till verktygsradens Markera som ett läge
+  ("Markera flera"), och Shift + dra går tillbaka till kameran.
+
+### Dom 11 dec (omdömesmodellen), väntar på Carls ja
+1. **Shift + dra = rutan, var dragningen än börjar.** Shift betyder redan "mer i markeringen" (Shift + klick här,
+   Shift + ruta i Ritning), så samma tangent gör samma sak i båda vyerna. Rutan lägger till; ett klick på tom yta
+   tömmer som i dag. Kameran skjuts även i fortsättningen med Cmd + dra, höger musknapp och två fingrar; den
+   förlorar Shift + dra. Det är kostnaden, och den sägs i raden nedan.
+2. **Rutan tar saker, aldrig vägg, golv, rum, dörr eller fönster.** I Ritning går en vägg att dra rutan förbi; i 3D
+   står den bakom allt man ringar in, så där kan den inte väljas bort med handen. Väggar markeras med klick och
+   Shift + klick, allt med Cmd + A. Ingen reservregel ("väggar om inga saker finns"): en regel utan undantag går
+   att förutse.
+3. **Samma riktning som i Ritning:** vänster till höger tar det som ligger helt i rutan, höger till vänster allt den
+   nuddar. Mäts på sakens låda som den syns på skärmen.
+4. **Bara det man ser.** En sak som står helt bakom en vägg från kameran sett tas inte, annars följer grannrummets
+   möbler med. Siktlinjen prövas mot väggarna som i `3d/utils/handOnFloor.ts`; nerkapade och dolda väggar skymmer inte.
+5. **En möbel kommer hel** när någon del tas, som vid klick. I "Visa bara möbeln" tas delarna.
+6. **Det syns före släpp:** hårfin ruta som i Ritning, och sakerna som kommer med tänds medan man drar.
+7. **Ritning ändras inte.** Där fungerar vänster-till-höger redan för hyllorna, och höger-till-vänster med väggar
+   används för att flytta en del av en bostad. Tas upp igen om Carl får med en vägg där utan att vilja.
+8. **Håll inne musen och dra: nej,** av samma skäl som håll-länge i flytten (en tidsgräns syns inte och gör varje
+   kameravridning osäker).
+9. **Så hittar man den:** raden vid en markerad sak får inget nytt; Markera-knappens hjälptext säger "Shift + dra =
+   markera flera", och samma rad står i kortkommandolistan. Antagande: det räcker. Mäts i blind granskning
+   ("markera alla tre hyllorna och lyft dem").
+
+Byggs ihop med, samma tur (Carl 11 dec "sen bygger vi allt tillsammans"): Mät (T) i 3D, redan beslutat på kortet
+carl-feedback-2026-12-10 (linjalen del 2), och en hjälptext vid lyftpilen: "⌥ + dra = kopia rakt upp eller ner"
+(funktionen finns sedan 1 dec, `3d/hooks/useObjectResize.ts` 201, men inget säger det).
+
+---
 id: move-thing-to-another-room-2026-12-11
 status: doing
 priority: P1
