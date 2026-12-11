@@ -117,7 +117,7 @@ Rör: 3d/scene/WallTopGrips3D.tsx, editor/geometry/openingResize.ts, editor/menu
 | Döp om egen möbel i 3D | Byggt: klick på namnet över saken |
 | Strömbrytare och uttag i 3D | Byggt: platta, runda skålar med stifthål, rund knapp |
 | Fönstrets avstånd genom rummets väggar | Fel, rättat i plan och 3D: avståndet stannar vid en vägg som möter sidan (T) |
-| Linjal och mått mellan saker | Förslag på canvasen (artboard Linjal), väntar på Carls ja och omdömesmodellens val |
+| Linjal och mått mellan saker | Del 1 byggd (0a97eda0): två markerade visar fritt mått i plan och 3D, skrivbart. Del 2 (Mät i 3D) väntar på Carls prov av del 1; ⌥ byggs inte |
 | Sak på väggen följer inte hörnet (alla fria objekt) | Fel, rättat: upphängda saker går genom placeringsregeln i 3D; lag L7 (aldrig i en öppning, hoppar över) och L8 (runt hörnet) för alla sorter |
 
 ### Läge 2026-12-10 eftermiddag
