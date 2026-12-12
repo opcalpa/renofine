@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: import-pipeline-stages-and-quantize-2026-12-12
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-12-12
 updated: 2026-12-12
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-12 11:18
 ---
 ## Reflektion: blir importen stadigare med fler modeller, skilda steg och "kvantisera mot bilden"?
-Rör: docs/beslut-fable-2026-12-12-importens-steg.md, BACKLOG.md (kortet)
 Tas på omdömesmodellen i ny session (Carl 12 dec: "kör det sista omdömessteget om detta tillför, plus inredningen
 som vacklar, i ny sesh efter en bye"). Ingen kod före domen. Carls två tankar, i hans ord:
 
@@ -47,6 +44,25 @@ Att väga in i domen (fakta ur 12 dec, inte slutsatser):
 - "Jämför med ritningen" (bilden ovanpå) väntar redan på Carls ja; "Rätta till" finns som regel
   ("Handen säger vad man menar, programmet gör det exakt").
 Domen ska säga per tanke: tillför, tillför inte, eller eget sista steg, med mätning som avgör.
+
+### Läge 2026-12-12 (8e4faf, omdömesmodellen): domen skriven, väntar på Carls ja
+Dom: `docs/beslut-fable-2026-12-12-importens-steg.md`. Ingen produktkod. Underlag: /Users/calpa/PA/l/rf-importsteg/
+- **Fler modeller på samma fråga: tillför inte.** Vacklet uppstår med samma inspelade modellsvar (23 av 81 saker på
+  13 bilder vid ±3 % i längd; 24 av 89 med koderna inlästa som appen), så felet sitter i mm-banden, inte i modellen.
+- **Skilda steg: tillför, på ett ställe.** Vad en ritad sak ÄR ska läsas av modellen ur ett urklipp, ritningen säger
+  var (A). Urklippsprov på 32 saker: Sonnet 32 av 32 två gånger, Haiku 31 och 29; dagens regler hade rätt sort på 14
+  av de 20 vacklande och tappade 19 vid minst en skala. 18 av de 20 är riktiga saker. Facit handläst av mig.
+- **Kvantisera mot bilden: eget sista steg, inte nu.** Efter en import ger den samma svar som läsaren. Den tillför för
+  handritat över en bild och gamla importer, som "Rätta till mot bilden". Mätning före bygge står i domen § 2.
+- **Sängen:** "sorterades till Hall" föll. Fem foton med säng ligger i Sovrum. Felet: en sak som syns genom en dörr
+  hamnar i fotots rum (hallen får säng, fåtölj och soffa ur foto 12, 26, 27). Förslag (B): saken får fältet "står i".
+- **Kvar:** Carls ja till (A) och (B). Sedan i ordning: evalen läser koderna som appen; mät unionen av tre skalor som
+  kandidater; bygg (A) bakom vackelmätaren; (B); mätningen för (C). Det tillfälliga provet ligger inte i repot:
+  urklippsprovet går att skriva om ur domen § 1 (260 px, röd prick, 15 ord, sista raden "ANSWER: ord").
+
+### Läge 2026-12-12
+Carls ja till (A) urklippet säger vad och (B) fotots saker får sitt rum; sedan ordningen i domen § 4
+
 
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
