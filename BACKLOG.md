@@ -68,6 +68,11 @@ Carls ja till (A) urklippet säger vad och (B) fotots saker får sitt rum; sedan
 A byggt (bfac96a0) och B byggt (58f6cc9a), mätt: vacklet 28 av 132 → 8 av 118 på 17 bilder, Treor 11/11, hallen utan sovrummets säng. Kvar: deploy av read-plan-names och read-room-photos (grinden grön 12 dec; read-room-photos kör även fotosviten), Carls prov på :5002 efter deploy (Gotlandsgatan via länken: ST i köket, hallen utan säng), punkt 5 i A (måtten ifrågasätter ordet i Se över ritningen), mätningen för C. Dom § 5 i docs/beslut-fable-2026-12-12-importens-steg.md.
 
 
+### Läge 2026-12-12 eftermiddag (8e4faf): read-plan-names deployad, read-room-photos väntar
+- `read-plan-names` deployad till produktion efter grön grind (Carls ja). Verkar först när klientkoden är pushad.
+- `read-room-photos` INTE deployad: fotosviten (foton i `~/PA/Documents/Boende/Furusundsgatan 14/Bilder/Furusundsgatan 14`; `.env.local` pekar på en gammal Downloads-mapp, och sökvägen har mellanslag) blev röd, men körning 2 stoppades av att Anthropic-kontot tog slut ("credit balance is too low"). Rum per foto 0,82 mot 0,85 går därför inte att lita på. Kör om när kontot är påfyllt: `PHOTO_EVAL_DIR="<mappen>" node evals/gate.mjs photos`, grön = `npm run deploy:fn -- read-room-photos` (med `--yes`-samtycke).
+- Produktionen har samma nyckel (samma sha256 som `.env.local`), så appens Anthropic-anrop stod still när kontot var tomt.
+
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
 status: todo
