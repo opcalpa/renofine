@@ -13,6 +13,39 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: import-pipeline-stages-and-quantize-2026-12-12
+status: todo
+priority: P1
+tags: [floorplanner, import, pelare-smart, reflektion]
+created: 2026-12-12
+updated: 2026-12-12
+---
+## Reflektion: blir importen stadigare med fler modeller, skilda steg och "kvantisera mot bilden"?
+Tas på omdömesmodellen i ny session (Carl 12 dec: "kör det sista omdömessteget om detta tillför, plus inredningen
+som vacklar, i ny sesh efter en bye"). Ingen kod före domen. Carls två tankar, i hans ord:
+
+1. **Fler modeller och skilda steg.** "Blir saker mer stabila i utfallet om vi samarbetar med fler LLM-modeller?
+   Och/eller har avskilda processer som 1 tolkar ytstorlek och väggar (grundplan), 2 möbler och inredning, vad och
+   vilka objekt, 3 korrigerar placering av lösa objekt, 4 felsöker och korrigerar, 5 utför sista mindre korrigeringar."
+2. **Kvantisera mot bilden.** Efter en import där alla förslag autogodkänts: lägg Renofine-ritningen mot bilden
+   under, markera båda och tryck en tangent, som Q i Logic rättar midinoter till exakta lägen. Här: väggar och objekt
+   (kök, toalett, skåp, bord) rättar sig efter ritningen. "Kanske galen tanke som inte tillför något, vill bara
+   addera sådant som förbättrar i verkligheten, eller ifall detta bara ska vara ett sista separat steg."
+
+Att väga in i domen (fakta ur 12 dec, inte slutsatser):
+- Dagens tre fel (vägg i rum, rum förbi väggändar, entrén som fönster) satt i geometrin efter läsningen, inte i
+  modellens svar; de lagades som lagar och mättes med `WALLIN` på 17 bilder. Entrén kallade modellen fönster.
+- Minnena `feedback_self_verification_has_a_ceiling` (kontroll ur samma källa ärver felet) och
+  `feedback_ask_the_model_only_what_it_can_answer`; regeln "Läst en gång, måtten får ändras".
+- Inredningen vacklar med skalan: på Gotlandsgatan byter garderob, toalett och tvättställ vid ±6 %
+  (`evals/run-picture-import.mjs --area-factor 0.94 | 1 | 1.06`, raderna FXLIST). Beslut 11 dec § 4 i
+  `docs/beslut-fable-2026-12-11-maklarlanken.md`. "SK" läses två gånger i köket.
+- Sängen kom aldrig i sovrummets lista: fotona sorterades till Hall. Felet är sortering av foton till rum.
+- "Jämför med ritningen" (bilden ovanpå) väntar redan på Carls ja; "Rätta till" finns som regel
+  ("Handen säger vad man menar, programmet gör det exakt").
+Domen ska säga per tanke: tillför, tillför inte, eller eget sista steg, med mätning som avgör.
+
+---
 id: picture-window-niche-becomes-entrance-2026-12-11
 status: todo
 priority: P2
