@@ -1135,6 +1135,13 @@ planen med ett handtag (10 mm steg, Cmd millimeter, måttet vid handen). **Kvar:
 ### Läge 2026-12-07
 bibliotekskort, H4, H5, alla saker mot hörnet
 
+### Läge 2026-12-12 (Golvzoner och parkett i korridor [b3cf50], omdömesmodellen)
+Carl 12 dec (skärmbild: hörnspisen som grå låda i 3D): spisen ska vara inbyggd i väggen, rak och hörn, med mått för hur
+långt ut den går; rökkanal oväsentlig, det visuella först, ved i eldstaden. Dom:
+`docs/beslut-fable-2026-12-12-spisen-sitter-i-vaggen.md`. Stommen förblir objekt med måttet "Går ut i rummet", eldstaden
+går in i väggen som ett härlett hack (väggen delas inte), 3D byggs av delar i stället för målad framsida. Steg S1–S3 där.
+**Väntar på Carl:** ja till domen. Sedan: tre spisar på canvasen, därefter S1 (arbetshästen).
+
 
 ---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06
