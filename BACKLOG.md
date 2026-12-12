@@ -73,6 +73,10 @@ A byggt (bfac96a0) och B byggt (58f6cc9a), mätt: vacklet 28 av 132 → 8 av 118
 - `read-room-photos` INTE deployad: fotosviten (foton i `~/PA/Documents/Boende/Furusundsgatan 14/Bilder/Furusundsgatan 14`; `.env.local` pekar på en gammal Downloads-mapp, och sökvägen har mellanslag) blev röd, men körning 2 stoppades av att Anthropic-kontot tog slut ("credit balance is too low"). Rum per foto 0,82 mot 0,85 går därför inte att lita på. Kör om när kontot är påfyllt: `PHOTO_EVAL_DIR="<mappen>" node evals/gate.mjs photos`, grön = `npm run deploy:fn -- read-room-photos` (med `--yes`-samtycke).
 - Produktionen har samma nyckel (samma sha256 som `.env.local`), så appens Anthropic-anrop stod still när kontot var tomt.
 
+### Läge 2026-12-12 kväll (8e4faf): båda funktionerna deployade
+- Kontot påfyllt av Carl. Fotosviten grön på första körningen (rum per foto 0,89 mot 0,85, 0 fel; 26 nov 0,93), `read-room-photos` deployad. Båda funktionerna live; klientkoden opushad.
+- Kvar: Carls prov på :5002 (Gotlandsgatan via länken: ST i köket; foton: hallen utan sovrummets säng), sedan push enligt reglerna (/code-review high, golden, provlistan). Punkt 5 i A, mätningen för C.
+
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
 status: todo
@@ -1156,13 +1160,16 @@ Pausen för nya grepp kan släppas när Carl provat S0–S2. S3 i ordning, läst
 
 ---
 id: corner-snap-fireplace-hearth-2026-12-07
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, 3d, objektbibliotek, pelare-basal, pelare-smart]
 created: 2026-12-07
 updated: 2026-12-07
+owner: Golvzoner och parkett i korridor [b3cf50]
+claimed: 2026-12-12 15:39
 ---
 ## Hörnet som snäppmål: spisen blir hörnspis i ett hörn, och får Golvskydd
+Rör: 3d/scene/ObjectMesh.tsx, 3d/utils/fireplaceForm.ts (ny), objectLibrary/grammar/buildingRules.ts, 3d/scene/frontTexture.ts
 
 - **Action:** bygg domen `docs/beslut-fable-2026-12-07-horn-spis-och-foto-till-platsbygge.md` § 1–2 (väntar på Carls ja).
 - **Goal:** Carl släpper eller drar en öppen spis mot ett hörn och den sätter sig där som hörnspis, med tegel framför.
