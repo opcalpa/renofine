@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { checkRateLimit, rateLimitedBody } from '../_shared/rateLimit.ts';
 import { verifiedCaller } from '../_shared/auth.ts';
-import { parseListing, publicHttpsUrl, robotsAllows } from '../_shared/listing.ts';
+import { parseListing, privateAddress, publicHttpsUrl, robotsAllows } from '../_shared/listing.ts';
 
 /**
  * Lägg in, "klistra in länken till annonsen" (BACKLOG listing-link-to-plan-2026-12-11). Two questions:
@@ -37,9 +37,17 @@ function getCorsHeaders(req: Request) {
   };
 }
 
+/** Every address the name resolves to is public; a name that resolves to nothing is refused too. Checked at every hop. */
+async function resolvesPublic(host: string): Promise<boolean> {
+  const look = (type: 'A' | 'AAAA') => Deno.resolveDns(host, type).catch(() => [] as string[]);
+  const ips = [...(await look('A')), ...(await look('AAAA'))];
+  return ips.length > 0 && !ips.some(privateAddress);
+}
+
 async function fetchPublic(url: URL, accept: string): Promise<Response | null> {
   let current = url;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (!(await resolvesPublic(current.hostname))) return null;
     const res = await fetch(current, {
       headers: { 'User-Agent': USER_AGENT, Accept: accept, 'Accept-Language': 'sv,en;q=0.8' },
       redirect: 'manual',

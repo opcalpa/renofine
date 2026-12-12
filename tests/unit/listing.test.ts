@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { linkIn, listingFacts, parseListing, publicHttpsUrl, robotsAllows, sizeOf } from '../../supabase/functions/_shared/listing';
+import { linkIn, listingFacts, parseListing, publicHttpsUrl, robotsAllows, sizeOf, privateAddress } from '../../supabase/functions/_shared/listing';
 import { looksLikePlan, pictureTone } from '../../src/components/floormap/import/planPicture';
 
 const PAGE = 'https://maklare.example.se/bostad/storgatan-5';
@@ -91,4 +91,11 @@ test('a drawing is a few flat tones, a photo is hundreds of shades', () => {
   const seeThrough = new Uint8ClampedArray(4000).fill(0);
   for (let i = 0; i < 60; i++) seeThrough.set([0, 0, 0, 255], i * 4);
   assert.equal(looksLikePlan(pictureTone(seeThrough)), true, 'a see-through PNG with black lines');
+});
+
+test('a name that resolves into a private network is no public page', () => {
+  for (const ip of ['10.0.0.5', '127.0.0.1', '169.254.169.254', '172.16.3.4', '192.168.1.1', '100.64.0.1', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:10.0.0.1']) {
+    assert.equal(privateAddress(ip), true, ip);
+  }
+  for (const ip of ['151.101.1.1', '8.8.8.8', '172.32.0.1', '2a04:4e42::1']) assert.equal(privateAddress(ip), false, ip);
 });

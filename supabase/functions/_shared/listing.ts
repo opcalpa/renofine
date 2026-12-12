@@ -38,6 +38,21 @@ export function publicHttpsUrl(raw: unknown, base?: string): URL | null {
   return u;
 }
 
+/**
+ * An address no public page lives on: loopback, private, link-local (cloud metadata), carrier NAT, multicast and the
+ * like, IPv4 or IPv6. A name that resolves to one is refused (kodgranskning 13 dec: 10-0-0-5.nip.io passed the name check).
+ */
+export function privateAddress(ip: string): boolean {
+  const v4 = ip.match(/^(?:::ffff:)?(\d+)\.(\d+)\.(\d+)\.(\d+)$/i);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19));
+  }
+  const h = ip.toLowerCase();
+  return h === '::' || h === '::1' || /^f[cd]/.test(h) || /^fe[89ab]/.test(h) || /^ff/.test(h) || h.startsWith('64:ff9b:') || h.startsWith('2001:db8');
+}
+
 /** What reads as a web address in pasted text: the first https link, also without the scheme. */
 export function linkIn(text: string): string | null {
   const m = text.trim().match(/^(?:https?:\/\/)?(?:[\p{L}\d-]+\.)+\p{L}{2,}(?:\/\S*)?$/u);
