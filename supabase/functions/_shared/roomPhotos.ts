@@ -29,7 +29,12 @@ export const KEEP = ['twin', 'ask', 'clutter'] as const;
 
 type Certainty = (typeof CERTAINTY)[number];
 export interface PhotoColor { hex: string; name: string; certainty: Certainty }
-export interface RoomPhotoItem { label: string; libraryId: (typeof ROOM_PHOTO_LIBRARY)[number] | 'none'; count: number; keep: (typeof KEEP)[number] }
+/**
+ * `standsIn`: "here" for a thing in the room the photo is taken in, else the plan room it is seen in through a door
+ * or an opening (beslut 12 dec importens steg (B): the hall got the bedroom's bed, armchair and sofa from three hall
+ * photos, 6 of 119 library things in Gotlandsgatan's 34). Optional: answers recorded before it lack it.
+ */
+export interface RoomPhotoItem { label: string; libraryId: (typeof ROOM_PHOTO_LIBRARY)[number] | 'none'; count: number; keep: (typeof KEEP)[number]; standsIn?: string }
 export interface RoomPhotoAnswer {
   room: { planRoom: string; alternatives: string[]; use: string; why: string };
   floor: { material: (typeof FLOOR_MATERIALS)[number]; pattern: (typeof FLOOR_PATTERNS)[number]; color: PhotoColor; certainty: Certainty };
@@ -92,8 +97,9 @@ const SCHEMA_LOOSE = {
           libraryId: { enum: [...ROOM_PHOTO_LIBRARY, 'none'], description: 'The planner library object it is, or "none" when the library has no such thing' },
           count: { type: 'integer' },
           keep: { enum: KEEP, description: 'twin = belongs in a digital twin of the home (furniture, fixtures, built-ins, rugs, curtains); clutter = loose stuff that moves (boxes, clothes, toys, bags, dishes, laundry); ask = could be either (art, plants, instruments, table lamps)' },
+          standsIn: { type: 'string', description: '"here" when the thing stands in the room the photo is taken in; the plan room it stands in (exact name) when it is only seen through a door or an opening into another room; "okänt" when that room is not on the plan' },
         },
-        required: ['label', 'libraryId', 'count', 'keep'],
+        required: ['label', 'libraryId', 'count', 'keep', 'standsIn'],
       },
     },
     connections: {
@@ -139,7 +145,7 @@ For ONE photo, say which plan room it is taken in and describe what the planner 
 - Match the room by what it holds and its size, not by its name: plan names are often just "Rum 2".
 - A floor already set in the plan may be wrong or a placeholder: never let it alone decide the room. When two or three rooms fit the photo equally, name the likeliest and list the others in alternatives.
 - Colours: give the colour the surface really has, correcting for warm lamps, daylight and shadow. A photo cannot tell white from a subtle off-white or two close tones apart: then set certainty "guess" and ask.
-- Things: use the library id when the library has that thing; "none" when it does not (a TV on the wall, a rug, a curtain). Mark loose stuff as clutter: a twin holds what stays when you move the boxes out.
+- Things: say where each stands: "here", or the plan room it is seen in through a door or an opening; never put a thing in the room the photo is taken in only because it shows. Use the library id when the library has that thing; "none" when it does not (a TV on the wall, a rug, a curtain). Mark loose stuff as clutter: a twin holds what stays when you move the boxes out.
 - Openings: list every door, open passage, interior glass partition and balcony door the photo shows, and which room it leads to, so the owner can walk through the whole home in the planner.
 - Never guess measurements. Ask, in Swedish, only what changes the drawing.`;
 }

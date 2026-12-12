@@ -25,7 +25,7 @@ import { useFloorMapStore } from '../store';
 import { usePhotoLook, usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
-import { corrections, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
+import { corrections, itemsSeenIn, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
 import { furnishFromPhotos } from './furnishRoom';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
@@ -131,6 +131,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   };
 
   const [queue, setQueue] = useState<PhotoGroup[]>([]);
+  const allRead = useRef<RoomPhotoAnswer[]>([]);
   const [doneRooms, setDoneRooms] = useState<string[]>([]);
   // The last reading gave nothing: the button says Försök igen, and the photos stay.
   const [readFailed, setReadFailed] = useState(false);
@@ -152,7 +153,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     // Dropped on a room or opened from its panel, the room is known: the photos' guess is not asked.
     const roomName0 = presetRoom ?? group.room ?? seen.planRoom;
     const room = rooms.find((r) => r.name?.trim() === roomName0);
-    const proposed = proposeRoom(read, room ? drawnCounts(room) : {}, names);
+    const proposed = proposeRoom(read, room ? drawnCounts(room) : {}, names, roomName0 ? itemsSeenIn(allRead.current, roomName0) : []);
     const p = disagrees
       ? { ...proposed, planRoom: presetRoom!, questions: [{ id: 'room', kind: 'room' as const, options: [presetRoom!, seen.planRoom!].map((r) => ({ label: r, value: r })) }, ...proposed.questions.filter((q) => q.kind !== 'room')] }
       : presetRoom
@@ -202,6 +203,8 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     }
     setReadFailed(false);
     if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
+    // Every photo read in one go: a room gets the things the others see standing in it (itemsSeenIn).
+    allRead.current = pairs.map((p) => p.answer);
     const byRoom = groupByRoom(pairs, rooms.map((r) => r.name!.trim()));
     markIgnored.current = !!roomSoft && byRoom.filter((g) => g.room).length > 1;
     const presetRoom = presetFor();
@@ -232,7 +235,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     if (!proposal) return;
     setRoomWhy('chosen');
     const room = roomShape(name);
-    const p = proposeRoom(answers, room ? drawnCounts(room) : {}, planRooms.map((r) => r.name!.trim()));
+    const p = proposeRoom(answers, room ? drawnCounts(room) : {}, planRooms.map((r) => r.name!.trim()), itemsSeenIn(allRead.current, name));
     setProposal(p);
     setSheet(null);
     startRows(p, name);

@@ -181,7 +181,25 @@ function whiteQuestion(rowId: string, hex: string | null, guess: boolean, photo 
  * One room's answers → rows and questions.
  * `drawn` counts the library objects the plan already has in that room, by library id.
  */
-export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, number>, planRooms: string[]): RoomProposal {
+type PhotoItem = RoomPhotoAnswer['items'][number];
+
+/**
+ * A thing stands in the room its photo is taken in unless the reading says it is seen through a door or an opening
+ * into another (beslut 12 dec importens steg (B): three hall photos gave the hall the bedroom's bed, an armchair and
+ * the living room's sofa). Answers read before the field have none: they stay where they are.
+ */
+export function standsHere(item: PhotoItem, photoRoom: string | undefined): boolean {
+  const at = item.standsIn?.trim();
+  return !at || /^(here|här)$/iu.test(at) || at === photoRoom;
+}
+
+/** The things other rooms' photos see standing in `room`, through its door or an opening. */
+export function itemsSeenIn(answers: RoomPhotoAnswer[], room: string): PhotoItem[] {
+  return answers.filter((a) => a.room?.planRoom !== room).flatMap((a) => (a.items ?? []).filter((i) => i.standsIn?.trim() === room));
+}
+
+/** `seen`: things other rooms' photos show standing in this room (`itemsSeenIn`). */
+export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, number>, planRooms: string[], seen: PhotoItem[] = []): RoomProposal {
   const rows: PhotoRow[] = [];
   const questions: PhotoQuestion[] = [];
 
@@ -255,7 +273,8 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
   // Things: one row per library object. A thing in several photos is one thing: the count is the most
   // any one photo shows, never the sum. Loose stuff and what the library lacks stay out.
   const byId = new Map<string, { count: number; twin: boolean }>();
-  for (const item of answers.flatMap((a) => a.items ?? [])) {
+  const here = answers.flatMap((a) => (a.items ?? []).filter((i) => standsHere(i, a.room?.planRoom)));
+  for (const item of [...here, ...seen]) {
     if (item.libraryId === 'none' || item.keep === 'clutter') continue;
     const libraryId = libraryIdOf(item.libraryId);
     const e = byId.get(libraryId) ?? { count: 0, twin: false };
