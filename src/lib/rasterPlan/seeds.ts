@@ -26,7 +26,7 @@ import { removeFloorGrid } from './floorGrid.ts';
 import { dropThinInk, fillHollowWalls, squareFilter } from './hollowWalls.ts';
 import { roomTypeFromName, type RoomType } from '../../components/floormap/utils/roomType.ts';
 import { closeWindowGaps, lineMarks, type WindowGap } from './windowGaps.ts';
-import { closeSwingDoors, doorsInWalls, doorways, leakedDoors, roomsBeside, stillParts, type WallGap } from './doorGaps.ts';
+import { closeSwingDoors, doorsInWalls, doorways, leakedDoors, meetAtWallEnds, roomsBeside, stillParts, type WallGap } from './doorGaps.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
@@ -530,6 +530,10 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
       if (at !== undefined) splitAtNecks(label, dist, W, H, k + 1, at, Math.min(options.split.neckPx, 0.8 * cap), options.split.minPiecePx, minKeepPx, names);
     }
   }
+  // Two rooms that met on open floor past an opening meet in the wall's line instead (doorGaps.ts).
+  const grewFrom = new Map<number, number>();
+  for (const [i, l] of starts) if (l > 0) grewFrom.set(l, moved.get(l) ?? i);
+  const metIn = meetAtWallEnds(label, ink, W, H, grewFrom);
   findUnnamedRooms(label, wall, dist, W, H, (options.minRoomShare ?? 0.005) * N, names);
   liftNamesOffFurniture(label, wall, W, H, names);
   // Two names in one open floor (Matplats and Vardagsrum, Treor) are one room, as the architect
@@ -606,7 +610,9 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     const floor = new Int32Array(N);
     for (let i = 0; i < N; i++) floor[i] = kept[i] ? kept[i] : label[i] === OUTSIDE ? OUTSIDE : 0;
     // Squared to the walls only: a counter's front in line with a wall is no edge of the kitchen.
-    straighten(thinDropped ? inkImage(ink, W, H) : img, rooms, floor, ink, W, H, thinDropped ? 128 : thr);
+    // The wall's line in each opening two rooms meet in is a cut too, though its wall ends are too short to be long lines.
+    const wallLines = { xs: metIn.filter((g) => g.x1 === g.x2).map((g) => g.x1), ys: metIn.filter((g) => g.y1 === g.y2).map((g) => g.y1) };
+    straighten(thinDropped ? inkImage(ink, W, H) : img, rooms, floor, ink, W, H, thinDropped ? 128 : thr, wallLines);
   }
   return { width: W, height: H, rooms, doors, passages, labels, windows, shut };
 }
@@ -616,13 +622,13 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
  * lost or gained too much against the grown floor is a cut gone wrong — the
  * room keeps its grown outline then.
  */
-function straighten(img: RasterImage, rooms: SeededRoom[], floor: Int32Array, ink: Uint8Array, W: number, H: number, thr: number) {
+function straighten(img: RasterImage, rooms: SeededRoom[], floor: Int32Array, ink: Uint8Array, W: number, H: number, thr: number, wallLines: { xs: number[]; ys: number[] }) {
   const S = Math.max(W, H);
   const { segments } = extractRasterLines(img, { threshold: thr, minLen: Math.round(0.05 * S), dashes: false, diagonals: false });
   const { outlines, claimedBy } = squareRoomsToLines(floor, ink, W, H, rooms.length, segments, {
     merge: Math.max(2, Math.round(0.006 * S)),
     thin: Math.max(3, Math.round(0.012 * S)),
-  });
+  }, undefined, wallLines);
   // A squared room that took a large share of a neighbour's floor (a pantry
   // drawn as a few strokes inside the nook's cells) is a cut gone wrong too.
   const N = W * H, R = rooms.length;

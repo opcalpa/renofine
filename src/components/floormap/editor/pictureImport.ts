@@ -15,6 +15,7 @@ import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, ty
 import { readNamesOnPicture, readOpeningsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
 import { seedsWithoutNames } from '@/lib/rasterPlan/namelessSeeds';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
+import { entranceAmongWindows } from '@/lib/rasterPlan/entrance';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
@@ -304,6 +305,15 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     if (glass.length) windows = glass;
     // Its doors when it sees at least three (held-out 20 okt: ±1 on 7 of 12 against 2; Killinge, where it sees 1/2/0, keeps the geometry's).
     ({ doors, passages } = chooseDoors(asked.doors.length, snapOpenings(asked.doors, walls, k, 'door'), split.doors, geometryPassages, split.doorways));
+  }
+  // Every home has a way in (entrance.ts): with none found, the hall's one door-wide window is the front door. The
+  // wall still runs on across it (`shut`), and the door is set in it.
+  const entrance = entranceAmongWindows(windows, [...doors, ...passages], rooms);
+  if (entrance >= 0) {
+    const door = windows[entrance];
+    windows = windows.filter((_, i) => i !== entrance);
+    shut.push(door);
+    doors = [...doors, door];
   }
   // A nameless area no door, passage or window of its own leads into is no room (beslut C 20 okt: ho04's yard
   // inside the sheet's frame; ho12's stair well has only its windows).

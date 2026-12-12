@@ -14,13 +14,16 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, import, pelare-smart]
 created: 2026-12-11
 updated: 2026-12-11
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-12 10:40
 ---
 ## Bildimporten: ett fönster i en nisch blir också en ytterdörr i väggen innanför
+Rör: lib/vectorPlan/planWalls.ts, lib/rasterPlan/*, editor/pictureImport.ts, tests/unit
 Påstående: när rummet läses in i fönsternischen (ytterväggen är tunnare vid fönstret) får rummets sida innanför
 nischen en egen vägg med en glugg, och gluggen blir ytterdörr. Sett 11 dec på Gotlandsgatan 71 (köket): fönstret ligger
 rätt i ytterväggen (945 mm, vägg x = 16 025 mm), och 21 cm innanför ligger en dörr på 1 134 mm i en parallell vägg.
@@ -46,8 +49,23 @@ Sett i en ny körning (`RF_LISTING_OPENINGS=1`, utskriften ligger nu före facit
   ligger i ett rum av typen hall eller kapprum är entrén, också när AI:n kallar den fönster. Båda mäts på de 16 bilderna
   före och efter. Facit bör få öppningar per sort (1 entré, 4 fönster).
 
-### Läge 2026-12-11
-pröva antagandet om closeLineGaps, bygg de två lagarna, mät på 16 bilder
+### Läge 2026-12-12 (8e4faf, omdömesmodellen): lagat, väntar på Carls prov
+- **Antagandet om `closeLineGaps` föll.** Roten låg ett steg tidigare, där rummen rätas mot ritningens långa linjer
+  (`cells.ts`): en ruta som nästan helt var fylld vägg gavs till rummet, för att en rad golvpixlar låg längs väggens
+  sida, eller som "ficka bakom en möbel". Rummet gick då in i väggen (hacket nertill i vardagsrummet, köket ut i
+  ytterväggen), fick en egen vägg innanför ytterväggen, och gluggen i den blev dörr.
+- **Tre lagar, alla bilder, inget `if` för Gotlandsgatan:** (1) en ruta som mest är fylld vägg är ingen rumsyta och
+  ingen ficka; (2) två rum som möts på öppet golv förbi en öppning mellan två väggändar möts i väggens linje
+  (`meetAtWallEnds`), och linjen blir ett snitt där ingen lång linje redan skär; (3) ett hem utan väg ut får hallens
+  enda dörrbreda fönster som ytterdörr (`entrance.ts`; två kandidater eller en funnen väg ut: orört).
+- **Mätt på 17 bilder** (16 + Gotlandsgatan, nytt mått `WALLIN` i evalet): fylld vägg innanför rummen 18,9 → 8,5 m²,
+  10 bilder bättre, 0 sämre. Dörrar 73 → 72 av 88: de två som försvann var just nischfelet (ho12: dörr 11 px innanför
+  ett fönster; ho11: passage i ytterväggen bredvid ett fönster). ho06 tappar ett "fönster" som låg i innerväggen
+  mellan kök och vardagsrum (räknas som minus mot facits antal). Entrélagen rör bara Gotlandsgatan.
+- **I appen** (`RF_LISTING_DIR=<Gotlandsgatan>`): facit grönt för första gången (kapprum 4,1 m², golv 62,1 m²),
+  entrén är dörr med slag, tre fönster i ytterväggen, väggstump och öppning mellan kök och vardagsrum, inget hack.
+- **Kvar, egna saker:** inredningen vacklar fortfarande med skalan (garderob, toalett, tvättställ byter vid ±6 %,
+  beslut 11 dec § 4); "SK" läses två gånger i köket; blind granskning och /code-review före push.
 
 
 ---

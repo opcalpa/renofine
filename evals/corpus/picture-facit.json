@@ -329,6 +329,26 @@
       12.8
     ],
     "doorwaysNote": "7 öppningar räknade i bilden 26 okt (var 5): ytterdörren, sovrum 1, sovrum 2 mot vardagsrummet och mot köksgången, badet, gången in i köket, vardagsrum/entré. Balkongdörren räknas som fönster.",
-  "note": "Gången från entrén ner till köket har ingen dörr mot entrén: den hör till Entré (Entré/Sovrum 1 ≈ 0,82 med gången, 0,57 utan). Matplats och vardagsrum är en öppen yta. Köket räknas från gångens dörr (y 526) ner till ytterväggen, med båda bänkarna: ≈ 64 000 px² mot sovrum 1:s ≈ 93 000."
+    "note": "Gången från entrén ner till köket har ingen dörr mot entrén: den hör till Entré (Entré/Sovrum 1 ≈ 0,82 med gången, 0,57 utan). Matplats och vardagsrum är en öppen yta. Köket räknas från gångens dörr (y 526) ner till ytterväggen, med båda bänkarna: ≈ 64 000 px² mot sovrum 1:s ≈ 93 000."
+  },
+  "gotlandsgatan71 64 m2.png": {
+    "rooms": [
+      "KAPPRUM",
+      "KÖK",
+      "HALL",
+      "SOVRUM",
+      "VARDAGSRUM",
+      "BADRUM"
+    ],
+    "doors": 0,
+    "doorways": 8,
+    "windows": 3,
+    "stairs": false,
+    "chimney": false,
+    "totalM2": 64,
+    "maxWallInM2": 0.6,
+    "entrance": true,
+    "style": "svartvit, fyllda väggar, öppningar utan dörrblad, entrén ritad som en glugg med en linje i var väggsida",
+    "source": "Traditions annons, planbilden nedskalad till 1 400 px som appen läser den; modellens svar inspelade 11 dec (annonser-seeds.json, openings-asked.json). Facit handläst 12 dec: 8 öppningar (entrén, kapprum mot hall, kök och vardagsrum, hall mot vardagsrum, sovrum och badrum, kök mot vardagsrum), 3 fönster."
   }
 }

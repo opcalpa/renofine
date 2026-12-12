@@ -44,10 +44,10 @@ export interface DoorLine {
  * Door-wide gaps in thick walls: a run of no ink between two ends of wall of the same thickness,
  * one of which carries on along the wall (the other may be a cross wall's face).
  */
-export function wallGaps(ink: Uint8Array, W: number, H: number): WallGap[] {
+export function wallGaps(ink: Uint8Array, W: number, H: number, widest?: { thicknesses: number; share: number }): WallGap[] {
   const S = Math.max(W, H);
   const thick = Math.max(3, Math.round(WALL_SHARE * S));
-  const maxGap = Math.round(MAX_GAP_SHARE * S);
+  const maxGap = Math.round((widest?.share ?? MAX_GAP_SHARE) * S);
   const maxWall = Math.round(MAX_WALL_SHARE * S);
   const runX = runs(ink, W, H, true), runY = runs(ink, W, H, false);
   const out: WallGap[] = [];
@@ -76,7 +76,7 @@ export function wallGaps(ink: Uint8Array, W: number, H: number): WallGap[] {
         if (tl < thick || tr < thick || tl > maxWall || tr > maxWall) continue;
         if (Math.abs(tl - tr) > Math.max(2, 0.5 * Math.min(tl, tr))) continue;
         const t = Math.max(tl, tr);
-        if (gap < Math.max(DOOR_MIN_PX, DOOR_MIN_THICKNESSES * t) || gap > Math.min(maxGap, DOOR_MAX_THICKNESSES * t)) continue;
+        if (gap < Math.max(DOOR_MIN_PX, DOOR_MIN_THICKNESSES * t) || gap > Math.min(maxGap, (widest?.thicknesses ?? DOOR_MAX_THICKNESSES) * t)) continue;
         if (along[at(l, b)] < 2 * t && along[at(r, b)] < 2 * t) continue;
         const band = (p: number) => {
           let lo = b, hi = b;
@@ -228,4 +228,60 @@ export function leakedDoors(ink: Uint8Array, labels: Int32Array, W: number, H: n
  */
 export function doorways(ink: Uint8Array, W: number, H: number): WallGap[] {
   return wallGaps(ink, W, H).filter((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1) <= LEAK_MAX_THICKNESSES * g.thickness);
+}
+
+/** An opening between two wall ends in line is at most this share of the sheet's long side: wider is two walls of one room. */
+const OPENING_MAX_SHARE = 0.18;
+
+/**
+ * Two rooms that meet on open floor meet in the wall's line (CLAUDE.md "Köket är ett eget rum": a wall end parts it
+ * off). The growth lets them meet wherever the two fronts happened to run into each other: Gotlandsgatan's kitchen
+ * ran 25 cm out past the wall ends toward the living room, so the stubs stood inside the kitchen and became no wall
+ * (12 dec). Where a room has grown out through an opening between two wall ends and meets another room beyond it,
+ * the floor beyond the wall's line goes to that room. One room on both sides and nobody else beyond is open plan,
+ * and is left. `seedAt`: the pixel each label (seed index + 1) grew from. Returns the openings the rooms now meet in.
+ */
+export function meetAtWallEnds(label: Int32Array, ink: Uint8Array, W: number, H: number, seedAt: Map<number, number>): WallGap[] {
+  const N = W * H;
+  const met: WallGap[] = [];
+  for (const g of wallGaps(ink, W, H, { thicknesses: Infinity, share: OPENING_MAX_SHARE })) {
+    const [a, b] = besides(g, label, W, H);
+    if (a <= 0 || a !== b) continue;
+    const from = seedAt.get(a);
+    if (from === undefined || label[from] !== a) continue;
+    const [x0, y0, x1, y1] = g.box;
+    const inBox = (i: number) => { const x = i % W, y = (i / W) | 0; return x >= x0 && x <= x1 && y >= y0 && y <= y1; };
+    if (inBox(from)) continue;
+    // The room's floor on its name's side of the wall's line.
+    const near = new Uint8Array(N);
+    const stack = [from];
+    near[from] = 1;
+    while (stack.length) {
+      const i = stack.pop()!;
+      const x = i % W;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+        if (j < 0 || j >= N || near[j] || label[j] !== a || inBox(j)) continue;
+        near[j] = 1;
+        stack.push(j);
+      }
+    }
+    // What lies beyond, and the room it touches most.
+    const beyond: number[] = [];
+    const touch = new Map<number, number>();
+    for (let i = 0; i < N; i++) {
+      if (label[i] !== a || near[i] || inBox(i)) continue;
+      beyond.push(i);
+      const x = i % W;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+        if (j < 0 || j >= N) continue;
+        const l = label[j];
+        if (l > 0 && l !== a) touch.set(l, (touch.get(l) ?? 0) + 1);
+      }
+    }
+    const to = [...touch.entries()].sort((p, q) => q[1] - p[1])[0]?.[0];
+    if (!beyond.length || to === undefined) continue;
+    for (const i of beyond) label[i] = to;
+    met.push(g);
+  }
+  return met;
 }

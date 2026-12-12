@@ -37,6 +37,7 @@ import { solidFixtures } from '../src/lib/vectorPlan/fixtureShapes.ts';
 import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways } from '../src/lib/rasterPlan/snapOpenings.ts';
 import { drawnLines, pictureFixtures, roomSizes } from '../src/lib/rasterPlan/pictureFixtures.ts';
+import { entranceAmongWindows } from '../src/lib/rasterPlan/entrance.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -270,6 +271,19 @@ for (const file of files) {
     picture.rooms = picture.rooms.filter((_, i) => kept[i]);
     ({ walls, openings } = planOf());
   }
+  // Every home has a way in (entrance.ts, as the app): with none found, the hall's door-wide window is the front door.
+  {
+    const e = entranceAmongWindows(glass, [...doorLines, ...passageLines], picture.rooms.map((r) => ({ name: r.unnamed ? undefined : r.name, points: r.points, ...(isBalcony(r) ? { kind: 'balcony' } : {}) })));
+    const out = [...doorLines, ...passageLines].length;
+    console.log(`ENTRANCE|${base}|${e >= 0 ? `fönster → dörr vid ${Math.round((glass[e].x1 + glass[e].x2) / 2 / k)},${Math.round((glass[e].y1 + glass[e].y2) / 2 / k)}` : 'orörd'}|${out}`);
+    if (e >= 0) {
+      const door = glass[e];
+      glass = glass.filter((_, i) => i !== e);
+      shutGlass.push(door);
+      doorLines = [...doorLines, door];
+      ({ walls, openings } = planOf());
+    }
+  }
   const ms = Math.round(performance.now() - t0);
   const total = picture.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);
 
@@ -295,6 +309,34 @@ for (const file of files) {
     const widths = (picture.plan.shut ?? []).map((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1) * k).filter((w) => w > 400).sort((a, b) => a - b);
     const thick = (picture.plan.shut ?? []).map((g) => g.thickness * k).sort((a, b) => a - b);
     console.log(`DOORW|${base}|${picture.scale.source}|${k.toFixed(2)}|${widths.map(Math.round).join(',')}|tjocklek ${thick.map(Math.round).join(',')}`);
+  }
+  // WALLIN: solid wall (ink at least 5 px thick, so no line, letter or door leaf) lying inside a room's outline, as a
+  // share of all the rooms' floor. A room goes to its walls' inner faces: this is 0 on a plan read right (12 dec).
+  {
+    const gray = toGray(img), thr = otsu(gray), W = img.width, H = img.height;
+    const solid = new Uint8Array(W * H);
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+      let all = 1;
+      for (let dy = -2; dy <= 2 && all; dy++) for (let dx = -2; dx <= 2; dx++) if (gray[(y + dy) * W + x + dx] >= thr) { all = 0; break; }
+      solid[y * W + x] = all;
+    }
+    const inPoly = (x, y, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+    let wallIn = 0, floorPx = 0;
+    const worst = [];
+    for (const r of picture.plan.rooms) {
+      const xs = r.points.map((p) => p.x), ys = r.points.map((p) => p.y);
+      let mine = 0;
+      for (let y = Math.max(2, Math.floor(Math.min(...ys))); y < Math.min(H - 2, Math.max(...ys)); y++) for (let x = Math.max(2, Math.floor(Math.min(...xs))); x < Math.min(W - 2, Math.max(...xs)); x++) {
+        if (solid[y * W + x] && inPoly(x + 0.5, y + 0.5, r.points)) mine++;
+      }
+      wallIn += mine; floorPx += r.areaPx;
+      if (mine * k * k / 1e6 >= 0.1) worst.push(`${r.unnamed ? '?' : r.name} ${(mine * k * k / 1e6).toFixed(2)}`);
+    }
+    console.log(`WALLIN|${base}|${(wallIn * k * k / 1e6).toFixed(2)}|${floorPx ? ((100 * wallIn) / floorPx).toFixed(1) : 0}|${worst.join(', ')}`);
+    const limit = facit[base]?.maxWallInM2;
+    if (limit !== undefined) console.log(`  vägg i rummen: ${(wallIn * k * k / 1e6).toFixed(2)} m² ${wallIn * k * k / 1e6 <= limit ? '✅' : '❌'} (högst ${limit})`);
+    if (facit[base]?.entrance) console.log(`  entré: ${openings.some((o) => o.kind === 'door') ? '✅' : '❌'} en dörr finns`);
+    console.log(`ROOMS|${base}|${picture.rooms.map((r) => `${r.unnamed ? '?' : r.name}=${r.m2.toFixed(1)}`).join(';')}`);
   }
   const kinds = {};
   for (const o of openings) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
@@ -408,6 +450,17 @@ for (const file of files) {
     console.log(`SHAPE|${base}|${okCount}|${ofCount}|${tiny}|${inkless.length}`);
   }
 
+  // --labels: the grown floor per room as a picture (which pixel went to which room, before the squaring).
+  if (args.includes('--labels')) {
+    const { encode } = await import('fast-png');
+    const L = picture.plan.labels, n = img.width * img.height, rgb = new Uint8Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const l = L[i], h = (l * 137.5) % 360;
+      const c = l > 0 ? [128 + 127 * Math.cos((h * Math.PI) / 180), 128 + 127 * Math.cos(((h - 120) * Math.PI) / 180), 128 + 127 * Math.cos(((h - 240) * Math.PI) / 180)] : l < 0 ? [235, 235, 235] : [0, 0, 0];
+      rgb.set(c, i * 3);
+    }
+    fs.writeFileSync(path.join(outDir, base.replace(/\.(pdf|png|jpe?g)$/i, '') + '.labels.png'), encode({ width: img.width, height: img.height, data: rgb, channels: 3 }));
+  }
   // Overlay for the eye.
   const hue = (i) => `hsl(${(i * 137.5) % 360} 65% 55%)`;
   const W = img.width, H = img.height;

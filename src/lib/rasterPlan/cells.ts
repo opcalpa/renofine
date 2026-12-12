@@ -64,11 +64,16 @@ export function squareRoomsToLines(
   segments: Segment[],
   opts: CellOptions,
   /** Cuts added where a cell straddles the outside (see `outsideCuts`); set by the second pass. */
-  extra?: { xs: number[]; ys: number[] }
+  extra?: { xs: number[]; ys: number[] },
+  /** Lines too short to be read as long lines that still part two rooms: the wall's line in an opening between two wall ends. */
+  also: { xs: number[]; ys: number[] } = { xs: [], ys: [] },
 ): SquaredRooms {
-  const withExtra = (base: number[], more: number[] = []) => [...new Set([...base, ...more])].sort((a, b) => a - b);
-  const xs = withExtra(cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) < Math.abs(s.y2 - s.y1)).map((s) => (s.x1 + s.x2) / 2), W, opts.merge), extra?.xs);
-  const ys = withExtra(cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) >= Math.abs(s.y2 - s.y1)).map((s) => (s.y1 + s.y2) / 2), H, opts.merge), extra?.ys);
+  // A wall's line is a cut of its own only where no long line already cuts within a wall's thickness of it: beside
+  // one, the long line is the wall's face and stays where it is (Treor's door lost its wall when the two were averaged).
+  const withExtra = (base: number[], more: number[] = [], lines: number[] = []) =>
+    [...new Set([...base, ...more, ...lines.map(Math.round).filter((v) => base.every((b) => Math.abs(b - v) >= opts.thin))])].sort((a, b) => a - b);
+  const xs = withExtra(cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) < Math.abs(s.y2 - s.y1)).map((s) => (s.x1 + s.x2) / 2), W, opts.merge), extra?.xs, also.xs);
+  const ys = withExtra(cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) >= Math.abs(s.y2 - s.y1)).map((s) => (s.y1 + s.y2) / 2), H, opts.merge), extra?.ys, also.ys);
   const gw = xs.length - 1, gh = ys.length - 1, G = gw * gh;
   const colOf = new Int32Array(W), rowOf = new Int32Array(H);
   for (let c = 0; c < gw; c++) for (let x = xs[c]; x < xs[c + 1]; x++) colOf[x] = c;
@@ -92,10 +97,11 @@ export function squareRoomsToLines(
   }
   if (!extra) {
     const more = outsideCuts(count, outBox, ink, W, xs, ys, K, OUT, INK, roomCount, opts.merge);
-    if (more.xs.length || more.ys.length) return squareRoomsToLines(labels, ink, W, H, roomCount, segments, opts, more);
+    if (more.xs.length || more.ys.length) return squareRoomsToLines(labels, ink, W, H, roomCount, segments, opts, more, also);
   }
 
   const owner = new Int32Array(G); // 0 none, else room index + 1
+  const solid = new Uint8Array(G);
   const thinCell = (c: number) => xs[(c % gw) + 1] - xs[c % gw] < opts.thin || ys[((c / gw) | 0) + 1] - ys[(c / gw) | 0] < opts.thin;
   for (let c = 0; c < G; c++) {
     const base = c * K;
@@ -103,6 +109,9 @@ export function squareRoomsToLines(
     for (let k = 0; k < K; k++) area += count[base + k];
     let best = 0, bestN = 0;
     for (let r = 1; r <= roomCount; r++) if (count[base + r] > bestN) { bestN = count[base + r]; best = r; }
+    // A cell that is mostly ink is a wall's body, whatever floor touches its edge: a room ends at its walls' inner
+    // faces (Gotlandsgatan 12 dec: a row of floor pixels along a filled wall gave the room the wall).
+    if (count[base + INK] * 2 > area) { solid[c] = 1; continue; }
     if (best && bestN * 2 >= area - count[base + INK]) owner[c] = best;
   }
 
@@ -111,7 +120,8 @@ export function squareRoomsToLines(
   // neighbours are one room. One pass: chains of pockets are a closet, not floor.
   const pockets: [number, number][] = [];
   for (let c = 0; c < G; c++) {
-    if (owner[c] || thinCell(c)) continue;
+    // A filled wall is no pocket of floor behind furniture, however wide it is drawn.
+    if (owner[c] || thinCell(c) || solid[c]) continue;
     const base = c * K;
     if (count[base + OUT]) continue;
     let rooms = 0;
