@@ -8,6 +8,7 @@ import { execute } from '../../editor/core/commands';
 import { useFloorMapStore } from '../../store';
 import { getObjectDef, liesOnFloor } from '../../editor/objects/objectModel';
 import { isSizedObject } from '../../editor/objects/objectSize';
+import { isStraightFireplace } from '../../editor/objects/hearth';
 import { shownObjectName } from '../../editor/objects/objectName';
 import { DEFAULT_WALL_HEIGHT_MM } from '../utils/sceneModel';
 import type { SceneObject } from '../utils/sceneObjects';
@@ -37,17 +38,18 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
   const liftless = useMemo(() => new Set(shapes.filter((s) => selectedIds.includes(s.id) && liesOnFloor(s)).map((s) => s.id)), [shapes, selectedIds]);
   const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
   const singleName = shownObjectName(singleShape?.name, singleDef, t);
+  const fireplace = !!singleShape && isStraightFireplace(singleShape);
   const gripWords = useMemo(
     () => ({
       width: t('floormap.3dGrip.width', 'Bredd'),
-      depth: t('floormap.3dGrip.depth', 'Djup'),
+      depth: fireplace ? t('fireplace.out', 'Går ut i rummet') : t('floormap.3dGrip.depth', 'Djup'),
       height: t('floormap.3dGrip.height', 'Höjd'),
       aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
       lift: t('floormap.3dGrip.lift', 'Dra för att lyfta eller sänka. Landar på det som står under. ⌥ + dra = en kopia rakt upp eller ner.'),
       turn: t('floormap.3dGrip.turn', 'Dra runt för att vrida. Fäster vid var 45°, Shift = steg om 15°.'),
       typeSize: t('floormap.3dGrip.typeSize', 'Klicka för att skriva in exakta mått'),
     }),
-    [t]
+    [t, fireplace]
   );
 
   return (

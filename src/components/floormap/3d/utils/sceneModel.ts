@@ -14,6 +14,9 @@ import { trimSides } from '../../editor/geometry/openingTrim';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
 import { washRoomColor } from '../../editor/render/roomTone';
 import type { WallBend } from './wallBends';
+import type { SceneObject } from './sceneObjects';
+import { fireplaceForm } from './fireplaceForm';
+import { parseFireplaceLook } from '../../objectLibrary/grammar/buildingRules';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
 export const DEFAULT_WALL_THICKNESS_MM = 150;
@@ -346,6 +349,35 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
     });
   }
   return result;
+}
+
+/**
+ * The holes open fireplaces make in the walls behind them (dom 12 dec § 1.3), as niches on those walls: from the
+ * firebox's sill to its top, as deep as it goes into the wall. Derived each time, never stored, so the hole follows
+ * the fireplace and is gone with it. `walls` are the scene's (mm).
+ */
+export function fireplaceNiches(objects: SceneObject[], walls: FloorMapShape[]): ResolvedOpening[] {
+  const out: ResolvedOpening[] = [];
+  for (const o of objects) {
+    const r = o.recess;
+    if (!r || r.intoWallMM < 1) continue;
+    const wall = walls.find((w) => w.id === r.wallId);
+    const f = wall ? frameOf(wall) : null;
+    if (!f) continue;
+    const form = fireplaceForm(false, o.width, o.depth, o.height, o.grammarCtx?.fireplace ?? parseFireplaceLook(undefined), r.wallBehindMM);
+    out.push({
+      id: `recess:${o.id}`,
+      kind: 'niche',
+      wallId: r.wallId,
+      start: at(f, r.fromMM),
+      end: at(f, r.toMM),
+      bottom: o.bottom + form.openBottom,
+      top: Math.min(o.bottom + form.openTop, f.height),
+      thickness: f.thickness,
+      niche: { depthMM: Math.min(r.intoWallMM, f.thickness - 1), side: r.side },
+    });
+  }
+  return out;
 }
 
 function wallColorFallback(wall: FloorMapShape): string {

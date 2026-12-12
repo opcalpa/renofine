@@ -84,6 +84,8 @@ export interface GrammarContext {
   hearth?: Hearth;
   /** An open fireplace's surface and shelf (`metadata.fireplace`), defaults filled in. */
   fireplace?: FireplaceLook;
+  /** An open fireplace's back against a wall: that wall's thickness, mm, so the firebox goes into it (fireplaceRecess.ts). */
+  wallBehindMM?: number;
 }
 
 export interface Cutout {
@@ -213,7 +215,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
     default:
       if (isBathSpec(spec)) return bathPlan(spec, { w, d });
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
-      if (isBuildingSpec(spec)) return buildingPlan(withPillarForm(spec, ctx.pillarForm), { w, d }, ctx.hearth);
+      if (isBuildingSpec(spec)) return buildingPlan(withPillarForm(spec, ctx.pillarForm), { w, d }, ctx.hearth, ctx.wallBehindMM);
       if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
       return furniturePlan(spec, { w, d }, ctx.round);
   }

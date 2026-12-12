@@ -26,6 +26,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
 import { shownObjectName } from '../editor/objects/objectName';
+import { isStraightFireplace } from '../editor/objects/hearth';
 import { wallOverlaps } from '../editor/objects/objectSnap';
 import { hasDoors, plinthIsChoice } from '../objectLibrary/grammar/rules';
 import { ObjectFrontRow } from './ObjectFrontRow';
@@ -631,7 +632,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
             {/* A stair is measured along its flight, not along the object's axes (våg 4: "Djup" widened a turned stair). */}
             <MmField label={isStair ? t('objectDetails.stairWidth', 'Bredd') : t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
-            <MmField label={isStair ? t('objectDetails.stairLength', 'Längd') : t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
+            <MmField label={isStair ? t('objectDetails.stairLength', 'Längd') : isStraightFireplace(shape) ? t('fireplace.out', 'Går ut i rummet') : t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
             <MmField label={isStair ? t('objectDetails.stairStorey', 'Golv till golv') : t('objectDetails.height', 'Höjd')} value={size.height} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
             {/* A ceiling object hangs from the ceiling: no height above the floor of its own, a pendant its rod. */}
             {!onCeiling ? (

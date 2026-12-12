@@ -56,10 +56,11 @@ export function FireplaceParts({ object, tint, ink, ghost }: Props) {
   const { width: w, depth: d, height: h, spec, grammarCtx } = object;
   const corner = spec?.kind === 'fireplace' && spec.corner === true;
   const look = grammarCtx?.fireplace ?? parseFireplaceLook(undefined);
-  const key = JSON.stringify([corner, Math.round(w), Math.round(d), Math.round(h), look]);
+  const wallBehind = grammarCtx?.wallBehindMM;
+  const key = JSON.stringify([corner, Math.round(w), Math.round(d), Math.round(h), look, wallBehind]);
 
   const parts = useMemo(() => {
-    const form = fireplaceForm(corner, w, d, h, look);
+    const form = fireplaceForm(corner, w, d, h, look, wallBehind);
     // The plan's y runs into the room; the scene's +Z does too. A shape is built with y negated, then laid flat.
     const prism = (pts: Pt[], z0: number, z1: number) => {
       const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x - w / 2, -(p.y - d / 2))));
@@ -73,7 +74,7 @@ export function FireplaceParts({ object, tint, ink, ghost }: Props) {
     inkGeo.setAttribute('position', new THREE.Float32BufferAttribute(form.ink.flatMap(([a, b]) => [...scene(a), ...scene(b)]), 3));
     return {
       form,
-      body: [prism(form.outline, 0, form.openBottom), prism(form.notched, form.openBottom, form.openTop), prism(form.outline, form.openTop, form.bodyMM)],
+      body: [prism(form.outline, 0, form.openBottom), ...form.notched.map((p) => prism(p, form.openBottom, form.openTop)), prism(form.outline, form.openTop, form.bodyMM)],
       firebox: prism(form.firebox, form.openBottom, form.openTop),
       shelf: form.shelf ? prism(form.shelf, form.bodyMM, form.bodyMM + FIREPLACE_SHELF_MM) : null,
       ink: inkGeo,

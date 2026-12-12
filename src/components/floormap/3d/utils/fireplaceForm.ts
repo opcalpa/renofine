@@ -26,9 +26,12 @@ export interface FireplaceLog {
 }
 
 export interface FireplaceForm {
-  /** The breast's outline, and the same outline with the firebox cut into its front face. */
+  /**
+   * The breast's outline, and the breast round the opening: the outline with the firebox cut into its front face, or,
+   * when the firebox goes on into the wall behind, the two jambs either side of it.
+   */
   outline: Pt[];
-  notched: Pt[];
+  notched: Pt[][];
   firebox: Pt[];
   /** The breast's height under the shelf, and the opening's sill and top, mm over the floor. */
   bodyMM: number;
@@ -68,7 +71,18 @@ export function notchOutline(outline: Pt[], firebox: Pt[]): Pt[] {
   return outline;
 }
 
-export function fireplaceForm(corner: boolean, w: number, d: number, h: number, look: FireplaceLook): FireplaceForm {
+/** The two jambs either side of a firebox that runs through the breast's back (y = 0) into the wall. */
+function jambs(w: number, d: number, firebox: Pt[]): Pt[][] {
+  const [fa, fb, bb, ba] = firebox;
+  const atWall = (front: Pt, back: Pt) => front.x + ((back.x - front.x) * front.y) / (front.y - back.y || 1);
+  const xa = atWall(fa, ba), xb = atWall(fb, bb);
+  return [
+    [{ x: 0, y: 0 }, { x: xa, y: 0 }, fa, { x: 0, y: d }],
+    [{ x: xb, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, fb],
+  ].filter((p) => Math.abs(p[1].x - p[0].x) > 1 || Math.abs(p[2].x - p[3].x) > 1);
+}
+
+export function fireplaceForm(corner: boolean, w: number, d: number, h: number, look: FireplaceLook, wallBehindMM?: number): FireplaceForm {
   const dims = { w, d };
   const outline = (corner ? buildingOutline({ kind: 'fireplace', corner: true }, dims) : null) ?? [
     { x: 0, y: 0 },
@@ -76,7 +90,7 @@ export function fireplaceForm(corner: boolean, w: number, d: number, h: number, 
     { x: w, y: d },
     { x: 0, y: d },
   ];
-  const firebox = fireboxOutline(corner, dims);
+  const firebox = fireboxOutline(corner, dims, corner ? undefined : wallBehindMM);
   const shelfOn = look.shelf !== 'none' && h > FIREPLACE_SHELF_MM * 4;
   const bodyMM = shelfOn ? h - FIREPLACE_SHELF_MM : h;
   const open = fireplaceOpening(h);
@@ -132,7 +146,7 @@ export function fireplaceForm(corner: boolean, w: number, d: number, h: number, 
 
   return {
     outline,
-    notched: notchOutline(outline, firebox),
+    notched: !corner && firebox[2].y < 0.5 ? jambs(w, d, firebox) : [notchOutline(outline, firebox)],
     firebox,
     bodyMM,
     openBottom,

@@ -12545,6 +12545,7 @@
     "takeoff": "El per grupp"
   },
   "fireplace": {
+    "out": "Går ut i rummet",
     "surface": "Yta",
     "surfaceHint": "Vad spisens stomme är klädd med. Puts får spisens egen färg.",
     "plaster": "Puts",

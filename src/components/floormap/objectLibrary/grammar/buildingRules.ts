@@ -87,7 +87,32 @@ export function parseFireplaceLook(raw: unknown): FireplaceLook {
  * The firebox in plan, in the fireplace's own frame (y = 0 on the wall): [front a, front b, back b, back a], the two
  * front points on the face it opens on. One outline for the plan and 3D, so the hole is where the drawing says.
  */
-export function fireboxOutline(corner: boolean, { w, d }: GrammarDims): [Pt, Pt, Pt, Pt] {
+/** How deep a firebox goes from its opening (dom 12 dec § 1.3), and how much of the wall behind always stays. */
+export const FIREBOX_DEEP_MM = 400;
+export const WALL_LEFT_BEHIND_MM = 50;
+
+/**
+ * How deep a straight firebox is, mm from its opening: the breast's own depth first, then into the wall behind it
+ * (`wallBehindMM` thick, none when it stands free), always leaving 50 mm of the wall. A thin wall gives a shallower
+ * firebox, never a warning (§ 1.4).
+ */
+export function fireboxDepthMM(d: number, wallBehindMM?: number): number {
+  const own = d * 0.55;
+  if (!wallBehindMM || wallBehindMM <= 0) return own;
+  return Math.max(own, Math.min(FIREBOX_DEEP_MM, d + Math.max(0, wallBehindMM - WALL_LEFT_BEHIND_MM)));
+}
+
+/** How far a straight firebox reaches past the breast's back into the wall behind, mm (0 when it stays in the breast). */
+export const fireboxIntoWallMM = (d: number, wallBehindMM?: number): number => Math.max(0, fireboxDepthMM(d, wallBehindMM) - d);
+
+/** How wide a straight firebox is where it passes the wall's face (y = 0), mm. */
+export function fireboxWidthAtWall(w: number, d: number, wallBehindMM?: number): number {
+  const depth = fireboxDepthMM(d, wallBehindMM);
+  const front = w * 0.6, rear = w * 0.36;
+  return front - (front - rear) * Math.min(1, d / (depth || 1));
+}
+
+export function fireboxOutline(corner: boolean, { w, d }: GrammarDims, wallBehindMM?: number): [Pt, Pt, Pt, Pt] {
   if (corner) {
     const cut = Math.min(w, d) * 0.55;
     const p1 = { x: w, y: d - cut }, p2 = { x: w - cut, y: d };
@@ -95,7 +120,7 @@ export function fireboxOutline(corner: boolean, { w, d }: GrammarDims): [Pt, Pt,
     const deep = cut * 0.5;
     return [along(0.15), along(0.85), along(0.68, deep), along(0.32, deep)];
   }
-  const front = w * 0.6, rear = w * 0.36, depth = d * 0.55;
+  const front = w * 0.6, rear = w * 0.36, depth = fireboxDepthMM(d, wallBehindMM);
   return [{ x: (w - front) / 2, y: d }, { x: (w + front) / 2, y: d }, { x: (w + rear) / 2, y: d - depth }, { x: (w - rear) / 2, y: d - depth }];
 }
 
@@ -230,7 +255,7 @@ function hearthPlan(corner: boolean, dims: GrammarDims, hearth?: Hearth): Prim[]
   return [{ t: 'poly', pts: flat(pts), closed: true, line: 'hair' }, ...(hearth.material === 'brick' ? brickJoints(pts) : [])];
 }
 
-export function buildingPlan(spec: BuildingSpec, dims: GrammarDims, hearth?: Hearth): Prim[] {
+export function buildingPlan(spec: BuildingSpec, dims: GrammarDims, hearth?: Hearth, wallBehindMM?: number): Prim[] {
   const { w, d } = dims;
   if (spec.kind === 'pillar') {
     return [{ t: 'poly', pts: flat(buildingOutline(spec, dims)!), closed: true, line: 'outline', fill: 'tone' }];
@@ -257,8 +282,9 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims, hearth?: Hea
   // The firebox: wide at the front, narrowing to the back, the flue behind it.
   return [
     { t: 'rect', x: 0, y: 0, w, h: d, line: 'outline', fill: 'tone' },
-    { t: 'poly', pts: flat(fireboxOutline(false, dims)), closed: true, line: 'hair', fill: 'paper' },
-    { t: 'circle', x: w / 2, y: d * 0.22, r: Math.min(w, d) * 0.1, line: 'hidden' },
+    // Past the back it is drawn into the wall's fill, white: the hole in the wall behind (dom 12 dec § 3).
+    { t: 'poly', pts: flat(fireboxOutline(false, dims, wallBehindMM)), closed: true, line: 'hair', fill: 'paper' },
+    ...(fireboxIntoWallMM(d, wallBehindMM) > 0 ? [] : [{ t: 'circle', x: w / 2, y: d * 0.22, r: Math.min(w, d) * 0.1, line: 'hidden' } as Prim]),
     ...hearthPlan(false, dims, hearth),
   ];
 }

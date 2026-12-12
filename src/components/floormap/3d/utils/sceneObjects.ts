@@ -23,6 +23,7 @@ import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
 import { buildingOutline, withPillarForm } from '../../objectLibrary/grammar/buildingRules';
 import { rodFormOf, rodSection, type RodSection } from '../../editor/objects/rodForm';
 import { keepsDoors } from '../../editor/objects/cabinetDefaults';
+import { fireplaceRecess, type FireplaceRecess } from '../../editor/objects/fireplaceRecess';
 import { basinsInTop, builtInto, hostCutouts, setIntoTop } from '../../editor/objects/objectHost';
 import { bowlOf } from './wetRoomForms';
 import { ceilingHostOf, ceilingLineMM, hangsBelowMM, isCeilingMounted, isLoweredCeiling } from '../../editor/objects/ceilingHost';
@@ -60,6 +61,8 @@ export interface SceneObject {
   grammarCtx?: GrammarContext;
   /** The wall it stands against, so a kitchen run is read per wall. */
   wallId?: string;
+  /** An open fireplace's firebox going on into the wall behind it: the hole the wall gets (fireplaceRecess). */
+  recess?: FireplaceRecess;
   /** Bänkskivedetaljer, stored on the base units of a run. */
   worktop?: WorktopSpec;
   /** The plinth the body stands on, mm (0 = none): drawn set back under the front, darker. */
@@ -212,7 +215,14 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     }
   }
 
-  const grammarCtx: GrammarContext = { ...objectGrammarContext(shape), bottomMM: bottom || 0, keepsDoors: keepsDoors(shape, shapes), cutouts: hostCutouts(shape, shapes) };
+  const recess = unified?.grammar?.kind === 'fireplace' ? fireplaceRecess(shape, shapes, ppm) ?? undefined : undefined;
+  const grammarCtx: GrammarContext = {
+    ...objectGrammarContext(shape),
+    bottomMM: bottom || 0,
+    keepsDoors: keepsDoors(shape, shapes),
+    cutouts: hostCutouts(shape, shapes),
+    ...(recess ? { wallBehindMM: recess.wallBehindMM } : {}),
+  };
   return {
     id: shape.id,
     centerX,
@@ -231,6 +241,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     ...(unified?.electrical ? { electrical: unified.electrical } : {}),
     grammarCtx,
     wallId: rel?.wallId,
+    ...(recess ? { recess } : {}),
     worktop: worktopOf(meta),
     plinthMM: footprint ? 0 : plinthUnderMM(unified?.grammar, height, grammarCtx),
     legsMM: footprint ? 0 : legsUnderMM(unified?.grammar, height, grammarCtx),

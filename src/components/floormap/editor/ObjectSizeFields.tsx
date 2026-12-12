@@ -3,6 +3,7 @@
  * manuellt på skivor, stångar och allt custom made, precis som ändra dimensioner på väggar"). Width, depth and height
  * in mm; Enter or leaving the box keeps them, Esc lets go. One undo step. The same box in the plan and in 3D.
  */
+import { isStraightFireplace } from './objects/hearth';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
@@ -62,7 +63,7 @@ export function ObjectSizeFields({ id, onClose }: { id: string; onClose: () => v
   };
   const title: Record<Key, string> = {
     width: t('floormap.3dGrip.width', 'Bredd'),
-    depth: t('floormap.3dGrip.depth', 'Djup'),
+    depth: isStraightFireplace(shape) ? t('fireplace.out', 'Går ut i rummet') : t('floormap.3dGrip.depth', 'Djup'),
     height: t('floormap.3dGrip.height', 'Höjd'),
   };
 

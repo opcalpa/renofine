@@ -11,7 +11,7 @@ import { faceRooms } from '../../editor/geometry/wallSides';
 import { hostWallId, shownPhase, type Phase } from '../../editor/phase';
 import { usePlanPhasing } from '../../editor/phaseState';
 import { bendCornersInMm, wallBends, type WallBend } from '../utils/wallBends';
-import { buildWallRenderData, getSceneBounds, resolveOpenings } from '../utils/sceneModel';
+import { buildWallRenderData, fireplaceNiches, getSceneBounds, resolveOpenings } from '../utils/sceneModel';
 import type { SceneObject } from '../utils/sceneObjects';
 import { sceneWorktops } from '../utils/sceneWorktops';
 
@@ -55,6 +55,12 @@ export function useSceneModel(planId: string | null, walls: FloorMapShape[], roo
     });
     return wallBends(lines, corners);
   }, [corners, walls]);
+  // The holes fireplaces make in the walls behind them; keyed by value, so dragging a chair reads no face again.
+  const nichesKey = JSON.stringify(fireplaceNiches(objects, walls));
+  const cutOpenings = useMemo(() => {
+    const niches = JSON.parse(nichesKey) as ReturnType<typeof fireplaceNiches>;
+    return niches.length ? [...resolvedOpenings, ...niches] : resolvedOpenings;
+  }, [resolvedOpenings, nichesKey]);
   const wallRenderData = useMemo(
     () => {
       // Which room each face looks into: the plan's own reading (faceRooms), on the stored walls and rooms. Read from
@@ -65,9 +71,9 @@ export function useSceneModel(planId: string | null, walls: FloorMapShape[], roo
         const w = byId.get(id);
         return w ? faceRooms(w, side, stored, planId) : null;
       };
-      return buildWallRenderData(walls, rooms, resolvedOpenings, bends, facesOf);
+      return buildWallRenderData(walls, rooms, cutOpenings, bends, facesOf);
     },
-    [walls, rooms, resolvedOpenings, bends, planId]
+    [walls, rooms, cutOpenings, bends, planId]
   );
 
   const bounds = useMemo(

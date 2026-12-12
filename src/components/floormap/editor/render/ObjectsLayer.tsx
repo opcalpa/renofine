@@ -30,7 +30,7 @@ import {
   objectPlacement,
 } from '../objects/objectModel';
 import { isBuiltInDef } from '../objects/housing';
-import { mmToWorld } from '../core/units';
+import { mmToWorld, worldPerMm } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { normalizeWorkCategory, workCategoryColor } from '@/lib/workCategories';
@@ -48,7 +48,8 @@ import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
 import { asHiddenPrims, standsOnFloorSheet } from '../objects/underFloor';
 import { finishLabelSpans, type FinishLabelSpan } from './finishLabels';
-import { hearthGripLocal } from '../objects/hearth';
+import { hearthGripLocal, isFireplace } from '../objects/hearth';
+import { fireplaceRecess } from '../objects/fireplaceRecess';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -245,7 +246,9 @@ const ObjectShape: React.FC<{
   /** The elcentral's group number beside the point (El & tak, or while a group is in hand). */
   circuitTag?: string;
   circuitStrong?: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel, circuitTag, circuitStrong }) => {
+  /** An open fireplace's back on a wall: the wall's thickness, so its firebox is drawn on into it (fireplaceRecess). */
+  wallBehindMM?: number;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel, circuitTag, circuitStrong, wallBehindMM }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -265,7 +268,7 @@ const ObjectShape: React.FC<{
   // Only on Allt, and as an outline: on a sheet, or filled, it painted over what lay under it.
   const accent = tradePad && !def.grammar && !def.electrical ? tradeAccent(def.category) : null;
   const color = objectTint(shape);
-  const ctx = objectGrammarContext(shape);
+  const ctx = { ...objectGrammarContext(shape), wallBehindMM };
   const look = slabLookOf(ctx.material);
   // An oven in its tall unit (a microwave in its wall cabinet) is inside the carcass: the plan
   // draws the unit and its code, and a click there takes the unit (its panel leads to the oven).
@@ -704,6 +707,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       finishLabel={finishSpans.get(shape.id)}
       circuitTag={circuitTags.get(shape.id)?.nr}
       circuitStrong={circuitTags.get(shape.id)?.strong}
+      wallBehindMM={isFireplace(shape) ? fireplaceRecess(shape, shapes, worldPerMm())?.wallBehindMM : undefined}
     />
   );
 

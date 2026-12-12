@@ -16,6 +16,8 @@ export const FIREPLACE_CORNER_ID = 'structure_fireplace_corner';
 
 export const isFireplace = (shape: FloorMapShape): boolean => getObjectDef(shape)?.grammar?.kind === 'fireplace';
 export const isCornerFireplace = (shape: FloorMapShape): boolean => getObjectDef(shape)?.id === FIREPLACE_CORNER_ID;
+/** A straight fireplace: its depth is how far it goes out into the room ("Går ut i rummet", dom 12 dec § 1.2). */
+export const isStraightFireplace = (shape: FloorMapShape): boolean => isFireplace(shape) && !isCornerFireplace(shape);
 
 /** The golvskydd as stored, or undefined for none. */
 export const hearthOf = (shape: FloorMapShape): Hearth | undefined => parseHearth(shape.metadata?.hearth);

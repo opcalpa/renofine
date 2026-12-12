@@ -25,8 +25,9 @@ describe('the fireplace in 3D as its parts (dom 12 dec, S1)', () => {
     it(`cuts the plan's own firebox out of the breast (${corner ? 'corner' : 'straight'})`, () => {
       const f = fireplaceForm(corner, w, d, h, look);
       assert.deepEqual(f.firebox, fireboxOutline(corner, { w, d }));
-      assert.equal(f.notched.length, f.outline.length + 4);
-      assert.ok(Math.abs(area(f.notched) - (area(f.outline) - area(f.firebox))) < 1);
+      assert.equal(f.notched.length, 1);
+      assert.equal(f.notched[0].length, f.outline.length + 4);
+      assert.ok(Math.abs(area(f.notched[0]) - (area(f.outline) - area(f.firebox))) < 1);
     });
 
     it(`opens where the wall view draws it, under the shelf (${corner ? 'corner' : 'straight'})`, () => {

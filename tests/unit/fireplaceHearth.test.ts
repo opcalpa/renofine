@@ -144,7 +144,7 @@ test('golvskyddets handtag: står mitt på framkanten, och draget dit ger samma 
 });
 
 test('golvskyddets handtag i världen: en vriden spis, 10 mm steg', () => {
-  const f = obj('f', 'structure_fireplace', 2000, 1000, 90, { hearth: { material: 'steel' } });
+  const f = obj('f', 'structure_fireplace', 2000, 1000, 90, { hearth: { material: 'steel' }, customDepthMM: 600 });
   const g = hearthGripLocal(f)!;
   // Turned 90°: the front (+y local) points to −x in the plan.
   assert.ok(near(g.x / U, 0) && near(g.y / U, 300 + 250), `${g.x / U},${g.y / U}`);

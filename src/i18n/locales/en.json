@@ -12545,6 +12545,7 @@
     "takeoff": "Electrical per circuit"
   },
   "fireplace": {
+    "out": "Out into the room",
     "surface": "Surface",
     "surfaceHint": "What the fireplace's breast is clad in. Plaster takes the fireplace's own colour.",
     "plaster": "Plaster",

@@ -38,8 +38,9 @@ export const FIREPLACE: UnifiedObjectDefinition = grammarObject({
   name: 'Öppen spis',
   nameKey: 'objects.structure.fireplace',
   category: 'structure',
-  // The breast in front of the wall with its hearth; the stack above is the wall's.
-  dimensions: { width: 1200, height: 1300, depth: 600 },
+  // The breast in front of the wall with its hearth; the stack above is the wall's. 300 out, the firebox goes on into
+  // the wall behind (dom 12 dec "Spisen sitter i väggen" § 1.2).
+  dimensions: { width: 1200, height: 1300, depth: 300 },
   grammar: { kind: 'fireplace' },
   mount: 'floor',
   tags: ['öppen spis', 'eldstad', 'spis', 'kamin', 'skorsten', 'skorstensstock', 'fireplace', 'byggdel', 'hörnspis', 'hörn', 'corner'],
