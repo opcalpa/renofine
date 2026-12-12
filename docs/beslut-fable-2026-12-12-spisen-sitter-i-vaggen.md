@@ -93,7 +93,15 @@ dras den vidare blir den rak igen längs nästa vägg.
    närmaste ytterhörn i rummet (ett Ångra); finns inget är valet grått med raden "Rummet har inget utåtgående hörn".
 7. **Hyllan och golvskyddet följer konturen.** Hyllan 30 utanför varje sida som inte ligger mot vägg, golvskyddet
    runt de sidor som vetter mot rummet, rundad kant rundar spetsen. Mängder räknar golvskyddets yta ur samma kontur.
-8. **Placeringsregeln:** ytterhörnen blir ett snäppmål bredvid innerhörnen (`cornerFit.ts`: `outsideCorners` intill
+8. **Hyllan väljs per sida (Carl 13 dec).** Runt ett hörn får raden Hylla valet Var: Båda sidor · Vänster ·
+   Höger, delat vid hörnets diagonal. Carls spis: Rundad, hylla bara på vänster sida. Rak spis och innerhörn har inget
+   Var.
+9. **Brasöppningen sitter alltid mitt i fronten, lika mycket åt båda väggarna (Carl 13 dec).** Den följer inte
+   vingarnas längd. Dess mått står i raden Öppning: Bredd och Höjd (underkant 120 över golvet som förut). De dras i 3D och
+   i väggvyn: ett grepp på sidokanten ändrar bredden lika åt båda håll, ett på överkanten höjden, och måttet syns vid
+   handen. Rak hörna: Bredd gäller åt varje håll runt hörnet. Öppningen ryms alltid i fronten och under hyllan; dras den
+   större stannar den där, och raden säger det.
+10. **Placeringsregeln:** ytterhörnen blir ett snäppmål bredvid innerhörnen (`cornerFit.ts`: `outsideCorners` intill
    `insideCorners`), och spisen tar det i samma steg 0 i `settleMove`. Fotavtrycket är ett L, så "aldrig in i något"
    gäller som förut och väggen delas inte.
 
