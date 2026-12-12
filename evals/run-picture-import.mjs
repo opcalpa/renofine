@@ -40,6 +40,7 @@ import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways } from '../src/lib/rasterPlan/snapOpenings.ts';
 import { drawnLines, pictureFixtures, roomSizes } from '../src/lib/rasterPlan/pictureFixtures.ts';
 import { entranceAmongWindows } from '../src/lib/rasterPlan/entrance.ts';
+import { inkOffset } from '../src/lib/rasterPlan/snapToInk.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -316,6 +317,34 @@ for (const file of files) {
 
   const level = Math.max(128, otsu(toGray(img)));
   const inkless = walls.filter((w, i) => inkShare(img, w, k, openings.filter((o) => o.wallIndex === i), level) < 0.6);
+  // --snap-test (beslut 12 dec § 2, C): each wall moved 30–80 mm across itself; does the ink put it back within 10 mm,
+  // and is any wall moved wrong (put somewhere else than where it was read)? The read place is first checked against
+  // the ink itself (offset 0 ± 10 mm), so a wall the reader put beside its ink is not counted as the snap's fault.
+  if (args.includes('--snap-test')) {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const tally = { walls: walls.length, onInk: 0, unsure: 0, back: 0, backPx: 0, stayed: 0, wrong: 0, readOff: 0 };
+    const wrongs = [];
+    walls.forEach((w, i) => {
+      const holes = openings.filter((o) => o.wallIndex === i).map((o) => ({ t: o.t, widthMm: o.widthMm }));
+      const at0 = inkOffset(img, w, { mmPerPx: k, level, holes });
+      if (at0 === null) { tally.unsure++; return; }
+      if (process.env.SNAP_DEBUG) console.log(`  snäpp0 ${Math.round((w.x1 + w.x2) / 2 / k)},${Math.round((w.y1 + w.y2) / 2 / k)}px t ${Math.round(w.thicknessMm)} → ${Math.round(at0)} mm`);
+      if (Math.abs(at0) > 10) tally.readOff++;
+      tally.onInk++;
+      const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1), nx = -(w.y2 - w.y1) / L, ny = (w.x2 - w.x1) / L;
+      for (const sign of [1, -1]) {
+        const d = sign * (30 + 50 * rnd());
+        const moved = { ...w, x1: w.x1 + nx * d, y1: w.y1 + ny * d, x2: w.x2 + nx * d, y2: w.y2 + ny * d };
+        const off = inkOffset(img, moved, { mmPerPx: k, level, holes });
+        if (off === null) tally.stayed++;
+        else if (Math.abs(d + off - at0) <= 10) tally.back++;
+        else if (Math.abs(d + off - at0) <= Math.max(10, k)) tally.backPx++;
+        else { tally.wrong++; wrongs.push(`${Math.round((w.x1 + w.x2) / 2 / k)},${Math.round((w.y1 + w.y2) / 2 / k)}px bläck ${Math.round(at0)}, flyttad ${Math.round(d)} → ${Math.round(d + off)} mm`); }
+      }
+    });
+    console.log(`SNAP|${base}|${JSON.stringify(tally)}|${wrongs.slice(0, 4).join('; ')}`);
+  }
   console.log(`SUMMARY|${base}|${picture.rooms.length}|${picture.rooms.filter((r) => !r.unnamed).length}|${Math.round(total)}|${walls.length}|${inkless.length}|${openings.length}|${picture.scale.source}`);
   console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar (${picture.plan.doors.length} dörrlinjer, ${picture.plan.passages.length} passager) · ${Math.round(total)} m² inne (${ms} ms)`);
   if (args.includes('--dump')) {

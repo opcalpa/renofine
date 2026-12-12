@@ -153,3 +153,21 @@ hylla, sitt konsolbord och sin stol; kökets lånade skrivbord är borta.
 
 **Inte byggt än:** punkt 5 i (A), att måtten ifrågasätter ordet med en rad i "Se över ritningen"; mätningen för (C).
 **Kräver deploy:** `read-plan-names` och `read-room-photos`. Tills dess faller appen tillbaka på det gamla.
+
+## § 6 Mätningen för (C), 12 dec kväll (arbetshästen, Carls "kör")
+
+`src/lib/rasterPlan/snapToInk.ts` (bläckbandet tvärs väggen, läst mellan pixlarna) och `--snap-test` i
+`evals/run-picture-import.mjs`: varje vägg flyttas 30–80 mm åt båda håll, och snäppet ska hitta tillbaka till samma
+bläckband som den oflyttade väggen. Inga API-anrop.
+
+- **17 bilder, 524 väggar.** 309 har ett tydligt bläckband, 215 är oklara och lämnas orörda (ho03 och Treor helt: grå
+  eller tunt ritade väggar). 618 försök: **606 tillbaka inom 10 mm (98 %), 11 stannade, 1 inom en pixel, 0 fel flyttade.**
+  Grinden i § 2 (minst 90 %, ingen fel flytt) håller.
+- Två fel i min egen mätning lagades på vägen: sökbredden 150 mm klippte bandet (mitten hamnade 20 mm fel), och
+  hela pixlar (13 mm/px) var grövre än toleransen.
+- **Fynd som ändrar § 2:** 268 av 309 väggar ligger mer än 10 mm från bläckets mitt direkt efter importen, de flesta
+  ungefär 45 mm, alltid åt samma håll. Läsaren gör väggen 100 mm från rummets insida, medan bläcket är tjockare. Att
+  flytta väggens MITT till bläcket skjuter då insidan in i rummet. "Rätta till mot bilden" ska alltså lägga väggens
+  insida (eller tjockleken) mot bläcket, inte mitten. Det är en fråga för omdömesmodellen innan något byggs:
+  rättas tjockleken vid importen, eller bara insidan av snäppet?
+
