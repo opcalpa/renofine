@@ -186,9 +186,18 @@ function settleHere(i: MoveIntent): Settled {
       const placed = worldFromWallRelative(wallRelative, wall);
       if (placed) ({ center, rotation: turned } = placed);
     }
-    // 3b. Never in a door or an opening at its own height (Carl 10 dec): past the opening's middle it is on the far side.
-    const clear = free ? null : clearOfOpenings(wallRelative, shapes);
-    if (clear && wall) {
+    // 3b. Never in a door or an opening at its own height (Carl 10 dec): past the opening's middle it is on the far side,
+    // unless a unit stands there (kodgranskning 13 dec: it jumped the door into its neighbour); then the near side, and
+    // when neither side is free it stays where it stood.
+    const taken = free ? () => false : unitAt(shape, wallRelative, shapes, skip);
+    const clear = free ? null : clearOfOpenings(wallRelative, shapes, taken);
+    const stays = clear === 'stay' && shape.wallRelative?.wallId === wallRelative.wallId;
+    if (stays) wallRelative = { ...wallRelative, distanceFromWallStart: shape.wallRelative!.distanceFromWallStart };
+    if (stays && wall) {
+      const placed = worldFromWallRelative(wallRelative, wall);
+      if (placed) ({ center, rotation: turned } = placed);
+    }
+    if (clear && clear !== 'stay' && wall) {
       wallRelative = clear;
       const placed = worldFromWallRelative(wallRelative, wall);
       if (placed) ({ center, rotation: turned } = placed);
@@ -209,6 +218,23 @@ function settleHere(i: MoveIntent): Settled {
   return { center, rotation, wallRelative: null, bottom, attached: false, guides: snap?.guides ?? [], faces: snap?.faces ?? [], stoppedBy, form };
 }
 
+/** The units on the same wall and side, in the same height, that a thing moved along the wall could run into. */
+function unitsAlong(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], skip: ReadonlySet<string>, side: boolean, bottom: number, top: number) {
+  const eligible = new Set(clearanceOthersWithIds(shape, shapes, skip).map((o) => o.id));
+  return shapes
+    .filter((s) => eligible.has(s.id) && s.wallRelative?.wallId === next.wallId && (s.wallRelative.perpendicularOffset >= 0) === side)
+    .map((s) => ({ id: s.id, rel: s.wallRelative! }))
+    .filter(({ rel }) => Math.min(top, (rel.elevationBottom ?? 0) + (rel.height ?? 0)) - Math.max(bottom, rel.elevationBottom ?? 0) > 1)
+    .map(({ id, rel }) => ({ id, s0: rel.distanceFromWallStart, s1: rel.distanceFromWallStart + rel.width }));
+}
+
+/** Is a unit standing where the thing would start at `start` (along `next`'s wall)? */
+function unitAt(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], skip: ReadonlySet<string>): (start: number) => boolean {
+  const bottom = next.elevationBottom ?? 0;
+  const units = unitsAlong(shape, next, shapes, skip, next.perpendicularOffset >= 0, bottom, bottom + (next.height ?? 0));
+  return (start) => units.some((u) => Math.min(start + next.width, u.s1) - Math.max(start, u.s0) > 1);
+}
+
 /**
  * Rule 3 along a wall: moving along its wall from where it stood, the first unit on the same wall and side, in the same
  * height, stops it at its end. Only what it could clash with counts (not a socket flat on the wall, not its host).
@@ -223,15 +249,9 @@ function alongWallStop(shape: FloorMapShape, next: WallRel, shapes: FloorMapShap
   const side = next.perpendicularOffset >= 0;
   const bottom = next.elevationBottom ?? 0;
   const top = bottom + (next.height ?? 0);
-  const eligible = new Set(clearanceOthersWithIds(shape, shapes, skip).map((o) => o.id));
-  const units = shapes
-    .filter((s) => eligible.has(s.id) && s.wallRelative?.wallId === next.wallId && (s.wallRelative.perpendicularOffset >= 0) === side)
-    .map((s) => ({ id: s.id, rel: s.wallRelative! }))
-    .filter(({ rel }) => Math.min(top, (rel.elevationBottom ?? 0) + (rel.height ?? 0)) - Math.max(bottom, rel.elevationBottom ?? 0) > 1);
+  const units = unitsAlong(shape, next, shapes, skip, side, bottom, top);
   let best: { start: number; id: string } | null = null;
-  for (const { id, rel } of units) {
-    const s0 = rel.distanceFromWallStart;
-    const s1 = s0 + rel.width;
+  for (const { id, s0, s1 } of units) {
     if (to > from && s0 >= from + width - 1 && s0 < to + width - 0.5) {
       const start = s0 - width;
       if (!best || start < best.start) best = { start, id };
@@ -247,7 +267,7 @@ function alongWallStop(shape: FloorMapShape, next: WallRel, shapes: FloorMapShap
  * A thing on a wall moved out of the doors, windows and openings in that wall that it would cover at its own height: to
  * the side of the opening its middle is on, so a drag across one jumps it. Null when it covers none.
  */
-export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[]): WallRel | null {
+export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[], taken: (start: number) => boolean = () => false): WallRel | 'stay' | null {
   const wall = shapes.find((s) => s.id === next.wallId);
   const c = wall?.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
   if (typeof c?.x1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y1 !== 'number' || typeof c.y2 !== 'number') return null;
@@ -272,8 +292,12 @@ export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[]): WallRel
     if (!hit) break;
     const before = hit.s0 - next.width;
     const after = hit.s1;
+    const fits = (at: number) => at >= 0 && at + next.width <= lengthMM && !taken(at);
     const wantsBefore = start + next.width / 2 < hit.mid;
-    start = (wantsBefore && before >= 0) || after + next.width > lengthMM ? before : after;
+    const order = wantsBefore ? [before, after] : [after, before];
+    const to = order.find(fits);
+    if (to === undefined) return 'stay';
+    start = to;
     moved = true;
   }
   return moved ? { ...next, distanceFromWallStart: start } : null;

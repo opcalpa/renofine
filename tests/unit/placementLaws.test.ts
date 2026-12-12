@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { ALL_OBJECTS } from '@/components/floormap/objectLibrary';
 import { clearBoxOf, type ClearBox } from '@/components/floormap/editor/objects/objectClearance';
+import { FLAT_ON_WALL_MM } from '@/components/floormap/editor/objects/objectSnap';
 import { objectPlacement, trySnapObjectToWall } from '@/components/floormap/editor/objects/objectModel';
 import { movedShape, settleUnit, unitTurnShift } from '@/components/floormap/editor/objects/settleUnit';
 import type { MoveReach } from '@/components/floormap/editor/objects/settleMove';
@@ -299,6 +300,35 @@ test('L7 Inte i en öppning: dragged along its wall across a door, a thing never
     }
   }
   assert.equal(b.L7?.length ?? 0, 0, report(b, 'L7'));
+});
+
+// Kodgranskningen 13 dec: past the door's middle the jump put it at the door's far jamb, where a unit already stood.
+// Only things that clash: a socket or switch flat on the wall is no neighbour to stop at (clearanceOthersWithIds).
+const CLASHES = ON_WALL.filter((d) => d.category !== 'electrical_outlet' && d.category !== 'electrical_switch' && d.dimensions.depth > FLAT_ON_WALL_MM);
+
+test('L7b Inte i grannen bortom dörren: across a door with a unit against its far jamb, a thing never ends inside that unit', () => {
+  const b: Broken = {};
+  for (const def of CLASHES) {
+    const x = FACE - def.dimensions.depth / 2;
+    const placed = trySnapObjectToWall(def, { x: x * K, y: (4450 + def.dimensions.width / 2 + 1) * K }, [wall], null, reach.capture);
+    if (!placed) continue;
+    const next = object('n', def.id, placed.center.x / K, placed.center.y / K, { rotation: placed.rotation }, { wallRelative: placed.wallRelative });
+    const steps = along(def, 2500, (i) => ({ x, y: 2500 + i * 25 }), 80, [DOOR, next]);
+    if (!steps) continue;
+    const n = next.wallRelative!;
+    for (const st of steps) {
+      const rel = st.wallRelative;
+      if (!rel?.wallId || rel.wallId !== n.wallId) continue;
+      if ((rel.perpendicularOffset >= 0) !== (n.perpendicularOffset >= 0)) continue;
+      const vertical = Math.min((rel.elevationBottom ?? 0) + (rel.height ?? 0), (n.elevationBottom ?? 0) + (n.height ?? 0)) - Math.max(rel.elevationBottom ?? 0, n.elevationBottom ?? 0);
+      if (vertical <= 1) continue;
+      if (Math.min(rel.distanceFromWallStart + rel.width, n.distanceFromWallStart + n.width) - Math.max(rel.distanceFromWallStart, n.distanceFromWallStart) > 1) {
+        broke(b, 'L7b', `${def.id} i grannen vid ${Math.round(rel.distanceFromWallStart)}`);
+        break;
+      }
+    }
+  }
+  assert.equal(b.L7b?.length ?? 0, 0, report(b, 'L7b'));
 });
 
 test('L8 Runt hörnet: a thing on a wall, taken toward the wall that meets it in the same room, goes onto that wall', () => {

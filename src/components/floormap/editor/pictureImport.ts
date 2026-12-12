@@ -259,6 +259,9 @@ export function atArea(found: PictureCandidate, m2: number, roomName: (n: number
   };
 }
 
+/** read-plan-names' MAX_THINGS (supabase/functions/_shared/planThings.ts): cut-outs per call. */
+const THINGS_PER_CALL = 40;
+
 /** A box the model is asked about: drawn in the thin pen, not a building part or a black hob block. */
 const askable = (f: Fixture) => !!f.picture && !f.part && !f.solid;
 
@@ -274,8 +277,13 @@ async function withThings(img: Decoded, found: PictureCandidate): Promise<Pictur
     return cropPng(img, { x: f.x / k, y: f.y / k, w: f.w / k, h: f.h / k });
   }));
   if (crops.some((c) => !c)) return found;
-  const answers = await readThingsOnPicture(crops as string[]);
-  if (!answers) return found;
+  // read-plan-names takes at most THINGS_PER_CALL cut-outs: a furnished plan is asked in batches, and a batch that
+  // fails leaves its boxes to the size guess instead of the whole plan.
+  const batches: string[][] = [];
+  for (let n = 0; n < crops.length; n += THINGS_PER_CALL) batches.push(crops.slice(n, n + THINGS_PER_CALL) as string[]);
+  const read = await Promise.all(batches.map((b) => readThingsOnPicture(b)));
+  if (read.every((r) => !r)) return found;
+  const answers = read.flatMap((r, b) => r ?? batches[b].map(() => null));
   const words: (string | null)[] = sorting.all.map(() => null);
   asked.forEach((i, n) => { words[i] = answers[n] ?? null; });
   return { ...found, candidate: { ...found.candidate, result: { ...found.candidate.result, fixtures: sortThings(sorting, words) } } };

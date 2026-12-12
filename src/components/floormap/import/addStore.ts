@@ -25,6 +25,8 @@ interface AddState {
    * against the rooms on the plan, so they wait until the drawing is in and are then offered (LaterPhotos).
    */
   laterPhotos: File[];
+  /** The project (route) the waiting photos came for: never offered in another home (kodgranskning 13 dec). */
+  laterPhotosFor: string | null;
   dropLaterPhotos: () => void;
   /** What the listing's text said (Ur annonsen): kept until the drawing is in and the owner has answered. Not set by anything yet. */
   listing: ListingFacts | null;
@@ -48,7 +50,8 @@ export const useAddStore = create<AddState>((set, get) => ({
   photos: null,
   laterDrawings: [],
   laterPhotos: [],
-  dropLaterPhotos: () => set({ laterPhotos: [] }),
+  laterPhotosFor: null,
+  dropLaterPhotos: () => set({ laterPhotos: [], laterPhotosFor: null }),
   listing: null,
   setListing: (listing) => set({ listing }),
   dropListing: () => set({ listing: null }),
@@ -70,7 +73,7 @@ export const useAddStore = create<AddState>((set, get) => ({
     }
     const hasRooms = useFloorMapStore.getState().shapes.some((s) => s.type === 'room');
     if (photos.length && drawings.length && !hasRooms && !room) {
-      set({ laterPhotos: photos });
+      set({ laterPhotos: photos, laterPhotosFor: projectOfPath(window.location.pathname) });
       handDrawings(drawings, at);
     } else if (photos.length) set({ photos: { files: photos, room, roomSoft }, laterDrawings: drawings });
     else handDrawings(drawings, at);
@@ -82,3 +85,6 @@ export const useAddStore = create<AddState>((set, get) => ({
     handDrawings(laterDrawings, at);
   },
 }));
+
+/** The project id in a /projects/:id route, else null. */
+export const projectOfPath = (path: string): string | null => /^\/projects\/([^/]+)/.exec(path)?.[1] ?? null;

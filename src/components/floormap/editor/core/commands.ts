@@ -748,10 +748,13 @@ export const commands = {
   /** "Slå ihop" at a worktop joint: per row, the joint gone and one description on every cabinet of it. One undo step. */
   'worktop.join'(params: { parts: { afterId: string; ids: string[]; spec: WorktopSpec }[]; label?: string }): void {
     const specOf = new Map(params.parts.flatMap((p) => p.ids.map((id) => [id, p.spec] as const)));
+    // Only the joint being joined goes: a cabinet further along the right piece may carry the next joint (A | B | C).
+    const joints = new Set(params.parts.map((p) => p.afterId));
     const patches = getShapes()
       .filter((s) => specOf.has(s.id))
       .map((s) => {
-        const { worktopJoint: _joint, ...metadata } = s.metadata ?? {};
+        const { worktopJoint: _joint, ...rest } = s.metadata ?? {};
+        const metadata = joints.has(s.id) ? rest : s.metadata ?? {};
         return makeUpdatePatch(s, { metadata: { ...metadata, worktop: specOf.get(s.id) } });
       });
     if (patches.length) commit(params.label ?? 'Slå ihop bänkskivan', patches);

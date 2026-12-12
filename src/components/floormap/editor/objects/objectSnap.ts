@@ -68,7 +68,7 @@ function openingsAsRows(wallId: string, shapes: FloorMapShape[]): WallRel[] {
 }
 
 /** Deeper than this from the wall's face is standing before the wall; this or less sits on it. */
-const FLAT_ON_WALL_MM = 50;
+export const FLAT_ON_WALL_MM = 50;
 
 /** How near (mm) an object's edge must come to a neighbour or a wall end along a wall to snap to it, in every view. */
 export const EDGE_SNAP_MM = 60;

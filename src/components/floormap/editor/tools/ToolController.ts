@@ -242,6 +242,11 @@ export class ToolController {
     this.active.onPointerMove(event);
   }
 
+  /** Off the drawing: a paste made from outside goes where a paste without a pointer goes, not to the canvas edge. */
+  onPointerLeave(): void {
+    this.pointerWorld = null;
+  }
+
   onPointerUp(e: KonvaEventObject<MouseEvent | PointerEvent>, stage: Konva.Stage): void {
     if (this.middlePan) {
       this.middlePan = null;

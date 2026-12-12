@@ -9,7 +9,8 @@ import { FileText, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { useAddStore } from './addStore';
+import { useLocation } from 'react-router-dom';
+import { projectOfPath, useAddStore } from './addStore';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useDrawingHandoff } from '../editor/state/drawingHandoff';
@@ -169,11 +170,17 @@ const RoomPhotosFlow = lazy(() => import('../photos/RoomPhotosFlow').then((m) =>
 function LaterPhotos() {
   const { t } = useTranslation();
   const later = useAddStore((s) => s.laterPhotos);
+  const laterFor = useAddStore((s) => s.laterPhotosFor);
+  const here = projectOfPath(useLocation().pathname);
+  // Photos that came for another home are dropped, not offered here.
+  useEffect(() => {
+    if (later.length && laterFor && here && laterFor !== here) useAddStore.getState().dropLaterPhotos();
+  }, [later.length, laterFor, here]);
   const hasRooms = useFloorMapStore((s) => s.shapes.some((sh) => sh.type === 'room'));
   const asking = useEditorUiStore((s) => !!s.importStages || !!s.importQuestions || !!s.importPreview);
   const queued = useDrawingHandoff((s) => s.queue.length > 0 || !!s.folder);
   const sheetOpen = useAddStore((s) => !!s.sorted || !!s.photos);
-  const ready = later.length > 0 && hasRooms && !asking && !queued && !sheetOpen;
+  const ready = later.length > 0 && (!laterFor || laterFor === here) && hasRooms && !asking && !queued && !sheetOpen;
   // Dialogs hand over to each other in the same tick or the next: wait a beat so the offer never flashes between two.
   const [shown, setShown] = useState(false);
   useEffect(() => {

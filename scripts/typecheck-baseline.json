@@ -4,7 +4,7 @@
   "components/comments": 1,
   "components/dashboard": 3,
   "components/demo": 1,
-  "components/floormap": 37,
+  "components/floormap": 35,
   "components/floormap/canvas": 10,
   "components/floormap/room-details": 6,
   "components/floormap/rooms-table": 2,
@@ -28,6 +28,6 @@
   "components/shared": 11,
   "hooks": 6,
   "lib": 1,
-  "pages": 30,
+  "pages": 24,
   "services": 7
 }

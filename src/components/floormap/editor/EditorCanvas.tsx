@@ -663,6 +663,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
           stageRef.current && controller.onPointerMove(e, stageRef.current),
         onPointerUp: (e: KonvaEventObject<PointerEvent>) =>
           stageRef.current && controller.onPointerUp(e, stageRef.current),
+        onPointerLeave: () => controller.onPointerLeave(),
         onDblClick: (e: KonvaEventObject<MouseEvent>) =>
           stageRef.current && controller.onDoubleClick(e, stageRef.current),
         // Konva emits 'pointerdblclick' (not 'dblclick') for pointer-event input
