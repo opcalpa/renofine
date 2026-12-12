@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: import-pipeline-stages-and-quantize-2026-12-12
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-12-12
 updated: 2026-12-12
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-12 23:41
 ---
 ## Reflektion: blir importen stadigare med fler modeller, skilda steg och "kvantisera mot bilden"?
-Rör: src/lib/vectorPlan/outlineWalls.ts, src/lib/vectorPlan/planWalls.ts, src/lib/rasterPlan/*, evals/run-picture-import.mjs, src/components/floormap/editor/pictureImport.ts
 Tas på omdömesmodellen i ny session (Carl 12 dec: "kör det sista omdömessteget om detta tillför, plus inredningen
 som vacklar, i ny sesh efter en bye"). Ingen kod före domen. Carls två tankar, i hans ord:
 
@@ -88,6 +85,10 @@ A byggt (bfac96a0) och B byggt (58f6cc9a), mätt: vacklet 28 av 132 → 8 av 118
 - **Fotoförstoringen grön 13 dec (8e4faf):** pilen bläddrade inte för att granskningsdockans ← → (window capture + stopPropagation) åt tangenten; dockan släpper nu pilarna när fokus är i en dialog, och PhotoZoom lyssnar på sin egen dialog. Badrumstestet och båda Lägg in-testerna gröna var för sig; hela filen 9/10 första körningen (det tionde grönt ensamt), andra körningen störd av en annan sessions Playwright samtidigt.
 - **Carls fynd 12 dec em, ej kort än (skärmbilderna gick inte att öppna, låg i macOS temp):** väggvyn visar inga öppningar på en vägg; minikartan i väggvyn flimrar vid byte till grannrum; väggvy/3D-objekt följer inte planen; garderobsnischen ska bli ett litet rum med egen dörr, inte en lös garderob, och dörren gick inte att rita; tre kvarglömda rumsgränser runt köket efter flytt (en med längd 0); "Kök" två gånger = mäklarbildens text under planen (trolig).
 - **Före push:** /code-review high, golden, provlistan, Carls prov på :5002.
+
+### Läge 2026-12-13
+Carls prov av S1 (provlistans sista rad); S2 ritas på canvasen först; ho04/ho12 marginell dörr
+
 
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
