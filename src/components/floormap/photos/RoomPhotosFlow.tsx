@@ -20,12 +20,14 @@ import { useAutosave } from '../editor/sync/useAutosave';
 import { showFinding } from '../editor/review/reviewActions';
 import type { Finding } from '../editor/review/planReview';
 import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
-import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview } from './applyPhotoProposal';
+import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview, thingsToSetOut } from './applyPhotoProposal';
+import { useFloorMapStore } from '../store';
 import { usePhotoLook, usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
 import { corrections, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
+import { furnishFromPhotos } from './furnishRoom';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 
 type Step = 'camera' | 'reading' | 'room' | 'rows' | 'q' | 'done';
@@ -103,6 +105,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   const [search, setSearch] = useState('');
   const [drawnCount, setDrawnCount] = useState(0);
   const [listedCount, setListedCount] = useState(0);
+  const [furnishedCount, setFurnishedCount] = useState(0);
   const [roomsDone, setRoomsDone] = useState(0);
 
   // Read when the photos are, not when the flow opens: the drawing may still be loading then.
@@ -252,9 +255,13 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
         ...corrections(proposal.rows, rowsRef.current),
       });
     }
-    void save();
     const listed = rowsToApply(rowsRef.current).filter((r) => r.kind === 'item').length;
-    setListedCount(listed);
+    // The furniture the photos saw is stood out as a suggestion (beslut 11 dec § 6 punkt 2); what fits nowhere waits in the list.
+    const furnished = furnishFromPhotos(room);
+    void save();
+    const fresh = useFloorMapStore.getState().shapes.find((s) => s.id === room.id) ?? room;
+    setListedCount(thingsToSetOut(fresh).length);
+    setFurnishedCount(furnished);
     setDrawnCount(n - listed);
     setRoomsDone((d) => d + 1);
     setDoneRooms((r) => (roomName && !r.includes(roomName) ? [...r, roomName] : r));
@@ -726,6 +733,11 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
             </h2>
             {initialFiles?.length && !queue.length && doneRooms.length > 1 && (
               <p className="mt-1 text-sm text-muted-foreground">{doneRooms.join(', ')}</p>
+            )}
+            {furnishedCount > 0 && (
+              <p className="mt-1 text-sm text-muted-foreground" data-testid="room-photos-furnished">
+                {t('photos.furnished', { count: furnishedCount, defaultValue_one: '1 möbel utställd som förslag. Flytta den eller ta bort den i rummets panel.', defaultValue_other: '{{count}} möbler utställda som förslag. Flytta dem eller ta bort alla i rummets panel.' })}
+              </p>
             )}
             <p className="mt-1 text-sm text-muted-foreground">
               {listedCount > 0

@@ -4,6 +4,8 @@ import { Camera, Check, MousePointer2, PenLine } from 'lucide-react';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
+import { furnishFromPhotos, unfurnish } from './furnishRoom';
+import { toast } from 'sonner';
 import { objectsInRoom, photoReminders, setPhotoReminders, strikePhotoThing, thingsToSetOut } from './applyPhotoProposal';
 
 const RoomPhotosFlow = lazy(() => import('./RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
@@ -29,20 +31,32 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
   return (
     <div className="flex flex-col gap-1 border-b px-4 py-2.5 text-xs" data-testid="room-photos-section">
       {fromPhotos.length > 0 && (
-        <button
-          type="button"
-          className="flex items-center gap-2 text-left text-gray-700 hover:text-gray-900"
-          onClick={() => useFloorMapStore.getState().setSelectedShapeIds(fromPhotos.map((s) => s.id))}
-          data-testid="room-photos-select"
-        >
+        <div className="flex items-center gap-2 text-gray-700" data-testid="room-photos-furnishing">
           <MousePointer2 className="h-3.5 w-3.5 shrink-0" />
-          <span className="flex-1">{t('photos.waitingFurnitureShort', '{{count}} möbler från fotona står mitt i rummet', { count: fromPhotos.length })}</span>
-          <span className="shrink-0 text-primary">{t('photos.selectThem', 'Markera')}</span>
-        </button>
+          <span className="flex-1">{t('photos.furnishedShort', { count: fromPhotos.length, defaultValue_one: '1 möbel från fotona, utställd som förslag', defaultValue_other: '{{count}} möbler från fotona, utställda som förslag' })}</span>
+          <button type="button" className="shrink-0 text-primary hover:underline" onClick={() => useFloorMapStore.getState().setSelectedShapeIds(fromPhotos.map((s) => s.id))} data-testid="room-photos-select">
+            {t('photos.selectThem', 'Markera')}
+          </button>
+          <button type="button" className="shrink-0 text-gray-500 hover:text-gray-900" onClick={() => unfurnish(room)} title={t('photos.unfurnishHint', 'Tar bort möblerna fotona ställde ut. De finns kvar i listan att ställa ut själv. Går att ångra.')} data-testid="room-photos-unfurnish">
+            {t('photos.unfurnish', 'Ta bort')}
+          </button>
+        </div>
       )}
       {toSetOut.length > 0 && (
         <div className="flex flex-col gap-1" data-testid="room-photos-things">
-          <span className="text-gray-500">{t('photos.seenThings', 'Sågs i fotona, att ställa ut där de står:')}</span>
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-gray-500">{t('photos.seenThings', 'Sågs i fotona, att ställa ut där de står:')}</span>
+            <button
+              type="button"
+              className="shrink-0 text-primary hover:underline"
+              onClick={() => {
+                if (furnishFromPhotos(room) === 0) toast(t('photos.furnishNone', 'Inget fick plats utan att stå i vägen. Ställ ut dem en och en.'));
+              }}
+              data-testid="room-photos-furnish"
+            >
+              {t('photos.furnishAll', 'Ställ ut alla')}
+            </button>
+          </div>
           {toSetOut.map((thing) => (
             <div key={thing.libraryId} className="flex items-center gap-2 text-gray-700" data-testid="room-photos-thing">
               <span className="flex-1 truncate">{thing.count > 1 ? `${thingName(thing.libraryId)} × ${thing.count}` : thingName(thing.libraryId)}</span>

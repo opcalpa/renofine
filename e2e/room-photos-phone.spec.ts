@@ -91,14 +91,14 @@ test('photos of a room become its floor, paint and bed after one confirm and one
         return [d?.wallSurfaceColor?.toUpperCase(), d?.metadata?.photoReminders?.map((r) => r.kind)];
       }, { timeout: 20_000 })
       .toEqual(['#ECE8DF', ['glass_partition']]);
-    // The bed is not stood on a guessed spot: it waits in the room's list (beslut 27 nov § 5).
+    // The bed is stood out as a suggestion by the furnishing rule (beslut 11 dec § 6 punkt 2), marked as from the photos.
     await expect
       .poll(async () => {
         const { data } = await sb.from('floor_map_shapes').select('shape_data').eq('project_id', p.id);
-        const room = data?.find((s) => (s.shape_data as { name?: string }).name === 'Sovrum')?.shape_data as { metadata?: { photoThings?: { libraryId: string }[] } };
-        return [room?.metadata?.photoThings?.map((t) => t.libraryId), data?.filter((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId).length];
+        const things = data?.map((s) => (s.shape_data as { metadata?: { unifiedObjectId?: string; source?: string } }).metadata).filter((m) => m?.unifiedObjectId);
+        return things?.map((m) => [m!.unifiedObjectId, m!.source]);
       }, { timeout: 20_000 })
-      .toEqual([['furniture_bed_double'], 0]);
+      .toEqual([['furniture_bed_double', 'room-photos']]);
   } finally {
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
@@ -106,7 +106,7 @@ test('photos of a room become its floor, paint and bed after one confirm and one
 });
 });
 
-test('desktop: the room panel fills that room from photos without asking which, and the bed is set out by hand', async ({ page }) => {
+test('desktop: the room panel fills that room from photos without asking which, the bed is set out as a suggestion and can be taken away', async ({ page }) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const { sb, profileId } = await signIn('pro');
@@ -136,7 +136,10 @@ test('desktop: the room panel fills that room from photos without asking which, 
     await page.getByRole('button', { name: /(Resten senare|The rest later)/ }).click();
     await expect(page.getByTestId('room-photos-reminder')).toBeVisible();
     await page.getByTestId('room-photos-section').screenshot({ path: 'test-results/room-photos-section.png' });
-    // The bed waits in the room's list; Ställ ut puts it on the pointer, a click in the plan stands it there.
+    // The bed is stood out as a suggestion; Ta bort takes it away again, and it waits in the room's list.
+    await expect(page.getByTestId('room-photos-furnishing')).toContainText('1');
+    await page.getByTestId('room-photos-unfurnish').click();
+    // Ställ ut puts it on the pointer, a click in the plan stands it there.
     await expect(page.getByTestId('room-photos-thing')).toHaveText(/(Dubbelsäng|Double bed)/i);
     await page.getByTestId('room-photos-set-out').click();
     const canvas = page.locator('canvas').first();
