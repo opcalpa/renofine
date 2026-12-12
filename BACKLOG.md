@@ -142,6 +142,9 @@ att avgöra: modellen har glidit (samma modellnamn, nytt beteende) eller är fal
 grinden varje deploy, också funktioner utan modellanrop (read-listing, kort listing-link-to-plan-2026-12-11).
 Resultat: `evals/results/router-2026-12-11T19-03-50-963Z.json` och `…T19-05-59-710Z.json`.
 
+### Läge 2026-12-12 (8e4faf)
+Grinden grön i en körning 12 dec kl 12.36 (router, extraktion, checklista; `evals/results/router-2026-12-12T11-36-41-564Z.json`), utan ändring i agent-route eller datasetet. Alltså vacklar fallet snarare än att modellen glidit för gott (min bedömning). Stängs inte på en körning: kör grinden två gånger till; gröna båda = stäng med de tre filerna som bevis.
+
 ---
 id: photos-change-sheets-overflow-2026-12-11
 status: todo
