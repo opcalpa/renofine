@@ -54,11 +54,62 @@ rak hörna. Blocket går då 500 förbi väggänden (i stället för 200) och mi
 (550 + 450, 450–1 000 över golvet) ryms helt i hörnet och elden syns både framifrån och från sidan. Samma val fungerar
 inklämt i ett innerhörn: blocket blir fyrkantigt och glaset sitter i dess yttre hörn (bild 4 och 5).
 
+## 1c. Spisen följer väggen runt ett ytterhörn (Carl 12 dec natt, dom 13 dec, väntar på Carls ja)
+
+Carls bild 12 dec kl 23.57: spisen står på vänster vägg fram till ett utåtgående hörn och har bara sin egen tjocklek
+på höger sida. I verkligheten går den runt hörnet, lika mycket åt båda hållen, med rundad spets och eldstaden snett ut
+ur spetsen. Hans önskan om draget: en rak spis som dras längs väggen mot hörnet lägger sig till slut runt det, och
+dras den vidare blir den rak igen längs nästa vägg.
+
+- **Action:** spisen blir ett band längs väggens yta som får vika runt ett ytterhörn; formen "På väggens ände" i § 1b
+  ersätts av **Runt hörn**, som också täcker väggänden.
+- **Goal:** Carl kan ställa sin egen spis som den står hemma med ett drag, utan att välja form i en rad först.
+- **Evidence:** hans bild och ord 12 dec (sedd); att draget känns rätt är min bedömning tills han provat.
+- **Measure:** han drar en rak spis förbi ett ytterhörn på :5002 och säger att den gör det han väntade sig.
+- **Plan B:** känns bytet i draget ryckigt tas magneten bort och Runt hörn väljs bara i raden Form.
+
+**Besluten**
+
+1. **En sak, tre lägen, samma mått.** Rak, I hörn (innerhörn) och Runt hörn (ytterhörn) är samma spis. Runt hörn
+   byter inte fotavtryck som innerhörnet gör: längden längs väggen behålls och delas på två vingar (rak 1 200 blir
+   600 + 600 räknat från hörnet), Går ut i rummet behålls (300). Tillbaka till rak är vingarnas summa längden igen.
+   Yta, Hylla, Golvskydd, höjd och kulör rörs aldrig av ett formbyte.
+2. **Draget: hörnet är en magnet, inte en glidbana.** Spisens mitt fångas av ytterhörnet inom 350 mm (samma räckvidd
+   som innerhörnet, `CORNER_REACH_MM`) och spisen ligger då lika mycket åt båda hållen. Utanför räckvidden är den rak
+   på den sida handen är, och stannar med sin ände mot hörnet. Det finns alltså inget läge "lite runt hörnet" i
+   draget; det är med flit, för att ett band som glider millimetervis runt ett hörn ger tusen former som ingen menar.
+   Snäppet visar målet före släpp, raden vid handen säger "Runt hörnet", Cmd släpper magneten, ett Ångra för allt.
+3. **Olika långa vingar skrivs, de dras inte fram i flytten.** Mått får två rader när spisen står runt ett hörn:
+   "Längs vänster vägg" och "Längs höger vägg" (sedda från rummet), och varje vinges ände har sitt handtag. Carls
+   spis med längre hylla längs TV-väggen blir 900 + 400.
+4. **Spetsen bär fronten och eldstaden.** Raden Front gäller båda hörnformerna: Sned, Rundad, Rak hörna. Eldstaden
+   öppnar sig i spetsens front, snett ut i rummet, och går in i väggens hörn bakom med samma regel som § 1.3 (högst
+   400 djup, 50 mm vägg kvar, härlett, aldrig sparat). Fronten är minst 600 bred: räcker inte Går ut i rummet till
+   tar snedden eller bågen mer av vingarna, av sig själv.
+5. **Väggänden är samma form.** En vinge som inte får plats på sin sida (en innerväggs ände är 100–200 mm) fortsätter
+   runt nästa hörn, så att stommen kläder in änden. Ingen egen form, inga egna mått ("förbi änden 200" i § 1b utgår).
+   Hörnglas kräver Rak hörna som förut, och blocket blir då så stort som insatsen behöver.
+6. **Raden Form:** Rak · I hörn · Runt hörn, värdet följer läget. Väljs Runt hörn i raden flyttas spisen till
+   närmaste ytterhörn i rummet (ett Ångra); finns inget är valet grått med raden "Rummet har inget utåtgående hörn".
+7. **Hyllan och golvskyddet följer konturen.** Hyllan 30 utanför varje sida som inte ligger mot vägg, golvskyddet
+   runt de sidor som vetter mot rummet, rundad kant rundar spetsen. Mängder räknar golvskyddets yta ur samma kontur.
+8. **Placeringsregeln:** ytterhörnen blir ett snäppmål bredvid innerhörnen (`cornerFit.ts`: `outsideCorners` intill
+   `insideCorners`), och spisen tar det i samma steg 0 i `settleMove`. Fotavtrycket är ett L, så "aldrig in i något"
+   gäller som förut och väggen delas inte.
+
+**Ordning:** ritas först på canvasen "Renofine – förslag" (spetsen Sned och Rundad i plan och 3D, draget i tre lägen,
+väggänden). På Carls ja: R1 ytterhörnet med två långa sidor (kontur, eldstad, hylla, golvskydd, magnet, Mått), R2
+väggänden, R3 Front Rundad för båda hörnformerna. R1 rör 3D-geometri och placeringsregeln: lagtest i
+`placementLaws.test.ts` och `/code-review high` före push.
+
+**Det jag valde bort:** att göra innerhörnet till samma band (det är byggt, har eget fotavtryck 900 × 900 och Carl har
+inte bett om det), och fri glidning runt hörnet (punkt 2).
+
 ## 2. Delarna (grammatiken), en rad per del
 
 | Rad | Val | Förval |
 |---|---|---|
-| Form | Rak · Inklämd i hörn · På väggens ände | följer läget |
+| Form | Rak · I hörn · Runt hörn (§ 1c, ersätter På väggens ände) | följer läget |
 | Front (bara hörn) | Sned · Rundad · Rak hörna | Sned |
 | Går ut i rummet | mått, dras | 300 / 900 |
 | Öppning | Rak · Välvd · Hörnglas (bara med rak hörna) | Rak |

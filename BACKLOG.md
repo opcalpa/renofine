@@ -1234,6 +1234,8 @@ S2 byggd lokalt (54f4a673): rak spis 300 ut som förval, djupet heter Går ut i 
 
 Rak hörna byggd lokalt (12 dec kv, 1127d8): raden Front (Sned · Rak hörna) på hörnspisen, sparas i metadata.fireplace.front. Rak hörna = fyrkantigt block, öppningen går runt det yttre hörnet (550 framåt + 450 åt sidan, mindre på mindre block) utan hörnstolpe; plan, väggvy, 3D, hylla och golvskydd (rak och rundad kant) följer. Hörnglas (glaset) och "500 förbi väggänden" väntar på formen På väggens ände. Test: fireplaceForm 14/14, unit 1481, e2e/planner-fireplace-square-corner.spec.ts. Väntar på Carls prov.
 
+Dom 13 dec (§ 1c i domen, väntar på Carls ja): spisen följer väggen runt ett ytterhörn. Formen Runt hörn ersätter På väggens ände; samma mått som rak (längden delas på två vingar), hörnet är en magnet inom 350 mm, olika långa vingar skrivs i Mått, eldstaden i spetsens front, väggänden är samma form. Nästa: rita på canvasen (arbetshäst), sedan R1–R3.
+
 
 ---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06
