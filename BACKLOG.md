@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: import-pipeline-stages-and-quantize-2026-12-12
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-12-12
 updated: 2026-12-12
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-12 11:38
 ---
 ## Reflektion: blir importen stadigare med fler modeller, skilda steg och "kvantisera mot bilden"?
-Rör: evals/run-picture-import.mjs, src/lib/vectorPlan/fixtures.ts, src/components/floormap/editor/pictureImport.ts, BACKLOG.md
 Tas på omdömesmodellen i ny session (Carl 12 dec: "kör det sista omdömessteget om detta tillför, plus inredningen
 som vacklar, i ny sesh efter en bye"). Ingen kod före domen. Carls två tankar, i hans ord:
 
@@ -65,6 +62,10 @@ Dom: `docs/beslut-fable-2026-12-12-importens-steg.md`. Ingen produktkod. Underla
 
 ### Läge 2026-12-12
 Carls ja till (A) urklippet säger vad och (B) fotots saker får sitt rum; sedan ordningen i domen § 4
+
+
+### Läge 2026-12-12
+A byggt (bfac96a0) och B byggt (58f6cc9a), mätt: vacklet 28 av 132 → 8 av 118 på 17 bilder, Treor 11/11, hallen utan sovrummets säng. Kvar: deploy av read-plan-names och read-room-photos (grinden grön 12 dec; read-room-photos kör även fotosviten), Carls prov på :5002 efter deploy (Gotlandsgatan via länken: ST i köket, hallen utan säng), punkt 5 i A (måtten ifrågasätter ordet i Se över ritningen), mätningen för C. Dom § 5 i docs/beslut-fable-2026-12-12-importens-steg.md.
 
 
 ---

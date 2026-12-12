@@ -128,3 +128,28 @@ flyttar kanten men tar inte bort den.
 5. (C) mätningen för "Rätta till mot bilden", sedan beslut.
 
 Väntar på Carl: ja eller nej till (A) och (B), och en blick på bilden med de 20 vacklande sakerna.
+
+## § 5 Byggt 12 dec (arbetshästen, efter Carls "kör")
+
+**(A) i bfac96a0.** Rutorna som geometrin hittar (17 av 18 riktiga saker fanns redan som rutor vid ankarskalan, de
+flesta slängdes som "object") skickas som urklipp i ETT anrop per bostad; ordet blir sakens sort (`readAs`) och följer
+med när ytan ändras. Delad prompt `supabase/functions/_shared/planThings.ts`, `read-plan-names` kind `things`.
+
+| Mätt på 17 bilder (12 held-out, Gotlandsgatan, Treor, Killinge ×3) | Reglerna | Urklippen |
+|---|---|---|
+| Saker som vacklar vid 0,94 · 1 · 1,06 av ytan | 28 av 132 | 8 av 118 (högst 2 per bild) |
+| Treor mot facit | 11 av 11 | 11 av 11 |
+| Gotlandsgatan i appen (e2e mot modellen) | ST saknas | ST, SK, K/F, 4 G, allt i facit |
+| De 32 handlästa urklippen | 14 rätt sort av 20 vacklande | 31 av 32 (den 32:a var ingen ruta) |
+
+Tre saker som mätningen lärde: en röd ram runt rutan i stället för en prick gav sämre (29 av 32, och den flyttade
+42 av 233 svar), så pricken står kvar med en mening om duschen; två körningar ger samma ord på 186 av 209 rutor, och
+skillnaderna ligger mest på skräprutor; evalen läser nu koderna som appen. Kostnad: i snitt 2 000 tokens in och
+440 ut per bostad. De 8 som vacklar är rutor geometrin själv tappar vid en skala, inte sorter som byts.
+
+**(B) i 58f6cc9a.** Fotoläsningen säger per sak var den står (`standsIn`); förslaget per rum lämnar ute det som står
+någon annanstans och tar emot det andra rums foton ser stå där. Gotlandsgatans 34 foton omlästa: hallen har bara sin
+hylla, sitt konsolbord och sin stol; kökets lånade skrivbord är borta.
+
+**Inte byggt än:** punkt 5 i (A), att måtten ifrågasätter ordet med en rad i "Se över ritningen"; mätningen för (C).
+**Kräver deploy:** `read-plan-names` och `read-room-photos`. Tills dess faller appen tillbaka på det gamla.
