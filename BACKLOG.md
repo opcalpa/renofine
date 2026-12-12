@@ -14,16 +14,13 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, import, pelare-smart]
 created: 2026-12-11
 updated: 2026-12-11
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-12 10:40
 ---
 ## Bildimporten: ett fönster i en nisch blir också en ytterdörr i väggen innanför
-Rör: lib/vectorPlan/planWalls.ts, lib/rasterPlan/*, editor/pictureImport.ts, tests/unit
 Påstående: när rummet läses in i fönsternischen (ytterväggen är tunnare vid fönstret) får rummets sida innanför
 nischen en egen vägg med en glugg, och gluggen blir ytterdörr. Sett 11 dec på Gotlandsgatan 71 (köket): fönstret ligger
 rätt i ytterväggen (945 mm, vägg x = 16 025 mm), och 21 cm innanför ligger en dörr på 1 134 mm i en parallell vägg.
@@ -66,6 +63,10 @@ Sett i en ny körning (`RF_LISTING_OPENINGS=1`, utskriften ligger nu före facit
   entrén är dörr med slag, tre fönster i ytterväggen, väggstump och öppning mellan kök och vardagsrum, inget hack.
 - **Kvar, egna saker:** inredningen vacklar fortfarande med skalan (garderob, toalett, tvättställ byter vid ±6 %,
   beslut 11 dec § 4); "SK" läses två gånger i köket; blind granskning och /code-review före push.
+
+
+### Läge 2026-12-12
+Lagat 12 dec (643a2811), se Läge 2026-12-12. Kvar: Carls prov på :5002, blind granskning och /code-review före push.
 
 
 ---
