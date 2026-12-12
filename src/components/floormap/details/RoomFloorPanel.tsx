@@ -27,7 +27,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { undo } from '../editor/core/executor';
 import { RoomPhotosSection } from '../photos/RoomPhotosSection';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
-import { MATCHING_FILL, floorStateOption, stateAfterMaterialChange } from '../utils/floorLegend';
+import { floorStateOption, stateAfterMaterialChange } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Choice, Row, RowGroup, TextField, useOpenRow, usePanelStandalone } from './panelParts';
@@ -312,8 +312,8 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
       .join(' · ');
 
   const headerSwatch = zone
-    ? { tint: zone.tint ?? null, pattern: (zone.pattern as FloorPatternId) ?? null, material: zone.material ?? null, layout: zone.layout, fill: zone.state === 'newMatching' ? MATCHING_FILL : undefined }
-    : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, material: room.surfaceLabel ?? null, layout: room.floorLayout, fill: room.floorState === 'newMatching' ? MATCHING_FILL : undefined };
+    ? { tint: zone.tint ?? null, pattern: (zone.pattern as FloorPatternId) ?? null, material: zone.material ?? null, layout: zone.layout }
+    : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, material: room.surfaceLabel ?? null, layout: room.floorLayout };
   const title = zone ? zoneTitle(zone) : shownName ?? t('floorDetails.unnamed', 'Rum utan namn');
   const subtitle = zone
     ? zoneRooms(zone).length > 1

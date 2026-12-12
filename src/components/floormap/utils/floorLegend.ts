@@ -5,9 +5,10 @@
  * - keep        existing floor, untouched        → its pattern, faded
  * - refinish    existing, sanded and refinished  → its pattern, full strength
  * - new         new floor (material says which)  → its pattern on its tint
- * - newMatching new floor matching the existing  → its pattern on grey: the PDF's
- *                grey marks where, the pattern says it is the same floor
- *                (solid grey alone read as "no floor here", Carl 2026-10-14)
+ * - newMatching new floor matching the existing  → drawn as the floor it matches,
+ *                in its own tint: the PDF's grey read as a selection or a
+ *                wrong floor, and the panel said brown while the plan showed
+ *                grey (Carl 2026-12-12; replaces the grey of 2026-10-14)
  *
  * Underfloor heating is a separate yes/no per room, drawn as a dashed zone.
  * The legend lists only what the plan actually uses, one row per
@@ -51,8 +52,6 @@ export function stateAfterMaterialChange(
   return state === 'keep' || state === 'refinish' ? 'new' : undefined;
 }
 
-/** Ground for "new, matching existing" — the PDF's grey, light enough for the pattern to read. */
-export const MATCHING_FILL = '#adadad';
 /** Dashed outline colour for an underfloor-heating zone. */
 export const HEATING_STROKE = '#d9622b';
 
@@ -67,14 +66,7 @@ export interface FloorLook {
 /** How a room's floor is drawn, given its material pattern and state. */
 export function floorLook(shape: Pick<FloorMapShape, 'surfacePattern' | 'floorState'>): FloorLook {
   const pattern = (shape.surfacePattern as FloorPatternId | null | undefined) ?? null;
-  switch (shape.floorState) {
-    case 'newMatching':
-      return { fill: MATCHING_FILL, pattern, patternOpacity: 0.9 };
-    case 'keep':
-      return { fill: null, pattern, patternOpacity: 0.4 };
-    default:
-      return { fill: null, pattern, patternOpacity: 1 };
-  }
+  return { fill: null, pattern, patternOpacity: shape.floorState === 'keep' ? 0.4 : 1 };
 }
 
 export interface FloorLegendRow {
