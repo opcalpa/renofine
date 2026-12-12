@@ -30,11 +30,29 @@ Bygger vidare på `beslut-fable-2026-12-07-horn-spis-och-foto-till-platsbygge.md
    rökkanal. Vill man ha en riktig murstock finns Skorstensstock som objekt, eller så låter man stommen gå ut mer.
 5. **Inget val "Inbyggd ja/nej".** En spis mot en vägg är inbyggd. Det som står fritt är en kamin, en egen sort.
 
+## 1b. Tre former: rak, inklämd i hörn, på väggens ände (Carl 12 dec, rättelse)
+
+Carls spis (IMG_0280/0281 och skärmbilderna 12 dec kl 11.36) sitter inte i ett innerhörn. Den sitter på **spetsen av en
+innervägg** (väggens ände, ett utåtgående hörn): stommen kläder in väggänden och är tjockare än väggen, eldstaden
+öppnar sig snett ut från spetsen och går in i väggänden, hyllan går längre åt vänster längs TV-väggen och stocken
+fortsätter upp till taket, smalare än stommen. Teglet på golvet går runt spetsen. Domen 7 dec § 1 läste fotot fel
+(innerhörn mellan TV-väggen och en skorstensstock); det som står där om spisen ersätts av detta.
+
+| Form | Står | Eldstaden går | Snäpper |
+|---|---|---|---|
+| Rak | ryggen mot en vägg | rakt in i väggen bakom | mot väggen |
+| Inklämd i hörn | mot två väggar i ett innerhörn | mot hörnet, ryms oftast i stommen | i innerhörnet |
+| På väggens ände | runt en väggände | snett in i väggänden | vid en väggände (ny snäppunkt) |
+
+För väggens ände: måtten är hur långt ut från väggens sida (förval 600), hur långt längs väggen (900) och hur långt förbi
+änden (200). Väggänden är solid i stommen, så eldstadens djup tas ur stommen; väggen kortas inte och delas inte.
+Raden Form får tre värden; formen följer läget som för hörnet (släpps vid en väggände blir den "På väggens ände").
+
 ## 2. Delarna (grammatiken), en rad per del
 
 | Rad | Val | Förval |
 |---|---|---|
-| Form | Rak · Hörn (finns) | följer läget |
+| Form | Rak · Inklämd i hörn · På väggens ände | följer läget |
 | Front (bara hörn) | Sned · Rundad | Sned |
 | Går ut i rummet | mått, dras | 300 / 900 |
 | Öppning | Rak · Välvd | Rak |
@@ -44,7 +62,7 @@ Bygger vidare på `beslut-fable-2026-12-07-horn-spis-och-foto-till-platsbygge.md
 | Golvskydd | finns (material, mått, upphöjt, kant) | Tegel 250 |
 
 Åtta rader, alltså fullt. Eldstadens insida (mörkt tegel) och veden (fyra klabbar på ett järn) är ingen rad: de finns
-alltid. Carls spis blir: Hörn · Rundad · Välvd · Sten · Puts · Golvskydd tegel, rundad kant.
+alltid. Carls spis blir: På väggens ände · Rundad · Välvd · Sten · Puts · Till taket · Golvskydd tegel, rundad kant.
 
 ## 3. Vyerna
 
