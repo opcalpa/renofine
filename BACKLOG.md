@@ -77,6 +77,13 @@ A byggt (bfac96a0) och B byggt (58f6cc9a), mätt: vacklet 28 av 132 → 8 av 118
 - Kontot påfyllt av Carl. Fotosviten grön på första körningen (rum per foto 0,89 mot 0,85, 0 fel; 26 nov 0,93), `read-room-photos` deployad. Båda funktionerna live; klientkoden opushad.
 - Kvar: Carls prov på :5002 (Gotlandsgatan via länken: ST i köket; foton: hallen utan sovrummets säng), sedan push enligt reglerna (/code-review high, golden, provlistan). Punkt 5 i A, mätningen för C.
 
+### Läge 2026-12-12 sen eftermiddag (bye 8e4faf)
+- **Klart och committat (lokalt, opushat):** A (urklipp) och B (fotots saker står där de står), båda edge-funktionerna deployade. Ritningen kan läggas ovanpå planen (060b03b4, knappen Visa ovanpå planen; klick går igenom till väggarna). Mätningen för C (5f3ad700, dom § 6): 98 % tillbaka, 0 fel flyttade.
+- **Nästa sak, omdömesmodellen:** C ska lägga väggens INSIDA (eller tjockleken) mot bläcket, inte mitten: 268 av 309 väggar ligger ca 45 mm från bläckets mitt redan efter import (läsarens 100 mm mot tjockare bläck). Avgör: rättas tjockleken vid importen, eller bara insidan av knappen?
+- **Påbörjat, rött:** fotoförstoringen (PhotoZoom). e2e room-photos-phone: pilen bläddrar inte, och testet "Lägg in: a camera photo and a drawing" föll; inte utrett. Rättas före push.
+- **Carls fynd 12 dec em, ej kort än (skärmbilderna gick inte att öppna, låg i macOS temp):** väggvyn visar inga öppningar på en vägg; minikartan i väggvyn flimrar vid byte till grannrum; väggvy/3D-objekt följer inte planen; garderobsnischen ska bli ett litet rum med egen dörr, inte en lös garderob, och dörren gick inte att rita; tre kvarglömda rumsgränser runt köket efter flytt (en med längd 0); "Kök" två gånger = mäklarbildens text under planen (trolig).
+- **Före push:** fotoförstoringen grön, /code-review high, golden, provlistan, Carls prov på :5002.
+
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
 status: todo
