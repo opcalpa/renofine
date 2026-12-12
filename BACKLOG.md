@@ -487,16 +487,13 @@ Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.m
 
 ---
 id: carl-feedback-2026-12-10
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, feedback, pelare-basal, pelare-visuell]
 created: 2026-12-10
 updated: 2026-12-10
-owner: renofine-64 [4c7c2f]
-claimed: 2026-12-10 11:40
 ---
 ## Carls prov 10 dec: punkterna efter steg 3
-Rör: 3d/scene/WallTopGrips3D.tsx, editor/geometry/openingResize.ts, editor/menu/MenuRows.tsx, 3d/scene/ObjectGrips3D.tsx,
 3d/scene/ObjectSelection3D.tsx, 3d/scene/ObjectMesh.tsx, 3d/utils/electricalForms.ts, 3d/utils/sceneObjects.ts,
 3d/hooks/useObjectDrag.ts, editor/objects/settleMove.ts, tests/unit/placementLaws.test.ts
 
@@ -531,18 +528,19 @@ Skäl: (1) är det Carl själv bad om ("mått visas mer automatiskt när jag mar
 verktyg och följer regeln Ett mått som syns går att dra och skriva. Antagande, inte uppmätt: att (1) räcker för
 hyllplanen; mäts genom att Carl gör det i sin möbel utan att fråga.
 
+### Läge 2026-12-13
+Allt byggt och committat 10 dec; kvar: Carls prov på localhost:5002, sedan golden + push. Ägaren renofine-64 stängd; släppt av nattstädet 13 dec.
+
+
 ---
 id: one-truth-step3-2026-12-09
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, refactor, en-sanning, pelare-basal]
 created: 2026-12-09
 updated: 2026-12-10
-owner: renofine-64 [4c7c2f]
-claimed: 2026-12-10 09:28
 ---
 ## En sanning per sak, steg 3: raden vid klicket läser menySpec
-Rör: editor/menu/*, editor/FloatingSelectionToolbar.tsx, editor/state/uiStore.ts, 3d/scene/SelectionRow3D.tsx, 3d/scene/WallFaceRow3D.tsx, elevation/ElevationObjectRow.tsx, RoomElevationView.tsx (rad + meny), i18n
 
 Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.md` (Carl: kör, 9 dec).
 
@@ -570,6 +568,10 @@ två per sort, Spegla och Dölj i menyn), 3b 48752fbb (planens ⋯ = högerklick
 localhost:5002, sedan golden + push. Inte gjort: rummets ⋯ är kvar för sig (golvets form saknar menyrader), måtten
 står inte i 3D-objektets rad, Utseende och Fas står kvar i menyn (regeln Vyn är en vinkel: Utseende först). Fynd:
 fasens notis "Visa överst" lägger sig över raden när raden står högt, och står kvar så länge musen är på den.
+
+### Läge 2026-12-13
+3a–3c byggt 10 dec (1f5b0cfa, 48752fbb, 28071034); kvar: Carls prov, sedan golden + push. Släppt av nattstädet 13 dec.
+
 
 ---
 id: one-truth-step4-2026-12-09
@@ -2211,11 +2213,11 @@ Struket: bänkskiva över raden (finns). Parkerat: "samma som i köket", hyllhå
 
 ---
 id: draw-walls-in-3d-2026-11-30
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, pelare-basal, 3d, reflektion]
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-13
 ---
 ## Rita väggar direkt i 3D
 
@@ -2225,6 +2227,9 @@ Carl 30 nov 23:00: "ifall jag vill rita ut en vägg vill jag kunna göra det sna
 rita i 3D. **Frågor till omdömesmodellen:** rita på golvplanet i 3D med samma klick-klick som planen (golvet som
 ritbord, längden i siffror, Esc som i planen), eller en kort väg: 3D vrids till ovanifrån medan man ritar och tillbaka
 efter? Vad gör väggen som ritas genom en möbel? Förväntningslistan: gör SketchUp/Floorplanner det?
+
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Byggt: WallDraw3D.tsx (3169d7af), fortsätter från änden tills Esc (b79b3caf).
 
 ---
 id: build-in-3d-feel-quantize-2026-12-01
@@ -2724,11 +2729,11 @@ Carl provar; snäpp för vridna skivor (inte 0/90°) görs inte.
 
 ---
 id: legend-dock-place-and-rows-2026-11-30
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, pelare-basal, pelare-smart, reflektion]
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-13
 ---
 ## Teckenförklaringen: bättre plats bredvid verktygsraden, och raderna som vägar in i planen
 
@@ -2756,13 +2761,16 @@ Står kvar nere till vänster som en rad ("Golv 91,7 m² · 7 golv"), öppnas up
 Raderna: hover tänder ytorna, klick markerar och ramar in dem, rumsnamnet ramar in rummet; samma i El och Rivs/nytt.
 Inte i väggvy/3D (undantag i förväntningslistan). Byggs direkt; greppa e2e som läser förklaringen öppen först.
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Byggt i a7ecf3d3: en rad, hopfälld från start, minns läget, hover tänder och klick markerar.
+
 ---
 id: build-in-3d-lift-and-boards-2026-11-30
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, pelare-basal, pelare-smart, 3d, reflektion]
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-13
 ---
 ## Bygga i 3D: lyfta en skiva från golvet, och platsbygge (kökssoffan) direkt i 3D
 
@@ -2831,6 +2839,9 @@ Byggt 1 dec: lyft med stopp, hyllplan i fack (Cmd+D, dra upp/ned, Alt-kopia), F�
 
 ### Läge 2026-12-02
 Gör till en möbel byggt (se custom-object-manual). Köksfronternas kulör i 3D kontrollerad: skåp, diskmaskin med lucka och integrerad kyl/frys målas med vald kulör, låst i tests/unit/kitchenFronts.test.ts (22121de9). Mät yta till yta: förslag på canvasen (artboard "2 dec · Mät i 3D"), väntar på Carls ja. Kvar: fast mått i Fördela jämnt, handtagens 50 mm-steg för skivor.
+
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Byggt: lyftpil och skivor 30 nov, Gör till en möbel 004702a6, Mät i 3D 3df3f3a5, Fördela jämnt med mellanrum b9fddcb6, Ställ på kant i boardStand.ts, handtagssteg 10 mm 23e53671.
 
 ---
 id: furniture-figures-in-3d-2026-11-30
@@ -4223,7 +4234,7 @@ Allt byggt lokalt, INTE pushat. Före push: Carls prov på localhost (mejlfråga
 
 ---
 id: instruktion-pa-telefonen-2026-11-16
-status: todo
+status: done
 priority: P3
 tags: [instruktioner, worker, mobil]
 created: 2026-11-16
@@ -4234,6 +4245,9 @@ Carl 16 nov: "ska funka mobilt också". På telefonen finns ingen marginal. För
 på ritningen (läget finns redan när lapparna blir fler än MAX_FREE), tryck = instruktionen i ett kort nertill.
 **Först:** mät hur hantverkarens telefonvy visar instruktionerna i dag (390 px, polsk hantverkarlänk), med bild.
 Bygg bara det som saknas.
+
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Byggt och pushat: b03af84d, 7c34964d, 9824c037 (worker/RoomSheetPicture.tsx, RoomObjectViews.tsx).
 
 ---
 id: ux13-smaskav
@@ -6894,11 +6908,11 @@ Carl 5 nov: val (b). Lokal Supabase (supabase start, seedad ur seed_demo_content
 
 ---
 id: plan-tvillingen-vagor-2026-10-21
-status: todo
+status: done
 priority: P1
 tags: [epic, floorplanner, plan, pelare-basal, pelare-visuell, pelare-smart, fable-beslut, carl-vision]
 created: 2026-10-21
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Planen: vinna proffsdesignern och nybörjaren, tvillingen som känns verklig (fyra vågor)
 
@@ -6979,6 +6993,8 @@ rummets kant valde väggen under när dockan ramade in rummet). Unit 884. Nästa
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). gällande huvudplan för planeraren (fyra vågor). Kvar: våg 2–4. planeringskort: todo + plan, inte doing
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Våg 1–7 mergade enligt kortets egen logg, pushat 014b12ea. Resterna har egna kort (t.ex. e2e-own-database-2026-10-22).
 
 ---
 id: e2e-red-before-2026-10-21
@@ -7119,11 +7135,11 @@ across a room name" (föll med "5 200 mm over Hall" när hindren togs bort), uni
 
 ---
 id: granskning-beslut-2026-10-20
-status: todo
+status: done
 priority: P2
 tags: [arkitektur, granskning-2026-10-20, floorplanner, pelare-basal]
 created: 2026-10-20
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Granskningens fem beslut: ordningen efter läckan (omdömesmodellen 20 okt kväll)
 
@@ -7148,6 +7164,9 @@ Carl beslutade 20 okt: mobilen = granska, se detaljer, instruktioner visuellt, a
 
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). beslut 1 security-p0 done; beslut 2 byggt 07417f7d (hela figuren sparas, blocklista, Sparat-status). Kvar: beslut 3–5 ur docs/beslut-granskning-2026-10-20.md ej kontrollerade. läs doc-filen vid nästa planerarpass och stäng kortet om 3–5 också är byggda
+
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Alla fem besluten byggda: security-p0-rest (done), 07417f7d, f72975ba (typspärrhaken), c166a211, e603ba68 + 24cea11b (v1 borttagen) + migration 20261021160000.
 
 ---
 id: planner-mm-schema-v2-2026-10-21
@@ -12038,11 +12057,11 @@ Verifierat byggt (genomlysningen). RenaidaProjectDialog.tsx + renaidaProjectFlow
 
 ---
 id: renaida-projektfodelse-multimodal
-status: todo
+status: archived
 priority: P2
 tags: [renaida, activation, onboarding, project-creation, agent-readable, epic]
 created: 2026-08-10
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## 🎯 EPIC: "Allt blir ett utkast" — multimodal projektfödelse
 **Carls vision 2026-08-10.** Två personas, EN mekanik: oavsett vad användaren har — en full projektmapp (offerter/ritningar/kvitton/foton) ELLER ingenting (bara mobilkameran) — möter de aldrig ett tomt formulär. Allt de ger rinner in i SAMMA levande utkast, Renaida frågar bara om luckorna, varje rad går att verifiera och justera innan projektet föds.
@@ -12066,6 +12085,8 @@ Fas-kort: [[renaida-birth-multi-photo]] (A), [[renaida-birth-provenance-review]]
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). Fas 0–3 byggda (renaida-project-creation-dialog); epiken vilar sedan planerar-pivoten. Kvar: mapp-in till utkast. todo P2, inte P1
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Dubblett: faserna A–C+ är done (renaida-birth-multi-photo, renaida-birth-provenance-review, folder-ingest-quickstart, renaida-birth-missing-critic; renaidaProjectFlow.ts:33-61). Fas D lever i renaida-birth-capture-direction.
 
 ---
 id: renaida-birth-multi-photo
@@ -12298,12 +12319,12 @@ Projekt→active sätts i TRE kodvägar: ViewQuoteV2.tsx:303 (klient), DB-trigge
 
 ---
 id: retire-planning-wizard
-status: todo
+status: archived
 done: 2026-08-13 (säkra delen)
 priority: P4
 tags: [tech-debt, cleanup, renaida, wizard, parkerad]
 created: 2026-08-12
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## 🧹 R4: Pensionera PlanningWizard till förmån för Renaida-dialogen
 **⚠️ DELVIS 2026-08-13 (`9374dc2`) — full-swap PARKAD som beslut:** levererade de säkra delarna: (1) BUGG fixad — hårdkodad `language:"sv"` → `i18n.language` (icke-svenska hemägare fick svensk tolkning); (2) 3 döda step-komponenter (RoomsStep/RoomSpecificStep/GlobalWorkTypesStep) raderade. **KVAR = full-swappen, som är ett PRODUKTBESLUT (se nytt kort renaida-fill-existing-project) pga regressionsrisk.**
@@ -12313,6 +12334,8 @@ PlanningWizard (hemägar-only, tomt-projekt-läget i HomeownerPlanningView:700) 
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). HomeownerPlanningView.tsx:614-620 PlanningWizard kept as a choice next to Renaida. Kvar: Full swap parked as product decision (renaida-fill-existing-project). Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Överspelat: Carl beslutade 2026-08-13 att guiden och Renaida finns sida vid sida (renaida-fill-existing-project, 3c24175, 7a01956; HomeownerPlanningView.tsx:621).
 
 ---
 id: renaida-fill-existing-project
@@ -12472,13 +12495,16 @@ Verifierat byggt (genomlysningen). ccc9c0b0; TeamTable.tsx:124,151 opened/last a
 
 ---
 id: worker-status-aggregate
-status: todo
+status: done
 priority: P2
 tags: [worker, trust, ux]
 created: 2026-08-13
 ---
 ## 📋 Samlad per-arbetare-yta: frågor + status + foton + "se vad hen ser"
 Idag är arbetarens frågor spridda (task-kommentarsflöden + ritnings-objekt-badges), status bara via task-board (awaiting_review), och den äkta preview:en bor i Delning → Visa som. Samla per arbetare: vad {namn} frågat, vad hen rapporterat/fotat, öppnad-status ([[worker-read-receipt]]), + knapp "Se exakt vad hen ser" (öppnar WorkerInstructionsView, som redan är trovärdig). Ger ägaren ETT ställe att känna kontroll. Entry: Team-raden.
+
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Byggt i 06803786 (WorkerActivityPanel.tsx med frågor, foton, status och "Se vad {{name}} ser"). Samma id står redan som done längre ner; det här var dubbletten.
 
 ---
 id: worker-ask-in-rooms-view
@@ -13663,11 +13689,11 @@ och `pwa-share-target`, egna orsaker, ej undersökta.
 
 ---
 id: worker-view-viral-cta
-status: todo
+status: archived
 priority: P4
 tags: [agent-proposed, growth, arbetarvy, integrations-strategi, parkerad]
 created: 2026-08-25
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Arbetar-vyn: gör "Drivs av Renofine" till en faktisk väg in
 
@@ -13689,6 +13715,8 @@ stör arbetsytan — arbetaren är där för att jobba.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/pages/WorkerView.tsx:557 footer plain text worker.poweredBy, no link/CTA/event. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Överspelat: 9824c037 (19 nov) tog bort raden "Drivs av Renofine" från arbetarens sida.
 
 ---
 id: purchase-vat-capture
@@ -18207,11 +18235,11 @@ Delvis byggt (genomlysningen). migrations/20261020130000_profiles_visible_set_on
 
 ---
 id: det-finns-ingen-ci
-status: todo
+status: archived
 priority: P3
 tags: [ci, kvalitet, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Det finns ingen CI - e2e-sviten kors aldrig automatiskt
 
@@ -18282,6 +18310,8 @@ just nu.
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). .github/workflows/eval-gate.yml (4 Nov); build runs typecheck+unit before deploy. Kvar: e2e and lint run in no CI (e2e left out deliberately, per CLAUDE.md 'Before Pushing')
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+CLAUDE.md "Before Pushing": e2e i GitHub Actions är medvetet inte uppsatt; eval-grinden (.github/workflows/eval-gate.yml) är CI, och npm run build kör test:unit före deploy. Ett lint-steg blir i så fall ett nytt kort.
 
 ---
 id: eval-grinden-finns-som-policy-men-inte-som-mekanism
@@ -22233,11 +22263,11 @@ redan pilar (10 mm, Shift 100) i `SelectTool.ts`; 3D har inga (pilar = gå, bara
 
 ---
 id: renaida-presence-and-ways-in-2026-11-26
-status: todo
+status: done
 priority: P2
 tags: [renaida, floorplanner, import, ux, reflektion, carl-request]
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-13
 ---
 ## Renaida syns där hon arbetar, och en tydlig väg in för bilder, foton och ritningar
 
@@ -22299,6 +22329,9 @@ Blind granskning 26 nov ("foton av sovrummet och planritningen som PDF, få in d
 6. "Which room is this?" med planen inzoomad på korridoren: syns inte vilket rum som är vilket.
 7. Svenska i engelskt UI (färgnamn ur modellen, "fiskben", påminnelsetexten), påminnelsen i rumspanelen ett ord per rad,
    hexkoder i Details men namn i flödet, ritningens filnamn med tidsstämpel, "1 cabinets", skalan lästes 1:20.
+
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+§ 1–4 byggda och pushade: eea30bb1, 547dcde7, 61f048d9. Resten bor i mcp-planeraren-rita-via-claude-code-2026-10-23 och photos-blind-review-findings-2026-12-02.
 
 ---
 id: photos-confirm-smarter-2026-11-26
@@ -22414,11 +22447,11 @@ Klart för nya importer (kvalitetspasset, renofine-61): `promoteWholeRoomZone` i
 
 ---
 id: photos-fill-the-room-2026-11-26
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, import, ai, 3d, väggvy, pelare-smart, pelare-visuell, carl-request, reflektion]
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-13
 ---
 ## Foton fyller rummet: väggfärg, tak, golv och möbler ur mobilbilder, som förslag att bekräfta
 
@@ -22564,6 +22597,8 @@ Byggt och lokalt (ej pushat): read-room-photos driftsatt bakom grinden (sviten p
 ### Läge 2026-11-27
 Carl provar fotona igen, blind granskning, sedan golden och push (allt sedan 26 nov ligger lokalt). Se .claude/NASTA-UPP.md.
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Byggt: bf7da3e1, 2a2cbfab, 18c8f9b6, 630ea43b; read-room-photos deployad. Blindgranskningens fynd i photos-blind-review-findings-2026-12-02.
 
 ---
 id: bathroom-wet-room-objects
@@ -26723,11 +26758,11 @@ Verifierat byggt (genomlysningen). 92194ade: en planbild läses av rasterPlan, A
 
 ---
 id: nattprov-2026-11-03-index
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, index, plan]
 created: 2026-11-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Nattprovet 3 nov: kunden når aldrig fram (index över 46 kort i sju jobb)
 
@@ -26776,6 +26811,8 @@ både den och `material_markup_percent` (tasks-SELECT, ingen kolumngrind) och se
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). index 3 nov; jobb 2–4 klara enligt current-status, hög C avgör. Kvar: står kvar tills kundens väg är öppen. behåll som karta, P1
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Indexkort: 37 av 46 nattprov-kort är done; de 9 som är kvar har egna öppna kort.
 
 ---
 id: nattprov-dela-offert-kolumn-saknas
@@ -27032,11 +27069,11 @@ utan att någon valde.
 
 ---
 id: nattprov-renaida-rot-50-procent
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, rot, renaida, fortroende]
 created: 2026-11-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Renaida säger att ROT är 50 %, planen säger 30 %
 
@@ -27059,6 +27096,8 @@ eval-fråga "Hur mycket är ROT?".
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). supabase/functions/help-bot/index.ts:225 'ROT-avdrag: 50% av arbetskostnaden 2025/2026' kvar. Enradsfix
 
+### Läge 2026-12-13 (nattstädet, 8e4faf): stängt
+Lagat i 0e64e604: help-bot/index.ts:225 säger 30 % från 1 januari 2026.
 
 ---
 id: nattprov-firmans-start-ingen-vag
