@@ -190,9 +190,11 @@ test('3D: ställ in ett objekt ur biblioteket på golvet, dra det till andra vä
   await page.mouse.down();
   await page.mouse.move(box.x + to.x, box.y + to.y, { steps: 12 });
   await page.mouse.up();
-  await expect.poll(async () => (await objects3d(page))![0].wallId).toBe(room.north);
+  // A move never turns (dom 8 dec, L2): its back faces south, so at the north wall it stands free, front to the wall,
+  // without turning half round onto it.
+  await expect.poll(async () => (await objects3d(page))![0].z).toBeLessThan(placed.z - 1000);
   const moved = (await objects3d(page))![0];
-  expect(moved.z).toBeLessThan(placed.z - 1000);
+  expect(moved.wallId).not.toBe(room.north);
   expect(await scene<number[]>(page, 'camera')).toEqual(camBefore);
   expect(await scene(page, 'selected')).toBe(placed.id);
 

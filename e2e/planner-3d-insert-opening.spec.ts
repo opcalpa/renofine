@@ -94,14 +94,18 @@ test('3D: Öppning → Dörr i raden, dörren syns på väggen med avstånden, e
   const w = await page.evaluate(({ x, z }) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(x, 1400, z), { x: c.x / 0.1 + 1500, z: (c.y - 200) / 0.1 + 70 });
   await page.mouse.click(canvas.x + w.x, canvas.y + w.y);
   const side = await page.evaluate(({ x, z }) => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.screenAt(x, 1000, z), { x: c.x / 0.1 + 3000 - 70, z: c.y / 0.1 });
+  // Shift on the wall behind a selected thing keeps the selection (Carl 9 dec, 54d420eb): Shift adds walls to walls only.
   await page.keyboard.down('Shift');
   await page.mouse.click(canvas.x + side.x, canvas.y + side.y);
   await page.keyboard.up('Shift');
   const selected = () => page.evaluate(() => (window as unknown as { __rf3dScene: { selectedIds: () => string[] } }).__rf3dScene.selectedIds());
-  await expect.poll(async () => (await selected()).length).toBe(2);
-  expect(await selected()).toContain(win.id);
+  await expect.poll(async () => await selected()).toEqual([win.id]);
   await page.keyboard.press('Delete');
   await expect.poll(async () => (await openings()).some((o) => o.id === win.id)).toBe(false);
+  // The wall on its own: a plain click, then Delete.
+  await page.mouse.click(canvas.x + side.x, canvas.y + side.y);
+  await expect.poll(async () => (await selected()).length).toBe(1);
+  await page.keyboard.press('Delete');
   await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene: Scene }).__rf3dScene.counts().walls)).toBe(3);
 
   await page.keyboard.press('Meta+a');

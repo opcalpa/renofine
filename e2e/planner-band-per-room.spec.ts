@@ -71,7 +71,7 @@ test('balken i ett T: en grupp per rum, kakel bara i badrummet, väggen som stå
   await panel.getByRole('button', { name: 'Visa väggvy' }).click();
   await expect(page.getByText(/Vägg \d av \d/)).toBeVisible();
   await expect(page.getByText('Badrum', { exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Planritning', exact: true }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Planritning', exact: true }).click();
   await page.waitForFunction(() => !!window.__rfEditorDebug);
 
   // The wall view from the bath: the shower's short wall standing against the bar inside the bath, cut.
