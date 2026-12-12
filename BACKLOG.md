@@ -1236,6 +1236,8 @@ Rak hörna byggd lokalt (12 dec kv, 1127d8): raden Front (Sned · Rak hörna) p�
 
 Dom 13 dec (§ 1c i domen, väntar på Carls ja): spisen följer väggen runt ett ytterhörn. Formen Runt hörn ersätter På väggens ände; samma mått som rak (längden delas på två vingar), hörnet är en magnet inom 350 mm, olika långa vingar skrivs i Mått, eldstaden i spetsens front, väggänden är samma form. Nästa: rita på canvasen (arbetshäst), sedan R1–R3.
 
+Ritad 13 dec på canvasen "Renofine – förslag", artboard SpisRuntHorn (klickbar: dra förbi ett utåtgående hörn, väggens ände, Front Sned/Rundad/Rak hörna). Väntar på Carls kommentarer och ja före R1.
+
 
 ---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06
