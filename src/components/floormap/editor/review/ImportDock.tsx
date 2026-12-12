@@ -210,7 +210,7 @@ export function DockPager({ n, total, onPrev, onNext, testId = 'import-dock-page
   );
 }
 
-/** ← and → page the dock while nothing on the plan is chosen (then they move what is chosen) and no field has focus. */
+/** ← and → page the dock while nothing on the plan is chosen (then they move what is chosen), no field has focus and no dialog is open. */
 export function useDockArrows(onPrev: () => void, onNext: () => void, active: boolean) {
   const handlers = useRef({ onPrev, onNext });
   handlers.current = { onPrev, onNext };
@@ -221,6 +221,8 @@ export function useDockArrows(onPrev: () => void, onNext: () => void, active: bo
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable || el.getAttribute('role') === 'radio')) return;
+      // A dialog over the plan (the photo shown large) owns its own arrows.
+      if (el?.closest('[role="dialog"]')) return;
       if (useFloorMapStore.getState().selectedShapeIds.length > 0) return;
       e.preventDefault();
       e.stopPropagation();

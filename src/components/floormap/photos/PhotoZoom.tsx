@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -11,20 +10,16 @@ export function PhotoZoom({ srcs, index, captions, onIndex, onClose }: { srcs: s
   const { t } = useTranslation();
   const open = index !== null && !!srcs[index];
   const step = (d: number) => index !== null && srcs.length > 1 && onIndex((index + d + srcs.length) % srcs.length);
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') step(-1);
-      if (e.key === 'ArrowRight') step(1);
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  });
   if (!open || index === null) return null;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       {/* Over the photo flow, which sits at z-[100] over the planner. */}
-      <DialogContent size="5xl" className="z-[120] md:p-4" overlayClassName="z-[110]" data-testid="photo-zoom">
+      <DialogContent size="5xl" className="z-[120] md:p-4" overlayClassName="z-[110]" data-testid="photo-zoom"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') step(-1);
+          if (e.key === 'ArrowRight') step(1);
+        }}
+      >
         <DialogTitle className="text-sm font-medium">{t('photos.zoom.of', 'Foto {{n}} av {{count}}', { n: index + 1, count: srcs.length })}</DialogTitle>
         <DialogDescription className={captions?.[index] ? 'text-sm' : 'sr-only'}>{captions?.[index] ?? t('photos.zoom.hint', 'Pilarna bläddrar till nästa foto')}</DialogDescription>
         <div className="relative flex items-center justify-center">
