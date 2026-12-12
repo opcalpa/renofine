@@ -38,9 +38,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 const DevImportReview = lazy(() => import("./pages/DevImportReview"));
 
 // Offert och faktura — både v1 och v2 skeppades tidigare till varje besökare.
-const CreateQuote = lazy(() => import("./pages/contractor/CreateQuote"));
 const CreateQuoteV2 = lazy(() => import("./pages/contractor/CreateQuoteV2"));
-const ViewQuote = lazy(() => import("./pages/ViewQuote"));
 const ViewQuoteV2 = lazy(() => import("./pages/ViewQuoteV2"));
 const CreateInvoice = lazy(() => import("./pages/contractor/CreateInvoice"));
 const CreateInvoiceV2 = lazy(() => import("./pages/contractor/CreateInvoiceV2"));
@@ -69,8 +67,6 @@ const AddressDetail = lazy(() => import("./pages/AddressDetail"));
 const AddressInviteAccept = lazy(() => import("./pages/AddressInviteAccept"));
 
 // Flip to false to fall back to v1 versions.
-const USE_QUOTE_VIEW_V2 = true;
-const USE_QUOTE_CREATE_V2 = true;
 const USE_INVOICE_VIEW_V2 = true;
 const USE_INVOICE_CREATE_V2 = true;
 
@@ -212,11 +208,11 @@ const App = () => (
               <Route path="/profile" element={<RequireAuth allowGuest={false}><Profile /></RequireAuth>} />
               {/* Servern är gränsen: RPC:erna kastar 42501 för icke-admin. */}
               <Route path="/admin" element={<RequireAuth allowGuest={false}><Admin /></RequireAuth>} />
-              <Route path="/quotes/:quoteId" element={USE_QUOTE_VIEW_V2 ? <ViewQuoteV2 /> : <ViewQuote />} />
+              <Route path="/quotes/:quoteId" element={<ViewQuoteV2 />} />
               <Route path="/invoices/:invoiceId" element={USE_INVOICE_VIEW_V2 ? <ViewInvoiceV2 /> : <ViewInvoice />} />
 
               {/* ── Contractor-only routes ── */}
-              <Route path="/quotes/new" element={<RequireAuth allowGuest={false}><RequireRole allow="contractor">{USE_QUOTE_CREATE_V2 ? <CreateQuoteV2 /> : <CreateQuote />}</RequireRole></RequireAuth>} />
+              <Route path="/quotes/new" element={<RequireAuth allowGuest={false}><RequireRole allow="contractor"><CreateQuoteV2 /></RequireRole></RequireAuth>} />
               <Route path="/invoices/new" element={<RequireAuth allowGuest={false}><RequireRole allow="contractor">{USE_INVOICE_CREATE_V2 ? <CreateInvoiceV2 /> : <CreateInvoice />}</RequireRole></RequireAuth>} />
               <Route path="/clients" element={<RequireAuth allowGuest={false}><RequireRole allow="contractor"><ClientRegistry /></RequireRole></RequireAuth>} />
               <Route path="/intake-requests" element={<RequireAuth allowGuest={false}><RequireRole allow="contractor"><IntakeRequests /></RequireRole></RequireAuth>} />

@@ -4593,7 +4593,8 @@
     "errorDownloadingFile": "The file could not be downloaded. Try again.",
     "errorPreviewingFile": "The file could not be shown. Download it instead.",
     "errorUploadingFiles": "The files could not be uploaded. Try again.",
-    "imagePreview": "Image preview"
+    "imagePreview": "Image preview",
+    "previewError": "Could not open the file"
   },
   "fileStats": {
     "quote": "Quotes",
@@ -5443,7 +5444,8 @@
     "privateOnly": "Only you see this",
     "availableNoCap": "Set your limit on the left and it is worked out",
     "inclVat": "incl. VAT",
-    "toPayAfterRot": "to pay, incl. VAT and after ROT"
+    "toPayAfterRot": "to pay, incl. VAT and after ROT",
+    "privateCapTooltip": "Only you see this number. It is never shared with the project manager or tradespeople."
   },
   "budgetDashboard": {
     "failedToLoadPayments": "Failed to load payment details",
@@ -6509,7 +6511,8 @@
     "pdfDraftDownloaded": "The PDF is downloaded. The quote is still a draft.",
     "markSentSelf": "Mark as sent (I'll email it myself)",
     "payAfterRot": "To pay after ROT",
-    "acceptMeans": "{{firm}} gets your yes and can start planning."
+    "acceptMeans": "{{firm}} gets your yes and can start planning.",
+    "unlockHint": "The quote goes back to draft and you can edit it. The customer is not notified."
   },
   "invoices": {
     "title": "Invoices",
@@ -8651,7 +8654,8 @@
       "awaitingReview": "You said it's done. Waiting for an answer.",
       "completed": "Approved by the firm",
       "onHold": "Paused by the firm"
-    }
+    },
+    "micDenied": "The microphone is not allowed"
   },
   "teamWorker": {
     "workers": "Workers",
@@ -8794,7 +8798,8 @@
       "step3Title": "Invite the team",
       "step3Desc": "Share with the client, subcontractors or project manager. Everyone sees their part.",
       "title": "Welcome to Renofine",
-      "cta": "New project"
+      "cta": "New project",
+      "desc": "Create your first project to get started. You can import from existing files or start from scratch."
     }
   },
   "inspiration": {

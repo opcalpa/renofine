@@ -1,6 +1,6 @@
 /**
- * PDF generation for quotes — extracted from ViewQuote.tsx so both v1 and v2
- * pages can reuse it without duplication. Uses jsPDF (loaded dynamically to keep
+ * PDF generation for quotes — extracted from the v1 quote view (removed 13 dec) so ViewQuoteV2
+ * can reuse it without duplication. Uses jsPDF (loaded dynamically to keep
  * the main bundle small) and renders header → body → footer with sidebreak handling.
  */
 

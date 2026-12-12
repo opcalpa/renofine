@@ -132,7 +132,7 @@ export function RenaidaAvatar({
       </g>
 
       {/* zzz for sleep */}
-      <g className="rn-zzz" fill={headColor} style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
+      <g className="rn-zzz" aria-hidden="true" fill={headColor} style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
         <text className="rn-z1" x="50" y="8" fontSize="7">z</text>
         <text className="rn-z2" x="58" y="3" fontSize="9">z</text>
       </g>

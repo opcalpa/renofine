@@ -3932,7 +3932,8 @@
     "errorDownloadingFile": "Filen kunde inte laddas ner. Försök igen.",
     "errorPreviewingFile": "Filen kunde inte visas. Ladda ner den i stället.",
     "errorUploadingFiles": "Filerna kunde inte laddas upp. Försök igen.",
-    "imagePreview": "Förhandsvisning av bild"
+    "imagePreview": "Förhandsvisning av bild",
+    "previewError": "Kunde inte öppna filen"
   },
   "fileStats": {
     "quote": "Offerter",
@@ -4782,7 +4783,8 @@
     "privateOnly": "Endast du ser detta",
     "availableNoCap": "Ange din gräns till vänster, så räknas det ut",
     "inclVat": "inkl. moms",
-    "toPayAfterRot": "att betala, inkl. moms och efter ROT"
+    "toPayAfterRot": "att betala, inkl. moms och efter ROT",
+    "privateCapTooltip": "Endast du ser denna siffra. Den delas aldrig med projektledare eller hantverkare."
   },
   "budgetDashboard": {
     "failedToLoadPayments": "Kunde inte ladda betalningsdetaljer",
@@ -6509,7 +6511,8 @@
     "pdfDraftDownloaded": "PDF:en är nedladdad. Offerten är fortfarande ett utkast.",
     "markSentSelf": "Markera som skickad (jag mejlar själv)",
     "payAfterRot": "Att betala efter ROT",
-    "acceptMeans": "{{firm}} får ditt ja och kan börja planera."
+    "acceptMeans": "{{firm}} får ditt ja och kan börja planera.",
+    "unlockHint": "Offerten återgår till utkast och du kan redigera den. Kunden får inget meddelande."
   },
   "invoices": {
     "title": "Fakturor",
@@ -8651,7 +8654,8 @@
       "awaitingReview": "Du har sagt att det är klart. Väntar på svar.",
       "completed": "Godkänt av firman",
       "onHold": "Pausat av firman"
-    }
+    },
+    "micDenied": "Mikrofonen är inte tillåten"
   },
   "teamWorker": {
     "workers": "Arbetare",
@@ -8794,7 +8798,8 @@
       "step3Title": "Bjud in teamet",
       "step3Desc": "Dela med kund, underentreprenörer eller projektledare. Alla ser sin del.",
       "title": "Välkommen till Renofine",
-      "cta": "Nytt projekt"
+      "cta": "Nytt projekt",
+      "desc": "Skapa ditt första projekt för att komma igång. Du kan lägga in befintliga filer eller börja från början."
     }
   },
   "inspiration": {

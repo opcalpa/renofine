@@ -516,11 +516,21 @@ export const EntityPhotoGallery = forwardRef<EntityPhotoGalleryHandle, EntityPho
         } : undefined}
         onDelete={(photo) => handleDeletePhoto(photo.id, photo.url)}
         onSourceChange={async (photo, kind) => {
-          await supabase.from("photos").update({ kind }).eq("id", photo.id);
+          const { error } = await supabase.from("photos").update({ kind }).eq("id", photo.id);
+          if (error) {
+            console.error(error);
+            toast.error(t('entityPhotos.saveError', 'Ändringen sparades inte. Försök igen.'));
+            return;
+          }
           loadPhotos();
         }}
         onCaptionChange={async (photo, caption) => {
-          await supabase.from("photos").update({ caption }).eq("id", photo.id);
+          const { error } = await supabase.from("photos").update({ caption }).eq("id", photo.id);
+          if (error) {
+            console.error(error);
+            toast.error(t('entityPhotos.saveError', 'Ändringen sparades inte. Försök igen.'));
+            return;
+          }
           loadPhotos();
         }}
       />

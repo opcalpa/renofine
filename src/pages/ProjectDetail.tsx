@@ -2631,13 +2631,15 @@ const ProjectDetail = () => {
           </ErrorBoundary>
         </TabsContent>
 
-        {effectiveUserType === "contractor" && (
-          <TabsContent value="inspections" className="m-0 pb-8">
+        <TabsContent value="inspections" className="m-0 pb-8">
+          {effectiveUserType === "contractor" ? (
             <div className="container py-4 md:py-8">
               <InspectionsTab projectId={project.id} rooms={roomsData} />
             </div>
-          </TabsContent>
-        )}
+          ) : (
+            <NoAccessPlaceholder />
+          )}
+        </TabsContent>
       </Tabs>
 
       {/* Room Detail Dialog */}
