@@ -22,7 +22,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { decode } from 'fast-png';
+import { decode, encode } from 'fast-png';
+import { thingCrop } from '../src/lib/rasterPlan/thingCrops.ts';
+import { parseThings, thingsRequest, MAX_THINGS } from '../supabase/functions/_shared/planThings.ts';
 import { joinRuns } from '../src/lib/vectorPlan/labels.ts';
 import { scalesFromText } from '../src/lib/vectorPlan/scaleText.ts';
 import { toPlanWalls } from '../src/lib/vectorPlan/planWalls.ts';
@@ -32,7 +34,7 @@ import { otsu, toGray } from '../src/lib/rasterPlan/lines.ts';
 import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
-import { classifyFixtures, readTwice } from '../src/lib/vectorPlan/fixtures.ts';
+import { classifyFixtures, isFixtureCode, looseCodeFixtures, readTwice } from '../src/lib/vectorPlan/fixtures.ts';
 import { solidFixtures } from '../src/lib/vectorPlan/fixtureShapes.ts';
 import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways } from '../src/lib/rasterPlan/snapOpenings.ts';
@@ -51,6 +53,31 @@ const DPI = Number(flag('--dpi', '100'));
 const outDir = flag('--out', fs.mkdtempSync(path.join(os.tmpdir(), 'picture-')));
 const facitPath = new URL('./corpus/picture-facit.json', import.meta.url);
 const facit = fs.existsSync(facitPath) ? JSON.parse(fs.readFileSync(facitPath, 'utf8')) : {};
+
+/** A box the model is asked about: drawn in the thin pen, not a building part or a black hob block. */
+const askable = (f) => f.picture && !f.part && !f.solid;
+const thingsPath = new URL('./corpus/things-asked.json', import.meta.url);
+const thingsBook = fs.existsSync(thingsPath) ? JSON.parse(fs.readFileSync(thingsPath, 'utf8')) : {};
+/** The model's word per box (null where not asked), from the book, asking for the boxes it lacks. */
+async function thingWords(base, img, boxes) {
+  const book = (thingsBook[base] ??= {});
+  const keyOf = (b) => Object.keys(book).find((key) => { const [x, y] = key.split(',').map(Number); return Math.hypot(x - b.x, y - b.y) <= 3; });
+  const missing = boxes.map((b, i) => (b && !keyOf(b) ? i : -1)).filter((i) => i >= 0);
+  for (let at = 0; at < missing.length; at += MAX_THINGS) {
+    const part = missing.slice(at, at + MAX_THINGS);
+    const crops = part.map((i) => { const c = thingCrop(img, boxes[i]); return Buffer.from(encode({ width: c.width, height: c.height, data: c.data, channels: 3 })).toString('base64'); });
+    const key = process.env.ANTHROPIC_API_KEY;
+    if (!key) throw new Error('ANTHROPIC_API_KEY saknas (kör med --env-file=.env.local), --things behöver fråga om nya rutor');
+    const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(thingsRequest(flag('--model', 'claude-sonnet-5-5'), crops)) });
+    if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    const answers = parseThings(data.content.map((c) => c.text || '').join(''), crops.length);
+    console.log(`  urklipp: ${crops.length} rutor frågade, ${data.usage.input_tokens} in / ${data.usage.output_tokens} ut`);
+    part.forEach((i, n) => { book[`${Math.round(boxes[i].x)},${Math.round(boxes[i].y)}`] = answers[n] ?? 'other'; });
+    fs.writeFileSync(thingsPath, JSON.stringify(thingsBook, null, 1));
+  }
+  return boxes.map((b) => (b ? book[keyOf(b)] ?? null : null));
+}
 
 function readPng(file) {
   const png = decode(fs.readFileSync(file));
@@ -360,8 +387,19 @@ for (const file of files) {
     const planRoomsMm = picture.plan.rooms.map((r) => ({ ...r, points: r.points.map((p) => ({ x: p.x * k, y: p.y * k })) }));
     const blocksMm = solidBlocks(ink, gray, img.width, img.height, HOB_BLACK).map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k, tone: b.tone }));
     const stoves = solidFixtures(blocksMm, planRoomsMm, (room) => /kök|kitchen/iu.test(picture.plan.rooms[room]?.name ?? '')).filter((f) => f.solid);
-    const all = [...pictureFixtures(drawnLines(gray, otsu(gray)), picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length)), ...stoves];
-    const allClasses = classifyFixtures(all, planNames);
+    // The written codes (G, TM, K/F) as the app reads them (pictureImport.ts): a code with no box gets a standard one,
+    // and every box is sorted with the codes it stands under (beslut 12 dec importens steg § 1).
+    const codesMm = texts.filter((t) => isFixtureCode(t.text)).map((t) => ({ text: t.text, x: t.x * k, y: t.y * k }));
+    const found = [...pictureFixtures(drawnLines(gray, otsu(gray)), picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length)), ...stoves];
+    const all = [...found, ...looseCodeFixtures(codesMm, found, planRoomsMm)];
+    // --things: what each box IS from a cut-out (beslut 12 dec importens steg (A)), the app's prompt. The answers are
+    // kept in evals/corpus/things-asked.json by the box's centre in px, so the same box answers the same at every
+    // scale and a picture is paid for once (needs --env-file=.env.local the first time).
+    const words = args.includes('--things') ? await thingWords(base, img, all.map((f, i) => (askable(f) ? { x: f.x / k, y: f.y / k, w: f.w / k, h: f.h / k } : null))) : [];
+    const allClasses = classifyFixtures(all, planNames, codesMm, words);
+    // Every box the geometry found in a furnished room, whatever the rules made of it: the candidates a reading of
+    // what it IS would get (beslut 12 dec § 2 (A)).
+    console.log(`CANDIDATES|${base}|${all.map((f, i) => `${allClasses[i].kind}@${Math.round(f.x / k)},${Math.round(f.y / k)}`).join(';')}`);
     const furnished = (f) => !!planNames[f.room] && !/balkong|altan|terrass|uteplats|balcony/iu.test(planNames[f.room]);
     const twice = readTwice(all, allClasses);
     const fx = all.filter((f, i) => allClasses[i].kind !== 'object' && furnished(f) && !twice.has(i));

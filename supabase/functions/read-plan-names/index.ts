@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { checkRateLimit, rateLimitedBody } from '../_shared/rateLimit.ts';
+import { MAX_THINGS, parseThings, thingsRequest } from '../_shared/planThings.ts';
 
 /**
  * The room names on a drawing whose text is line work, not a text layer.
@@ -150,6 +151,40 @@ async function readOpenings(image: string, width: number, height: number): Promi
   return openings;
 }
 
+/** A cut-out is a 260 px PNG: tens of kB in base64. */
+const MAX_CROP_CHARS = 400_000;
+
+/**
+ * kind 'things': what each drawn thing on a broker's picture IS, one word per cut-out (beslut 12 dec importens steg
+ * (A)). The client cuts the boxes its geometry found; the words replace the sorting by size in mm, which wobbled
+ * with the scale. Measured on 32 cut-outs: Sonnet 32 of 32, twice.
+ */
+async function readThings(crops: string[]): Promise<(string | null)[]> {
+  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not configured');
+  const t0 = Date.now();
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION, 'content-type': 'application/json' },
+    body: JSON.stringify(thingsRequest(ANTHROPIC_MODEL, crops)),
+  });
+  if (!response.ok) {
+    console.error('Anthropic API error:', await response.text());
+    throw new Error(`Anthropic API error: ${response.status}`);
+  }
+  const data = await response.json();
+  const text: string = (data.content ?? []).map((c: { text?: string }) => c.text ?? '').join('');
+  const things = parseThings(text, crops.length);
+  traceLLM({
+    model: ANTHROPIC_MODEL,
+    label: 'lab:renofine:plan-things',
+    tokens: { in: data.usage?.input_tokens || 0, out: data.usage?.output_tokens || 0 },
+    latencyMs: Date.now() - t0,
+    meta: { crops: crops.length, answered: things.filter(Boolean).length },
+  });
+  return things;
+}
+
 function narrow(rooms: unknown, width: number, height: number): PlanName[] {
   if (!Array.isArray(rooms)) return [];
   const names: PlanName[] = [];
@@ -216,11 +251,20 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: getCorsHeaders(req) });
 
   try {
-    const { image, width, height, kind } = await req.json();
+    const { image, width, height, kind, crops } = await req.json();
     // verify_jwt = true (the default), so the JWT's sub is trusted; a guest is an anonymous user.
-    // The openings have their own count, so the guest's cap is per picture, not per call.
-    const rl = await checkRateLimit(req, kind === 'openings' ? `${RATE_LIMIT_SCOPE}:openings` : RATE_LIMIT_SCOPE, RATE_LIMIT_TIERS, true);
+    // The openings and the things have their own count, so the guest's cap is per picture, not per call.
+    const scope = kind === 'openings' || kind === 'things' ? `${RATE_LIMIT_SCOPE}:${kind}` : RATE_LIMIT_SCOPE;
+    const rl = await checkRateLimit(req, scope, RATE_LIMIT_TIERS, true);
     if (!rl.allowed) return new Response(JSON.stringify(rateLimitedBody({ names: [] })), { headers, status: 429 });
+
+    if (kind === 'things') {
+      if (!Array.isArray(crops) || !crops.length || crops.length > MAX_THINGS || crops.some((c) => typeof c !== 'string' || !c || c.length > MAX_CROP_CHARS)) {
+        return new Response(JSON.stringify({ error: `crops must be 1–${MAX_THINGS} PNG cut-outs`, things: [] }), { headers, status: 400 });
+      }
+      const things = await readThings(crops);
+      return new Response(JSON.stringify({ things, names: [], model: ANTHROPIC_MODEL }), { headers, status: 200 });
+    }
 
     if (typeof image !== 'string' || !image || image.length > MAX_IMAGE_CHARS) {
       return new Response(JSON.stringify({ error: 'image is missing or too large', names: [] }), { headers, status: 400 });

@@ -58,6 +58,9 @@ async function answerListing(page: Page) {
         const { sb } = await signIn('pro');
         const token = (await sb.auth.getSession()).data.session?.access_token;
         const res = await route.fetch({ headers: { ...route.request().headers(), authorization: `Bearer ${token}` } });
+        // The cut-outs (kind 'things') before the function that reads them is deployed: the app keeps the rules'
+        // guess when the reading fails, and nothing is kept, so the next run asks again.
+        if (!res.ok() && kind === 'things') return route.fulfill({ status: res.status(), contentType: 'application/json', body: await res.text() });
         if (!res.ok()) throw new Error(`read-plan-names ${kind}: ${res.status()} ${await res.text()}`);
         answers[kind] = await res.text();
         fs.writeFileSync(kept, JSON.stringify(answers, null, 1));

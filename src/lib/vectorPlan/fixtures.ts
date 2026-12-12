@@ -247,10 +247,40 @@ function kitchenRooms(fixtures: Fixture[]): Set<number> {
  * without a name, and some PDFs have no text at all). `texts` are the
  * drawing's labels, in mm.
  */
+/**
+ * What the vision model called a box, from a cut-out around it (supabase/functions/_shared/planThings.ts), as the
+ * import's class: the word says the kind, a code written in the box says which one (SK a pantry, K a fridge).
+ * Null for a word the planner has no thing for (stairs, floor, a door's swing, a bed): the box is dropped.
+ */
+export function classOfWord(word: string, roomName: string | undefined, says: string[], kitchenRoom = false): FixtureClass | null {
+  switch (word) {
+    case 'toilet': return as('toilet');
+    case 'basin': return as('basin');
+    case 'shower': return as('shower');
+    case 'bathtub': return as('bathtub');
+    case 'hob': return as('stove');
+    case 'kitchen_sink': return as('kitchen_sink');
+    case 'wardrobe': return as('wardrobe', cupboardObject(says));
+    case 'cupboard': return as('wardrobe', cupboardObject(says) ?? 'cupboard_tall');
+    case 'fridge_freezer': {
+      const id = applianceObject(says);
+      return as('appliance', id === 'refrigerator' || id === 'freezer' ? id : 'fridge_freezer');
+    }
+    case 'washing_machine': return as('appliance', 'plumbing_washing_machine');
+    // A worktop is the kitchen's counter; a laundry's is not a thing the planner places.
+    case 'counter': return roomKind(roomName) === 'kitchen' || kitchenRoom ? as('kitchen_unit') : null;
+    default: return null;
+  }
+}
+
+/**
+ * `words`: what the vision model called each box (classOfWord), where it was asked; the rules in mm decide the rest.
+ */
 export function classifyFixtures(
   fixtures: Fixture[],
   roomNames: (string | undefined)[],
   texts: { text: string; x: number; y: number }[] = [],
+  words: (string | null | undefined)[] = [],
 ): FixtureClass[] {
   const kitchens = kitchenRooms(fixtures);
   const wet = new Set<number>();
@@ -295,13 +325,20 @@ export function classifyFixtures(
     });
     if (drained.length && dry.length) kinds[dry[0]] = as('toilet');
   }
-  // A long box along a kitchen wall with the sink or the hob in it is the counter they sit in (Gotlandsgatan 27 nov:
-  // dropped as an unknown box, its depth read 780 on a guessed scale).
+  // The model's word, where it was asked, over the rules' guess from the size (beslut 12 dec importens steg).
   fixtures.forEach((f, i) => {
-    if (kinds[i].kind !== 'object' || !f.picture || !f.againstWall) return;
+    const w = words[i];
+    if (w) kinds[i] = classOfWord(w, roomNames[f.room], said.get(i) ?? [], kitchens.has(f.room)) ?? as('object');
+  });
+  // A long box along a kitchen wall with the sink or the hob in it is the counter they sit in (Gotlandsgatan 27 nov:
+  // dropped as an unknown box, its depth read 780 on a guessed scale). Asked, the counter's cut-out centres on the
+  // sink it holds and is called a sink: the larger box holding a smaller one is still the counter.
+  fixtures.forEach((f, i) => {
+    const asked = !!words[i] && (kinds[i].kind === 'kitchen_sink' || kinds[i].kind === 'stove');
+    if ((kinds[i].kind !== 'object' && !asked) || !f.picture || !f.againstWall) return;
     const s = Math.min(f.w, f.h), l = Math.max(f.w, f.h);
     if (l < 1200 || !between(s, 450, 900)) return;
-    const holds = fixtures.some((g, j) => (kinds[j].kind === 'kitchen_sink' || kinds[j].kind === 'stove') && g.room === f.room && Math.abs(g.x - f.x) <= f.w / 2 && Math.abs(g.y - f.y) <= f.h / 2);
+    const holds = fixtures.some((g, j) => j !== i && (kinds[j].kind === 'kitchen_sink' || kinds[j].kind === 'stove') && g.room === f.room && g.w * g.h < 0.6 * f.w * f.h && Math.abs(g.x - f.x) <= f.w / 2 && Math.abs(g.y - f.y) <= f.h / 2);
     if (holds) kinds[i] = as('kitchen_unit');
   });
   // A reading laid in again at another size keeps what each thing was read as (pictureImport.ts, atArea).
@@ -310,8 +347,8 @@ export function classifyFixtures(
 
 /**
  * Boxes the reader found twice over: one sink read as three overlapping outlines in a chain (Gotlandsgatan 27 nov).
- * Two of the same kind that cover each other for at least half of the smaller are one thing, and so is a chain of
- * them; the box nearest the chain's middle is kept.
+ * Two of the same kind that cover each other for at least half of the smaller, or whose middles each lie inside the
+ * other, are one thing, and so is a chain of them; the box nearest the chain's middle is kept.
  */
 export function readTwice(fixtures: Pick<Fixture, 'x' | 'y' | 'w' | 'h'>[], kinds: Pick<FixtureClass, 'kind'>[]): Set<number> {
   const parent = fixtures.map((_, i) => i);
@@ -322,7 +359,9 @@ export function readTwice(fixtures: Pick<Fixture, 'x' | 'y' | 'w' | 'h'>[], kind
       const a = fixtures[i], b = fixtures[j];
       const ox = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2);
       const oy = Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2);
-      if (ox > 0 && oy > 0 && ox * oy >= 0.5 * Math.min(a.w * a.h, b.w * b.h)) parent[root(j)] = root(i);
+      // Or each one's middle inside the other: a basin's outline read as two pockets beside its tap (Gotlandsgatan 12 dec).
+      const within = Math.abs(a.x - b.x) <= Math.min(a.w, b.w) / 2 && Math.abs(a.y - b.y) <= Math.min(a.h, b.h) / 2;
+      if (ox > 0 && oy > 0 && (ox * oy >= 0.5 * Math.min(a.w * a.h, b.w * b.h) || within)) parent[root(j)] = root(i);
     }
   const chains = new Map<number, number[]>();
   fixtures.forEach((_, i) => chains.set(root(i), [...(chains.get(root(i)) ?? []), i]));

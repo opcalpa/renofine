@@ -83,3 +83,17 @@ export async function readOpeningsOnPicture(
     return null;
   }
 }
+
+/**
+ * What each drawn thing on a picture IS, one word per cut-out (supabase/functions/_shared/planThings.ts), in the
+ * order sent. Null when the reading fails, so the import keeps the rules' guess from the size.
+ */
+export async function readThingsOnPicture(crops: string[]): Promise<(string | null)[] | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke('read-plan-names', { body: { kind: 'things', crops } });
+    if (error || !Array.isArray(data?.things)) return null;
+    return (data.things as unknown[]).map((w) => (typeof w === 'string' ? w : null));
+  } catch {
+    return null;
+  }
+}

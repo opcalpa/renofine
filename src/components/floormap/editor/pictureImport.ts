@@ -12,7 +12,9 @@ import { nameRooms, type RoomLabel } from '@/lib/vectorPlan/labels';
 import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
-import { readNamesOnPicture, readOpeningsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
+import { readNamesOnPicture, readOpeningsOnPicture, readThingsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
+import { thingCrop } from '@/lib/rasterPlan/thingCrops';
+import type { Fixture } from '@/lib/vectorPlan/fixtureShapes';
 import { seedsWithoutNames } from '@/lib/rasterPlan/namelessSeeds';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
 import { entranceAmongWindows } from '@/lib/rasterPlan/entrance';
@@ -72,6 +74,28 @@ export interface PictureCandidate {
    * boarea, so the rooms are laid in at the size whose boarea lands on it, as for an area typed by hand.
    */
   writtenTotalM2?: number;
+  /** Every box before sorting, so what each IS can be asked from cut-outs afterwards (`withThings`). Pictures only. */
+  sorting?: Sorting;
+}
+
+/** The boxes a picture found and what decides their kind, kept so the sort can run again with the model's words. */
+interface Sorting {
+  all: Fixture[];
+  names: (string | undefined)[];
+  codesMm: { text: string; x: number; y: number }[];
+  furnished: boolean[];
+}
+
+/**
+ * The boxes the import lays in: what is not recognised, a box read twice and the thin pen's boxes in a nameless area
+ * or on a balcony stay out. `words`, where asked, say what a box is and stay with it (`readAs`) at any later size.
+ */
+function sortThings({ all, names, codesMm, furnished }: Sorting, words: (string | null)[] = []): Fixture[] {
+  const kinds = classifyFixtures(all, names, codesMm, words);
+  const twice = readTwice(all, kinds);
+  return all
+    .map((f, i) => (words[i] ? { ...f, readAs: kinds[i] } : f))
+    .filter((f, i) => kinds[i].kind !== 'object' && furnished[i] && !twice.has(i));
 }
 
 interface Decoded {
@@ -174,8 +198,11 @@ export async function readImageAsPicture(file: Blob, fileName: string, roomName:
     return found && { ...found, ...(nameless ? { nameless } : {}) };
   };
   const written = totalM2FromTexts([...labels.map((l) => l.text), fileName]);
-  const found = read(written);
-  if (!found) return null;
+  const read0 = read(written);
+  if (!read0) return null;
+  // What each drawn thing IS, from a cut-out around it; the drawing says where and how big (beslut 12 dec importens
+  // steg (A)). The rules' guess from the size stands when the reading fails.
+  const found = await withThings(img, read0);
   // Read ONCE. An area given afterwards changes the measures, never what was read: the same rooms, doors,
   // windows and things, larger or smaller (Gotlandsgatan 11 dec: read again 7 % smaller, the kitchen window
   // became a door, one ST two and the basin was gone, because every rule in mm moved with the scale).
@@ -224,6 +251,48 @@ export function atArea(found: PictureCandidate, m2: number, roomName: (n: number
     totalM2: m2,
     withTotalM2: (next: number) => atArea(found, next, roomName),
   };
+}
+
+/** A box the model is asked about: drawn in the thin pen, not a building part or a black hob block. */
+const askable = (f: Fixture) => !!f.picture && !f.part && !f.solid;
+
+/** The picture's boxes sorted again with what the vision model calls each, from a cut-out around it. */
+async function withThings(img: Decoded, found: PictureCandidate): Promise<PictureCandidate> {
+  const sorting = found.sorting;
+  const k = found.candidate.mmPerUnit;
+  if (!sorting) return found;
+  const asked = sorting.all.map((f, i) => (askable(f) && sorting.furnished[i] ? i : -1)).filter((i) => i >= 0);
+  if (!asked.length) return found;
+  const crops = await Promise.all(asked.map((i) => {
+    const f = sorting.all[i];
+    return cropPng(img, { x: f.x / k, y: f.y / k, w: f.w / k, h: f.h / k });
+  }));
+  if (crops.some((c) => !c)) return found;
+  const answers = await readThingsOnPicture(crops as string[]);
+  if (!answers) return found;
+  const words: (string | null)[] = sorting.all.map(() => null);
+  asked.forEach((i, n) => { words[i] = answers[n] ?? null; });
+  return { ...found, candidate: { ...found.candidate, result: { ...found.candidate.result, fixtures: sortThings(sorting, words) } } };
+}
+
+/** One cut-out as a base64 PNG. */
+async function cropPng(img: Decoded, box: { x: number; y: number; w: number; h: number }): Promise<string | null> {
+  const c = thingCrop(img, box);
+  const canvas = document.createElement('canvas');
+  canvas.width = c.width;
+  canvas.height = c.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const rgba = new ImageData(c.width, c.height);
+  for (let i = 0, j = 0; i < c.data.length; i += 3, j += 4) {
+    rgba.data[j] = c.data[i];
+    rgba.data[j + 1] = c.data[i + 1];
+    rgba.data[j + 2] = c.data[i + 2];
+    rgba.data[j + 3] = 255;
+  }
+  ctx.putImageData(rgba, 0, 0);
+  const url = canvas.toDataURL('image/png');
+  return url.slice(url.indexOf(',') + 1);
 }
 
 /** The doors and windows the vision model sees on the picture, in its pixels; null when not read. */
@@ -326,11 +395,10 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   // nameless boxes on the plan are noise, not a start (Treor's counter, sink, K/F and wardrobe stay).
   const codesMm = codes.map((c) => ({ text: c.text, x: c.x * k, y: c.y * k }));
   fixtures = [...fixtures, ...looseCodeFixtures(codesMm, fixtures, rooms)];
-  const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name), codesMm);
   // A nameless area (a stair hall: its treads are boxes too) and a balcony get none of the thin pen's.
   const furnishedRoom = (f: { room: number; picture?: boolean }) => !f.picture || (!!rooms[f.room]?.name && rooms[f.room]?.kind !== 'balcony');
-  const twice = readTwice(fixtures, kinds);
-  fixtures = fixtures.filter((f, i) => kinds[i].kind !== 'object' && furnishedRoom(f) && !twice.has(i));
+  const sorting: Sorting = { all: fixtures, names: rooms.map((r) => r.name), codesMm, furnished: fixtures.map(furnishedRoom) };
+  fixtures = sortThings(sorting);
   const indoor = picture.rooms.filter((r, i) => kept[i] && roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
@@ -359,6 +427,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
       moduleHits: 0,
       moduleSides: 0,
     },
+    ...(thinPen ? { sorting } : {}),
     labels: [...seeds.map((s) => ({ text: s.name, x: s.x, y: s.y })), ...codes],
     pxPerPt,
     sheet: { width: img.width, height: img.height },
