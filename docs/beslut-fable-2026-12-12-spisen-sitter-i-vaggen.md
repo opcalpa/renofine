@@ -48,14 +48,20 @@ För väggens ände: måtten är hur långt ut från väggens sida (förval 600)
 änden (200). Väggänden är solid i stommen, så eldstadens djup tas ur stommen; väggen kortas inte och delas inte.
 Raden Form får tre värden; formen följer läget som för hörnet (släpps vid en väggände blir den "På väggens ände").
 
+**Tjockt hörn med hörnglas (Carl 12 dec, fem exempelbilder kl 14.11–14.13).** Ingen fjärde form: det är Front = **Rak
+hörna** (ett rätvinkligt block i stället för snett eller rundat) och Öppning = **Hörnglas**, som bara går att välja med
+rak hörna. Blocket går då 500 förbi väggänden (i stället för 200) och minst 700 ut, så att en insats med glas åt två håll
+(550 + 450, 450–1 000 över golvet) ryms helt i hörnet och elden syns både framifrån och från sidan. Samma val fungerar
+inklämt i ett innerhörn: blocket blir fyrkantigt och glaset sitter i dess yttre hörn (bild 4 och 5).
+
 ## 2. Delarna (grammatiken), en rad per del
 
 | Rad | Val | Förval |
 |---|---|---|
 | Form | Rak · Inklämd i hörn · På väggens ände | följer läget |
-| Front (bara hörn) | Sned · Rundad | Sned |
+| Front (bara hörn) | Sned · Rundad · Rak hörna | Sned |
 | Går ut i rummet | mått, dras | 300 / 900 |
-| Öppning | Rak · Välvd | Rak |
+| Öppning | Rak · Välvd · Hörnglas (bara med rak hörna) | Rak |
 | Hylla | Ingen · Sten · Trä (40 tjock, 30 utanför stommen) | Sten |
 | Yta | Puts (väggens kulör) · Tegel · Sten · Betong | Puts |
 | Till taket | Nej (stacken är väggens) · Ja (stommen fortsätter upp, indragen) | Nej |

@@ -1202,6 +1202,7 @@ går in i väggen som ett härlett hack (väggen delas inte), 3D byggs av delar 
 Carl sa ja (kör) samma dag. Tre spisar ritade på canvasen "Renofine – förslag", artboard `SpisIVaggen` (rak, hörn sned, Carls rundade; dra hur långt ut).
 Carl 12 dec 11.36: hans spis sitter på innerväggens spets (väggens ände), inte inklämd i ett innerhörn; domen fick § 1b
 (tre former) och artboarden en tredje form som öppnar på Carls. Domen 7 dec § 1 läste fotot fel för spisen.
+Tillägg 12 dec em: tjockt hörn med hörnglas (Carls fem exempelbilder). Front = Rak hörna, Öppning = Hörnglas; blocket 500 förbi väggänden, glas åt två håll. Ny flik på artboarden, domen § 1b och § 2 uppdaterade.
 **Väntar på Carl:** kommentarer på canvasen. Sedan S1 (arbetshästen).
 
 
