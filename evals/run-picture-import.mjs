@@ -40,7 +40,7 @@ import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways } from '../src/lib/rasterPlan/snapOpenings.ts';
 import { drawnLines, pictureFixtures, roomSizes } from '../src/lib/rasterPlan/pictureFixtures.ts';
 import { entranceAmongWindows } from '../src/lib/rasterPlan/entrance.ts';
-import { inkOffset } from '../src/lib/rasterPlan/snapToInk.ts';
+import { inkBand, inkOffset } from '../src/lib/rasterPlan/snapToInk.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -320,6 +320,25 @@ for (const file of files) {
   // --snap-test (beslut 12 dec § 2, C): each wall moved 30–80 mm across itself; does the ink put it back within 10 mm,
   // and is any wall moved wrong (put somewhere else than where it was read)? The read place is first checked against
   // the ink itself (offset 0 ± 10 mm), so a wall the reader put beside its ink is not counted as the snap's fault.
+  // --band-test (beslut 13 dec): the read wall against its ink band: thickness, and how far each face is from the ink's.
+  // "in" is the face toward the room the wall was made for (outlineWalls puts the wall just outside the floor).
+  if (args.includes('--band-test')) {
+    const inside = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+    const roomAt = (p) => picture.rooms.findIndex((r) => inside(p, r.points));
+    walls.forEach((w, i) => {
+      const holes = openings.filter((o) => o.wallIndex === i).map((o) => ({ t: o.t, widthMm: o.widthMm }));
+      const b = inkBand(img, w, { mmPerPx: k, level, holes });
+      if (!b) { console.log(`BAND|${base}|unsure|${Math.round(w.thicknessMm)}`); return; }
+      const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1), nx = -(w.y2 - w.y1) / L, ny = (w.x2 - w.x1) / L;
+      const mx = (w.x1 + w.x2) / 2, my = (w.y1 + w.y2) / 2;
+      // Which sides have floor just past the INK's face (60 mm in)?
+      const side = (sgn) => roomAt({ x: mx + nx * (b.centre + sgn * (b.width / 2 + 60)), y: my + ny * (b.centre + sgn * (b.width / 2 + 60)) }) >= 0;
+      const plus = side(1), minus = side(-1);
+      // Face error: the wall's face minus the ink's face, positive = the wall's face lies out in the room.
+      const ePlus = w.thicknessMm / 2 - (b.centre + b.width / 2), eMinus = -(b.centre - b.width / 2) - w.thicknessMm / 2;
+      console.log(`BAND|${base}|${Math.round(w.thicknessMm)}|${Math.round(b.width)}|${Math.round(b.centre)}|${plus ? Math.round(ePlus) : ''}|${minus ? Math.round(eMinus) : ''}|${Math.round(L)}`);
+    });
+  }
   if (args.includes('--snap-test')) {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

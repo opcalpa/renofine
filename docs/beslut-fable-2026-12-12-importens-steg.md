@@ -171,3 +171,75 @@ bläckband som den oflyttade väggen. Inga API-anrop.
   insida (eller tjockleken) mot bläcket, inte mitten. Det är en fråga för omdömesmodellen innan något byggs:
   rättas tjockleken vid importen, eller bara insidan av snäppet?
 
+
+## § 7 Dom 13 dec (omdömesmodellen): tjockleken rättas vid importen, knappen flyttar bara
+
+Frågan från § 6: ska väggens tjocklek rättas vid importen, eller ska bara snäppet lägga insidan rätt? Ingen
+produktkod skriven. Väntar på Carls ja.
+
+- **Action:** importen gör väggen lika tjock som sitt bläck, med båda sidor på bläckets kanter (S1). Först därefter
+  byggs knappen "Rätta till mot bilden", och den flyttar en vägg, den ändrar aldrig tjockleken (S2).
+- **Goal:** en importerad ritning har väggar som ser ut som på bilden, utan en tom remsa mellan väggen och rummet på
+  andra sidan, för att tjockleken läses där felet uppstår och inte lagas av en tangent efteråt.
+- **Evidence:** uppmätt 13 dec på 17 bilder, se tabellen. Varför-raden om `growToEdge` är läst i koden, inte provad.
+- **Measure:** `--band-test`: väggar som är mer än 20 mm tunnare än sitt bläck går från 223 av 309 till under 30;
+  sidan mot rummet på bläckets kant från 197 av 295 till minst 270; `--snap-test` "bredvid bläcket" från 268 till
+  under 30; `WALLIN` (vägg i rum) stiger inte på någon bild; Gotlandsgatans facit står kvar grönt.
+- **Plan B:** stiger `WALLIN` eller tappar dörrar sin vägg: bara väggar med rum på båda sidor får sin tjocklek, ur
+  avståndet mellan de två golven, och bläckbandet används inte.
+
+### Vad som mättes (`evals/run-picture-import.mjs --band-test`, inga modellanrop)
+
+| 17 bilder, 524 väggar | Antal |
+|---|---|
+| Väggar med ett tydligt bläckband | 309 (215 oklara, som i § 6) |
+| Importens tjocklek på de 309 | 100 mm på alla 309 |
+| Bläckets bredd | median 152 mm, mittersta hälften 110–231 |
+| Väggen mer än 20 mm tunnare än bläcket | 223 |
+| Väggen inom 20 mm av bläcket | 76 |
+| Väggen mer än 20 mm tjockare än bläcket | 10 |
+| Vägg med rum på båda sidor: andra sidan kort om bläcket | 95 av 133, median 59 mm glapp |
+| Sidan mot rummet ligger på bläckets kant (inom 20 mm) | 197 av 295 |
+| Sidan mot rummet kort om bläcket | 55 |
+| Sidan mot rummet sticker in i rummet | 43 |
+
+Bläckets bredd per bild har median mellan 100 och 240 mm (ho04 med 50 är tunt ritad). Ytterväggar (rum på en sida)
+har median 196, innerväggar 132.
+
+### Domen
+
+1. **Felet sitter i läsaren, alltså lagas det där.** Varje bildvägg får 100 mm (`OUTLINE_WALL_MM`), oavsett vad som
+   är ritat. Det är inte slarv i läget utan ett mått som aldrig läses. § 2 sa redan att en knapp direkt efter import
+   inte tillför något; en knapp som rättar det importen själv gjorde fel är samma sak med ett tryck till. Det blir en
+   lag för alla bilder, som de tre lagarna 12 dec.
+2. **Frågan "mitten eller insidan" försvinner när tjockleken är rätt.** En vägg som är lika bred som sitt bläck har
+   mitten på bläckets mitt och båda sidor på dess kanter. De 45 mm i § 6 är halva skillnaden mellan 100 och bläckets
+   bredd, inget eget fel.
+3. **"Insidan är rätt" stämmer bara för två av tre väggar.** 55 väggar står kort om bläcket och 43 sticker in i rummet
+   på sidan där rummet ligger. Varför är inte utrett (antagande: hörnsvetsningen och utjämningen av väggar i linje
+   flyttar dem efter att de lagts mot golvet). Att bara lägga insidan rätt i en knapp hade lämnat dem. S1 lägger
+   båda sidor på bläcket och tar dem i samma lag.
+4. **Glappet på 59 mm har en trolig orsak i koden:** `growToEdge` låter en vägg växa fram till grannrummets golv
+   bara när glappet är över 90 mm (`COVER_SLOP_MM − 30`). Det måttet är satt för vektorritningar. Nästan alla glapp
+   på bilderna ligger under det (Gotlandsgatan: 43, 53, 73, 75, 79, 89).
+5. **Två källor för tjockleken, och de ska vara överens.** Bläckbandet tvärs väggen, och avståndet mellan golven på
+   var sin sida. Överens inom 20 mm: säkert. Oense: väggen behåller 100 som i dag och räknas i mätaren.
+6. **Tjockleken skrivs i klasser, inte som 174, 176, 178.** En pixel är omkring 13 mm och skalan är osäker några
+   procent. Bildens väggar samlas till de få tjocklekar bilden har (oftast en för innerväggar, en eller två för
+   ytterväggar), avrundade till 10 mm. Väggar i linje hålls lika, som `evenRuns` gör i dag.
+7. **De 215 oklara väggarna rörs inte.** De behåller 100. Om en oklar vägg i linje med en läst ska ärva dess
+   tjocklek avgörs av mätningen, inte nu.
+8. **Knappen (S2) flyttar, den ändrar inte tjocklek.** "En flytt flyttar." Den behövs för det § 2 sa: väggar ritade
+   för hand över en bild, och äldre importer. Skiljer tjockleken mot bilden blir det EN rad i "Se över ritningen"
+   ("14 väggar är tjockare på ritningen. Gör lika"), aldrig något knappen gör tyst. En tjocklek som användaren själv
+   skrivit rörs aldrig ("Läst en gång, måtten får ändras").
+
+### Ordning
+
+- **S1, arbetshästen, efter Carls ja:** tjockleken och båda sidor vid importen, bakom mätarna ovan. Börja med att ta
+  reda på varför 98 väggar inte ligger med insidan på bläcket (punkt 3), för att lagen annars byggs på ett antagande.
+- **S2, efter S1 och efter Carls prov av bilden ovanpå planen:** knappen och raden i "Se över ritningen". Ritas på
+  canvasen först, för att det är en ny rad och en ny knapp.
+
+Det mätningen INTE visar: jag har inte tittat på väggarna i appen, bara på siffrorna. Hur en tunn vägg med glapp ser
+ut i planen och i 3D på Gotlandsgatan bör Carl se med bilden ovanpå innan S1 byggs.

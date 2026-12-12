@@ -26,6 +26,11 @@ export interface InkOptions {
 
 /** The offset across the wall (mm, along its left normal) where its drawn band is centred, or null when none is clear. */
 export function inkOffset(img: InkImage, w: PlanWall, o: InkOptions): number | null {
+  return inkBand(img, w, o)?.centre ?? null;
+}
+
+/** The wall's drawn band across it: where it is centred and how wide it is (mm), or null when none is clear. */
+export function inkBand(img: InkImage, w: PlanWall, o: InkOptions): { centre: number; width: number } | null {
   const k = o.mmPerPx;
   const reach = o.reachMm ?? 300;
   const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
@@ -69,7 +74,7 @@ export function inkOffset(img: InkImage, w: PlanWall, o: InkOptions): number | n
   wide.sort((a, b) => Math.abs(a.centre) - Math.abs(b.centre));
   // Two bands about as near: which one is meant is not clear, the wall stays.
   if (wide.length > 1 && Math.abs(wide[1].centre) - Math.abs(wide[0].centre) < 40) return null;
-  return wide[0].centre;
+  return wide[0];
 }
 
 function greyAt(img: InkImage, fx: number, fy: number): number {
