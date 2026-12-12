@@ -25,6 +25,7 @@ import { useFloorMapStore } from '../store';
 import { usePhotoLook, usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
+import { PhotoZoom } from './PhotoZoom';
 import { corrections, itemsSeenIn, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
 import { furnishFromPhotos } from './furnishRoom';
@@ -132,6 +133,8 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
 
   const [queue, setQueue] = useState<PhotoGroup[]>([]);
   const allRead = useRef<RoomPhotoAnswer[]>([]);
+  // A thumbnail clicked: the list it is in and which one, shown large (PhotoZoom).
+  const [zoom, setZoom] = useState<{ srcs: string[]; index: number; captions?: string[] } | null>(null);
   const [doneRooms, setDoneRooms] = useState<string[]>([]);
   // The last reading gave nothing: the button says Försök igen, and the photos stay.
   const [readFailed, setReadFailed] = useState(false);
@@ -477,6 +480,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   // a phone-sized card over the plan, the same steps.
   return createPortal(
     <>
+    <PhotoZoom srcs={zoom?.srcs ?? []} index={zoom?.index ?? null} captions={zoom?.captions} onIndex={(index) => setZoom((z) => z && { ...z, index })} onClose={() => setZoom(null)} />
     <div className="fixed inset-0 z-[99] hidden bg-black/10 md:block" aria-hidden="true" />
     <div className="fixed inset-0 z-[100] flex flex-col bg-background md:inset-auto md:right-6 md:top-1/2 md:h-[min(760px,90vh)] md:w-[420px] md:-translate-y-1/2 md:overflow-hidden md:rounded-xl md:border md:shadow-xl" data-testid="room-photos-flow">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
@@ -514,7 +518,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                     {t('photos.photoN', 'Foto {{n}}', { n: i + 1 })}
                   </span>
                 ) : (
-                  <img key={src} src={src} alt={t('photos.photoN', 'Foto {{n}}', { n: i + 1 })} className="aspect-square w-full rounded-md object-cover" />
+                  <button key={src} type="button" onClick={() => setZoom({ srcs: previews.filter((_, j) => !isHeicFile(files[j])), index: previews.filter((_, j) => j < i && !isHeicFile(files[j])).length })} title={t('photos.zoom.open', 'Klicka för att se fotot större')} className="block">
+                    <img src={src} alt={t('photos.photoN', 'Foto {{n}}', { n: i + 1 })} className="aspect-square w-full cursor-zoom-in rounded-md object-cover" />
+                  </button>
                 ),
               )}
               <button type="button" onClick={() => fileInput.current?.click()} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed text-sm text-muted-foreground" data-testid="room-photos-take">
@@ -562,9 +568,11 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
               </p>
             )}
             <ul className="mt-3 flex flex-col gap-2">
-              {readSoFar.map((r) => (
+              {readSoFar.map((r, i) => (
                 <li key={r.src} className="flex items-center gap-3" data-testid="room-photos-read-row">
-                  <img src={r.src} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
+                  <button type="button" onClick={() => setZoom({ srcs: readSoFar.map((x) => x.src), index: i, captions: readSoFar.map((x) => [x.seen.room ?? t('photos.seen.noRoomLong', 'Inget rum i ritningen'), seenLine(x.seen)].filter(Boolean).join(' · ')) })} title={t('photos.zoom.open', 'Klicka för att se fotot större')} className="shrink-0">
+                    <img src={r.src} alt="" className="h-12 w-12 cursor-zoom-in rounded-md object-cover" />
+                  </button>
                   <span className="flex min-w-0 flex-col">
                     <span className={cn('truncate text-sm', !r.seen.room && 'text-muted-foreground')}>{r.seen.room ?? t('photos.seen.noRoomLong', 'Inget rum i ritningen')}</span>
                     <span className="truncate text-xs text-muted-foreground">{seenLine(r.seen)}</span>
@@ -617,8 +625,10 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
               </button>
             </p>
             <div className="-mx-4 mt-3 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1" data-testid="room-photos-strip">
-              {previews.map((src) => (
-                <img key={src} src={src} alt="" className="h-20 w-28 shrink-0 rounded-md object-cover" />
+              {previews.map((src, i) => (
+                <button key={src} type="button" onClick={() => setZoom({ srcs: previews, index: i })} title={t('photos.zoom.open', 'Klicka för att se fotot större')} className="shrink-0">
+                  <img src={src} alt="" className="h-20 w-28 cursor-zoom-in rounded-md object-cover" />
+                </button>
               ))}
             </div>
             <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">

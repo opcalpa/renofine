@@ -13,19 +13,31 @@ import { useAddStore } from './addStore';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useDrawingHandoff } from '../editor/state/drawingHandoff';
+import { PhotoZoom } from '../photos/PhotoZoom';
 import { sortAdded, type AddedFile, type AddedKind } from './sortAdded';
 
 const HEAPS: Exclude<AddedKind, 'unsure'>[] = ['drawing', 'photos', 'receipt'];
 
-function Thumb({ file, size }: { file: File; size: number }) {
+function Thumb({ file, size, zoomable = false }: { file: File; size: number; zoomable?: boolean }) {
+  const { t } = useTranslation();
+  const [zoomed, setZoomed] = useState(false);
   const url = useMemo(() => (file.type.startsWith('image/') && !/hei[cf]/i.test(file.type) ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
-  return url ? (
-    <img src={url} alt="" className="shrink-0 rounded-md object-cover ring-2 ring-background" style={{ width: size, height: size }} />
-  ) : (
-    <span className="flex shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground ring-2 ring-background" style={{ width: size, height: size }}>
-      <FileText className="h-4 w-4" />
-    </span>
+  if (!url)
+    return (
+      <span className="flex shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground ring-2 ring-background" style={{ width: size, height: size }}>
+        <FileText className="h-4 w-4" />
+      </span>
+    );
+  const img = <img src={url} alt="" className={cn('shrink-0 rounded-md object-cover ring-2 ring-background', zoomable && 'cursor-zoom-in')} style={{ width: size, height: size }} />;
+  if (!zoomable) return img;
+  return (
+    <>
+      <button type="button" onClick={() => setZoomed(true)} title={t('photos.zoom.open', 'Klicka för att se fotot större')} className="shrink-0">
+        {img}
+      </button>
+      <PhotoZoom srcs={[url]} index={zoomed ? 0 : null} onIndex={() => undefined} onClose={() => setZoomed(false)} />
+    </>
   );
 }
 
@@ -72,7 +84,7 @@ export function AddSheet() {
           <div className="flex flex-col gap-3 rounded-xl border bg-card p-4" data-testid="add-sheet-unsure">
             <div className="flex gap-2">
               {unsure.slice(0, 4).map((f, i) => (
-                <Thumb key={i} file={f.file} size={64} />
+                <Thumb key={i} file={f.file} size={64} zoomable />
               ))}
             </div>
             <span className="text-base font-medium">{t('addSheet.unsureQ', { count: unsure.length, defaultValue_one: 'En bild: ritning eller rum?', defaultValue_other: '{{count}} bilder: ritning eller rum?' })}</span>
@@ -176,7 +188,7 @@ function LaterPhotos() {
         <span className="flex">
           {later.slice(0, 3).map((f, i) => (
             <span key={i} className={cn(i > 0 && '-ml-3')}>
-              <Thumb file={f} size={44} />
+              <Thumb file={f} size={44} zoomable />
             </span>
           ))}
         </span>

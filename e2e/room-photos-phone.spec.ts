@@ -473,6 +473,15 @@ test('a bathroom: the floor is set to the walls\' mosaic in one tap, and a ceili
     await expect(floor).toBeVisible({ timeout: 30_000 });
     // The strip of photos keeps its height beside the rows.
     expect((await page.getByTestId('room-photos-strip').boundingBox())!.height).toBeGreaterThan(70);
+    // A thumbnail opens the photo large (Carl 12 dec); the arrow steps on, Esc closes and the flow stays.
+    await page.getByTestId('room-photos-strip').locator('button').first().click();
+    await expect(page.getByTestId('photo-zoom')).toBeVisible();
+    await expect(page.getByTestId('photo-zoom')).toContainText(/(Foto 1 av 3|Photo 1 of 3)/);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('photo-zoom')).toContainText(/(Foto 2 av 3|Photo 2 of 3)/);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('photo-zoom')).toHaveCount(0);
+    await expect(floor).toBeVisible();
     await floor.locator('button').first().click();
     // The sheet stays inside the card on a desktop: its title says what changes, and is not cut off above.
     const title = page.getByTestId('room-photos-sheet-title');
