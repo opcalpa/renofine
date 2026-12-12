@@ -14,13 +14,16 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: import-pipeline-stages-and-quantize-2026-12-12
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-12-12
 updated: 2026-12-12
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-12 11:18
 ---
 ## Reflektion: blir importen stadigare med fler modeller, skilda steg och "kvantisera mot bilden"?
+Rör: docs/beslut-fable-2026-12-12-importens-steg.md, BACKLOG.md (kortet)
 Tas på omdömesmodellen i ny session (Carl 12 dec: "kör det sista omdömessteget om detta tillför, plus inredningen
 som vacklar, i ny sesh efter en bye"). Ingen kod före domen. Carls två tankar, i hans ord:
 
@@ -1173,7 +1176,8 @@ Carl 12 dec (skärmbild: hörnspisen som grå låda i 3D): spisen ska vara inbyg
 långt ut den går; rökkanal oväsentlig, det visuella först, ved i eldstaden. Dom:
 `docs/beslut-fable-2026-12-12-spisen-sitter-i-vaggen.md`. Stommen förblir objekt med måttet "Går ut i rummet", eldstaden
 går in i väggen som ett härlett hack (väggen delas inte), 3D byggs av delar i stället för målad framsida. Steg S1–S3 där.
-**Väntar på Carl:** ja till domen. Sedan: tre spisar på canvasen, därefter S1 (arbetshästen).
+Carl sa ja (kör) samma dag. Tre spisar ritade på canvasen "Renofine – förslag", artboard `SpisIVaggen` (rak, hörn sned, Carls rundade; dra hur långt ut).
+**Väntar på Carl:** kommentarer på canvasen. Sedan S1 (arbetshästen).
 
 
 ---
