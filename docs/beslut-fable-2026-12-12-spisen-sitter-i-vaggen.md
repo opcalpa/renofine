@@ -34,8 +34,8 @@ Bygger vidare på `beslut-fable-2026-12-07-horn-spis-och-foto-till-platsbygge.md
 
 Carls spis (IMG_0280/0281 och skärmbilderna 12 dec kl 11.36) sitter inte i ett innerhörn. Den sitter på **spetsen av en
 innervägg** (väggens ände, ett utåtgående hörn): stommen kläder in väggänden och är tjockare än väggen, eldstaden
-öppnar sig snett ut från spetsen och går in i väggänden, hyllan går längre åt vänster längs TV-väggen och stocken
-fortsätter upp till taket, smalare än stommen. Teglet på golvet går runt spetsen. Domen 7 dec § 1 läste fotot fel
+öppnar sig snett ut från spetsen och går in i väggänden, hyllan går längre åt vänster längs TV-väggen och ovanför
+hyllan fortsätter bara väggen (rättat 12 dec em). Teglet på golvet går runt spetsen. Domen 7 dec § 1 läste fotot fel
 (innerhörn mellan TV-väggen och en skorstensstock); det som står där om spisen ersätts av detta.
 
 | Form | Står | Eldstaden går | Snäpper |
@@ -64,11 +64,11 @@ inklämt i ett innerhörn: blocket blir fyrkantigt och glaset sitter i dess yttr
 | Öppning | Rak · Välvd · Hörnglas (bara med rak hörna) | Rak |
 | Hylla | Ingen · Sten · Trä (40 tjock, 30 utanför stommen) | Sten |
 | Yta | Puts (väggens kulör) · Tegel · Sten · Betong | Puts |
-| Till taket | Nej (stacken är väggens) · Ja (stommen fortsätter upp, indragen) | Nej |
+| Ovanför hyllan | Bara väggen (väggen fortsätter som vanligt) · Stommen till taket (indragen) | Bara väggen |
 | Golvskydd | finns (material, mått, upphöjt, kant) | Tegel 250 |
 
 Åtta rader, alltså fullt. Eldstadens insida (mörkt tegel) och veden (fyra klabbar på ett järn) är ingen rad: de finns
-alltid. Carls spis blir: På väggens ände · Rundad · Välvd · Sten · Puts · Till taket · Golvskydd tegel, rundad kant.
+alltid. Carls spis blir: På väggens ände · Rundad · Välvd · Sten · Puts · Ovanför hyllan bara väggen · Golvskydd tegel, rundad kant (Carl 12 dec em: i lägenheten byggs bara delen under och stenskivan ut, ovanför flödar väggen).
 
 ## 3. Vyerna
 

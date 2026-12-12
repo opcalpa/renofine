@@ -1208,6 +1208,7 @@ Carl sa ja (kör) samma dag. Tre spisar ritade på canvasen "Renofine – försl
 Carl 12 dec 11.36: hans spis sitter på innerväggens spets (väggens ände), inte inklämd i ett innerhörn; domen fick § 1b
 (tre former) och artboarden en tredje form som öppnar på Carls. Domen 7 dec § 1 läste fotot fel för spisen.
 Tillägg 12 dec em: tjockt hörn med hörnglas (Carls fem exempelbilder). Front = Rak hörna, Öppning = Hörnglas; blocket 500 förbi väggänden, glas åt två håll. Ny flik på artboarden, domen § 1b och § 2 uppdaterade.
+Tillägg 12 dec em 2: ovanför hyllan är det bara väggen i Carls lägenhet. Raden heter nu Ovanför hyllan (Bara väggen · Stommen till taket), förval Bara väggen.
 **Väntar på Carl:** kommentarer på canvasen. Sedan S1 (arbetshästen).
 
 
