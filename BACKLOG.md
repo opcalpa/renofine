@@ -1221,6 +1221,10 @@ S1 byggd 12 dec em (Carl: kör): spisen i 3D av delar (FireplaceMesh.tsx, firepl
 S1 byggd lokalt (42b19339), väntar på Carls prov på :5002 tillsammans med golvet utan grått (674f6346). Sedan /code-review high + golden + push. Nästa: S2 (Går ut i rummet + hålet i väggen), S3 (väggens ände, Rundad, Välvd, Rak hörna, Hörnglas, Ovanför hyllan) enligt domen 12 dec § 4. Regeltexten § 5 in i CLAUDE.md + planerarens-regler.md på Carls ja.
 
 
+### Läge 2026-12-12
+S2 byggd lokalt (54f4a673): rak spis 300 ut som förval, djupet heter Går ut i rummet (Mått, 3D-greppet, skrivfältet), eldstaden går in i väggen bakom (högst 400, 50 mm vägg kvar), härlett av fireplaceRecess.ts; planen ritar det vitt in i väggen, 3D skär väggen som nisch. Enhetstester + e2e/planner-fireplace-in-wall.spec.ts gröna. Kvar: Carls prov (provlistan, 3 rader), /code-review high före push (3D-geometri), S3 (väggens ände, Rundad, Välvd, Rak hörna, Hörnglas, Ovanför hyllan), hörnspisen har inget Går ut i rummet än. Skavank: tunna skarvlinjer i väggen ovanför hålet i 3D, samma som vid vanliga nischer.
+
+
 ---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06
 status: todo
