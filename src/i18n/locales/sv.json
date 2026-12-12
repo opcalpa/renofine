@@ -12556,6 +12556,10 @@
     "shelfHint": "Skivan ovanpå spisen, 4 cm tjock och 3 cm utanför stommen.",
     "shelfNone": "Ingen",
     "shelfStone": "Sten",
-    "shelfWood": "Trä"
+    "shelfWood": "Trä",
+    "front": "Front",
+    "frontCut": "Sned",
+    "frontSquare": "Rak hörna",
+    "frontHint": "Sned: framsidan går snett över hörnet. Rak hörna: spisen är ett fyrkantigt block och öppningen går runt dess yttre hörn, så elden syns både framifrån och från sidan."
   }
 }

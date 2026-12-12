@@ -27,7 +27,7 @@ import { railBelow, stairSolidsBelow } from '../utils/stairClip';
 import { LightMesh } from './LightMesh';
 import { isOverhead, UNDER_LIGHT_STRIP_MM } from '../../objectLibrary/grammar/rules';
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
-import { hearthOutline } from '../../objectLibrary/grammar/buildingRules';
+import { fireplaceCornerOf, hearthOutline } from '../../objectLibrary/grammar/buildingRules';
 import type { HearthMaterial } from '../../objectLibrary/grammar/types';
 import { furnitureSolids } from '../../objectLibrary/grammar/furnitureRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
@@ -291,7 +291,7 @@ const FLUSH_MM = 4;
 function HearthMesh({ object, ink, ghost }: { object: SceneObject; ink: string; ghost: ReturnType<typeof ghostMaterial> }) {
   const { width, depth, centerX, centerY, bottom, rotationDeg, spec, grammarCtx } = object;
   const hearth = grammarCtx?.hearth;
-  const corner = spec?.kind === 'fireplace' && spec.corner === true;
+  const corner = fireplaceCornerOf(spec, grammarCtx?.fireplace);
   const key = hearth ? JSON.stringify([hearth, corner, Math.round(width), Math.round(depth)]) : '';
   const geometry = useMemo(() => {
     if (!hearth) return null;

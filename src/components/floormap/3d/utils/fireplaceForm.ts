@@ -11,7 +11,7 @@ import {
   fireplaceShelfOutline,
   FIREPLACE_SHELF_MM,
 } from '../../objectLibrary/grammar/buildingRules';
-import type { FireplaceLook } from '../../objectLibrary/grammar/types';
+import type { FireplaceCorner, FireplaceLook } from '../../objectLibrary/grammar/types';
 
 export type Pt = { x: number; y: number };
 export type P3 = [number, number, number];
@@ -46,7 +46,7 @@ export interface FireplaceForm {
 }
 
 /** An edge lies on a wall: the back (y = 0), and for a corner fireplace the side (x = 0) too. */
-export const onWall = (corner: boolean, a: Pt, b: Pt): boolean =>
+export const onWall = (corner: FireplaceCorner, a: Pt, b: Pt): boolean =>
   (Math.abs(a.y) < 1 && Math.abs(b.y) < 1) || (corner && Math.abs(a.x) < 1 && Math.abs(b.x) < 1);
 
 /** Where p lies along a → b (0 at a, 1 at b), and how far off the line it is. */
@@ -82,9 +82,16 @@ function jambs(w: number, d: number, firebox: Pt[]): Pt[][] {
   ].filter((p) => Math.abs(p[1].x - p[0].x) > 1 || Math.abs(p[2].x - p[3].x) > 1);
 }
 
-export function fireplaceForm(corner: boolean, w: number, d: number, h: number, look: FireplaceLook, wallBehindMM?: number): FireplaceForm {
+/** A square block round its opening: the block with the firebox's box taken out of its outer corner. */
+function squareNotch(w: number, d: number, firebox: Pt[]): Pt[] {
+  const [frontEnd, , sideEnd, inner] = firebox;
+  return [{ x: 0, y: 0 }, { x: w, y: 0 }, sideEnd, inner, frontEnd, { x: 0, y: d }];
+}
+
+export function fireplaceForm(corner: FireplaceCorner, w: number, d: number, h: number, look: FireplaceLook, wallBehindMM?: number): FireplaceForm {
   const dims = { w, d };
-  const outline = (corner ? buildingOutline({ kind: 'fireplace', corner: true }, dims) : null) ?? [
+  const square = corner === 'square';
+  const outline = (corner ? buildingOutline({ kind: 'fireplace', corner: true, square }, dims) : null) ?? [
     { x: 0, y: 0 },
     { x: w, y: 0 },
     { x: w, y: d },
@@ -97,11 +104,13 @@ export function fireplaceForm(corner: boolean, w: number, d: number, h: number, 
   const openTop = Math.min(open.top, bodyMM - 40);
   const openBottom = Math.min(open.bottom, openTop - 40);
 
-  // The logs: two side by side on the iron, one across them, along the opening and set back from it.
-  const [fa, fb, bb, ba] = firebox;
+  // The logs: two side by side on the iron, one across them, along the opening and set back from it. A square block's
+  // box opens round its corner: the logs lie across the box's middle, from the front end of the opening to the side end.
+  const [fa, fb, bb, ba] = square ? [firebox[0], firebox[2], firebox[3], firebox[3]] : firebox;
   const front = { x: (fa.x + fb.x) / 2, y: (fa.y + fb.y) / 2 };
   const back = { x: (ba.x + bb.x) / 2, y: (ba.y + bb.y) / 2 };
-  const mid = { x: front.x + (back.x - front.x) * 0.55, y: front.y + (back.y - front.y) * 0.55 };
+  const setBack = square ? 0 : 0.55;
+  const mid = { x: front.x + (back.x - front.x) * setBack, y: front.y + (back.y - front.y) * setBack };
   const turn = Math.atan2(fb.y - fa.y, fb.x - fa.x);
   const ux = Math.cos(turn), uy = Math.sin(turn);
   // Toward the back, across the opening.
@@ -132,21 +141,28 @@ export function fireplaceForm(corner: boolean, w: number, d: number, h: number, 
   for (let i = 0; i < n; i++) {
     const prev = outline[(i - 1 + n) % n], p = outline[i], next = outline[(i + 1) % n];
     if (onWall(corner, prev, p) && onWall(corner, p, next)) continue;
+    // The square block's outer corner is open between the sill and the lintel: no edge there.
+    if (square && Math.abs(p.x - w) < 1 && Math.abs(p.y - d) < 1) {
+      raw.push([[p.x, p.y, 0], [p.x, p.y, openBottom]], [[p.x, p.y, openTop], [p.x, p.y, bodyMM]]);
+      continue;
+    }
     raw.push([[p.x, p.y, 0], [p.x, p.y, bodyMM]]);
   }
-  raw.push(
-    [[fa.x, fa.y, openBottom], [fb.x, fb.y, openBottom]],
-    [[fb.x, fb.y, openBottom], [fb.x, fb.y, openTop]],
-    [[fb.x, fb.y, openTop], [fa.x, fa.y, openTop]],
-    [[fa.x, fa.y, openTop], [fa.x, fa.y, openBottom]],
-  );
+  // The opening's frame: across the front, or on a square block round its corner (front end → corner → side end).
+  const path = square ? [firebox[0], firebox[1], firebox[2]] : [fa, fb];
+  for (let i = 0; i + 1 < path.length; i++) {
+    const a = path[i], b = path[i + 1];
+    raw.push([[a.x, a.y, openBottom], [b.x, b.y, openBottom]], [[a.x, a.y, openTop], [b.x, b.y, openTop]]);
+  }
+  const ends = [path[0], path[path.length - 1]];
+  for (const p of ends) raw.push([[p.x, p.y, openBottom], [p.x, p.y, openTop]]);
 
   const off = (p: P3): P3 => [corner && p[0] < 1 ? p[0] + 2 : p[0], p[1] < 1 ? p[1] + 2 : p[1], p[2]];
   const ink = raw.map(([a, b]) => [off(a), off(b)] as [P3, P3]);
 
   return {
     outline,
-    notched: !corner && firebox[2].y < 0.5 ? jambs(w, d, firebox) : [notchOutline(outline, firebox)],
+    notched: square ? [squareNotch(w, d, firebox)] : !corner && firebox[2].y < 0.5 ? jambs(w, d, firebox) : [notchOutline(outline, firebox)],
     firebox,
     bodyMM,
     openBottom,

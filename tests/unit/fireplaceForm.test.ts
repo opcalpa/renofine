@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fireplaceForm, notchOutline } from '@/components/floormap/3d/utils/fireplaceForm';
-import { buildingElevation, fireboxOutline, fireplaceOpening, parseFireplaceLook } from '@/components/floormap/objectLibrary/grammar/buildingRules';
+import { buildingElevation, buildingOutline, fireboxOutline, fireplaceShelfOutline, hearthAreaM2, hearthFrontAt, hearthGripAt, hearthOutline, fireplaceOpening, parseFireplaceLook } from '@/components/floormap/objectLibrary/grammar/buildingRules';
 
 const look = parseFireplaceLook(undefined);
 const area = (pts: { x: number; y: number }[]) => {
@@ -15,9 +15,9 @@ const area = (pts: { x: number; y: number }[]) => {
 
 describe('the fireplace in 3D as its parts (dom 12 dec, S1)', () => {
   it('defaults to plaster with a stone shelf, and keeps what is stored', () => {
-    assert.deepEqual(parseFireplaceLook(undefined), { surface: 'plaster', shelf: 'stone' });
-    assert.deepEqual(parseFireplaceLook({ surface: 'brick', shelf: 'wood' }), { surface: 'brick', shelf: 'wood' });
-    assert.deepEqual(parseFireplaceLook({ surface: 'gold' }), { surface: 'plaster', shelf: 'stone' });
+    assert.deepEqual(parseFireplaceLook(undefined), { surface: 'plaster', shelf: 'stone', front: 'cut' });
+    assert.deepEqual(parseFireplaceLook({ surface: 'brick', shelf: 'wood', front: 'square' }), { surface: 'brick', shelf: 'wood', front: 'square' });
+    assert.deepEqual(parseFireplaceLook({ surface: 'gold', front: 'round' }), { surface: 'plaster', shelf: 'stone', front: 'cut' });
   });
 
   for (const corner of [false, true]) {
@@ -61,5 +61,51 @@ describe('the fireplace in 3D as its parts (dom 12 dec, S1)', () => {
     const top = (prims: ReturnType<typeof buildingElevation>) => prims.filter((p) => p.t === 'rect' && p.y === 0 && p.x < 0);
     assert.equal(top(buildingElevation({ kind: 'fireplace' }, { w: 1200, d: 1300 }, undefined, look)).length, 1);
     assert.equal(top(buildingElevation({ kind: 'fireplace' }, { w: 1200, d: 1300 }, undefined, { ...look, shelf: 'none' })).length, 0);
+  });
+});
+
+describe('a corner fireplace with Front Rak hörna (dom 12 dec § 1b, Carl 12 dec)', () => {
+  const [w, d, h] = [900, 900, 1300];
+  const f = fireplaceForm('square', w, d, h, { ...look, front: 'square' });
+
+  it('is a square block, no face cut across the corner', () => {
+    assert.deepEqual(buildingOutline({ kind: 'fireplace', corner: true, square: true }, { w, d }), [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }]);
+    assert.equal(area(f.outline), w * d);
+    for (const p of f.outline) assert.ok([0, w].includes(p.x) && [0, d].includes(p.y));
+  });
+
+  it('opens round its outer corner: the firebox is a box open to the front and the side', () => {
+    const [frontEnd, corner, sideEnd, inner] = f.firebox;
+    assert.deepEqual(corner, { x: w, y: d });
+    assert.equal(frontEnd.y, d);
+    assert.equal(sideEnd.x, w);
+    assert.deepEqual(inner, { x: frontEnd.x, y: sideEnd.y });
+    assert.ok(Math.abs(area(f.notched[0]) - (area(f.outline) - area(f.firebox))) < 1);
+  });
+
+  it('has no edge down the open corner between sill and lintel, and logs inside the box', () => {
+    const atCorner = f.ink.filter(([a, b]) => a[0] === w && b[0] === w && a[1] === d && b[1] === d);
+    for (const [a, b] of atCorner) assert.ok(Math.max(a[2], b[2]) <= f.openBottom || Math.min(a[2], b[2]) >= f.openTop);
+    const [frontEnd, , sideEnd] = f.firebox;
+    for (const log of f.logs) assert.ok(log.at[0] > frontEnd.x && log.at[0] < w && log.at[1] > sideEnd.y && log.at[1] < d);
+  });
+
+  it('has a square shelf and golvskydd, and the grip reads back the reach', () => {
+    assert.deepEqual(fireplaceShelfOutline('square', { w, d })[2], { x: w + 30, y: d + 30 });
+    for (const round of [false, true]) {
+      const hearth = { material: 'brick' as const, frontMM: 250, raisedMM: 65, round };
+      assert.ok(hearthOutline('square', { w, d }, hearth).every((p) => p.x >= 0 && p.y >= 0));
+      assert.ok(Math.abs(hearthFrontAt('square', { w, d }, hearth, hearthGripAt('square', { w, d }, hearth)) - 250) < 1);
+      const band = (w + 250) * (d + 250) - w * d;
+      const got = hearthAreaM2('square', { w, d }, hearth) * 1e6;
+      assert.ok(round ? got < band && got > band - 250 * 250 : Math.abs(got - band) < 1);
+    }
+  });
+
+  it('draws the opening at the free edge in the wall view, square', () => {
+    const prims = buildingElevation({ kind: 'fireplace', corner: true, square: true }, { w, d: h }, undefined, { ...look, front: 'square' });
+    const open = prims.find((p) => p.t === 'rect' && p.fill === 'paper') as { x: number; w: number; r?: number };
+    assert.equal(open.x + open.w, w);
+    assert.equal(open.r, 0);
   });
 });

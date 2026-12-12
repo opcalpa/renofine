@@ -12556,6 +12556,10 @@
     "shelfHint": "The slab on top of the fireplace, 4 cm thick and 3 cm past the breast.",
     "shelfNone": "None",
     "shelfStone": "Stone",
-    "shelfWood": "Wood"
+    "shelfWood": "Wood",
+    "front": "Front",
+    "frontCut": "Angled",
+    "frontSquare": "Square corner",
+    "frontHint": "Angled: the front runs diagonally across the corner. Square corner: the fireplace is a square block and the opening wraps round its outer corner, so the fire shows from the front and the side."
   }
 }

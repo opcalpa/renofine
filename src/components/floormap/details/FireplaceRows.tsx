@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { fireplaceFormUpdates, fireplaceLookWith, hearthOf, hearthWith, hearthWithMaterial, isCornerFireplace, isFireplace } from '../editor/objects/hearth';
-import { FIREPLACE_SHELVES, FIREPLACE_SURFACES, HEARTH_MATERIALS, type FireplaceShelf, type FireplaceSurface, type HearthMaterial } from '../objectLibrary/grammar/types';
+import { FIREPLACE_SHELVES, FIREPLACE_SURFACES, HEARTH_MATERIALS, type FireplaceFront, type FireplaceShelf, type FireplaceSurface, type HearthMaterial } from '../objectLibrary/grammar/types';
 import { parseFireplaceLook } from '../objectLibrary/grammar/buildingRules';
 import { Choice, Row } from './panelParts';
 import { MmField } from './ObjectDetailsPanel';
@@ -85,6 +85,28 @@ export function FireplaceRows({ shape, disabled, openId, onToggle }: RowProps) {
           testPrefix="fireplace-form"
         />
       </Row>
+      {corner && (
+        <Row
+          id="object-fireplace-front"
+          label={t('fireplace.front', 'Front')}
+          value={look.front === 'square' ? t('fireplace.frontSquare', 'Rak hörna') : t('fireplace.frontCut', 'Sned')}
+          open={openId === 'object-fireplace-front'}
+          onToggle={onToggle}
+          hint={t('fireplace.frontHint', 'Sned: framsidan går snett över hörnet. Rak hörna: spisen är ett fyrkantigt block och öppningen går runt dess yttre hörn, så elden syns både framifrån och från sidan.')}
+        >
+          <Choice
+            label={t('fireplace.front', 'Front')}
+            options={[
+              { value: 'cut', label: t('fireplace.frontCut', 'Sned') },
+              { value: 'square', label: t('fireplace.frontSquare', 'Rak hörna') },
+            ]}
+            value={look.front}
+            onPick={(v) => setLook({ front: v as FireplaceFront })}
+            disabled={disabled}
+            testPrefix="fireplace-front"
+          />
+        </Row>
+      )}
       <Row
         id="object-fireplace-surface"
         label={t('fireplace.surface', 'Yta')}

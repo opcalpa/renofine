@@ -1232,6 +1232,8 @@ S1 byggd lokalt (42b19339), väntar på Carls prov på :5002 tillsammans med gol
 ### Läge 2026-12-12
 S2 byggd lokalt (54f4a673): rak spis 300 ut som förval, djupet heter Går ut i rummet (Mått, 3D-greppet, skrivfältet), eldstaden går in i väggen bakom (högst 400, 50 mm vägg kvar), härlett av fireplaceRecess.ts; planen ritar det vitt in i väggen, 3D skär väggen som nisch. Enhetstester + e2e/planner-fireplace-in-wall.spec.ts gröna. Kvar: Carls prov (provlistan, 3 rader), /code-review high före push (3D-geometri), S3 (väggens ände, Rundad, Välvd, Rak hörna, Hörnglas, Ovanför hyllan), hörnspisen har inget Går ut i rummet än. Skavank: tunna skarvlinjer i väggen ovanför hålet i 3D, samma som vid vanliga nischer.
 
+Rak hörna byggd lokalt (12 dec kv, 1127d8): raden Front (Sned · Rak hörna) på hörnspisen, sparas i metadata.fireplace.front. Rak hörna = fyrkantigt block, öppningen går runt det yttre hörnet (550 framåt + 450 åt sidan, mindre på mindre block) utan hörnstolpe; plan, väggvy, 3D, hylla och golvskydd (rak och rundad kant) följer. Hörnglas (glaset) och "500 förbi väggänden" väntar på formen På väggens ände. Test: fireplaceForm 14/14, unit 1481, e2e/planner-fireplace-square-corner.spec.ts. Väntar på Carls prov.
+
 
 ---
 id: board-snapped-to-wall-lands-in-cabinets-2026-12-06

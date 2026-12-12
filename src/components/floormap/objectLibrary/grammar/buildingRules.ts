@@ -9,7 +9,7 @@
  */
 
 import { seg } from './prims';
-import { FIREPLACE_SHELVES, FIREPLACE_SURFACES, HEARTH_MATERIALS, type FireplaceLook, type FireplaceShelf, type FireplaceSurface, type GrammarDims, type GrammarSpec, type Hearth, type HearthMaterial, type PillarForm, type Prim } from './types';
+import { FIREPLACE_FRONTS, FIREPLACE_SHELVES, FIREPLACE_SURFACES, HEARTH_MATERIALS, type FireplaceCorner, type FireplaceFront, type FireplaceLook, type FireplaceShelf, type FireplaceSurface, type GrammarDims, type GrammarSpec, type Hearth, type HearthMaterial, type PillarForm, type Prim } from './types';
 
 export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' | 'chimney' | 'loweredCeiling' }>;
 export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec =>
@@ -25,6 +25,26 @@ export function pillarFormOf(spec: Extract<GrammarSpec, { kind: 'pillar' }>): Pi
 /** The spec with the instance's form (`metadata.form`) put in, for every view that draws it. */
 export function withPillarForm<S extends GrammarSpec>(spec: S, form: PillarForm | undefined): S {
   return spec.kind === 'pillar' && form ? { ...spec, form } : spec;
+}
+
+/** The spec with the instance's own form put in: a pillar's form, a corner fireplace's front (Rak hörna). */
+export function withShapeForm<S extends GrammarSpec>(spec: S, ctx: { pillarForm?: PillarForm; fireplace?: FireplaceLook }): S {
+  if (spec.kind === 'fireplace' && spec.corner && ctx.fireplace?.front === 'square') return { ...spec, square: true };
+  return withPillarForm(spec, ctx.pillarForm);
+}
+
+/** Where a fireplace stands, from its spec: straight, in a corner cut at 45°, or in a corner as a square block. */
+export function fireplaceCornerOf(spec: GrammarSpec | undefined, look?: FireplaceLook): FireplaceCorner {
+  if (spec?.kind !== 'fireplace' || !spec.corner) return false;
+  return spec.square || look?.front === 'square' ? 'square' : true;
+}
+
+/**
+ * A square corner fireplace's opening round its outer corner (w, d): how far along the front (y = d) and along the side
+ * (x = w), mm. Like the corner inserts in Carl's pictures 12 dec (550 + 450), smaller on a smaller block.
+ */
+export function squareOpeningMM(w: number, d: number): { front: number; side: number } {
+  return { front: Math.min(550, w * 0.62), side: Math.min(450, d * 0.62) };
 }
 const ARC_STEPS = 24;
 
@@ -61,7 +81,8 @@ export function buildingOutline(spec: GrammarSpec, { w, d }: GrammarDims): Pt[] 
     return pts;
   }
   if (spec.kind === 'fireplace' && spec.corner) {
-    // Back and left side against the two walls; the front corner cut at 45°.
+    // Back and left side against the two walls; the front corner cut at 45°, or square (Rak hörna).
+    if (spec.square) return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }];
     const cut = Math.min(w, d) * 0.55;
     return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d - cut }, { x: w - cut, y: d }, { x: 0, y: d }];
   }
@@ -80,6 +101,7 @@ export function parseFireplaceLook(raw: unknown): FireplaceLook {
   return {
     surface: FIREPLACE_SURFACES.includes(f?.surface as FireplaceSurface) ? (f!.surface as FireplaceSurface) : 'plaster',
     shelf: FIREPLACE_SHELVES.includes(f?.shelf as FireplaceShelf) ? (f!.shelf as FireplaceShelf) : 'stone',
+    front: FIREPLACE_FRONTS.includes(f?.front as FireplaceFront) ? (f!.front as FireplaceFront) : 'cut',
   };
 }
 
@@ -112,7 +134,12 @@ export function fireboxWidthAtWall(w: number, d: number, wallBehindMM?: number):
   return front - (front - rear) * Math.min(1, d / (depth || 1));
 }
 
-export function fireboxOutline(corner: boolean, { w, d }: GrammarDims, wallBehindMM?: number): [Pt, Pt, Pt, Pt] {
+export function fireboxOutline(corner: FireplaceCorner, { w, d }: GrammarDims, wallBehindMM?: number): [Pt, Pt, Pt, Pt] {
+  if (corner === 'square') {
+    // A box in the outer corner, open on both faces: [front end, the corner, side end, the inner corner].
+    const o = squareOpeningMM(w, d);
+    return [{ x: w - o.front, y: d }, { x: w, y: d }, { x: w, y: d - o.side }, { x: w - o.front, y: d - o.side }];
+  }
   if (corner) {
     const cut = Math.min(w, d) * 0.55;
     const p1 = { x: w, y: d - cut }, p2 = { x: w - cut, y: d };
@@ -131,8 +158,9 @@ export function fireplaceOpening(h: number): { bottom: number; top: number } {
 }
 
 /** The shelf's outline: the breast's, each face off the walls moved out by the overhang, mitred where two meet. */
-export function fireplaceShelfOutline(corner: boolean, { w, d }: GrammarDims): Pt[] {
+export function fireplaceShelfOutline(corner: FireplaceCorner, { w, d }: GrammarDims): Pt[] {
   const o = FIREPLACE_SHELF_OVER_MM;
+  if (corner === 'square') return [{ x: 0, y: 0 }, { x: w + o, y: 0 }, { x: w + o, y: d + o }, { x: 0, y: d + o }];
   if (!corner) return [{ x: -o, y: 0 }, { x: w + o, y: 0 }, { x: w + o, y: d + o }, { x: -o, y: d + o }];
   const cut = Math.min(w, d) * 0.55;
   const k = o * Math.tan(Math.PI / 8);
@@ -166,9 +194,20 @@ export const HEARTH_SIDE_MM = 100;
  * wall; round, a quarter ellipse from wall to wall. A straight one is a band past both sides; round, its front
  * corners rounded off.
  */
-export function hearthOutline(corner: boolean, { w, d }: GrammarDims, hearth: Hearth): Pt[] {
+export function hearthOutline(corner: FireplaceCorner, { w, d }: GrammarDims, hearth: Hearth): Pt[] {
   const f = Math.max(0, hearth.frontMM);
   if (f === 0) return [];
+  if (corner === 'square') {
+    // Round the block's two faces; round, its outer corner rounded with the reach as radius.
+    const inner = [{ x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }];
+    if (!hearth.round) return [...inner, { x: 0, y: d + f }, { x: w + f, y: d + f }, { x: w + f, y: 0 }];
+    const arc: Pt[] = [];
+    for (let i = 0; i <= ARC_STEPS / 2; i++) {
+      const a = (Math.PI / 2) * (i / (ARC_STEPS / 2));
+      arc.push({ x: w + f * Math.sin(a), y: d + f * Math.cos(a) });
+    }
+    return [...inner, { x: 0, y: d + f }, ...arc, { x: w + f, y: 0 }];
+  }
   if (corner) {
     const cut = Math.min(w, d) * 0.55;
     const inner = [{ x: w, y: 0 }, { x: w, y: d - cut }, { x: w - cut, y: d }, { x: 0, y: d }];
@@ -203,9 +242,10 @@ export function hearthOutline(corner: boolean, { w, d }: GrammarDims, hearth: He
  * Where the golvskydd's grip stands, in the fireplace's own frame (mm, origin at its back left): the middle of the
  * golvskydd's front edge. Dragging it changes how far out the golvskydd goes ("ett mått som syns går att dra").
  */
-export function hearthGripAt(corner: boolean, { w, d }: GrammarDims, hearth: Hearth): Pt {
+export function hearthGripAt(corner: FireplaceCorner, { w, d }: GrammarDims, hearth: Hearth): Pt {
   const f = Math.max(0, hearth.frontMM);
   if (!corner) return { x: w / 2, y: d + f };
+  if (corner === 'square') return hearth.round ? { x: w + f * Math.SQRT1_2, y: d + f * Math.SQRT1_2 } : { x: w + f, y: d + f };
   if (hearth.round) return { x: (w + f) * Math.SQRT1_2, y: (d + f) * Math.SQRT1_2 };
   const cut = Math.min(w, d) * 0.55;
   const k = f * Math.tan(Math.PI / 8);
@@ -213,15 +253,19 @@ export function hearthGripAt(corner: boolean, { w, d }: GrammarDims, hearth: Hea
 }
 
 /** How far out the golvskydd goes when its grip is at `p` (the fireplace's own frame, mm); never below 0. */
-export function hearthFrontAt(corner: boolean, { w, d }: GrammarDims, hearth: Hearth, p: Pt): number {
+export function hearthFrontAt(corner: FireplaceCorner, { w, d }: GrammarDims, hearth: Hearth, p: Pt): number {
   if (!corner) return Math.max(0, p.y - d);
+  if (corner === 'square') {
+    const dx = Math.max(0, p.x - w), dy = Math.max(0, p.y - d);
+    return hearth.round ? Math.hypot(dx, dy) : (dx + dy) / 2;
+  }
   if (hearth.round) return Math.max(0, (p.x + p.y) * Math.SQRT1_2 - (w + d) / 2);
   const cut = Math.min(w, d) * 0.55;
   return Math.max(0, (p.x + p.y - (w + d - cut)) * Math.SQRT1_2);
 }
 
 /** The golvskydd's area, m² (Mängder). */
-export function hearthAreaM2(corner: boolean, dims: GrammarDims, hearth: Hearth): number {
+export function hearthAreaM2(corner: FireplaceCorner, dims: GrammarDims, hearth: Hearth): number {
   const pts = hearthOutline(corner, dims, hearth);
   let a = 0;
   for (let i = 0; i < pts.length; i++) {
@@ -248,7 +292,7 @@ function brickJoints(pts: Pt[], course = 120): Prim[] {
   return out;
 }
 
-function hearthPlan(corner: boolean, dims: GrammarDims, hearth?: Hearth): Prim[] {
+function hearthPlan(corner: FireplaceCorner, dims: GrammarDims, hearth?: Hearth): Prim[] {
   if (!hearth) return [];
   const pts = hearthOutline(corner, dims, hearth);
   if (pts.length < 3) return [];
@@ -271,12 +315,13 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims, hearth?: Hea
     ];
   }
   if (spec.corner) {
-    // The firebox opens on the cut face and narrows toward the corner behind it.
+    // The firebox opens on the cut face and narrows toward the corner behind it; on a square block, round its corner.
+    const corner = fireplaceCornerOf(spec);
     const outline = buildingOutline(spec, dims)!;
     return [
       { t: 'poly', pts: flat(outline), closed: true, line: 'outline', fill: 'tone' },
-      { t: 'poly', pts: flat(fireboxOutline(true, dims)), closed: true, line: 'hair', fill: 'paper' },
-      ...hearthPlan(true, dims, hearth),
+      { t: 'poly', pts: flat(fireboxOutline(corner, dims)), closed: true, line: 'hair', fill: 'paper' },
+      ...hearthPlan(corner, dims, hearth),
     ];
   }
   // The firebox: wide at the front, narrowing to the back, the flue behind it.
@@ -310,13 +355,16 @@ export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims, 
   // The shelf on top, past the sides as in 3D; the opening below it, as wide as the firebox's front, over its sill.
   const shelf = (look?.shelf ?? 'stone') !== 'none';
   const o = FIREPLACE_SHELF_OVER_MM;
-  const [fa, fb] = fireboxOutline(spec.corner === true, { w, d: w });
-  const openW = spec.corner ? w * 0.56 : Math.abs(fb.x - fa.x);
+  const corner = fireplaceCornerOf(spec, look);
+  const [fa, fb] = fireboxOutline(corner === 'square' ? false : corner, { w, d: w });
+  // A square block opens round its corner: seen from the front, the opening runs to its free edge, no frame there.
+  const openW = corner === 'square' ? squareOpeningMM(w, w).front : corner ? w * 0.56 : Math.abs(fb.x - fa.x);
+  const openX = corner === 'square' ? w - openW : (w - openW) / 2;
   const { bottom: hearth, top } = fireplaceOpening(h);
   return [
     ...out,
     ...(shelf ? [{ t: 'rect', x: spec.corner ? 0 : -o, y: 0, w: w + (spec.corner ? o : 2 * o), h: Math.min(FIREPLACE_SHELF_MM, h * 0.07), line: 'outline', fill: 'tone' } as Prim] : []),
-    { t: 'rect', x: (w - openW) / 2, y: h - top, w: openW, h: top - hearth, r: Math.min(60, openW * 0.12), line: 'outline', fill: 'paper' },
+    { t: 'rect', x: openX, y: h - top, w: openW, h: top - hearth, r: corner === 'square' ? 0 : Math.min(60, openW * 0.12), line: 'outline', fill: 'paper' },
     seg(0, h - hearth, w, h - hearth),
     ...hearthElevation(spec.corner === true, w, h, golv),
   ];

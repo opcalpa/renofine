@@ -4,7 +4,7 @@
  * two fireplace sorts it is, changed in place (the corner one is the same thing with its front cut at 45°).
  */
 import type { FloorMapShape } from '../../types';
-import type { FireplaceLook, Hearth, HearthMaterial } from '../../objectLibrary/grammar/types';
+import type { FireplaceCorner, FireplaceLook, Hearth, HearthMaterial } from '../../objectLibrary/grammar/types';
 import { BRICK_RAISED_MM, HEARTH_FRONT_MM, hearthAreaM2, hearthFrontAt, hearthGripAt, parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
 import { getObjectDef, objectDimensionsMM, objectPlacement } from './objectModel';
 import { worldPerMm } from '../core/units';
@@ -18,6 +18,9 @@ export const isFireplace = (shape: FloorMapShape): boolean => getObjectDef(shape
 export const isCornerFireplace = (shape: FloorMapShape): boolean => getObjectDef(shape)?.id === FIREPLACE_CORNER_ID;
 /** A straight fireplace: its depth is how far it goes out into the room ("Går ut i rummet", dom 12 dec § 1.2). */
 export const isStraightFireplace = (shape: FloorMapShape): boolean => isFireplace(shape) && !isCornerFireplace(shape);
+/** Where it stands: straight, in a corner cut at 45° (true), or in a corner as a square block (Front Rak hörna). */
+export const fireplaceCorner = (shape: FloorMapShape): FireplaceCorner =>
+  isCornerFireplace(shape) ? (parseFireplaceLook(shape.metadata?.fireplace).front === 'square' ? 'square' : true) : false;
 
 /** The golvskydd as stored, or undefined for none. */
 export const hearthOf = (shape: FloorMapShape): Hearth | undefined => parseHearth(shape.metadata?.hearth);
@@ -56,7 +59,7 @@ export function hearthArea(shape: FloorMapShape): number {
   const hearth = hearthOf(shape);
   const dims = objectDimensionsMM(shape);
   if (!hearth || !dims || !isFireplace(shape)) return 0;
-  return hearthAreaM2(isCornerFireplace(shape), { w: dims.width, d: dims.depth }, hearth);
+  return hearthAreaM2(fireplaceCorner(shape), { w: dims.width, d: dims.depth }, hearth);
 }
 
 /**
@@ -87,7 +90,7 @@ export function hearthGripLocal(shape: FloorMapShape): { x: number; y: number } 
   const hearth = hearthOf(shape);
   const dims = objectDimensionsMM(shape);
   if (!hearth || !dims || !isFireplace(shape)) return null;
-  const g = hearthGripAt(isCornerFireplace(shape), { w: dims.width, d: dims.depth }, hearth);
+  const g = hearthGripAt(fireplaceCorner(shape), { w: dims.width, d: dims.depth }, hearth);
   const ppm = worldPerMm();
   return { x: (g.x - dims.width / 2) * ppm, y: (g.y - dims.depth / 2) * ppm };
 }
@@ -102,6 +105,6 @@ export function hearthFrontFromWorld(shape: FloorMapShape, at: { x: number; y: n
   const ppm = worldPerMm();
   const vx = (at.x - center.x) / ppm, vy = (at.y - center.y) / ppm;
   const local = { x: vx * Math.cos(r) + vy * Math.sin(r) + dims.width / 2, y: -vx * Math.sin(r) + vy * Math.cos(r) + dims.depth / 2 };
-  const f = hearthFrontAt(isCornerFireplace(shape), { w: dims.width, d: dims.depth }, hearth, local);
+  const f = hearthFrontAt(fireplaceCorner(shape), { w: dims.width, d: dims.depth }, hearth, local);
   return free ? Math.round(f) : Math.round(f / 10) * 10;
 }

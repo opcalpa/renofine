@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
 import { fireplaceForm, type P3, type Pt } from '../utils/fireplaceForm';
-import { parseFireplaceLook, FIREPLACE_SHELF_MM } from '../../objectLibrary/grammar/buildingRules';
+import { fireplaceCornerOf, parseFireplaceLook, FIREPLACE_SHELF_MM } from '../../objectLibrary/grammar/buildingRules';
 import type { FireplaceSurface } from '../../objectLibrary/grammar/types';
 
 const SURFACE_TONE: Record<Exclude<FireplaceSurface, 'plaster'>, string> = { brick: '#a85a40', stone: '#a7a49c', concrete: '#bebab2' };
@@ -54,8 +54,8 @@ interface Props {
 
 export function FireplaceParts({ object, tint, ink, ghost }: Props) {
   const { width: w, depth: d, height: h, spec, grammarCtx } = object;
-  const corner = spec?.kind === 'fireplace' && spec.corner === true;
   const look = grammarCtx?.fireplace ?? parseFireplaceLook(undefined);
+  const corner = fireplaceCornerOf(spec, look);
   const wallBehind = grammarCtx?.wallBehindMM;
   const key = JSON.stringify([corner, Math.round(w), Math.round(d), Math.round(h), look, wallBehind]);
 

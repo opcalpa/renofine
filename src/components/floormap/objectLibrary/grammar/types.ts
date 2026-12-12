@@ -101,8 +101,11 @@ export type GrammarSpec =
   // Building parts — part of the house, not furnishing: drawn on the tone like built-ins.
   /** A column, round (Ø = the smaller side) or `half`: a half round with its flat side on the wall. */
   | { kind: 'pillar'; half?: boolean; form?: PillarForm }
-  /** Open fireplace: the hearth's opening at the front; `corner` stands in a corner, front cut at 45°. */
-  | { kind: 'fireplace'; corner?: boolean }
+  /**
+   * Open fireplace: the hearth's opening at the front; `corner` stands in a corner, front cut at 45°, or with `square`
+   * (Front Rak hörna, put in from `metadata.fireplace.front`) a square block opening round its outer corner.
+   */
+  | { kind: 'fireplace'; corner?: boolean; square?: boolean }
   /** A chimney breast without a hearth: masonry floor to ceiling, cut and filled like the walls, the flue in it. */
   | { kind: 'chimney' }
   /** A lowered ceiling (sänkt tak): hangs from the room's ceiling its height down; downlights in it hang from its underside. */
@@ -153,10 +156,16 @@ export type FireplaceSurface = 'plaster' | 'brick' | 'stone' | 'concrete';
 export const FIREPLACE_SURFACES: FireplaceSurface[] = ['plaster', 'brick', 'stone', 'concrete'];
 export type FireplaceShelf = 'none' | 'stone' | 'wood';
 export const FIREPLACE_SHELVES: FireplaceShelf[] = ['none', 'stone', 'wood'];
+/** A corner fireplace's front (dom 12 dec § 1b, § 2): cut across the corner, or a square block (Rak hörna). */
+export type FireplaceFront = 'cut' | 'square';
+export const FIREPLACE_FRONTS: FireplaceFront[] = ['cut', 'square'];
 export interface FireplaceLook {
   surface: FireplaceSurface;
   shelf: FireplaceShelf;
+  front: FireplaceFront;
 }
+/** Where a fireplace stands: straight against a wall, in a corner cut at 45° (true), or in a corner as a square block. */
+export type FireplaceCorner = boolean | 'square';
 
 /** Which side a door hangs on, seen from the front: the hinge (gångjärn) is on that side. */
 export type Hinge = 'left' | 'right';
