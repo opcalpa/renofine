@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes, dropIdenticalProposals, dropUnknownRepeatingAPurchase, dropRoomsTheUnknownNames, unknownWithCandidatesToPick } from '../../supabase/functions/_shared/routerTool';
+import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes, dropIdenticalProposals, dropUnknownRepeatingAPurchase, dropRoomsTheUnknownNames, unknownWithCandidatesToPick, mergeSplitPicks } from '../../supabase/functions/_shared/routerTool';
 
 const ctx = {
   rooms: [{ id: 'r-bath', name: 'Badrum' }],
@@ -127,4 +127,28 @@ test('a room asked for stays, with or without an unknown about something else', 
   const other = { summary: '', action: { type: 'unknown', rawText: 'vad kostar kakel', reason: '' } };
   assert.deepEqual(dropRoomsTheUnknownNames([room]), [room]);
   assert.deepEqual(dropRoomsTheUnknownNames([room, other]), [room, other]);
+});
+
+test('an unsure choice split into one proposal per task becomes one picker', () => {
+  const bed = { summary: 'sovrum', matchConfidence: 0.6, candidateTaskIds: ['t-bed'], action: { type: 'set_progress', taskId: 't-bed', progress: 100, status: 'completed' } };
+  const living = { summary: 'vardagsrum', matchConfidence: 0.6, candidateTaskIds: ['t-living'], action: { type: 'set_progress', taskId: 't-living', progress: 100, status: 'completed' } };
+  const out = mergeSplitPicks([bed, living]);
+  assert.equal(out.length, 1);
+  assert.deepEqual(out[0].candidateTaskIds, ['t-bed', 't-living']);
+  assert.equal((out[0].action as { taskId: string }).taskId, 't-bed');
+});
+
+test('confident proposals for several tasks, or different changes, stay apart', () => {
+  const sure = (id: string) => ({ summary: '', matchConfidence: 0.9, action: { type: 'set_progress', taskId: id, progress: 100 } });
+  assert.equal(mergeSplitPicks([sure('t-a'), sure('t-b')]).length, 2);
+  const half = { summary: '', matchConfidence: 0.5, action: { type: 'set_progress', taskId: 't-a', progress: 50 } };
+  const full = { summary: '', matchConfidence: 0.5, action: { type: 'set_progress', taskId: 't-b', progress: 100 } };
+  assert.equal(mergeSplitPicks([half, full]).length, 2);
+});
+
+test('a task in a place only the unknown names is dropped; a task in a room the project has stays', () => {
+  const unknown = { summary: '', action: { type: 'unknown', rawText: 'fixade taket på garaget', reason: 'finns inte', taskTitle: 'Takarbete', workDone: true } };
+  const garage = { summary: '', action: { type: 'create_task', roomId: 'r-bath', roomName: 'Garage', title: 'Takarbete' } };
+  const bath = { summary: '', action: { type: 'create_task', roomId: 'r-bath', title: 'Fog' } };
+  assert.deepEqual(dropRoomsTheUnknownNames([unknown, garage, bath]), [unknown, bath]);
 });

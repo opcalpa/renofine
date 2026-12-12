@@ -255,8 +255,11 @@ export function dropRoomsTheUnknownNames(proposals: Json[]): Json[] {
   if (!unknownWords.length) return proposals;
   return proposals.filter((p) => {
     const a = p.action as Json;
-    if (a?.type !== "create_room") return true;
-    const name = String(a.name ?? "").toLowerCase().trim();
+    // Also a task the model put in that place (13 dec, "taket på garaget": create_task with roomName Garage,
+    // roomId the bathroom, 1 run of 4): the unknown already offers the task with one tap.
+    const named = a?.type === "create_room" ? a.name : a?.type === "create_task" ? a.roomName : null;
+    if (typeof named !== "string") return true;
+    const name = named.toLowerCase().trim();
     if (name.length < 4) return true;
     const stem = name.slice(0, Math.min(5, name.length));
     return !unknownWords.some((w) => w.startsWith(stem));
@@ -285,6 +288,42 @@ export function unknownWithCandidatesToPick(proposals: Json[], taskIds: Set<stri
     const { taskTitle: _t, roomId: _r, workDone: _w, ...rest } = a;
     return { ...p, action: rest };
   });
+}
+
+// One unsure choice is one picker. In about 1 run of 3 (11 and 12 dec, "klar med spacklingen i ett av rummen")
+// gpt-4o-mini split the choice into one unsure proposal per task, each naming only its own task: the user got
+// two half-pickers and could confirm both. Proposals that do the same thing (every action field equal but the
+// task) to different tasks, all below the confident threshold, are one question: the first is kept, and its
+// candidates become every task the others named. Confident proposals for several tasks ("målningen är klar i
+// sovrummet och vardagsrummet") stay apart.
+const PICK_TYPES = new Set(["set_progress", "update_task", "log_time", "toggle_checklist", "assign_task"]);
+const SURE = 0.7;
+
+export function mergeSplitPicks(proposals: Json[]): Json[] {
+  const unsure = (p: Json) => typeof p.matchConfidence === "number" && p.matchConfidence < SURE;
+  const shape = (a: Json) => JSON.stringify(sorted({ ...a, taskId: undefined }));
+  const out: Json[] = [];
+  const merged = new Set<number>();
+  proposals.forEach((p, i) => {
+    if (merged.has(i)) return;
+    const a = (p.action ?? {}) as Json;
+    if (!PICK_TYPES.has(String(a.type)) || typeof a.taskId !== "string" || !unsure(p)) { out.push(p); return; }
+    const siblings = proposals
+      .map((o, j) => ({ o, j }))
+      .filter(({ o, j }) => {
+        if (j <= i || merged.has(j) || !unsure(o)) return false;
+        const b = (o.action ?? {}) as Json;
+        return b.type === a.type && typeof b.taskId === "string" && b.taskId !== a.taskId && shape(b) === shape(a);
+      });
+    if (!siblings.length) { out.push(p); return; }
+    const ids = [p, ...siblings.map((s) => s.o)].flatMap((x) => [
+      String(((x.action ?? {}) as Json).taskId),
+      ...(Array.isArray(x.candidateTaskIds) ? (x.candidateTaskIds as unknown[]).filter((c): c is string => typeof c === "string") : []),
+    ]);
+    siblings.forEach((s) => merged.add(s.j));
+    out.push({ ...p, candidateTaskIds: [...new Set(ids)] });
+  });
+  return out;
 }
 
 // A note is saved once, on its most specific place. With the strict tool the

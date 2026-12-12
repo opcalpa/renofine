@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { buildRouterSystem } from "./lib/router-prompt.mjs";
 import { scoreRouterCase } from "./lib/router-scorers.mjs";
 import { callModel, safeParseJson } from "./lib/models.mjs";
-import { buildProposeTool, dropIdenticalProposals, dropRepeatedProjectNotes, dropRoomsTheUnknownNames, dropUnknownRepeatingAPurchase, toRawProposals, unknownWithCandidatesToPick } from "../supabase/functions/_shared/routerTool.ts";
+import { buildProposeTool, dropIdenticalProposals, dropRepeatedProjectNotes, dropRoomsTheUnknownNames, dropUnknownRepeatingAPurchase, mergeSplitPicks, toRawProposals, unknownWithCandidatesToPick } from "../supabase/functions/_shared/routerTool.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GEN_TEMPERATURE = 0.1; // matches production agent-route
@@ -125,7 +125,7 @@ async function main() {
           // Both drops are product behavior (what the user sees), so they are
           // scored; how often they fired is counted so the model's habit shows.
           const reshaped = toRawProposals(parsed.value);
-          const proposals = dropRoomsTheUnknownNames(dropUnknownRepeatingAPurchase(dropRepeatedProjectNotes(dropIdenticalProposals(unknownWithCandidatesToPick(reshaped, new Set(ctx.tasks.map((t) => t.id)))))));
+          const proposals = dropRoomsTheUnknownNames(dropUnknownRepeatingAPurchase(dropRepeatedProjectNotes(mergeSplitPicks(dropIdenticalProposals(unknownWithCandidatesToPick(reshaped, new Set(ctx.tasks.map((t) => t.id))))))));
           row.repeatedNotes = reshaped.length - proposals.length;
           row.proposals = proposals;
           row.score = scoreRouterCase(c, ctx, proposals);
