@@ -5,7 +5,10 @@
  * Across the wall, at each offset, the share of points along it that are ink; the run of offsets with ink on most of
  * them is the drawn wall. The run nearest the wall's line, as wide as a wall, is its place; none: the wall stays.
  */
-import type { PlanWall } from '../vectorPlan/planWalls';
+import type { InkBandProbe } from '../vectorPlan/rooms';
+import { otsu, toGray, type RasterImage } from './lines';
+
+type BandWall = Parameters<InkBandProbe>[0];
 
 export interface InkImage {
   width: number;
@@ -25,12 +28,12 @@ export interface InkOptions {
 }
 
 /** The offset across the wall (mm, along its left normal) where its drawn band is centred, or null when none is clear. */
-export function inkOffset(img: InkImage, w: PlanWall, o: InkOptions): number | null {
+export function inkOffset(img: InkImage, w: BandWall, o: InkOptions): number | null {
   return inkBand(img, w, o)?.centre ?? null;
 }
 
 /** The wall's drawn band across it: where it is centred and how wide it is (mm), or null when none is clear. */
-export function inkBand(img: InkImage, w: PlanWall, o: InkOptions): { centre: number; width: number } | null {
+export function inkBand(img: InkImage, w: BandWall, o: InkOptions): { centre: number; width: number } | null {
   const k = o.mmPerPx;
   const reach = o.reachMm ?? 300;
   const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
@@ -85,4 +88,13 @@ function greyAt(img: InkImage, fx: number, fy: number): number {
     return 0.299 * img.data[i] + 0.587 * img.data[i + 1] + 0.114 * img.data[i + 2];
   };
   return (g(x0, y0) * (1 - ax) + g(x0 + 1, y0) * ax) * (1 - ay) + (g(x0, y0 + 1) * (1 - ax) + g(x0 + 1, y0 + 1) * ax) * ay;
+}
+
+/** The picture asked for each wall's band (planWalls' fitToInk), at the picture's own level of ink (found once, when first asked). */
+export function inkBandProbe(img: InkImage, mmPerPx: number): InkBandProbe {
+  let level: number | null = null;
+  return (w, holes) => {
+    level ??= Math.max(128, otsu(toGray(img as RasterImage)));
+    return inkBand(img, w, { mmPerPx, level, holes });
+  };
 }

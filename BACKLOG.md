@@ -14,13 +14,16 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: import-pipeline-stages-and-quantize-2026-12-12
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-12-12
 updated: 2026-12-12
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-12 23:41
 ---
 ## Reflektion: blir importen stadigare med fler modeller, skilda steg och "kvantisera mot bilden"?
+Rör: src/lib/vectorPlan/outlineWalls.ts, src/lib/vectorPlan/planWalls.ts, src/lib/rasterPlan/*, evals/run-picture-import.mjs, src/components/floormap/editor/pictureImport.ts
 Tas på omdömesmodellen i ny session (Carl 12 dec: "kör det sista omdömessteget om detta tillför, plus inredningen
 som vacklar, i ny sesh efter en bye"). Ingen kod före domen. Carls två tankar, i hans ord:
 
@@ -81,6 +84,7 @@ A byggt (bfac96a0) och B byggt (58f6cc9a), mätt: vacklet 28 av 132 → 8 av 118
 - **Klart och committat (lokalt, opushat):** A (urklipp) och B (fotots saker står där de står), båda edge-funktionerna deployade. Ritningen kan läggas ovanpå planen (060b03b4, knappen Visa ovanpå planen; klick går igenom till väggarna). Mätningen för C (5f3ad700, dom § 6): 98 % tillbaka, 0 fel flyttade.
 - **Nästa sak, omdömesmodellen:** C ska lägga väggens INSIDA (eller tjockleken) mot bläcket, inte mitten: 268 av 309 väggar ligger ca 45 mm från bläckets mitt redan efter import (läsarens 100 mm mot tjockare bläck). Avgör: rättas tjockleken vid importen, eller bara insidan av knappen?
 - **DÖMT 13 dec (omdömesmodellen), dom § 7:** tjockleken rättas vid importen (S1), knappen flyttar bara (S2). Mätt med `--band-test` på 17 bilder: alla 309 lästa väggar är 100 mm, bläcket median 152; 223 är mer än 20 mm tunnare än sitt bläck; 95 av 133 väggar mellan två rum lämnar ett glapp på median 59 mm mot det andra rummet; insidan ligger på bläcket bara på 197 av 295. Trolig orsak till glappet: `growToEdge` växer bara över 90 mm. Väntar på Carls ja till S1; S1 börjar med att utreda de 98 väggar vars insida inte ligger på bläcket.
+- **S1 BYGGT 13 dec (8e4faf, arbetshästen, Carls "kör"):** lagen `fitToInk` i planWalls.ts: varje bildvägg med tydligt bläckband får bandets mitt och bredd (10 mm-steg, 80–400 mm, högst 150 mm från linjen), dörrar och fönster räknas som hål, och en bit utan eget band (över ett fönster) följer grannen i samma linje. Sonden `inkBandProbe` i snapToInk.ts, buren av `DetectResult.inkBand`. 17 bilder: för tunna 223 → 6 av 309, insidan på bläcket 197 → 280 av 295, glappet mot andra rummet median 59 → 2 mm, "bredvid bläcket" i snäpptestet 268 → 20, 0 fel flyttade, WALLIN och rum oförändrade. Facit: fönster 72 → 74 av 94, dörrar 64 → 60 av 88 (ho01: en dubblett försvann, ho07: en 57 mm-"dörr" försvann, ho04 och ho12: en marginell dörr/passage var, inte utredd). Gotlandsgatans facit grönt; golven 62,1 → 60,8 m² för att väggarna nu tar sin ritade plats (köket: väggen mot hallen stod förut utanför bläcket). Ej byggt ur domen: två källor för tjockleken (punkt 5) och tjockleksklasser per bild (punkt 6; 10 mm-steg + evenRuns räckte i mätningen). Kvar: Carls prov, S2 (knappen, canvas först).
 - **Fotoförstoringen grön 13 dec (8e4faf):** pilen bläddrade inte för att granskningsdockans ← → (window capture + stopPropagation) åt tangenten; dockan släpper nu pilarna när fokus är i en dialog, och PhotoZoom lyssnar på sin egen dialog. Badrumstestet och båda Lägg in-testerna gröna var för sig; hela filen 9/10 första körningen (det tionde grönt ensamt), andra körningen störd av en annan sessions Playwright samtidigt.
 - **Carls fynd 12 dec em, ej kort än (skärmbilderna gick inte att öppna, låg i macOS temp):** väggvyn visar inga öppningar på en vägg; minikartan i väggvyn flimrar vid byte till grannrum; väggvy/3D-objekt följer inte planen; garderobsnischen ska bli ett litet rum med egen dörr, inte en lös garderob, och dörren gick inte att rita; tre kvarglömda rumsgränser runt köket efter flytt (en med längd 0); "Kök" två gånger = mäklarbildens text under planen (trolig).
 - **Före push:** /code-review high, golden, provlistan, Carls prov på :5002.

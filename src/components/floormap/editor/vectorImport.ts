@@ -165,7 +165,7 @@ export function previewVectorImport(
   const { result, mmPerUnit } = candidate;
   const floors = floor ? landFloorLayer(floor.areas, floor.grid, result.rooms, mmPerUnit, labels) : [];
   const roomOutlines = result.rooms.map((r) => r.points);
-  const plan = toPlanWalls(result.walls, result.doors, result.passages, roomOutlines, result.fixtures, result.bodies, result.doorReachMm, roomOutlines.filter((_, i) => result.rooms[i].kind === 'balcony'), result.drawn, result.windows);
+  const plan = toPlanWalls(result.walls, result.doors, result.passages, roomOutlines, result.fixtures, result.bodies, result.doorReachMm, roomOutlines.filter((_, i) => result.rooms[i].kind === 'balcony'), result.drawn, result.windows, result.inkBand);
   const read = nameRooms(result.rooms, labels, mmPerUnit, roomFallbackName);
   // The reader numbers a nameless room by its own count (Rum 7, Rum 17 among 11 rooms): numbered
   // again from the lowest free number on the plan, after the rooms already drawn there.

@@ -22,11 +22,12 @@ import { chooseDoors, reachedRooms, snapOpenings, splitDoorways, type OpeningBox
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
-import { fixturesInRooms } from '@/lib/vectorPlan/rooms';
+import { fixturesInRooms, type InkBandProbe } from '@/lib/vectorPlan/rooms';
 import { classifyFixtures, isFixtureCode, looseCodeFixtures, readTwice } from '@/lib/vectorPlan/fixtures';
 import { solidFixtures } from '@/lib/vectorPlan/fixtureShapes';
 import { HOB_BLACK, solidBlocks } from '@/lib/rasterPlan/solidBlocks';
 import { otsu, toGray } from '@/lib/rasterPlan/lines';
+import { inkBandProbe } from '@/lib/rasterPlan/snapToInk';
 import { drawnLines, pictureFixtures, roomSizes } from '@/lib/rasterPlan/pictureFixtures';
 
 /** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
@@ -40,6 +41,9 @@ const PICTURE_DPI = 100;
  * Measured 16 Oct 2026 on the ten sale plans and Lazuli's plan.
  */
 const MIN_MEDIAN_ROOM_M2 = 3;
+
+/** A band read at the size the picture was read in, given at the new size. */
+const scaleBand = (b: ReturnType<InkBandProbe>, f: number) => (b ? { centre: b.centre * f, width: b.width * f } : null);
 
 const median = (v: number[]) => {
   const s = [...v].sort((a, b) => a - b);
@@ -224,6 +228,7 @@ export function atArea(found: PictureCandidate, m2: number, roomName: (n: number
   const names = nameRooms(r.rooms, found.labels, k, roomName).map((n, i) => (r.rooms[i].kind !== 'balcony' && n === roomName(i + 1) ? undefined : n));
   const kinds = classifyFixtures(r.fixtures, names, found.labels.map((l) => ({ text: l.text, x: l.x * k, y: l.y * k })));
   const drawn = r.drawn;
+  const inkBand = r.inkBand;
   return {
     ...found,
     candidate: {
@@ -245,6 +250,7 @@ export function atArea(found: PictureCandidate, m2: number, roomName: (n: number
         windows: r.windows?.map((w) => ({ ...line(w), ...('thicknessMm' in w ? { thicknessMm: (w as { thicknessMm: number }).thicknessMm * f } : {}) })),
         // The picture is asked where it was read: a point at the new size is the same place on the sheet.
         ...(drawn ? { drawn: (p: { x: number; y: number }, along?: { x: number; y: number }) => drawn({ x: p.x / f, y: p.y / f }, along) } : {}),
+        ...(inkBand ? { inkBand: (w: Parameters<InkBandProbe>[0], holes?: Parameters<InkBandProbe>[1]) => scaleBand(inkBand({ x1: w.x1 / f, y1: w.y1 / f, x2: w.x2 / f, y2: w.y2 / f, thicknessMm: w.thicknessMm / f }, holes?.map((h) => ({ t: h.t, widthMm: h.widthMm / f }))), f) } : {}),
       },
     },
     scaleSource: 'totalArea',
@@ -369,7 +375,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     // The model's windows snapped to the walls these rooms give (held-out 19 okt: near the facit on 10 of 12
     // pictures against 3, Killinge unchanged).
     const outlines = rooms.map((r) => r.points);
-    const { walls } = toPlanWalls([], doors, passages, outlines, fixtures, [], 300, outlines.filter((_, i) => rooms[i].kind === 'balcony'), drawnOrGlass(drawnAt(img, k), [...windows, ...shut]), windows);
+    const { walls } = toPlanWalls([], doors, passages, outlines, fixtures, [], 300, outlines.filter((_, i) => rooms[i].kind === 'balcony'), drawnOrGlass(drawnAt(img, k), [...windows, ...shut]), windows, inkBandProbe(img, k));
     const glass = snapOpenings(asked.windows, walls, k, 'window');
     if (glass.length) windows = glass;
     // Its doors when it sees at least three (held-out 20 okt: ±1 on 7 of 12 against 2; Killinge, where it sees 1/2/0, keeps the geometry's).
@@ -416,6 +422,8 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
         // The windows the reader closed are wall the picture draws in white: the wall runs on straight
         // across them and the window is set in it, never read as an undrawn gap (an entrance).
         drawn: drawnOrGlass(drawnAt(img, k), [...windows, ...shut]),
+        // Each wall as thick as its drawn band, and on it (beslut 13 dec § 7).
+        inkBand: inkBandProbe(img, k),
         windows,
         // A picture's doors are where two grown rooms met, a hand's width off the wall (as the eval reads them).
         doorReachMm: 300,

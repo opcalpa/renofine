@@ -40,11 +40,11 @@ import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways } from '../src/lib/rasterPlan/snapOpenings.ts';
 import { drawnLines, pictureFixtures, roomSizes } from '../src/lib/rasterPlan/pictureFixtures.ts';
 import { entranceAmongWindows } from '../src/lib/rasterPlan/entrance.ts';
-import { inkBand, inkOffset } from '../src/lib/rasterPlan/snapToInk.ts';
+import { inkBand, inkBandProbe, inkOffset } from '../src/lib/rasterPlan/snapToInk.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const files = args.filter((a, i) => !a.startsWith('--') && !['--dpi', '--out', '--model', '--rules', '--seeds', '--union', '--area-factor'].includes(args[i - 1]));
+const files = args.filter((a, i) => !a.startsWith('--') && !['--dpi', '--out', '--model', '--rules', '--seeds', '--union', '--area-factor', '--band-png'].includes(args[i - 1]));
 // --no-windows: leave window gaps open (windowGaps.ts is on by default).
 // --seeds file.json: { "<file name>": [["Kök", x, y], …] } in pixels, the free stand-in for --ask.
 // With --ask, the model's answers are written back into the same file (so a picture is paid for once).
@@ -276,7 +276,7 @@ for (const file of files) {
   const shutGlass = (picture.plan.shut ?? []).map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
   // The balconies as the app passes them (pictureImport.ts): glass toward one looks out, its door is marked.
   const isBalcony = (r) => /balkong|altan|terrass|uteplats|balcony/iu.test(r.name);
-  const planOf = () => toPlanWalls([], doorLines, passageLines, picture.rooms.map((r) => r.points), [], [], 300, picture.rooms.filter(isBalcony).map((r) => r.points), drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass);
+  const planOf = () => toPlanWalls([], doorLines, passageLines, picture.rooms.map((r) => r.points), [], [], 300, picture.rooms.filter(isBalcony).map((r) => r.points), drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass, args.includes('--no-fit-ink') ? undefined : inkBandProbe(img, picture.scale.mmPerPx));
   let { walls, openings } = planOf();
   // --openings: the app's hybrid (pictureImport.ts): the model's windows snapped to these walls with the app's
   // own snapOpenings, then the walls read again with them.
@@ -325,6 +325,12 @@ for (const file of files) {
   if (args.includes('--band-test')) {
     const inside = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
     const roomAt = (p) => picture.rooms.findIndex((r) => inside(p, r.points));
+    const bandDir = flag('--band-png', null);
+    const bandPng = bandDir ? Uint8Array.from(img.data) : null;
+    if (bandPng) for (const r of picture.rooms) for (let i = 0; i < r.points.length; i++) {
+      const a = r.points[i], c = r.points[(i + 1) % r.points.length], n = Math.ceil(Math.hypot(c.x - a.x, c.y - a.y) / k * 2);
+      for (let q = 0; q <= n; q++) { const xi = Math.round((a.x + (c.x - a.x) * q / n) / k), yi = Math.round((a.y + (c.y - a.y) * q / n) / k); if (xi >= 0 && yi >= 0 && xi < img.width && yi < img.height) { const j = (yi * img.width + xi) * 4; bandPng[j] = 255; bandPng[j + 1] = 160; bandPng[j + 2] = 0; } }
+    }
     walls.forEach((w, i) => {
       const holes = openings.filter((o) => o.wallIndex === i).map((o) => ({ t: o.t, widthMm: o.widthMm }));
       const b = inkBand(img, w, { mmPerPx: k, level, holes });
@@ -336,8 +342,20 @@ for (const file of files) {
       const plus = side(1), minus = side(-1);
       // Face error: the wall's face minus the ink's face, positive = the wall's face lies out in the room.
       const ePlus = w.thicknessMm / 2 - (b.centre + b.width / 2), eMinus = -(b.centre - b.width / 2) - w.thicknessMm / 2;
-      console.log(`BAND|${base}|${Math.round(w.thicknessMm)}|${Math.round(b.width)}|${Math.round(b.centre)}|${plus ? Math.round(ePlus) : ''}|${minus ? Math.round(eMinus) : ''}|${Math.round(L)}`);
+      if (bandPng) {
+        const near = [plus ? ePlus : null, minus ? -eMinus : null].filter((x) => x !== null).sort((a, b2) => Math.abs(a) - Math.abs(b2))[0];
+        const col = near === undefined ? [150, 150, 150] : Math.abs(near) <= 20 ? [0, 170, 0] : near > 0 ? [230, 0, 0] : [0, 80, 255];
+        // The wall's two faces as the import has them.
+        for (const sgn of [1, -1]) for (let t = 0; t <= L; t += k / 2) {
+          const x = (w.x1 + ((w.x2 - w.x1) * t) / L + nx * sgn * w.thicknessMm / 2) / k, y = (w.y1 + ((w.y2 - w.y1) * t) / L + ny * sgn * w.thicknessMm / 2) / k;
+          const xi = Math.round(x), yi = Math.round(y);
+          if (xi < 0 || yi < 0 || xi >= img.width || yi >= img.height) continue;
+          const j = (yi * img.width + xi) * 4; bandPng[j] = col[0]; bandPng[j + 1] = col[1]; bandPng[j + 2] = col[2];
+        }
+      }
+      console.log(`BAND|${base}|${Math.round(w.thicknessMm)}|${Math.round(b.width)}|${Math.round(b.centre)}|${plus ? Math.round(ePlus) : ''}|${minus ? Math.round(eMinus) : ''}|${Math.round(L)}|${Math.round(mx / k)},${Math.round(my / k)}|${Math.round(w.x1 / k)},${Math.round(w.y1 / k)},${Math.round(w.x2 / k)},${Math.round(w.y2 / k)}|${k.toFixed(2)}`);
     });
+    if (bandPng) fs.writeFileSync(path.join(bandDir, base.replace(/\W+/g, '-') + '.band.png'), encode({ width: img.width, height: img.height, data: bandPng, channels: 4 }));
   }
   if (args.includes('--snap-test')) {
     let seed = 7;
@@ -364,6 +382,7 @@ for (const file of files) {
     });
     console.log(`SNAP|${base}|${JSON.stringify(tally)}|${wrongs.slice(0, 4).join('; ')}`);
   }
+  if (process.env.SHOW_PLAN_OPENINGS) for (const o of openings) { const w = walls[o.wallIndex]; console.log(`OPEN|${o.kind}|${Math.round((w.x1 + (w.x2 - w.x1) * o.t) / k)},${Math.round((w.y1 + (w.y2 - w.y1) * o.t) / k)}|${Math.round(o.widthMm)}`); }
   console.log(`SUMMARY|${base}|${picture.rooms.length}|${picture.rooms.filter((r) => !r.unnamed).length}|${Math.round(total)}|${walls.length}|${inkless.length}|${openings.length}|${picture.scale.source}`);
   console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar (${picture.plan.doors.length} dörrlinjer, ${picture.plan.passages.length} passager) · ${Math.round(total)} m² inne (${ms} ms)`);
   if (args.includes('--dump')) {

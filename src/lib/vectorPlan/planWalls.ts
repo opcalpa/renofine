@@ -17,7 +17,7 @@
  * Pure, millimetres in and out.
  */
 
-import type { Point, WallStrip } from './rooms.ts';
+import type { InkBandProbe, Point, WallStrip } from './rooms.ts';
 import { tableRows } from './tableRows.ts';
 import type { Fixture } from './fixtureShapes.ts';
 import { outlineWalls } from './outlineWalls.ts';
@@ -696,6 +696,8 @@ export function toPlanWalls(
   drawn?: (p: Point, along?: Point) => boolean,
   /** A read picture's windows (the gaps it closed): the wall runs on straight and the window is set in it. */
   glass: LineMm[] = [],
+  /** A read picture: each wall's drawn band. The wall takes its place and thickness from it (fitToInk). */
+  inkBand?: InkBandProbe,
 ): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number; inkShare: number[] } {
   const table = tableRows(strips);
   if (table.size) strips = strips.filter((s) => !table.has(s));
@@ -719,6 +721,7 @@ export function toPlanWalls(
   // Room sides no wall covers were drawn with a single line: give them a wall.
   const outlined = outlineWalls(joined, rooms, fixtures, bodies, drawn);
   joined.push(...outlined);
+  if (inkBand) fitToInk(joined, inkBand, [...doors, ...passages, ...banded.windows, ...glass]);
   extendThroughOpenings(joined, [...doors, ...passages]);
   snapEnds(joined);
   weldEnds(joined);
@@ -743,6 +746,87 @@ export function toPlanWalls(
     balconiesWithoutDoor: marked.withoutDoor,
     inkShare: inkShares(walls, ink, drawn),
   };
+}
+
+/** A band this far off the wall's line, mm, is another line (a cabinet front, a parallel wall), not its own. */
+const INK_REACH_MM = 150;
+/** Thinnest and thickest wall a drawn band makes, mm; outside, the read wall stays as it is. Thinner is a pen line
+ * (ho04 draws its walls as single 40–60 mm lines), which says nothing about how thick the wall is. */
+const INK_MIN_MM = 80;
+const INK_MAX_MM = 400;
+/** Thicknesses are written in steps of this, mm: a pixel is ~13 mm and the scale is known to a few per cent. */
+const INK_STEP_MM = 10;
+
+/**
+ * A picture's wall is as thick as its ink and lies on it (beslut 13 dec § 7, S1). The reader gives every wall it
+ * makes from a room's outline 100 mm, while the drawn band is 150 to 250: the wall stood thin, with a strip of
+ * nothing between it and the room on its far side. Each wall whose band is clear takes the band's middle and width;
+ * one whose band is not clear takes its neighbour's on the same line (alongNeighbour), else stays as read. Done
+ * before the corners are welded, so the welds follow. Measured on 17 pictures (`--band-test`): walls more than
+ * 20 mm thinner than their ink 223 → 6 of 309, the strip toward the far room median 59 → 2 mm.
+ */
+export function fitToInk(walls: PlanWall[], band: InkBandProbe, openings: LineMm[]): void {
+  // Doors and windows are left out of the band: a window's thin frame is not the wall's ink.
+  const read = walls.map((w) => {
+    const b = band(w, holesIn(w, openings));
+    return b && Math.abs(b.centre) <= INK_REACH_MM && b.width >= INK_MIN_MM && b.width <= INK_MAX_MM ? b : null;
+  });
+  // A piece with no clear band of its own (the stretch across a window) goes with the wall it continues, so the
+  // run stays straight: left where it was, its neighbours moved, a gap opened that became a door.
+  const fits = read.map((b, i) => b ?? alongNeighbour(walls, read, i));
+  walls.forEach((w, i) => {
+    const b = fits[i];
+    if (!b) return;
+    const L = len(w);
+    const nx = -(w.y2 - w.y1) / L, ny = (w.x2 - w.x1) / L;
+    w.x1 += nx * b.centre; w.y1 += ny * b.centre;
+    w.x2 += nx * b.centre; w.y2 += ny * b.centre;
+    w.thicknessMm = Math.round(b.width / INK_STEP_MM) * INK_STEP_MM;
+  });
+}
+
+/** Two pieces of one straight wall: parallel, on one line within this, mm. */
+const RUN_LINE_MM = 30;
+/** ...and their ends at most this far apart, mm (a window or door between them). */
+const RUN_GAP_MM = 2000;
+
+/** The band of the nearest clear piece on the same line as wall i, given in wall i's own frame. */
+function alongNeighbour(walls: PlanWall[], read: ({ centre: number; width: number } | null)[], i: number): { centre: number; width: number } | null {
+  const w = walls[i];
+  const L = len(w) || 1;
+  const u = { x: (w.x2 - w.x1) / L, y: (w.y2 - w.y1) / L };
+  let best: { gap: number; centre: number; width: number } | null = null;
+  walls.forEach((o, j) => {
+    const b = read[j];
+    if (!b || j === i) return;
+    const Lo = len(o) || 1;
+    const uo = { x: (o.x2 - o.x1) / Lo, y: (o.y2 - o.y1) / Lo };
+    const cos = u.x * uo.x + u.y * uo.y;
+    if (Math.abs(cos) < PARALLEL_COS) return;
+    // How far o's line is from w's, across w (positive along w's left normal).
+    const across = -(o.x1 - w.x1) * u.y + (o.y1 - w.y1) * u.x;
+    if (Math.abs(across) > RUN_LINE_MM) return;
+    const a = (o.x1 - w.x1) * u.x + (o.y1 - w.y1) * u.y, c = (o.x2 - w.x1) * u.x + (o.y2 - w.y1) * u.y;
+    const gap = Math.max(0, Math.min(a, c) - L, -Math.max(a, c));
+    if (gap > RUN_GAP_MM || (best && best.gap <= gap)) return;
+    // o's band centre is along o's normal; on w's normal it is the same with the sign of cos, plus where o's line is.
+    best = { gap, centre: across + Math.sign(cos) * b.centre, width: b.width };
+  });
+  return best ? { centre: (best as { centre: number }).centre, width: (best as { width: number }).width } : null;
+}
+
+/** The openings lying in a wall, as stretches along it (0–1 from its start, and a width, mm). */
+function holesIn(w: PlanWall, openings: LineMm[]): { t: number; widthMm: number }[] {
+  const L = len(w) || 1;
+  const u = { x: (w.x2 - w.x1) / L, y: (w.y2 - w.y1) / L };
+  const out: { t: number; widthMm: number }[] = [];
+  for (const o of openings) {
+    const mx = (o.x1 + o.x2) / 2 - w.x1, my = (o.y1 + o.y2) / 2 - w.y1;
+    const along = mx * u.x + my * u.y, across = Math.abs(mx * u.y - my * u.x);
+    if (across > w.thicknessMm / 2 + INK_REACH_MM * 2 || along < -INK_REACH_MM || along > L + INK_REACH_MM) continue;
+    out.push({ t: along / L, widthMm: len(o) });
+  }
+  return out;
 }
 
 /** Pieces of one straight run thinner than this many times the thickest are the same wall read unevenly. */

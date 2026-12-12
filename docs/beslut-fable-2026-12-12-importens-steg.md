@@ -243,3 +243,24 @@ har median 196, innerväggar 132.
 
 Det mätningen INTE visar: jag har inte tittat på väggarna i appen, bara på siffrorna. Hur en tunn vägg med glapp ser
 ut i planen och i 3D på Gotlandsgatan bör Carl se med bilden ovanpå innan S1 byggs.
+
+### Byggt 13 dec (arbetshästen, S1)
+
+`fitToInk` i `src/lib/vectorPlan/planWalls.ts`, sonden `inkBandProbe` i `src/lib/rasterPlan/snapToInk.ts`, test
+`tests/unit/fitToInk.test.ts`. Mätt med `--band-test --snap-test` på samma 17 bilder:
+
+| | Före | Efter |
+|---|---|---|
+| Väggen mer än 20 mm tunnare än bläcket | 223 av 309 | 6 av 308 |
+| Sidan mot rummet på bläckets kant | 197 av 295 | 280 av 295 |
+| Glapp mot andra rummet, median | 59 mm | 2 mm |
+| Snäpptestet: läst vägg bredvid bläcket | 268 | 20 (0 fel flyttade) |
+| Vägg i rum (`WALLIN`), rum, golvyta | | oförändrat på alla bilder |
+| Fönster mot facit (held-out) | 72 av 94 | 74 av 94 |
+| Dörrar mot facit (held-out) | 64 av 88 | 60 av 88 |
+
+Tre saker mätningen lärde: ett fönsters tunna ram lästes som väggens band (dörrar och fönster är nu hål), en bit
+över ett fönster som stod kvar medan grannarna flyttades öppnade ett glapp som blev dörr (biten följer nu grannen),
+och en tunn penna på 40–60 mm (ho04) är ingen vägg (golvet 80 mm). Av de fyra förlorade dörrarna var en en dubblett
+(ho01) och en 57 mm bred (ho07); ho04 och ho12 tappar en marginell dörr/passage var, inte utrett.
+I appen: Gotlandsgatans facit grönt; golven 62,1 → 60,8 m², för att väggarna nu tar sin ritade plats.

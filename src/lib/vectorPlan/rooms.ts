@@ -849,6 +849,13 @@ export function polygonArea(pts: Point[]): number {
   return Math.abs(s) / 2;
 }
 
+/** A wall's drawn band: offset of its centre along the wall's left normal, and its width, mm; null when not clear. */
+export type InkBandProbe = (
+  w: { x1: number; y1: number; x2: number; y2: number; thicknessMm: number },
+  /** Stretches along the wall left open by design (doors, windows), as 0–1 from (x1, y1) and a width, mm. */
+  holes?: { t: number; widthMm: number }[],
+) => { centre: number; width: number } | null;
+
 export interface DetectResult {
   walls: WallStrip[];
   /** Door openings, as the threshold line (one edge of the opening), mm. A sliding door has no swing. */
@@ -865,6 +872,8 @@ export interface DetectResult {
   bodies: Point[][];
   /** Set by the picture rung: whether the drawing has a line at a point (mm). Walls go only where it does. */
   drawn?: (p: Point, along?: Point) => boolean;
+  /** Set by the picture rung: where a wall's drawn band lies across it and how wide it is, mm (snapToInk.ts). */
+  inkBand?: InkBandProbe;
   /** Set by the picture rung: the windows it closed in the walls, as the wall's centre line across each, mm. */
   windows?: { x1: number; y1: number; x2: number; y2: number }[];
   /** How far (mm) off a wall a door line may lie and still be in it (toPlanWalls); a picture's doors sit off it. */
