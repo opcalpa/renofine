@@ -145,6 +145,19 @@ export interface Hearth {
   round: boolean;
 }
 
+/**
+ * How an open fireplace's breast looks (dom 12 dec § 2, `metadata.fireplace`): its surface and the shelf on top.
+ * Puts takes the object's own colour; the shelf is a slab 40 thick, 30 past every face that is not on a wall.
+ */
+export type FireplaceSurface = 'plaster' | 'brick' | 'stone' | 'concrete';
+export const FIREPLACE_SURFACES: FireplaceSurface[] = ['plaster', 'brick', 'stone', 'concrete'];
+export type FireplaceShelf = 'none' | 'stone' | 'wood';
+export const FIREPLACE_SHELVES: FireplaceShelf[] = ['none', 'stone', 'wood'];
+export interface FireplaceLook {
+  surface: FireplaceSurface;
+  shelf: FireplaceShelf;
+}
+
 /** Which side a door hangs on, seen from the front: the hinge (gångjärn) is on that side. */
 export type Hinge = 'left' | 'right';
 export const HINGES: Hinge[] = ['left', 'right'];

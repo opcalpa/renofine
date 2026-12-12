@@ -7,8 +7,9 @@
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
-import { fireplaceFormUpdates, hearthOf, hearthWith, hearthWithMaterial, isCornerFireplace, isFireplace } from '../editor/objects/hearth';
-import { HEARTH_MATERIALS, type HearthMaterial } from '../objectLibrary/grammar/types';
+import { fireplaceFormUpdates, fireplaceLookWith, hearthOf, hearthWith, hearthWithMaterial, isCornerFireplace, isFireplace } from '../editor/objects/hearth';
+import { FIREPLACE_SHELVES, FIREPLACE_SURFACES, HEARTH_MATERIALS, type FireplaceShelf, type FireplaceSurface, type HearthMaterial } from '../objectLibrary/grammar/types';
+import { parseFireplaceLook } from '../objectLibrary/grammar/buildingRules';
 import { Choice, Row } from './panelParts';
 import { MmField } from './ObjectDetailsPanel';
 
@@ -26,11 +27,29 @@ const MATERIAL_KEYS: Record<HearthMaterial, [string, string]> = {
   glass: ['hearth.glass', 'Glas'],
 };
 
+const SURFACE_KEYS: Record<FireplaceSurface, [string, string]> = {
+  plaster: ['fireplace.plaster', 'Puts'],
+  brick: ['fireplace.brick', 'Tegel'],
+  stone: ['fireplace.stone', 'Sten'],
+  concrete: ['fireplace.concrete', 'Betong'],
+};
+
+const SHELF_KEYS: Record<FireplaceShelf, [string, string]> = {
+  none: ['fireplace.shelfNone', 'Ingen'],
+  stone: ['fireplace.shelfStone', 'Sten'],
+  wood: ['fireplace.shelfWood', 'Trä'],
+};
+
 export function FireplaceRows({ shape, disabled, openId, onToggle }: RowProps) {
   const { t } = useTranslation();
   if (!isFireplace(shape)) return null;
   const corner = isCornerFireplace(shape);
   const hearth = hearthOf(shape);
+  const look = parseFireplaceLook(shape.metadata?.fireplace);
+  const surface = (v: FireplaceSurface) => t(SURFACE_KEYS[v][0], SURFACE_KEYS[v][1]);
+  const shelf = (v: FireplaceShelf) => t(SHELF_KEYS[v][0], SHELF_KEYS[v][1]);
+  const setLook = (change: Parameters<typeof fireplaceLookWith>[1]) =>
+    execute('shape.update', { id: shape.id, updates: { metadata: fireplaceLookWith(shape, change) } });
   const material = (m: HearthMaterial) => t(MATERIAL_KEYS[m][0], MATERIAL_KEYS[m][1]);
 
   const setForm = (toCorner: boolean) => {
@@ -64,6 +83,40 @@ export function FireplaceRows({ shape, disabled, openId, onToggle }: RowProps) {
           onPick={(v) => setForm(v === 'corner')}
           disabled={disabled}
           testPrefix="fireplace-form"
+        />
+      </Row>
+      <Row
+        id="object-fireplace-surface"
+        label={t('fireplace.surface', 'Yta')}
+        value={surface(look.surface)}
+        open={openId === 'object-fireplace-surface'}
+        onToggle={onToggle}
+        hint={t('fireplace.surfaceHint', 'Vad spisens stomme är klädd med. Puts får spisens egen färg.')}
+      >
+        <Choice
+          label={t('fireplace.surface', 'Yta')}
+          options={FIREPLACE_SURFACES.map((v) => ({ value: v, label: surface(v) }))}
+          value={look.surface}
+          onPick={(v) => setLook({ surface: v as FireplaceSurface })}
+          disabled={disabled}
+          testPrefix="fireplace-surface"
+        />
+      </Row>
+      <Row
+        id="object-fireplace-shelf"
+        label={t('fireplace.shelf', 'Hylla')}
+        value={shelf(look.shelf)}
+        open={openId === 'object-fireplace-shelf'}
+        onToggle={onToggle}
+        hint={t('fireplace.shelfHint', 'Skivan ovanpå spisen, 4 cm tjock och 3 cm utanför stommen.')}
+      >
+        <Choice
+          label={t('fireplace.shelf', 'Hylla')}
+          options={FIREPLACE_SHELVES.map((v) => ({ value: v, label: shelf(v) }))}
+          value={look.shelf}
+          onPick={(v) => setLook({ shelf: v as FireplaceShelf })}
+          disabled={disabled}
+          testPrefix="fireplace-shelf"
         />
       </Row>
       <Row

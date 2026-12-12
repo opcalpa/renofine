@@ -18,7 +18,7 @@ import { lightElevation, lightPlan } from './lightRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, Prim } from './types';
+import type { ArtMotif, BoxMaterial, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, Prim } from './types';
 import { macroRows, presetRows, resolveRows, type FrontSort } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -82,6 +82,8 @@ export interface GrammarContext {
   underLight?: boolean;
   /** Golvskydd in front of a fireplace (`metadata.hearth`). */
   hearth?: Hearth;
+  /** An open fireplace's surface and shelf (`metadata.fireplace`), defaults filled in. */
+  fireplace?: FireplaceLook;
 }
 
 export interface Cutout {
@@ -535,7 +537,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     default:
       if (isBathSpec(spec)) return bathElevation(spec, { w, d: h });
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
-      if (isBuildingSpec(spec)) return buildingElevation(withPillarForm(spec, ctx.pillarForm), { w, d: h }, ctx.hearth);
+      if (isBuildingSpec(spec)) return buildingElevation(withPillarForm(spec, ctx.pillarForm), { w, d: h }, ctx.hearth, ctx.fireplace);
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
       return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif);
   }

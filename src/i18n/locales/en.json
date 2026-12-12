@@ -12532,5 +12532,18 @@
     "legendTitle": "Circuits in the fuse box",
     "legendLoose": "Without a circuit",
     "takeoff": "Electrical per circuit"
+  },
+  "fireplace": {
+    "surface": "Surface",
+    "surfaceHint": "What the fireplace's breast is clad in. Plaster takes the fireplace's own colour.",
+    "plaster": "Plaster",
+    "brick": "Brick",
+    "stone": "Stone",
+    "concrete": "Concrete",
+    "shelf": "Shelf",
+    "shelfHint": "The slab on top of the fireplace, 4 cm thick and 3 cm past the breast.",
+    "shelfNone": "None",
+    "shelfStone": "Stone",
+    "shelfWood": "Wood"
   }
 }

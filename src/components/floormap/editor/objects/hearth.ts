@@ -4,8 +4,8 @@
  * two fireplace sorts it is, changed in place (the corner one is the same thing with its front cut at 45°).
  */
 import type { FloorMapShape } from '../../types';
-import type { Hearth, HearthMaterial } from '../../objectLibrary/grammar/types';
-import { BRICK_RAISED_MM, HEARTH_FRONT_MM, hearthAreaM2, hearthFrontAt, hearthGripAt, parseHearth } from '../../objectLibrary/grammar/buildingRules';
+import type { FireplaceLook, Hearth, HearthMaterial } from '../../objectLibrary/grammar/types';
+import { BRICK_RAISED_MM, HEARTH_FRONT_MM, hearthAreaM2, hearthFrontAt, hearthGripAt, parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
 import { getObjectDef, objectDimensionsMM, objectPlacement } from './objectModel';
 import { worldPerMm } from '../core/units';
 import { retypeUpdates } from './objectRetype';
@@ -42,6 +42,11 @@ export function hearthWith(shape: FloorMapShape, change: Partial<Hearth>): Recor
   const was = hearthOf(shape);
   if (!was) return { ...shape.metadata };
   return { ...shape.metadata, hearth: { ...was, ...change } };
+}
+
+/** The metadata with the breast's surface or shelf changed (dom 12 dec § 2); the rest of the look stays. */
+export function fireplaceLookWith(shape: FloorMapShape, change: Partial<FireplaceLook>): Record<string, unknown> {
+  return { ...shape.metadata, fireplace: { ...parseFireplaceLook(shape.metadata?.fireplace), ...change } };
 }
 
 /** Its area in m² (Mängder), 0 when it has none. */

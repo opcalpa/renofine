@@ -9,7 +9,7 @@
  */
 
 import { seg } from './prims';
-import { HEARTH_MATERIALS, type GrammarDims, type GrammarSpec, type Hearth, type HearthMaterial, type PillarForm, type Prim } from './types';
+import { FIREPLACE_SHELVES, FIREPLACE_SURFACES, HEARTH_MATERIALS, type FireplaceLook, type FireplaceShelf, type FireplaceSurface, type GrammarDims, type GrammarSpec, type Hearth, type HearthMaterial, type PillarForm, type Prim } from './types';
 
 export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' | 'chimney' | 'loweredCeiling' }>;
 export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec =>
@@ -69,6 +69,50 @@ export function buildingOutline(spec: GrammarSpec, { w, d }: GrammarDims): Pt[] 
 }
 
 const flat = (pts: Pt[]) => pts.flatMap((p) => [p.x, p.y]);
+
+/** The shelf on a fireplace: this thick, and this far past every face that is not on a wall (dom 12 dec § 2). */
+export const FIREPLACE_SHELF_MM = 40;
+export const FIREPLACE_SHELF_OVER_MM = 30;
+
+/** A stored look (`metadata.fireplace`) with its defaults: puts in the object's colour and a stone shelf. */
+export function parseFireplaceLook(raw: unknown): FireplaceLook {
+  const f = raw as Partial<FireplaceLook> | undefined;
+  return {
+    surface: FIREPLACE_SURFACES.includes(f?.surface as FireplaceSurface) ? (f!.surface as FireplaceSurface) : 'plaster',
+    shelf: FIREPLACE_SHELVES.includes(f?.shelf as FireplaceShelf) ? (f!.shelf as FireplaceShelf) : 'stone',
+  };
+}
+
+/**
+ * The firebox in plan, in the fireplace's own frame (y = 0 on the wall): [front a, front b, back b, back a], the two
+ * front points on the face it opens on. One outline for the plan and 3D, so the hole is where the drawing says.
+ */
+export function fireboxOutline(corner: boolean, { w, d }: GrammarDims): [Pt, Pt, Pt, Pt] {
+  if (corner) {
+    const cut = Math.min(w, d) * 0.55;
+    const p1 = { x: w, y: d - cut }, p2 = { x: w - cut, y: d };
+    const along = (t: number, deep = 0) => ({ x: p1.x + (p2.x - p1.x) * t - deep / Math.SQRT2, y: p1.y + (p2.y - p1.y) * t - deep / Math.SQRT2 });
+    const deep = cut * 0.5;
+    return [along(0.15), along(0.85), along(0.68, deep), along(0.32, deep)];
+  }
+  const front = w * 0.6, rear = w * 0.36, depth = d * 0.55;
+  return [{ x: (w - front) / 2, y: d }, { x: (w + front) / 2, y: d }, { x: (w + rear) / 2, y: d - depth }, { x: (w - rear) / 2, y: d - depth }];
+}
+
+/** The opening's bottom (the sill) and top over the floor, mm, for a breast this high: the wall view's and 3D's. */
+export function fireplaceOpening(h: number): { bottom: number; top: number } {
+  const bottom = Math.min(120, h * 0.09);
+  return { bottom, top: bottom + Math.min(h * 0.5, 650) };
+}
+
+/** The shelf's outline: the breast's, each face off the walls moved out by the overhang, mitred where two meet. */
+export function fireplaceShelfOutline(corner: boolean, { w, d }: GrammarDims): Pt[] {
+  const o = FIREPLACE_SHELF_OVER_MM;
+  if (!corner) return [{ x: -o, y: 0 }, { x: w + o, y: 0 }, { x: w + o, y: d + o }, { x: -o, y: d + o }];
+  const cut = Math.min(w, d) * 0.55;
+  const k = o * Math.tan(Math.PI / 8);
+  return [{ x: 0, y: 0 }, { x: w + o, y: 0 }, { x: w + o, y: d - cut + k }, { x: w - cut + k, y: d + o }, { x: 0, y: d + o }];
+}
 
 /** Carl's: his golvskydd reaches about 25 cm out in front of the fireplace. */
 export const HEARTH_FRONT_MM = 250;
@@ -204,27 +248,22 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims, hearth?: Hea
   if (spec.corner) {
     // The firebox opens on the cut face and narrows toward the corner behind it.
     const outline = buildingOutline(spec, dims)!;
-    const cut = Math.min(w, d) * 0.55;
-    const p1 = { x: w, y: d - cut }, p2 = { x: w - cut, y: d };
-    const along = (t: number, deep = 0) => ({ x: p1.x + (p2.x - p1.x) * t - deep / Math.SQRT2, y: p1.y + (p2.y - p1.y) * t - deep / Math.SQRT2 });
-    const deep = cut * 0.5;
     return [
       { t: 'poly', pts: flat(outline), closed: true, line: 'outline', fill: 'tone' },
-      { t: 'poly', pts: flat([along(0.15), along(0.85), along(0.68, deep), along(0.32, deep)]), closed: true, line: 'hair', fill: 'paper' },
+      { t: 'poly', pts: flat(fireboxOutline(true, dims)), closed: true, line: 'hair', fill: 'paper' },
       ...hearthPlan(true, dims, hearth),
     ];
   }
   // The firebox: wide at the front, narrowing to the back, the flue behind it.
-  const front = w * 0.6, rear = w * 0.36, depth = d * 0.55;
   return [
     { t: 'rect', x: 0, y: 0, w, h: d, line: 'outline', fill: 'tone' },
-    { t: 'poly', pts: [(w - front) / 2, d, (w + front) / 2, d, (w + rear) / 2, d - depth, (w - rear) / 2, d - depth], closed: true, line: 'hair', fill: 'paper' },
+    { t: 'poly', pts: flat(fireboxOutline(false, dims)), closed: true, line: 'hair', fill: 'paper' },
     { t: 'circle', x: w / 2, y: d * 0.22, r: Math.min(w, d) * 0.1, line: 'hidden' },
     ...hearthPlan(false, dims, hearth),
   ];
 }
 
-export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims, golv?: Hearth): Prim[] {
+export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims, golv?: Hearth, look?: FireplaceLook): Prim[] {
   const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: 'tone' }];
   if (spec.kind === 'chimney' || spec.kind === 'loweredCeiling') return out;
   if (spec.kind === 'pillar') {
@@ -242,13 +281,16 @@ export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims, 
     }
     return out;
   }
-  // Mantel shelf across the top, the opening below it with a raised hearth.
-  const mantel = Math.min(80, h * 0.07);
-  const openW = w * 0.56, openH = Math.min(h * 0.5, 650), hearth = Math.min(120, h * 0.09);
+  // The shelf on top, past the sides as in 3D; the opening below it, as wide as the firebox's front, over its sill.
+  const shelf = (look?.shelf ?? 'stone') !== 'none';
+  const o = FIREPLACE_SHELF_OVER_MM;
+  const [fa, fb] = fireboxOutline(spec.corner === true, { w, d: w });
+  const openW = spec.corner ? w * 0.56 : Math.abs(fb.x - fa.x);
+  const { bottom: hearth, top } = fireplaceOpening(h);
   return [
     ...out,
-    { t: 'rect', x: 0, y: h * 0.28, w, h: mantel, line: 'hair' },
-    { t: 'rect', x: (w - openW) / 2, y: h - hearth - openH, w: openW, h: openH, r: Math.min(60, openW * 0.12), line: 'outline', fill: 'paper' },
+    ...(shelf ? [{ t: 'rect', x: spec.corner ? 0 : -o, y: 0, w: w + (spec.corner ? o : 2 * o), h: Math.min(FIREPLACE_SHELF_MM, h * 0.07), line: 'outline', fill: 'tone' } as Prim] : []),
+    { t: 'rect', x: (w - openW) / 2, y: h - top, w: openW, h: top - hearth, r: Math.min(60, openW * 0.12), line: 'outline', fill: 'paper' },
     seg(0, h - hearth, w, h - hearth),
     ...hearthElevation(spec.corner === true, w, h, golv),
   ];

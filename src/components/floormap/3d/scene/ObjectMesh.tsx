@@ -41,6 +41,7 @@ import { electricalParts } from '../utils/electricalForms';
 const kitchenParts = (spec: SceneObject['spec'], w: number, d: number, h: number): WetPart[] | null =>
   spec?.kind === 'sink' ? sinkParts(w, d, h, spec.bowls) : spec?.kind === 'hob' ? hobParts(w, d) : null;
 import { WetRoomParts } from './WetRoomMesh';
+import { FireplaceParts } from './FireplaceMesh';
 
 const SELECTED_INK = '#2563eb';
 
@@ -468,6 +469,19 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     return (
       <group {...common} position={[centerX, bottom, centerY]}>
         <WetRoomParts parts={wet} tint={tint} ink={ink} ghost={ghost} dash={dash} front={front} />
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
+    );
+  }
+  if (object.spec?.kind === 'fireplace') {
+    // Its parts, not a box with a picture on it (dom 12 dec, S1): breast, firebox, logs, shelf.
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        <FireplaceParts object={object} tint={tint} ink={ink} ghost={ghost} />
         {isSelected && (
           <group position={[0, height / 2, 0]}>
             <SelectionOutline width={width} height={height} depth={depth} />

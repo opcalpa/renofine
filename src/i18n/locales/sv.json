@@ -12532,5 +12532,18 @@
     "legendTitle": "Grupper i elcentralen",
     "legendLoose": "Utan grupp",
     "takeoff": "El per grupp"
+  },
+  "fireplace": {
+    "surface": "Yta",
+    "surfaceHint": "Vad spisens stomme är klädd med. Puts får spisens egen färg.",
+    "plaster": "Puts",
+    "brick": "Tegel",
+    "stone": "Sten",
+    "concrete": "Betong",
+    "shelf": "Hylla",
+    "shelfHint": "Skivan ovanpå spisen, 4 cm tjock och 3 cm utanför stommen.",
+    "shelfNone": "Ingen",
+    "shelfStone": "Sten",
+    "shelfWood": "Trä"
   }
 }
