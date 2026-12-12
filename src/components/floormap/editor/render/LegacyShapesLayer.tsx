@@ -379,7 +379,7 @@ const BackgroundImage: React.FC<{ shape: FloorMapShape; isSelected: boolean; zoo
   // scale calibration sees the same number the eye does.
   const { width, height } = effectiveImageSize(c, image);
   return (
-    <Group name={shape.id} x={c.x} y={c.y} listening={!shape.locked}>
+    <Group name={shape.id} x={c.x} y={c.y} listening={!shape.locked && !shape.imageOnTop}>
       <KonvaImage
         name={shape.id}
         image={image}
@@ -617,7 +617,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
   return (
     <>
       {visible
-        .filter((s) => s.type === 'image')
+        .filter((s) => s.type === 'image' && !s.imageOnTop)
         .map((shape) => <BackgroundImage key={shape.id} shape={shape} isSelected={selected.has(shape.id)} zoom={zoom} />)}
       {/* ...on white paper, so the grid does not show through the faded floors. */}
       {phasing &&
@@ -644,3 +644,18 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
     </>
   );
 };
+
+/**
+ * A drawing laid over the plan (imageOnTop, Carl 12 dec: "lägga bilden överst och göra den lite semi transparent"):
+ * drawn after walls, openings and objects so the drawing can be checked against it, and never catching a click, so
+ * the walls under it are still the ones that are edited. It is chosen again in Ritningar och underlag.
+ */
+export const ImagesOnTop: React.FC<{ shapes: FloorMapShape[]; planId: string | null; selectedIds: string[]; zoom: number }> = ({ shapes, planId, selectedIds, zoom }) => (
+  <>
+    {shapes
+      .filter((s) => s.type === 'image' && s.imageOnTop && !s.hidden && (!planId || s.planId === planId || !s.planId) && s.shapeViewMode !== 'elevation')
+      .map((shape) => (
+        <BackgroundImage key={shape.id} shape={shape} isSelected={selectedIds.includes(shape.id)} zoom={zoom} />
+      ))}
+  </>
+);

@@ -1913,7 +1913,11 @@
       "furnitureName": "Meuble sur mesure",
       "ungroupedToast": "Séparé en ses {{n}} parties",
       "groupedFurnitureToast": "{{n}} parties forment maintenant un meuble : un clic sélectionne tout",
-      "groupedToast": "{{n}} parties forment maintenant un objet"
+      "groupedToast": "{{n}} parties forment maintenant un objet",
+      "imageOnTop": "Afficher au-dessus du plan",
+      "imageOnTopHint": "Poser l'image semi-transparente sur les murs et les pièces pour vérifier votre dessin. Vous modifiez les murs à travers elle.",
+      "imageUnder": "Mettre sous le plan",
+      "imageUnderHint": "Remettre l'image sous le plan"
     },
     "view2d": "2D",
     "viewSettings": "Affichage",

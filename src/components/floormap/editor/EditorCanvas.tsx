@@ -58,7 +58,7 @@ import { roomLabelPlacements } from './render/roomLabels';
 import { planObjectBoxes } from './geometry/dimensionLabels';
 import { DimensionChainLayer } from './render/DimensionChainLayer';
 import { HIDE_KEYS } from './planLayers';
-import { LegacyShapesLayer } from './render/LegacyShapesLayer';
+import { ImagesOnTop, LegacyShapesLayer } from './render/LegacyShapesLayer';
 import { RoomVertexGrips } from './render/RoomVertexGrips';
 import { RoomSelectionOutline } from './render/RoomSelectionOutline';
 import { PhotoLookLayer } from './render/PhotoLookLayer';
@@ -864,6 +864,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
             selectedIds={selectedShapeIds}
             zoom={viewState.zoom}
           />
+          <ImagesOnTop shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />
           <RoomSelectionOutline shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />
           {!isReadOnly && <RoomVertexGrips shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />}
           {!isReadOnly && <ResizeTransformer zoom={viewState.zoom} />}

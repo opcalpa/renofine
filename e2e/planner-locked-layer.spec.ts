@@ -47,4 +47,12 @@ test('ett klick på den låsta ritningen visar dess rad, ett drag ritar en ruta'
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.id === 'layer-1')!.locked)).toBe(false);
   await expect(bar.getByTestId('image-lock-toggle')).toHaveText('Lås fast');
   await expect(bar.getByTestId('image-width')).toBeVisible();
+
+  // Over the plan (Carl 12 dec): half see-through and no longer caught by a click, which goes to what lies under it.
+  await bar.getByTestId('image-on-top-toggle').click();
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.id === 'layer-1')!.imageOnTop)).toBe(true);
+  await expect(bar.getByTestId('image-on-top-toggle')).toHaveText('Lägg under planen');
+  await page.mouse.click(at(900, 600).x, at(900, 600).y);
+  await page.mouse.click(p.x, p.y);
+  expect(await page.evaluate(() => window.__rfEditorDebug!.getSelection())).not.toContain('layer-1');
 });

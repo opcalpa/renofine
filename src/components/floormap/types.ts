@@ -282,6 +282,7 @@ export interface FloorMapShape {
   // Image-specific properties (for background images)
   imageUrl?: string; // Public URL from Supabase storage
   imageOpacity?: number; // 0-1, default 0.5
+  imageOnTop?: boolean; // Drawn over walls and rooms to check the drawing against it; then never catches a click
   locked?: boolean; // Prevent accidental movement
   hidden?: boolean; // Hidden on the plan, in 3D and print (Lager); still counted in quantities and quotes
 

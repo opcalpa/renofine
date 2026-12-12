@@ -3341,7 +3341,11 @@
       "furnitureName": "Custom furniture",
       "ungroupedToast": "Split into its {{n}} parts",
       "groupedFurnitureToast": "{{n}} parts are now one piece of furniture: one click selects it all",
-      "groupedToast": "{{n}} parts are now one object"
+      "groupedToast": "{{n}} parts are now one object",
+      "imageOnTop": "Show on top of the plan",
+      "imageOnTopHint": "Lay the picture over walls and rooms, half see-through, so you see whether your drawing matches. You edit the walls through it.",
+      "imageUnder": "Put under the plan",
+      "imageUnderHint": "Put the picture under the plan again"
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -12278,7 +12282,14 @@
       "chosen": "You chose the room"
     },
     "changeRoom": "Change room",
-    "whichRoomMarked": "You marked {{marked}}. The photos look like {{seen}}."
+    "whichRoomMarked": "You marked {{marked}}. The photos look like {{seen}}.",
+    "zoom": {
+      "open": "Click to see the photo larger",
+      "of": "Photo {{n}} of {{count}}",
+      "hint": "The arrows step to the next photo",
+      "prev": "Previous photo",
+      "next": "Next photo"
+    }
   },
   "addSheet": {
     "title": "Add",

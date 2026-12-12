@@ -2680,7 +2680,11 @@
       "furnitureName": "Egen möbel",
       "ungroupedToast": "Uppdelad i sina {{n}} delar",
       "groupedFurnitureToast": "{{n}} delar är nu en möbel: ett klick markerar hela",
-      "groupedToast": "{{n}} delar är nu ett objekt"
+      "groupedToast": "{{n}} delar är nu ett objekt",
+      "imageOnTop": "Visa ovanpå planen",
+      "imageOnTopHint": "Lägg bilden ovanpå väggar och rum, halvgenomskinlig, så du ser om din ritning stämmer. Du rättar väggarna genom den.",
+      "imageUnder": "Lägg under planen",
+      "imageUnderHint": "Lägg bilden under planen igen"
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -12278,7 +12282,14 @@
       "chosen": "Du valde rummet"
     },
     "changeRoom": "Byt rum",
-    "whichRoomMarked": "Du markerade {{marked}}. Fotona ser ut som {{seen}}."
+    "whichRoomMarked": "Du markerade {{marked}}. Fotona ser ut som {{seen}}.",
+    "zoom": {
+      "open": "Klicka för att se fotot större",
+      "of": "Foto {{n}} av {{count}}",
+      "hint": "Pilarna bläddrar till nästa foto",
+      "prev": "Föregående foto",
+      "next": "Nästa foto"
+    }
   },
   "addSheet": {
     "title": "Lägg in",

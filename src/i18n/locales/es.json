@@ -1913,7 +1913,11 @@
       "furnitureName": "Mueble propio",
       "ungroupedToast": "Dividido en sus {{n}} partes",
       "groupedFurnitureToast": "{{n}} partes son ahora un mueble: un clic lo selecciona todo",
-      "groupedToast": "{{n}} partes son ahora un objeto"
+      "groupedToast": "{{n}} partes son ahora un objeto",
+      "imageOnTop": "Mostrar sobre el plano",
+      "imageOnTopHint": "Poner la imagen semitransparente sobre paredes y habitaciones para comprobar tu dibujo. Editas las paredes a través de ella.",
+      "imageUnder": "Poner bajo el plano",
+      "imageUnderHint": "Volver a poner la imagen bajo el plano"
     },
     "view2d": "2D",
     "viewSettings": "Vista",

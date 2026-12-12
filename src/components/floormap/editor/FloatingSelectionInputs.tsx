@@ -33,6 +33,7 @@ import {
   FlipVertical2,
   Group,
   Italic,
+  Layers,
   Lock,
   LockOpen,
   MoveHorizontal,
@@ -48,6 +49,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { TFunction } from 'i18next';
 import {
@@ -481,6 +483,21 @@ export const ImagePropsInput = ({ shape }: { shape: FloorMapShape }) => {
       >
         {shape.locked ? <LockOpen className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
         {shape.locked ? t('floormap.selection.imageUnlock', 'Lås upp') : t('floormap.selection.imageLock', 'Lås fast')}
+      </button>
+      {/* Over the plan: the drawing is checked against the picture; it no longer catches clicks (ImagesOnTop). */}
+      <button
+        type="button"
+        className={cn('flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors hover:bg-gray-100 hover:text-gray-900', shape.imageOnTop ? 'text-primary' : 'text-gray-600')}
+        onClick={() => {
+          const onTop = !shape.imageOnTop;
+          execute('shape.update', { id: shape.id, updates: { imageOnTop: onTop, ...(onTop && (shape.imageOpacity ?? 0.5) > 0.6 ? { imageOpacity: 0.4 } : {}) } });
+        }}
+        title={shape.imageOnTop ? t('floormap.selection.imageUnderHint', 'Lägg bilden under planen igen') : t('floormap.selection.imageOnTopHint', 'Lägg bilden ovanpå väggar och rum, halvgenomskinlig, så du ser om din ritning stämmer. Du rättar väggarna genom den.')}
+        aria-pressed={!!shape.imageOnTop}
+        data-testid="image-on-top-toggle"
+      >
+        <Layers className="h-3.5 w-3.5" />
+        {shape.imageOnTop ? t('floormap.selection.imageUnder', 'Lägg under planen') : t('floormap.selection.imageOnTop', 'Visa ovanpå planen')}
       </button>
     </div>
   );
