@@ -1160,16 +1160,13 @@ Pausen för nya grepp kan släppas när Carl provat S0–S2. S3 i ordning, läst
 
 ---
 id: corner-snap-fireplace-hearth-2026-12-07
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, 3d, objektbibliotek, pelare-basal, pelare-smart]
 created: 2026-12-07
 updated: 2026-12-07
-owner: Golvzoner och parkett i korridor [b3cf50]
-claimed: 2026-12-12 15:41
 ---
 ## Hörnet som snäppmål: spisen blir hörnspis i ett hörn, och får Golvskydd
-Rör: 3d/scene/ObjectMesh.tsx, 3d/scene/FireplaceMesh.tsx (ny), 3d/utils/fireplaceForm.ts (ny), grammar/buildingRules.ts, grammar/types.ts, grammar/rules.ts, editor/objects/objectModel.ts, editor/objects/hearth.ts, details/FireplaceRows.tsx, i18n en/sv
 
 - **Action:** bygg domen `docs/beslut-fable-2026-12-07-horn-spis-och-foto-till-platsbygge.md` § 1–2 (väntar på Carls ja).
 - **Goal:** Carl släpper eller drar en öppen spis mot ett hörn och den sätter sig där som hörnspis, med tegel framför.
@@ -1218,6 +1215,10 @@ Tillägg 12 dec em: tjockt hörn med hörnglas (Carls fem exempelbilder). Front 
 Tillägg 12 dec em 2: ovanför hyllan är det bara väggen i Carls lägenhet. Raden heter nu Ovanför hyllan (Bara väggen · Stommen till taket), förval Bara väggen.
 S1 byggd 12 dec em (Carl: kör): spisen i 3D av delar (FireplaceMesh.tsx, fireplaceForm.ts): stomme med eldstaden urtagen ur planens egen trapets, eldstaden mörkt tegel, tre klabbar på ett järn, hyllan ovanpå (40 tjock, 30 utanför). Raderna Yta (Puts · Tegel · Sten · Betong) och Hylla (Ingen · Sten · Trä) i Objektdetaljer, `metadata.fireplace`. Väggvyn har hyllan överst som 3D. Enhetstester gröna (1468 + nya).
 **Väntar på Carl:** prov på localhost:5002. Sedan S2 (Går ut i rummet + hålet i väggen), S3 (Välvd, Rundad, väggens ände, rak hörna, hörnglas, Ovanför hyllan).
+
+
+### Läge 2026-12-12
+S1 byggd lokalt (42b19339), väntar på Carls prov på :5002 tillsammans med golvet utan grått (674f6346). Sedan /code-review high + golden + push. Nästa: S2 (Går ut i rummet + hålet i väggen), S3 (väggens ände, Rundad, Välvd, Rak hörna, Hörnglas, Ovanför hyllan) enligt domen 12 dec § 4. Regeltexten § 5 in i CLAUDE.md + planerarens-regler.md på Carls ja.
 
 
 ---
