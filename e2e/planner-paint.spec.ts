@@ -63,7 +63,7 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   const front = page.getByTestId('wall-side-front');
   await expect(front.locator('h4')).toHaveText(/Mot Kök/);
 
-  await page.getByTestId('row-wall-front-paint-toggle').click();
+  // The side you see opens with its colour row already open (useOpenRow's viewed side): no toggle first.
   await page.getByTestId('wall-front-paint-presets').click();
   await page.getByTestId('wall-front-paint-vit').click();
   const code = front.getByLabel('Kulörkod');

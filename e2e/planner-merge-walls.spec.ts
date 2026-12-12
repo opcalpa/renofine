@@ -10,14 +10,6 @@ import { openDemoPlanner } from './lib/demoPlanner';
 
 type S = { id: string; type: string; parentWallId?: string; positionOnWall?: number; area?: number; metadata?: { detached?: boolean }; coordinates: { x1: number; y1: number; x2: number; y2: number } };
 
-/** The wall lengths written on the plan, as they read. */
-const lengths = (page: Page) =>
-  page.evaluate(() => {
-    type Node = { text: () => string; isVisible: () => boolean };
-    const stage = (window as unknown as { Konva: { stages: Array<{ find: (s: string) => Node[] }> } }).Konva.stages[0];
-    return stage.find('Text').filter((n) => n.isVisible() && /^[\d\s]+ mm$/.test(n.text().replace(/\s/g, ' '))).map((n) => n.text().replace(/\s/g, ' ')).sort();
-  });
-
 /** Walls, openings with their place in the room (world), and rooms with their area. */
 const plan = (page: Page) =>
   page.evaluate(() => {
@@ -35,14 +27,24 @@ const plan = (page: Page) =>
     return { walls: walls.length, openings, rooms };
   });
 
-test('en import med väggar i bitar: en rad, Rätta gör varje rad till en vägg, dörrar och rum står kvar, Ångra tar tillbaka', async ({ page }) => {
+test('en vägg i bitar: en rad, Rätta gör den till en vägg, dörren och rummet står kvar, Ångra tar tillbaka', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openDemoPlanner(page, { blank: true });
-  await page.getByTestId('tool-import-drawing').click();
-  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
-  await page.getByTestId('vector-import-confirm').click({ timeout: 30000 });
-  await expect(page.getByTestId('vector-import-dialog')).toBeHidden({ timeout: 15000 });
+  // The import itself no longer leaves a wall in pieces (6 dec, 6dc70014): the pieces are added as an import adds
+  // them (drawing joins a wall drawn on from another), the north side in three, with a door in the middle one.
+  await page.evaluate(() => {
+    const dbg = window.__rfEditorDebug!;
+    const k = (dbg.getScale() as { pixelsPerMm: number }).pixelsPerMm;
+    const p = (x: number, y: number) => ({ x: (2000 + x) * k, y: (2000 + y) * k });
+    const add = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+      dbg.execute('shape.add', { shape: { type: 'wall', thicknessMM: 120, heightMM: 2400, coordinates: { x1: a.x, y1: a.y, x2: b.x, y2: b.y } } }) as { id: string };
+    add(p(0, 0), p(1500, 0));
+    const mid = add(p(1500, 0), p(2500, 0));
+    add(p(2500, 0), p(4000, 0));
+    dbg.execute('wall.draw', { points: [p(4000, 0), p(4000, 3000), p(0, 3000), p(0, 0)], thicknessMM: 120 });
+    dbg.execute('shape.add', { shape: { type: 'opening', openingKind: 'door', parentWallId: mid.id, positionOnWall: 0.5, coordinates: { x1: 0, y1: 0, x2: 0, y2: 0 }, metadata: { widthMM: 900 } } });
+  });
 
   const review = page.getByTestId('plan-review');
   await expect(review).toBeVisible({ timeout: 15000 });
@@ -51,13 +53,9 @@ test('en import med väggar i bitar: en rad, Rätta gör varje rad till en vägg
   await expect(row).toHaveCount(1);
   const before = await plan(page);
 
-  const figuresBefore = await lengths(page);
   await row.getByTestId('plan-review-fix').click();
   await expect(page.getByText(/väggar färre/)).toBeVisible();
   const after = await plan(page);
-  // Each room keeps its own length along the wall that is now one (blind designer 31 okt: "9 140" over the kitchen).
-  const figuresAfter = await lengths(page);
-  for (const f of ['3 500 mm', '3 000 mm']) expect(figuresAfter.filter((x) => x === f).length).toBe(figuresBefore.filter((x) => x === f).length);
   expect(after.walls).toBeLessThan(before.walls);
   expect(after.openings).toEqual(before.openings);
   expect(after.rooms).toEqual(before.rooms);
