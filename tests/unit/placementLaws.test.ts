@@ -18,7 +18,7 @@ import { clearBoxOf, type ClearBox } from '@/components/floormap/editor/objects/
 import { FLAT_ON_WALL_MM } from '@/components/floormap/editor/objects/objectSnap';
 import { objectPlacement, trySnapObjectToWall } from '@/components/floormap/editor/objects/objectModel';
 import { movedShape, settleUnit, unitTurnShift } from '@/components/floormap/editor/objects/settleUnit';
-import type { MoveReach } from '@/components/floormap/editor/objects/settleMove';
+import { slideAlongWall, type MoveReach } from '@/components/floormap/editor/objects/settleMove';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const K = 0.1;
@@ -257,6 +257,23 @@ test('a base unit dragged along its row stops at the next unit, never in it nor 
   const held = now.find((p) => p.id === 'held')!;
   const dw = now.find((p) => p.id === 'dw')!;
   assert.ok(Math.abs(held.wallRelative!.distanceFromWallStart - (dw.wallRelative!.distanceFromWallStart + dw.wallRelative!.width)) < 1, `against the dishwasher's end: held ${held.wallRelative!.distanceFromWallStart}, dishwasher ends ${dw.wallRelative!.distanceFromWallStart + dw.wallRelative!.width}`);
+});
+
+test('slid along its wall looked at nearly level (3D), a thing stops at the next unit, never past it (hung-along-wall-stops)', () => {
+  const def = (id: string) => ALL_OBJECTS.find((d) => d.id === id)!;
+  const at = (id: string, k: string, y: number) => {
+    const s = trySnapObjectToWall(def(id), { x: (FACE - 300) * K, y: y * K }, [wall], null, reach.capture)!;
+    return object(k, id, s.center.x / K, s.center.y / K, { rotation: s.rotation }, { wallRelative: s.wallRelative });
+  };
+  const row = [at('wall_cabinet', 'a', 1600), at('wall_cabinet', 'b', 3100)];
+  const [a, b] = row;
+  // The hand jumps b clean over a, to well before a's start: it stops against a's end.
+  const jump = { ...b.wallRelative!, distanceFromWallStart: a.wallRelative!.distanceFromWallStart - 800 };
+  const slid = slideAlongWall(b, jump, [...row, wall], false);
+  assert.equal(slid.stopId, 'a', 'says what it stopped against');
+  assert.ok(Math.abs(slid.start - (a.wallRelative!.distanceFromWallStart + a.wallRelative!.width)) < 1, `against a's end, got ${slid.start}`);
+  // Cmd (free) slides through.
+  assert.equal(slideAlongWall(b, jump, [...row, wall], true).start, jump.distanceFromWallStart);
 });
 
 // Carl 10 dec: a switch dragged along its wall went on past the meeting wall into the next room, and could stop in a

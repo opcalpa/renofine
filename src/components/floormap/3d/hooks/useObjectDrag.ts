@@ -34,13 +34,13 @@ import {
   wallEndInsetsMM,
   worldFromWallRelative,
 } from '../../editor/objects/objectModel';
-import { snapAlongWall, EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
 import { boardFitUpdates } from '../../editor/objects/boardSnap';
 import { startShelfLift } from './shelfLift';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
 import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
 import { clearBoxOf } from '../../editor/objects/objectClearance';
-import { moveRowLabel } from '../../editor/objects/settleMove';
+import { moveRowLabel, slideAlongWall } from '../../editor/objects/settleMove';
+import { EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
 import { floorUnderHand } from '../utils/handOnFloor';
 import { roomOfThing } from '../../editor/objects/crossRoom';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
@@ -114,7 +114,7 @@ function moveAlongWall(shape: FloorMapShape, rel: WallRel, wall: FloorMapShape, 
   const insets = wallEndInsetsMM(wall, walls);
   const hi = Math.max(insets.start, f.length / worldPerMm() - insets.end - rel.width);
   const clamped = { ...rel, distanceFromWallStart: Math.max(insets.start, Math.min(hi, start)) };
-  const next = free ? clamped : { ...clamped, distanceFromWallStart: snapAlongWall(shape.id, clamped, seen, EDGE_SNAP_MM) };
+  const next = { ...clamped, distanceFromWallStart: slideAlongWall(shape, clamped, seen, free).start };
   const placed = worldFromWallRelative(next, wall);
   if (placed) execute('object.moveTo', { id: shape.id, center: placed.center, rotation: placed.rotation, wallRelative: next });
 }

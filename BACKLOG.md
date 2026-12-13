@@ -1569,11 +1569,11 @@ Byggt och provat av Claude. Kvar: Carls prov (provlistans rad: skåpet med sidan
 
 ---
 id: hung-along-wall-stops-2026-12-09
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, 3d, bugfix, pelare-basal]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 ## Ett överskåp som dras längs väggen i 3D går in i nästa överskåp
 
@@ -1594,6 +1594,12 @@ updated: 2026-12-09
 3. `stoppedBy` till `setStopLabel` som i `moveStanding`.
 4. Hela raden överskåp (`groupMoveTargets`-följet) stannar på ledarens stopp, inte var för sig.
 Rör: `useObjectDrag.ts`, `settleMove.ts` (bara export), `placementLaws.test.ts`.
+
+### Läge 2026-12-13 (8e4faf): done
+Huvudfallet lagat 10 dec (94a5a3b6, upphängda går genom settleMove med stoppet). Reservvägen när blicken är nästan
+vågrät (`moveAlongWall` i 3d/hooks/useObjectDrag.ts) saknade stoppet: den går nu genom `slideAlongWall` i
+settleMove.ts (snäpp + regel 3), och vyn anropar inte längre snapAlongWall själv (spärrtestets tak 3 → 2). Lag i
+placementLaws.test.ts. Provlistans rad under "Städpasset 13 dec dag".
 
 ---
 id: back-to-wall-in-row-2026-12-09

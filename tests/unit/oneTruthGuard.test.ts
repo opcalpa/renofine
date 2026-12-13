@@ -79,7 +79,7 @@ test('no new private copy of a shared geometry helper', () => {
 
 // Ceilings, 9 dec 2026. Only ever lower them.
 const PLACEMENT_CEILINGS: Record<string, number> = {
-  '3d/hooks/useObjectDrag.ts': 3,
+  '3d/hooks/useObjectDrag.ts': 2,
   '3d/hooks/useObjectResize.ts': 4,
   '3d/hooks/useScene3DKeys.ts': 1,
   '3d/scene/PlaceObject3D.tsx': 3,

@@ -8,7 +8,7 @@
  */
 import type { FloorMapShape } from '../../types';
 import { getObjectDef, objectPlacement, trySnapObjectToWall, worldFromWallRelative } from './objectModel';
-import { snapAlongWall, snapFreeObject, type SnapFace } from './objectSnap';
+import { EDGE_SNAP_MM, snapAlongWall, snapFreeObject, type SnapFace } from './objectSnap';
 import type { SnapGuideLine } from '../state/uiStore';
 import { objectSize, objectSizeUpdates } from './objectSize';
 import { clearBoxOf, clearShift, clearanceOthersWithIds, obstaclesWithIds, restOnTop, type ClearBox } from './objectClearance';
@@ -233,6 +233,17 @@ function unitAt(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], sk
   const bottom = next.elevationBottom ?? 0;
   const units = unitsAlong(shape, next, shapes, skip, next.perpendicularOffset >= 0, bottom, bottom + (next.height ?? 0));
   return (start) => units.some((u) => Math.min(start + next.width, u.s1) - Math.max(start, u.s0) > 1);
+}
+
+/**
+ * A hung thing slid along its own wall (3D, looked at nearly level): the neighbour snap, then rule 3, so the first unit
+ * on the way stops it at its end as the level drag does (kort hung-along-wall-stops). The stop's id names what it hit.
+ */
+export function slideAlongWall(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], free: boolean): { start: number; stopId: string | null } {
+  if (free) return { start: next.distanceFromWallStart, stopId: null };
+  const snapped = { ...next, distanceFromWallStart: snapAlongWall(shape.id, next, shapes, EDGE_SNAP_MM) };
+  const stop = alongWallStop(shape, snapped, shapes, new Set<string>());
+  return stop ? { start: stop.start, stopId: stop.id } : { start: snapped.distanceFromWallStart, stopId: null };
 }
 
 /**
