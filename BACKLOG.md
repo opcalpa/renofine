@@ -28586,3 +28586,6 @@ F7-raden i Se över ritningen efter renofine-97; punkt 4 e2e
 
 ### Läge 2026-12-13 (8e4faf, kortgenomgång)
 F6 och F8 byggda (db752122). Kvar: F7 (raden "Dörren är högre än väggen", FindingKind i planReview.ts saknar sorten), raden i draget och e2e för punkt 4.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+F7:s rad byggd: "Dörren är 2 100 mm hög, väggen bara 1 100 mm" i Se över ritningen med valen Gör till öppning · Ta bort dörren · Höj väggen till 2 100 mm (editor/review/openingAboveWallFindings.ts; raden fick `choices`, varje val ett eget Ångra-steg). Höj väggen erbjuds inte för en vägg med formad överkant. Unit openingAboveWall.test.ts, e2e planner-door-above-wall. Kvar: raden i draget ("Dörren är 2 100, väggen 1 100" när väggen sänks) och e2e för punkt 4. På vägen: Ångra efter "Ta bort väggbiten" ångrade för mycket (letade efter steget Radera, som heter Ta bort sedan ordlistan), lagat; planner-review-cleanup grön igen.

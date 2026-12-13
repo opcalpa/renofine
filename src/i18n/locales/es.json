@@ -9656,7 +9656,14 @@
     "fixAll": "Corregir todo ({{count}})",
     "fixAllStep": "Corregir todo",
     "fixedAll": "{{count}} cosas corregidas",
-    "underlayHidden": "El dibujo bajo el plano está oculto, para que se vean los nombres. Capas lo muestra de nuevo."
+    "underlayHidden": "El dibujo bajo el plano está oculto, para que se vean los nombres. Capas lo muestra de nuevo.",
+    "openingAboveWall": "La puerta mide {{door}} de alto, la pared solo {{wall}}",
+    "openingAboveWallPassage": "Convertir en abertura",
+    "openingAboveWallPassageDone": "La puerta ahora es una abertura, hasta arriba",
+    "openingAboveWallRemove": "Quitar la puerta",
+    "openingAboveWallRemoveDone": "La puerta se ha quitado",
+    "openingAboveWallRaise": "Subir la pared a {{door}}",
+    "openingAboveWallRaiseDone": "La pared mide ahora {{door}} de alto"
   },
   "approvals": {
     "title": "Por aprobar",

@@ -165,6 +165,17 @@ function FindingRow({ f, planId, indent = false }: { f: Finding; planId: string 
           {t('planReview.show', 'Visa var')}
         </button>
         {f.addPhotos && <AddPhotosButton />}
+        {f.choices?.map((c, i) => (
+          <button
+            key={i}
+            type="button"
+            className={`${ACTION} text-gray-900 underline decoration-gray-300 underline-offset-2`}
+            onClick={() => fixFinding({ ...f, fix: c.fix, done: c.done })}
+            data-testid="plan-review-choice"
+          >
+            {t(c.text.key, c.text.fallback, c.text.vars)}
+          </button>
+        ))}
         {f.fix && (
           <button type="button" className={`${ACTION} text-gray-900 underline decoration-gray-300 underline-offset-2`} onClick={() => fixFinding(f)} data-testid="plan-review-fix">
             {f.fixText ? t(f.fixText.key, f.fixText.fallback, f.fixText.vars) : t('planReview.fix', 'Rätta')}

@@ -10976,7 +10976,14 @@
     },
     "wallFitWider": "{{name}} är {{mm}} mm bredare än väggen den sitter på. Rätta gör den lika bred som väggen.",
     "wallFitPast": "{{name}} går {{mm}} mm förbi väggens ände. Rätta flyttar in den på väggen.",
-    "wallFitFix": "Passa in på väggen"
+    "wallFitFix": "Passa in på väggen",
+    "openingAboveWall": "Dörren är {{door}} hög, väggen bara {{wall}}",
+    "openingAboveWallPassage": "Gör till öppning",
+    "openingAboveWallPassageDone": "Dörren är en öppning nu, hela vägen upp",
+    "openingAboveWallRemove": "Ta bort dörren",
+    "openingAboveWallRemoveDone": "Dörren är borttagen",
+    "openingAboveWallRaise": "Höj väggen till {{door}}",
+    "openingAboveWallRaiseDone": "Väggen är {{door}} hög nu"
   },
   "floorLegend": {
     "title": "Teckenförklaring",

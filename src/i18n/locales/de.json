@@ -9656,7 +9656,14 @@
     "fixAll": "Alle korrigieren ({{count}})",
     "fixAllStep": "Alle korrigieren",
     "fixedAll": "{{count}} Dinge korrigiert",
-    "underlayHidden": "Die Zeichnung unter dem Plan ist ausgeblendet, damit die Raumnamen sichtbar sind. Ebenen zeigt sie wieder."
+    "underlayHidden": "Die Zeichnung unter dem Plan ist ausgeblendet, damit die Raumnamen sichtbar sind. Ebenen zeigt sie wieder.",
+    "openingAboveWall": "Die Tür ist {{door}} hoch, die Wand nur {{wall}}",
+    "openingAboveWallPassage": "In eine Öffnung umwandeln",
+    "openingAboveWallPassageDone": "Die Tür ist jetzt eine Öffnung, bis ganz oben",
+    "openingAboveWallRemove": "Tür entfernen",
+    "openingAboveWallRemoveDone": "Die Tür ist entfernt",
+    "openingAboveWallRaise": "Wand auf {{door}} erhöhen",
+    "openingAboveWallRaiseDone": "Die Wand ist jetzt {{door}} hoch"
   },
   "approvals": {
     "title": "Zu genehmigen",

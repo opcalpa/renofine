@@ -10976,7 +10976,14 @@
     },
     "wallFitWider": "{{name}} is {{mm}} mm wider than the wall it hangs on. Fix makes it as wide as the wall.",
     "wallFitPast": "{{name}} reaches {{mm}} mm past the end of the wall. Fix moves it onto the wall.",
-    "wallFitFix": "Fit it to the wall"
+    "wallFitFix": "Fit it to the wall",
+    "openingAboveWall": "The door is {{door}} high, the wall only {{wall}}",
+    "openingAboveWallPassage": "Make it an opening",
+    "openingAboveWallPassageDone": "The door is an opening now, all the way up",
+    "openingAboveWallRemove": "Remove the door",
+    "openingAboveWallRemoveDone": "The door is removed",
+    "openingAboveWallRaise": "Raise the wall to {{door}}",
+    "openingAboveWallRaiseDone": "The wall is {{door}} high now"
   },
   "floorLegend": {
     "title": "Legend",

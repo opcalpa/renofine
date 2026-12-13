@@ -9656,7 +9656,14 @@
     "fixAll": "Tout corriger ({{count}})",
     "fixAllStep": "Tout corriger",
     "fixedAll": "{{count}} éléments corrigés",
-    "underlayHidden": "Le dessin sous le plan est masqué, pour que les noms des pièces se voient. Calques le réaffiche."
+    "underlayHidden": "Le dessin sous le plan est masqué, pour que les noms des pièces se voient. Calques le réaffiche.",
+    "openingAboveWall": "La porte fait {{door}} de haut, le mur seulement {{wall}}",
+    "openingAboveWallPassage": "En faire une ouverture",
+    "openingAboveWallPassageDone": "La porte est maintenant une ouverture, jusqu’en haut",
+    "openingAboveWallRemove": "Supprimer la porte",
+    "openingAboveWallRemoveDone": "La porte est supprimée",
+    "openingAboveWallRaise": "Monter le mur à {{door}}",
+    "openingAboveWallRaiseDone": "Le mur fait maintenant {{door}} de haut"
   },
   "approvals": {
     "title": "À approuver",

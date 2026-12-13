@@ -126,7 +126,7 @@ function straighten(f: Finding, planId: string | null): { done: Set<string>; stu
   return { done, stuck };
 }
 
-export function fixFinding(f: Finding): void {
+export function fixFinding(f: Finding & { done?: { key: string; fallback: string; vars?: Record<string, string | number> } }): void {
   if (!f.fix) return;
   const planOfFix = useFloorMapStore.getState().currentPlanId;
   const floorBefore = floorSnapshot(useFloorMapStore.getState().shapes, planOfFix);
@@ -162,7 +162,8 @@ export function fixFinding(f: Finding): void {
   }
   if (f.fix.remove) {
     execute('shape.delete', { ids: f.fix.remove, confirmed: true });
-    toast.success(withEffect(t('planReview.fixedStub', 'Väggbiten är borta'), floorBefore, planOfFix), { action: undoStep('Radera'), duration: TOAST_MS });
+    const said = f.done ? t(f.done.key, f.done.fallback, f.done.vars) : t('planReview.fixedStub', 'Väggbiten är borta');
+    toast.success(withEffect(said, floorBefore, planOfFix), { action: undoStep('Ta bort'), duration: TOAST_MS });
     return;
   }
   if (f.fix.merge) {
@@ -193,7 +194,8 @@ export function fixFinding(f: Finding): void {
     });
     return;
   }
-  toast.success(withEffect(fixedText(f), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
+  const said = f.done ? t(f.done.key, f.done.fallback, f.done.vars) : fixedText(f);
+  toast.success(withEffect(said, floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
 }
 
 /**

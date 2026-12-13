@@ -70,6 +70,7 @@ import { objectSize } from '../objects/objectSize';
 import { plinthIsChoice } from '../../objectLibrary/grammar/rules';
 import { onFloor } from '../../elevation/elevationImport';
 import { wallFitFindings } from './wallFitFindings';
+import { openingAboveWallFindings } from './openingAboveWallFindings';
 import { cutAway, roomOverlaps } from '../../utils/roomOverlaps';
 import { getWallGraph } from '../geometry/wallGraph';
 import { pointInPolygon } from '../geometry/pointInPolygon';
@@ -80,7 +81,9 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'wallFit' | 'photos';
+export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'wallFit' | 'photos' | 'openingAboveWall';
+
+type FindingText = { key: string; fallback: string; vars?: Record<string, string | number> };
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -108,6 +111,11 @@ export interface Finding {
   roomId?: string;
   /** Instead of Rätta: Lägg in foton (rooms without floor and paint). */
   addPhotos?: boolean;
+  /**
+   * Instead of one Rätta: several answers, each its own button and its own Ångra step (a door taller than its wall:
+   * Gör till öppning · Ta bort dörren · Höj väggen). `done` is what the toast says after.
+   */
+  choices?: { text: FindingText; done: FindingText; fix: NonNullable<Finding['fix']> }[];
   /** What the Rätta button says when it can say exactly what it does ("Gör den 180 mm"). */
   fixText?: { key: string; fallback: string; vars?: Record<string, string | number> };
 }
@@ -814,6 +822,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...plinthFindings(shapes, planId),
     ...liftedFindings(shapes, planId),
     ...wallFitFindings(shapes, planId),
+    ...openingAboveWallFindings(shapes, planId),
     ...photosFindings(shapes, planId),
   ].filter(
     (f) => !gone.has(f.id)
