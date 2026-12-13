@@ -18,7 +18,7 @@ status: todo
 priority: P1
 tags: [floorplanner, import, pelare-smart, reflektion]
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 ## Reflektion: blir importen stadigare med fler modeller, skilda steg och "kvantisera mot bilden"?
 Tas på omdömesmodellen i ny session (Carl 12 dec: "kör det sista omdömessteget om detta tillför, plus inredningen
@@ -89,6 +89,8 @@ A byggt (bfac96a0) och B byggt (58f6cc9a), mätt: vacklet 28 av 132 → 8 av 118
 ### Läge 2026-12-13
 Carls prov av S1 (provlistans sista rad); S2 ritas på canvasen först; ho04/ho12 marginell dörr
 
+### Läge 2026-12-13 natt (nattstädet): ho04 och ho12
+Mätt med `--openings` på heldout-seeds, med och utan `--no-fit-ink`: ho04 tappar ingen dörr (dörrar 7/8 båda, fitToInk ger en passage till). ho12 tappar en passage (dörrar 9/10 → 8/10) och en vägg (62 → 61): troligen läggs två väggbitar i samma linje olika långt ifrån varandra, så att closeLineGaps inte längre ser glappet som passage (antagande, inte utrett i koden). Litet: 1 av 88.
 
 ---
 id: picture-window-niche-becomes-entrance-2026-12-11
@@ -153,7 +155,7 @@ status: todo
 priority: P1
 tags: [renaida, eval, router]
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 ## Eval-grinden är röd på routern: ingen edge-funktion går att deploya med `deploy:fn`
 Påstående: routern (gpt-4o-mini) föreslår fel åtgärd i fall som var gröna 23 och 26 nov, utan att `agent-route` eller
@@ -166,6 +168,9 @@ Resultat: `evals/results/router-2026-12-11T19-03-50-963Z.json` och `…T19-05-59
 
 ### Läge 2026-12-12 (8e4faf)
 Grinden grön i en körning 12 dec kl 12.36 (router, extraktion, checklista; `evals/results/router-2026-12-12T11-36-41-564Z.json`), utan ändring i agent-route eller datasetet. Alltså vacklar fallet snarare än att modellen glidit för gott (min bedömning). Stängs inte på en körning: kör grinden två gånger till; gröna båda = stäng med de tre filerna som bevis.
+
+### Läge 2026-12-13 (nattstädet, 8e4faf)
+Två vackelfall, inte modellglidning: (1) ambiguous-same-trade: modellen delar ett osäkert val i ett förslag per arbete (röd 1 av 3); (2) unknown-garage: create_task med roomName Garage i badrummet. Båda lagade i koden (d5cdd3ed: mergeSplitPicks, dropRoomsTheUnknownNames tar också create_task) med enhetstester. Grinden efter båda: grön 3 av 3 (router-2026-12-12T23-3*). **Kvar:** deploy av agent-route (`npm run deploy:fn -- agent-route`, grinden först) väntar på Carls ja; stäng kortet efter deploy och ytterligare en grön grind.
 
 ---
 id: photos-change-sheets-overflow-2026-12-11
@@ -376,7 +381,7 @@ status: todo
 priority: P2
 tags: [floorplanner, 3d, e2e, bugfix]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 ## Två 3D-e2e röda redan före 9 dec: markeringen efter Shift-klick och efter drag
 
@@ -405,6 +410,10 @@ räknar 11 knappar i raden, men Sök (48bf3476, 8 dec) gör dem 12: rättat till
 inte väggverktyget i 3D) både med och utan dagens ändringar (HEAD 2d4476fd i egen arbetskopia, gick igenom en gång
 av tre): troligen trycks Esc innan WallDraw3D hunnit lyssna; inte lagat. `planner-3d-wall-shift.spec.ts:25` röd i
 lång körning, grön ensam.
+
+### Läge 2026-12-13 natt (nattstädet, 8e4faf)
+Alla kända röda körda seriellt på :5002 (23 tester): 7 röda, och sex av dem var testfel mot regler som kommit efter testet. Lagade (d942a15c, + commit för paint/merge-walls): planner-3d:132 (en flytt vrider inte, L2), planner-3d-insert-opening (Shift på väggen bakom en sak lämnar markeringen, 54d420eb), planner-band-per-room (två knappar heter Planritning, testet tar väggvyns), planner-paint (färgraden på sidan man ser är redan öppen), planner-merge-walls (väggen i bitar läggs in som en import, eftersom importen inte längre lämnar bitar). Alla gröna efteråt. planner-3d:220 (gå runt i ögonhöjd) röd en gång och grön nästa: vackel. planner-view-parity-rail och planner-import-questions gröna.
+**Kvar: planner-import-review-dock:33.** Efter → i vybladet pekar den andra vyns `data-wall-id` på en vägg som `__rfEditorDebug.getShapes()` inte har (rad 89). Prövat och förkastat: att väggen städats bort efter matchningen (filtrera kandidaterna på väggar som finns ändrade inget). Nästa misstanke, inte prövad: väggen ligger på den andra planritningens plan (mappen har två planblad), och getShapes visar bara aktuell plan. Avgör: ska vyns vägg få komma från ett annat plan än det som visas?
 
 ---
 id: one-size-per-object-2026-12-11
@@ -3814,6 +3823,9 @@ Alla tre sedda i riktiga körningar 5 nov, inget gissat:
 mjuka trösklar två gånger till, två av tre avgör; hårda röda direkt. Grinden grön alla tre sviter (routerns första körning röd på brus, omkörningarna gröna).
 **Kvar:** driftsätt agent-route (`npm run deploy:fn -- agent-route`, CLI kräver Calles ja: `--yes`). Inte rört: create_task med roomName för ett rum som inte finns ("taket på garaget").
 
+### Läge 2026-12-13 (nattstädet)
+Det som stod kvar (create_task med roomName för ett rum som inte finns, "taket på garaget") är lagat i d5cdd3ed. Kvar: deploy av agent-route, samma som router-gate-red-2026-12-11.
+
 ---
 id: ai-lagret-forklarat-2026-11-05
 status: done
@@ -3848,6 +3860,8 @@ omdömesmodellen mot ui-proffs (husregel 15–17, verktygs-UX, bygg för den dis
 ### Läge 2026-11-17
 Kvar: UX-rondkort 6, 10, 11 och resten av 3, 5, 8, 13; Carls beslut om kort 9 (kronuppskattning); stängning: kontrollkörning, facit.md, stang.sh. Grundarcitatet väntar på Carls ja/ändra/behåll. Förslag hos Carl: instruktioner påslagna av sig själva när planen har instruktioner. Öppen fråga 17 nov: Carls 'Vägg −0,1' i scenens rad, okänd handling (siffrorna är dynamiska, ingen ändring utan att man rör ritningen).
 
+### Läge 2026-12-13 (nattstädet, kortgenomgång)
+facit.md säger att Carl svarade "vi kör på alla ja" 13 nov: barnkortens rader "Väntar på Carls svar" är alltså inaktuella. Ronden är inte stängd (img/ och ux-rond.html ligger kvar). Kvar: bygg de öppna ux13-korten, sedan kontrollkörning + stang.sh.
 
 ---
 id: ux13-spara-min-ritning
@@ -11340,11 +11354,11 @@ Lagat (kvalitetspasset, renofine-61): `src/lib/sendDocumentEmail.ts` läser `err
 
 ---
 id: dead-code-v1-quote-pages
-status: todo
+status: done
 priority: P3
 tags: [agent-proposed, sil-förslag, cleanup, dead-code, bundle]
 created: 2026-07-17
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## 🤖 Två fullstora V1-offertsidor (2 248 rader) är död kod — bakom hårdkodat `= true`, ändå bundlade
 
@@ -11367,6 +11381,8 @@ filerna + toggeln, eller (om de vill behålla dem) lazy-importera. Bör synka mo
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). App.tsx:41,43 now lazy (not in main bundle); :72-73 USE_*_V2 = true. Kvar: Delete CreateQuote.tsx + ViewQuote.tsx and the flags
 
+### Läge 2026-12-13 (nattstädet): lagat
+CreateQuote.tsx och ViewQuote.tsx (2 273 rader) och flaggorna USE_QUOTE_*_V2 borttagna; rutterna pekar rakt på V2 (39f7bca4). Fakturans v1 och flaggor är kvar, utanför kortet.
 
 ---
 id: guest-migration-skip-dataloss
@@ -14874,11 +14890,11 @@ Kvarstår från kortet: sidan är publik och selectar `latitude`/`longitude` —
 
 ---
 id: renaida-zzz-leaks-into-accessible-text
-status: todo
+status: done
 priority: P3
 tags: [a11y, nattsvep]
 created: 2026-09-02
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Renaidas sov-animation lases upp som "z z"
 
@@ -14892,14 +14908,16 @@ avatar-SVG:n, som ändå har en egen label).
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/renaida/RenaidaAvatar.tsx:136-137 z text has no aria-hidden; svg has role=img+aria-label (unchanged since before card)
 
+### Läge 2026-12-13 (nattstädet): lagat
+aria-hidden="true" på g.rn-zzz i RenaidaAvatar.tsx (39f7bca4).
 
 ---
 id: auth-page-shown-to-logged-in-user
-status: todo
+status: done
 priority: P2
 tags: [flode, nattsvep]
 created: 2026-09-02
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## /auth visar inloggningsformularet for redan inloggade
 
@@ -14913,6 +14931,8 @@ Fix: redirect till `/start` när det finns en session, samma mönster som
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/pages/Auth.tsx:41-58 the only session check is guest migration; no redirect to /start
 
+### Läge 2026-12-13 (nattstädet): lagat
+93103d99: en inloggad (inte gäst) som öppnar /auth skickas till redirect eller /start. Hittat på vägen: återställningslänken (/auth?reset=true) lästes av ingen kod, så den som glömt lösenordet blev inloggad men fick aldrig välja ett nytt; nu går den till Profil vid Ändra lösenord. Provrad i provlistan (kräver mejl, inte provat).
 
 ---
 id: worker-languages-shipped-mostly-untranslated
@@ -14995,11 +15015,11 @@ Klart (kvalitetspasset, renofine-61): `useSetLanguage` (i18n + profiles.language
 
 ---
 id: eleven-keys-fall-back-to-swedish-for-everyone
-status: todo
+status: done
 priority: P3
 tags: [i18n, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Elva nycklar saknas i en.json - alla sprak visar svenska dar
 
@@ -15028,6 +15048,8 @@ Fix: lägg nycklarna i `en.json` (+ `sv.json`), enligt rutinen i CLAUDE.md.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). files.previewError, sharing.kundvy.empty, importRuns.appliedCount, worker.micDenied etc. still missing in en.json and sv.json
 
+### Läge 2026-12-13 (nattstädet): lagat
+Sex av elva var redan lagade; de fem sista (files.previewError, homeownerBudget.privateCapTooltip, dashboard.empty.desc, worker.micDenied, quotes.unlockHint) ligger nu i en.json och sv.json (39f7bca4).
 
 ---
 id: de-fr-es-missing-574-keys
@@ -15055,11 +15077,11 @@ Inte byggt (genomlysningen). de/fr/es 8285 keys vs en 10145: 1901 missing (was 5
 
 ---
 id: de-patch-json-is-dead-weight
-status: todo
+status: done
 priority: P3
 tags: [cleanup, i18n, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## de-patch.json importeras inte av nagon
 
@@ -15071,6 +15093,8 @@ ser den ut som tysk täckning som inte finns.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/i18n/locales/de-patch.json (1404 keys) still present, no reference in src/ or scripts/
 
+### Läge 2026-12-13 (nattstädet): lagat
+de-patch.json hade 0 referenser i src och scripts; borttagen (39f7bca4).
 
 ---
 id: floorplanner-ui-is-hardcoded-swedish
@@ -15287,11 +15311,11 @@ Verifierat byggt (genomlysningen). f6ef7196 desktopCaps in src/components/ui/dia
 
 ---
 id: approve-hours-button-offscreen-on-mobile
-status: todo
+status: done
 priority: P4
 tags: [bugfix, mobil, tid, nattsvep, parkerad]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Godkann-knappen for timmar hamnar utanfor skarmen pa mobil
 
@@ -15408,6 +15432,9 @@ Tid-fliken ar den **enda** av nio som overhuvudtaget scrollar horisontellt vid
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/project/TimeTrackingTab.tsx:348-398 same 5-column fixed-width row, no mobile layout. Parkerat: ingen användare av den sorten ännu, se docs/genomlysning-backlog-2026-11-05.md.
 
+### Läge 2026-12-13 (nattstädet): lagat
+fccfaaaa: datum och timmar smalare på telefon, personen under arbetet (egen kolumn bara från md), knappraden bryts. Räknat: raden tar ~256 px utom arbetet vid 390 px. Inte provat på telefon; provrad i provlistan.
+
 ---
 id: mobile-sweep-otherwise-clean
 status: done
@@ -15445,11 +15472,11 @@ testad.
 
 ---
 id: deeplink-to-hidden-tab-lands-silently-elsewhere
-status: todo
+status: done
 priority: P3
 tags: [bugfix, navigation, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Djuplank till en dold flik tappar parametern utan att saga nagot
 
@@ -15482,6 +15509,8 @@ stället för att inte renderas alls, så att URL:en kan säga vad som hände.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/pages/ProjectDetail.tsx:420-450 tab sync has no toast/explanation for blocked tab
 
+### Läge 2026-12-13 (nattstädet): lagat
+Inspektioner renderar nu NoAccessPlaceholder för den som inte är firma, som de andra flikarna (39f7bca4). Inte provat i appen.
 
 ---
 id: intake-requests-shows-wrong-avatar
@@ -15911,7 +15940,7 @@ status: todo
 priority: P3
 tags: [a11y, renaida, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Renaida-panelen ar en helskarmsoverlay utan dialog-semantik
 
@@ -15988,6 +16017,8 @@ hemma i CLAUDE.md bredvid `size`-regeln för dialoger.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/Renaida.tsx:1598-1601 plain div, no role=dialog/aria-modal, no Escape handler
 
+### Läge 2026-12-13 (nattstädet)
+fccfaaaa: role=dialog, aria-label och Esc (bara med fokus i panelen; Esc i en meny ur panelen stänger menyn). Kvar: fokusfälla och aria-modal på telefon där panelen täcker allt (på datorn är den inte modal), och notispanelen.
 
 ---
 id: three-greetings-disagree-about-the-time
@@ -17903,7 +17934,7 @@ status: todo
 priority: P3
 tags: [felhantering, nattsvep]
 created: 2026-09-03
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Skrivningar vars fel ingen tar hand om - och samma fil visar hur det ska goras
 
@@ -17978,6 +18009,8 @@ ställen två gånger.
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). src/components/shared/EntityPhotoGallery.tsx:514-521 onSourceChange/onCaptionChange still a bare await, no error toast
 
+### Läge 2026-12-13 (nattstädet)
+De två handlarna i EntityPhotoGallery (källa och bildtext) säger nu "Ändringen sparades inte. Försök igen." vid fel (39f7bca4). Kvar: eslint-regeln eller genomgången av övriga kandidater.
 
 ---
 id: intern-maskningsfunktion-ar-anropbar-av-anon
@@ -22161,7 +22194,7 @@ status: todo
 priority: P3
 tags: [floorplanner, objekt, snickeri, 3d, väggvy, pelare-smart, carl-request]
 created: 2026-11-23
-updated: 2026-11-23
+updated: 2026-12-13
 ---
 ## Möbelläget: rita en möbel av skivor i fokus, se den i rummet
 
@@ -22229,6 +22262,8 @@ i `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Nattduksbord/`. Skivor har
 ### Läge 2026-11-26
 Steg 1–2 byggda och committade lokalt (a1ecfba1), inte pushade: väntar på Carls prov på localhost:5002 (listan i sessionen: klick på gruppen → Rita möbeln för sig, dra hyllplanet, Underkant 169 + pil upp, Från sidan/Ovanifrån, Klar). Efter hans ja: test:golden, push, deployverifiering. Sedan steg 3 (låda), 4 (3D-figur), 5 (bredd), 6 (Mina möbler), 7 (borrschema).
 
+### Läge 2026-12-13 (nattstädet, kortgenomgång)
+Steg 3–5 (låda, 3D-figur, egna vyer) är överspelade av regeln "Möbelvyn är valfri" (2 dec, c963a4ea). Kvar: bara steg 6 (Mina möbler per konto med RLS) och steg 7 (borrschema).
 
 ---
 id: object-move-too-easy-3d-2026-11-26
@@ -22884,7 +22919,7 @@ status: todo
 priority: P3
 tags: [floorplanner, väggvy, kök, architecture, facit, pelare-smart]
 created: 2026-10-13
-updated: 2026-11-05
+updated: 2026-12-13
 ---
 ## Väggvyn visar det som står i rummet, och en snittlinje i planen ger vyn från sidan
 
@@ -22910,6 +22945,8 @@ Klick markerar, dubbelklick öppnar Objektdetaljer, ingen dragning (de sitter in
 ### Läge 2026-11-05
 Inte byggt (genomlysningen). RoomElevationView.tsx:861 segmentObjects filtrerar fortf. på wallRelative.wallId; ingen snittlinje
 
+### Läge 2026-12-13 (nattstädet, kortgenomgång)
+Rättelse: steg 1 är byggt (elevation/freeObjects.ts, ElevationFreeObjects.tsx, 2bcfbbe6); raden "inte byggt" ovan stämmer inte. Kvar: skåp på sidoväggarna i snitt, och steg 2 (snittlinjen A–A som objekt).
 
 ---
 id: elevation-height-labels-on-demand
