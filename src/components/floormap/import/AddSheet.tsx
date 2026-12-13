@@ -48,6 +48,13 @@ export function AddSheet() {
   const { close, commit, setSorted } = useAddStore.getState();
   const [openHeap, setOpenHeap] = useState<AddedKind | null>(null);
   const more = useRef<HTMLInputElement>(null);
+  // A link or a folder brings the drawing along with the photos: a plan that already has rooms keeps its own, and
+  // the drawing is left out unless the owner says otherwise (Carl 11 dec: "gotlandsgatan har ju redan en ritning?").
+  const hasRooms = useFloorMapStore((s) => s.shapes.some((sh) => sh.type === 'room'));
+  const [drawingAnyway, setDrawingAnyway] = useState(false);
+  useEffect(() => {
+    if (!sorted) setDrawingAnyway(false);
+  }, [sorted]);
 
   if (!sorted) return null;
   const unsure = sorted.filter((f) => f.kind === 'unsure');
@@ -57,6 +64,12 @@ export function AddSheet() {
   };
   // The question holds its own pictures; unanswered, they go with the photos at Lägg in (the likelier of the two).
   const as = (k: AddedKind) => sorted.filter((f) => f.kind === k);
+  const drawingHeld = hasRooms && !drawingAnyway && as('drawing').length > 0 && sorted.some((f) => f.kind !== 'drawing');
+  const going = drawingHeld ? sorted.filter((f) => f.kind !== 'drawing') : sorted;
+  const commitGoing = () => {
+    if (drawingHeld) setSorted(going);
+    commit();
+  };
   const label = (k: AddedKind, n: number) =>
     ({
       drawing: t('addSheet.drawings', { count: n, defaultValue_one: '{{count}} ritning', defaultValue_other: '{{count}} ritningar' }),
@@ -111,11 +124,28 @@ export function AddSheet() {
                     </span>
                   ))}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span className={cn('flex min-w-0 flex-1 flex-col', k === 'drawing' && drawingHeld && 'opacity-60')}>
                   <span className="text-[15px] font-medium">{label(k, as(k).length)}</span>
-                  <span className="text-sm text-muted-foreground">{becomes(k)}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {k === 'drawing' && drawingHeld ? t('addSheet.drawingHeld', 'Planen har redan sina rum, så ritningen läggs inte in igen') : becomes(k)}
+                  </span>
                 </span>
-                <span className="text-sm text-muted-foreground">{openHeap === k ? '' : t('addSheet.change', 'Ändra')}</span>
+                {k === 'drawing' && drawingHeld ? (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    className="text-sm text-primary"
+                    data-testid="add-sheet-drawing-anyway"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDrawingAnyway(true);
+                    }}
+                  >
+                    {t('addSheet.drawingAnyway', 'Lägg in den ändå')}
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted-foreground">{openHeap === k ? '' : t('addSheet.change', 'Ändra')}</span>
+                )}
               </button>
               {openHeap === k && (
                 <div className="flex flex-wrap gap-2 px-4 pb-3">
@@ -152,8 +182,8 @@ export function AddSheet() {
             }}
           />
           <span className="flex-1" />
-          <Button onClick={commit} disabled={!sorted.length} data-testid="add-sheet-commit">
-            {t('addSheet.commit', 'Lägg in {{count}}', { count: sorted.length })}
+          <Button onClick={commitGoing} disabled={!going.length} data-testid="add-sheet-commit">
+            {t('addSheet.commit', 'Lägg in {{count}}', { count: going.length })}
           </Button>
         </div>
       </DialogContent>
