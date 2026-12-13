@@ -12,6 +12,9 @@ test('the words the user test typed find their feature', () => {
   assert.equal(ids('sockel')[0], 'plinth');
   assert.equal(ids('nisch')[0], 'niche');
   assert.equal(ids('dörr')[0], 'door');
+  // Dom 3 dec § 4 (opening-size-in-3d): an interior window and a glass partition are windows.
+  assert.ok(ids('glasparti').includes('window'));
+  assert.equal(ids('innerfönster')[0], 'window');
 });
 
 test('a partial word finds it as it is typed', () => {

@@ -1755,11 +1755,11 @@ updated: 2026-12-08
 
 ---
 id: split-three-d-floor-plan-2026-12-08
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, 3d, refactor]
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-13
 ---
 ## ThreeDFloorPlan.tsx är 1 023 rader: dela den efter ansvar
 
@@ -1777,6 +1777,9 @@ sanningar som är riktiga fel, 3 raden vid klicket läser menySpec, 4 väggvyn g
 `measuresOf` efter egen dom). Den riktigt långa filen är `RoomElevationView.tsx` (3 855 rader).
 **Väntar på Carls ja.** Inga kort skrivna för stegen än; de skrivs när han valt. Steg 1 till 4 börjar efter
 att de 87 opushade är granskade och pushade.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång): done
+Delad i 167a0b03: ThreeDFloorPlan.tsx 305 rader, SceneContent.tsx 401. De andra stegen har egna kort.
 
 ---
 id: board-length-stops-near-two-metres-2026-12-06
@@ -2257,11 +2260,11 @@ Byggt: WallDraw3D.tsx (3169d7af), fortsätter från änden tills Esc (b79b3caf).
 
 ---
 id: build-in-3d-feel-quantize-2026-12-01
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, pelare-smart, pelare-basal, 3d, reflektion]
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-13
 ---
 ## Bygga i 3D ska kännas lätt: "Rätta till" som Logics quantize, och snäpp man kan styra
 
@@ -2315,6 +2318,9 @@ siffran (man skriver måttet), och sist handen. 3D lovar "det hamnar tätt", int
 
 **Ordning:** (1) målytan tänds + dragriktningen väljer [liten, störst känsla], (2) "Hyllplan mellan", (3) "Rätta till",
 (4) "Gör till en möbel" så det byggda flyttas som ett (hör ihop med custom-object-manual). Facit körs före (1) och efter (3).
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång): done
+Domens fyra byggsteg gjorda: 901eb47c (målytan tänds), a602842f (Hyllplan mellan, boardSnap.ts), fa143aa8 (Rätta till, editor/objects/tidyUp.ts), 004702a6 (Gör till en möbel i 3D). Kvar utanför kortet: facit-mätningen (Carls hylla mot referensprogrammet) hör hemma i docs/forvantningslistan.md.
 
 ---
 id: kitchen-parity-2026-12-03
@@ -2490,11 +2496,11 @@ Steg 10, 12 och köksdomens A1 väntar på Carls ja
 
 ---
 id: measures-everywhere-2026-12-03
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, pelare-basal, 3d, objekt, reflektion]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 ## Varje mått som syns går att dra och skriva, även bänkskivans
 
@@ -2524,13 +2530,16 @@ till den fria sidan (båda fria: höger) och raden säger det; Djup blir överh�
 bänkskivan ger en lös skiva med samma mått och material, och säger det. (4) Avstånd från mittlinjen är ett fel mot regeln
 27 okt: mät från insidan (3D: sidan kameran ser; planen: samma sida som väggens längd i raden).
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång): done
+Domens fyra punkter byggda: 3988b665 (measuresOf i editor/objects/measures.ts, bänkskivans Bredd/Djup dras och skrivs, ⌘C ger lös skiva, tests/unit/measures.test.ts) och b5af244d (avstånd från insidan). Att vyerna läser measuresOf är steg 5 i en-sanning-per-sak (one-truth-step5-2026-12-09).
+
 ---
 id: opening-size-in-3d-2026-12-03
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, pelare-basal, oppningar, 3d, reflektion]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 ## Öppningens storlek där man ser den: bredare, högre, ända upp till taket
 
@@ -2563,6 +2572,9 @@ Carl: "vi sparar det" (3 dec), sedan "kör fable".
    objekt i biblioteket; sökningen hittar Fönster på "innerfönster" och "glasparti". Gränsen: hål med bröstning och glas
    = fönster; glas från golv till tak = glasvägg (finns).
 5. **Ordning:** (a) raden "Öppning · Bredd · Höjd" i 3D + grepp, (b) "Till taket" som relation, (c) namnet Innerfönster.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång): done
+a, b och c byggda i 83717357 (OpeningGrips3D, Till taket i OpeningDetailsPanel, Innerfönster i openingName.ts, test openingToCeiling). Det sista ur domen § 4, sökorden glasparti/innerfönster för Fönster, lagt i featureSearch.ts med test i dag.
 
 ---
 id: wall-top-profile-2026-12-02
@@ -2999,11 +3011,11 @@ nod saknas); samma fel med och utan dagens ändring. Kvar: dörr/fönster-meny i
 
 ---
 id: menu-fits-screen-and-rail-icons-2026-12-06
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, pelare-visuell, pelare-basal, meny, verktygsrad]
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-13
 ---
 ## Menyn vid en sak ryms på skärmen, och verktygsraden säger vad den gör
 Dom av omdömesmodellen 6 dec, väntar på Carls ja. Ursprung: Carl 4 dec ("ska bara förvalsfärger visas i väggens
@@ -3061,6 +3073,8 @@ lagningen i stickprov (chains, escape, free-objects, ceiling-objects). Kvar i 3D
 `expect(naming).toBeHidden()` med dialogen `data-state=closed` men kvar i DOM (stängningsanimationen blir inte klar under
 swiftshader), före all 3D-kod. Förslag: vänta på `naming` detached i stället för hidden, eller slå av animationer i 3D-projektet.
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång): done
+Byggt i db752122 (menu-remove i MenuRows.tsx, foldOf i menuSpec.ts), live; provlistans rader bockade. De röda 3D-e2e som stod kvar hörde till two-red-3d-e2e-selection, stängt i 8bc2ca60.
 
 ---
 id: toolbar-and-object-menu-review-2026-11-27
