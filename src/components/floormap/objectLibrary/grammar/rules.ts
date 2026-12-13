@@ -173,7 +173,8 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
       const n = doorsFor(w, spec.doors);
       const out: Prim[] = [box(w, d)];
       for (let i = 1; i < n; i++) out.push(seg((w * i) / n, 0, (w * i) / n, d));
-      if (spec.code) for (let i = 0; i < n; i++) out.push({ t: 'code', x: (w * (i + 0.5)) / n, y: d / 2, code: spec.code });
+      // One code per cabinet, as a broker's plan writes it (a two-door ST read "ST ST", Gotlandsgatan 13 dec).
+      if (spec.code) out.push({ t: 'code', x: w / 2, y: d / 2, code: spec.code });
       return out;
     }
     case 'appliance': {
