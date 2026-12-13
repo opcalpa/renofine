@@ -5,6 +5,9 @@ import "./index.css";
 import { supabase } from "./integrations/supabase/client";
 import { analytics } from "./lib/analytics";
 import { i18nReady } from "./i18n/config";
+// Read the address the app was opened at before any lazy page loads: auto-entry must know where the app
+// started, not where it was when the start page's chunk first arrived.
+import "./lib/autoEntry";
 
 // Initialize Sentry for error tracking.
 //
