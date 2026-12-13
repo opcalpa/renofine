@@ -12303,7 +12303,9 @@
       "hint": "The arrows step to the next photo",
       "prev": "Previous photo",
       "next": "Next photo"
-    }
+    },
+    "finish3d": "Done, look in 3D",
+    "finishPlan": "Show the drawing"
   },
   "addSheet": {
     "title": "Add",
@@ -12357,7 +12359,9 @@
     "laterPhotos_other": "The drawing is in. {{count}} photos are waiting",
     "laterPhotosBecome": "They become floors, paint and furniture, room by room. If you skip: paste the link again when you want them.",
     "laterPhotosSkip": "Skip",
-    "laterPhotosRead": "Fill the rooms"
+    "laterPhotosRead": "Fill the rooms",
+    "drawingHeld": "The plan already has its rooms, so the drawing is not added again",
+    "drawingAnyway": "Add it anyway"
   },
   "objectSize": {
     "width": "W",

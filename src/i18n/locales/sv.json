@@ -12303,7 +12303,9 @@
       "hint": "Pilarna bläddrar till nästa foto",
       "prev": "Föregående foto",
       "next": "Nästa foto"
-    }
+    },
+    "finish3d": "Klart, titta i 3D",
+    "finishPlan": "Visa ritningen"
   },
   "addSheet": {
     "title": "Lägg in",
@@ -12357,7 +12359,9 @@
     "laterPhotos_other": "Ritningen är inne. {{count}} foton väntar",
     "laterPhotosBecome": "De blir golv, färg och möbler, rum för rum. Hoppar du över: klistra in länken igen när du vill ha dem.",
     "laterPhotosSkip": "Hoppa över",
-    "laterPhotosRead": "Fyll rummen"
+    "laterPhotosRead": "Fyll rummen",
+    "drawingHeld": "Planen har redan sina rum, så ritningen läggs inte in igen",
+    "drawingAnyway": "Lägg in den ändå"
   },
   "objectSize": {
     "width": "B",

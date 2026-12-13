@@ -24,6 +24,8 @@ import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, planRo
 import { useFloorMapStore } from '../store';
 import { usePhotoLook, usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
+import { useEditorUiStore } from '../editor/state/uiStore';
+import { polygonAreaM2 } from '../utils/floorZones';
 import analytics, { AnalyticsEvents } from '@/lib/analytics';
 import { PhotoZoom } from './PhotoZoom';
 import { corrections, itemsSeenIn, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
@@ -325,6 +327,19 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     } else onClose();
   };
   const onlyRoomless = queue.length === 1 && queue[0].room === null;
+  // The end of a home's photos opens on the home, not on a drawing (beslut 11 dec § 6 punkt 1): 3D framed on the
+  // largest room, where the furniture the photos saw now stands.
+  const lookIn3D = (finish: () => void) => {
+    const rooms = useFloorMapStore.getState().shapes.filter((s) => s.type === 'room');
+    const area = (r: FloorMapShape) => polygonAreaM2((r.coordinates as { points?: { x: number; y: number }[] }).points ?? []);
+    const largest = rooms.reduce<FloorMapShape | null>((a, r) => (!a || area(r) > area(a) ? r : a), null);
+    finish();
+    if (largest) {
+      useEditorUiStore.getState().setWalkRoomId(null);
+      useEditorUiStore.getState().setFocusRoomId(largest.id);
+    }
+    useFloorMapStore.getState().setViewMode('3d');
+  };
 
   const nextRoom = () => {
     pastFirstRoom.current = true;
@@ -765,8 +780,11 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
             <div className="mt-8 flex w-full flex-col gap-2">
               {onlyRoomless ? (
                 <>
-                  <Button className="h-12" onClick={() => skipPhotos(queue[0].pairs.map((p) => p.file))} data-testid="room-photos-finish">
-                    {t('photos.finish', 'Klart, visa ritningen')}
+                  <Button className="h-12" onClick={() => lookIn3D(() => skipPhotos(queue[0].pairs.map((p) => p.file)))} data-testid="room-photos-3d">
+                    {t('photos.finish3d', 'Klart, titta i 3D')}
+                  </Button>
+                  <Button variant="ghost" className="h-12" onClick={() => skipPhotos(queue[0].pairs.map((p) => p.file))} data-testid="room-photos-finish">
+                    {t('photos.finishPlan', 'Visa ritningen')}
                   </Button>
                   <Button
                     variant="ghost"
@@ -799,9 +817,14 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                 </Button>
               ) : initialFiles?.length ? (
                 // Every photo handed over is gone through: the end, not an empty camera.
-                <Button className="h-12" onClick={onClose} data-testid="room-photos-finish">
-                  {t('photos.finish', 'Klart, visa ritningen')}
-                </Button>
+                <>
+                  <Button className="h-12" onClick={() => lookIn3D(onClose)} data-testid="room-photos-3d">
+                    {t('photos.finish3d', 'Klart, titta i 3D')}
+                  </Button>
+                  <Button variant="ghost" className="h-12" onClick={onClose} data-testid="room-photos-finish">
+                    {t('photos.finishPlan', 'Visa ritningen')}
+                  </Button>
+                </>
               ) : (
                 <Button className="h-12" onClick={nextRoom} data-testid="room-photos-next-room">
                   {t('photos.nextRoom', 'Fota nästa rum')}
