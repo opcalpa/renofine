@@ -241,13 +241,16 @@ Carls prov (provlistans sista rad), sedan ux-rond över övriga blad (punkt 5); 
 
 ---
 id: listing-link-to-plan-2026-12-11
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, import, pelare-smart]
 created: 2026-12-11
 updated: 2026-12-11
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-13 14:33
 ---
 ## Klistra in länken till annonsen: planritningen och fotona hämtas till Lägg in
+Rör: AddSheet.tsx addStore.ts DrawingImport.tsx RoomPhotosFlow.tsx reviewActions.ts grammar/rules.ts main.tsx
 
 Carl 11 dec: "kan det bli en verktygsfunktion? och kanske behandla olika typer av länkar, som skannar igenom en
 planritning någonstans i länken, samt bilder på objektet så att även material, färger och objekt kan styras korrekt?"
@@ -260,6 +263,26 @@ bygga verktyget och prova det på Gotlandsgatan 71 i samma pass.
 **Evidence:** sedd 11 dec: Traditions sida ger 35 bilder varav en är planritningen (ren PNG, 1920 × 1280), "2 rok", "64 kvm" och takhöjden i texten; robots.txt tillåter. Bilderna saknar CORS, så hämtningen måste gå genom en edge-funktion.
 **Measure:** Gotlandsgatan via länken: planritningen hittad av sig själv, 6 rum, 4 garderober, 1 spis, 1 diskho, 1 wc, 1 tvättställ, kapprum över 4 m², totalt 64 m² ± 10 %.
 **Plan B:** en sajt som säger nej (robots.txt, 403, inloggning) får nej: raden säger "ta en skärmbild av planritningen", den vägen finns redan.
+
+### Läge 2026-12-13 eftermiddag (8e4faf, arbetshästen): Gotlandsgatan som riktig klon, steg för steg som en hemägare
+Carl 13 dec: "perfekt digital klon" av Gotlandsgatan, delbar, för att bjuda in systern (köpt lägenheten) som hemägare.
+Körd i appen på testkontot Sofia (sv, hemägare), riktig read-listing och riktiga modellsvar. Lagat på vägen (lokalt):
+- Länken i ett projekt med rum lägger inte in planritningen igen (a44c0f21, 470a58da; e2e i planner-listing-link).
+- ST/SK stod dubbelt: koden ritades per skåpdörr, nu en gång per skåp (73d34943).
+- Rätta på glappen slår ihop bitarna med sin vägg i samma steg; förut följde frågan "Väggar i bitar" (4403c1e9, unit).
+- Fotoflödet slutar med "Klart, titta i 3D" (c6bcce5d). Start stannar kvar vid egen navigering (6f3b0836).
+- Sett: modellens svar varierar mellan körningar (en körning på pro-kontot saknade entrén, nästa hade den).
+- Fotoläsningen har 80 foton/timme per person: två läsningar av en annons med 34 foton ryms, en tredje får
+  "Försök igen" utan att säga varför eller hur länge.
+- Röd e2e före dessa ändringar: room-photos-phone:204 (drawing + foto i plan med rum: ritningen går först).
+- Timgränsen sägs nu rakt ut: "Du har läst många foton den senaste timmen" (9223c4c7).
+- Klart på sista skärmen släppte inte fasadfotona: de blev nästa grupp och målade vardagsrummet med fasadens
+  färg (08911009, e2e room-photos-phone:550).
+- Vardagsrum med soffa + matbord: soffan provar nästa plats tills matbordet och stolarna ryms (16a60f01, unit).
+- **Klonen (HOME/Sofia, projekt 10502785):** 6 rum 60,5 m², 34 foton lästa, 15 möbler utställda. Delbar sida:
+  https://claude.ai/artifact/2GVpdcMRrhzfC5PwZT5ut8
+- Kvar: kökets avfasade hörn ritas rakt; "Gå runt" i 3D startar inne i en vägg (kameran, sett i varje rum);
+  kapprummets golv lästes som heltäckningsmatta (antagande: fel); lampor/element/wc ej utritade.
 
 ### Läge 2026-12-11 sen natt (178db5, arbetshästen)
 - **(a) Importurvalet ensamt:** 90 e2e i 15 filer, 87 gröna i första körningen; om ensamma: listing (körde mot texten jag
