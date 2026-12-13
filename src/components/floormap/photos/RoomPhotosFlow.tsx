@@ -330,6 +330,14 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     } else onClose();
   };
   const onlyRoomless = queue.length === 1 && queue[0].room === null;
+  // Klart on the last screen lets the roomless photos go: they are the queue's only group, so skipPhotos would open
+  // them as the next room and ask which room the facade is (Gotlandsgatan 13 dec).
+  const letRoomlessGo = () => {
+    usePhotoSession.getState().roomDone(queue[0].pairs.map((p) => p.file));
+    setQueue([]);
+    setSheet(null);
+    onClose();
+  };
   // The end of a home's photos opens on the home, not on a drawing (beslut 11 dec § 6 punkt 1): 3D framed on the
   // largest room, where the furniture the photos saw now stands.
   const lookIn3D = (finish: () => void) => {
@@ -783,10 +791,10 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
             <div className="mt-8 flex w-full flex-col gap-2">
               {onlyRoomless ? (
                 <>
-                  <Button className="h-12" onClick={() => lookIn3D(() => skipPhotos(queue[0].pairs.map((p) => p.file)))} data-testid="room-photos-3d">
+                  <Button className="h-12" onClick={() => lookIn3D(letRoomlessGo)} data-testid="room-photos-3d">
                     {t('photos.finish3d', 'Klart, titta i 3D')}
                   </Button>
-                  <Button variant="ghost" className="h-12" onClick={() => skipPhotos(queue[0].pairs.map((p) => p.file))} data-testid="room-photos-finish">
+                  <Button variant="ghost" className="h-12" onClick={letRoomlessGo} data-testid="room-photos-finish">
                     {t('photos.finishPlan', 'Visa ritningen')}
                   </Button>
                   <Button

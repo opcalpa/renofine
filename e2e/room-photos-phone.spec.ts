@@ -546,3 +546,44 @@ test('photos of no room (the facade, a door handle) are let go at the end, and n
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
+
+test('Klart on the last screen lets the facade go, it never asks which room the facade is (Gotlandsgatan 13 dec)', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { sb, profileId } = await signIn('pro');
+  const { data: p } = await sb.from('projects').insert({ name: 'e2e: foton utan rum, klart', owner_id: profileId, status: 'active' }).select('id').single();
+  try {
+    const { data: plan } = await sb.from('floor_map_plans').insert({ project_id: p.id, name: 'Plan 1', is_default: true }).select('id').single();
+    const points = [{ x: 0, y: 0 }, { x: 2000, y: 0 }, { x: 2000, y: 2000 }, { x: 0, y: 2000 }];
+    await sb.from('floor_map_shapes').insert({ project_id: p.id, plan_id: plan.id, shape_type: 'room', schema_version: 2, shape_data: { name: 'Badrum', points: { points } } });
+    const bath = { ...ANSWER, room: { planRoom: 'Badrum', alternatives: [], use: 'badrum', why: 'wc' }, items: [], connections: [], walls: { finish: 'paint', height: 'unknown', color: color('#8A8A86', 'grå', 'sure'), aboveColor: null } };
+    const facade = { ...bath, room: { planRoom: 'okänt', alternatives: [], use: '', why: 'fasaden' } };
+    let calls = 0;
+    await page.route('**/functions/v1/read-room-photos', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: ++calls === 1 ? bath : facade }) }),
+    );
+    await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
+    await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
+    await page.getByTestId('tool-import-drawing').click({ timeout: 45_000 });
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByTestId('add-tile-photos').click();
+    const jpg = readFileSync('e2e/fixtures/kamerafoto-rum.jpg');
+    await (await chooser).setFiles([1, 2, 3].map((n) => ({ name: `foto-${n}.jpg`, mimeType: 'image/jpeg', buffer: jpg })));
+    await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 30_000 });
+    // Badrum first, the one primary button at each step, until the room is done.
+    await page.getByTestId('room-photos-keep').click();
+    const roomless = page.getByTestId('room-photos-roomless');
+    for (let i = 0; i < 3 && !(await roomless.isVisible()); i++) {
+      await page.locator('[data-testid="room-photos-flow"] button.bg-primary').first().click();
+      await page.waitForTimeout(300);
+    }
+    await expect(roomless).toContainText(/2 (foton|photos)/);
+    await page.getByTestId('room-photos-finish').click();
+    await expect(page.getByTestId('room-photos-flow')).toHaveCount(0);
+    // Let go is gone through: no "rooms waiting" to come back to.
+    await expect(page.getByText(/(rum väntar|rooms? waiting)/i)).toHaveCount(0);
+  } finally {
+    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await sb.from('projects').delete().eq('id', p.id);
+  }
+});
