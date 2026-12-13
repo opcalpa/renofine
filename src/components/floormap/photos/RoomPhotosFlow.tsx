@@ -189,7 +189,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     forgetReadSoFar();
     setPlanRooms(rooms);
     const names = rooms.map((r) => r.name!.trim());
-    const { pairs, failed, unopenable } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount, ({ file, answer }) =>
+    const { pairs, failed, unopenable, limited } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount, ({ file, answer }) =>
       {
         const src = URL.createObjectURL(file);
         readUrls.current.push(src);
@@ -200,14 +200,17 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
       toast.error(
         unopenable === failed
           ? t('photos.unopenable', 'Fotona gick inte att öppna här. Prova JPEG, eller välj dem direkt från telefonen.')
-          : t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'),
+          : limited
+            ? t('photos.limited', 'Du har läst många foton den senaste timmen. Försök igen om en stund, senast om en timme går det.')
+            : t('photos.readFailed', 'Fotona gick inte att läsa. Försök igen om en stund.'),
       );
       setReadFailed(true);
       setStep('camera');
       return;
     }
     setReadFailed(false);
-    if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
+    if (limited) toast.info(t('photos.someLimited', '{{count}} foton fick inte plats i timmens läsningar och är utelämnade. Lägg in dem igen om en stund.', { count: limited }));
+    else if (failed) toast.info(t('photos.someFailed', '{{count}} foton gick inte att läsa och är utelämnade', { count: failed }));
     // Every photo read in one go: a room gets the things the others see standing in it (itemsSeenIn).
     allRead.current = pairs.map((p) => p.answer);
     const byRoom = groupByRoom(pairs, rooms.map((r) => r.name!.trim()));

@@ -12305,7 +12305,9 @@
       "next": "Next photo"
     },
     "finish3d": "Done, look in 3D",
-    "finishPlan": "Show the drawing"
+    "finishPlan": "Show the drawing",
+    "limited": "You have read a lot of photos in the last hour. Try again in a while; within an hour it works.",
+    "someLimited": "{{count}} photos did not fit in this hour's readings and are left out. Add them again in a while."
   },
   "addSheet": {
     "title": "Add",

@@ -33,11 +33,13 @@ export async function readRoomPhotos(
   rooms: PlanRoomForPhotos[],
   onProgress: (done: number) => void,
   onRead?: (pair: { file: File; answer: RoomPhotoAnswer }) => void,
-): Promise<{ answers: RoomPhotoAnswer[]; pairs: { file: File; answer: RoomPhotoAnswer }[]; failed: number; unopenable: number }> {
+): Promise<{ answers: RoomPhotoAnswer[]; pairs: { file: File; answer: RoomPhotoAnswer }[]; failed: number; unopenable: number; limited: number }> {
   const answers: RoomPhotoAnswer[] = [];
   const pairs: { file: File; answer: RoomPhotoAnswer }[] = [];
   let failed = 0;
   let unopenable = 0;
+  // Refused for the hour's limit (read-room-photos, 80 photos an hour): waiting helps, and the owner should know how long.
+  let limited = 0;
   let done = 0;
   const queue = [...files];
   await Promise.all(
@@ -66,10 +68,11 @@ export async function readRoomPhotos(
           failed++;
           // The picture itself could not be opened (a format the browser cannot draw): waiting will not help.
           if (e instanceof DOMException && (e.name === 'InvalidStateError' || e.name === 'EncodingError')) unopenable++;
+          else if ((e as { context?: { status?: number } } | null)?.context?.status === 429) limited++;
         }
         onProgress(++done);
       }
     }),
   );
-  return { answers, pairs, failed, unopenable };
+  return { answers, pairs, failed, unopenable, limited };
 }

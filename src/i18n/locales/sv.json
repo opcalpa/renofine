@@ -12305,7 +12305,9 @@
       "next": "Nästa foto"
     },
     "finish3d": "Klart, titta i 3D",
-    "finishPlan": "Visa ritningen"
+    "finishPlan": "Visa ritningen",
+    "limited": "Du har läst många foton den senaste timmen. Försök igen om en stund, senast om en timme går det.",
+    "someLimited": "{{count}} foton fick inte plats i timmens läsningar och är utelämnade. Lägg in dem igen om en stund."
   },
   "addSheet": {
     "title": "Lägg in",
