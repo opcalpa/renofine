@@ -126,6 +126,24 @@ function straighten(f: Finding, planId: string | null): { done: Set<string>; stu
   return { done, stuck };
 }
 
+/**
+ * A gap's wall pieces, drawn and joined to the walls they continue in one step: closed alone, the next question was
+ * "Väggar ritade i bitar på samma linje" about the very pieces Rätta had just drawn (Gotlandsgatan 13 dec). Only rows
+ * holding a new piece are joined; other pieces stay a question of their own. Call inside a transaction.
+ */
+function fillGaps(f: Finding, planId: string | null): void {
+  if (!f.fix) return;
+  execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
+  const touched = new Set(f.shapeIds);
+  for (let i = 0; i < MAX_FIX_STEPS; i++) {
+    const next = inlinePairs(useFloorMapStore.getState().shapes, planId).find((pair) => pair.some((id) => touched.has(id)));
+    if (!next) break;
+    const kept = execute('wall.merge', { ids: next });
+    if (!kept) break;
+    touched.add(String(kept));
+  }
+}
+
 export function fixFinding(f: Finding & { done?: { key: string; fallback: string; vars?: Record<string, string | number> } }): void {
   if (!f.fix) return;
   const planOfFix = useFloorMapStore.getState().currentPlanId;
@@ -176,7 +194,8 @@ export function fixFinding(f: Finding & { done?: { key: string; fallback: string
     toast.success(withEffect(t('planReview.fixedMerge', 'Väggarna är en vägg nu'), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
     return;
   }
-  execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
+  if (f.kind === 'gap') transaction(f.fix.label, () => fillGaps(f, planOfFix));
+  else execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
   if (f.kind === 'overlap' && f.roomId) {
     const cut = f.fix.changes.some((c) => c.updates.coordinates);
     const now = useFloorMapStore.getState().shapes.find((s) => s.id === f.roomId);
@@ -291,7 +310,8 @@ function applyQuietly(f: Finding, planId: string | null): boolean {
   }
   if (f.fix.straighten) return straighten(f, planId).done.size > 0;
   if (f.fix.merge) return false;
-  execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
+  if (f.kind === 'gap') fillGaps(f, planId);
+  else execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
   return true;
 }
 

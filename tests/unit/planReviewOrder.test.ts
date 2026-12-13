@@ -7,8 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { planReview, SMALL_KINDS } from '@/components/floormap/editor/review/planReview';
-import { canUndoTidy, tidyAfterImport, undoTidy } from '@/components/floormap/editor/review/reviewActions';
-import { getShapes, resetHistory } from '@/components/floormap/editor/core/executor';
+import { canUndoTidy, fixFinding, tidyAfterImport, undoTidy } from '@/components/floormap/editor/review/reviewActions';
+import { getShapes, resetHistory, undo } from '@/components/floormap/editor/core/executor';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const K = 0.1;
@@ -50,4 +50,18 @@ test('a wall a metre thick is never tidied on its own: it stays a question', () 
   tidyAfterImport();
   assert.equal(getShapes()[0].thicknessMM, 1040);
   assert.equal(planReview(getShapes(), 'p')[0].kind, 'thick');
+});
+
+test('Rätta on a gap draws the piece and joins it to the wall it continues, in one Ångra step (Gotlandsgatan 13 dec)', () => {
+  const boundary = { ...wall('gap', 1800, 0, 2100, 0, 1), metadata: { wallKind: 'boundary' } } as unknown as FloorMapShape;
+  setPlan([wall('a', 0, 0, 1800, 0), boundary, wall('b', 2100, 0, 4000, 0), wall('right', 4000, 0, 4000, 3000), wall('bottom', 4000, 3000, 0, 3000), wall('left', 0, 3000, 0, 0)]);
+  const gap = planReview(getShapes(), 'p').find((f) => f.kind === 'gap');
+  assert.ok(gap, 'the gap is a row');
+  fixFinding(gap);
+  const after = planReview(getShapes(), 'p').map((f) => f.kind);
+  assert.ok(!after.includes('gap') && !after.includes('inline'), `no second question about the same pieces: ${after.join(', ')}`);
+  const top = getShapes().filter((s) => s.type === 'wall' && Math.abs((s.coordinates as { y1: number }).y1) < 1e-9 && Math.abs((s.coordinates as { y2: number }).y2) < 1e-9);
+  assert.equal(top.length, 1, 'the top is one wall');
+  undo();
+  assert.equal(getShapes().filter((s) => s.type === 'wall').length, 6, 'one Ångra brings back the boundary and both pieces');
 });
