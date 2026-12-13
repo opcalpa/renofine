@@ -1594,7 +1594,17 @@ export function Renaida() {
       {open && (
         <div
           ref={panelRef}
+          role="dialog"
+          aria-label={t("helpBot.title", "Renaida")}
           onPointerMove={handlePanelPointerMove}
+          // Esc closes her only when focus is in the panel: on the drawing Esc belongs to the tool.
+          onKeyDown={(e) => {
+            // A menu or popover opened from the panel lives in a portal: its Esc closes the menu, not her.
+            if (e.key === "Escape" && !e.defaultPrevented && panelRef.current?.contains(e.target as Node)) {
+              e.stopPropagation();
+              setOpen(false);
+            }
+          }}
           className="fixed inset-0 z-50 flex flex-col bg-background h-[100dvh] md:inset-auto md:bottom-6 md:right-[calc(var(--rf-panel-w,0px)+1.5rem)] md:h-[500px] md:w-[400px] md:max-w-[calc(100%-2rem)] md:rounded-xl md:border md:shadow-2xl"
           // iOS keyboard overlays fixed elements — size the panel to the visual
           // viewport while the keyboard is up so the input row stays reachable.

@@ -261,7 +261,7 @@ export function TimeTrackingTab({ projectId, isReadOnly, userType, openEntityId,
                 </div>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {!isReadOnly && !isHomeowner && (
                 <Button
                   variant="outline"
@@ -348,28 +348,31 @@ export function TimeTrackingTab({ projectId, isReadOnly, userType, openEntityId,
                     <div
                       key={entry.id}
                       id={`time-entry-${entry.id}`}
-                      className={`flex items-center gap-3 px-4 py-3 text-sm transition-colors ${i > 0 ? "border-t" : ""} ${entry.approved ? "bg-muted/30" : ""} ${highlightedId === entry.id ? "bg-primary/10 ring-1 ring-inset ring-primary/40" : ""}`}
+                      className={`flex items-center gap-2 md:gap-3 px-3 md:px-4 py-3 text-sm transition-colors ${i > 0 ? "border-t" : ""} ${entry.approved ? "bg-muted/30" : ""} ${highlightedId === entry.id ? "bg-primary/10 ring-1 ring-inset ring-primary/40" : ""}`}
                     >
                       {/* Date */}
-                      <div className="w-20 shrink-0 text-muted-foreground tabular-nums">
+                      <div className="w-14 md:w-20 shrink-0 text-muted-foreground tabular-nums">
                         {new Date(entry.date).toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}
                       </div>
 
-                      {/* Task */}
-                      <div className="flex-1 min-w-0 truncate">
-                        {entry.task_title}
-                        {entry.description && (
-                          <span className="text-muted-foreground ml-2">— {entry.description}</span>
-                        )}
+                      {/* Task (on a phone the person stands under it, so Godkänn stays on screen) */}
+                      <div className="flex-1 min-w-0">
+                        <div className="truncate">
+                          {entry.task_title}
+                          {entry.description && (
+                            <span className="text-muted-foreground ml-2">— {entry.description}</span>
+                          )}
+                        </div>
+                        <div className="md:hidden truncate text-xs text-muted-foreground">{entry.user_name}</div>
                       </div>
 
                       {/* Person */}
-                      <div className="w-24 shrink-0 text-muted-foreground truncate">
+                      <div className="hidden md:block w-24 shrink-0 text-muted-foreground truncate">
                         {entry.user_name}
                       </div>
 
                       {/* Hours + cost */}
-                      <div className="w-20 shrink-0 text-right tabular-nums">
+                      <div className="w-14 md:w-20 shrink-0 text-right tabular-nums">
                         <div className="font-medium">{Number(entry.hours)}{t("timeTracking.hoursShort")}</div>
                         {economyVisible && entry.hourly_rate && (
                           <div className="text-xs text-muted-foreground">
