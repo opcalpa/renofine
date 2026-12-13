@@ -48,8 +48,10 @@ export function AddSheet() {
   const { close, commit, setSorted } = useAddStore.getState();
   const [openHeap, setOpenHeap] = useState<AddedKind | null>(null);
   const more = useRef<HTMLInputElement>(null);
-  // A link or a folder brings the drawing along with the photos: a plan that already has rooms keeps its own, and
-  // the drawing is left out unless the owner says otherwise (Carl 11 dec: "gotlandsgatan har ju redan en ritning?").
+  // A listing link brings its drawing every time: a plan that already has rooms keeps its own, and the drawing is
+  // left out unless the owner says otherwise (Carl 11 dec: "gotlandsgatan har ju redan en ritning?"). Files the owner
+  // picked are taken as picked.
+  const fromLink = useAddStore((s) => s.fromLink);
   const hasRooms = useFloorMapStore((s) => s.shapes.some((sh) => sh.type === 'room'));
   const [drawingAnyway, setDrawingAnyway] = useState(false);
   useEffect(() => {
@@ -64,7 +66,7 @@ export function AddSheet() {
   };
   // The question holds its own pictures; unanswered, they go with the photos at Lägg in (the likelier of the two).
   const as = (k: AddedKind) => sorted.filter((f) => f.kind === k);
-  const drawingHeld = hasRooms && !drawingAnyway && as('drawing').length > 0 && sorted.some((f) => f.kind !== 'drawing');
+  const drawingHeld = !!fromLink && hasRooms && !drawingAnyway && as('drawing').length > 0 && sorted.some((f) => f.kind !== 'drawing');
   const going = drawingHeld ? sorted.filter((f) => f.kind !== 'drawing') : sorted;
   const commitGoing = () => {
     if (drawingHeld) setSorted(going);

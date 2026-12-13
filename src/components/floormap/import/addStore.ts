@@ -17,6 +17,8 @@ interface AddState {
   room?: string;
   /** The room is the one marked on the plan, not the one the files fell on: the photos may still say otherwise. */
   roomSoft?: boolean;
+  /** The files came from a listing link, not from the owner's own hand: the link brings its drawing every time. */
+  fromLink?: boolean;
   /** Photos handed to Foton fyller rummet; drawings wait until it closes, so two dialogs never stack. */
   photos: { files: File[]; room?: string; roomSoft?: boolean } | null;
   laterDrawings: File[];
@@ -32,7 +34,7 @@ interface AddState {
   listing: ListingFacts | null;
   setListing: (facts: ListingFacts | null) => void;
   dropListing: () => void;
-  open: (sorted: AddedFile[], where?: { at?: { x: number; y: number }; room?: string; roomSoft?: boolean }) => void;
+  open: (sorted: AddedFile[], where?: { at?: { x: number; y: number }; room?: string; roomSoft?: boolean; fromLink?: boolean }) => void;
   setSorted: (sorted: AddedFile[]) => void;
   close: () => void;
   /** Lägg in N: each heap to its road. */
@@ -55,7 +57,7 @@ export const useAddStore = create<AddState>((set, get) => ({
   listing: null,
   setListing: (listing) => set({ listing }),
   dropListing: () => set({ listing: null }),
-  open: (sorted, where) => set({ sorted, at: where?.at, room: where?.room, roomSoft: where?.roomSoft }),
+  open: (sorted, where) => set({ sorted, at: where?.at, room: where?.room, roomSoft: where?.roomSoft, fromLink: !!where?.fromLink }),
   setSorted: (sorted) => set({ sorted }),
   close: () => set({ sorted: null }),
   commit: () => {

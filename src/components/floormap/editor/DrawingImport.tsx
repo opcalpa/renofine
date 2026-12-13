@@ -276,7 +276,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
             onRead={(read) => {
               // What the link gave opens as dropped files do: the heaps, each with what it becomes.
               onOpenChange(false);
-              useAddStore.getState().open(read.sorted);
+              useAddStore.getState().open(read.sorted, { fromLink: true });
             }}
           />
         }
