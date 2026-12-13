@@ -22,7 +22,6 @@ import {
   getObjectDef,
   objectTint,
   objectDimensionsMM,
-  objectElevationMM,
   objectGrammarContext,
   objectOutlineMM,
   objectFootprintWorld,
@@ -374,7 +373,10 @@ const ObjectShape: React.FC<{
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
           point is seeing how YOUR measurements fit the room. A fixture read
           from a drawing is not the user's idea and stays unlabelled. */}
-      {def.category === 'custom' && def.id !== 'imported_fixture' && (() => {
+      {def.category === 'custom' && def.id !== 'imported_fixture' && (!shape.groupId || (shape.isGroupLeader && !!shape.name?.trim())) && (() => {
+        // A piece of furniture built from boards is one thing: its name once, on the leader, without one board's size
+        // (own-furniture-name-in-plan: the bed cabinet read "Skiva 800×600×19 mm" in the plan, "Sängskåp" in 3D).
+        const furniture = !!shape.groupId;
         const dims = objectDimensionsMM(shape);
         const height = objectHeightMM(shape);
         const size = dims
@@ -392,7 +394,7 @@ const ObjectShape: React.FC<{
             offsetY={font * 0.6}
             width={w}
             align="center"
-            text={`${shape.name || def.name}\n${size}`}
+            text={furniture ? shape.name!.trim() : `${shape.name || def.name}\n${size}`}
             fontSize={font}
             lineHeight={1.2}
             fill={color && isDark(color) ? '#ffffff' : '#4b5563'}

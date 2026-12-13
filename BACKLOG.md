@@ -1737,11 +1737,11 @@ flyttar fritt). Lagar `tests/unit/boxSelect3d.test.ts`, e2e `planner-3d-box-sele
 
 ---
 id: own-furniture-name-in-plan-2026-12-08
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, bugfix, pelare-basal]
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-13
 ---
 ## En egen möbel heter "Skiva 800×600×19 mm" i planen fast 3D kallar den Sängskåp
 
@@ -1752,6 +1752,9 @@ updated: 2026-12-08
   Sett på bild, inte prövat mot koden.
 - **Measure:** ett e2e som gör en möbel av två skivor och läser planens etikett.
 - **Plan B:** visa ingen sortetikett på delar av en möbel alls.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång): done
+Lagat: planens etikett på en egen möbel står en gång, på ledaren, med möbelns namn och utan en skivas mått (editor/render/ObjectsLayer.tsx). Lösa skivor säger som förut sort och mått. e2e planner-furniture-name-in-plan grönt. Provlistans rad under "Städpasset 13 dec dag".
 
 ---
 id: split-three-d-floor-plan-2026-12-08
