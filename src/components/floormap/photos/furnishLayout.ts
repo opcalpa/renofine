@@ -251,6 +251,24 @@ export function openStretches(room: Pt[], walls: { a: Pt; b: Pt; half: number }[
  */
 export function furnishLayout(room: Pt[], openings: FurnishOpening[], taken: Pt[][], things: FurnishThing[]): FurnishPlace[] {
   if (room.length < 3) return [];
+  const first = layoutWith(room, openings, taken, things, 0);
+  // A room with a sofa and a dining table: the sofa's best wall can leave no room for the table and its chairs (a
+  // living room open to the kitchen, Gotlandsgatan 13 dec). Its next spots are tried until the table fits too.
+  const wantsDining = things.some((t) => roleOf(t.libraryId) === 'dining') && things.some((t) => roleOf(t.libraryId) === 'sofa');
+  const hasDining = (ps: FurnishPlace[]) => ps.some((p) => roleOf(p.libraryId) === 'dining');
+  if (!wantsDining || hasDining(first)) return first;
+  for (let pick = 1; pick <= SOFA_TRIES; pick++) {
+    const next = layoutWith(room, openings, taken, things, pick);
+    if (!next.some((p) => roleOf(p.libraryId) === 'sofa')) break;
+    if (hasDining(next)) return next;
+  }
+  return first;
+}
+
+/** How many of the sofa's spots, best first, are tried for a dining table to fit beside it. */
+const SOFA_TRIES = 40;
+
+function layoutWith(room: Pt[], openings: FurnishOpening[], taken: Pt[][], things: FurnishThing[], sofaPick: number): FurnishPlace[] {
   const edges = edgesOf(room, openings);
   const busy = [...taken, ...doorZones(openings)];
   const placed: FurnishPlace[] = [];
@@ -299,7 +317,8 @@ export function furnishLayout(room: Pt[], openings: FurnishOpening[], taken: Pt[
         }
         continue;
       }
-      const spot = wallSpots(role, thing.width, thing.depth, edges, room, busy, sofa)[0];
+      const spots = wallSpots(role, thing.width, thing.depth, edges, room, busy, sofa);
+      const spot = role === 'sofa' && !sofa ? spots[sofaPick] : spots[0];
       if (!spot) continue;
       busy.push(spot.box);
       if (role === 'sofa' && !sofa) sofa = spot;

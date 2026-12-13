@@ -73,3 +73,25 @@ test('a side of the room with no wall is a way through: nothing stands against i
   const [sofa] = furnishLayout(room, open, [], [SOFA]);
   assert.ok(sofa.center.y > 900 + 450, `the sofa not against the open side (y ${sofa.center.y})`);
 });
+
+test('a living room open to the kitchen: the sofa steps aside so the dining table and its chairs fit (Gotlandsgatan 13 dec)', () => {
+  // 5.1 × 3.9 m; the whole top side open to the kitchen, the hall's opening on the left, two windows on the right.
+  const room = rect(0, 0, 5127, 3908);
+  const openings: FurnishOpening[] = [
+    { a: { x: 0, y: 0 }, b: { x: 5127, y: 0 }, kind: 'passage' },
+    { a: { x: 0, y: 300 }, b: { x: 0, y: 1500 }, kind: 'passage' },
+    { a: { x: 5127, y: 300 }, b: { x: 5127, y: 900 }, kind: 'window' },
+    { a: { x: 5127, y: 2000 }, b: { x: 5127, y: 3000 }, kind: 'window' },
+  ];
+  const CHAIR = { libraryId: 'furniture_chair', width: 450, depth: 500 };
+  const placed = furnishLayout(room, openings, [], [
+    SOFA,
+    { libraryId: 'furniture_coffee_table', width: 1100, depth: 600 },
+    { libraryId: 'furniture_dining_table', width: 1400, depth: 900 },
+    CHAIR, CHAIR, CHAIR, CHAIR,
+  ]);
+  const ids = placed.map((p) => p.libraryId);
+  assert.ok(ids.includes('furniture_sofa_3'), 'the sofa stands');
+  assert.ok(ids.includes('furniture_dining_table'), `the dining table stands: ${ids.join(', ')}`);
+  assert.ok(ids.filter((i) => i === 'furniture_chair').length >= 2, 'chairs round it');
+});
