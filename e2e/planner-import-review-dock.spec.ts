@@ -84,6 +84,12 @@ test('a folder: the questions stand in one panel at the left, the wall in questi
   // → goes to the next view, and its wall is the one framed now; ← back.
   await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('import-dock-pager-count')).toHaveText('2 av 2');
+  // View 2 (2 000) is no wall's width within 15 %: the dock asks which wall instead of suggesting one (609d1e39),
+  // and the person picks the hall's 1 800 wall from the list, the way a first-time user answers the question.
+  if (!(await views.getAttribute('data-wall-id'))) {
+    await views.getByTestId('elevation-sheet-candidate').filter({ hasText: '1 800' }).first().getByRole('button').click();
+  }
+  await expect(views).not.toHaveAttribute('data-wall-id', '');
   const second = await views.getAttribute('data-wall-id');
   expect(second).not.toBe(first);
   const at2 = await wallOnScreen(page, second!);

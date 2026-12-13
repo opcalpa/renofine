@@ -380,7 +380,7 @@ Kvar: Carls prov (provlistan). Byggt ca0bacfc; namnet syns bara från ca 1280 px
 
 ---
 id: two-red-3d-e2e-selection-2026-12-09
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, 3d, e2e, bugfix]
 created: 2026-12-09
@@ -417,6 +417,12 @@ lång körning, grön ensam.
 ### Läge 2026-12-13 natt (nattstädet, 8e4faf)
 Alla kända röda körda seriellt på :5002 (23 tester): 7 röda, och sex av dem var testfel mot regler som kommit efter testet. Lagade (d942a15c, + commit för paint/merge-walls): planner-3d:132 (en flytt vrider inte, L2), planner-3d-insert-opening (Shift på väggen bakom en sak lämnar markeringen, 54d420eb), planner-band-per-room (två knappar heter Planritning, testet tar väggvyns), planner-paint (färgraden på sidan man ser är redan öppen), planner-merge-walls (väggen i bitar läggs in som en import, eftersom importen inte längre lämnar bitar). Alla gröna efteråt. planner-3d:220 (gå runt i ögonhöjd) röd en gång och grön nästa: vackel. planner-view-parity-rail och planner-import-questions gröna.
 **Kvar: planner-import-review-dock:33.** Efter → i vybladet pekar den andra vyns `data-wall-id` på en vägg som `__rfEditorDebug.getShapes()` inte har (rad 89). Prövat och förkastat: att väggen städats bort efter matchningen (filtrera kandidaterna på väggar som finns ändrade inget). Nästa misstanke, inte prövad: väggen ligger på den andra planritningens plan (mappen har två planblad), och getShapes visar bara aktuell plan. Avgör: ska vyns vägg få komma från ett annat plan än det som visas?
+
+### Läge 2026-12-13 (8e4faf): done
+Misstanken om två plan var fel: vy 2 fick inget förslag alls (`data-wall-id` tomt). Bladet läses nu som badets väggar
+(badet 2 400 × 3 000 sedan planen fick rummen till väggarnas insidor), vy 2 hamnar 17 % fel, och regeln från 609d1e39
+("ingen vägg föreslås när ingen är lika bred", ASK_OFF 15 %) frågar då. Appen gör rätt, testet var gammalt. Testet väljer
+nu hallens 1 800-vägg i listan när ingen föreslås, som en användare svarar på frågan. Grönt två gånger i rad.
 
 ---
 id: one-size-per-object-2026-12-11
