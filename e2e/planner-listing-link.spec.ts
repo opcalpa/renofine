@@ -161,3 +161,19 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
     expect(objects).toEqual(facit.objects);
   }
 });
+
+test('länken i en plan som redan har rum: ritningen läggs inte in igen, bara fotona (Carl 11 dec)', async ({ page }) => {
+  test.skip(!!DIR, 'the made-up listing only');
+  await answerListing(page);
+  await openDemoPlanner(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('listing-link-input').fill('maklare.example.se/bostad/storgatan-5');
+  await page.getByTestId('listing-link-fetch').click();
+  const sheet = page.getByTestId('add-sheet');
+  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  // The drawing is shown, said to be left out, with the way to take it anyway; the button counts the photos only.
+  await expect(sheet.getByTestId('add-sheet-heap-drawing')).toContainText('Planen har redan sina rum');
+  await expect(sheet.getByTestId('add-sheet-commit')).toHaveText('Lägg in 2');
+  await sheet.getByTestId('add-sheet-drawing-anyway').click();
+  await expect(sheet.getByTestId('add-sheet-commit')).toHaveText('Lägg in 3');
+});
