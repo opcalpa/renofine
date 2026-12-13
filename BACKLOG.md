@@ -281,7 +281,7 @@ Körd i appen på testkontot Sofia (sv, hemägare), riktig read-listing och rikt
 - Vardagsrum med soffa + matbord: soffan provar nästa plats tills matbordet och stolarna ryms (16a60f01, unit).
 - **Klonen (HOME/Sofia, projekt 10502785):** 6 rum 60,5 m², 34 foton lästa, 15 möbler utställda. Delbar sida:
   https://claude.ai/artifact/2GVpdcMRrhzfC5PwZT5ut8
-- Kvar: kökets avfasade hörn ritas rakt; "Gå runt" i 3D startar inne i en vägg (kameran, sett i varje rum);
+- Kvar: kökets avfasade hörn ritas rakt; "Gå runt" i 3D startade inne i en vägg när jag satte gåläget via debug-kroken (ej provat med knappen, kan vara mitt mätfel);
   kapprummets golv lästes som heltäckningsmatta (antagande: fel); lampor/element/wc ej utritade.
 
 ### Läge 2026-12-11 sen natt (178db5, arbetshästen)
