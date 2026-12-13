@@ -151,7 +151,7 @@ Lagat 12 dec (643a2811), se Läge 2026-12-12. Kvar: Carls prov på :5002, blind 
 
 ---
 id: router-gate-red-2026-12-11
-status: todo
+status: done
 priority: P1
 tags: [renaida, eval, router]
 created: 2026-12-11
@@ -171,6 +171,9 @@ Grinden grön i en körning 12 dec kl 12.36 (router, extraktion, checklista; `ev
 
 ### Läge 2026-12-13 (nattstädet, 8e4faf)
 Två vackelfall, inte modellglidning: (1) ambiguous-same-trade: modellen delar ett osäkert val i ett förslag per arbete (röd 1 av 3); (2) unknown-garage: create_task med roomName Garage i badrummet. Båda lagade i koden (d5cdd3ed: mergeSplitPicks, dropRoomsTheUnknownNames tar också create_task) med enhetstester. Grinden efter båda: grön 3 av 3 (router-2026-12-12T23-3*). **Kvar:** deploy av agent-route (`npm run deploy:fn -- agent-route`, grinden först) väntar på Carls ja; stäng kortet efter deploy och ytterligare en grön grind.
+
+### Läge 2026-12-14: stängt
+agent-route deployad med lagningen (d5cdd3ed) efter grön grind; grinden grön även i deploykörningarna för agent-route och read-listing (5 gröna i rad efter lagningen). Pushat 08e6138e, Cloudflare grön.
 
 ---
 id: photos-change-sheets-overflow-2026-12-11
@@ -3800,7 +3803,7 @@ på arbetskortet och i Från fältet också. Ingen letar efter samma fråga på 
 
 ---
 id: router-findings-ai-doc-2026-11-05
-status: todo
+status: done
 priority: P2
 tags: [renaida, router, evals, eval-gate]
 created: 2026-11-05
@@ -3825,6 +3828,9 @@ mjuka trösklar två gånger till, två av tre avgör; hårda röda direkt. Grin
 
 ### Läge 2026-12-13 (nattstädet)
 Det som stod kvar (create_task med roomName för ett rum som inte finns, "taket på garaget") är lagat i d5cdd3ed. Kvar: deploy av agent-route, samma som router-gate-red-2026-12-11.
+
+### Läge 2026-12-14: stängt
+agent-route deployad med dropUnknownRepeatingAPurchase, dropRoomsTheUnknownNames (nu även create_task) och mergeSplitPicks; grinden grön.
 
 ---
 id: ai-lagret-forklarat-2026-11-05
