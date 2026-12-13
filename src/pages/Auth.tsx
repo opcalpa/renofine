@@ -41,6 +41,21 @@ const Auth = () => {
   useEffect(() => {
     const checkForMigration = async () => {
       const { data: { session } } = await supabase.auth.getSession();
+      const signedIn = !!session && !session.user.is_anonymous;
+      // The reset link signs you in: the new password is chosen on the profile, so go there and say so.
+      if (signedIn && searchParams.get("reset") === "true") {
+        toast({
+          title: t('auth.resetChoosePassword', 'Välj ett nytt lösenord'),
+          description: t('auth.resetChoosePasswordDesc', 'Du är inloggad. Skriv ditt nya lösenord under Ändra lösenord.'),
+        });
+        navigate("/profile#password", { replace: true });
+        return;
+      }
+      // Already signed in, with nothing from a guest visit to bring along: the sign-in form has nothing to do.
+      if (signedIn && !hasGuestProjectsToMigrate()) {
+        navigate(redirect || "/start", { replace: true });
+        return;
+      }
       if (session && hasGuestProjectsToMigrate()) {
         // Get profile ID
         const { data: profile } = await supabase

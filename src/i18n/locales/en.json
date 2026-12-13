@@ -874,7 +874,9 @@
     "linkFailedTitle": "No link sent",
     "linkFailed": "This address has no account yet. Create one under the Sign Up tab.",
     "accountReason": "What you opened is saved in an account. Sign in, or create a free account, to go on.",
-    "backToExample": "Back"
+    "backToExample": "Back",
+    "resetChoosePassword": "Choose a new password",
+    "resetChoosePasswordDesc": "You are signed in. Type your new password under Change password."
   },
   "projects": {
     "title": "My Projects",

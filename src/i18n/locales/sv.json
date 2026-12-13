@@ -874,7 +874,9 @@
     "linkFailedTitle": "Ingen länk skickad",
     "linkFailed": "Adressen har inget konto än. Skapa ett under fliken Skapa konto.",
     "accountReason": "Det du öppnade sparas i ett konto. Logga in, eller skapa ett kostnadsfritt konto, så kommer du vidare.",
-    "backToExample": "Tillbaka"
+    "backToExample": "Tillbaka",
+    "resetChoosePassword": "Välj ett nytt lösenord",
+    "resetChoosePasswordDesc": "Du är inloggad. Skriv ditt nya lösenord under Ändra lösenord."
   },
   "projects": {
     "title": "Mina projekt",

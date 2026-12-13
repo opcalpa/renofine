@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { useProfileLanguage } from "@/hooks/useProfileLanguage";
@@ -260,6 +260,14 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
   const { toast } = useToast();
 
   // Auth redirect handled by RequireAuth wrapper in App.tsx
+
+  // From the reset link (/auth?reset=true): straight to Ändra lösenord, once the page is drawn.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== "#password" || loading) return;
+    document.getElementById("password")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector<HTMLInputElement>("#password input[type='password']")?.focus({ preventScroll: true });
+  }, [hash, loading]);
 
   useEffect(() => {
     if (user) {
@@ -1420,7 +1428,7 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
         </form>
 
         {/* Change Password */}
-        <Card className="mt-6">
+        <Card className="mt-6 scroll-mt-20" id="password">
           <CardHeader>
             <CardTitle>{t('profile.changePassword')}</CardTitle>
             <CardDescription>{t('profile.changePasswordDescription')}</CardDescription>
