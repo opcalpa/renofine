@@ -430,7 +430,7 @@ status: todo
 priority: P1
 tags: [floorplanner, refactor, en-sanning, pelare-basal]
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 ## Ett mått per sak: storleken sparas en gång
 
@@ -447,6 +447,8 @@ Steg A (vakten i lagret), B (lagtest), C (spärrtest + tre läsare), D (Carls pr
 ### Läge 2026-12-11
 Kvar: Carls prov i Furusundsgatan (speglarna och köksskåpet visar samma mått i plan, väggvy och 3D), sedan done.
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Steg A–C byggda (f0c9a1f5, sizeLaws.test.ts). Kvar bara steg D, Carls prov i Furusundsgatan.
 
 ---
 id: one-truth-step0-2026-12-09
@@ -509,7 +511,7 @@ status: todo
 priority: P2
 tags: [floorplanner, feedback, pelare-basal, pelare-visuell]
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 ## Carls prov 10 dec: punkterna efter steg 3
 3d/scene/ObjectSelection3D.tsx, 3d/scene/ObjectMesh.tsx, 3d/utils/electricalForms.ts, 3d/utils/sceneObjects.ts,
@@ -549,6 +551,8 @@ hyllplanen; mäts genom att Carl gör det i sin möbel utan att fråga.
 ### Läge 2026-12-13
 Allt byggt och committat 10 dec; kvar: Carls prov på localhost:5002, sedan golden + push. Ägaren renofine-64 stängd; släppt av nattstädet 13 dec.
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Allt byggt och pushat (dd5ffaaa, 94a5a3b6, db24d2f3). Mät i 3D finns nu (3df3f3a5), så tabellraden om linjalen är inaktuell. Kvar: Carls prov, sedan done.
 
 ---
 id: one-truth-step3-2026-12-09
@@ -633,7 +637,7 @@ status: todo
 priority: P2
 tags: [floorplanner, reflektion, pelare-smart, pelare-basal]
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-13
 ---
 ## Hela bostaden på en gång: sockel, fönsterkarm, taklinjen; och formen som egenskap, inte nytt objekt
 
@@ -716,6 +720,8 @@ karm/foder till raden, hörnets grepp i 3D och på bänkskivan. Före push: Carl
 ### Läge 2026-12-08
 Byggt och committat lokalt, ej pushat. Provet delat 8 dec sent (Carls beslut): Claude går provlistan i ny session enligt .claude/NASTA-UPP.md (testkonton + demot), Carl gör sitt eget projekt (stegen i /Users/calpa/PA/l/prov-steg.md del B och E). Sedan /code-review high på origin/main..main, golden, push på Carls ord.
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Claude har provat allt byggt (provlistan bockad 8 dec), Carls eget prov syns inte. Inte byggt ur domen: golvlist i väggens klickrad, hörnets grepp i 3D, sökorden karm/foder.
 
 ---
 id: 3d-round-verdict-2026-12-08
@@ -831,7 +837,7 @@ status: todo
 priority: P1
 tags: [floorplanner, kok, import, bugfix, pelare-basal]
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-13
 ---
 ## Importerade underskåp på ben får ingen bänkskiva
 
@@ -861,6 +867,8 @@ Sockel i stället för ben: Jossis AA har "built on site skirting", så glappet 
 ### Läge 2026-12-07
 Byggt 218db5b2: importerade underskåp står på golvet, glappet är sockeln. Kvar: Carls prov på localhost:5002 (importera köket, raden får bänkskiva och diskhon urtag; gammal import får 'Ställ dem på golvet' i Se över ritningen).
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Byggt och pushat (218db5b2, tests/unit/importUnitsOnFloor.test.ts). Saknade rad på provlistan: tillagd under "Städpasset 13 dec dag". Kvar: Carls prov, sedan done.
 
 ---
 id: import-fronts-are-not-carcasses-2026-12-07
@@ -977,7 +985,7 @@ status: todo
 priority: P2
 tags: [floorplanner, 3d, pelare-basal, carl-request]
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-13
 ---
 ## I 3D visar pekaren om ett drag flyttar saken eller vrider vyn
 
@@ -1000,6 +1008,8 @@ ikon på placerade objekt, för att enbart flytta dom med musen och inte vrida p
 ### Läge 2026-12-07
 Carl provar handen i 3D
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Byggt (b796faba, e2e planner-3d-move-selected). Saknade rad på provlistan: tillagd under "Städpasset 13 dec dag". Kvar: Carls prov, sedan done.
 
 ---
 id: copy-look-between-objects-2026-12-07
@@ -1007,7 +1017,7 @@ status: todo
 priority: P2
 tags: [floorplanner, 3d, pelare-basal, pelare-visuell, carl-request]
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-13
 ---
 ## Kopiera utseende från en sak till en annan
 
@@ -1028,6 +1038,8 @@ Finns inte i dag, i någon vy.
 ### Läge 2026-12-07
 Carl provar; väggar kvar
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Sakerna byggda och provade (1b8708d8, 17c837dd, provlistan bockad). Kvar bara väggarna ("alla väggar i rummet"); vill Carl inte ha det för väggar kan kortet stängas.
 
 ---
 id: object-too-big-for-wall-2026-12-07
@@ -1035,7 +1047,7 @@ status: todo
 priority: P3
 tags: [floorplanner, 3d, pelare-smart, carl-request]
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-13
 ---
 ## En sak som är större än väggen säger det
 
@@ -1061,6 +1073,8 @@ så att objekt får plats?"
 ### Läge 2026-12-07
 Carl provar; raden vid drag väntar på placeringsregeln
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Raden i "Se över ritningen" byggd (0bd1a383, wallFitFindings.ts). Kvar: raden vid ställ ut och drag (wallFitWider används bara i granskningen).
 
 ---
 id: electrical-panel-circuits-2026-12-07
@@ -1270,7 +1284,7 @@ status: todo
 priority: P1
 tags: [floorplanner, 3d, kök, bugfix, pelare-basal]
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-13
 ---
 ## En skiva som dras mot väggen i 3D hamnar inne i skåpen i stället för på dem
 
@@ -1300,6 +1314,8 @@ som landar på en rad med bänkskiva fråga "Gör till radens bänkskiva?", elle
 ### Läge 2026-12-07
 Lagat lokalt (restOnTop efter väggsnäppet i 3D, enhetstest). Kvar: e2e med riktigt drag, planens drag i SelectTool, Carls prov (provlistan).
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Båda dragvägarna lagade: 3D 66bb5670, planen 553ce5f2 (settleMove.ts restBottom/restOnTop), alltså inte bara 3D som kortet säger. Kvar: Carls prov (tre rader), e2e med riktigt drag, och frågan "Gör till radens bänkskiva?".
 
 ---
 id: furniture-moves-as-one-2026-12-08
@@ -1638,7 +1654,7 @@ status: todo
 priority: P3
 tags: [floorplanner, 3d, pelare-basal]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 ## Vrid en hel möbel eller flera markerade fritt i 3D med samma grepp som en sak
 
@@ -1658,6 +1674,9 @@ updated: 2026-12-09
 3. Lag: vridning i 15°-steg av möbeln mot en vägg lämnar ingen del i väggen.
 Rör: `selectionOps.ts`, ny `UnitTurnGrip3D.tsx`, `useObjectTurn.ts`. Lägg inget i `ThreeDFloorPlan.tsx` (kortet
 [[split-three-d-floor-plan-2026-12-08]]).
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Hindret är borta (ThreeDFloorPlan delad, 167a0b03). Inte byggt: useObjectTurn används bara i ObjectGrips3D.tsx, inget vridgrepp för hel möbel eller flera markerade.
 
 ---
 id: wall-along-rooms-select-per-room-2026-12-09
@@ -1847,7 +1866,7 @@ status: todo
 priority: P2
 tags: [floorplanner, väggvy, 3d, architecture, pelare-visuell]
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-13
 ---
 ## Väggvyn visar väggen och det som står mot den; det som står fritt skymmer aldrig
 
@@ -1869,6 +1888,9 @@ updated: 2026-12-06
   Det som visas framför ritas aldrig fyllt över väggen.
 - **Measure:** Vägg 9 Söder i Carls kök visar skåpen hela; mellanväggens vardagsrumssida visar soffan; raden säger att bord och stolar finns; e2e-tabellen har en rad per sort.
 - **Plan B:** blir "Visa" oanvänd en månad: ta bort den och låt 3D vara vägen att se möblerna.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Kärnan byggd (c94d5cd3, freeObjects.ts: bara det som står högst 150 mm från väggen). Kvar: raden "N saker står framför väggen · Visa", tabelltestet per sort och vy, öns streckade kontur, Carls prov.
 
 ---
 id: room-type-shelf-checks-list-2026-12-06
@@ -1979,7 +2001,7 @@ status: todo
 priority: P1
 tags: [floorplanner, import, bugfix, ux-rond-2026-12-04, pelare-basal]
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-13
 ---
 ## Rättar man en vägg flyttar sig annat
 
@@ -1998,6 +2020,10 @@ Lagat i 7d736947: en borttagen vägg tar dörrar och öppningar, men skåp och m
 Triggern är borta: köksväggen på 1 040 mm var titelrutans tabell (lagat i fe850a23), och köksraden hängde på den.
 Inte återskapat: badkaret som hoppar när en vägg görs tunnare. Kodläst: `wall.setThickness` flyttar bara väggar (stretchMove ger väggkoordinater), och möbler sparar sin egen plats. Efter lagningen hängs badkaret på en 120 mm-vägg i badrummet, inte på köksväggen. Nästa steg: kontrollkörning av rond B/D på den nya importen; syns det inte där stängs den delen.
 Kvar också: notisen "8 skåp står kvar" och Ångra som ligger kvar tills nästa handling (inte byggt).
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Borttagningen lagad (7d736947, standsWithoutWall i commands.ts). Kvar: notisen "8 skåp står kvar" med Ångra, och att återskapa badkaret som hoppar.
+
 ---
 id: photos-next-room-lands-in-previous-2026-12-04
 status: done
@@ -2094,7 +2120,7 @@ status: todo
 priority: P1
 tags: [floorplanner, import, photos, blind-review, pelare-basal]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-13
 ---
 ## Blind granskning av fotona + PDF:en (2 dec): vägen hittades, men bara den andra vägen
 
@@ -2119,6 +2145,10 @@ lade fotona i RUM 2 av sig själv (fiskbensparkett, väggkulör, tak, dubbelsän
 
 **Nästa:** 1 och 2 är P1 (förstagångsvägen), bekräfta med en andra sorts provare (Carl eller Cowork) före bygge;
 3–7 småfynd. 1 rör intake (nytt projekt), inte planeraren.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Fynd 1 (släpp i Nytt projekt ger "Hittade inget att lägga in") står kvar: RenaidaProjectDialog.tsx:697–720 oförändrad sedan 2 dec. Commitsen 547dcde7/eea30bb1 är från 26 nov, före fynden, och lagar dem inte.
+
 ---
 id: library-shape-variants-2026-11-30
 status: todo
@@ -2220,7 +2250,7 @@ status: todo
 priority: P2
 tags: [floorplanner, pelare-smart, reflektion]
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-13
 ---
 ## Fler smarta genvägar: rita upp sitt drömkök eller det man bor i nu på några minuter
 
@@ -2240,6 +2270,9 @@ Rangordna mot förväntningslistan (`docs/forvantningslistan.md`) och Carls egen
 Ordning: (1) "Fyll till väggen" på ett markerat skåp (standardbredder + passbit, räknat, inte gissat), (2) handtag och
 sockel på alla fronter (samma fråga som kulören), (3) Front på flera markerade, (4) "Väggskåp ovanför raden" (antagande).
 Struket: bänkskiva över raden (finns). Parkerat: "samma som i köket", hyllhål. Measure: Carls kök tidtaget före och efter.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Punkt 1–3 byggda: 64aeb876 (Fyll till väggen), 76e4def7 (handtag och sockel), 3e53266f/17c837dd (Front på flera). Kvar: punkt 4 "Väggskåp ovanför raden" (antagande) och mätningen av Carls kök.
 
 ---
 id: draw-walls-in-3d-2026-11-30
@@ -2374,7 +2407,7 @@ status: todo
 priority: P2
 tags: [floorplanner, pelare-basal, objekt, kok]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 ## Skåpet: Front direkt under Mått, färdiga fronter som bilder, och "lådskåp" i sökningen
 
@@ -2440,6 +2473,8 @@ olika lösningar för frontluckor ... styrs enklast via Typ, Front, som egenskap
 ### Läge 2026-12-07
 F1–F4 byggda (c88e9a54, 3e53266f, 17c837dd). Kvar: Carls prov, F5 Mängder fronter/stommar, integrerad kyl/frys, sökorden 'lådskåp'.
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+F1–F4 byggda (c88e9a54, 3e53266f, 17c837dd). Kvar: F5 (Mängder räknar fronter och stommar var för sig), integrerad kyl/frys, och "lådskåp" som träff (finns bara som sökförslag i ObjectLibraryPanel.tsx).
 
 ---
 id: plan-vs-3d-2026-12-03
@@ -2447,7 +2482,7 @@ status: todo
 priority: P1
 tags: [floorplanner, pelare-basal, 3d, paritet, reflektion]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 ## Rita och redigera i 3D: det som går i planen men inte i 3D
 
@@ -2496,6 +2531,8 @@ import/kalibrera. Mät i 3D väntar som förut. Delete på rum i 3D byggs inte.
 ### Läge 2026-12-04
 Steg 10, 12 och köksdomens A1 väntar på Carls ja
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Steg 10 byggt (c88e9a54, provat). Kvar: steg 12 (canvas för väggfärgsväljaren och bygglistan) och A1 passbit (fillToWall.ts har bara glapp), båda väntar på Carls ja.
 
 ---
 id: measures-everywhere-2026-12-03
@@ -2585,7 +2622,7 @@ status: todo
 priority: P2
 tags: [floorplanner, pelare-basal, vaggar, vaggvy, 3d]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-13
 ---
 ## Väggens överkant: lutande eller rundat hörn, formad i väggvyn
 
@@ -2642,6 +2679,9 @@ en vägg; fri start byter till Ritning som i dag.
 
 **Skiss 3 dec (steg 0):** artboard "3 dec · Halvvägg i 3D" på Renofine-canvasen
 (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-VaggI3D). Väntar på Carls dom innan steg 1 byggs.
+
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+Lutning, rundade hörn, greppen i 3D, Mängder och Väggdetaljer byggda (3169d7af, 47211341). Kvar enligt dom 3 dec § 1: greppen i väggvyn (elevation/ElevationWallTop.tsx ritar bara formen). Kortet är i praktiken bara det.
 
 ---
 id: custom-object-manual-2026-12-01
@@ -28485,7 +28525,7 @@ status: todo
 priority: P2
 tags: [floorplanner, pelare-basal, pelare-visuell, 3d, reflektion]
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-13
 ---
 ## Blind granskning 4 dec: hallen i 3D (halvvägg, dörr, innerfönster), fyra fynd
 
@@ -28544,3 +28584,5 @@ inte vad som är markerat. **Plan B** per punkt nedan.
 ### Läge 2026-12-06
 F7-raden i Se över ritningen efter renofine-97; punkt 4 e2e
 
+### Läge 2026-12-13 (8e4faf, kortgenomgång)
+F6 och F8 byggda (db752122). Kvar: F7 (raden "Dörren är högre än väggen", FindingKind i planReview.ts saknar sorten), raden i draget och e2e för punkt 4.
