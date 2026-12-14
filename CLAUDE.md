@@ -88,7 +88,7 @@ Grunden
   telefonen; ett tryck på ett förslag är att granska.
 - **Nya flöden är en iPhone-installation.** Varje nytt flöde genom ui-proffs och copywriter innan det ritas: en sak
   per steg, svaret är ett tryck (förvalt Ta med, bredvid Hoppa över och Ändra), det säkra i klump, det osäkra ett i taget.
-- **Vyerna visar samma bostad.°** Plan, väggvy, 3D och Gå runt är fyra vinklar på en tolkad bostad och hämtar utseendet
+- **Vyerna visar samma bostad.** Plan, väggvy, 3D och Gå runt är fyra vinklar på en tolkad bostad och hämtar utseendet
   (kulör, material, foder, lager) ur samma beskrivning; en vy får visa mindre detalj, aldrig en annan sanning. I 3D är
   fyllnadsljuset neutralt, ytmaterial ritas, och målet är "känns igen, inte fotograferad".
 - **Provat betyder att någon annan hittade det.°** Förväntningar står i `docs/forvantningslistan.md` (två av tre

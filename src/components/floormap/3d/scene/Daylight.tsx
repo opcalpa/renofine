@@ -1,15 +1,16 @@
 /**
  * Daylight: a low afternoon sun from the south-west (the plan's top is north,
- * as the wall view labels it), so light falls in through the windows and the
- * walls and ceilings cast soft shadows into the rooms. A pale sky and a light
- * bounce from the floor fill the rest, so a ceiling in shadow still reads as
- * white — enough to read a room, not a render.
+ * as the wall view labels it) with its shadows, an even grey fill, and a soft
+ * neutral key that tells the walls of a corner apart by lightness. Only the sun
+ * has a colour, so a painted wall shows its own colour (values and why in
+ * utils/lighting.ts, dom 14 dec § 3).
  *
  * The shadow camera is fitted to the plan, so a whole flat stays sharp
  * without wasting the shadow map on empty ground.
  */
 import { useMemo } from 'react';
 import * as THREE from 'three';
+import { AMBIENT, HEMI, KEY, KEY_DIR, SUN, SUN_DIR as SUN_TOWARDS } from '../utils/lighting';
 
 interface Bounds {
   minX: number;
@@ -18,8 +19,7 @@ interface Bounds {
   maxZ: number;
 }
 
-/** Towards the sun: south (+z) and a little west (−x), about 35° up. */
-const SUN_DIR = new THREE.Vector3(-0.35, 0.62, 0.7).normalize();
+const SUN_DIR = new THREE.Vector3(...SUN_TOWARDS);
 
 export function Daylight({ bounds }: { bounds: Bounds | null }) {
   const { position, target, half, far } = useMemo(() => {
@@ -44,8 +44,8 @@ export function Daylight({ bounds }: { bounds: Bounds | null }) {
       <directionalLight
         position={position}
         target={target}
-        color="#fff3e0"
-        intensity={1.6}
+        color={SUN.color}
+        intensity={SUN.intensity}
         castShadow
         shadow-mapSize={[4096, 4096]}
         shadow-bias={-0.0004}
@@ -57,8 +57,9 @@ export function Daylight({ bounds }: { bounds: Bounds | null }) {
         shadow-camera-top={half}
         shadow-camera-bottom={-half}
       />
-      <hemisphereLight color="#f3f6fc" groundColor="#ede7dd" intensity={0.95} />
-      <ambientLight intensity={0.28} />
+      <directionalLight position={KEY_DIR.map((v) => v * 10000) as [number, number, number]} color={KEY.color} intensity={KEY.intensity} />
+      <hemisphereLight color={HEMI.sky} groundColor={HEMI.ground} intensity={HEMI.intensity} />
+      <ambientLight color={AMBIENT.color} intensity={AMBIENT.intensity} />
     </>
   );
 }

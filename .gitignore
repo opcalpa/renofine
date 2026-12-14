@@ -48,3 +48,4 @@ evals/lab/
 
 # Room-photo eval answers describe a private home (evals/run-room-photos.mjs): kept local, like the photos.
 evals/results/room-photos-*.json
+evals/out/

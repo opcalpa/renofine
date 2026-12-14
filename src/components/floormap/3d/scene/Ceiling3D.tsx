@@ -58,9 +58,6 @@ function CeilingPlate({ room, heightMM, look, onOpen }: { room: FloorMapShape; h
       <meshStandardMaterial
         key={look}
         color={color}
-        // Under a ceiling only the room's bounce light reaches it: a little of its own colour keeps the chosen tone readable.
-        emissive={color}
-        emissiveIntensity={up ? 0 : 0.5}
         roughness={0.95}
         side={THREE.FrontSide}
         shadowSide={THREE.DoubleSide}
@@ -97,7 +94,7 @@ function CeilingLineStrips({ room, heightMM, lineMM }: { room: FloorMapShape; he
       {strips.map((s, i) => (
         <mesh key={i} position={[s.x, heightMM - lineMM / 2, s.z]} rotation={[0, s.turn, 0]} raycast={noRaycast}>
           <planeGeometry args={[s.len, lineMM]} />
-          <meshStandardMaterial color={color} roughness={0.95} emissive={color} emissiveIntensity={0.15} />
+          <meshStandardMaterial color={color} roughness={0.95} />
         </mesh>
       ))}
     </>

@@ -2,7 +2,7 @@
 
 Kort: `3d-feels-like-the-photos-2026-12-14` (paraplyet) med delkorten `3d-light-whites-read-beige`,
 `import-beam-split-at-tee` § 4, `walk-mode-under-3d`, `photos-correct-the-plan`, `photos-loose-furniture-by-source`.
-Omdömesmodellen, ingen produktkod skriven. Väntar på Carls ja.
+Omdömesmodellen, ingen produktkod skriven. Carls ja 14 dec kväll ("jag godkänner allt").
 
 - **Action:** en regel ("Vyerna visar samma bostad") och åtta steg i ordning: ljuset, väggvyn bär utseendet, väggvyn
   visar hela sidan, Gå runt som fjärde vinkel, ritade ytmaterial, foder ur fotona, möbler efter källa.

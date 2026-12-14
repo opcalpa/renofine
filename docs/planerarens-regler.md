@@ -116,7 +116,7 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   uppifrån (vägg, rum) göms aldrig utan byter själv till Ritning, där man tittade, med en rad som säger det och
   vägen tillbaka. Dubbelklick betyder
   Detaljer i alla vyer. Underlag: `docs/beslut-fable-2026-11-30-paritet-och-verifiering.md` § 4–5.
-- **Vyerna visar samma bostad (omdömesmodellen 2026-12-14, väntar på Carls ja).** Importen och fotona ger en tolkad
+- **Vyerna visar samma bostad (omdömesmodellen 2026-12-14, Carls ja samma kväll).** Importen och fotona ger en tolkad
   bostad. Planen ser den uppifrån, väggvyn från en rumssida, 3D utifrån och Gå runt inifrån. Det en vy vet om en yta
   eller en sak (kulör, material, mönster, foder, list, form, om lagret är tänt) hämtar den ur samma beskrivning som de
   andra. En vy får visa mindre detalj, aldrig en annan sanning, och ingen vy har egna förval för utseende (väggvyns

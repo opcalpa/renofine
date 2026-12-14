@@ -75,8 +75,8 @@ export function Skirting3D({ planId }: { planId: string | null }) {
             }}
           >
             <boxGeometry args={[b.length, b.height, b.thickness]} />
-            {/* No ink edges: on a 70 mm board they read as one dark line; a little of its own colour keeps it white in the wall's shade. */}
-            <meshStandardMaterial color={r.color} emissive={r.color} emissiveIntensity={0.35} roughness={0.6} />
+            {/* No ink edges: on a 70 mm board they read as one dark line. */}
+            <meshStandardMaterial color={r.color} roughness={0.6} />
           </mesh>
         ))
       )}

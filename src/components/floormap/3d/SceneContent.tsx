@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
+import { Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { openDetailsFor } from '../details/openDetails';
@@ -17,6 +17,7 @@ import type { FloorMapShape } from '../types';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { Daylight } from './scene/Daylight';
+import { NeutralReflections } from './scene/NeutralReflections';
 import { Ceiling3D } from './scene/Ceiling3D';
 import { Skirting3D } from './scene/Skirting3D';
 import { EndPanelMeshes } from './scene/EndPanelMesh';
@@ -219,8 +220,8 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
       <Ceiling3D rooms={rooms} look={mode === 'walk' ? 'shown' : showCeiling ? 'fromAbove' : 'hidden'} fallbackHeightMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM} />
       <Skirting3D planId={planId} />
 
-      {/* Environment for reflections */}
-      <Environment preset="apartment" environmentIntensity={0.5} />
+      {/* Reflections from a neutral room; it lights nothing warm (dom 14 dec § 3) */}
+      <NeutralReflections />
 
       {/* Grid helper */}
       <Grid

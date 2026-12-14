@@ -10,6 +10,8 @@ import { IsolationBar } from './IsolationBar';
 import { useScene3DKeys } from './hooks/useScene3DKeys';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
+import { TONE_MAPPING } from './utils/lighting';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
@@ -150,6 +152,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
           antialias: true,
           preserveDrawingBuffer: true,
           powerPreference: 'high-performance',
+          // The light is set so a wall shows its own colour; a curve would bend it (utils/lighting.ts).
+          toneMapping: TONE_MAPPING.curve === 'neutral' ? THREE.NeutralToneMapping : THREE.NoToneMapping,
         }}
         onPointerMissed={() => {
           // A click on the sky deselects; the click ending a drag or a placement does not.
