@@ -202,6 +202,43 @@ Två vackelfall, inte modellglidning: (1) ambiguous-same-trade: modellen delar e
 agent-route deployad med lagningen (d5cdd3ed) efter grön grind; grinden grön även i deploykörningarna för agent-route och read-listing (5 gröna i rad efter lagningen). Pushat 08e6138e, Cloudflare grön.
 
 ---
+id: photos-loose-furniture-by-source-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, photos, import, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Lösa möbler med eller inte: källan väljer förvalet, flytten drar gränsen
+Rör: src/components/floormap/photos/photoProposal.ts, RoomPhotosFlow.tsx, furnishRoom.ts, objectLibrary (klass per sort)
+Beslut Carl 14 dec (på omdömesmodellen): gränsen går vid vems sakerna är, inte vid löst eller fast. En levande tvilling
+(egna foton) vill ha allt, ned till lösa föremål. Den som klistrar in en mäklarlänk vill ha det man köper; möblerna är
+säljarens eller stylistens och försvinner vid tillträdet. Testet är "följer det med vid en flytt?" (samma gräns som
+byggnadstillbehör och lösöre vid en bostadsaffär; slå upp jordabalken 2 kap. innan det står i appen).
+
+| Klass | Exempel | Tvilling (egna foton) | Mäklarlänk |
+|---|---|---|---|
+| Hemmet | kök, vitvaror, sanitet, element, fast belysning, inbyggda garderober | med | med |
+| Möbler | soffa, säng, bord, fristående garderob | med | förvalt av, ett tryck slår på |
+| Småsaker | konst, växter, bordslampor, mattor | med när biblioteket har dem | aldrig |
+
+- En rad sist i importen, ett tryck, förval efter källa: egna foton "Ta med möblerna"; annons "Hoppa över" med raden
+  "Visa annonsens möbler, för att se skalan". Förval, aldrig lås (Gotlandsgatan är en annons som ska bli en tvilling).
+- Garderoben avgörs av ritningen: står den på planen (G) är den fast; syns den bara på foton är den en möbel. Ingen ny
+  fråga till modellen.
+- Klassen kommer ur sorten i biblioteket (i dag `isMovable` = id-prefix, där `furniture_wardrobe` felaktigt är lös).
+- Valet går att ångra utan ny läsning: möblerna sparas alltid i rummets lista, valet styr bara om de ställs ut; ett
+  lager "Möbler från fotona" visar eller döljer dem efteråt.
+- Nytt steg i flödet: genom ui-proffs och copywriter innan det ritas; förslag på Renofine-canvasen före bygge.
+
+**Action:** raden med förval efter källa + klass per sort + lagret.
+**Goal:** den som klistrar in en annons får tomma rum att planera i, den som bygger en tvilling får sitt hem, utan att
+någon städar bort eller letar fram möbler för hand.
+**Evidence:** min bedömning ur Carls två fall (tvilling, mäklarlänk); ingen användare har sagt det än.
+**Measure:** hur ofta förvalet ändras per källa (PostHog-händelse vid raden); ändras det ofta är förvalet fel.
+**Plan B:** ändrar få förvalet: ta bort raden, behåll lagret.
+
+---
 id: photos-fixtures-to-desktop-2026-12-14
 status: done
 priority: P2
