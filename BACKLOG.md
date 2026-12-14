@@ -354,7 +354,7 @@ tags: [floorplanner, 3d, reflektion, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
 ---
-## Drömmen: vandra runt i fotografiernas bostad
+## Drömmen: vyerna visar den tolkade bostaden (3D, väggvy, Gå runt), som fotona
 Carl 14 dec: jämför inte kulörer var för sig, jämför känslan av att titta på fotona med känslan i vår 3D. Drömversionen
 är att 3D och Gå runt känns som att vandra i bostaden på fotografierna. 3D-läget behöver förstärkas mycket grafiskt:
 möblernas färger, subtila ytmaterial (trägolvets ådring, kakel, textil), ljus. Tas på omdömesmodellen som en plan med
@@ -362,6 +362,36 @@ steg; grundstenar som redan finns som kort: 3d-light-whites-read-beige (ljuset),
 text, byggd), photos-correct-the-plan (form, foder). Förlaga för jämförelsen: Gotlandsgatans foto 08, 10, 11, 13 mot
 samma vinklar i Gå runt (skärmbilder i den delbara sidan https://claude.ai/artifact/2GVpdcMRrhzfC5PwZT5ut8).
 Husregeln "ingen fotoreal" (beslut 10-13) ska prövas mot drömmen, inte strykas tyst.
+
+### Samlad logik 2026-12-14 (Carl: "spara alla tankar så att de bakas ihop i en ny total logik")
+Det här kortet är paraplyet. Omdömespasset skriver EN dom (docs/beslut-fable-…-vyerna-visar-bostaden.md) som tar alla
+trådar nedan som en helhet och ger steg i ordning; delkorten byggs efter domen, inte var för sig.
+
+**Grundtanken (min formulering, att pröva):** importen och fotona ger EN tolkad bostad (väggar, rum, ytor, kulörer,
+foder, saker, möbler). Varje vy är en vinkel på samma tolkning ("Vyn är en vinkel, inte ett verktyg"): planen
+uppifrån, väggvyn från en rumssida, 3D och Gå runt inifrån. En vy får aldrig visa mindre av tolkningen än en annan.
+
+**Trådarna (Carls ord först):**
+1. Känslan, Carl 14 dec: "3D-läget och likaså wall view [ska] kännas mer likt tolkat/importerat objekt inkl foton";
+   tidigare samma dag: "jämför inte kulörer var för sig, jämför känslan av att titta på fotona med känslan i vår 3D".
+   Väggvyn i dag: vit rektangel med linjer; den ska bära samma kulörer, golv, kakel, foder och saker som 3D.
+2. Hela sidan, Carl 14 dec: "se hela långa väggvyer från ett rum, även fast väggen delas av olika öppningar, samt
+   andra in/ut-buktningar … [snutten] ibland önskvärd om man vill detaljarbeta/planera, men annars vill man förstå
+   genom större bredd och helhet från en sidas perspektiv, oavsett hur väggen man tittar på bryts." = § 4 i
+   import-beam-split-at-tee, regeln "En rumssida är en vägg" (°), canvas VaggSida (v43). Min bedömning: ja, startläget
+   är rummets hela sida plant projicerad (språng som linjer/toner, öppningar och passager som hål), snutten en inzoomning.
+3. Ljuset: 3d-light-whites-read-beige (vitt blir beige; mät pixel mot kulör innan något ändras).
+4. Gå runt som eget val under 3D: walk-mode-under-3d (form öppen, husregeln mot hover-menyer).
+5. Det fotona ser som planen inte kan: photos-correct-the-plan (runt bord byggt 14 dec; foder i trä och skrubb med
+   dörr kräver promptändring, stöket på tröskeln 0,75).
+6. Vilka möbler som syns: photos-loose-furniture-by-source (canvas MoblerKalla, väntar på Carls ja): annonsens möbler
+   i listan, egna foton utställda, lagret "Möbler från fotona".
+7. Husregeln "ingen fotoreal" (beslut 10-13) prövas mot drömmen, stryks inte tyst: troligen "skandinavisk ritning med
+   fotonas material" snarare än fotorealism (min bedömning, att avgöra).
+
+**Underlag att ta fram före domen (arbetshästen):** (a) hur `wallPages` delar Gotlandsgatans rum i dag, sidor per rum
+mot sidor en människa ser, med skärmbilder; (b) pixel mot kulör i 3D för vit, #E3DFD5, grå, grågrön; (c) samma
+vinklar som foto 08, 10, 11, 13 i Gå runt och i väggvyn, bredvid fotona.
 
 ---
 id: photos-loose-furniture-by-source-2026-12-14
@@ -3626,6 +3656,19 @@ Ej påbörjad i renofine-61 efter paxningen 28 nov; kortets frågor står kvar s
 
 ### Läge 2026-11-30
 30 nov: inget nytt byggt. § 1 och § 3 klara sedan 27 nov; § 4 (väggvyn visar hela sidan) väntar på Carls ja på canvasens VaggSida (v43).
+
+### Läge 2026-12-14: Carl ber om § 4 med egna ord (tas på omdömesmodellen)
+Carl 14 dec: "Wall view ska dessutom vara smart så att jag kan se hela långa väggvyer från ett rum, även fast väggen
+delas av olika öppningar, samt andra in/ut-buktningar som annars gör att jag bara kan kolla på enskild liten väggsnutt,
+vilket ibland kan vara önskvärt om man vill detaljarbeta/planera, men annars vill man förstå genom större bredd och
+helhet från en sidas perspektiv, oavsett hur väggen man tittar på bryts. Eller?" Det är § 4 och regeln "En rumssida är
+en vägg" (°): startläget är rummets hela sida plant projicerad (språng och nischer som linjer och toner, öppningar som
+hål, sedan 14 dec även passager), och väggsnutten är en inzoomning man väljer för detaljarbete. Min bedömning: ja, så
+ritar arkitekter en invändig vy. Att avgöra på omdömesmodellen: hur djupet visas (ton, linje, måttkedja per plan), hur
+man går in till snutten och tillbaka, vad måttkedjan summerar, och om canvasens VaggSida (v43) håller eller ritas om.
+Underlag att ta fram först: hur `wallPages` delar Gotlandsgatans rum i dag (antal sidor per rum mot antal sidor en
+människa ser), med skärmbilder.
+Samlas i paraplykortet 3d-feels-like-the-photos (Samlad logik 14 dec), tas i samma dom.
 
 
 ---
