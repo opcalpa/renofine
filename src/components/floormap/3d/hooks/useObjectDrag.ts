@@ -106,7 +106,7 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
 }
 
 /** One step of a hung object's drag: along its wall, between the corner faces. */
-function moveAlongWall(shape: FloorMapShape, rel: WallRel, wall: FloorMapShape, start: number, free: boolean): void {
+function moveAlongWall(shape: FloorMapShape, rel: WallRel, wall: FloorMapShape, start: number, free: boolean, moving: ReadonlySet<string> = new Set<string>()): void {
   const store = useFloorMapStore.getState();
   const seen = sceneShapes(store.shapes);
   const f = wallFrame(wall)!;
@@ -114,7 +114,7 @@ function moveAlongWall(shape: FloorMapShape, rel: WallRel, wall: FloorMapShape, 
   const insets = wallEndInsetsMM(wall, walls);
   const hi = Math.max(insets.start, f.length / worldPerMm() - insets.end - rel.width);
   const clamped = { ...rel, distanceFromWallStart: Math.max(insets.start, Math.min(hi, start)) };
-  const next = { ...clamped, distanceFromWallStart: slideAlongWall(shape, clamped, seen, free).start };
+  const next = { ...clamped, distanceFromWallStart: slideAlongWall(shape, clamped, seen, free, moving).start };
   const placed = worldFromWallRelative(next, wall);
   if (placed) execute('object.moveTo', { id: shape.id, center: placed.center, rotation: placed.rotation, wallRelative: next });
 }
@@ -256,7 +256,7 @@ export function useObjectDrag(readOnly: boolean) {
           attached = moveStanding(current, target, true, free, false, [], hand, true);
         } else if (hung && wallF) {
           const alongMm = ((p.x * ppm - wallF.x1) * wallF.ux + (p.z * ppm - wallF.y1) * wallF.uy) / ppm;
-          moveAlongWall(current, current.wallRelative ?? hung.rel, hung.wall, alongMm + alongOffset, free);
+          moveAlongWall(current, current.wallRelative ?? hung.rel, hung.wall, alongMm + alongOffset, free, new Set([...group.map((g) => g.id), ...unitIds]));
         } else {
           const target = { x: p.x * ppm + offset.x, y: p.z * ppm + offset.y };
           // The way the hand went since the last step: the snap pulls toward that, never back.

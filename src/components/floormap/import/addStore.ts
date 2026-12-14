@@ -73,7 +73,8 @@ export const useAddStore = create<AddState>((set, get) => ({
       useRenaidaStore.getState().setPendingShareFiles(receipts);
       useRenaidaStore.getState().setPanelOpen(true);
     }
-    const hasRooms = useFloorMapStore.getState().shapes.some((s) => s.type === 'room');
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const hasRooms = shapes.some((s) => s.type === 'room' && !s.metadata?.detached && (!currentPlanId || !s.planId || s.planId === currentPlanId));
     if (photos.length && drawings.length && !hasRooms && !room) {
       set({ laterPhotos: photos, laterPhotosFor: projectOfPath(window.location.pathname) });
       handDrawings(drawings, at);

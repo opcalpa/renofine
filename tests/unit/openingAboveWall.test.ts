@@ -54,3 +54,12 @@ test('a wall with a shaped top is not offered one flat height', () => {
   const [f] = asked([wall(1100, { wallTop: { startMM: 1100, endMM: 1300 } } as Partial<FloorMapShape>), door()]);
   assert.deepEqual(f.choices!.map((c) => c.text.fallback), ['Gör till öppning', 'Ta bort dörren']);
 });
+
+test('Gör till öppning makes a passage to the ceiling as a relation: it follows the wall when the wall is raised (code review 14 dec)', () => {
+  const shapes = [wall(1100), door()];
+  const [f] = asked(shapes);
+  const passage = answer(shapes, f, 0).find((s) => s.id === 'd')!;
+  assert.equal(passage.openingKind, 'passage');
+  assert.equal(passage.metadata?.toCeiling, true);
+  assert.equal(passage.metadata?.heightMM, 1100);
+});

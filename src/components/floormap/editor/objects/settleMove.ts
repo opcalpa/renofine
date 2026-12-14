@@ -239,10 +239,11 @@ function unitAt(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], sk
  * A hung thing slid along its own wall (3D, looked at nearly level): the neighbour snap, then rule 3, so the first unit
  * on the way stops it at its end as the level drag does (kort hung-along-wall-stops). The stop's id names what it hit.
  */
-export function slideAlongWall(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], free: boolean): { start: number; stopId: string | null } {
+export function slideAlongWall(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[], free: boolean, skip: ReadonlySet<string> = new Set<string>()): { start: number; stopId: string | null } {
   if (free) return { start: next.distanceFromWallStart, stopId: null };
   const snapped = { ...next, distanceFromWallStart: snapAlongWall(shape.id, next, shapes, EDGE_SNAP_MM) };
-  const stop = alongWallStop(shape, snapped, shapes, new Set<string>());
+  // What moves with it (a row of wall cabinets dragged as one) is never what stops it (code review 14 dec).
+  const stop = alongWallStop(shape, snapped, shapes, skip);
   return stop ? { start: stop.start, stopId: stop.id } : { start: snapped.distanceFromWallStart, stopId: null };
 }
 

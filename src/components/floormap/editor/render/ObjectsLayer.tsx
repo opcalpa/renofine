@@ -7,7 +7,8 @@
  */
 
 import { flatOnWall } from '../objects/objectSnap';
-import { liesOnFloor } from '../objects/objectModel';
+import { liesOnFloor, objectBounds } from '../objects/objectModel';
+import { isSizedObject } from '../objects/objectSize';
 import React from 'react';
 import { Group, Path, Rect, Circle, Text, Line, Shape } from 'react-konva';
 import { FloorMapShape } from '../../types';
@@ -213,6 +214,24 @@ const FADED_OPACITY = 0.3;
 type LightAs = 'fitting' | 'symbol' | 'both';
 const isLight = (shape: FloorMapShape) => getObjectDef(shape)?.grammar?.kind === 'light';
 
+/** Each furniture built from boards (every part a sized custom board, a named leader): its name and whole extent. */
+function furnitureNames(objects: FloorMapShape[]): Map<string, { id: string; name: string; cx: number; cy: number; w: number }> {
+  const byGroup = new Map<string, FloorMapShape[]>();
+  for (const s of objects) if (s.groupId) byGroup.set(s.groupId, [...(byGroup.get(s.groupId) ?? []), s]);
+  const out = new Map<string, { id: string; name: string; cx: number; cy: number; w: number }>();
+  for (const [id, parts] of byGroup) {
+    const leader = parts.find((p) => p.isGroupLeader);
+    const name = leader?.name?.trim();
+    if (!name || !parts.every((p) => getObjectDef(p)?.category === 'custom' && isSizedObject(p))) continue;
+    const boxes = parts.map(objectBounds).filter((b): b is NonNullable<typeof b> => !!b);
+    if (!boxes.length) continue;
+    const minX = Math.min(...boxes.map((b) => b.minX)), maxX = Math.max(...boxes.map((b) => b.maxX));
+    const minY = Math.min(...boxes.map((b) => b.minY)), maxY = Math.max(...boxes.map((b) => b.maxY));
+    out.set(id, { id, name, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, w: maxX - minX });
+  }
+  return out;
+}
+
 const ObjectShape: React.FC<{
   shape: FloorMapShape;
   isSelected: boolean;
@@ -247,7 +266,9 @@ const ObjectShape: React.FC<{
   circuitStrong?: boolean;
   /** An open fireplace's back on a wall: the wall's thickness, so its firebox is drawn on into it (fireplaceRecess). */
   wallBehindMM?: number;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel, circuitTag, circuitStrong, wallBehindMM }) => {
+  /** A part of a furniture built from boards: the furniture's name is written once over the whole (FurnitureNames). */
+  inFurniture?: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel, circuitTag, circuitStrong, wallBehindMM, inFurniture }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -373,10 +394,7 @@ const ObjectShape: React.FC<{
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
           point is seeing how YOUR measurements fit the room. A fixture read
           from a drawing is not the user's idea and stays unlabelled. */}
-      {def.category === 'custom' && def.id !== 'imported_fixture' && (!shape.groupId || (shape.isGroupLeader && !!shape.name?.trim())) && (() => {
-        // A piece of furniture built from boards is one thing: its name once, on the leader, without one board's size
-        // (own-furniture-name-in-plan: the bed cabinet read "Skiva 800×600×19 mm" in the plan, "Sängskåp" in 3D).
-        const furniture = !!shape.groupId;
+      {def.category === 'custom' && def.id !== 'imported_fixture' && !inFurniture && (() => {
         const dims = objectDimensionsMM(shape);
         const height = objectHeightMM(shape);
         const size = dims
@@ -394,7 +412,7 @@ const ObjectShape: React.FC<{
             offsetY={font * 0.6}
             width={w}
             align="center"
-            text={furniture ? shape.name!.trim() : `${shape.name || def.name}\n${size}`}
+            text={`${shape.name || def.name}\n${size}`}
             fontSize={font}
             lineHeight={1.2}
             fill={color && isDark(color) ? '#ffffff' : '#4b5563'}
@@ -689,6 +707,10 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
     }),
     mmToWorld(30),
   );
+  // A piece of furniture built from boards is one thing: its name once over the whole, without one board's size
+  // (own-furniture-name-in-plan: the bed cabinet read "Skiva 800×600×19 mm" in the plan, "Sängskåp" in 3D). A group
+  // of anything else (Gör markeringen till ett eget objekt) keeps each part's name and size.
+  const furniture = furnitureNames(objects);
   const drawObject = (shape: FloorMapShape) => (
     <ObjectShape
       key={shape.id}
@@ -710,6 +732,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       circuitTag={circuitTags.get(shape.id)?.nr}
       circuitStrong={circuitTags.get(shape.id)?.strong}
       wallBehindMM={isFireplace(shape) ? fireplaceRecess(shape, shapes, worldPerMm())?.wallBehindMM : undefined}
+      inFurniture={!!shape.groupId && furniture.has(shape.groupId)}
     />
   );
 
@@ -733,6 +756,23 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   return (
     <>
       {drawn}
+      {[...furniture.values()].map((f) => (
+        <Text
+          key={`furniture-name:${f.id}`}
+          x={f.cx}
+          y={f.cy}
+          offsetX={f.w / 2}
+          offsetY={(11 / zoom) * 0.6}
+          width={f.w}
+          align="center"
+          text={f.name}
+          fontSize={11 / zoom}
+          fill="#4b5563"
+          listening={false}
+          perfectDrawEnabled={false}
+          name={`furniture-name:${f.id}`}
+        />
+      ))}
       <ObjectCornerGrips shapes={objects} selectedIds={selectedIds} zoom={zoom} />
       <SwitchLinksLayer links={shownLinks} shapes={objects} zoom={zoom} />
 

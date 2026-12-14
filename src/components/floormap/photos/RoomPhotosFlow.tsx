@@ -341,7 +341,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   // The end of a home's photos opens on the home, not on a drawing (beslut 11 dec § 6 punkt 1): 3D framed on the
   // largest room, where the furniture the photos saw now stands.
   const lookIn3D = (finish: () => void) => {
-    const rooms = useFloorMapStore.getState().shapes.filter((s) => s.type === 'room');
+    // The plan on show, not another floor's attic: 3D frames a room it is looking at.
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const rooms = shapes.filter((s) => s.type === 'room' && !s.hidden && !s.metadata?.detached && (!currentPlanId || !s.planId || s.planId === currentPlanId));
     const area = (r: FloorMapShape) => polygonAreaM2((r.coordinates as { points?: { x: number; y: number }[] }).points ?? []);
     const largest = rooms.reduce<FloorMapShape | null>((a, r) => (!a || area(r) > area(a) ? r : a), null);
     finish();

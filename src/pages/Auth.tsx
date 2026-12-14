@@ -16,6 +16,7 @@ import { hasGuestProjectsToMigrate, migrateGuestProjects } from "@/services/gues
 import { useGuestMode } from "@/hooks/useGuestMode";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { sendSignInLink } from "@/services/pendingDrawing";
+import { armAutoEntry } from "@/lib/autoEntry";
 
 const Auth = () => {
   const { t, i18n } = useTranslation();
@@ -35,6 +36,11 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const redirect = searchParams.get("redirect");
+  // Signing in is opening the app: with no redirect, Start goes on into the last project as a fresh load does.
+  const enterApp = (opts?: { replace?: boolean }) => {
+    if (!redirect) armAutoEntry();
+    navigate(redirect || "/start", opts);
+  };
   const { exitGuestMode } = useGuestMode();
 
   // Check for migration after successful OAuth callback
@@ -53,7 +59,7 @@ const Auth = () => {
       }
       // Already signed in, with nothing from a guest visit to bring along: the sign-in form has nothing to do.
       if (signedIn && !hasGuestProjectsToMigrate()) {
-        navigate(redirect || "/start", { replace: true });
+        enterApp({ replace: true });
         return;
       }
       if (session && hasGuestProjectsToMigrate()) {
@@ -163,11 +169,11 @@ const Auth = () => {
           }
           // Migration didn't run — keep guest data; the /start safety net
           // will offer migration there instead.
-          navigate(redirect || "/start");
+          enterApp();
           return;
         }
         exitGuestMode();
-        navigate(redirect || "/start");
+        enterApp();
       }
     } catch (error: unknown) {
       toast({
@@ -223,7 +229,7 @@ const Auth = () => {
       // No migration needed, proceed to redirect
       exitGuestMode();
       setTimeout(() => {
-        navigate(redirect || "/start");
+        enterApp();
       }, 100);
     } catch (error: unknown) {
       toast({
@@ -599,7 +605,7 @@ const Auth = () => {
           profileId={profileIdForMigration}
           onComplete={() => {
             exitGuestMode();
-            navigate(redirect || "/start");
+            enterApp();
           }}
         />
       )}

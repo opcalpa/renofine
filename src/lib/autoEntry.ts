@@ -4,7 +4,7 @@
  * falling back to newest. The start page stays reachable: only the initial
  * load redirects, explicit in-app navigation to Start stays put.
  */
-const initialPath = typeof window !== "undefined" ? window.location.pathname : "";
+let initialPath = typeof window !== "undefined" ? window.location.pathname : "";
 let consumed = false;
 
 const LAST_PROJECT_KEY = "rf-last-project";
@@ -18,6 +18,15 @@ export function consumeAutoEntry(): boolean {
   if (consumed) return false;
   consumed = true;
   return initialPath === "/" || initialPath === "/start" || initialPath === "/projects";
+}
+
+/**
+ * A sign-in that goes on to Start is a fresh entry too: the app was loaded on /auth, so the path read at boot
+ * would never be Start (main.tsx imports this module first, so it no longer waits for the Projects chunk).
+ */
+export function armAutoEntry(): void {
+  initialPath = "/start";
+  consumed = false;
 }
 
 export function rememberLastProject(projectId: string): void {

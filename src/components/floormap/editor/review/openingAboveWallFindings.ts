@@ -37,7 +37,8 @@ export function openingAboveWallFindings(shapes: FloorMapShape[], planId: string
         {
           text: { key: 'planReview.openingAboveWallPassage', fallback: 'Gör till öppning' },
           done: { key: 'planReview.openingAboveWallPassageDone', fallback: 'Dörren är en öppning nu, hela vägen upp' },
-          fix: { label: 'Gör till öppning', changes: [{ id: o.id, updates: { openingKind: 'passage' } }] },
+          // "Hela vägen upp" as a relation, not a number (CLAUDE.md): the passage follows the wall's top if it is raised later.
+          fix: { label: 'Gör till öppning', changes: [{ id: o.id, updates: { openingKind: 'passage', metadata: { ...o.metadata, heightMM: wallTop, toCeiling: true } } }] },
         },
         {
           text: { key: 'planReview.openingAboveWallRemove', fallback: 'Ta bort dörren' },

@@ -274,6 +274,8 @@ test('slid along its wall looked at nearly level (3D), a thing stops at the next
   assert.ok(Math.abs(slid.start - (a.wallRelative!.distanceFromWallStart + a.wallRelative!.width)) < 1, `against a's end, got ${slid.start}`);
   // Cmd (free) slides through.
   assert.equal(slideAlongWall(b, jump, [...row, wall], true).start, jump.distanceFromWallStart);
+  // Dragged as one row (a selected with b): a moves with it, so a never stops it (code review 14 dec).
+  assert.equal(slideAlongWall(b, jump, [...row, wall], false, new Set(['a'])).stopId, null, 'its own row-mate is no obstacle');
 });
 
 // Carl 10 dec: a switch dragged along its wall went on past the meeting wall into the next room, and could stop in a

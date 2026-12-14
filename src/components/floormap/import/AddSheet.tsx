@@ -52,7 +52,8 @@ export function AddSheet() {
   // left out unless the owner says otherwise (Carl 11 dec: "gotlandsgatan har ju redan en ritning?"). Files the owner
   // picked are taken as picked.
   const fromLink = useAddStore((s) => s.fromLink);
-  const hasRooms = useFloorMapStore((s) => s.shapes.some((sh) => sh.type === 'room'));
+  // This plan's rooms: an empty new floor takes the listing's drawing even when the ground floor has rooms.
+  const hasRooms = useFloorMapStore((s) => s.shapes.some((sh) => sh.type === 'room' && !sh.metadata?.detached && (!s.currentPlanId || !sh.planId || sh.planId === s.currentPlanId)));
   const [drawingAnyway, setDrawingAnyway] = useState(false);
   useEffect(() => {
     if (!sorted) setDrawingAnyway(false);
