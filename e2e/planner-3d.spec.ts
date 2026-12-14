@@ -228,9 +228,10 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
   await page.evaluate((id) => (window.__rfEditorDebug as unknown as { getUi: () => Ui }).getUi().setWalkRoomId(id), room.id);
   await page.getByTestId('view-3d').click();
   // The 3D chunk loads first (no loading line yet), then the scene: wait for the bar, then the line to go.
-  await expect(page.getByTestId('3d-mode-toggle')).toBeVisible({ timeout: 60000 });
+  // Gå runt is the fourth view in the switcher (dom 14 dec § 5): it is the one pressed.
+  await expect(page.getByTestId('view-walk')).toHaveAttribute('aria-pressed', 'true', { timeout: 60000 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
-  await expect(page.getByTestId('3d-mode-toggle')).toContainText('Översikt');
+  await expect(page.getByTestId('3d-mode-toggle')).toHaveCount(0);
   await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0), { timeout: 60000 }).toBe(1600);
   const eye = (await scene<number[]>(page, 'camera'))!;
   expect(inside(eye[0], eye[2])).toBe(true);
@@ -270,4 +271,11 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
     const c = (await scene<number[]>(page, 'camera'))!, t = (await scene<number[]>(page, 'target'))!;
     return Math.hypot(c[0] - t[0], c[1] - t[1], c[2] - t[2]);
   }).toBeGreaterThan(focusedDistance * 1.2);
+
+  // Gå runt in the switcher stands you inside at eye height, and 3D takes you back out.
+  await page.getByTestId('view-walk').click();
+  await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0), { timeout: 30000 }).toBe(1600);
+  await page.getByTestId('view-3d').click();
+  await expect(page.getByTestId('view-3d')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0), { timeout: 30000 }).not.toBe(1600);
 });

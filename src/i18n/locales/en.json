@@ -4009,6 +4009,7 @@
     "viewPlanHint": "See the plan from above",
     "viewWallHint": "See a wall straight on, as in a wall drawing",
     "view3dHint": "See the rooms in 3D",
+    "viewWalkHint": "Stand in a room and look around",
     "viewWallNeedsTarget": "Tap a room or a wall in the plan first, then Wall shows it straight on",
     "3dAddObject": "Add an object",
     "3dAddObjectHint": "Pick one in the library, then click the floor where it should go",

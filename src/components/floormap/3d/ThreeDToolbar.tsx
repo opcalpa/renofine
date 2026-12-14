@@ -63,11 +63,14 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
     <div className="absolute top-4 left-4 right-4 flex flex-col items-start gap-2 pointer-events-none">
       <div className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 text-sm text-muted-foreground">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" data-testid="3d-mode-toggle" onClick={onToggleMode} className={BUTTON}>
-            {mode === 'walk' ? <Orbit className="h-3.5 w-3.5" /> : <Footprints className="h-3.5 w-3.5" />}
-            {mode === 'walk' ? t('floormap.3dOrbit') : t('floormap.3dWalk')}
-          </button>
-          <button type="button" onClick={onResetView} className={cn(BUTTON, 'ml-1')}>
+          {/* In the planner Gå runt is a view in the top bar's switcher (dom 14 dec § 5); the landing page's scene has no switcher. */}
+          {bare && (
+            <button type="button" data-testid="3d-mode-toggle" onClick={onToggleMode} className={BUTTON}>
+              {mode === 'walk' ? <Orbit className="h-3.5 w-3.5" /> : <Footprints className="h-3.5 w-3.5" />}
+              {mode === 'walk' ? t('floormap.3dOrbit') : t('floormap.3dWalk')}
+            </button>
+          )}
+          <button type="button" onClick={onResetView} className={cn(BUTTON, bare && 'ml-1')}>
             <Maximize2 className="h-3.5 w-3.5" />
             {t('floormap.3dResetView')}
           </button>

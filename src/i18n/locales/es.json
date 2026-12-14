@@ -2314,7 +2314,8 @@
     },
     "menu": {
       "openingDetails": "Detalles de la abertura: medidas, marco y tipo"
-    }
+    },
+    "viewWalkHint": "Estar en una habitación y mirar alrededor"
   },
   "heating": {
     "convector": "Convector",

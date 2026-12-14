@@ -3348,6 +3348,7 @@
     "viewPlanHint": "Se planen uppifrån",
     "viewWallHint": "Se en vägg rakt framifrån, som på en väggritning",
     "view3dHint": "Se rummen i 3D",
+    "viewWalkHint": "Stå i ett rum och titta dig omkring",
     "viewWallNeedsTarget": "Peka på ett rum eller en vägg i planen först, så visar Vägg den rakt framifrån",
     "3dAddObject": "Ställ in ett objekt",
     "3dAddObjectHint": "Välj i biblioteket och klicka sedan på golvet där det ska stå",

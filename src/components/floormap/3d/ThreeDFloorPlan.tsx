@@ -51,7 +51,10 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const { t } = useTranslation();
   const currentPlanId = useFloorMapStore((state) => state.currentPlanId);
   const [fitRequest, setFitRequest] = useState(0);
-  const [mode, setMode] = useState<ViewMode>('orbit');
+  // Held in the store so the top bar's switcher shows Gå runt as the view you are in; 3D starts from outside.
+  const mode: ViewMode = useEditorUiStore((s) => s.mode3d);
+  const setMode = useEditorUiStore((s) => s.setMode3d);
+  useEffect(() => () => useEditorUiStore.getState().setMode3d('orbit'), []);
   const [ready, setReady] = useState(false);
   const [placingId, setPlacingId] = useState<string | null>(null);
   const [drawingWall, setDrawingWall] = useState(false);
@@ -286,7 +289,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         mode={mode}
         onToggleMode={() => {
           setWalkRoomId(null);
-          setMode((m) => (m === 'walk' ? 'orbit' : 'walk'));
+          setMode(mode === 'walk' ? 'orbit' : 'walk');
         }}
         onResetView={() => {
           setFocusRoomId(null);

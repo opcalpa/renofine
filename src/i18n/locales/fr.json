@@ -2314,7 +2314,8 @@
     },
     "menu": {
       "openingDetails": "Détails de l’ouverture : dimensions, cadre et type"
-    }
+    },
+    "viewWalkHint": "Se tenir dans une pièce et regarder autour"
   },
   "heating": {
     "convector": "Convecteur",

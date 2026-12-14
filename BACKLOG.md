@@ -225,14 +225,13 @@ Orsak: `v2OpeningsAsLegacy` (openingSync.ts) utelämnade passager med avsikt, oc
 
 ---
 id: 3d-light-whites-read-beige-2026-12-14
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, 3d, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
 ---
 ## 3D gör ljusa väggar beige: allt ser beige ut
-Rör: src/components/floormap/3d/scene/Daylight.tsx, tonmappning i 3D-canvasen
 Carl 14 dec: "varför är allt beige?". Sett: hallens vägg har kulören #E3DFD5 (bruten vit) men syns som gråbeige
 (ungefär #C3BAAE) i Gå runt; köket #CDD0C5 blir olivbeige. Ljuset (hemisphere #f3f6fc/#ede7dd 0,95 + ambient 0,28 +
 sol) och tonmappningen mörkar en lodrät yta så att varje vit och grå målning drar mot beige. Golv och tak ser rätt ut.
@@ -251,6 +250,13 @@ environmentIntensity={0.5}>` i SceneContent.tsx:223, varm och riktad; med den av
 av det som behövs), och solen når ingen inneryta. Ordning: miljöbilden bort som ljuskälla, neutralt fyllnadsljus upp,
 sist tonmappning Neutral. Mått: ΔE högst 6 i ljus, 10 i skugga, tonskillnad mellan väggar högst 2, golv högst 10.
 Rör också: src/components/floormap/3d/SceneContent.tsx, ThreeDFloorPlan.tsx (Canvas). Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
+
+### Läge 2026-12-14 kväll: byggt (e51e6216, ff57b780)
+Miljöbilden bort (egen neutral reflex, 0,12), grått fyllnadsljus, neutral nyckel från nordost, svagare sol. Ingen
+tonkurva: Neutral prövades och mörka kulörer föll ut (ΔE 11–12). Takets, taklinjens och golvlistens egna sken borta.
+Uppmätt på UX-rond D, alla rum: väggar ΔE högst 5,2, tonskift högst 1,2, tak 5,3–5,6. Talen i `3d/utils/lighting.ts`
+med enhetstest `lighting3d`, mätaren `evals/measure-3d-colour.mjs`. Väggvyn: kulören i full styrka, golv- och takremsa.
+Kvar för Carl: ögat på Gotlandsgatan mot foto 08, 10, 13 (debug-Chrome ser inte klonen, provlistan).
 
 ---
 id: import-doorway-through-solid-wall-ho08-2026-12-14
@@ -362,6 +368,13 @@ bygge. Tas på omdömesmodellen.
 Gå runt blir fjärde valet i vyväljaren (Ritning · Väggvy · 3D · Gå runt): det är en vinkel som de andra, ingen
 hover-meny och ingen delad knapp. Start i markerat rum, annars senaste, annars innanför ytterdörren, aldrig intill en
 vägg. Knappen i 3D:s rad tas bort, rummets meny behåller "Gå runt". Litet ritblad först. Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
+
+### Läge 2026-12-14 kväll: vyväljaren byggd, startpunkten kvar
+Ritblad GaRuntVy på Renofine-canvasen. Byggt: Gå runt är fjärde valet i vyväljaren (alla bredder, ikon på smal skärm);
+3D:s egen Gå runt-knapp finns bara kvar på startsidans scen. Från ritningen: markerat rum, annars rummet mitt på skärmen,
+annars det största; i 3D: där kameran tittar. Läget bor i `uiStore.mode3d`. e2e planner-3d och skirting-ceiling gröna.
+Kvar: "innanför ytterdörren" och "aldrig intill en vägg" (sett: inifrån 3D kan man hamna med näsan i ett hörn,
+`walkStartView` i useSceneCamera). Klickas Gå runt innan ritningen laddat öppnas vanlig 3D.
 
 ---
 id: 3d-feels-like-the-photos-2026-12-14

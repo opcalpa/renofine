@@ -2314,7 +2314,8 @@
     },
     "menu": {
       "openingDetails": "Öffnungsdetails: Maße, Rahmen und Typ"
-    }
+    },
+    "viewWalkHint": "In einem Raum stehen und sich umsehen"
   },
   "heating": {
     "convector": "Konvektor",

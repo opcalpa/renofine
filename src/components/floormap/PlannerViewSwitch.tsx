@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Map as MapIcon, PanelTop, Box, type LucideIcon } from "lucide-react";
+import { Map as MapIcon, PanelTop, Box, Footprints, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,9 +10,11 @@ import { findRoomForWall } from "./editor/FloatingSelectionToolbar";
 import { objectWallTarget } from "./editor/objects/objectWall";
 import { worldFromWallRelative } from "./editor/objects/objectModel";
 import { pointInPolygon } from "./utils/roomItemLink";
+import { polygonAreaM2 } from "./utils/floorZones";
+import { planOnScreenMM } from "./3d/controls/cameraMemory";
 import type { FloorMapShape } from "./types";
 
-type ViewMode = "floor" | "elevation" | "3d";
+type ViewMode = "floor" | "elevation" | "3d" | "walk";
 export type WallTarget = { roomShapeId: string; wallId?: string };
 
 /**
@@ -69,15 +71,35 @@ export const wallTarget = (remembered: WallTarget | null): WallTarget | null => 
 };
 
 /**
- * The planner's three views, always visible: Plan · Vägg · 3D. From the wall
+ * Where Gå runt stands you, coming from the plan or the wall view: the selected room, the room you looked at,
+ * the room in the middle of the plan's screen, else the largest. Undefined only when the plan has no rooms.
+ */
+export const walkRoomFrom = (lookedAt?: string): string | undefined => {
+  const { shapes, selectedShapeIds, currentPlanId, viewState, scaleSettings } = useFloorMapStore.getState();
+  const rooms = shapes.filter((s) => s.type === "room" && (!currentPlanId || !s.planId || s.planId === currentPlanId));
+  const pointsOf = (r: FloorMapShape) => (r.coordinates as { points?: { x: number; y: number }[] }).points ?? [];
+  const picked = rooms.find((r) => selectedShapeIds.includes(r.id)) ?? rooms.find((r) => r.id === lookedAt);
+  if (picked) return picked.id;
+  const screen = planOnScreenMM(viewState, scaleSettings.pixelsPerMm || 0.1);
+  const middle = { x: (screen.minX + screen.maxX) / 2, y: (screen.minZ + screen.maxZ) / 2 };
+  const under = rooms.find((r) => pointsOf(r).length > 2 && pointInPolygon(middle, pointsOf(r)));
+  if (under) return under.id;
+  return rooms.reduce<FloorMapShape | undefined>((a, r) => (!a || polygonAreaM2(pointsOf(r)) > polygonAreaM2(pointsOf(a)) ? r : a), undefined)?.id;
+};
+
+/**
+ * The planner's four views, always visible: Plan · Vägg · 3D · Gå runt (dom 14 dec § 5: four angles on one home).
+ * Gå runt stands you in the selected room, else the one 3D looked at. From the wall
  * view, `roomShapeId` and `wallId` are the room and the wall you were looking
  * at: 3D opens framed on the room with that wall marked, and the plan comes
  * back with the wall marked (the room when the page has no wall).
  */
 export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { roomShapeId?: string; wallId?: string; testIdPrefix?: string } = {}) => {
   const { t } = useTranslation();
-  const viewMode = useFloorMapStore((s) => s.viewMode);
+  const planView = useFloorMapStore((s) => s.viewMode);
   const setViewMode = useFloorMapStore((s) => s.setViewMode);
+  const mode3d = useEditorUiStore((s) => s.mode3d);
+  const viewMode: ViewMode = planView === "3d" && mode3d === "walk" ? "walk" : planView;
 
   // The last wall view opened from anywhere (context menu, wall panel, this
   // switch), so "Vägg" with nothing selected returns to it.
@@ -94,7 +116,7 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
   );
 
   const openWall = () => {
-    if (viewMode === "elevation") return;
+    if (planView === "elevation") return;
     const target = wallTarget(lastWallRef.current);
     if (!target) {
       toast(t("floormap.viewWallNeedsTarget"), { duration: 6000 });
@@ -116,8 +138,22 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
     } },
     { mode: "elevation", icon: PanelTop, label: t("floormap.viewWall"), hint: t("floormap.viewWallHint"), testId: "view-wall", onClick: openWall },
     { mode: "3d", icon: Box, label: "3D", hint: t("floormap.view3dHint"), testId: "view-3d", onClick: () => {
-      if (roomShapeId && viewMode !== "3d") useEditorUiStore.getState().setFocusRoomId(roomShapeId);
+      if (roomShapeId && planView !== "3d") useEditorUiStore.getState().setFocusRoomId(roomShapeId);
+      useEditorUiStore.getState().setMode3d("orbit");
       markLookedAt();
+      setViewMode("3d");
+    } },
+    { mode: "walk", icon: Footprints, label: t("floormap.3dWalk"), hint: t("floormap.viewWalkHint"), testId: "view-walk", onClick: () => {
+      if (viewMode === "walk") return;
+      const ui = useEditorUiStore.getState();
+      // In 3D with nothing selected, walking starts where the camera looks; from the plan it needs a room.
+      const { shapes, selectedShapeIds } = useFloorMapStore.getState();
+      const picked = planView === "3d" ? shapes.find((s) => s.type === "room" && selectedShapeIds.includes(s.id))?.id : walkRoomFrom(roomShapeId);
+      // From the plan, exactly as the room menu's Gå runt: framed on the room, and the request stands you in it once
+      // the scene is up. Walk mode set before that draws nothing, so with no room yet (still loading) 3D opens from outside.
+      if (picked && planView !== "3d") ui.setFocusRoomId(picked);
+      if (picked) ui.setWalkRoomId(picked);
+      ui.setMode3d(planView === "3d" ? "walk" : "orbit");
       setViewMode("3d");
     } },
   ];

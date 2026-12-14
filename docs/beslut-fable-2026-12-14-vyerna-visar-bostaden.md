@@ -80,6 +80,9 @@ med det väggvyn ritar (lika) och med 3D-pixeln i dagsljus (inom toleransen i §
 3. **Tonmappningen byts till den som bevarar kulören** (Neutral i three.js), när ljuset räcker. Den är gjord för att
    visa en produkt i sin färg; dagens är gjord för film. I mätningen gav den vit vägg mot söder #f2f0f0 mot dagens
    #e5e4e4. Den byts sist, för att mer ljus med dagens tonmappning annars bränner ut golven.
+   **Byggt 14 dec kväll: ingen tonkurva alls.** Neutral prövades och mörka kulörer föll ut (ΔE 11–12 på #3d372d och
+   #8a6a4a, kurvans fot trycker ihop det mörka). Utan kurva, med ljuset avvägt så att inget vitt når #ffffff, mätte
+   alla rum på UX-rond D väggar ΔE högst 5,2 och tonskift högst 1,2. Talen står i `3d/utils/lighting.ts`.
 4. **Solen genom fönstren** är ett eget, senare steg, och börjar med ett motbevisförsök: varför når den inget i dag
    (taket, glaset, solens vinkel)? Solfläckar på golvet är det som mest liknar ett foto, men kulören ska stämma först.
 
