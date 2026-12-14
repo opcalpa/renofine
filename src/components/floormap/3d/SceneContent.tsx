@@ -170,7 +170,11 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
   const { resolvedOpenings, phasing, phases, phaseOf, worktops, fixtureTops, corners, wallRenderData, bounds } = useSceneModel(planId, walls, rooms, openings, objects, shapes);
   const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
-  const { focusRoom, focusWall, walkRoom, framed, keptView, wallView, walkStart, targetRef, cut } = useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, bounds, corners, focusRoomId, walkRoomId, focusWallId });
+  const windowMiddles = useMemo(
+    () => resolvedOpenings.filter((o) => o.kind === 'window').map((o) => ({ x: (o.start.x + o.end.x) / 2, y: (o.start.y + o.end.y) / 2 })),
+    [resolvedOpenings],
+  );
+  const { focusRoom, focusWall, walkRoom, framed, keptView, wallView, walkStart, targetRef, cut } = useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, windows: windowMiddles, bounds, corners, focusRoomId, walkRoomId, focusWallId });
   usePointerFloor();
   useBoxSelect3D(!readOnly && mode === 'orbit' && !placingId && !placingOpening && !drawingWall && !measuring, objects, walls);
   useSceneDebugHook({ walls, rooms, resolvedOpenings, objects, worktops, cut, wallRenderData, focusWallId, phasing, phases, isolated, targetRef });

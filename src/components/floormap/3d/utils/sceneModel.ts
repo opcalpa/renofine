@@ -588,3 +588,43 @@ function trimOf3D(opening: FloorMapShape, shapes: FloorMapShape[]): Pick<Resolve
   for (const s of sides) trim[s.side] = { widthMM: s.sort.widthMM, color: s.sort.color };
   return { trim };
 }
+
+/** How far from the wall behind you the walk starts, mm: a step in from it, as you would stand in a doorway. */
+const WALK_BACK_MM = 700;
+
+/**
+ * Where walk mode stands you and which way you face: at one end of the room's longest free sight, looking down it, so
+ * the first picture shows the room (its bed, its sofa, a window), not the nearest wall (kort walk-starts-facing-the-room:
+ * the bedroom opened on the wardrobe, the kitchen on the sink). A room too small to step back in keeps its middle.
+ */
+export function walkStartView(target: Point, rooms: FloorMapShape[], windows: Point[] = []): { at: Point; facing: Point } | null {
+  const start = walkStartPoint(target, rooms);
+  if (!start) return null;
+  const room = rooms.map(polygonPoints).filter((p): p is Point[] => !!p && p.length >= 3).find((p) => insidePolygon(start, p));
+  if (!room) return { at: start, facing: { x: 0, y: -1 } };
+  const reach = (d: Point) => {
+    let t = Infinity;
+    room.forEach((a, i) => {
+      const b = room[(i + 1) % room.length];
+      const ex = b.x - a.x, ey = b.y - a.y, den = d.x * ey - d.y * ex;
+      if (Math.abs(den) < 1e-9) return;
+      const s = ((a.x - start.x) * ey - (a.y - start.y) * ex) / den;
+      const u = ((a.x - start.x) * d.y - (a.y - start.y) * d.x) / den;
+      if (s > 1e-6 && u >= 0 && u <= 1) t = Math.min(t, s);
+    });
+    return t;
+  };
+  const sights = Array.from({ length: 16 }, (_, k) => {
+    const d = { x: Math.cos((k * Math.PI) / 8), y: Math.sin((k * Math.PI) / 8) };
+    const ahead = reach(d), back = reach({ x: -d.x, y: -d.y });
+    const far = { x: start.x + d.x * ahead, y: start.y + d.y * ahead };
+    // A sight is as long both ways: face the end with a window, the way you would look into a room from its door.
+    const window = Math.min(Infinity, ...windows.map((w) => Math.hypot(w.x - far.x, w.y - far.y)));
+    return { d, len: ahead + back, back, window };
+  }).filter((v) => Number.isFinite(v.len));
+  if (!sights.length) return { at: start, facing: { x: 0, y: -1 } };
+  const longest = Math.max(...sights.map((v) => v.len));
+  const best = sights.filter((v) => v.len >= 0.9 * longest).reduce((a, b) => (b.window < a.window - 1 || (Math.abs(b.window - a.window) <= 1 && b.len > a.len) ? b : a));
+  const step = Math.max(0, best.back - WALK_BACK_MM);
+  return { at: { x: start.x - best.d.x * step, y: start.y - best.d.y * step }, facing: best.d };
+}

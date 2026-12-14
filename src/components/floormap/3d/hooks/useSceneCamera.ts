@@ -14,7 +14,7 @@ import { useCutaway } from './useCutaway';
 import { registerViewDir } from '../utils/nudge3d';
 import { withBendPartners } from '../utils/cutaway';
 import { wallFacingView, wallsBetween } from '../utils/wallView';
-import { DEFAULT_WALL_HEIGHT_MM, walkRoomOf, walkStartPoint } from '../utils/sceneModel';
+import { DEFAULT_WALL_HEIGHT_MM, walkRoomOf, walkStartView } from '../utils/sceneModel';
 import type { SceneObject } from '../utils/sceneObjects';
 import type { SceneModel } from './useSceneModel';
 
@@ -26,6 +26,8 @@ export interface SceneCameraInput {
   walls: FloorMapShape[];
   rooms: FloorMapShape[];
   objects: SceneObject[];
+  /** The windows' middles, mm: walk mode faces the end of the room that has one. */
+  windows?: { x: number; y: number }[];
   bounds: SceneModel['bounds'];
   corners: SceneModel['corners'];
   focusRoomId: string | null;
@@ -33,7 +35,7 @@ export interface SceneCameraInput {
   focusWallId: string | null;
 }
 
-export function useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, bounds, corners, focusRoomId, walkRoomId, focusWallId }: SceneCameraInput) {
+export function useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, windows = [], bounds, corners, focusRoomId, walkRoomId, focusWallId }: SceneCameraInput) {
   const focusRoom = focusRoomId ? rooms.find((r) => r.id === focusRoomId) : undefined;
   // Opening 3D (cameraMemory): where it stood last, else what the plan showed. Read once; "Återställ vy" frames it all.
   const opening = useMemo(() => {
@@ -81,8 +83,8 @@ export function useSceneCamera({ planId, fitRequest, mode, isolated, walls, room
   const walkStart = useMemo(() => {
     const things = objects.map((o) => ({ id: o.id, x: o.centerX, y: o.centerY }));
     const room = walkRoom ?? walkRoomOf(useFloorMapStore.getState().selectedShapeIds, rooms, things);
-    const p = walkStartPoint({ x: targetRef.current.x, y: targetRef.current.z }, room ? [room] : rooms);
-    return p ? { x: p.x, z: p.y } : { x: targetRef.current.x, z: targetRef.current.z };
+    const v = walkStartView({ x: targetRef.current.x, y: targetRef.current.z }, room ? [room] : rooms, windows);
+    return v ? { x: v.at.x, z: v.at.y, facing: { x: v.facing.x, z: v.facing.y } } : { x: targetRef.current.x, z: targetRef.current.z };
   }, [mode, walkRoom?.id]);
   // Walls between the orbit camera and its target are drawn cut down.
   const sightCut = useCutaway(walls, rooms, targetRef, mode === 'orbit');

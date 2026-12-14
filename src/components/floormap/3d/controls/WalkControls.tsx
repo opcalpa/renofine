@@ -32,7 +32,8 @@ const KEYS: Record<string, [number, number]> = {
 
 interface WalkControlsProps {
   /** Floor point (mm) to stand on when walk mode opens. */
-  start: { x: number; z: number };
+  /** Where to stand, and the way to face (along the room's longest sight); without it, the way the orbit camera looked. */
+  start: { x: number; z: number; facing?: { x: number; z: number } };
 }
 
 export function WalkControls({ start }: WalkControlsProps) {
@@ -43,10 +44,11 @@ export function WalkControls({ start }: WalkControlsProps) {
   const run = useRef(false);
   const glide = useRef<{ from: THREE.Vector3; to: THREE.Vector3; t: number } | null>(null);
 
-  // Stand up at the start point, facing where the orbit camera looked.
+  // Stand up at the start point, facing down the room (or where the orbit camera looked).
   useEffect(() => {
     const dir = new THREE.Vector3();
     camera.getWorldDirection(dir);
+    if (start.facing) dir.set(start.facing.x, 0, start.facing.z);
     yaw.current = Math.atan2(-dir.x, -dir.z);
     pitch.current = 0;
     camera.position.set(start.x, EYE_MM, start.z);
