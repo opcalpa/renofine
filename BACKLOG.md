@@ -298,14 +298,16 @@ unit 1 518, import-e2e 88 (7 röda i parallell körning, gröna seriellt). Provl
 
 ---
 id: photos-correct-the-plan-2026-12-14
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, photos, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-14 13:58
 ---
 ## Fotona rättar det planen inte kan säga: skrubb med dörr, runt bord, träfoder
-Rör: photoProposal.ts, read-room-photos (prompt), RoomPhotosFlow
+Rör: src/components/floormap/photos/photoProposal.ts, applyPhotoProposal.ts, RoomPhotosFlow.tsx
 Ur Carls handrättning av Gotlandsgatan 14 dec, tre saker fotona visade som planen inte kunde:
 1. G i en nisch mot vardagsrummet var en skrubb med hel dörr (foto 10), inte en lös garderob. Rättad för hand: vägg
    med dörr, rummet SKRUBB, garderoben borttagen. Garderober är också walk-in eller gamla klädkammare med enkel dörr.
@@ -6510,7 +6512,7 @@ status: todo
 priority: P2
 tags: [floorplanner, mcp, arkitektur, pelare-smart, carl-request, fable-beslut, renaida]
 created: 2026-10-23
-updated: 2026-12-11
+updated: 2026-12-14
 resources: [MCP-planen sep 2026 | /Users/calpa/Developer/Renofine/docs/mcp-server-plan-2026-09.md, Supabase: MCP på Edge Functions | https://supabase.com/docs/guides/ai-tools/byo-mcp, Supabase: MCP-inloggning via Auth | https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication]
 ---
 ## MCP för planeraren: Claude Code, ChatGPT och Codex ritar i tvillingen med användarens eget konto
@@ -6709,6 +6711,18 @@ Inte byggt (genomlysningen). arkitekturbeslut 23 okt, ingen kod. Kvar: allt. ers
 ### Läge 2026-12-11
 Väntar på Carls ja till de tre artboardsen 11 dec (Renaida på ritytan, Idéläget, Foto blir bokhylla). Sedan steg 1: ~10 verktyg + 30–40 evalfall. Kakel som yta är inte ritat; kolla om väggvyn ritar fogar.
 
+### Läge 2026-12-14 (omdömesmodellen): Carls fråga om agenter som bygger vidare på appen
+Carl frågade om användarnas agenter också kan föreslå och bygga egna tillägg (nya funktioner, saknade möbler).
+Dom, tre lager med olika svar. Inget beslutat, väntar på Carls ja:
+1. **Använda appen** (det här kortet): ja, oförändrat.
+2. **Tillföra innehåll:** ja. Nytt verktyg `propose_object`: en sak som saknas beskrivs i grammatiken (sort, mått,
+   form, material, aldrig märke), valideras deterministiskt, hamnar i användarens eget bibliotek och i en kö hos oss;
+   gemensam först efter vår granskning. Platsbygge (skivor + lyft + Gör till en möbel) via verktygen är samma sak.
+3. **Ändra appen:** aldrig kod från användares agenter (delad kod för alla konton; ett insticksystem är värt först
+   vid tusentals användare). I stället `report_gap` + automatisk logg av varje verktygsanrop som inte gick att
+   uttrycka ("våningssäng finns inte"): efterfrågan som data. Blir kort först efter motbevisförsök.
+Säkerhet i första snittet: användarens token + RLS, inga verktyg för radera projekt, dela/bjuda in eller pengar,
+allt agenten gjort ångras som ett steg, tak per timme (Nano-instansen), text ur projektet märks som data.
 
 ---
 id: place-object-3d-outside-outer-wall-2026-10-21
