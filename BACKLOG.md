@@ -420,6 +420,52 @@ Kvar av de 16: lösa möbler från fotona i fel rum (7, kort photos-loose-furnit
 Kör kedjan i en egen worktree när en annan session ändrar src (RF_PORT=5102 + E2E_BASE_URL): Vite laddar annars om.
 
 ---
+id: share-plan-as-link-2026-12-14
+status: todo
+priority: P1
+tags: [planerare, delning, plg, pelare-visuell]
+created: 2026-12-14
+---
+# Dela ritningen som en länk: titta överallt, ändra först med konto
+
+Carl 14 dec 23.50: "dela hela planritningen som en URL, där URL och tillägg styr vilket läge som är förvalt, så att de
+som icke inloggade kan vandra runt, zooma, klicka och se detaljer, men inte ändra förrän de skapar konto och har
+access. Grym PLG-feature? Liten friktion till wow." Första mottagare: hans syster och hennes kille, Gotlandsgatan.
+Byggstenar som finns (koll 14 dec, ingen delningslänk finns i dag): anonym gästinloggning (reference_anonymous_guest_auth),
+demot som läses av alla men skriver inget (`project_type = 'public_demo'`, e2e planner-demo-writes-nothing), vyväljaren
+med fyra lägen. Öppna frågor till omdömesmodellen: läsrätt via token i stället för RLS-lucka (en ritning, går att dra
+tillbaka), vad som döljs (priser, adress, foton, samtal), vad URL:en får styra (vy, rum, kamera, "Gå" från hallen),
+vilket ögonblick som ber om konto ("Spara din egen version", inte en vägg), förhandsbild när länken klistras in
+(sms/Messenger), och hur vi mäter att länken leder till konton (PostHog).
+
+### Läge 2026-12-14 natt: beslutat (omdömesmodellen), bygget startat
+Beslut och byggplan: `docs/beslut-fable-2026-12-14-dela-ritningen-som-lank.md`. Vald väg: länken löser in en vanlig
+läsrätt (`project_shares`, bara Ritning = titta) för en anonym gäst; befintlig RLS rörs inte. Adress `/r/<kod>?view=&room=`.
+Steg 2: förhandsbild per ritning, stäng projektraden för gäster, Spara som min.
+
+---
+id: kitchen-cooking-three-ways-2026-12-14
+status: todo
+priority: P1
+tags: [planerare, kök, bibliotek, pelare-basal]
+created: 2026-12-14
+Rör: objectLibrary/definitions/kitchen.ts, objectLibrary/grammar/rules.ts, 3d/utils/sceneWorktops.ts, photos/photoProposal.ts, photos/placeByRelation.ts
+---
+# Köket lagar mat på tre sätt: spis, häll med ugn under, fläkt på väggen eller i skåpet
+
+Carl 14 dec 23.30 om Gotlandsgatan: "vi måste få plats med en vanlig spis och ugn". I dag finns Ugn, Häll och Köksfläkt
+som lösa delar; ingen fristående spis, så fotonas `stove_4burner` blir en häll, och relationen lägger en ugn som svävar
+på 300 mm utan skåp. Det som ska gå att rita, på riktigt mått:
+1. **Spis** (fristående, i raden): ett golvobjekt 600 × 600 × 850, häll ovanpå och ugnslucka i fronten; bänkskivan
+   slutar på var sida, går inte över. Fotonas `stove_4burner` och biblioteksordet "spis" leder hit.
+2. **Häll i bänkskivan med inbyggnadsugn under:** hällen skärs in som diskhon (finns, `sceneWorktops` cutouts kind hob);
+   ugnen sitter i ett underskåp under skivan (ugnens ovankant under skivan, sockel under), aldrig fritt i luften.
+3. **Köksfläkt** på väggen (finns) eller **inbyggd i överskåpet** (överskåp med fläktlist i underkant): samma sak, två
+   sätt att sitta, alltså en rad på fläkten (Sitter: På väggen · I överskåpet), inte två kort, om kaplistan klarar det.
+Relationerna i `placeByRelation` följer: spis = ingen ugn under; fläkt över spis eller häll.
+Kontroll: fotot säger spis → en spis; hem A (häll + ugn) ska fortfarande få ugnen under hällen i ett skåp.
+
+---
 id: photo-fixtures-placed-by-relation-2026-12-14
 status: done
 priority: P1
