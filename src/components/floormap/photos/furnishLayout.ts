@@ -249,31 +249,53 @@ export function openStretches(room: Pt[], walls: { a: Pt; b: Pt; half: number }[
 /**
  * The places, in the order things were laid. `taken`: outlines of what already stands in the room (mm).
  */
-export function furnishLayout(room: Pt[], openings: FurnishOpening[], taken: Pt[][], things: FurnishThing[]): FurnishPlace[] {
+export function furnishLayout(room: Pt[], openings: FurnishOpening[], taken: Pt[][], things: FurnishThing[], deskThere: Pt[] | null = null): FurnishPlace[] {
   if (room.length < 3) return [];
-  const first = layoutWith(room, openings, taken, things, 0);
+  const first = layoutWith(room, openings, taken, things, 0, deskThere);
   // A room with a sofa and a dining table: the sofa's best wall can leave no room for the table and its chairs (a
   // living room open to the kitchen, Gotlandsgatan 13 dec). Its next spots are tried until the table fits too.
   const wantsDining = things.some((t) => roleOf(t.libraryId) === 'dining') && things.some((t) => roleOf(t.libraryId) === 'sofa');
   const hasDining = (ps: FurnishPlace[]) => ps.some((p) => roleOf(p.libraryId) === 'dining');
   if (!wantsDining || hasDining(first)) return first;
   for (let pick = 1; pick <= SOFA_TRIES; pick++) {
-    const next = layoutWith(room, openings, taken, things, pick);
+    const next = layoutWith(room, openings, taken, things, pick, deskThere);
     if (!next.some((p) => roleOf(p.libraryId) === 'sofa')) break;
     if (hasDining(next)) return next;
   }
   return first;
 }
 
+/**
+ * Where a chair stands at a desk (the one laid now, or one already in the room): pulled out a little from one of the
+ * desk's long sides, the side that leaves it in the room and clear of everything else, its back to the room.
+ */
+const sameBox = (p: Pt[], q: Pt[]) => p.length === q.length && p.every((v, i) => len(sub(v, q[i])) < 1);
+
+function deskSeat(deskBox: Pt[] | null, chair: FurnishThing, room: Pt[], busy: Pt[][]): { center: Pt; box: Pt[]; out: Pt } | null {
+  if (!deskBox || deskBox.length !== 4) return null;
+  const center = mul(deskBox.reduce((a, p) => add(a, p), { x: 0, y: 0 }), 0.25);
+  const a = sub(deskBox[1], deskBox[0]), b = sub(deskBox[3], deskBox[0]);
+  const [long, short] = len(a) >= len(b) ? [a, b] : [b, a];
+  const u = mul(long, 1 / (len(long) || 1));
+  const depth = len(short);
+  for (const out of [mul(short, 1 / (depth || 1)), mul(short, -1 / (depth || 1))]) {
+    const c = add(center, mul(out, depth / 2 + chair.depth / 2 - 120));
+    const box = corners(c, u, chair.width / 2, chair.depth / 2);
+    if (fits(box, room) && !busy.some((t) => !sameBox(t, deskBox) && overlaps(box, t))) return { center: c, box, out };
+  }
+  return null;
+}
+
 /** How many of the sofa's spots, best first, are tried for a dining table to fit beside it. */
 const SOFA_TRIES = 40;
 
-function layoutWith(room: Pt[], openings: FurnishOpening[], taken: Pt[][], things: FurnishThing[], sofaPick: number): FurnishPlace[] {
+function layoutWith(room: Pt[], openings: FurnishOpening[], taken: Pt[][], things: FurnishThing[], sofaPick: number, deskThere: Pt[] | null): FurnishPlace[] {
   const edges = edgesOf(room, openings);
   const busy = [...taken, ...doorZones(openings)];
   const placed: FurnishPlace[] = [];
   const byRole = (r: Role) => things.filter((t) => roleOf(t.libraryId) === r);
   let sofa: Candidate | undefined;
+  let desk: Candidate | undefined;
   let dining: { center: Pt; hw: number; hd: number; u: Pt; box: Pt[] } | null = null;
 
   for (const role of ORDER) {
@@ -299,6 +321,16 @@ function layoutWith(room: Pt[], openings: FurnishOpening[], taken: Pt[][], thing
         placed.push({ libraryId: thing.libraryId, center, rotation: rotationForBack({ x: -u.y, y: u.x }), againstWall: false });
         continue;
       }
+      if (role === 'chair' && !dining) {
+        // No dining table: one chair at the desk, pulled out a little in front of it, its back to the room
+        // (kort furnish-desk-chair-small-table: the bedroom's and the hall's chair waited in the list).
+        if (placed.some((p) => roleOf(p.libraryId) === 'chair')) continue;
+        const seat = deskSeat(desk ? desk.box : deskThere, thing, room, busy);
+        if (!seat) continue;
+        busy.push(seat.box);
+        placed.push({ libraryId: thing.libraryId, center: seat.center, rotation: rotationForBack(seat.out), againstWall: false });
+        continue;
+      }
       if (role === 'chair') {
         if (!dining) continue;
         const n = { x: -dining.u.y, y: dining.u.x };
@@ -322,6 +354,7 @@ function layoutWith(room: Pt[], openings: FurnishOpening[], taken: Pt[][], thing
       if (!spot) continue;
       busy.push(spot.box);
       if (role === 'sofa' && !sofa) sofa = spot;
+      if (role === 'desk' && !desk) desk = spot;
       placed.push({ libraryId: thing.libraryId, center: spot.center, rotation: rotationForBack(mul(spot.edge.n, -1)), againstWall: true });
     }
   }

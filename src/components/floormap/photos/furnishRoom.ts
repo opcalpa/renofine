@@ -75,7 +75,9 @@ export function furnishFromPhotos(given: FloorMapShape): number {
     for (let i = 0; i < n; i++) things.push({ libraryId: id, width: def.dimensions.width, depth: def.dimensions.depth });
   }
   if (!things.length) return 0;
-  const places = furnishLayout(points, openings, taken, things);
+  // A desk already in the room takes the chair the photos saw (kort furnish-desk-chair-small-table).
+  const deskShape = objectsInRoom(room).find((s) => roleOf(libraryIdOf((s.metadata as { unifiedObjectId?: string } | undefined)?.unifiedObjectId ?? '')) === 'desk');
+  const places = furnishLayout(points, openings, taken, things, deskShape ? boxMm(deskShape) : null);
   if (!places.length) return 0;
   // Placing selects what is placed: the selection is given back, or the room's panel (and the photo card in it) closes.
   const selected = useFloorMapStore.getState().selectedShapeIds;

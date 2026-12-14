@@ -95,3 +95,18 @@ test('a living room open to the kitchen: the sofa steps aside so the dining tabl
   assert.ok(ids.includes('furniture_dining_table'), `the dining table stands: ${ids.join(', ')}`);
   assert.ok(ids.filter((i) => i === 'furniture_chair').length >= 2, 'chairs round it');
 });
+
+test('a chair without a dining table stands at the desk, in front of it, inside the room (kort furnish-desk-chair-small-table)', () => {
+  const room = rect(0, 0, 4000, 3000);
+  const DESK = { libraryId: 'furniture_desk', width: 1200, depth: 600 };
+  const CHAIR = { libraryId: 'furniture_chair', width: 450, depth: 500 };
+  const placed = furnishLayout(room, [], [], [DESK, CHAIR]);
+  const desk = placed.find((p) => p.libraryId === 'furniture_desk');
+  const chair = placed.find((p) => p.libraryId === 'furniture_chair');
+  assert.ok(desk && chair, `both stand: ${placed.map((p) => p.libraryId).join(', ')}`);
+  const d = Math.hypot(chair.center.x - desk.center.x, chair.center.y - desk.center.y);
+  assert.ok(d > 300 && d < 700, `at the desk, ${Math.round(d)} mm from its middle`);
+  assert.ok(inside(chair.center, room));
+  // Two chairs and no table: one at the desk, the other waits.
+  assert.equal(furnishLayout(room, [], [], [DESK, CHAIR, CHAIR]).filter((p) => p.libraryId === 'furniture_chair').length, 1);
+});
