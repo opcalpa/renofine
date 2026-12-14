@@ -11,6 +11,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
 import { parseListing } from '../supabase/functions/_shared/listing';
 import { signIn } from '../evals/lib/rag-env.mjs';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 
 const DIR = process.env.RF_LISTING_DIR;
 const SHOTS = process.env.RF_SHOTS;
@@ -66,6 +68,20 @@ async function answerListing(page: Page) {
         fs.writeFileSync(kept, JSON.stringify(answers, null, 1));
       }
       await route.fulfill({ status: 200, contentType: 'application/json', body: answers[kind] });
+    });
+  }
+  // Saved photo readings (photo-answers.json, keyed by picture file): the flow's photos are named "<title> foto N",
+  // the N-th picture that is not the plan, so the same photo gets the same answer and no model is asked.
+  const photoFile = DIR && path.join(DIR, 'photo-answers.json');
+  if (photoFile && fs.existsSync(photoFile)) {
+    const saved = JSON.parse(fs.readFileSync(photoFile, 'utf8')) as { answers: Record<string, unknown> };
+    const photos = fs.readdirSync(path.join(DIR as string, 'img')).sort().filter((f) => saved.answers[f]);
+    await page.route('**/functions/v1/read-room-photos', async (route) => {
+      const name = (route.request().postDataJSON() as { name?: string }).name ?? '';
+      const n = Number(/foto (\d+)\.\w+$/.exec(name)?.[1] ?? 0);
+      const answer = saved.answers[photos[n - 1]];
+      if (!answer) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: `no saved answer for ${name}` }) });
+      return route.fulfill({ json: { answer } });
     });
   }
   return { asked, pictures: files.size };
@@ -160,6 +176,38 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
     const objects = Object.fromEntries(Object.keys(facit.objects).map((k) => [k, Object.entries(landed).filter(([key]) => key.endsWith(`:${k}`)).reduce((n, [, c]) => n + c, 0)]));
     expect(objects).toEqual(facit.objects);
   }
+
+  // The whole chain (dom 14 dec § 10.3 A): the photos read from their saved answers, the green button at every step
+  // of the photo flow, then what a person would still do by hand to reach facit-efter-foton.json (a plan someone put
+  // right after looking at the photos). Printed and kept, so each change to import or photos gets a number.
+  const afterFile = path.join(DIR, 'facit-efter-foton.json');
+  if (!fs.existsSync(afterFile) || !fs.existsSync(path.join(DIR, 'photo-answers.json'))) return;
+  await page.getByTestId('later-photos-read').click();
+  const flow = page.getByTestId('room-photos-flow');
+  await expect(flow).toBeVisible({ timeout: 30_000 });
+  for (let step = 0; step < 80; step++) {
+    if (!(await flow.isVisible())) break;
+    // The button with words: a ticked row's round box is green too, and clicking it would untick the row.
+    const green = flow.locator('button.bg-primary:not([disabled])').filter({ hasText: /\p{L}/u }).first();
+    const had = await green.waitFor({ state: 'visible', timeout: 60_000 }).then(() => true).catch(() => false);
+    if (!had) break;
+    console.log(`foto-steg ${step}: ${(await green.innerText()).replace(/\s+/g, ' ').slice(0, 80)}`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/foto-${String(step).padStart(2, '0')}.png` });
+    await green.click();
+    await page.waitForTimeout(400);
+  }
+  await expect(flow).toHaveCount(0, { timeout: 30_000 });
+  // "Klart, titta i 3D" leaves the plan; the count reads it from the plan view.
+  await page.getByTestId('view-plan').click();
+  await page.waitForFunction(() => (window.__rfEditorDebug?.getShapes?.() ?? []).some((s) => s.type === 'room'), null, { timeout: 30_000 });
+  const snap = await page.evaluate(() => ({
+    shapes: window.__rfEditorDebug?.getShapes() ?? [],
+    pxPerMm: (window.__rfEditorDebug?.getScale() as { pixelsPerMm?: number } | undefined)?.pixelsPerMm ?? 0.1,
+  }));
+  // Counted by evals/plan-facit.mjs: the counter reaches the object catalog, which Playwright's loader cannot bundle.
+  const snapFile = process.env.RF_HANDGREPP_OUT ?? path.join(os.tmpdir(), `rf-handgrepp-${process.pid}.json`);
+  fs.writeFileSync(snapFile, JSON.stringify(snap));
+  console.log(execFileSync(process.execPath, ['evals/plan-facit.mjs', 'count', afterFile, snapFile], { encoding: 'utf8' }));
 });
 
 test('länken i en plan som redan har rum: ritningen läggs inte in igen, bara fotona (Carl 11 dec)', async ({ page }) => {
