@@ -141,7 +141,7 @@ export function wayIsOpen(c: { kind: string; where?: string }): boolean | null {
 const LEGACY: Record<string, string> = {
   sofa_3seat: 'furniture_sofa_3',
   table_round: 'furniture_dining_table',
-  stove_4burner: 'cooktop',
+  stove_4burner: 'stove',
   sink_kitchen: 'kitchen_sink',
   ceiling_light: 'ceiling_lamp',
 };
@@ -161,7 +161,7 @@ const FAMILIES: string[][] = [
   ['kitchen_sink', 'sink_kitchen'],
   // A tall cupboard in a photo is the plan's pantry or cleaning cupboard (Gotlandsgatan: SK and ST drawn, "högskåp" seen).
   ['tall_cabinet', 'pantry_cabinet', 'cleaning_cupboard'],
-  ['cooktop', 'stove_4burner'],
+  ['stove', 'stove_4burner'],
   ['fridge_freezer', 'refrigerator'],
   ['ceiling_lamp', 'ceiling_light', 'pendant_lamp'],
   ['downlight', 'spot_track', 'spotlight'],
@@ -169,6 +169,36 @@ const FAMILIES: string[][] = [
 ];
 const FAMILY = new Map(FAMILIES.flatMap((f) => f.map((id) => [id, f[0]] as const)));
 export const familyOf = (libraryId: string) => FAMILY.get(libraryId) ?? libraryId;
+
+/**
+ * A thing that is also its parts (Carl 14 dec): a stove (spis) is a hob on an oven. Drawn, it counts as both; seen in a
+ * photo ("stove_4burner", which the model also says for a hob with an oven under it: hem A), it is drawn when the plan
+ * has a stove, or a hob and an oven; with only the hob drawn, what is left to draw is the oven, not a second hob.
+ * The facit (src/lib/planFacit) keeps counting a stove as a stove: there a stove where the home has a hob and an oven
+ * is a real change a person makes.
+ */
+const PARTS: Record<string, string[]> = { stove: ['cooktop', 'oven'] };
+export const partsOf = (libraryId: string): string[] => PARTS[familyOf(libraryId)] ?? [];
+
+/** What is still to draw of `count` seen `libraryId`, given what the plan has (counted by library id). */
+export function stillToDraw(libraryId: string, count: number, drawn: Record<string, number>): { libraryId: string; count: number }[] {
+  const raw: Record<string, number> = {};
+  for (const [id, n] of Object.entries(drawn)) raw[familyOf(id)] = (raw[familyOf(id)] ?? 0) + n;
+  const fam = familyOf(libraryId);
+  // A family counts what is drawn of it, and every whole that has it as a part (a stove is a hob).
+  const have = (f: string) => (raw[f] ?? 0) + Object.entries(PARTS).reduce((n, [whole, parts]) => n + (parts.includes(f) ? raw[whole] ?? 0 : 0), 0);
+  const parts = PARTS[fam];
+  if (!parts) {
+    const n = count - have(fam);
+    return n > 0 ? [{ libraryId, count: n }] : [];
+  }
+  const n = count - (raw[fam] ?? 0);
+  if (n <= 0) return [];
+  // Parts drawn on their own (not as part of a whole): the plan built it from its parts, so the rest is parts too.
+  const loose = (p: string) => have(p) - (raw[fam] ?? 0);
+  if (!parts.some((p) => loose(p) > 0)) return [{ libraryId, count: n }];
+  return parts.map((p) => ({ libraryId: p, count: n - loose(p) })).filter((t) => t.count > 0);
+}
 
 const FLOOR_MATERIAL: Record<string, string | undefined> = {
   wood_parquet: 'parkett',
@@ -363,16 +393,15 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     e.twin = e.twin || item.keep === 'twin';
     byId.set(familyOf(libraryId), e);
   }
-  const drawnByFamily: Record<string, number> = {};
-  for (const [id, n] of Object.entries(drawn)) drawnByFamily[familyOf(id)] = (drawnByFamily[familyOf(id)] ?? 0) + n;
   const alreadyDrawn: SeenThing[] = [];
   const forDesktop: SeenThing[] = [];
-  for (const [family, e] of byId) {
-    const { libraryId } = e;
-    const have = drawnByFamily[family] ?? 0;
-    if (have >= e.count) alreadyDrawn.push({ libraryId, count: e.count });
-    else if (!isMovable(libraryId)) forDesktop.push({ libraryId, count: e.count - have });
-    else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count: e.count - have, hex: e.colour?.hex ?? null, colorName: e.colour?.name ?? null, keep: e.twin });
+  for (const e of byId.values()) {
+    const rest = stillToDraw(e.libraryId, e.count, drawn);
+    if (!rest.length) alreadyDrawn.push({ libraryId: e.libraryId, count: e.count });
+    for (const { libraryId, count } of rest) {
+      if (!isMovable(libraryId)) forDesktop.push({ libraryId, count });
+      else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count, hex: e.colour?.hex ?? null, colorName: e.colour?.name ?? null, keep: e.twin });
+    }
   }
 
   const connections: SeenConnection[] = [];

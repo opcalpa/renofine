@@ -6901,7 +6901,8 @@
       "sink": "Diskho",
       "pantry": "Skafferi",
       "fridgeFreezer": "Kyl/frys",
-      "microwave": "Mikrovågsugn"
+      "microwave": "Mikrovågsugn",
+      "stove": "Spis"
     },
     "plumbing": {
       "toilet": "Toalett",
@@ -12609,5 +12610,13 @@
     "frontCut": "Sned",
     "frontSquare": "Rak hörna",
     "frontHint": "Sned: framsidan går snett över hörnet. Rak hörna: spisen är ett fyrkantigt block och öppningen går runt dess yttre hörn, så elden syns både framifrån och från sidan."
+  },
+  "hood": {
+    "mount": "Sitter",
+    "mounts": {
+      "wall": "På väggen",
+      "cabinet": "I överskåpet"
+    },
+    "mountHint": "I överskåpet: fläkten byggs in i ett överskåp lika högt och djupt som skåpen bredvid, med en tunn list under luckorna. På väggen: egen kåpa."
   }
 }

@@ -75,7 +75,7 @@ export type FixtureSign = 'shower' | 'toilet' | 'kitchen' | 'washer' | 'bed';
 const SIGN_BY_OBJECT: [RegExp, FixtureSign][] = [
   [/^plumbing_(shower|rain_shower|bathtub)|^shower_|^bathtub_/, 'shower'],
   [/^plumbing_toilet|^toilet_/, 'toilet'],
-  [/^(cooktop|oven|refrigerator|freezer|range_hood|dishwasher|kitchen_sink|stove_|sink_kitchen)/, 'kitchen'],
+  [/^(cooktop|oven|refrigerator|freezer|range_hood|dishwasher|kitchen_sink|stove|sink_kitchen)/, 'kitchen'],
   [/^plumbing_washing_machine|^washing_machine|^tumble_dryer/, 'washer'],
   [/^(furniture_bed|bed_)/, 'bed'],
 ];

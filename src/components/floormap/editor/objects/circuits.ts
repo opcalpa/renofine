@@ -33,7 +33,7 @@ export interface Circuit {
 
 /** Appliances that take their own group, beside everything in the electrical category. */
 const POWERED_IDS = new Set([
-  'refrigerator', 'freezer', 'fridge_freezer', 'dishwasher', 'oven', 'microwave', 'cooktop', 'range_hood',
+  'refrigerator', 'freezer', 'fridge_freezer', 'dishwasher', 'oven', 'microwave', 'cooktop', 'stove', 'range_hood',
   'plumbing_washing_machine', 'plumbing_towel_rail', 'plumbing_mirror_lit', 'hvac_water_heater', 'hvac_sauna_heater',
 ]);
 

@@ -20,7 +20,7 @@ import type { FloorMapShape } from '../types';
 import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
-import { familyOf, near, rowsToApply, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
+import { familyOf, near, partsOf, rowsToApply, stillToDraw, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
@@ -94,16 +94,16 @@ export function photoFixtures(room: FloorMapShape): PhotoThing[] {
 /** The fixtures still to draw: the room's list less what stands in the room, counted by family (a wc is a toilet). */
 export function fixturesToDraw(room: FloorMapShape): PhotoThing[] {
   const there: Record<string, number> = {};
-  for (const s of objectsInRoom(room)) there[familyOf(unifiedId(s)!)] = (there[familyOf(unifiedId(s)!)] ?? 0) + 1;
-  return photoFixtures(room)
-    .map((t) => ({ libraryId: t.libraryId, count: t.count - (there[familyOf(t.libraryId)] ?? 0) }))
-    .filter((t) => t.count > 0);
+  for (const s of objectsInRoom(room)) there[unifiedId(s)!] = (there[unifiedId(s)!] ?? 0) + 1;
+  // A stove seen where the plan has the hob: the oven is what is left to draw (stillToDraw).
+  return photoFixtures(room).flatMap((t) => stillToDraw(t.libraryId, t.count, there));
 }
 
 /** Struck from the fixtures to draw: not in this room after all, or not wanted in the plan. */
 export function strikePhotoFixture(room: FloorMapShape, libraryId: string): void {
   const now = freshRoom(room);
-  const left = photoFixtures(now).filter((t) => t.libraryId !== libraryId);
+  // Striking the oven left of a seen stove strikes the stove: it is the one row it was offered as.
+  const left = photoFixtures(now).filter((t) => t.libraryId !== libraryId && !partsOf(t.libraryId).includes(libraryId));
   execute('shape.update', { id: room.id, updates: { metadata: { ...now.metadata, photoFixtures: left.length ? left : undefined } } });
 }
 

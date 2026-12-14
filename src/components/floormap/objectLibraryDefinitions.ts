@@ -320,13 +320,13 @@ export const DEFAULT_OBJECT_LIBRARY: ObjectDefinition[] = [
     defaultWidth: 600,
     defaultHeight: 600,
     icon: '🍳',
-    // 3D properties
-    elevationHeight: 50,     // Cooktop is thin, sits on countertop
-    elevationBottom: 850,    // At countertop height
+    // 3D properties: a free-standing stove on the floor, its top level with the worktop (the new library's `stove`).
+    elevationHeight: 900,
+    elevationBottom: 0,
     depth: 600,
     wallMountable: true,
-    freestanding: false,
-    objectCategory: 'countertop',
+    freestanding: true,
+    objectCategory: 'appliance_floor',
     shapes: [
       // Stove body (rectangle)
       {

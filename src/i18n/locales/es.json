@@ -6516,7 +6516,8 @@
       "sink": "Fregadero",
       "pantry": "Despensa",
       "fridgeFreezer": "Frigorífico combi",
-      "microwave": "Microondas"
+      "microwave": "Microondas",
+      "stove": "Cocina"
     },
     "plumbing": {
       "toilet": "Inodoro",
@@ -9902,5 +9903,13 @@
     "placeByRelationHint": "La campana sobre la placa, el horno debajo, los altos sobre la fila de bajos. Se puede deshacer.",
     "placeByRelationDone": "{{count}} cosas añadidas donde corresponden",
     "placeByRelationUndo": "Añadir donde corresponden"
+  },
+  "hood": {
+    "mount": "Montaje",
+    "mounts": {
+      "wall": "En la pared",
+      "cabinet": "En el mueble alto"
+    },
+    "mountHint": "En el mueble alto: la campana va integrada en un mueble alto tan alto y profundo como los de al lado, con una franja fina bajo las puertas. En la pared: su propia campana."
   }
 }

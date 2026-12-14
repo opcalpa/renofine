@@ -21,10 +21,18 @@ const MIN_TOP_CABINET_MM = 250;
 interface Slot {
   defId: 'wall_cabinet' | 'range_hood';
   rel: WallRel;
+  /** Along the wall: the unit's under it. */
+  width: number;
   depth: number;
   height: number;
   bottom: number;
 }
+
+/** Where the cooking is: a hob set into the worktop or a free-standing stove (spis). */
+export const isCooker = (s: FloorMapShape) => {
+  const kind = getObjectDef(s)?.grammar?.kind;
+  return kind === 'hob' || kind === 'stove';
+};
 
 const overlaps = (a: WallRel, s: number, e: number) =>
   a.distanceFromWallStart < e - 1 && a.distanceFromWallStart + a.width > s + 1;
@@ -47,7 +55,8 @@ export function fillAboveSlots(objects: FloorMapShape[], shapes: FloorMapShape[]
   const wallH = wall?.heightMM ?? 2400;
   const onWall = shapes.filter((s) => s.wallRelative?.wallId === wallId && isSizedObject(s));
   const upper = onWall.filter((s) => (objectSize(s)?.bottom ?? 0) >= UPPER_FROM_MM).map((s) => s.wallRelative!);
-  const hobs = onWall.filter((s) => s.metadata?.unifiedObjectId === 'cooktop').map((s) => s.wallRelative!);
+  // A hob in the worktop or a free-standing stove: the hood goes over either, never a wall cabinet.
+  const hobs = onWall.filter((s) => isCooker(s)).map((s) => s.wallRelative!);
   const wallCab = getUnifiedObjectById('wall_cabinet')!;
   const hood = getUnifiedObjectById('range_hood')!;
 
@@ -65,18 +74,18 @@ export function fillAboveSlots(objects: FloorMapShape[], shapes: FloorMapShape[]
     };
     if ((size.height ?? 0) >= TALL_FROM_MM) {
       const h = wallH - top;
-      if (h >= MIN_TOP_CABINET_MM) slots.push({ defId: 'wall_cabinet', rel: placeAt(rel.depth), depth: rel.depth, height: h, bottom: top });
+      if (h >= MIN_TOP_CABINET_MM) slots.push({ defId: 'wall_cabinet', rel: placeAt(rel.depth), width: size.width, depth: rel.depth, height: h, bottom: top });
       continue;
     }
     if ((size.height ?? 0) > BASE_MAX_MM) continue;
     if (hobs.some((r) => overlaps(r, s, e))) {
       const d = hood.dimensions.depth;
-      slots.push({ defId: 'range_hood', rel: placeAt(d), depth: d, height: hood.dimensions.height, bottom: hood.wallBehavior.defaultElevationMM });
+      slots.push({ defId: 'range_hood', rel: placeAt(d), width: size.width, depth: d, height: hood.dimensions.height, bottom: hood.wallBehavior.defaultElevationMM });
       continue;
     }
     const d = wallCab.dimensions.depth;
     const bottom = wallCab.wallBehavior.defaultElevationMM;
-    slots.push({ defId: 'wall_cabinet', rel: placeAt(d), depth: d, height: Math.min(wallCab.dimensions.height, wallH - bottom), bottom });
+    slots.push({ defId: 'wall_cabinet', rel: placeAt(d), width: size.width, depth: d, height: Math.min(wallCab.dimensions.height, wallH - bottom), bottom });
   }
   return slots;
 }

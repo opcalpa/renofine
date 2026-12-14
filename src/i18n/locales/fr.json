@@ -6516,7 +6516,8 @@
       "sink": "Évier",
       "pantry": "Garde-manger",
       "fridgeFreezer": "Réfrigérateur-congélateur",
-      "microwave": "Micro-ondes"
+      "microwave": "Micro-ondes",
+      "stove": "Cuisinière"
     },
     "plumbing": {
       "toilet": "Toilettes",
@@ -9902,5 +9903,13 @@
     "placeByRelationHint": "La hotte au-dessus de la plaque, le four dessous, les meubles hauts au-dessus des meubles bas. Annulable.",
     "placeByRelationDone": "{{count}} éléments ajoutés à leur place",
     "placeByRelationUndo": "Ajouter à leur place"
+  },
+  "hood": {
+    "mount": "Fixation",
+    "mounts": {
+      "wall": "Au mur",
+      "cabinet": "Dans le meuble haut"
+    },
+    "mountHint": "Dans le meuble haut : la hotte est intégrée dans un meuble haut aussi haut et profond que ses voisins, avec une fine bande sous les portes. Au mur : sa propre hotte."
   }
 }

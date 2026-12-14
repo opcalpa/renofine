@@ -64,7 +64,7 @@ function roomGuess(areaM2: number, narrowMm: number): RoomType {
 const ROOM_BY_FURNISHING: { room: RoomType; kinds: string[]; objects: string[] }[] = [
   { room: 'bathroom', kinds: ['bathtub'], objects: ['plumbing_bathtub', 'plumbing_shower'] },
   { room: 'wc', kinds: ['toilet'], objects: ['plumbing_toilet'] },
-  { room: 'kitchen', kinds: ['kitchen_unit'], objects: ['base_cabinet', 'dishwasher', 'stove_4burner'] },
+  { room: 'kitchen', kinds: ['kitchen_unit'], objects: ['base_cabinet', 'dishwasher', 'stove', 'stove_4burner'] },
 ];
 
 function furnishingGuess(room: FloorMapShape, shapes: FloorMapShape[]): RoomType | null {

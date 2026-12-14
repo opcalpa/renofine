@@ -38,6 +38,12 @@ export type GrammarSpec =
   /** Appliance shown by its code; `front` decides how the face is drawn. */
   | { kind: 'appliance'; code: ObjectCode; front: 'panel' | 'oven' | 'tall' | 'drum' | 'microwave' }
   | { kind: 'hob' }
+  /**
+   * A free-standing stove (spis) in the row: the hob on top, the oven under it, one box from the floor to the
+   * worktop's top. The worktop stops at each side of it; it never runs over a stove.
+   */
+  | { kind: 'stove' }
+  /** An extractor: on the wall with its own canopy, or built into a wall cabinet (`hoodInCabinet`). */
   | { kind: 'hood' }
   /** Worktop sink. `bowls` omitted = two from 1 000 mm of width. */
   | { kind: 'sink'; bowls?: number }
@@ -166,6 +172,13 @@ export interface FireplaceLook {
 }
 /** Where a fireplace stands: straight against a wall, in a corner cut at 45° (true), or in a corner as a square block. */
 export type FireplaceCorner = boolean | 'square';
+
+/**
+ * Where an extractor sits (Carl 14 dec): on the wall, its own canopy and chimney, or built into the row of wall
+ * cabinets, a cabinet like its neighbours with a thin fan strip under it. Set on the hood (`metadata.hoodMount`).
+ */
+export type HoodMount = 'wall' | 'cabinet';
+export const HOOD_MOUNTS: HoodMount[] = ['wall', 'cabinet'];
 
 /** Which side a door hangs on, seen from the front: the hinge (gångjärn) is on that side. */
 export type Hinge = 'left' | 'right';

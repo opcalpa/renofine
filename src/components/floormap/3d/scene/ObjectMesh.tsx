@@ -239,7 +239,7 @@ function useBoardGeometry(object: SceneObject): THREE.ExtrudeGeometry | null {
 function useFront(object: SceneObject): THREE.CanvasTexture | null {
   const { spec, grammarCtx, width, height, color, footprint } = object;
   const plinth = (object.plinthMM ?? 0) || (object.legsMM ?? 0);
-  const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth]) : '';
+  const key = spec && !footprint && hasFront(spec, grammarCtx) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth]) : '';
   const texture = useMemo(
     () => {
       const tex = key && spec && grammarCtx ? frontTexture(spec, width, height, grammarCtx, color) : null;
@@ -469,6 +469,25 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     return (
       <group {...common} position={[centerX, bottom, centerY]}>
         <WetRoomParts parts={wet} tint={tint} ink={ink} ghost={ghost} dash={dash} front={front} />
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
+    );
+  }
+  if (object.spec?.kind === 'stove' && !footprint) {
+    // A stove: its box with the wall view's face (knobs, oven door, drawer), and the hob's dark glass on top.
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        <mesh position={[0, height / 2, 0]} castShadow={look !== 'demolish'} receiveShadow>
+          <boxGeometry args={[width, height, depth]} />
+          {material}
+        </mesh>
+        <group position={[0, height, 0]}>
+          <WetRoomParts parts={hobParts(width, depth)} tint={tint} ink={ink} ghost={ghost} dash={dash} front={null} />
+        </group>
         {isSelected && (
           <group position={[0, height / 2, 0]}>
             <SelectionOutline width={width} height={height} depth={depth} />
