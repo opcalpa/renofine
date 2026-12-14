@@ -202,6 +202,138 @@ Två vackelfall, inte modellglidning: (1) ambiguous-same-trade: modellen delar e
 agent-route deployad med lagningen (d5cdd3ed) efter grön grind; grinden grön även i deploykörningarna för agent-route och read-listing (5 gröna i rad efter lagningen). Pushat 08e6138e, Cloudflare grön.
 
 ---
+id: photos-fixtures-to-desktop-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, photos, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## "Sågs, ritas på datorn" lovar datorn, men datorn visar dem aldrig
+Gotlandsgatan 71 (13 dec, testkontot Sofia, projekt 10502785): fotona såg i köket köksfläkt, underskåp, överskåp,
+högskåp, element, spotskena och ugn, och i badrummet vägghängd wc, takdusch, kommod och spegel. Fotoflödet säger
+"Sågs, ritas på datorn: …". På datorn står de ingenstans: rummets panel visar bara möbler (`thingsToSetOut`) och
+påminnelserna (`photoReminders`) gäller bara glasväggar och balkongdörrar. Listan finns bara i `proposal.forDesktop`
+under flödet (`photoProposal.ts` rad 286–290) och sparas inte.
+
+**Action:** det fotona såg och som ritas på datorn sparas på rummet och står i panelen under "Att rita in, från fotona",
+med Lägg in per sak (paletten tar den där pekaren står) och en bock när den finns.
+**Goal:** den som tar över en klon ser vad som saknas i köket och badrummet och kan rita in det utan att minnas mobilen.
+**Evidence:** sedd: flödets rad i körningen 13 dec; läst: panelen och påminnelserna i koden (`RoomPhotosSection.tsx`,
+`applyPhotoProposal.ts` rad 122–134). Inte placerat av sig självt, med avsikt (`photoProposal.ts` rad 8–9).
+**Measure:** Gotlandsgatan efter flödet: köket och badrummet visar sina sedda saker på datorn; ett tryck lägger in en.
+**Plan B:** används listan inte: en rad i "Se över ritningen" per rum i stället för en lista i panelen.
+
+Följdfel, samma ställe: en sak som redan står i ritningen men som fotot kallar något närliggande räknas som saknad.
+Badrummet har planens toalett, fotot säger "vägghängd wc", och raden säger "ritas på datorn: vägghängd wc". Jämförelsen
+går på exakt bibliotekets id (`drawn[libraryId]`, rad 288); den behöver sortens familj.
+
+---
+id: furniture-colour-from-photos-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, photos, 3d, pelare-visuell]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Möblerna från fotona står vita: de får färg och material som på bilden
+I Gotlandsgatans 3D får golv, väggar och tak fotonas färger, men soffan, matbordet och sängen är vita lådor. Det är
+den enskilda sak som mest gör kopian till en skiss. Fotoläsningens svar har ingen färg per sak: `items` i
+`supabase/functions/_shared/roomPhotos.ts` (rad 96–102) har label, libraryId, count, keep och standsIn. Färgen står
+bara i fritext i label ("runt matbord i teak"), och raden byggs med `hex: null` (`photoProposal.ts` rad 291).
+
+**Action:** fotoläsningen ger färg och material per sak (samma `color` som ytorna), raden visar den, och möbeln får den
+när den ställs ut.
+**Goal:** 3D-bilden av en klon ser ut som lägenheten på fotona, inte som en ritning.
+**Evidence:** sedd: 3D-bilderna på den delbara sidan (https://claude.ai/artifact/2GVpdcMRrhzfC5PwZT5ut8); läst: schemat.
+**Measure:** Gotlandsgatan: soffan beige, matbordet i teak, fåtöljen mönstrad (färg räcker), utan nya frågor i flödet.
+**Plan B:** ger modellen ojämna färger: bara trä/vitt/svart/grått per sak, valt ur label, utan ny fråga till modellen.
+Kräver eval-grinden (prompt- och schemaändring i en edge-funktion).
+
+---
+id: review-entrance-door-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, import, review, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Se över ritningen frågar när en lägenhet saknar ytterdörr
+Modellens läsning av samma ritning varierar: en körning av Gotlandsgatan 71 på pro-kontot 13 dec saknade ytterdörren
+överst i kapprummet, nästa körning hade den. Inget fångar det i dag: "Se över ritningen" har inga fynd om dörrar
+(`FindingKind` i `planReview.ts` rad 84), och annonsens kontroll (`listingFacts.ts`) jämför bara boarea och antal rum.
+En lägenhet har exakt en ytterdörr.
+
+**Action:** ett fynd i Se över ritningen när en import av en lägenhet har ingen ytterdörr (eller fler än en): "Ytterdörren
+syns inte. Var sitter den?" med Visa var (väggarna mot trapphuset, om de går att se) och Låt vara.
+**Goal:** en dålig läsning fångas innan någon bygger vidare på den, i stället för att man kör om importen.
+**Evidence:** sedd: körningen 13 dec utan ytterdörr; läst: planReview och listingFacts. Antagande: att "ytterdörr" går att
+skilja från en innerdörr i importens data (kolla `openingKind`/entrance i vectorPlan först).
+**Measure:** samma ritning med ytterdörren borttagen ger fyndet; Gotlandsgatan som den är ger inget fynd.
+**Plan B:** går ytterdörren inte att känna igen: fyndet räknar dörrar mot rum (en tvåa med två dörrar totalt är fel).
+
+---
+id: furnish-desk-chair-small-table-2026-12-14
+status: todo
+priority: P3
+tags: [floorplanner, photos, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Möbleringen: stolen ställs vid skrivbordet, och ett litet bord läses inte som ett matbord
+Två saker från Gotlandsgatan stannade i rummens lista fast de borde stå ute:
+1. **En stol utan matbord ställs aldrig ut.** `furnishLayout.ts`, rollen chair: `if (!dining) continue`. Sovrummet fick
+   skrivbordet men stolen väntar; hallen likaså. En stol ska stå vid skrivbordet när det inte finns ett matbord.
+2. **Bordet under köksfönstret blev "Matbord" 1 400 × 900** och fick aldrig plats i köket. På fotot (annonsens bild 8)
+   är det ett smalt fönsterbord. Biblioteket har bara ett matbordsmått, så en liten sak läses som en stor.
+
+**Action:** stolen följer skrivbordet (framför det, vänd mot det); ett bord som fotot säger är litet får ett mindre mått.
+**Goal:** färre "väntar i rummets lista" som aldrig kan ställas ut.
+**Evidence:** läst: regeln i koden; sedd: sovrummets och hallens stol kvar i listan 13 dec, köksfotot.
+**Measure:** Gotlandsgatan: sovrummets stol står vid skrivbordet; köket får ett litet bord vid fönstret eller ingen rad.
+**Plan B:** går storleken inte att läsa ut: ett bord som inte ryms i rummet stryks av sig självt, med raden som säger det.
+
+---
+id: room-label-fits-narrow-room-2026-12-14
+status: todo
+priority: P3
+tags: [floorplanner, plan, pelare-visuell]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Rumsnamnet i ett smalt rum klipps av väggen
+Gotlandsgatans badrum (1,1 m brett) visar "ADRUM", och "KAPPRUM" går in i väggen. Namnet har en fast storlek
+(`ROOM_LABEL_FONT_PX = 13`, `geometry/roomLabel.ts`) och platsen väljs bara efter var rummet är bredast, inte efter om
+texten ryms.
+
+**Action:** ett namn som inte ryms på bredden skrivs mindre (ned till en gräns), sedan på två rader eller längs rummets
+långa led.
+**Goal:** varje rums namn går att läsa i planen, så att den som tar över ser vilket rum som är vilket.
+**Evidence:** sedd: planen på den delbara sidan; läst: den fasta storleken.
+**Measure:** Gotlandsgatan i 58 % och 100 %: "BADRUM" och "KAPPRUM" hela, inget namn under en vägg.
+**Plan B:** om lodrät text ser rörig ut: bara mindre storlek, och ytan under namnet döljs i rum under 3 m².
+
+---
+id: walk-starts-facing-the-room-2026-12-14
+status: todo
+priority: P3
+tags: [floorplanner, 3d, pelare-visuell]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## "Gå runt" ställer en mitt i rummet vänd mot närmaste vägg
+Provat 14 dec med knappen i Gotlandsgatan: i sovrummet står man och tittar in i hörnet vid dörren, i köket rakt ner i
+diskhon. Startpunkten är rummets mitt (`walkStartPoint`, `sceneModel.ts` rad 162), men riktningen är den som
+orbitkameran hade (`WalkControls.tsx` rad 46–50), oavsett rummets form.
+
+**Action:** "Gå runt" vänder en längs rummets längsta fria sikt (från dörren in i rummet om det finns en dörr), med
+ögonhöjden som i dag.
+**Goal:** första bilden i gåläget visar rummet, sängen eller soffan, inte en vägg.
+**Evidence:** sedd: tre skärmbilder 14 dec (vardagsrum, sovrum, kök); läst: koden.
+**Measure:** sovrum, vardagsrum och kök i Gotlandsgatan: första bilden visar rummets största möbel och ett fönster.
+**Plan B:** räcker inte längsta sikten: stå vid dörren och titta mot rummets mitt.
+
+---
 id: photos-change-sheets-overflow-2026-12-11
 status: todo
 priority: P2
@@ -307,8 +439,13 @@ Körd i appen på testkontot Sofia (sv, hemägare), riktig read-listing och rikt
 - Vardagsrum med soffa + matbord: soffan provar nästa plats tills matbordet och stolarna ryms (16a60f01, unit).
 - **Klonen (HOME/Sofia, projekt 10502785):** 6 rum 60,5 m², 34 foton lästa, 15 möbler utställda. Delbar sida:
   https://claude.ai/artifact/2GVpdcMRrhzfC5PwZT5ut8
-- Kvar: kökets avfasade hörn ritas rakt; "Gå runt" i 3D startade inne i en vägg när jag satte gåläget via debug-kroken (ej provat med knappen, kan vara mitt mätfel);
-  kapprummets golv lästes som heltäckningsmatta (antagande: fel); lampor/element/wc ej utritade.
+- Prövat 14 dec, kort skrivna: photos-fixtures-to-desktop, furniture-colour-from-photos, review-entrance-door,
+  furnish-desk-chair-small-table, room-label-fits-narrow-room, walk-starts-facing-the-room (alla -2026-12-14).
+- Föll vid prövning: sovrummets blå tak (taket ÄR blått, annonsens bild 13); matbordet i köket som dubbelräkning (köket
+  har ett eget fönsterbord, bild 8: blev storlekskortet); "fasta saker ställs inte ut" (med avsikt, photoProposal.ts
+  rad 8–9: blev desktop-kortet); "möbler väntar i listan" (det som väntar får inte plats, och appen säger det).
+- Inget kort: husets snedhörn vid köket ritas rakt (yttervägg, ändrar inte köket inuti); kapprummets heltäckningsmatta
+  (bild 10 går inte att avgöra, annonsens text säger inget om golv).
 
 ### Läge 2026-12-11 sen natt (178db5, arbetshästen)
 - **(a) Importurvalet ensamt:** 90 e2e i 15 filer, 87 gröna i första körningen; om ensamma: listing (körde mot texten jag
