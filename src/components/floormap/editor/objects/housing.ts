@@ -97,8 +97,9 @@ export function fitIntoHousing(
   const lo = unitBottom + (unitBottom < TOL_MM ? plinth : 0);
   const hi = unitBottom + uh - h;
   let bottom = Math.max(lo, Math.min(hi, rel.elevationBottom ?? lo));
-  if (bottom - lo < HOUSING_SNAP_MM) bottom = lo;
-  else if (hi - bottom < HOUSING_SNAP_MM) bottom = hi;
+  // Close to both (a base unit has room for an oven and little more): the top, under the worktop, as kitchens build it.
+  if (hi - bottom < HOUSING_SNAP_MM) bottom = hi;
+  else if (bottom - lo < HOUSING_SNAP_MM) bottom = lo;
   return {
     hostId: best.unit.id,
     distanceFromWallStart: r.distanceFromWallStart + (r.width - w) / 2,
@@ -145,8 +146,8 @@ export const OVEN_IN_TALL_MM = 800;
 /**
  * The plan's half of the rule: a built-in dropped or clicked onto a unit that
  * can take it, seen from above, goes into that unit on its wall. In a tall
- * unit on the floor it goes at the standard oven height, else at its own
- * height kept inside. Null when there is no such unit under the point.
+ * unit on the floor it goes at the standard oven height, in a base unit at its
+ * top (under the worktop), else at its own height kept inside. Null when there is no such unit under the point.
  */
 export function placeInHousingAt(
   definitionId: string,
@@ -172,7 +173,9 @@ export function placeInHousingAt(
     if (!wall) continue;
     const uh = objectHeightMM(unit) ?? r.height;
     const tallOnFloor = (r.elevationBottom ?? 0) < TOL_MM && uh >= OVEN_IN_TALL_MM + height + PLINTH_MM;
-    const wanted = tallOnFloor ? OVEN_IN_TALL_MM : def.wallBehavior.defaultElevationMM;
+    // In a base unit on the floor the oven goes at its top, under the worktop, as kitchens build it.
+    const baseOnFloor = !tallOnFloor && (r.elevationBottom ?? 0) < TOL_MM;
+    const wanted = tallOnFloor ? OVEN_IN_TALL_MM : baseOnFloor ? uh - height : def.wallBehavior.defaultElevationMM;
     const rel = relInUnit(unit, def, wanted);
     const fit = fitIntoHousing(definitionId, rel, shapes);
     const placed = fit ? { ...rel, distanceFromWallStart: fit.distanceFromWallStart, elevationBottom: fit.elevationBottom } : rel;

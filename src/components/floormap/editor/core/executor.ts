@@ -19,6 +19,7 @@ import { buildObjectRoomPatches } from '../geometry/objectRooms';
 import { buildHostSyncPatches } from '../objects/objectHost';
 import { buildCeilingFollowPatches } from '../objects/ceilingHost';
 import { buildBuiltInPatches, buildPullInPatches } from '../objects/housing';
+import { buildOvenRowPatches } from '../objects/ovenInRow';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { buildFreeRoomFollowPatches } from '../geometry/freeRoomFollow';
 
@@ -209,6 +210,12 @@ function commitPatches(label: string, patches: Patch[]): Patch[] {
     if (builtIns.length > 0) {
       setShapes(applyPatches(getShapes(), builtIns));
       all = [...all, ...builtIns];
+    }
+    // An oven put down in a row of base units (or under a hob) with no unit for it gets one: never in the air.
+    const ovenRows = buildOvenRowPatches(all, getShapes());
+    if (ovenRows.length > 0) {
+      setShapes(applyPatches(getShapes(), ovenRows));
+      all = [...all, ...ovenRows];
     }
     // A cabinet hung where a microwave already is pulls it in: the order of placing does not matter.
     const pulled = buildPullInPatches(all, getShapes());
