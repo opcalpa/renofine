@@ -436,6 +436,13 @@ Mätskripten ligger i jobbets tillfälliga mapp och ska in i repot som mätare (
 Dömt 14 dec kväll, väntar på Carls ja; nästa är steg 0 och 1 i domen (arbetshästen)
 
 
+### Läge 2026-12-14 sen kväll: fotoparen tagna (steg 0)
+Klonen delad med +pmfull (debug-Chrome). Fyra par, foto 08, 10, 11, 13 bredvid Gå runt och väggvyn:
+`~/PA/Documents/Projekt/Renofine/Gotlandsgatan-klon/fotopar-2026-12-14/index.html`, skript `evals/fotopar-gotlandsgatan.mjs`.
+Kulörerna stämmer i alla fyra (sovrummets blågrå tak känns igen direkt). Skiljer: fönstrens form (höga, tvådelade, med
+element), taklist, kakel, golvets sort (tiljor, heltäckning i vardagsrummet), mäklarritningens möbler. Misstanke att pröva:
+öppningen vardagsrum–hall ritad som dörr 887 mm där foto 11 visar öppen passage med teakfoder.
+
 ---
 id: photos-loose-furniture-by-source-2026-12-14
 status: todo
