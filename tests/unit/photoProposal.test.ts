@@ -209,3 +209,23 @@ test('a photo being read says its room, floor and first things; a photo of no pl
   const facade = answer({ room: { planRoom: 'okänt', alternatives: [], use: '', why: '' } });
   assert.deepEqual(photoSeen(facade, ROOMS), { room: null, floor: null, wallTiles: null, things: [] });
 });
+
+test('a fixture the plan has under a near name is there already; two names for one shower are one shower (Gotlandsgatan 13 dec)', () => {
+  const p = proposeRoom(
+    [answer({
+      items: [
+        { label: 'vägghängd wc', libraryId: 'plumbing_toilet_wall_hung', count: 1, keep: 'twin' },
+        { label: 'takdusch', libraryId: 'plumbing_rain_shower', count: 1, keep: 'twin' },
+        { label: 'duschset', libraryId: 'plumbing_shower_set', count: 1, keep: 'twin' },
+        { label: 'element', libraryId: 'hvac_radiator', count: 1, keep: 'twin' },
+      ],
+    })],
+    { plumbing_toilet: 1 },
+    ROOMS,
+  );
+  assert.deepEqual(p.alreadyDrawn.map((t) => t.libraryId), ['plumbing_toilet_wall_hung']);
+  assert.deepEqual(p.forDesktop, [
+    { libraryId: 'plumbing_rain_shower', count: 1 },
+    { libraryId: 'hvac_radiator', count: 1 },
+  ]);
+});

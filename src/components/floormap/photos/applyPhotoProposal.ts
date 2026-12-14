@@ -20,7 +20,7 @@ import type { FloorMapShape } from '../types';
 import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
-import { near, rowsToApply, type PhotoRow, type SeenConnection } from './photoProposal';
+import { familyOf, near, rowsToApply, type PhotoRow, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
@@ -77,6 +77,32 @@ export function thingsToSetOut(room: FloorMapShape): PhotoThing[] {
   return photoThings(room)
     .map((t) => ({ libraryId: t.libraryId, count: t.count - (there[t.libraryId] ?? 0) }))
     .filter((t) => t.count > 0);
+}
+
+/**
+ * Fixed things the photos saw (an oven, a shower, a radiator): never placed from a photo, a fixture on a guessed spot is
+ * worse than one drawn by hand (photoProposal.ts). The flow says "Sågs, ritas på datorn", so the room keeps the list and
+ * the desktop's panel offers each until the room has it (kort photos-fixtures-to-desktop-2026-12-14).
+ */
+export function photoFixtures(room: FloorMapShape): PhotoThing[] {
+  const list = (room.metadata as { photoFixtures?: PhotoThing[] } | undefined)?.photoFixtures;
+  return Array.isArray(list) ? list : [];
+}
+
+/** The fixtures still to draw: the room's list less what stands in the room, counted by family (a wc is a toilet). */
+export function fixturesToDraw(room: FloorMapShape): PhotoThing[] {
+  const there: Record<string, number> = {};
+  for (const s of objectsInRoom(room)) there[familyOf(unifiedId(s)!)] = (there[familyOf(unifiedId(s)!)] ?? 0) + 1;
+  return photoFixtures(room)
+    .map((t) => ({ libraryId: t.libraryId, count: t.count - (there[familyOf(t.libraryId)] ?? 0) }))
+    .filter((t) => t.count > 0);
+}
+
+/** Struck from the fixtures to draw: not in this room after all, or not wanted in the plan. */
+export function strikePhotoFixture(room: FloorMapShape, libraryId: string): void {
+  const now = freshRoom(room);
+  const left = photoFixtures(now).filter((t) => t.libraryId !== libraryId);
+  execute('shape.update', { id: room.id, updates: { metadata: { ...now.metadata, photoFixtures: left.length ? left : undefined } } });
 }
 
 /** Struck from the list: it is not in the room after all (a photo in the wrong room's group). */
@@ -179,9 +205,10 @@ export function takeBackPhotoPreview(): void {
   takeBackPreview(PREVIEW);
 }
 
-export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = [], opts: { preview?: boolean } = {}): number {
+export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = [], opts: { preview?: boolean; fixtures?: PhotoThing[] } = {}): number {
   const kept = rowsToApply(rows);
-  if (!kept.length && !reminders.length) return 0;
+  const fixtures = opts.preview ? [] : opts.fixtures ?? [];
+  if (!kept.length && !reminders.length && !fixtures.length) return 0;
   const mirror = (finish: Parameters<typeof saveRoomFinishToDb>[1]) => {
     if (room.roomId && !opts.preview) void saveRoomFinishToDb(room.roomId, finish);
   };
@@ -192,6 +219,13 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
     if (reminders.length) {
       setPhotoReminders(room, [...photoReminders(freshRoom(room)), ...reminders]);
       changed += reminders.length;
+    }
+    // Kept for the desktop, not counted as filled in: nothing is drawn yet.
+    if (fixtures.length) {
+      const now = freshRoom(room);
+      const list = new Map(photoFixtures(now).map((t) => [familyOf(t.libraryId), t]));
+      for (const f of fixtures) list.set(familyOf(f.libraryId), { libraryId: f.libraryId, count: Math.max(f.count, list.get(familyOf(f.libraryId))?.count ?? 0) });
+      execute('shape.update', { id: room.id, updates: { metadata: { ...now.metadata, photoFixtures: [...list.values()] } } });
     }
     // A floor or paint from the photos must show, as a pick in the room panel does: "Ytor & färg" turns on.
     const store = useFloorMapStore.getState();

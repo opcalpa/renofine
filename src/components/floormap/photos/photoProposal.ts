@@ -98,6 +98,29 @@ const LEGACY: Record<string, string> = {
 };
 export const libraryIdOf = (id: string) => LEGACY[id] ?? id;
 
+/**
+ * One thing under several library names: the plan's toilet and the photo's wall-hung wc, the photo's rain shower and its
+ * shower set. A fixture the plan has under a near name is there already, and two names for one thing are one thing
+ * (Gotlandsgatan 13 dec: "ritas på datorn: vägghängd wc" beside the plan's toilet, takdusch + duschset as two).
+ */
+const FAMILIES: string[][] = [
+  ['plumbing_toilet', 'plumbing_toilet_wall_hung'],
+  ['plumbing_sink', 'plumbing_basin_inset'],
+  ['plumbing_shower', 'plumbing_shower_set', 'plumbing_rain_shower'],
+  ['plumbing_mirror', 'plumbing_mirror_lit'],
+  ['plumbing_bathtub', 'plumbing_bathtub_built_in'],
+  ['kitchen_sink', 'sink_kitchen'],
+  // A tall cupboard in a photo is the plan's pantry or cleaning cupboard (Gotlandsgatan: SK and ST drawn, "högskåp" seen).
+  ['tall_cabinet', 'pantry_cabinet', 'cleaning_cupboard'],
+  ['cooktop', 'stove_4burner'],
+  ['fridge_freezer', 'refrigerator'],
+  ['ceiling_lamp', 'ceiling_light', 'pendant_lamp'],
+  ['downlight', 'spot_track', 'spotlight'],
+  ['structure_fireplace', 'structure_fireplace_corner'],
+];
+const FAMILY = new Map(FAMILIES.flatMap((f) => f.map((id) => [id, f[0]] as const)));
+export const familyOf = (libraryId: string) => FAMILY.get(libraryId) ?? libraryId;
+
 const FLOOR_MATERIAL: Record<string, string | undefined> = {
   wood_parquet: 'parkett',
   wood_plank: 'parkett',
@@ -272,20 +295,24 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
 
   // Things: one row per library object. A thing in several photos is one thing: the count is the most
   // any one photo shows, never the sum. Loose stuff and what the library lacks stay out.
-  const byId = new Map<string, { count: number; twin: boolean }>();
+  // Keyed by family: the photo's rain shower and shower set are one shower, named as first seen.
+  const byId = new Map<string, { libraryId: string; count: number; twin: boolean }>();
   const here = answers.flatMap((a) => (a.items ?? []).filter((i) => standsHere(i, a.room?.planRoom)));
   for (const item of [...here, ...seen]) {
     if (item.libraryId === 'none' || item.keep === 'clutter') continue;
     const libraryId = libraryIdOf(item.libraryId);
-    const e = byId.get(libraryId) ?? { count: 0, twin: false };
+    const e = byId.get(familyOf(libraryId)) ?? { libraryId, count: 0, twin: false };
     e.count = Math.max(e.count, Math.max(1, item.count || 1));
     e.twin = e.twin || item.keep === 'twin';
-    byId.set(libraryId, e);
+    byId.set(familyOf(libraryId), e);
   }
+  const drawnByFamily: Record<string, number> = {};
+  for (const [id, n] of Object.entries(drawn)) drawnByFamily[familyOf(id)] = (drawnByFamily[familyOf(id)] ?? 0) + n;
   const alreadyDrawn: SeenThing[] = [];
   const forDesktop: SeenThing[] = [];
-  for (const [libraryId, e] of byId) {
-    const have = drawn[libraryId] ?? 0;
+  for (const [family, e] of byId) {
+    const { libraryId } = e;
+    const have = drawnByFamily[family] ?? 0;
     if (have >= e.count) alreadyDrawn.push({ libraryId, count: e.count });
     else if (!isMovable(libraryId)) forDesktop.push({ libraryId, count: e.count - have });
     else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count: e.count - have, hex: null, colorName: null, keep: e.twin });

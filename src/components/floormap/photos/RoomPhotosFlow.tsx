@@ -256,7 +256,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
       return;
     }
     takeBackPhotoPreview();
-    const n = applyPhotoRows(room, rowsRef.current, remindersRef.current);
+    const n = applyPhotoRows(room, rowsRef.current, remindersRef.current, { fixtures: proposal?.forDesktop ?? [] });
     usePhotoSession.getState().roomDone(files);
     if (proposal) {
       analytics.capture(AnalyticsEvents.ROOM_PHOTOS_CONFIRMED, {

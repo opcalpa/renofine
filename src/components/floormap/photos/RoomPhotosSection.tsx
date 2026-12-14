@@ -6,7 +6,7 @@ import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { furnishFromPhotos, unfurnish } from './furnishRoom';
 import { toast } from 'sonner';
-import { objectsInRoom, photoReminders, setPhotoReminders, strikePhotoThing, thingsToSetOut } from './applyPhotoProposal';
+import { fixturesToDraw, objectsInRoom, photoReminders, setPhotoReminders, strikePhotoFixture, strikePhotoThing, thingsToSetOut } from './applyPhotoProposal';
 
 const RoomPhotosFlow = lazy(() => import('./RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
 
@@ -23,6 +23,7 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
   const name = room.name?.trim();
   const reminders = photoReminders(room);
   const toSetOut = thingsToSetOut(room);
+  const fixtures = fixturesToDraw(room);
   const thingName = (id: string) => {
     const def = getUnifiedObjectById(id);
     return def ? t(def.nameKey, def.name) : id;
@@ -76,11 +77,30 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
           ))}
         </div>
       )}
-      {reminders.length > 0 && (
+      {(reminders.length > 0 || fixtures.length > 0) && (
         // One heading, then one line per thing to draw, with a tick to clear it (Carl 30 nov: the sentence
         // beside a narrow "Ritat" column read badly).
         <div className="flex flex-col gap-1" data-testid="room-photos-reminders">
           <span className="text-gray-500">{t('photos.remindersTitle', 'Att rita in, från fotona')}</span>
+          {/* What the phone said is drawn on the desktop: offered here until the room has it (kort photos-fixtures-to-desktop). */}
+          {fixtures.map((thing) => (
+            <div key={thing.libraryId} className="flex items-center gap-2 text-gray-700" data-testid="room-photos-fixture">
+              <PenLine className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+              <span className="flex-1 truncate">{thing.count > 1 ? `${thingName(thing.libraryId)} × ${thing.count}` : thingName(thing.libraryId)}</span>
+              <button
+                type="button"
+                className="shrink-0 text-primary hover:underline"
+                title={t('photos.drawFixture', 'Lägg in (klicka i planen där den sitter)')}
+                onClick={() => useFloorMapStore.getState().setPendingObjectId(thing.libraryId)}
+                data-testid="room-photos-fixture-add"
+              >
+                {t('photos.drawFixtureShort', 'Lägg in')}
+              </button>
+              <button type="button" className="shrink-0 text-gray-500 hover:text-gray-900" onClick={() => strikePhotoFixture(room, thing.libraryId)} data-testid="room-photos-fixture-strike">
+                {t('photos.strike', 'Stryk')}
+              </button>
+            </div>
+          ))}
           {reminders.map((r, i) => {
             const line = [what(r.kind), r.toRoom ? t('photos.towards', 'Mot {{room}}', { room: r.toRoom }).toLowerCase() : null, r.where].filter(Boolean).join(', ');
             return (
