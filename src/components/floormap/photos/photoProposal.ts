@@ -9,6 +9,7 @@
  * never placed from a photo: a fixture in the wrong spot is worse than one drawn on the desktop.
  */
 import type { RoomPhotoAnswer, PhotoColor } from '../../../../supabase/functions/_shared/roomPhotos';
+import { colourFromLabel } from './labelColour';
 
 export type PhotoRowKind = 'floor' | 'walls' | 'tiles' | 'ceiling' | 'worktop' | 'fronts' | 'item';
 
@@ -296,13 +297,14 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
   // Things: one row per library object. A thing in several photos is one thing: the count is the most
   // any one photo shows, never the sum. Loose stuff and what the library lacks stay out.
   // Keyed by family: the photo's rain shower and shower set are one shower, named as first seen.
-  const byId = new Map<string, { libraryId: string; count: number; twin: boolean }>();
+  const byId = new Map<string, { libraryId: string; count: number; twin: boolean; colour: { hex: string; name: string } | null }>();
   const here = answers.flatMap((a) => (a.items ?? []).filter((i) => standsHere(i, a.room?.planRoom)));
   for (const item of [...here, ...seen]) {
     if (item.libraryId === 'none' || item.keep === 'clutter') continue;
     const libraryId = libraryIdOf(item.libraryId);
-    const e = byId.get(familyOf(libraryId)) ?? { libraryId, count: 0, twin: false };
+    const e = byId.get(familyOf(libraryId)) ?? { libraryId, count: 0, twin: false, colour: null };
     e.count = Math.max(e.count, Math.max(1, item.count || 1));
+    e.colour = e.colour ?? colourFromLabel(item.label);
     e.twin = e.twin || item.keep === 'twin';
     byId.set(familyOf(libraryId), e);
   }
@@ -315,7 +317,7 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     const have = drawnByFamily[family] ?? 0;
     if (have >= e.count) alreadyDrawn.push({ libraryId, count: e.count });
     else if (!isMovable(libraryId)) forDesktop.push({ libraryId, count: e.count - have });
-    else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count: e.count - have, hex: null, colorName: null, keep: e.twin });
+    else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count: e.count - have, hex: e.colour?.hex ?? null, colorName: e.colour?.name ?? null, keep: e.twin });
   }
 
   const connections: SeenConnection[] = [];

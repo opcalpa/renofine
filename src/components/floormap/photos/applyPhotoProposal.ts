@@ -63,6 +63,8 @@ export function drawnCounts(room: FloorMapShape): Record<string, number> {
 export interface PhotoThing {
   libraryId: string;
   count: number;
+  /** The colour the reading named for it ("teak", "beige"), given to it when it is set out. */
+  hex?: string;
 }
 
 export function photoThings(room: FloorMapShape): PhotoThing[] {
@@ -75,7 +77,7 @@ export function thingsToSetOut(room: FloorMapShape): PhotoThing[] {
   const there: Record<string, number> = {};
   for (const s of objectsInRoom(room)) there[unifiedId(s)!] = (there[unifiedId(s)!] ?? 0) + 1;
   return photoThings(room)
-    .map((t) => ({ libraryId: t.libraryId, count: t.count - (there[t.libraryId] ?? 0) }))
+    .map((t) => ({ ...t, count: t.count - (there[t.libraryId] ?? 0) }))
     .filter((t) => t.count > 0);
 }
 
@@ -297,9 +299,12 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
     // Furniture to the room's list, not onto a guessed spot (beslut 27 nov § 5): set out by hand on the desktop.
     if (furniture.length) {
       const now = freshRoom(room);
-      const list = new Map(photoThings(now).map((t) => [t.libraryId, t.count]));
-      for (const row of furniture) list.set(row.libraryId!, (list.get(row.libraryId!) ?? 0) + (row.count ?? 1));
-      update({ metadata: { ...now.metadata, photoThings: [...list].map(([libraryId, count]) => ({ libraryId, count })) } });
+      const list = new Map(photoThings(now).map((t) => [t.libraryId, t]));
+      for (const row of furniture) {
+        const was = list.get(row.libraryId!);
+        list.set(row.libraryId!, { libraryId: row.libraryId!, count: (was?.count ?? 0) + (row.count ?? 1), ...((row.hex ?? was?.hex) ? { hex: row.hex ?? was?.hex } : {}) });
+      }
+      update({ metadata: { ...now.metadata, photoThings: [...list.values()] } });
       changed += furniture.length;
     }
 

@@ -229,3 +229,20 @@ test('a fixture the plan has under a near name is there already; two names for o
     { libraryId: 'hvac_radiator', count: 1 },
   ]);
 });
+
+test('a thing\'s row carries the colour the reading named for it, and none when it named none (kort furniture-colour-from-photos)', () => {
+  const p = proposeRoom(
+    [answer({
+      items: [
+        { label: 'runt matbord i teak', libraryId: 'furniture_dining_table', count: 1, keep: 'twin', standsIn: 'here' },
+        { label: 'dubbelsäng', libraryId: 'furniture_bed_double', count: 1, keep: 'twin', standsIn: 'here' },
+      ],
+    })],
+    {},
+    ROOMS,
+  );
+  const row = (id: string) => p.rows.find((r) => r.libraryId === id)!;
+  assert.equal(row('furniture_dining_table').colorName, 'teak');
+  assert.match(row('furniture_dining_table').hex ?? '', /^#[0-9a-f]{6}$/);
+  assert.equal(row('furniture_bed_double').hex, null);
+});

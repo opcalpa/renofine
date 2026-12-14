@@ -66,7 +66,9 @@ export function furnishFromPhotos(given: FloorMapShape): number {
   }
   const taken = objectsInRoom(room).map(boxMm).filter((b): b is Pt[] => !!b);
   const things: FurnishThing[] = [];
+  const hexOf = new Map<string, string>();
   for (const t of thingsToSetOut(room)) {
+    if (t.hex) hexOf.set(libraryIdOf(t.libraryId), t.hex);
     const id = libraryIdOf(t.libraryId);
     const role = roleOf(id);
     const def = getUnifiedObjectById(id);
@@ -90,7 +92,9 @@ export function furnishFromPhotos(given: FloorMapShape): number {
       const placement = snapped?.wallRelative ? snapped : { center, rotation: p.rotation, wallRelative: null };
       const shape = placeObjectWithLinkage(p.libraryId, placement);
       if (!shape) continue;
-      execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, source: FROM_PHOTOS } } });
+      // The colour the photos named (teak, beige) as the object's own colour, as a pick in Utseende would be.
+      const hex = hexOf.get(p.libraryId);
+      execute('shape.update', { id: shape.id, updates: { ...(hex ? { color: hex } : {}), metadata: { ...shape.metadata, source: FROM_PHOTOS } } });
       placed++;
     }
     return placed;
