@@ -202,6 +202,122 @@ Två vackelfall, inte modellglidning: (1) ambiguous-same-trade: modellen delar e
 agent-route deployad med lagningen (d5cdd3ed) efter grön grind; grinden grön även i deploykörningarna för agent-route och read-listing (5 gröna i rad efter lagningen). Pushat 08e6138e, Cloudflare grön.
 
 ---
+id: wall-view-shows-passages-2026-12-14
+status: todo
+priority: P1
+tags: [floorplanner, vagg, bug, pelare-basal]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Väggvyn visar inte passagerna mellan kök, vardagsrum och hall
+Rör: src/components/floormap/elevation/ (hur väggvyn väljer öppningar att rita)
+Carl 14 dec, Gotlandsgatan: väggvyn visar inga öppningar mellan kök, vardagsrum och hall. Återskapat: KÖK › Vägg 4 (söder,
+3 525 mm, vägg fdc6bd2c y=457) visar en vit rektangel men inte passagerna cbdd41c0 (1 604 mm) och af36d8b0 (838 mm) som
+står på den väggen. Samma familj som 3D-felet lagat i 522b2f07: en passage ritar inget i vyn. Motbevisförsök kvar:
+kontrollera att väggvyns vägg 4 verkligen är fdc6bd2c och att passagernas t ligger inom väggens del mot köket.
+**Action:** väggvyn ritar en passage som ett hål med sin bredd och höjd, som en dörr utan blad.
+**Goal:** den som tittar på en vägg ser var man går igenom den, och kan mäta kakel och skåp runt hålet.
+**Evidence:** sedd: skärmbild 14 dec (Carls och min); läst: OpeningMesh i 3D hade samma tidiga return.
+**Measure:** Gotlandsgatan KÖK vägg 4 visar två hål på rätt plats; e2e i väggvyn.
+**Plan B:** visar vyn hålet men handtagen krånglar: rita hålet, utan handtag tills vidare.
+
+---
+id: 3d-light-whites-read-beige-2026-12-14
+status: todo
+priority: P1
+tags: [floorplanner, 3d, pelare-visuell]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## 3D gör ljusa väggar beige: allt ser beige ut
+Rör: src/components/floormap/3d/scene/Daylight.tsx, tonmappning i 3D-canvasen
+Carl 14 dec: "varför är allt beige?". Sett: hallens vägg har kulören #E3DFD5 (bruten vit) men syns som gråbeige
+(ungefär #C3BAAE) i Gå runt; köket #CDD0C5 blir olivbeige. Ljuset (hemisphere #f3f6fc/#ede7dd 0,95 + ambient 0,28 +
+sol) och tonmappningen mörkar en lodrät yta så att varje vit och grå målning drar mot beige. Golv och tak ser rätt ut.
+Mät före ändring: rendera en vägg i kända kulörer (vit, #E3DFD5, grå, grön) och läs pixeln, så att ändringen styrs av
+siffror och inte av ögat.
+**Action:** ljussättning och tonmappning så att en målad vägg i dagsljus syns i ungefär sin kulör (ΔE under 10).
+**Goal:** 3D känns som fotona: vita rum vita, grågröna grågröna; klonen slutar se ut som en skiss.
+**Evidence:** sedd: Gå runt-bilder 14 dec mot annonsfotona; uppmätt kulör i data.
+**Measure:** pixeltestet ovan; Carls öga på Gotlandsgatan mot foto 08, 10, 13.
+**Plan B:** går det inte utan att golv och möbler bränns ut: ljusare väggmaterial (egen ljusstyrka på väggar).
+
+---
+id: import-fixture-faces-room-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Importen vänder sanitet fel: toaletten stod i dörren
+Rör: importens placering av sanitetssymboler (vectorImport / rasterPlan), computeObjectPlacement
+Carl 14 dec: "varför står toaletten mot toadörren?". Sett: Gotlandsgatans plan ritar wc:n mot vänsterväggen innanför
+dörren med skålen in i rummet; importen lade den med rotation 0 mot väggen där dörren sitter (651,662, under dörrens
+öppning 644–719). Rättad för hand till vänsterväggen (634,662, −90). Ett objekt som står i en dörrs svep eller vänder
+ryggen mot en öppning är fel nästan alltid.
+**Action:** importen läser symbolens riktning (skålens rundning) och sätter saken mot närmaste vägg som inte har en
+öppning där; "Se över ritningen" frågar när en sak står i en dörrs svep.
+**Goal:** ett importerat badrum ser ut som ritningen utan handpåläggning.
+**Evidence:** sedd: Gotlandsgatan 14 dec; antagande att fler ritningar har samma fel.
+**Measure:** Gotlandsgatan och Furusundsgatan importerade på nytt: sanitet vänd rätt.
+**Plan B:** bara frågan i Se över ritningen.
+
+---
+id: photos-correct-the-plan-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, photos, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Fotona rättar det planen inte kan säga: skrubb med dörr, runt bord, träfoder
+Rör: photoProposal.ts, read-room-photos (prompt), RoomPhotosFlow
+Ur Carls handrättning av Gotlandsgatan 14 dec, tre saker fotona visade som planen inte kunde:
+1. G i en nisch mot vardagsrummet var en skrubb med hel dörr (foto 10), inte en lös garderob. Rättad för hand: vägg
+   med dörr, rummet SKRUBB, garderoben borttagen. Garderober är också walk-in eller gamla klädkammare med enkel dörr.
+2. Matbordet är runt; planen ritar ett rektangulärt (rättat: form Rund). Läsningens text säger ofta "runt matbord".
+3. Träfoder runt vardagsrummets öppningar (foto 11). Rättat: foder 69 mm teak på passagerna.
+**Action:** tre förslag i fotoflödet: "Formen ser rund ut, gör bordet runt?", "Fodret är trä, ändra?", och "Det
+här ser ut som en dörr till en skrubb, rita den?" — som frågor, aldrig av sig själva (Läst en gång, måtten får ändras).
+**Goal:** klonen blir rätt i det fotona ser utan att ägaren hittar felen själv.
+**Evidence:** sedd: fotona och Carls rättelser 14 dec. Runt bord ur texten kostar inget; foder och dörr kräver
+promptändring och eval-grinden (stöket ligger på tröskeln, se furniture-colour-from-photos).
+**Measure:** Gotlandsgatan läst på nytt: de tre förslagen kommer.
+**Plan B:** bara det runda bordet (ur texten), resten för hand.
+
+---
+id: walk-mode-under-3d-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, 3d, reflektion, pelare-visuell]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Gå runt som ett eget val under 3D
+Carl 14 dec: Gå runt ("Walk mode") känns som en tydlig variant av 3D och borde hittas direkt där, t.ex. som ett val
+när man vilar musen på 3D. Husregeln säger "inga menyer som fälls ut av hover", så formen är öppen: en delad knapp
+(3D | ▾ Gå runt), två lägen i vyväljaren, eller Gå runt först i 3D:s rad. Ritas som förslag på Renofine-canvasen före
+bygge. Tas på omdömesmodellen.
+
+---
+id: 3d-feels-like-the-photos-2026-12-14
+status: todo
+priority: P1
+tags: [floorplanner, 3d, reflektion, pelare-visuell]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Drömmen: vandra runt i fotografiernas bostad
+Carl 14 dec: jämför inte kulörer var för sig, jämför känslan av att titta på fotona med känslan i vår 3D. Drömversionen
+är att 3D och Gå runt känns som att vandra i bostaden på fotografierna. 3D-läget behöver förstärkas mycket grafiskt:
+möblernas färger, subtila ytmaterial (trägolvets ådring, kakel, textil), ljus. Tas på omdömesmodellen som en plan med
+steg; grundstenar som redan finns som kort: 3d-light-whites-read-beige (ljuset), furniture-colour-from-photos (färg ur
+text, byggd), photos-correct-the-plan (form, foder). Förlaga för jämförelsen: Gotlandsgatans foto 08, 10, 11, 13 mot
+samma vinklar i Gå runt (skärmbilder i den delbara sidan https://claude.ai/artifact/2GVpdcMRrhzfC5PwZT5ut8).
+Husregeln "ingen fotoreal" (beslut 10-13) ska prövas mot drömmen, inte strykas tyst.
+
+---
 id: photos-loose-furniture-by-source-2026-12-14
 status: todo
 priority: P2
