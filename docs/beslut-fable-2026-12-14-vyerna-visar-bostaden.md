@@ -198,3 +198,101 @@ Steg 4 och 5 väntar på Carls ja på canvasen. Allt bygge är arbetshäst-jobb.
   snutten som filter (§ 4b). Ersätter meningen om "en tunn lodrät linje bara där något skiljer", som blir ett fall av det.
 - "Gör inget fult" får raden: 3D ska kännas igen, inte se fotograferad ut; ytmaterial ritas (§ 6).
 - "Vyn är en vinkel": vinklarna är fyra, Gå runt står i vyväljaren (§ 5).
+
+## § 10 Efter Carls genomgång av Gotlandsgatan (14 dec kl 22): det fotona såg ska hamna någonstans
+
+Dömt på omdömesmodellen samma kväll, efter att kopian rättats för hand (79eb280a) och fotoparen tagits om.
+
+- **Action:** fyra små byggen och ett facit, i ordning A–E nedan, och en regel som säger var det fotona såg tar vägen.
+- **Goal:** den som lägger in en planbild och foton får en bostad som stämmer utan att rätta den för hand. På
+  Gotlandsgatan krävdes 16 handgrepp efter flödet; målet är högst 4.
+- **Evidence:** sedd. Carls nio anmärkningar mot fotona, var och en kollad mot fotoläsningens svar och mot koden (§ 10.1).
+  Allt kommer ur EN bostad; att det gäller fler är min bedömning tills en andra bostad körts (Plan B).
+- **Measure:** antal handgrepp från nyimport + fotoflöde till facit på Gotlandsgatan (A räknar dem), före och efter varje steg.
+- **Plan B:** ger en andra bostad (Furusundsgatan eller Rindögatan, foton i `~/PA/Documents/Boende`) andra fel än de
+  här, byggs bara A, C och E, som är billiga och ofarliga, och B och D prövas om mot den bostaden innan de byggs.
+
+### § 10.1 Vad genomgången visade
+
+| Carls anmärkning | Visste verktyget? | Varför kom det inte in |
+|---|---|---|
+| Överskåp över bänken | ja, fotot: "Överskåp ×3" | låg i listan "Att rita in, från fotona"; ingen tryckte Lägg in |
+| Ugn under hällen | ja, fotot: "Spis med ugn" | samma lista; planens spis-symbol blev en häll |
+| Köksfläkt | ja, fotot | samma lista |
+| Element under fönstren | ja i köket (listan), nej i sovrummet | samma lista; sovrumsfotot nämnde inget element |
+| Skåp vid sovrumsfönstret finns inte | nej | mäklarritningens möbelsymbol stod som sanning |
+| Skrivbord och stol står i lilla rummet | ja, foto 11: "ett rum med skrivbord och stol" | fri text som ingen läser; symbolen stod kvar i sovrummet |
+| Öppning mot hallen, ingen dörr | ja, foto 11: "utan dörrblad" | fri text; fältet sa ändå "door" |
+| Takfärgen 10–15 cm ned | halvt, foto 14 frågade "målad taklist?" | inget fält för svaret; valen var 1–2 cm |
+| Toaletten i dörren | ja, kontrollen finns för alla ritningar | frågan hade bara Ta bort saken · Ta bort dörren, inget rätt svar |
+
+Mönstret: av nio saker visste verktyget sju. Tre vägar läcker. (1) Det såg saken och väntar på ett tryck per sak i en
+panel man måste hitta. (2) Det skrev saken i fri text och ingen kod läser den. (3) En symbol på mäklarens ritning
+väger tyngre än ett foto. Ingen av dem är ett läsfel. Felet ligger efter läsningen.
+
+### § 10.2 Regeln: det fotona såg hamnar någonstans °
+
+Allt fotoläsningen säger om ett rum slutar på ett av tre ställen, och aldrig i en text som ingen läser:
+
+1. **I ritningen**, när platsen följer av något ritningen redan har: fläkten över hällen, ugnen under den,
+   överskåpen över underskåpens rad, elementet under rummets fönster. Det är ingen gissning, det är en relation
+   (regeln "Handen säger vad man menar": relationen först). De går in i klump, förvalt Ta med, ett Ångra.
+2. **Som en fråga**, när fotot säger emot sorten på något ritningen har: dörr eller öppning, kantigt eller runt,
+   skåp eller skrubb. En fråga per sak med fotot bredvid (regeln "Annonsen säger vad, du säger ja" tillåter redan detta).
+3. **I rummets lista**, när platsen inte går att veta: lösa möbler, och fasta saker utan något att hänga upp dem på.
+
+Det här ändrar inte "Fotona säger vad, ritningen säger var". Det skärper den: en fast sak placeras aldrig på en
+gissad plats, men en plats som ritningen själv pekar ut är inte gissad. Raden i `applyPhotoProposal.ts` ("never
+placed from a photo") skrivs om till det.
+
+### § 10.3 Besluten, i den ordning de byggs
+
+**A. Facit först (arbetshäst, litet).** Den handrättade kopian är nu det bästa facit vi har för hela kedjan planbild
++ foton. Frys den: skriv ut rummens fasta saker, öppningarnas sort, taklinjer och toalettens vägg till
+`Eval/Annonser/Gotlandsgatan 71 (Tradition)/facit-efter-foton.json`, och en räknare som kör nyimport + fotosvar
+(de sparade, `photo-answers.json`, inga nya modellanrop) och räknar handgreppen till facit. I dag 16: sju saker att
+lägga in, två sorter att byta (dörren, väggens höjd), en sak att flytta (toaletten), fyra möbler att ta bort eller
+flytta, två taklinjer. Utan räknaren vet vi inte om B–E hjälper. Regeln "Importen bevisas genom efterarbetet".
+
+**B. Lägg in där det hör hemma (arbetshäst, medel).** Listan "Att rita in, från fotona" får en knapp överst:
+"Lägg in 5 där de hör hemma", för de rader som har en relation i ritningen. Fyra relationer, inga fler i första
+snittet: över hällen (fläkt), under hällen (ugn), över underskåpens rad (överskåp, så många fotot räknade, från
+hällen och utåt, aldrig över fönster eller högskåp), under fönstret (element; ett fönster i rummet = säkert, flera =
+ett per fönster upp till fotots antal). Det som inte har en relation står kvar som i dag med Lägg in · Stryk.
+Samma knapp i telefonens fotoflöde, där raden i dag säger "Sågs, ritas på datorn". Ger 7 av 16.
+
+**C. Fotots kopplingar frågar om dörrens sort (arbetshäst, litet).** Säger ett foto "utan dörrblad" eller "öppning"
+om vägen till ett namngivet rum, och ritningen har exakt en dörr mellan de två rummen: frågan "Fotot visar en öppning
+utan dörr mot Hall" med fotot, Gör till öppning (förvalt) · Behåll dörren. Orden läses ur svarets text, som det runda
+bordet (`roundSeen`), ingen ändring av prompten och alltså ingen ny risk i läsningen. Fler än en dörr mellan rummen:
+ingen fråga. Fyller kortet photos-correct-the-plan. Ger 1 av 16, och är mönstret för punkt 2 i regeln.
+
+**D. Mäklarritningens lösa möbler följer samma gräns som annonsens (väntar på Carls ja på MoblerKalla).** Beslutet
+14 dec (kort photos-loose-furniture-by-source) gäller fotonas möbler. Genomgången visar att planbildens
+möbelsymboler är samma sak: skrivbordet, stolen och två bokhyllor stod fel, sängen mot fel vägg, fyra av fyra
+kontrollerade. Vid en mäklarlänk läggs planbildens lösa möbler i lagret "Annonsens möbler", förvalt av, precis som
+fotonas. Kök, sanitet, garderober märkta G och allt annat som följer med vid en flytt står kvar. Ingen ny mekanism,
+kortet får raden. Ger 4 av 16.
+
+**E. Frågan "står i dörren" får rätt svar (arbetshäst, litet).** Raden i "Se över ritningen" har Ta bort saken ·
+Ta bort dörren. Finns en fri vägg i samma rum där saken ryms: första valet blir "Flytta till väggen bredvid", och
+planen visar var den hamnar innan man trycker. Ger 1 av 16, och gäller alla ritningar, inte bara importer.
+
+**Inte nu, och varför:**
+- *Ugn under varje häll och element under varje fönster utan källa.* Det är ett antagande om bostaden, inte något
+  någon sett. Med foton löser B det; utan foton är det användarens sak. En bostad med golvvärme får annars element
+  hon måste ta bort.
+- *Fotoläsningen fångar taklinjen.* Ett nytt fält ändrar prompten, signalen är svag när tak och vägg är vita, och
+  vi har en bostad att mäta på. Valen är rättade (15 · 100 · 150 mm), raden finns. Tas upp igen när tre bostäder
+  med färgat tak finns att mäta mot.
+- *G som skåp eller skrubb.* Ett fall. Blir ett eget kort med låg prioritet: en garderobssymbol med en dörröppning
+  framför sig är en fråga, inte ett skåp.
+- *Väggens höjd över skrubbdörren (2 400).* Ett fall, orsaken inte utredd. Kort, ingen dom.
+
+Efter A–E: 16 handgrepp blir 3 (väggens höjd, två taklinjer), plus de tryck som B, C och E kostar. Målet högst 4.
+
+### § 10.4 Det som ändras i reglerna (på Carls ja)
+
+- Ny: **Det fotona såg hamnar någonstans** (§ 10.2).
+- "Fotona säger vad, ritningen säger var" får meningen: en plats som följer av något ritningen har är inte en gissning.
+- Kortet photos-loose-furniture-by-source: planbildens lösa möbler räknas som annonsens.

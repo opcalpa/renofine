@@ -87,6 +87,16 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   en gissad plats. En kontroll av en tolkning är värd något först när den kommer ur en annan källa än läsningen (bläcket,
   bokstäverna i rutorna, en siffra i annonsen), aldrig samma modell en gång till på samma bild. Underlag:
   `docs/beslut-fable-2026-11-27-foton-import.md`.
+- **Det fotona såg hamnar någonstans (omdömesmodellen 2026-12-14 kl 22, väntar på Carls ja).** Allt fotoläsningen
+  säger om ett rum slutar på ett av tre ställen. (1) I ritningen, när platsen följer av något ritningen redan har:
+  fläkten över hällen, ugnen under den, överskåpen över underskåpens rad, elementet under rummets fönster. De går in i
+  klump med Ta med förvalt och ett Ångra. (2) Som en fråga, när fotot säger emot sorten på något ritat (dörr eller
+  öppning, kantigt eller runt), en per sak med fotot bredvid. (3) I rummets lista, när platsen inte går att veta
+  (lösa möbler, fasta saker utan något att hänga upp dem på). Aldrig bara i en fri text som ingen kod läser.
+  Skärper "Fotona säger vad, ritningen säger var": en plats som ritningen själv pekar ut är ingen gissning.
+  Ursprung: Carls genomgång av Gotlandsgatan 14 dec, nio anmärkningar varav verktyget visste sju och ingen kom in
+  (överskåp, ugn, fläkt och element låg i en lista; "utan dörrblad" och "rum med skrivbord" stod i fri text).
+  Underlag och besluten A–E: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md` § 10.
 - **Läst en gång, måtten får ändras (omdömesmodellen 2026-12-11, väntar på Carls ja).** En bild tolkas en gång. Det som
   ges efteråt (boarean, en skala, ett foto, annonsens text) ändrar måtten eller ställer en fråga; det tolkar aldrig om
   det som redan lästs, och det skriver aldrig över något användaren bekräftat eller ändrat. Skälet: Gotlandsgatan 11 dec,

@@ -350,6 +350,12 @@ Foder: en egen liten fråga per rum (vitmålat · trä · syns inte), `read-room
 Gotlandsgatan och fotosviten före bygge, under nio av tio rätt och lika byggs den inte. Skrubb med dörr: väntar tills
 den setts i en bostad till (ett fall är för lite), rättas för hand. Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
 
+### Läge 2026-12-14 sen kväll: nästa snitt dömt (dom § 10.3 C)
+Fotots kopplingar frågar om dörrens sort: "utan dörrblad" eller "öppning" i svarets text om vägen till ett namngivet
+rum, och exakt en dörr mellan rummen i ritningen → frågan "Fotot visar en öppning utan dörr mot Hall", Gör till
+öppning (förvalt) · Behåll dörren. Orden ur texten som `roundSeen`, ingen promptändring. Förlaga: foto 11 på
+Gotlandsgatan, dörren hall–vardagsrum 887 mm rättad för hand 14 dec.
+
 ---
 id: walk-mode-under-3d-2026-12-14
 status: todo
@@ -376,6 +382,67 @@ annars det största; i 3D: där kameran tittar. Läget bor i `uiStore.mode3d`. e
 Kvar: "innanför ytterdörren" och "aldrig intill en vägg" (sett: inifrån 3D kan man hamna med näsan i ett hörn,
 `walkStartView` i useSceneCamera). Klickas Gå runt innan ritningen laddat öppnas vanlig 3D.
 
+---
+id: photo-chain-facit-and-counter-2026-12-14
+status: todo
+priority: P1
+tags: [floorplanner, import, photos, eval, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Facit för planbild + foton: räkna handgreppen på Gotlandsgatan
+Rör: evals/ (ny räknare), ~/PA/Documents/Projekt/Renofine/Eval/Annonser/Gotlandsgatan 71 (Tradition)/
+Dom 14 dec § 10.3 A. Den handrättade klonen (10502785, rättad 14 dec kl 22) är facit för hela kedjan.
+**Action:** frys klonens fasta saker per rum, öppningarnas sort, taklinjer och toalettens vägg till
+`facit-efter-foton.json`; en räknare kör nyimport av planbilden + de sparade fotosvaren (`photo-answers.json`, inga
+modellanrop) och räknar handgreppen till facit.
+**Goal:** varje bygge i dom § 10 får en siffra före och efter; vi slutar bygga det som inte flyttar den.
+**Evidence:** sedd: 16 handgrepp 14 dec (7 att lägga in, 2 sorter, 1 flytt, 4 möbler, 2 taklinjer).
+**Measure:** räknaren ger 16 på dagens kod.
+**Plan B:** går nyimporten inte att köra utan modellanrop: räkna mot den sparade importen från 13 dec.
+
+---
+id: photo-fixtures-placed-by-relation-2026-12-14
+status: todo
+priority: P1
+tags: [floorplanner, photos, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Lägg in där det hör hemma: fotonas fasta saker med en plats ritningen pekar ut
+Rör: src/components/floormap/photos/applyPhotoProposal.ts, RoomPhotosSection.tsx, RoomPhotosFlow.tsx, editor/objects/placeObject.ts
+Dom 14 dec § 10.3 B, regeln "Det fotona såg hamnar någonstans" (väntar på Carls ja). Carl 14 dec: "köket har ju
+väggskåp ovanför köksbänken ... element under fönstret också, spishällen har en ugn under sig".
+**Action:** knappen "Lägg in N där de hör hemma" överst i listan "Att rita in, från fotona" och i telefonens fotoflöde.
+Fyra relationer: fläkt över hällen, ugn under hällen, överskåp över underskåpens rad (fotots antal, aldrig över
+fönster eller högskåp), element under fönstret (ett per fönster upp till fotots antal). Resten som i dag.
+**Goal:** köket och elementen stämmer efter ett tryck i stället för sju placeringar för hand.
+**Evidence:** sedd på Gotlandsgatan: fotona såg överskåp ×3, spis med ugn, fläkt och element; inget kom in.
+**Measure:** räknaren (kort photo-chain-facit-and-counter): 16 → 9. Blind granskning: en förstagångsanvändare med
+köksfotot får överskåp och fläkt utan att öppna rummets Detaljer.
+**Plan B:** hamnar överskåpen fel i en andra bostad: bara fläkt, ugn och element (en sak, en plats), överskåpen i listan.
+Obs: fotoläsningen svarar `stove_4burner`, som inte finns i objektbiblioteket (placeringen misslyckades 14 dec):
+"spis med ugn" = häll + ugn.
+
+---
+id: doorway-row-offers-the-next-wall-2026-12-14
+status: todo
+priority: P2
+tags: [floorplanner, review, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## "Står i dörren" får svaret Flytta till väggen bredvid
+Rör: src/components/floormap/editor/review/objectInDoorwayFindings.ts, planReview.ts, src/lib/vectorPlan/fixtureWall.ts
+Dom 14 dec § 10.3 E. Carl 14 dec: "toaletten verkar fortfarande stå placerad mot dörren". Kontrollen finns för alla
+ritningar, men raden har bara Ta bort saken · Ta bort dörren. På Gotlandsgatan var rätt svar västra väggen innanför
+dörren (foto 23 och planbilden); bredvid dörren fanns 389 mm, toaletten är 449.
+**Action:** finns en fri vägg i samma rum där saken ryms blir första valet "Flytta till väggen bredvid", och planen
+visar var den hamnar innan man trycker.
+**Goal:** frågan går att svara rätt på med ett tryck.
+**Evidence:** sedd, ett fall. Inte kollat: om raden syntes för Carl före rättelsen (enligt koden ska den ha gjort det).
+**Measure:** räknaren 1 handgrepp mindre; e2e: en toalett ritad i en dörr får valet och landar mot närmaste fria vägg.
+**Plan B:** väljer den fel vägg oftare än rätt: visa två förslag i planen i stället för ett förval.
 ---
 id: 3d-feels-like-the-photos-2026-12-14
 status: todo
@@ -461,6 +528,12 @@ dörren (stod med ryggen i dörröppningen; importen 13 dec är äldre än d0d75
 7. Badrummets toalett: importen 13 dec ställde den med ryggen i dörren; d0d75eb4 lagar nya importer, gamla ritningar
    rättas inte. Ska "Se över ritningen" fråga om det i redan importerade ritningar?
 
+### Läge 2026-12-14 sen kväll: lärdomarna dömda (dom § 10), väntar på Carls ja
+Regeln "Det fotona såg hamnar någonstans" och fem beslut i ordning: A facit + räknare (16 handgrepp i dag, mål 4),
+B "Lägg in där det hör hemma" (fyra relationer), C fotots kopplingar frågar om dörrens sort, D planbildens lösa möbler
+som annonsens, E "står i dörren" får Flytta till väggen bredvid. Inte nu: ugn och element utan källa, taklinjen ur
+foton, G som skrubb. Lärdom 7 föll: kontrollen fanns redan, frågan saknade rätt svar. Allt bygge är arbetshäst-jobb.
+
 ---
 id: photos-loose-furniture-by-source-2026-12-14
 status: todo
@@ -507,6 +580,11 @@ Bara i listan för annonsen och Ställ ut för egna foton, en rad under som säg
 alla). Egna foton som fotas i rummet (RoomPhotosFlow) får ingen ny rad: där bockas möblerna redan per rad.
 Valt bort: en fråga per rum i fotoflödet (sex beslut i stället för ett). Inte ritat än: klass per sort (`isMovable` och
 garderoben); det är logik och byggs med raden.
+
+### Läge 2026-12-14 sen kväll: planbildens möbler hör hit också (dom § 10.3 D)
+Carls genomgång av Gotlandsgatan: skrivbord, stol och två bokhyllor från mäklarens planbild stod fel, sängen mot fel
+vägg (fyra av fyra kontrollerade). Planbildens lösa möbelsymboler räknas som annonsens: lagret, förvalt av vid en
+mäklarlänk. Kök, sanitet och G står kvar. Väntar fortfarande på Carls ja på canvasen MoblerKalla.
 
 ---
 id: photos-fixtures-to-desktop-2026-12-14
