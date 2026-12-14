@@ -35,7 +35,7 @@ import { getUnifiedObjectById } from '../objectLibrary';
 import { buildObjectShape } from './objects/objectModel';
 import { onWall } from './importOnWall';
 import { hostWall } from '@/lib/vectorPlan/fixtureWall';
-import type { PlanWall } from '@/lib/vectorPlan/planWalls';
+import type { PlanOpening, PlanWall } from '@/lib/vectorPlan/planWalls';
 import type { FoundInImport } from './importFindings';
 import { landFloorLayer, type FloorFacts, type RoomFloor } from '@/lib/vectorPlan/floorLayer';
 import type { HatchArea, HatchGrid } from '@/lib/vectorPlan/hatch';
@@ -366,8 +366,8 @@ function planVectorImport(opts: VectorImportOptions) {
   const skip = new Set(opts.skipFixtureKinds ?? []);
   /** Furnishings hang on the walls they stand against — only when those walls were kept. */
   const details = (onWalls: boolean) => {
-    const hosts = onWalls ? { planWalls: plan.walls, walls } : { planWalls: [] as PlanWall[], walls: [] as FloorMapShape[] };
-    const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: hosts.planWalls, walls: hosts.walls, skip });
+    const hosts = onWalls ? { planWalls: plan.walls, planOpenings: plan.openings, walls } : { planWalls: [] as PlanWall[], planOpenings: [] as PlanOpening[], walls: [] as FloorMapShape[] };
+    const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: hosts.planWalls, planOpenings: hosts.planOpenings, walls: hosts.walls, skip });
     const el = electricalShapes(electrical, {
       toPlan: (p) => ({ x: p.x * mmPerUnit, y: p.y * mmPerUnit }),
       mmPerPt: mmPerUnit,
@@ -538,6 +538,8 @@ function fixtureShapes(
     store: ReturnType<typeof useFloorMapStore.getState>;
     /** The walls in mm and the shapes made from them, index for index. */
     planWalls: PlanWall[];
+    /** The plan's openings on those walls: nothing is put with its back in a doorway. */
+    planOpenings: PlanOpening[];
     walls: FloorMapShape[];
     skip: ReadonlySet<FixtureKind>;
   },
@@ -551,7 +553,7 @@ function fixtureShapes(
     // The library's width runs along the object's own x axis: lay it along the
     // long side — except a wall-hung toilet's, which runs out from the wall.
     // A building part read from its own drawing (a stair) comes at its own size and turn, on no wall.
-    const host = f.part ? null : hostWall(f, at.planWalls);
+    const host = f.part ? null : hostWall(f, at.planWalls, at.planOpenings);
     const across = !host && f.rounded;
     const width = f.part?.across ?? host?.width ?? (across ? Math.min(f.w, f.h) : Math.max(f.w, f.h));
     const depth = f.part?.along ?? host?.depth ?? (across ? Math.max(f.w, f.h) : Math.min(f.w, f.h));

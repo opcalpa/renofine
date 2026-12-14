@@ -9,7 +9,7 @@
  */
 
 import type { Fixture } from './fixtureShapes.ts';
-import type { PlanWall } from './planWalls.ts';
+import type { PlanOpening, PlanWall } from './planWalls.ts';
 
 export interface FixtureOnWall {
   wallIndex: number;
@@ -29,13 +29,49 @@ const MAX_GAP_MM = 150;
 const MAX_OVERLAP_MM = 60;
 const PARALLEL = Math.sin((5 * Math.PI) / 180);
 
-export function hostWall(f: Fixture, walls: PlanWall[]): FixtureOnWall | null {
+/**
+ * Nothing stands with its back in a doorway: a wall where a door or passage opens behind the fixture is no host
+ * (Gotlandsgatan 14 dec: the wc was put against the wall its door sits in, bowl into the door). Then the nearest wall
+ * without one, either way round and a little further off, takes it, flush against its face. With none, the nearest
+ * wall holds as before.
+ */
+export function hostWall(f: Fixture, walls: PlanWall[], openings: PlanOpening[] = []): FixtureOnWall | null {
+  const free = (w: PlanWall, i: number, h: FixtureOnWall) => !inDoorway(h, w, openings.filter((o) => o.wallIndex === i));
   const long = f.rotationDeg === 0 ? { x: 1, y: 0 } : { x: 0, y: 1 };
-  const along = hostAlong(f, walls, long, Math.max(f.w, f.h), Math.min(f.w, f.h));
-  // A wall-hung toilet (rounded) is deeper than it is wide: its back may be the short side.
-  if (!f.rounded) return along.host;
-  const across = hostAlong(f, walls, { x: long.y, y: long.x }, Math.min(f.w, f.h), Math.max(f.w, f.h));
-  return across.gap < along.gap ? across.host : along.host;
+  const short = { x: long.y, y: long.x };
+  const big = Math.max(f.w, f.h), small = Math.min(f.w, f.h);
+  const pick = (ok: Ok) => {
+    const along = hostAlong(f, walls, long, big, small, { ok });
+    // A wall-hung toilet (rounded) is deeper than it is wide: its back may be the short side.
+    if (!f.rounded) return along.host;
+    const across = hostAlong(f, walls, short, small, big, { ok });
+    return across.gap < along.gap ? across.host : along.host;
+  };
+  const first = pick(free);
+  if (first) return first;
+  const nearest = pick(() => true);
+  if (!nearest) return null;
+  const moved = [
+    hostAlong(f, walls, long, big, small, { ok: free, maxGap: MOVE_GAP_MM, flush: true }),
+    hostAlong(f, walls, short, small, big, { ok: free, maxGap: MOVE_GAP_MM, flush: true }),
+  ].sort((a, b) => a.gap - b.gap)[0];
+  return moved.host ?? nearest;
+}
+
+/** Out of a doorway a fixture may move this far to the nearest free wall (Gotlandsgatan's wc: 243 mm). */
+const MOVE_GAP_MM = 400;
+
+type Ok = (w: PlanWall, i: number, h: FixtureOnWall) => boolean;
+
+/** A door, a sliding door or a passage on the wall overlaps the fixture's span along it. A window does not count. */
+function inDoorway(h: FixtureOnWall, w: PlanWall, openings: PlanOpening[]): boolean {
+  const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+  const from = h.distanceFromWallStart, to = from + h.width;
+  return openings.some((o) => {
+    if (o.kind === 'window') return false;
+    const c = o.t * L;
+    return Math.min(to, c + o.widthMm / 2) - Math.max(from, c - o.widthMm / 2) > 0;
+  });
 }
 
 function hostAlong(
@@ -44,6 +80,7 @@ function hostAlong(
   axis: { x: number; y: number },
   width: number,
   depth: number,
+  { ok = () => true, maxGap = MAX_GAP_MM, flush = false }: { ok?: Ok; maxGap?: number; flush?: boolean } = {},
 ): { host: FixtureOnWall | null; gap: number } {
   let best: FixtureOnWall | null = null;
   let bestGap = Infinity;
@@ -55,19 +92,22 @@ function hostAlong(
     const along = (f.x - w.x1) * ux + (f.y - w.y1) * uy;
     const perp = (f.x - w.x1) * -uy + (f.y - w.y1) * ux;
     const gap = Math.abs(perp) - depth / 2 - w.thicknessMm / 2;
-    if (gap > MAX_GAP_MM || gap < -MAX_OVERLAP_MM) return;
+    if (gap > maxGap || gap < -MAX_OVERLAP_MM) return;
     const overlap = Math.min(along + width / 2, L) - Math.max(along - width / 2, 0);
     if (overlap < width / 2) return;
     if (Math.abs(gap) >= bestGap) return;
-    bestGap = Math.abs(gap);
-    best = {
+    const host: FixtureOnWall = {
       wallIndex,
       distanceFromWallStart: along - width / 2,
-      perpendicularOffset: perp - depth / 2,
+      // Moved to the wall: its back on the face, on the side it stood.
+      perpendicularOffset: flush ? (perp >= 0 ? w.thicknessMm / 2 : -w.thicknessMm / 2 - depth) : perp - depth / 2,
       width,
       depth,
       rotationDeg: (Math.atan2(uy, ux) * 180) / Math.PI,
     };
+    if (!ok(w, wallIndex, host)) return;
+    bestGap = Math.abs(gap);
+    best = host;
   });
   return { host: best, gap: bestGap };
 }

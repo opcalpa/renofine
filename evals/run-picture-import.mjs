@@ -34,6 +34,7 @@ import { otsu, toGray } from '../src/lib/rasterPlan/lines.ts';
 import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
+import { hostWall } from '../src/lib/vectorPlan/fixtureWall.ts';
 import { classifyFixtures, isFixtureCode, looseCodeFixtures, readTwice } from '../src/lib/vectorPlan/fixtures.ts';
 import { solidFixtures } from '../src/lib/vectorPlan/fixtureShapes.ts';
 import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
@@ -479,6 +480,24 @@ for (const file of files) {
     console.log(`  inredning: ${fx.length} (${Object.entries(byKind).map(([kind, n]) => `${kind} ${n}`).join(', ')})${want ? ` · mot facit ${hit}/${of}` : ''}`);
     if (want) console.log(`FIXTURES|${base}|${hit}|${of}|${fx.length}`);
     console.log(`FXLIST|${base}|${fx.map((f, i) => `${classes[i].kind}@${Math.round(f.x / k)},${Math.round(f.y / k)}`).join(';')}`);
+    // --hosts: which wall each furnishing stands against, and whether a door or passage opens there (import-fixture-faces-room).
+    if (args.includes('--hosts')) fx.forEach((f, i) => {
+      const h = hostWall(f, walls, openings);
+      const w = h ? walls[h.wallIndex] : null;
+      const L = w ? Math.hypot(w.x2 - w.x1, w.y2 - w.y1) : 0;
+      const blocked = h && openings.some((o) => o.wallIndex === h.wallIndex && o.kind !== 'window' && Math.abs(o.t * L - (h.distanceFromWallStart + h.width / 2)) < (o.widthMm + h.width) / 2);
+      if (process.env.HOST_DEBUG && classes[i].kind === (process.env.HOST_DEBUG_KIND || 'toilet')) {
+        console.log(`  sak ${Math.round(f.w)}×${Math.round(f.h)} mm rot ${f.rotationDeg} rundad ${f.rounded} mitt ${Math.round(f.x)},${Math.round(f.y)} mm`);
+        walls.forEach((w, wi) => {
+          const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1); const ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+          const along = (f.x - w.x1) * ux + (f.y - w.y1) * uy; const perp = (f.x - w.x1) * -uy + (f.y - w.y1) * ux;
+          if (Math.abs(perp) < 1500 && along > -500 && along < L + 500) console.log(`    vägg ${wi} riktning ${Math.round(Math.atan2(uy, ux) * 180 / Math.PI)}° längs ${Math.round(along)}/${Math.round(L)} vinkelrätt ${Math.round(perp)} tjocklek ${Math.round(w.thicknessMm)} öppningar ${openings.filter((o) => o.wallIndex === wi).map((o) => o.kind + '@' + Math.round(o.t * L) + '±' + Math.round(o.widthMm / 2)).join(' ')}`);
+        });
+      }
+      const before = hostWall(f, walls);
+      const changed = (before?.wallIndex ?? -1) !== (h?.wallIndex ?? -1);
+      console.log(`HOST|${base}|${classes[i].kind}@${Math.round(f.x / k)},${Math.round(f.y / k)}|${h ? `vägg ${h.wallIndex} ${Math.round(h.rotationDeg)}°` : 'fri'}${blocked ? '|I EN DÖRR' : ''}${changed ? `|FLYTTAD från vägg ${before?.wallIndex ?? 'fri'}` : ''}`);
+    });
     // Every box, the dropped ones too (marked ✗): what the reader saw and why it left it out.
     if (args.includes('--dump')) all.forEach((f, i) => console.log(`  ${fx.includes(f) ? ' ' : '✗'} ${allClasses[i].kind.padEnd(13)} ${planNames[f.room] ?? '?'} vid ${Math.round(f.x / k)},${Math.round(f.y / k)} px, ${Math.round(f.w)}×${Math.round(f.h)} mm${f.againstWall ? ' mot vägg' : ''}${f.inner ? ' inre' : ''}${f.drains ? ` brunn ${f.drains}` : ''}${f.rounded ? ' rundad' : ''}`));
   }

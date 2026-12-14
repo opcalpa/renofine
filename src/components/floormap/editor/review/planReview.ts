@@ -71,6 +71,7 @@ import { plinthIsChoice } from '../../objectLibrary/grammar/rules';
 import { onFloor } from '../../elevation/elevationImport';
 import { wallFitFindings } from './wallFitFindings';
 import { openingAboveWallFindings } from './openingAboveWallFindings';
+import { objectInDoorwayFindings } from './objectInDoorwayFindings';
 import { entranceFindings } from './entranceFindings';
 import { cutAway, roomOverlaps } from '../../utils/roomOverlaps';
 import { getWallGraph } from '../geometry/wallGraph';
@@ -82,7 +83,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'wallFit' | 'photos' | 'openingAboveWall' | 'entrance';
+export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'wallFit' | 'photos' | 'openingAboveWall' | 'entrance' | 'objectInDoorway';
 
 type FindingText = { key: string; fallback: string; vars?: Record<string, string | number> };
 
@@ -824,6 +825,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...liftedFindings(shapes, planId),
     ...wallFitFindings(shapes, planId),
     ...openingAboveWallFindings(shapes, planId),
+    ...objectInDoorwayFindings(shapes, planId),
     ...entranceFindings(shapes, planId),
     ...photosFindings(shapes, planId),
   ].filter(

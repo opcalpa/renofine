@@ -245,15 +245,35 @@ siffror och inte av ögat.
 **Plan B:** går det inte utan att golv och möbler bränns ut: ljusare väggmaterial (egen ljusstyrka på väggar).
 
 ---
-id: import-fixture-faces-room-2026-12-14
+id: import-doorway-through-solid-wall-ho08-2026-12-14
 status: todo
+priority: P3
+tags: [floorplanner, import, bug, pelare-smart]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## Importen lägger en dörr mellan WC och sovrum på ho08 där väggen är hel
+Rör: src/lib/rasterPlan/snapOpenings.ts (splitDoorways/chooseDoors), geometrins doorway-läsning
+Sett 14 dec (import-fixture-faces-room, mätaren `--hosts` i evals/run-picture-import.mjs): ho08 får fyra dörrar
+(315,376 · 347,337 · 379,385 · 410,337) där ritningen har tre (facit ho08 3/3). Den fjärde, 410,337, är en "öppning i
+väggen mellan WC/D. och SOVRUM" ur geometrin, mitt över handfatet; på bilden är väggen där hel och svart. Motbevis
+prövat: utsnitt av ho08 runt 411,350 visar hel vägg ovanför handfatet, sovrumsdörren sitter vid ca 347,337.
+**Action:** en doorway ur geometrin som modellen inte såg läggs inte in där väggens bläck är helt.
+**Goal:** importen ritar inga dörrar som inte finns; handfatet står kvar mot sin vägg (i dag flyttar regeln ur
+import-fixture-faces-room det till en annan vägg, för att planen säger att det står i en dörr).
+**Evidence:** sett på bilden; antagande att fler mäklarbilder har samma glapp där en ljus sak möter väggen.
+**Measure:** ho08 tre dörrar; `--hosts` flyttar inget handfat på ho08.
+**Plan B:** frågan "Handfatet står i dörren" i Se över ritningen räcker (finns sedan 14 dec).
+
+---
+id: import-fixture-faces-room-2026-12-14
+status: done
 priority: P2
 tags: [floorplanner, import, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
 ---
 ## Importen vänder sanitet fel: toaletten stod i dörren
-Rör: importens placering av sanitetssymboler (vectorImport / rasterPlan), computeObjectPlacement
 Carl 14 dec: "varför står toaletten mot toadörren?". Sett: Gotlandsgatans plan ritar wc:n mot vänsterväggen innanför
 dörren med skålen in i rummet; importen lade den med rotation 0 mot väggen där dörren sitter (651,662, under dörrens
 öppning 644–719). Rättad för hand till vänsterväggen (634,662, −90). Ett objekt som står i en dörrs svep eller vänder
@@ -264,6 +284,17 @@ ryggen mot en öppning är fel nästan alltid.
 **Evidence:** sedd: Gotlandsgatan 14 dec; antagande att fler ritningar har samma fel.
 **Measure:** Gotlandsgatan och Furusundsgatan importerade på nytt: sanitet vänd rätt.
 **Plan B:** bara frågan i Se över ritningen.
+
+### Läge 2026-12-14: byggt, väntar på Carls prov
+Orsak: `hostWall` (fixtureWall.ts) tog närmaste vägg utan att se dörrarna; Gotlandsgatans wc lästes 47 mm från dörrväggen
+och 243 mm från vänsterväggen. Nu: en vägg där en dörr, skjutdörr eller passage öppnar sig bakom saken är ingen värd; då
+tar närmaste fria vägg (båda riktningar, högst 400 mm bort) saken, kant i kant. Utan fri vägg nära står den kvar och
+"Se över ritningen" frågar (`objectInDoorwayFindings.ts`: "<sak> står i dörren", Ta bort sak · Ta bort dörren).
+Skålens riktning läses inte (lådan är inte rundad på Gotlandsgatan); väggen avgör vridningen. Mätare `--hosts` i
+evals/run-picture-import.mjs: Gotlandsgatan wc vägg 13 (i dörren) → vägg 27, −90° = Carls handrättning. Korpusen
+(12 held-out): tre flyttar, ho02 dusch och ho03 "garderob" (en dörrbåge) likgiltiga, ho08 handfat fel för att importen
+läser en dörr där väggen är hel (kort import-doorway-through-solid-wall-ho08). Unit `fixtureOutOfDoorway` 4/4, hela
+unit 1 518, import-e2e 88 (7 röda i parallell körning, gröna seriellt). Provlisterad.
 
 ---
 id: photos-correct-the-plan-2026-12-14
