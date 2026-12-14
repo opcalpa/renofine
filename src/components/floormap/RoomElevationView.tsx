@@ -2676,6 +2676,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   // Opening height based on type
                   const isWindow = opening.type === 'window';
                   const isSlidingDoor = opening.type === 'sliding_door';
+                  const isPassage = opening.shape.openingKind === 'passage';
                   // The same height and sill as Öppningsdetaljer and 3D.
                   const { heightMM: openingHeightMM, sillMM: openingFromFloor } = openingHeights({
                     openingKind: opening.shape.openingKind ?? (isWindow ? 'window' : 'door'),
@@ -2777,7 +2778,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         ) : null;
                       })()}
                       <Rect
-                        name={niche ? 'elevation-niche' : isWindow ? 'elevation-window' : 'elevation-door'}
+                        name={niche ? 'elevation-niche' : isWindow ? 'elevation-window' : isPassage ? 'elevation-passage' : 'elevation-door'}
                         x={openingX}
                         y={openingY}
                         width={openingWidth}
@@ -2810,7 +2811,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                               ? t('roomElevation.window', 'Window')
                               : isSlidingDoor
                                 ? t('roomElevation.slidingDoor', 'Sliding Door')
-                                : t('roomElevation.door', 'Door')}
+                                : isPassage
+                                  ? t('roomElevation.passage', 'Opening')
+                                  : t('roomElevation.door', 'Door')}
                           fontSize={10}
                           fill={openingColor}
                         />

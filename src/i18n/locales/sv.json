@@ -6786,6 +6786,7 @@
     "west": "Väst"
   },
   "roomElevation": {
+    "passage": "Öppning",
     "skirtingAt": "Golvlist {{mm}}",
     "elevationView": "Elevationsvy",
     "room": "Rum",

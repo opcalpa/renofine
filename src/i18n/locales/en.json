@@ -6786,6 +6786,7 @@
     "west": "West"
   },
   "roomElevation": {
+    "passage": "Opening",
     "skirtingAt": "Skirting {{mm}}",
     "elevationView": "Elevation View",
     "room": "Room",

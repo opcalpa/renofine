@@ -62,6 +62,9 @@ const KIND_TO_LEGACY: Partial<Record<string, FloorMapShape['type']>> = {
   door: 'door_line',
   window: 'window_line',
   sliding: 'sliding_door_line',
+  // A balcony door and a passage are holes to the floor like a door; the wall view names them by openingKind.
+  balcony_door: 'door_line',
+  passage: 'door_line',
   // A niche sits on a sill like a window; the wall view tells it apart by openingKind.
   niche: 'window_line',
 };
@@ -69,8 +72,8 @@ const KIND_TO_LEGACY: Partial<Record<string, FloorMapShape['type']>> = {
 /**
  * Present v2 openings as legacy line-typed shapes for consumers that predate
  * wall-hosting (the elevation view's door_line/window_line/sliding_door_line
- * filters). Passages are omitted on purpose — the legacy elevation never
- * rendered plain opening_line either.
+ * filters). Passages are included: a wall view without them showed a whole wall where one walks through
+ * (Gotlandsgatan's kitchen, Carl 14 dec).
  */
 export function v2OpeningsAsLegacy(shapes: FloorMapShape[]): FloorMapShape[] {
   const wallById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));

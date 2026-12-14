@@ -4150,6 +4150,7 @@
     "unassigned": "Sin asignar"
   },
   "roomElevation": {
+    "passage": "Abertura",
     "door": "Puerta",
     "drawWallsFirst": "Dibuje paredes alrededor de esta habitación para ver la vista de alzado.",
     "elevationView": "Vista de alzado",

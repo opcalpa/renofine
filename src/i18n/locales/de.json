@@ -4150,6 +4150,7 @@
     "unassigned": "Nicht zugewiesen"
   },
   "roomElevation": {
+    "passage": "Öffnung",
     "door": "Tür",
     "drawWallsFirst": "Zeichnen Sie Wände um diesen Raum, um die Aufrissansicht zu sehen.",
     "elevationView": "Aufrissansicht",

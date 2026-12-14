@@ -203,14 +203,13 @@ agent-route deployad med lagningen (d5cdd3ed) efter grön grind; grinden grön �
 
 ---
 id: wall-view-shows-passages-2026-12-14
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, vagg, bug, pelare-basal]
 created: 2026-12-14
 updated: 2026-12-14
 ---
 ## Väggvyn visar inte passagerna mellan kök, vardagsrum och hall
-Rör: src/components/floormap/elevation/ (hur väggvyn väljer öppningar att rita)
 Carl 14 dec, Gotlandsgatan: väggvyn visar inga öppningar mellan kök, vardagsrum och hall. Återskapat: KÖK › Vägg 4 (söder,
 3 525 mm, vägg fdc6bd2c y=457) visar en vit rektangel men inte passagerna cbdd41c0 (1 604 mm) och af36d8b0 (838 mm) som
 står på den väggen. Samma familj som 3D-felet lagat i 522b2f07: en passage ritar inget i vyn. Motbevisförsök kvar:
@@ -220,6 +219,9 @@ kontrollera att väggvyns vägg 4 verkligen är fdc6bd2c och att passagernas t l
 **Evidence:** sedd: skärmbild 14 dec (Carls och min); läst: OpeningMesh i 3D hade samma tidiga return.
 **Measure:** Gotlandsgatan KÖK vägg 4 visar två hål på rätt plats; e2e i väggvyn.
 **Plan B:** visar vyn hålet men handtagen krånglar: rita hålet, utan handtag tills vidare.
+
+### Läge 2026-12-14: byggt, väntar på Carls prov
+Orsak: `v2OpeningsAsLegacy` (openingSync.ts) utelämnade passager med avsikt, och balkongdörrar saknades också, så väggvyn såg dem aldrig. Nu räknas båda som hål till golvet; passagen heter Öppning i vyn (`elevation-passage`). Motbevis prövat: båda passagerna (cbdd41c0, af36d8b0) har parentWallId fdc6bd2c. Unit (openingsAsLegacy) + e2e `planner-elevation-passage` gröna, väggvyns 25 e2e gröna. Provlisterad.
 
 ---
 id: 3d-light-whites-read-beige-2026-12-14
