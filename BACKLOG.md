@@ -356,6 +356,17 @@ rum, och exakt en dörr mellan rummen i ritningen → frågan "Fotot visar en ö
 öppning (förvalt) · Behåll dörren. Orden ur texten som `roundSeen`, ingen promptändring. Förlaga: foto 11 på
 Gotlandsgatan, dörren hall–vardagsrum 887 mm rättad för hand 14 dec.
 
+### Läge 2026-12-14 natt: dörrens sort byggd (a9500237)
+Mätt först: sortfältet hade fel 5 av 11 på Gotlandsgatan, rätt 9 av 9 i hem A; "öppen dörröppning" och "ingen dörrblad
+syns" är lika ofta en uppslagen dörr. Öppen = sorten öppning eller uttryckliga ord ("utan dörrblad"); frågan ställs när
+öppen-rösterna är minst lika många som dörrbladet och exakt en dörr förenar rummen. Bara ritad dörr → öppning; åt andra
+hållet inte (fotonas dörr leder lika ofta in i ett tredje rum). Nyimporten ritar redan Gotlandsgatans öppning rätt, så
+frågan syns inte där: ingen e2e visar den än. Kvar på kortet: skrubb med dörr, träfoder.
+
+### Läge 2026-12-14
+skrubb med dörr, träfoder ur fotona; dörrfrågan byggd 14 dec
+
+
 ---
 id: walk-mode-under-3d-2026-12-14
 status: todo
@@ -384,14 +395,13 @@ Kvar: "innanför ytterdörren" och "aldrig intill en vägg" (sett: inifrån 3D k
 
 ---
 id: photo-chain-facit-and-counter-2026-12-14
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, photos, eval, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
 ---
 ## Facit för planbild + foton: räkna handgreppen på Gotlandsgatan
-Rör: evals/ (ny räknare), ~/PA/Documents/Projekt/Renofine/Eval/Annonser/Gotlandsgatan 71 (Tradition)/
 Dom 14 dec § 10.3 A. Den handrättade klonen (10502785, rättad 14 dec kl 22) är facit för hela kedjan.
 **Action:** frys klonens fasta saker per rum, öppningarnas sort, taklinjer och toalettens vägg till
 `facit-efter-foton.json`; en räknare kör nyimport av planbilden + de sparade fotosvaren (`photo-answers.json`, inga
@@ -401,9 +411,17 @@ modellanrop) och räknar handgreppen till facit.
 **Measure:** räknaren ger 16 på dagens kod.
 **Plan B:** går nyimporten inte att köra utan modellanrop: räkna mot den sparade importen från 13 dec.
 
+### Läge 2026-12-14 natt: byggt (bbb9dc71), siffrorna
+`src/lib/planFacit` + `evals/plan-facit.mjs dump|facit|count`; kedjan = `RF_LISTING_DIR=<annons> npx playwright test
+e2e/planner-listing-link.spec.ts -g "planritningen hittas"` (sparade svar, gröna knappen i varje steg, räknar mot
+facit-efter-foton.json; `RF_NO_RELATION=1` utan B). Gotlandsgatan: 21 → 19 (rumsnamnen, a9500237) → 16 (B, 31539789).
+Kvar av de 16: lösa möbler från fotona i fel rum (7, kort photos-loose-furniture-by-source), skrubben saknas som rum
+(2), element (2), taklinjer (2), ugn, ett överskåp, spolknapp. Facit märker okontrollerade möbelsymboler `unknown`.
+Kör kedjan i en egen worktree när en annan session ändrar src (RF_PORT=5102 + E2E_BASE_URL): Vite laddar annars om.
+
 ---
 id: photo-fixtures-placed-by-relation-2026-12-14
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, photos, pelare-smart]
 created: 2026-12-14
@@ -424,16 +442,21 @@ köksfotot får överskåp och fläkt utan att öppna rummets Detaljer.
 Obs: fotoläsningen svarar `stove_4burner`, som inte finns i objektbiblioteket (placeringen misslyckades 14 dec):
 "spis med ugn" = häll + ugn.
 
+### Läge 2026-12-14 natt: byggt med tre relationer (31539789), prövat mot hem A först
+Hem A (plan Layout rev A, bara läst): fläkt över hällen, ugn under hällen och överskåp över raden höll; element under
+fönstret föll (hallens element, inget fönster) och står kvar i listan. Antalet överskåp är radens, inte fotots
+(Gotlandsgatans foton räknade 1 av 3). Knappen "Lägg in N där de hör hemma" i rummets lista Att rita in, från fotona.
+Gotlandsgatan 19 → 16. Inte byggt: samma knapp i telefonens fotoflöde (mobilen granskar; avgör med Carl).
+
 ---
 id: doorway-row-offers-the-next-wall-2026-12-14
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, review, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
 ---
 ## "Står i dörren" får svaret Flytta till väggen bredvid
-Rör: src/components/floormap/editor/review/objectInDoorwayFindings.ts, planReview.ts, src/lib/vectorPlan/fixtureWall.ts
 Dom 14 dec § 10.3 E. Carl 14 dec: "toaletten verkar fortfarande stå placerad mot dörren". Kontrollen finns för alla
 ritningar, men raden har bara Ta bort saken · Ta bort dörren. På Gotlandsgatan var rätt svar västra väggen innanför
 dörren (foto 23 och planbilden); bredvid dörren fanns 389 mm, toaletten är 449.
@@ -443,6 +466,12 @@ visar var den hamnar innan man trycker.
 **Evidence:** sedd, ett fall. Inte kollat: om raden syntes för Carl före rättelsen (enligt koden ska den ha gjort det).
 **Measure:** räknaren 1 handgrepp mindre; e2e: en toalett ritad i en dörr får valet och landar mot närmaste fria vägg.
 **Plan B:** väljer den fel vägg oftare än rätt: visa två förslag i planen i stället för ett förval.
+
+### Läge 2026-12-14 natt: byggt (a9500237)
+`editor/review/doorwayMove.ts`: närmaste plats mot en vägg i samma rum där saken ryms hel, fri från dörrar, saker på
+väggen och 400 mm framför varje dörr; först i raden, med Ångra. Enhetstest i Gotlandsgatans badrum (wc:n landar mot
+västra väggen innanför dörren). Kvar: planen visar inte platsen innan man trycker.
+
 ---
 id: 3d-feels-like-the-photos-2026-12-14
 status: todo

@@ -230,7 +230,7 @@ Mönstret: av nio saker visste verktyget sju. Tre vägar läcker. (1) Det såg s
 panel man måste hitta. (2) Det skrev saken i fri text och ingen kod läser den. (3) En symbol på mäklarens ritning
 väger tyngre än ett foto. Ingen av dem är ett läsfel. Felet ligger efter läsningen.
 
-### § 10.2 Regeln: det fotona såg hamnar någonstans °
+### § 10.2 Regeln: det fotona såg hamnar någonstans (Carls ja 14 dec kväll)
 
 Allt fotoläsningen säger om ett rum slutar på ett av tre ställen, och aldrig i en text som ingen läser:
 
@@ -291,8 +291,34 @@ planen visar var den hamnar innan man trycker. Ger 1 av 16, och gäller alla rit
 
 Efter A–E: 16 handgrepp blir 3 (väggens höjd, två taklinjer), plus de tryck som B, C och E kostar. Målet högst 4.
 
+**Carls ja 14 dec kväll:** "vi kör på detta och enligt dina rekommendationer för varje, med hänsyn till att vi
+optimerar för ett så stabilt universellt verktyg som möjligt, ej enbart för att trimma verktyget mot just
+gotlandsgatan". Ordningen blir Plan B från början: A, C, E byggs; B och D prövas mot en andra bostad innan bygge,
+och varje relation i B måste hålla i båda.
+
 ### § 10.4 Det som ändras i reglerna (på Carls ja)
 
 - Ny: **Det fotona såg hamnar någonstans** (§ 10.2).
 - "Fotona säger vad, ritningen säger var" får meningen: en plats som följer av något ritningen har är inte en gissning.
 - Kortet photos-loose-furniture-by-source: planbildens lösa möbler räknas som annonsens.
+
+### § 10.5 Byggt 14 dec natt (arbetshästen), och vad den andra bostaden ändrade
+
+- **A, facit och räknare:** `src/lib/planFacit` + `evals/plan-facit.mjs`; kedjan i `e2e/planner-listing-link.spec.ts`
+  med `RF_LISTING_DIR` (planbild och foton ur sparade svar, den gröna knappen i varje steg). Gotlandsgatan: 21
+  handgrepp. Räknaren hittade direkt ett fel som ingen sett: de sparade svarens rumsnamn ("Kök") mot importens
+  ("KÖK") gjorde att alla 34 foton gick till det första rummet som erbjöds. Fotots namn skrivs nu om till
+  ritningens stavning där svaret kommer in: 21 → 19, och varje rum får sina foton.
+- **C, dörrens sort:** mätt före bygge. Sortfältet hade fel 5 av 11 på Gotlandsgatan (rätt 9 av 9 i hem A), och
+  "öppen dörröppning" eller "ingen dörrblad syns" beskriver lika ofta en uppslagen dörr (sovrummets, som är en dörr).
+  Därför räknas bara uttryckliga ord ("utan dörrblad", "öppning utan dörr") och sorten öppning. Dagens import ritar
+  redan Gotlandsgatans hall–vardagsrum som öppning, så frågan flyttar inte siffran här; den är skyddsnätet.
+- **E, ur dörren:** Se över ritningen föreslår först "Flytta till väggen bredvid": närmaste plats i samma rum där
+  saken ryms hel, fri från dörrar och 400 mm framför dem. Gotlandsgatans wc landar innanför dörren. Kvar: planen
+  visar inte platsen innan man trycker.
+- **B, prövat mot hem A innan bygge:** fläkt över hällen, ugn under hällen och överskåp över raden höll; element
+  under fönstret föll (hallens element, inget fönster) och står kvar i listan. Fotots antal överskåp går inte att lita
+  på (Gotlandsgatan räknade ett av tre): raden bestämmer antalet, fotot bara om de finns.
+- **B på Gotlandsgatan:** Lägg in 3 i köket (fläkten, två överskåp): 19 → 16. Ugnen gick inte in, något står
+  redan under hällen i nyimporten, och då rör regeln inget. Det tredje överskåpet saknar underskåp att stå över.
+- **D väntar:** bara en sparad annons finns att pröva mot, och Carls ja på MoblerKalla saknas.

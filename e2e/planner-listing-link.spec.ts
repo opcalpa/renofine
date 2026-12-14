@@ -198,7 +198,8 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
   }
   await expect(flow).toHaveCount(0, { timeout: 30_000 });
   // "Klart, titta i 3D" leaves the plan; the count reads it from the plan view.
-  await page.getByTestId('view-switch').click();
+  // The view switcher is one button with a menu since 14 dec (view-switch); open it when it is there.
+  if (await page.getByTestId('view-switch').isVisible()) await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.waitForFunction(() => (window.__rfEditorDebug?.getShapes?.() ?? []).some((s) => s.type === 'room'), null, { timeout: 30_000 });
   // Each room's Detaljer, as the owner opens it on the desktop: "Lägg in N där de hör hemma" where it is offered

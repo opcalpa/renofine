@@ -130,8 +130,8 @@ Import och foton
 - **Importen bevisas genom efterarbetet.** Tester av efterarbetet börjar alltid i en importerad ritning.
 - **Fotona säger vad, ritningen säger var.°** Ett foto ger ytor, material och vilka saker som finns, aldrig läge:
   lösa möbler blir rummets lista att ställa ut. En kontroll av en tolkning ska komma ur en annan källa än läsningen.
-- **Det fotona såg hamnar någonstans.°** I ritningen när platsen följer av något den redan har (fläkt över häll,
-  element under fönster), i klump med Ta med förvalt; som en fråga när fotot säger emot sorten på något ritat; i
+- **Det fotona såg hamnar någonstans.** I ritningen när platsen följer av något den redan har (fläkt över häll,
+  ugn under, överskåp över raden; element under fönster höll inte i hem A), i klump med Ta med förvalt; som en fråga när fotot säger emot sorten på något ritat; i
   rummets lista när platsen inte går att veta. Aldrig bara i en text ingen läser. En sådan plats är ingen gissning.
 - **Läst en gång, måtten får ändras.°** En bild tolkas en gång; boarea, skala, foto eller text som ges efteråt ändrar
   måtten eller ställer en fråga, tolkar aldrig om det lästa och skriver aldrig över något användaren bekräftat.
