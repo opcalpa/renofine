@@ -116,6 +116,14 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   uppifrån (vägg, rum) göms aldrig utan byter själv till Ritning, där man tittade, med en rad som säger det och
   vägen tillbaka. Dubbelklick betyder
   Detaljer i alla vyer. Underlag: `docs/beslut-fable-2026-11-30-paritet-och-verifiering.md` § 4–5.
+- **Vyerna visar samma bostad (omdömesmodellen 2026-12-14, väntar på Carls ja).** Importen och fotona ger en tolkad
+  bostad. Planen ser den uppifrån, väggvyn från en rumssida, 3D utifrån och Gå runt inifrån. Det en vy vet om en yta
+  eller en sak (kulör, material, mönster, foder, list, form, om lagret är tänt) hämtar den ur samma beskrivning som de
+  andra. En vy får visa mindre detalj, aldrig en annan sanning, och ingen vy har egna förval för utseende (väggvyns
+  kulör i 55 % täckning och 3D:s varma miljöbild var sådana). I 3D är fyllnadsljuset neutralt och bara solen har färg:
+  en målad vägg i dagsljus visas i sin kulör. 3D ska kännas igen, inte se fotograferad ut: ytmaterial ritas med samma
+  funktion som planen, de fotograferas inte. Väggvyn visar rummets hela sida per håll; väggsnutten är ett filter.
+  Gå runt är den fjärde vinkeln och står i vyväljaren. Underlag: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
 - **Provat betyder att någon annan hittade det (omdömesmodellen 2026-11-30, väntar på Carls ja).** Det folk väntar sig
   står i `docs/forvantningslistan.md`: en förväntan är det två av tre referensprogram gör lika, och varje ruta är grön,
   röd eller ett undantag med sin regel. Ett fynd är delat när två olika slags provare träffar det (e2e, blind

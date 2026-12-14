@@ -244,6 +244,14 @@ siffror och inte av ögat.
 **Measure:** pixeltestet ovan; Carls öga på Gotlandsgatan mot foto 08, 10, 13.
 **Plan B:** går det inte utan att golv och möbler bränns ut: ljusare väggmaterial (egen ljusstyrka på väggar).
 
+### Läge 2026-12-14 kväll: mätt, orsaken är miljöljuset (dom § 3)
+Uppmätt på UX-rond D: vit vägg #f8f8f6 ger ΔE 7 (söder) till 18,5 (norr). Orsak: `<Environment preset="apartment"
+environmentIntensity={0.5}>` i SceneContent.tsx:223, varm och riktad; med den av blir alla väggar samma neutrala
+#ababa9. Tonmappningen (ACES, förval) är INTE orsaken. Väggarna är dessutom för mörka (fyllnadsljus cirka en tredjedel
+av det som behövs), och solen når ingen inneryta. Ordning: miljöbilden bort som ljuskälla, neutralt fyllnadsljus upp,
+sist tonmappning Neutral. Mått: ΔE högst 6 i ljus, 10 i skugga, tonskillnad mellan väggar högst 2, golv högst 10.
+Rör också: src/components/floormap/3d/SceneContent.tsx, ThreeDFloorPlan.tsx (Canvas). Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
+
 ---
 id: import-doorway-through-solid-wall-ho08-2026-12-14
 status: todo
@@ -331,6 +339,10 @@ köra grinden flera gånger; omdömesfråga om prompten ska bära fler frågor.
 ### Läge 2026-12-14
 Steg 1 (runt bord) byggt 14 dec. Kvar: foder (trä) och skrubb med dörr kräver promptändring i read-room-photos + eval-grinden; stöket ligger på tröskeln 0,75.
 
+### Läge 2026-12-14 kväll: dömt (dom § 7)
+Foder: en egen liten fråga per rum (vitmålat · trä · syns inte), `read-room-photos` rörs inte; mäts två gånger på
+Gotlandsgatan och fotosviten före bygge, under nio av tio rätt och lika byggs den inte. Skrubb med dörr: väntar tills
+den setts i en bostad till (ett fall är för lite), rättas för hand. Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
 
 ---
 id: walk-mode-under-3d-2026-12-14
@@ -345,6 +357,11 @@ Carl 14 dec: Gå runt ("Walk mode") känns som en tydlig variant av 3D och borde
 när man vilar musen på 3D. Husregeln säger "inga menyer som fälls ut av hover", så formen är öppen: en delad knapp
 (3D | ▾ Gå runt), två lägen i vyväljaren, eller Gå runt först i 3D:s rad. Ritas som förslag på Renofine-canvasen före
 bygge. Tas på omdömesmodellen.
+
+### Läge 2026-12-14 kväll: dömt (dom § 5), väntar på canvas och Carls ja
+Gå runt blir fjärde valet i vyväljaren (Ritning · Väggvy · 3D · Gå runt): det är en vinkel som de andra, ingen
+hover-meny och ingen delad knapp. Start i markerat rum, annars senaste, annars innanför ytterdörren, aldrig intill en
+vägg. Knappen i 3D:s rad tas bort, rummets meny behåller "Gå runt". Litet ritblad först. Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
 
 ---
 id: 3d-feels-like-the-photos-2026-12-14
@@ -392,6 +409,19 @@ uppifrån, väggvyn från en rumssida, 3D och Gå runt inifrån. En vy får aldr
 **Underlag att ta fram före domen (arbetshästen):** (a) hur `wallPages` delar Gotlandsgatans rum i dag, sidor per rum
 mot sidor en människa ser, med skärmbilder; (b) pixel mot kulör i 3D för vit, #E3DFD5, grå, grågrön; (c) samma
 vinklar som foto 08, 10, 11, 13 i Gå runt och i väggvyn, bredvid fotona.
+
+### Läge 2026-12-14 kväll: dömt på omdömesmodellen, väntar på Carls ja
+Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`. Regel "Vyerna visar samma bostad" (°) och åtta steg (§ 8): 0 fotoparen + pixelmätaren i repot,
+1 ljuset, 2 väggvyn bär utseendet, 3 canvas (VaggSidaHel, Gå runt i vyväljaren), 4 hela sidan, 5 Gå runt som fjärde
+vinkel, 6 ritade ytmaterial, 7 foder ur fotona (mät först), 8 möbler efter källa. Steg 1 och 2 byggs direkt med prov
+på :5002; 4 och 5 väntar på canvasen. "Ingen fotoreal" står kvar med målet "känns igen, inte fotograferad".
+Underlag a och b mätta på UX-rond D (157c4a7f), inte på Gotlandsgatan: debug-webbläsarens konto (+pmfull) ser inte
+klonen 10502785. Underlag c (fotoparen) är därför INTE gjort och är steg 0. Rapport och bilder: /Users/calpa/PA/l/rf-vyerna/
+Mätskripten ligger i jobbets tillfälliga mapp och ska in i repot som mätare (steg 0), annars försvinner de.
+
+### Läge 2026-12-14
+Dömt 14 dec kväll, väntar på Carls ja; nästa är steg 0 och 1 i domen (arbetshästen)
+
 
 ---
 id: photos-loose-furniture-by-source-2026-12-14
@@ -3670,6 +3700,12 @@ Underlag att ta fram först: hur `wallPages` delar Gotlandsgatans rum i dag (ant
 människa ser), med skärmbilder.
 Samlas i paraplykortet 3d-feels-like-the-photos (Samlad logik 14 dec), tas i samma dom.
 
+### Läge 2026-12-14 kväll: § 4 dömd på nytt (dom § 4b), väntar på canvas och Carls ja
+Uppmätt på UX-rond D: väggvyn ger 13 sidor i vardagsrummet (6 under 1 m), 12 i köket, 9 i hallen; en människa ser 4.
+Dom: en sida per håll, plant projicerad; språng som lodrät linje med mått och sidans fotavtryck under (aldrig ton);
+rumsgräns ritas öppen ("Öppet mot Kök"), sidan "Ingen vägg" försvinner; snutten är filtret "Visa bara den här väggen",
+Esc tillbaka. VaggSida (v43) håller som princip men ritas om som nytt ritblad med en riktig sida. Före det: väggvyn bär
+utseendet (dom § 4a: kulör i full täckning i stället för 0,55, golv och tak i färg). Dom: `docs/beslut-fable-2026-12-14-vyerna-visar-bostaden.md`.
 
 ---
 id: elevation-mirror-thick-outside-2026-11-27

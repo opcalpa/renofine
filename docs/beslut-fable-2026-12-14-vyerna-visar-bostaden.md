@@ -1,0 +1,197 @@
+# Dom 14 dec: vyerna visar den tolkade bostaden (3D, väggvy, Gå runt, fotona)
+
+Kort: `3d-feels-like-the-photos-2026-12-14` (paraplyet) med delkorten `3d-light-whites-read-beige`,
+`import-beam-split-at-tee` § 4, `walk-mode-under-3d`, `photos-correct-the-plan`, `photos-loose-furniture-by-source`.
+Omdömesmodellen, ingen produktkod skriven. Väntar på Carls ja.
+
+- **Action:** en regel ("Vyerna visar samma bostad") och åtta steg i ordning: ljuset, väggvyn bär utseendet, väggvyn
+  visar hela sidan, Gå runt som fjärde vinkel, ritade ytmaterial, foder ur fotona, möbler efter källa.
+- **Goal:** den som lagt in sin bostad känner igen den i varje vy: en vit vägg är vit, ett rum har fyra sidor att
+  bläddra mellan i stället för tretton, och det man valt i en vy syns i de andra. Carl kan säga ja eller nej per steg.
+- **Evidence:** uppmätt 14 dec på en importerad trea (se § 1). Det som är min bedömning står som det.
+- **Measure:** per steg i § 8. För helheten: fotoparen i § 7 (foto bredvid Gå runt och väggvy), gjorda om efter varje steg.
+- **Plan B:** ger steg 1 och 2 inte ett tydligt "ja, det är mitt rum" i fotoparen stannar vi före ytmaterialen
+  (steg 6) och frågar vad som saknas, i stället för att rita fler material.
+
+Underlag med alla siffror och cirka 80 skärmbilder: /Users/calpa/PA/l/rf-vyerna/ (rapporten `underlag.md`).
+
+## § 1 Vad som mättes
+
+Mätt på "UX-rond 2026-12-04 D" (importerad trea, 91 m², 70 väggar, fyra rum med kulör). **Inte mätt på
+Gotlandsgatan:** debug-webbläsaren är inloggad på ett testkonto som inte ser klonen. Fotoparen (underlag c) saknas
+därför, se § 7.
+
+**Det beige kommer från miljöljuset, inte från tonmappningen.** Min gissning före mätningen var tonmappningen; den var
+fel. Samma vita vägg (#f8f8f6) i Gå runt:
+
+| Väggen vetter mot | Pixel i dag | ΔE mot kulören | Med miljöljuset av |
+|---|---|---|---|
+| söder | #e5e4e4 | 7,0 | #ababa9 |
+| öster | #d7d6d7 | 11,9 | #ababa9 |
+| väster | #cfcac4 | 16,2 | #ababa9 |
+| norr | #c9c4bd | 18,5 | #ababa9 |
+
+- `SceneContent.tsx:223` lägger en färdig miljöbild ("apartment", styrka 0,5) över scenen "för reflexer". Den är varm
+  (rött 1,6–1,9 gånger blått) och lika stark som himmelsljus och grundljus tillsammans. Den lyser olika från olika håll,
+  så samma kulör blir neutral på en vägg och beige på nästa i samma rum.
+- **Väggarna är för mörka oavsett tonmappning.** Utan miljöljuset får en lodrät yta ungefär en tredjedel av det ljus
+  som behövs för att kulören ska komma ut som den är (räknat, och modellen träffar de uppmätta pixlarna exakt).
+- **Solen når ingen yta inomhus.** Att släcka den ändrade ingen pixel i rummen. Kommentaren i `Daylight.tsx` säger att
+  ljuset faller in genom fönstren; det gör det inte.
+- Golven ligger närmast sanningen (ΔE 3–9). Grågrönt tappar sin gröna ton. Dörrblad ΔE 16.
+
+**Väggvyn styckar öppna rum.** Regeln i dag (`wallPages`, edgeRuns.ts): en sida per kant i rummets kontur från 300 mm,
+kanter i linje slås bara ihop när samma väggobjekt ligger bakom, och en rumsgräns blir en egen sida "Ingen vägg".
+
+| Rum | Sidor i dag | Varav under 1 m | Håll en människa ser |
+|---|---|---|---|
+| Vardagsrum | 13 | 6 | 4 |
+| Kök | 12 | 4 | 4 |
+| Hall 1 | 9 | 3 | 4 |
+| Korridor | 6 | 1 | 4 |
+| Rum 2 | 6 | 1 | 4 |
+| Övriga sex rum | 4–5 | 0–2 | 4 |
+
+**Väggvyn visar redan en del av utseendet, men blekt.** Kulören ritas med 55 % täckning (#c9c6a9 syns som #dcdbcc),
+kakel i full färg med fogar, foder som kontur, skåp som ljusgrå lådor. Golvet är en linje med ett ord, taket en
+streckad linje. Varken golvets eller takets färg finns.
+
+## § 2 Grundtanken håller, som en regel
+
+**Vyerna visar samma bostad.** Importen och fotona ger en tolkad bostad. Planen ser den uppifrån, väggvyn från en
+rumssida, 3D utifrån och Gå runt inifrån. Det en vy vet om en yta eller en sak (kulör, material, mönster, foder, list,
+form, om lagret är tänt) hämtar den ur samma beskrivning som de andra. En vy får visa mindre detalj, aldrig en annan
+sanning, och ingen vy har egna förval för utseende.
+
+Varför som regel och inte bara som åtta kort: tre av dagens fel är samma fel. Väggvyn bleker kulören med ett eget
+tal, 3D färgar den med en miljöbild som ingen annan vy har, och golvet finns i två vyer av tre. Var och en lagad för
+sig kommer tillbaka nästa gång en yta får en ny egenskap. Regeln hänger på "Vyn är en vinkel, inte ett verktyg" (som
+gäller det man GÖR) och lägger till det man SER. Den är samma tanke som en-sanning-per-sak (9 dec), för utseendet.
+
+Spärr: ett test som för varje sorts yta (vägg, golv, tak, kakel, foder, list, skåp, möbel) jämför kulören i datan
+med det väggvyn ritar (lika) och med 3D-pixeln i dagsljus (inom toleransen i § 3).
+
+## § 3 Ljuset: fyllnadsljuset är neutralt, bara solen har färg
+
+1. **Miljöbilden bort som ljuskälla.** Behövs reflexer i glas och blanka fronter görs en egen neutral miljö (vit och
+   grå, ingen färg). Inget färdigt foto av någon annans lägenhet ska lysa på Carls väggar.
+2. **Mer fyllnadsljus, lika från alla håll.** Målet är att en vägg i skugga visar minst fyra femtedelar av sin
+   ljushet och en belyst vägg sin kulör. Samma kulör i samma rum får skilja i ljushet mellan väggarna, inte i ton.
+3. **Tonmappningen byts till den som bevarar kulören** (Neutral i three.js), när ljuset räcker. Den är gjord för att
+   visa en produkt i sin färg; dagens är gjord för film. I mätningen gav den vit vägg mot söder #f2f0f0 mot dagens
+   #e5e4e4. Den byts sist, för att mer ljus med dagens tonmappning annars bränner ut golven.
+4. **Solen genom fönstren** är ett eget, senare steg, och börjar med ett motbevisförsök: varför når den inget i dag
+   (taket, glaset, solens vinkel)? Solfläckar på golvet är det som mest liknar ett foto, men kulören ska stämma först.
+
+Mått (mätaren finns som skript från 14 dec och ska in i repot som en mätare, inte ligga kvar i en tillfällig mapp):
+vägg i ljus ΔE högst 6, vägg i skugga högst 10, skillnad i gul-blå ton mellan två väggar med samma kulör högst 2,
+golv och möbler fortfarande högst 10. Samma tolv ytor som i tabellen, före och efter.
+
+## § 4 Väggvyn
+
+**4a. Väggvyn bär utseendet.** Kulören i full täckning (en vägg ska ha samma färg som pricken man valde den med),
+golvet som en remsa i golvets färg och mönster under väggen, taket i sin färg, skåp och möbler i sin färg. Mått och
+text står redan utanför väggytan, så läsbarheten håller. Omålad vägg förblir papper. Inga skuggor och inget ljus:
+väggvyn är en ritning, och ritningen är färgsatt.
+
+**4b. Väggvyn visar rummets hela sida.** Ja, Carl har rätt, och så ritar en arkitekt en invändig vy.
+
+- **En sida per håll.** Alla rummets kanter som vetter åt samma håll är en sida, plant projicerade i den ordning de
+  ligger. Ett rätvinkligt rum har fyra sidor hur många språng det än har. En sned vägg (mer än 10° från hållen) är en
+  egen sida i sin sanna längd. Vardagsrummet går från 13 sidor till 4.
+- **Djupet visas med linje och fotavtryck, aldrig med ton.** Där väggen hoppar in eller ut står en tunn lodrät linje
+  med måttet ("600 in"). Under vyn ligger sidans fotavtryck ur planen i samma skala, så att man ser vad som sticker
+  fram. Ton går inte: väggvyn bär nu kulören (4a), och en ton får aldrig betyda två saker.
+- **Öppningar är hål, rumsgränser är öppet.** Dörr, fönster och passage som i dag. En bit av sidan utan vägg ritas
+  tom till taket med raden "Öppet mot Kök · 3 290". Sidan "Ingen vägg" försvinner som egen sida.
+- **Måttkedjan:** överst hela sidans längd, därunder bitarna mellan sprången, sedan öppningarna som i dag. Bitarna
+  summerar till sidan. Språngets djup står vid linjen och räknas inte in.
+- **Snutten är ett filter, inte en vy.** Klick på en bit markerar den (raden säger biten och bär kulören, regeln
+  "Väggen är en, ytan är rummets"). I raden: "Visa bara den här väggen". Esc går tillbaka till hela sidan. Samma
+  mönster som "Visa bara möbeln" i 3D. Dubbelklick är Väggdetaljer, som överallt.
+- **Skymmer en bit en annan** på samma håll (en vägg som går in i rummet framför en annan) ritas den närmaste, och den
+  bakom nås med filtret. Sällsynt; ingen egen mekanik förrän vi sett det i en riktig ritning.
+- **Bläddringen:** "Vardagsrum · norra sidan · 1 av 4", i väderstreck som vyn redan använder.
+
+**Canvasens VaggSida (v43) håller som princip, inte som ritning.** Den visar två bitar i samma plan med en linje där
+tjockleken byts, och "Markera hela sidan". Den visar inte språng, öppningar, rumsgränser, fotavtrycket eller kulör
+och golv. Den ritas om som ett nytt ritblad (det gamla ligger kvar) med en riktig sida: Vardagsrummets längsta sida i
+UX-rond D eller Gotlandsgatan, i tre lägen (hela sidan, en bit markerad, bara den väggen) och bredvid "I dag".
+
+## § 5 Gå runt är den fjärde vinkeln
+
+Vyväljaren blir **Ritning · Väggvy · 3D · Gå runt**. Skälet: Gå runt är just en vinkel på samma bostad (inifrån, i
+ögonhöjd), och de tre andra står redan där. En delad knapp gömmer den bakom en pil, och en meny på hover bryter
+husregeln. Under huven är det samma scen som 3D, så bytet mellan dem laddar inget om.
+
+- Man börjar i det markerade rummet, annars i rummet man senast tittade på, annars innanför ytterdörren. Aldrig tätt
+  intill en vägg: mätningen visade att hallen i dag börjar med näsan i väggen.
+- Knappen i 3D:s rad tas bort när valet står i vyväljaren (en väg in, inte två olika). Rummets meny behåller "Gå runt".
+- På mobilen finns valet också: att gå runt är att granska.
+- Liten ändring, men den flyttar ett val i en vyväljare: ritas som ett litet ritblad först.
+
+## § 6 "Ingen fotoreal" står kvar, och får ett mål
+
+Beslutet från 13 okt gällde tre saker: fotograferade texturer, möbelkatalog och betald rendering. Inget av det
+behövs för det Carl ber om, och alla tre står kvar som nej. Det som saknades var ett mål för vad 3D SKA vara:
+
+**Känns igen, inte fotograferad.** Provet är igenkänning: lägg fotot bredvid vyn, säger ägaren "det är mitt
+vardagsrum"? Det som bär igenkänningen, i den ordning jag tror att det väger (min bedömning, inte mätt):
+1. rummets form och öppningar (finns, ur importen)
+2. ljuset: vitt är vitt (§ 3)
+3. golvet: material, riktning och ton (finns till stor del)
+4. väggarnas kulör (finns i datan, förstörs av ljuset i dag)
+5. de stora möblerna på rätt plats i rätt färg (delvis byggt)
+6. foder, lister och tak (delvis byggt)
+7. textil och småsaker
+
+**Ytmaterial ritas, de fotograferas inte.** Golvets läggning i 3D är redan planens egen ritning målad som textur
+(`floorPattern.ts`). Samma väg för resten: träets ådring som en svag tonskillnad bräda för bräda, kakel som ritade
+fogar, textil som matt färg. Då är det en ritning med fotonas material, den går att dra om, och planen, väggvyn och
+3D ritar ur samma funktion (§ 2). Fotograferade texturer skulle ge en vy de andra inte kan följa.
+
+## § 7 Fotona
+
+- **Foder i trä: egen liten fråga, inte mer i dagens prompt.** `read-room-photos` rörs inte; stöket ligger på
+  tröskeln 0,75 och ska inte bära fler frågor. I stället en fråga per rum med foton: "vilken yta har fodren runt
+  dörrar och öppningar: vitmålat · trä · syns inte". Fotot säger vad, ritningen vet var öppningarna sitter. Svaret blir
+  ett förslag ("Fodren ser ut att vara trä. Ändra i Vardagsrum?"), aldrig en ändring. **Mäts innan något byggs:**
+  frågan körs två gånger på Gotlandsgatans rum och fotosviten; under nio av tio rätt och lika byggs den inte.
+- **Skrubb med dörr: väntar.** Sedd i en bostad. Husregeln från 27 nov säger att en ny rad ska komma ur ett fel vi
+  sett i en riktig import, och ett fall är för lite för en fråga som ska peka ut rätt garderob. Rättas för hand tills
+  den setts en gång till; kortet står kvar.
+- **Möbler efter källa** (Carls beslut 14 dec, canvasen MoblerKalla): passar regeln rakt av. Lagret "Möbler från
+  fotona" är ett läge för bostaden, så det som är släckt i planen är släckt i väggvyn, 3D och Gå runt.
+- **Fotoparen (underlag c) är inte gjorda.** De kräver Gotlandsgatan, som debug-webbläsarens konto inte ser. De är
+  måttet på hela domen, så de görs före steg 1: foto 08, 10, 11, 13 bredvid samma vinkel i Gå runt och väggvyn.
+  Ett oberoende prov utöver Carls öga: en agent som bara får ett foto och fyra bilder ur Gå runt ska peka ut rätt
+  rum. Det är en modell som dömer och alltså en källa, inte ett bevis.
+
+## § 8 Stegen i ordning
+
+| # | Action | Goal | Evidence | Measure |
+|---|---|---|---|---|
+| 0 | Fotoparen på Gotlandsgatan, och pixelmätaren in i repot | det finns ett före att jämföra mot | saknas i dag | fyra par sparade; mätaren ger tabellen i § 1 |
+| 1 | Ljuset: miljöbilden bort, neutralt fyllnadsljus, sedan tonmappningen (§ 3) | vita rum är vita, samma kulör ser lika ut på alla väggar | uppmätt: ΔE 7–18, miljöljuset av ger samma pixel åt alla håll | ΔE högst 6 i ljus, 10 i skugga, tonskillnad högst 2, golv högst 10 |
+| 2 | Väggvyn bär utseendet (§ 4a) | kulören man väljer är den man ser; väggvyn liknar rummet | uppmätt: 55 % täckning, inget golv, inget tak | väggvyns färg lika med datan för varje sorts yta |
+| 3 | Rita VaggSidaHel och Gå runt i vyväljaren på canvasen | Carl kan ändra innan kod skrivs | husregeln Förslag först | Carls ja eller ändringar |
+| 4 | Bygg hela sidan (§ 4b) | ett rum bläddras på fyra sidor | uppmätt: 13, 12 och 9 sidor i tre rum | sidor per rum lika med antal håll; ingen sida "Ingen vägg"; bitarna summerar till sidan |
+| 5 | Gå runt som fjärde vinkel (§ 5) | Gå runt hittas utan att leta | Carls ord 14 dec; upplevt | blind granskare som ombeds "gå runt i lägenheten" klickar rätt först |
+| 6 | Ritade ytmaterial: trä, kakel, textil (§ 6) | golv och ytor liknar fotonas material | min bedömning | fotoparen; planen, väggvyn och 3D ritar ur samma funktion |
+| 7 | Foder ur fotona: mät, bygg sedan (§ 7) | träfoder kommer som förslag | sett i en bostad; antagande att modellen ser det | nio av tio rätt och lika i två körningar, annars inget bygge |
+| 8 | Möbler efter källa, lagret i alla vyer | annonsens möbler stör inte, egna foton ger en möblerad bostad | Carls beslut 14 dec | Carls ja på MoblerKalla; lagret släckt i en vy är släckt i alla |
+
+**Plan B för gruppen:** når steg 1 inte måtten utan att golven bränns ut får väggar en egen ljusstyrka (kortets
+Plan B). Blir hela sidan (steg 4) svårläst i rum med många språng behålls dagens sidor som filtret och hela sidan
+blir en översikt utan grepp. Senare, utan nummer: solen genom fönstren (§ 3 punkt 4) och skrubben (§ 7).
+
+Steg 1 och 2 ändrar inget i uppbyggnaden och byggs direkt, med prov på localhost:5002. Steg 3 kan ritas samtidigt.
+Steg 4 och 5 väntar på Carls ja på canvasen. Allt bygge är arbetshäst-jobb.
+
+## § 9 Det som ändras i reglerna (på Carls ja)
+
+- Ny: **Vyerna visar samma bostad** (§ 2).
+- "En rumssida är en vägg": väggvyn visar rummets hela sida per håll, språng som linje med mått och fotavtryck under,
+  snutten som filter (§ 4b). Ersätter meningen om "en tunn lodrät linje bara där något skiljer", som blir ett fall av det.
+- "Gör inget fult" får raden: 3D ska kännas igen, inte se fotograferad ut; ytmaterial ritas (§ 6).
+- "Vyn är en vinkel": vinklarna är fyra, Gå runt står i vyväljaren (§ 5).
