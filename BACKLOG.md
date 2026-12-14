@@ -203,11 +203,14 @@ agent-route deployad med lagningen (d5cdd3ed) efter grön grind; grinden grön �
 
 ---
 id: photos-fixtures-to-desktop-2026-12-14
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, photos, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
+### Läge 2026-12-14
+Byggt 890fa9ee: listan sparas på rummet (metadata.photoFixtures), panelen visar den under "Att rita in, från fotona" med Lägg in/Stryk; familjer i photoProposal.familyOf. Provat på klonen: köket och badrummet visar rätt rader, toalett och handfat räknas som ritade.
+
 ---
 ## "Sågs, ritas på datorn" lovar datorn, men datorn visar dem aldrig
 Gotlandsgatan 71 (13 dec, testkontot Sofia, projekt 10502785): fotona såg i köket köksfläkt, underskåp, överskåp,
@@ -230,11 +233,14 @@ går på exakt bibliotekets id (`drawn[libraryId]`, rad 288); den behöver sorte
 
 ---
 id: furniture-colour-from-photos-2026-12-14
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, photos, 3d, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
+### Läge 2026-12-14
+Plan B byggd 3c96619a: färgord i läsningens text (teak, beige, ek …) blir möbelns färg när den ställs ut, utan ny fråga till modellen. Inte provat på klonen (kräver en ny fotoläsning). Kvar som beslut för Carl: be modellen om färg per sak (prompt + eval-grind photos ≈ 0,8 $ + deploy).
+
 ---
 ## Möblerna från fotona står vita: de får färg och material som på bilden
 I Gotlandsgatans 3D får golv, väggar och tak fotonas färger, men soffan, matbordet och sängen är vita lådor. Det är
@@ -252,11 +258,14 @@ Kräver eval-grinden (prompt- och schemaändring i en edge-funktion).
 
 ---
 id: review-entrance-door-2026-12-14
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, import, review, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
+### Läge 2026-12-14
+Byggt 337b5afa: entranceFindings.ts i Se över ritningen. Provat på klonen: ingen fråga (ytterdörren finns).
+
 ---
 ## Se över ritningen frågar när en lägenhet saknar ytterdörr
 Modellens läsning av samma ritning varierar: en körning av Gotlandsgatan 71 på pro-kontot 13 dec saknade ytterdörren
@@ -274,11 +283,14 @@ skilja från en innerdörr i importens data (kolla `openingKind`/entrance i vect
 
 ---
 id: furnish-desk-chair-small-table-2026-12-14
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, photos, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
+### Läge 2026-12-14
+Byggt f8f31f2d: en stol utan matbord ställs vid skrivbordet (även ett som redan står). Provat på klonen: sovrummets och hallens stol står ute.
+
 ---
 ## Möbleringen: stolen ställs vid skrivbordet, och ett litet bord läses inte som ett matbord
 Två saker från Gotlandsgatan stannade i rummens lista fast de borde stå ute:
@@ -295,11 +307,14 @@ Två saker från Gotlandsgatan stannade i rummens lista fast de borde stå ute:
 
 ---
 id: room-label-fits-narrow-room-2026-12-14
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, plan, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
+### Läge 2026-12-14
+Byggt 4d9b0a3d: namnet på fritt golv (aldrig under säng/handfat), mitt i fria bredden, mindre ned till 8 px, sedan längs rummet; textbredd mäts. Provat i 52 %: alla sex namn hela.
+
 ---
 ## Rumsnamnet i ett smalt rum klipps av väggen
 Gotlandsgatans badrum (1,1 m brett) visar "ADRUM", och "KAPPRUM" går in i väggen. Namnet har en fast storlek
@@ -315,11 +330,14 @@ långa led.
 
 ---
 id: walk-starts-facing-the-room-2026-12-14
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, 3d, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
+### Läge 2026-12-14
+Byggt 80bd62da: ena änden av längsta sikten, vänd mot fönstret. Provat: sovrum och vardagsrum visar fönster och största möbler; köket är smalt och börjar nära diskhon.
+
 ---
 ## "Gå runt" ställer en mitt i rummet vänd mot närmaste vägg
 Provat 14 dec med knappen i Gotlandsgatan: i sovrummet står man och tittar in i hörnet vid dörren, i köket rakt ner i
@@ -399,16 +417,13 @@ Carls prov (provlistans sista rad), sedan ux-rond över övriga blad (punkt 5); 
 
 ---
 id: listing-link-to-plan-2026-12-11
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, import, pelare-smart]
 created: 2026-12-11
 updated: 2026-12-11
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-13 14:33
 ---
 ## Klistra in länken till annonsen: planritningen och fotona hämtas till Lägg in
-Rör: AddSheet.tsx addStore.ts DrawingImport.tsx RoomPhotosFlow.tsx reviewActions.ts grammar/rules.ts main.tsx
 
 Carl 11 dec: "kan det bli en verktygsfunktion? och kanske behandla olika typer av länkar, som skannar igenom en
 planritning någonstans i länken, samt bilder på objektet så att även material, färger och objekt kan styras korrekt?"
@@ -544,6 +559,10 @@ Se Läge 2026-12-11 sen natt: a, b, d, f klara; Carls ja väntar på § 5 (Länk
   med flit, för att bildimporten läser skalan ur namnet (`isRoomName`-vägen). Att flytta den till data betyder ett fält
   på `AddedFile` (areaM2) som bildimporten läser före namnet, alltså samma väg som § 4 (skalan före sorteringen).
   Förslag: byggs med § 4, inte före, så att skalan inte får två källor under en övergång.
+
+### Läge 2026-12-14
+Klonen klar och delbar (artifact 2GVpdcMRrhzfC5PwZT5ut8); sex kort ur den byggda 14 dec. Kvar: Carls ja på PLG-beslutet (Carl äger, bjuder in systern med fulla rättigheter, blind granskning av inbjudan först, kök/bad/kapprum rättas för hand före utskick).
+
 
 ---
 id: switch-project-from-header-2026-12-11
