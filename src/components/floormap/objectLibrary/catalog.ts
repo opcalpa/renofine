@@ -27,8 +27,12 @@ export const ALL_OBJECTS: UnifiedObjectDefinition[] = [
 /**
  * Get object definition by ID
  */
+/** Ids of the old library that mean a card of this one: the old "Spis (4 plattor)" is the free-standing stove. */
+const SAME_AS: Record<string, string> = { stove_4burner: 'stove' };
+
 export function getUnifiedObjectById(id: string): UnifiedObjectDefinition | undefined {
+  const own = SAME_AS[id] ?? id;
   // Imported fixtures resolve like any object but are never listed in the library.
-  return ALL_OBJECTS.find(obj => obj.id === id) ?? (id === IMPORTED_FIXTURE.id ? IMPORTED_FIXTURE : undefined);
+  return ALL_OBJECTS.find(obj => obj.id === own) ?? (id === IMPORTED_FIXTURE.id ? IMPORTED_FIXTURE : undefined);
 }
 

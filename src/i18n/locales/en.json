@@ -6901,7 +6901,8 @@
       "sink": "Sink",
       "pantry": "Pantry",
       "fridgeFreezer": "Fridge-freezer",
-      "microwave": "Microwave"
+      "microwave": "Microwave",
+      "stove": "Stove"
     },
     "plumbing": {
       "toilet": "Toilet",
@@ -12609,5 +12610,13 @@
     "frontCut": "Angled",
     "frontSquare": "Square corner",
     "frontHint": "Angled: the front runs diagonally across the corner. Square corner: the fireplace is a square block and the opening wraps round its outer corner, so the fire shows from the front and the side."
+  },
+  "hood": {
+    "mount": "Mounted",
+    "mounts": {
+      "wall": "On the wall",
+      "cabinet": "In the wall cabinet"
+    },
+    "mountHint": "In the wall cabinet: the extractor is built into a wall cabinet as tall and deep as the cabinets beside it, with a thin strip under the doors. On the wall: its own canopy."
   }
 }

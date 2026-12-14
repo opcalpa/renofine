@@ -5,6 +5,7 @@
  * - "Utförande": the standard makes as chips, never a typed height: half 850
  *   under the worktop, full 1 850 with a top cabinet over it, full 2 000;
  *   integrated 600 deep behind the kitchen's fronts or free-standing 650 deep.
+ * - "Sitter": an extractor on the wall with its own canopy, or built into the wall cabinets in line with them.
  * - "Gångjärn": which side the door hangs on, seen from the front. Dashed in
  *   the plan, the handle on the other side in the wall view, and written to
  *   the room's list so it is not mounted the wrong way round.
@@ -26,7 +27,8 @@ import {
   isColdSpec,
   type ColdHeight,
 } from '../objectLibrary/grammar/applianceRules';
-import { HINGES, type Hinge } from '../objectLibrary/grammar/types';
+import { HINGES, HOOD_MOUNTS, type HoodMount, type Hinge } from '../objectLibrary/grammar/types';
+import { hoodMountOf, hoodMountUpdate } from '../editor/objects/hoodMount';
 import { updateRoomItemDetailForShape } from '../utils/roomItemLink';
 import { Choice, Row } from './panelParts';
 import { frontOf } from './frontOf';
@@ -149,6 +151,42 @@ export function HingeRow({ shape, disabled, open, onToggle }: RowProps) {
         onPick={pick}
         disabled={disabled}
         testPrefix="appliance-hinge"
+      />
+    </Row>
+  );
+}
+
+export function HoodMountRow({ shape, disabled, open, onToggle }: RowProps) {
+  const { t } = useTranslation();
+  if (getObjectDef(shape)?.grammar?.kind !== 'hood' || !shape.wallRelative) return null;
+  const mount = hoodMountOf(shape);
+  const label = (m: HoodMount) => t(`hood.mounts.${m}`, m === 'wall' ? 'På väggen' : 'I överskåpet');
+
+  const pick = (next: HoodMount) => {
+    const shapes = useFloorMapStore.getState().shapes;
+    const fresh = shapes.find((s) => s.id === shape.id);
+    const change = fresh ? hoodMountUpdate(fresh, next, shapes) : null;
+    if (!fresh || !change) return;
+    const sized = objectSizeUpdates(fresh, change.size, shapes) ?? {};
+    execute('shape.update', { id: shape.id, updates: { ...sized, metadata: { ...change.metadata, ...sized.metadata, hoodMount: next } } });
+  };
+
+  return (
+    <Row
+      id="object-hood-mount"
+      label={t('hood.mount', 'Sitter')}
+      value={label(mount)}
+      open={open}
+      onToggle={onToggle}
+      hint={t('hood.mountHint', 'I överskåpet: fläkten byggs in i ett överskåp lika högt och djupt som skåpen bredvid, med en tunn list under luckorna. På väggen: egen kåpa.')}
+    >
+      <Choice
+        label={t('hood.mount', 'Sitter')}
+        options={HOOD_MOUNTS.map((m) => ({ value: m, label: label(m) }))}
+        value={mount}
+        onPick={pick}
+        disabled={disabled}
+        testPrefix="hood-mount"
       />
     </Row>
   );

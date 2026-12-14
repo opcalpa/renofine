@@ -12,13 +12,16 @@ import type { GrammarSpec } from '../../objectLibrary/grammar/types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
 
 /** Kinds whose wall-view drawing IS their front; the rest (a sofa, a sink) keep a plain box or have a form (wetRoomForms.ts, FireplaceMesh.tsx). */
-const FRONTED = new Set(['cabinet', 'appliance', 'wardrobe', 'shelf', 'radiator', 'radiatorCover', 'flushPlate', 'tv', 'artwork']);
+const FRONTED = new Set(['cabinet', 'appliance', 'stove', 'wardrobe', 'shelf', 'radiator', 'radiatorCover', 'flushPlate', 'tv', 'artwork']);
 const PX_PER_MM = 0.6;
 const MAX_PX = 1536;
 
-/** A built-in tub's tiled front is its face; a free-standing tub stays a plain box. */
-export const hasFront = (spec?: GrammarSpec) =>
-  !!spec && (FRONTED.has(spec.kind) || (spec.kind === 'bathtub' && !!spec.builtIn));
+/**
+ * A built-in tub's tiled front is its face; a free-standing tub stays a plain box. An extractor built into the wall
+ * cabinets wears their front; one on the wall keeps its own box.
+ */
+export const hasFront = (spec?: GrammarSpec, ctx?: GrammarContext) =>
+  !!spec && (FRONTED.has(spec.kind) || (spec.kind === 'bathtub' && !!spec.builtIn) || (spec.kind === 'hood' && !!ctx?.hoodInCabinet));
 
 export function frontTexture(
   spec: GrammarSpec,

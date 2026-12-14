@@ -47,7 +47,7 @@ export function sinkParts(w: number, d: number, h: number, bowls?: number): WetP
   return parts;
 }
 
-/** A hob: dark glass flush on the top, four zones as thin light rings, as the plan draws them. */
+/** A hob (and a stove's top): dark glass flush on the top, four zones as thin light rings, as the plan draws them. */
 export function hobParts(w: number, d: number): WetPart[] {
   const big = Math.min(w, d) * 0.17;
   const small = Math.min(w, d) * 0.12;

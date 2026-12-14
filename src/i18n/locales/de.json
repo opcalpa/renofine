@@ -6516,7 +6516,8 @@
       "sink": "Spüle",
       "pantry": "Vorratsschrank",
       "fridgeFreezer": "Kühl-Gefrier-Kombination",
-      "microwave": "Mikrowelle"
+      "microwave": "Mikrowelle",
+      "stove": "Herd"
     },
     "plumbing": {
       "toilet": "Toilette",
@@ -9902,5 +9903,13 @@
     "placeByRelationHint": "Die Haube über dem Kochfeld, der Ofen darunter, Hängeschränke über der Reihe der Unterschränke. Rückgängig möglich.",
     "placeByRelationDone": "{{count}} Dinge eingefügt, wo sie hingehören",
     "placeByRelationUndo": "Einfügen, wo sie hingehören"
+  },
+  "hood": {
+    "mount": "Montage",
+    "mounts": {
+      "wall": "An der Wand",
+      "cabinet": "Im Oberschrank"
+    },
+    "mountHint": "Im Oberschrank: die Haube wird in einen Oberschrank so hoch und tief wie die daneben eingebaut, mit einer schmalen Leiste unter den Türen. An der Wand: eigene Haube."
   }
 }

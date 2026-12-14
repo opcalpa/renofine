@@ -176,6 +176,22 @@ export const COOKTOP: UnifiedObjectDefinition = grammarObject({
   tags: ['kök', 'häll', 'spis', 'spishäll', 'spisplatta', 'elspis', 'induktion', 'cooktop', 'hob', 'stove', 'vitvaror'],
 });
 
+/**
+ * A free-standing stove in the row (Carl 14 dec): the hob on top and the oven under it, one unit from the floor.
+ * 900 high: a base unit's 870 and the worktop's 30, so its top lies level with the worktop beside it, which stops at
+ * each side of it. A hob in the worktop with an oven under it is the other way; the photos' "stove_4burner" is this.
+ */
+export const STOVE: UnifiedObjectDefinition = grammarObject({
+  id: 'stove',
+  name: 'Spis',
+  nameKey: 'objects.kitchen.stove',
+  category: 'kitchen',
+  dimensions: { width: 600, height: 900, depth: 600 },
+  grammar: { kind: 'stove' },
+  wallBehavior: onWall(0, false),
+  tags: ['kök', 'spis', 'ugn', 'spis med ugn', 'fristående spis', 'elspis', 'gasspis', 'stove', 'range', 'cooker', 'freestanding cooker', 'vitvaror', 'appliance'],
+});
+
 export const RANGE_HOOD: UnifiedObjectDefinition = grammarObject({
   id: 'range_hood',
   name: 'Köksfläkt',
@@ -209,6 +225,7 @@ export const KITCHEN_OBJECTS: UnifiedObjectDefinition[] = [
   FREEZER,
   FRIDGE_FREEZER,
   DISHWASHER,
+  STOVE,
   OVEN,
   MICROWAVE,
   COOKTOP,

@@ -15,6 +15,7 @@ import { isStairSpec, stairElevation, stairPlan } from './stairRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { coldElevation, hingeIsChoice, isColdSpec, microwaveElevation, swingPrims, DEFAULT_HINGE, FULL_HEIGHT_FROM } from './applianceRules';
 import { lightElevation, lightPlan } from './lightRules';
+import { hoodStripPrims, platePrims, stoveElevation, stovePlan, HOOD_STRIP_MM } from './cookingRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
@@ -78,6 +79,8 @@ export interface GrammarContext {
   motif?: ArtMotif;
   /** A ceiling lamp's or pendant's shade (`metadata.lampShade`); a cone when unset. */
   lampShade?: LampShade;
+  /** An extractor built into the wall cabinets (`metadata.hoodMount` 'cabinet'): a cabinet front with a fan strip. */
+  hoodInCabinet?: boolean;
   /** Light under a wall cabinet (`metadata.underLight`): a lit strip under its bottom. */
   underLight?: boolean;
   /** Golvskydd in front of a fireplace (`metadata.hearth`). */
@@ -185,17 +188,10 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
         { t: 'code', x: w / 2, y: d / 2, code: spec.code },
       ];
     }
-    case 'hob': {
-      const big = Math.min(w, d) * 0.17;
-      const small = Math.min(w, d) * 0.12;
-      return [
-        box(w, d, { r: 8 }),
-        { t: 'circle', x: w * 0.28, y: d * 0.3, r: big, line: 'hair' },
-        { t: 'circle', x: w * 0.72, y: d * 0.3, r: small, line: 'hair' },
-        { t: 'circle', x: w * 0.28, y: d * 0.7, r: small, line: 'hair' },
-        { t: 'circle', x: w * 0.72, y: d * 0.7, r: big, line: 'hair' },
-      ];
-    }
+    case 'hob':
+      return [box(w, d, { r: 8 }), ...platePrims(w, d)];
+    case 'stove':
+      return stovePlan(w, d);
     case 'hood':
       return [box(w, d), seg(0, 0, w, d), seg(w, 0, 0, d)];
     case 'sink': {
@@ -492,10 +488,15 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
         const strip = Math.min(100, h * 0.17);
         const hy = strip + Math.min(60, h * 0.1);
         const hw = w * 0.7;
+        // Its window under the handle, as the stove's door has it: what tells an oven from a drawer front in 3D.
+        const side = Math.min(70, w * 0.12);
+        const winTop = hy + Math.min(40, h * 0.07);
+        const winBottom = h - Math.min(60, h * 0.1);
         return [
           box(w, h),
           seg(0, strip, w, strip),
           { t: 'rect', x: (w - hw) / 2, y: hy - 7, w: hw, h: 14, r: 7, line: 'outline', fill: 'paper' },
+          ...(winBottom - winTop > 60 ? [{ t: 'rect', x: side, y: winTop, w: w - 2 * side, h: winBottom - winTop, r: 6, line: 'hair', fill: 'paper' } as Prim] : []),
           { t: 'code', x: w / 2, y: strip + (h - strip) / 2, code: spec.code },
         ];
       }
@@ -509,7 +510,14 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     case 'hob':
       // Built into the worktop: from the front only its glass edge shows.
       return [box(w, Math.min(h, 8), { y: h - Math.min(h, 8) })];
+    case 'stove':
+      return stoveElevation(w, h);
     case 'hood': {
+      // Built into the wall cabinets: a cabinet's doors, opening from below, over the fan strip.
+      if (ctx.hoodInCabinet) {
+        const frontH = Math.max(0, h - HOOD_STRIP_MM);
+        return [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, doorsFor(w), ctx, true, false), ...hoodStripPrims(w, h)];
+      }
       const canopy = Math.min(h * 0.35, 160);
       const lip = Math.min(40, canopy * 0.3);
       const cw = Math.min(w * 0.4, 300);
