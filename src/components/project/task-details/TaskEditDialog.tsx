@@ -392,7 +392,7 @@ export const TaskEditDialog = ({
       const { data: sharesData } = await supabase
         .from("project_shares")
         .select("shared_with_user_id")
-        .eq("project_id", projectId);
+        .eq("project_id", projectId).is("plan_link_id", null);
 
       const profileIds = (sharesData || [])
         .map((s) => s.shared_with_user_id)

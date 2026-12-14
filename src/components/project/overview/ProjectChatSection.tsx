@@ -314,7 +314,7 @@ export function ProjectChatSection({ projectId, userType, onNavigateToEntity, on
 
       const [ownerRes, sharesRes] = await Promise.all([
         supabase.from("profiles").select("id, name, avatar_url").eq("id", project.owner_id).single(),
-        supabase.from("project_shares").select("shared_with_user_id, profiles:shared_with_user_id(id, name, avatar_url)").eq("project_id", projectId),
+        supabase.from("project_shares").select("shared_with_user_id, profiles:shared_with_user_id(id, name, avatar_url)").eq("project_id", projectId).is("plan_link_id", null),
       ]);
 
       const members: TeamMemberInfo[] = [];

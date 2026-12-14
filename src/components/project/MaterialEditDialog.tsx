@@ -124,7 +124,7 @@ export const MaterialEditDialog = ({
       const { data: sharesData } = await supabase
         .from("project_shares")
         .select("profile_id")
-        .eq("project_id", projectId);
+        .eq("project_id", projectId).is("plan_link_id", null);
 
       const profileIds = (sharesData || [])
         .map((s) => s.profile_id)

@@ -486,7 +486,9 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
           overview_access, teams_access, budget_access, files_access,
           profiles:shared_with_user_id ( name, email )`
         )
-        .eq("project_id", projectId);
+        .eq("project_id", projectId)
+        // Visitors through a shared drawing link are not the team.
+        .is("plan_link_id", null);
 
       if (sharesError) throw sharesError;
 

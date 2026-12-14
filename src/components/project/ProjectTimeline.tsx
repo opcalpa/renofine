@@ -288,7 +288,7 @@ const ProjectTimeline = ({
       const { data: shares } = await supabase
         .from("project_shares")
         .select("shared_with_user_id, profiles!project_shares_shared_with_user_id_fkey(id, name)")
-        .eq("project_id", projectId);
+        .eq("project_id", projectId).is("plan_link_id", null);
 
       if (shares) {
         const existingIds = new Set(members.map(m => m.id));

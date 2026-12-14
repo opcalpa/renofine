@@ -19,7 +19,7 @@ export function useTaskReaders(projectId: string, enabled = true) {
         supabase
           .from("project_shares")
           .select("role_type, tasks_access, shared_with_user_id")
-          .eq("project_id", projectId),
+          .eq("project_id", projectId).is("plan_link_id", null),
       ]);
       const ids = [...new Set((shares ?? []).map((s) => s.shared_with_user_id).filter((id): id is string => !!id))];
       const { data: profiles } = ids.length

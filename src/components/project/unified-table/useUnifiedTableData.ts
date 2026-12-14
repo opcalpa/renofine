@@ -85,7 +85,7 @@ export function useUnifiedTableData(projectId: string): UseUnifiedTableDataResul
         supabase
           .from("project_shares")
           .select("shared_with_user_id, role, profiles!project_shares_shared_with_user_id_fkey(id, name)")
-          .eq("project_id", projectId),
+          .eq("project_id", projectId).is("plan_link_id", null),
         supabase
           .from("task_file_links")
           .select("task_id")

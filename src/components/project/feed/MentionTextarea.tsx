@@ -39,7 +39,7 @@ export const MentionTextarea = ({
     const { data } = await supabase
       .from("project_shares")
       .select("profile:profiles!project_shares_shared_with_user_id_fkey(id, name, email, avatar_url)")
-      .eq("project_id", projectId);
+      .eq("project_id", projectId).is("plan_link_id", null);
 
     if (data) {
       const members: MentionUser[] = data
