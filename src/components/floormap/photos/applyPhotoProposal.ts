@@ -147,6 +147,17 @@ export function missingConnections(room: FloorMapShape, seen: SeenConnection[]):
   return seen.filter((c) => !(c.kind === 'glass_partition' ? hasGlass : hasBalconyDoor) && !already.has(`${c.kind}:${c.toRoom}`));
 }
 
+/**
+ * The drawn tables and rugs the photos call round but the plan has square (photos-correct-the-plan, Gotlandsgatan's
+ * dining table): one question each, by the photo it shows in. A yes sets Form Rund, the size stays.
+ */
+export function squareButSeenRound(room: FloorMapShape, seen: { libraryId: string; photo: number }[]): { shape: FloorMapShape; photo: number }[] {
+  return objectsInRoom(room).flatMap((shape) => {
+    const s = seen.find((r) => r.libraryId === unifiedId(shape));
+    return s && shape.metadata?.form !== 'round' ? [{ shape, photo: s.photo }] : [];
+  });
+}
+
 /** What the photos saw that is to be drawn by hand on the desktop, kept on the room until it is. */
 export function photoReminders(room: FloorMapShape): SeenConnection[] {
   const r = (room.metadata as { photoReminders?: SeenConnection[] } | undefined)?.photoReminders;
@@ -207,10 +218,11 @@ export function takeBackPhotoPreview(): void {
   takeBackPreview(PREVIEW);
 }
 
-export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = [], opts: { preview?: boolean; fixtures?: PhotoThing[] } = {}): number {
+export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = [], opts: { preview?: boolean; fixtures?: PhotoThing[]; round?: string[] } = {}): number {
   const kept = rowsToApply(rows);
   const fixtures = opts.preview ? [] : opts.fixtures ?? [];
-  if (!kept.length && !reminders.length && !fixtures.length) return 0;
+  const round = opts.preview ? [] : opts.round ?? [];
+  if (!kept.length && !reminders.length && !fixtures.length && !round.length) return 0;
   const mirror = (finish: Parameters<typeof saveRoomFinishToDb>[1]) => {
     if (room.roomId && !opts.preview) void saveRoomFinishToDb(room.roomId, finish);
   };
@@ -218,6 +230,13 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
 
   return transaction(opts.preview ? PREVIEW : i18n.t('photos.undoLabel', 'Foton fyller rummet'), () => {
     let changed = 0;
+    // "Göra matbordet runt?" answered yes: Form Rund, as the Form row sets it.
+    for (const id of round) {
+      const shape = useFloorMapStore.getState().shapes.find((x) => x.id === id);
+      if (!shape) continue;
+      execute('shape.update', { id, updates: { metadata: { ...shape.metadata, form: 'round' } } });
+      changed++;
+    }
     if (reminders.length) {
       setPhotoReminders(room, [...photoReminders(freshRoom(room)), ...reminders]);
       changed += reminders.length;

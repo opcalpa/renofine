@@ -15,12 +15,14 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { FURNITURE_OBJECTS, getUnifiedObjectById } from '../objectLibrary';
 import type { FloorMapShape } from '../types';
+
+const unifiedIdOf = (s: FloorMapShape) => (s.metadata as { unifiedObjectId?: string } | undefined)?.unifiedObjectId;
 import { FLOOR_FINISH_CHOICES, WALL_PAINT_CHIPS, floorMaterialLabel } from '../utils/roomFinish';
 import { useAutosave } from '../editor/sync/useAutosave';
 import { showFinding } from '../editor/review/reviewActions';
 import type { Finding } from '../editor/review/planReview';
 import { WALL_BAND_MATERIALS } from '../editor/geometry/wallSides';
-import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview, thingsToSetOut } from './applyPhotoProposal';
+import { againstTheRoom, applyPhotoRows, drawnCounts, missingConnections, squareButSeenRound, planRoomsForPhotos, planRoomsForPrompt, previewPhotoRows, takeBackPhotoPreview, thingsToSetOut } from './applyPhotoProposal';
 import { useFloorMapStore } from '../store';
 import { usePhotoLook, usePhotoSession, waitingPhotos } from './photoSession';
 import { useAddStore } from '../import/addStore';
@@ -103,6 +105,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   };
   const [connQs, setConnQs] = useState<SeenConnection[]>([]);
   const remindersRef = useRef<SeenConnection[]>([]);
+  // Tables the photos call round and the plan has square: asked after the connections, a yes kept until Klart.
+  const [roundQs, setRoundQs] = useState<{ shape: FloorMapShape; photo: number }[]>([]);
+  const roundRef = useRef<string[]>([]);
   const [qi, setQi] = useState(0);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [search, setSearch] = useState('');
@@ -256,7 +261,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
       return;
     }
     takeBackPhotoPreview();
-    const n = applyPhotoRows(room, rowsRef.current, remindersRef.current, { fixtures: proposal?.forDesktop ?? [] });
+    const n = applyPhotoRows(room, rowsRef.current, remindersRef.current, { fixtures: proposal?.forDesktop ?? [], round: roundRef.current });
     usePhotoSession.getState().roomDone(files);
     if (proposal) {
       analytics.capture(AnalyticsEvents.ROOM_PHOTOS_CONFIRMED, {
@@ -302,19 +307,23 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     usePhotoLook.getState().setLook(null);
   }, []);
 
-  const questionCount = colorQuestions.length + connQs.length;
+  const questionCount = colorQuestions.length + connQs.length + roundQs.length;
   const nextQuestion = () => (qi + 1 < questionCount ? setQi(qi + 1) : finishRoom());
   const afterRows = () => {
     const room = roomShape(roomName);
     const missing = room && proposal ? missingConnections(room, proposal.connections) : [];
     setConnQs(missing);
     remindersRef.current = [];
-    if (colorQuestions.length + missing.length) {
+    const round = room && proposal ? squareButSeenRound(room, proposal.roundSeen) : [];
+    setRoundQs(round);
+    roundRef.current = [];
+    if (colorQuestions.length + missing.length + round.length) {
       setQi(0);
       setStep('q');
     } else finishRoom();
   };
   const conn = qi >= colorQuestions.length ? connQs[qi - colorQuestions.length] : undefined;
+  const roundQ = qi >= colorQuestions.length + connQs.length ? roundQs[qi - colorQuestions.length - connQs.length] : undefined;
   const connTitle = (c: SeenConnection) =>
     c.kind === 'glass_partition' ? t('photos.addGlass', 'Lägga till glaspartiet?') : t('photos.addBalconyDoor', 'Lägga till balkongdörren?');
 
@@ -375,6 +384,8 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
       // Back to a connection question takes its answer back too.
       const prev = qi - 1 >= colorQuestions.length ? connQs[qi - 1 - colorQuestions.length] : undefined;
       if (prev) remindersRef.current = remindersRef.current.filter((r) => r !== prev);
+      const prevRound = roundQs[qi - 1 - colorQuestions.length - connQs.length];
+      if (prevRound) roundRef.current = roundRef.current.filter((id) => id !== prevRound.shape.id);
       return setQi(qi - 1);
     }
   };
@@ -730,7 +741,37 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
           </>
         )}
 
-        {step === 'q' && !conn && q && qRow && (
+        {step === 'q' && roundQ && (() => {
+          // A rug is "en", a table "ett": the line names the thing as the photo shows it.
+          const rug = unifiedIdOf(roundQ.shape) === 'furniture_rug';
+          const thing = thingName(unifiedIdOf(roundQ.shape)).toLowerCase();
+          return (
+            <>
+              <h2 className="text-xl font-medium">
+                {rug ? t('photos.seenRoundRug', 'Fotot visar en rund {{thing}}', { thing }) : t('photos.seenRound', 'Fotot visar ett runt {{thing}}', { thing })}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t('photos.seenRoundWhy', 'Ritningen har den kantig. Storleken står kvar.')}</p>
+              {(previews[roundQ.photo] ?? previews[0]) && <img src={previews[roundQ.photo] ?? previews[0]} alt="" className="mt-4 aspect-[4/3] w-full rounded-lg object-cover" />}
+              <div className="mt-4 flex flex-col gap-2">
+                <Button
+                  className="h-12"
+                  onClick={() => {
+                    roundRef.current = [...roundRef.current, roundQ.shape.id];
+                    nextQuestion();
+                  }}
+                  data-testid="room-photos-round-yes"
+                >
+                  {rug ? t('photos.makeRoundRug', 'Gör den rund') : t('photos.makeRound', 'Gör det runt')}
+                </Button>
+                <button type="button" className="h-10 text-sm text-muted-foreground" onClick={nextQuestion} data-testid="room-photos-round-skip">
+                  {t('photos.keepSquare', 'Behåll kantig')}
+                </button>
+              </div>
+            </>
+          );
+        })()}
+
+        {step === 'q' && !conn && !roundQ && q && qRow && (
           <>
             <h2 className="text-xl font-medium">{rowKind({ ...qRow, changed: false })}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('photos.whiteOrOff', 'Vit eller bruten vit? Det syns inte säkert på ett foto.')}</p>

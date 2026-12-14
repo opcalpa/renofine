@@ -84,6 +84,8 @@ export interface RoomProposal {
   forDesktop: SeenThing[];
   /** Glass partitions and balcony doors seen, one per kind and room beyond. Doors and passages are drawn already. */
   connections: SeenConnection[];
+  /** Tables and rugs the photos call round or oval: the plan's square one is asked about, never changed by itself. */
+  roundSeen: { libraryId: string; photo: number }[];
 }
 
 /**
@@ -138,6 +140,11 @@ const FLOOR_MATERIAL: Record<string, string | undefined> = {
 export function isMovable(libraryId: string): boolean {
   return /^(furniture_|sofa_|table_)/.test(libraryId);
 }
+
+/** What can be round (the Form row: Kantig · Rund). A desk or a wardrobe that "looks round" is not asked about. */
+const ROUNDABLE = new Set(['furniture_dining_table', 'furniture_coffee_table', 'furniture_rug']);
+/** "runt matbord", "Ovalt soffbord", "rund matta": the word, not "rundad" or "runtom". */
+const ROUND_WORD = /(?<!\p{L})(rund|runt|runda|oval|ovalt|ovala|round)(?!\p{L})/iu;
 
 export const WHITE = '#F8F8F6';
 export const OFF_WHITE = '#ECE8DF';
@@ -332,7 +339,17 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     }
   });
 
-  return { planRoom, rows, questions, alreadyDrawn, forDesktop, connections };
+  const roundSeen: RoomProposal['roundSeen'] = [];
+  answers.forEach((a, photo) => {
+    for (const item of a.items ?? []) {
+      if (!standsHere(item, a.room?.planRoom)) continue;
+      const libraryId = libraryIdOf(item.libraryId);
+      if (!ROUNDABLE.has(libraryId) || !(item.libraryId === 'table_round' || ROUND_WORD.test(item.label ?? ''))) continue;
+      if (!roundSeen.some((r) => r.libraryId === libraryId)) roundSeen.push({ libraryId, photo });
+    }
+  });
+
+  return { planRoom, rows, questions, alreadyDrawn, forDesktop, connections, roundSeen };
 }
 
 /** The rows that will change the drawing. */

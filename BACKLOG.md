@@ -298,16 +298,13 @@ unit 1 518, import-e2e 88 (7 röda i parallell körning, gröna seriellt). Provl
 
 ---
 id: photos-correct-the-plan-2026-12-14
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, photos, pelare-smart]
 created: 2026-12-14
 updated: 2026-12-14
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-14 13:58
 ---
 ## Fotona rättar det planen inte kan säga: skrubb med dörr, runt bord, träfoder
-Rör: src/components/floormap/photos/photoProposal.ts, applyPhotoProposal.ts, RoomPhotosFlow.tsx
 Ur Carls handrättning av Gotlandsgatan 14 dec, tre saker fotona visade som planen inte kunde:
 1. G i en nisch mot vardagsrummet var en skrubb med hel dörr (foto 10), inte en lös garderob. Rättad för hand: vägg
    med dörr, rummet SKRUBB, garderoben borttagen. Garderober är också walk-in eller gamla klädkammare med enkel dörr.
@@ -320,6 +317,20 @@ här ser ut som en dörr till en skrubb, rita den?" — som frågor, aldrig av s
 promptändring och eval-grinden (stöket ligger på tröskeln, se furniture-colour-from-photos).
 **Measure:** Gotlandsgatan läst på nytt: de tre förslagen kommer.
 **Plan B:** bara det runda bordet (ur texten), resten för hand.
+
+### Läge 2026-12-14: steg 1 (runt bord) byggt, väntar på Carls prov
+Ur texten, ingen promptändring: `proposeRoom` ger `roundSeen` när en sak som kan vara rund (matbord, soffbord, matta)
+heter "rund/runt/oval…" eller är `table_round`; `squareButSeenRound` hittar den ritade kantiga i rummet; flödet frågar
+efter anslutningsfrågorna, med fotot: "Fotot visar ett runt matbord" · Gör det runt · Behåll kantig. Ja sätter
+`metadata.form = 'round'` i samma Ångra-steg som resten av fotona; storleken står kvar. Unit `photoRoundTable` 2/2,
+e2e `room-photos-round-table` grön, room-photos-phone 11/11 (Lägg in-testet grönt ensamt). Provlisterad.
+**Kvar:** (1) foder i trä och (3) skrubb med dörr kräver promptändring i read-room-photos och eval-grinden; stöket ligger
+exakt på tröskeln 0,75, så en promptändring kan fälla den (se furniture-colour-from-photos). Tas när någon har tid att
+köra grinden flera gånger; omdömesfråga om prompten ska bära fler frågor.
+
+### Läge 2026-12-14
+Steg 1 (runt bord) byggt 14 dec. Kvar: foder (trä) och skrubb med dörr kräver promptändring i read-room-photos + eval-grinden; stöket ligger på tröskeln 0,75.
+
 
 ---
 id: walk-mode-under-3d-2026-12-14
