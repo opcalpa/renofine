@@ -9902,5 +9902,45 @@
     "placeByRelationHint": "La campana sobre la placa, el horno debajo, los altos sobre la fila de bajos. Se puede deshacer.",
     "placeByRelationDone": "{{count}} cosas añadidas donde corresponden",
     "placeByRelationUndo": "Añadir donde corresponden"
+  },
+  "planShare": {
+    "button": "Compartir",
+    "buttonHint": "Enviar un enlace que muestra el plano a cualquiera, sin cuenta",
+    "title": "Compartir el plano",
+    "body": "Cualquiera con el enlace puede ver el plano: planta, paredes, 3D y recorrido. No puede cambiar nada y no ve precios, trabajos, archivos ni conversaciones.",
+    "startIn": "Empezar en:",
+    "views": {
+      "plan": "Planta",
+      "wall": "Paredes",
+      "3d": "3D",
+      "walk": "Recorrido"
+    },
+    "inRoom": "En la habitación:",
+    "anyRoom": "Ninguna habitación en concreto",
+    "linkLabel": "El enlace",
+    "copy": "Copiar el enlace",
+    "copied": "El enlace está copiado. Pégalo en un SMS o un correo.",
+    "copyFailed": "No se pudo copiar. Selecciona el enlace y cópialo tú.",
+    "opened_one": "Abierto {{count}} vez, la última {{when}}.",
+    "opened_other": "Abierto {{count}} veces, la última {{when}}.",
+    "neverOpened": "Nadie ha abierto el enlace todavía.",
+    "today": "hoy",
+    "yesterday": "ayer",
+    "close": "Cerrar el enlace",
+    "closeHint": "Todos los que entraron por él pierden el acceso. Puedes crear uno nuevo.",
+    "closed": "El enlace está cerrado. Ya nadie entra por él.",
+    "createNew": "Crear un enlace nuevo",
+    "loadFailed": "No se pudo obtener el enlace. Inténtalo de nuevo.",
+    "closeFailed": "No se pudo cerrar el enlace. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "guest": {
+      "hint": "Echa un vistazo. Nada de lo que hagas aquí cambia el plano.",
+      "cta": "Dibuja tu propia vivienda",
+      "opening": "Abriendo el plano…",
+      "closedTitle": "El enlace está cerrado. Pide uno nuevo a quien te lo envió.",
+      "toRenofine": "Ir a Renofine",
+      "failed": "No se puede abrir el plano ahora mismo. Inténtalo de nuevo en un momento.",
+      "retry": "Reintentar"
+    }
   }
 }

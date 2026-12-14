@@ -538,7 +538,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
                 placeholder={t('objectDetails.instructionPlaceholderRoom', 'Till den som bygger, t.ex. "Skydda parketten under rivningen"')}
               />
               <RoomTakeoffRow room={room} shapes={shapes} projectId={projectId} open={openId === 'room-takeoff'} onToggle={toggle} />
-              <RoomJobsRow projectId={jobsProjectId === undefined ? projectId : jobsProjectId} roomId={room.roomId} open={openId === 'room-jobs'} onToggle={toggle} />
+              {!standalone && <RoomJobsRow projectId={jobsProjectId === undefined ? projectId : jobsProjectId} roomId={room.roomId} open={openId === 'room-jobs'} onToggle={toggle} />}
               <div data-testid="room-type-row">
                 <Row
                   id="room-type"

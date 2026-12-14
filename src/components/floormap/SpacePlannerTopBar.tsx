@@ -47,6 +47,7 @@ import { useVersionsStore } from "./editor/versions/versionsStore";
 import { ViewMenu } from "./editor/ViewMenu";
 import { InstructionsToggle } from "./editor/instructions/InstructionsToggle";
 import { SendToWorkerButton } from "./editor/SendToWorkerButton";
+import { SharePlanButton } from "./share/SharePlanButton";
 import { activeSheet } from "./editor/sheets";
 import { LayersButton } from "./editor/layersTree/LayersButton";
 import { useEditorUiStore } from "./editor/state/uiStore";
@@ -64,9 +65,11 @@ interface SpacePlannerTopBarProps {
   onBack?: () => void;
   backLabel?: string;
   isReadOnly?: boolean;
+  /** A visitor through a shared link: no menu into the project, no way back into it, the home's name always shown. */
+  isGuest?: boolean;
 }
 
-export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, isReadOnly }: SpacePlannerTopBarProps) => {
+export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, isReadOnly, isGuest }: SpacePlannerTopBarProps) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -256,7 +259,8 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
 
   return (
     <header className="h-14 border-b border-border bg-card/95 backdrop-blur-md fixed top-0 left-0 right-0 z-[60] flex items-center px-2 md:px-4 gap-1 md:gap-4 shadow-sm">
-      {/* Main Menu (3 dots) */}
+      {/* Main Menu (3 dots): the project's pages, none of them a link visitor's. */}
+      {!isGuest && (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={t('floormap.mainMenu', 'Meny')} data-testid="planner-main-menu">
@@ -357,9 +361,14 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      )}
 
       {/* Back button - contextual based on view mode */}
-      {viewMode === 'elevation' ? null /* the wall view's breadcrumb "← Planritning" is the way back */ : onBack ? (
+      {isGuest ? (
+        <span className="min-w-0 truncate pl-2 text-sm font-medium text-foreground" title={projectName} data-testid="shared-plan-name">
+          {projectName}
+        </span>
+      ) : viewMode === 'elevation' ? null /* the wall view's breadcrumb "← Planritning" is the way back */ : onBack ? (
         // In floor plan with onBack callback: use it to go to previous page
         <Button
           variant="ghost"
@@ -383,9 +392,9 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         </Link>
       )}
       
-      <div className="h-6 w-px bg-border hidden sm:block" />
+      {!isGuest && <div className="h-6 w-px bg-border hidden sm:block" />}
 
-      <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground min-w-0">
+      <div className={cn("hidden items-center gap-2 text-sm text-muted-foreground min-w-0", !isGuest && "sm:flex")}>
         <span
           className="truncate max-w-[120px] sm:max-w-[200px] text-foreground font-medium"
           title={projectName}
@@ -408,7 +417,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
             <Button
               variant="outline"
               size="sm"
-              className={cn("gap-1 md:gap-2", plans.length <= 1 && "hidden sm:inline-flex")}
+              className={cn("gap-1 md:gap-2", plans.length <= 1 && (isGuest ? "hidden" : "hidden sm:inline-flex"))}
               data-testid="plan-menu-trigger"
             >
               <Layers className="h-4 w-4" />
@@ -484,12 +493,14 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               })
             )}
             
-            <DropdownMenuSeparator />
+            {!isGuest && <DropdownMenuSeparator />}
             {/* The plan's saved versions and what changed since (plan-versions-and-revision-clouds). */}
-            <DropdownMenuItem onClick={() => useVersionsStore.getState().setOpen(true)} data-testid="plan-menu-versions">
-              <History className="h-4 w-4 mr-2" />
-              {t('planVersions.planMenu', 'Versioner och ändringar')}
-            </DropdownMenuItem>
+            {!isGuest && (
+              <DropdownMenuItem onClick={() => useVersionsStore.getState().setOpen(true)} data-testid="plan-menu-versions">
+                <History className="h-4 w-4 mr-2" />
+                {t('planVersions.planMenu', 'Versioner och ändringar')}
+              </DropdownMenuItem>
+            )}
             {!isReadOnly && (
               <>
                 <DropdownMenuSeparator />
@@ -508,6 +519,8 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+        {/* Dela: the owner's, in every view and on the phone too (where the link is sent from). */}
+        {!isGuest && <SharePlanButton projectId={projectId} />}
         {viewMode === 'floor' && !isReadOnly && <SendToWorkerButton projectId={projectId} />}
         {/* View settings: display-only, safe in read-only */}
         {viewMode === 'floor' && !isReadOnly && <LayersButton />}

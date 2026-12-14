@@ -12609,5 +12609,45 @@
     "frontCut": "Sned",
     "frontSquare": "Rak hörna",
     "frontHint": "Sned: framsidan går snett över hörnet. Rak hörna: spisen är ett fyrkantigt block och öppningen går runt dess yttre hörn, så elden syns både framifrån och från sidan."
+  },
+  "planShare": {
+    "button": "Dela",
+    "buttonHint": "Skicka en länk som visar ritningen för vem som helst, utan konto",
+    "title": "Dela ritningen",
+    "body": "Alla som har länken kan titta på ritningen: plan, väggar, 3D och gå runt. De kan inte ändra något och ser inte priser, arbeten, filer eller samtal.",
+    "startIn": "Börja i:",
+    "views": {
+      "plan": "Plan",
+      "wall": "Väggar",
+      "3d": "3D",
+      "walk": "Gå runt"
+    },
+    "inRoom": "I rummet:",
+    "anyRoom": "Inget särskilt rum",
+    "linkLabel": "Länken",
+    "copy": "Kopiera länken",
+    "copied": "Länken är kopierad. Klistra in den i ett sms eller mejl.",
+    "copyFailed": "Det gick inte att kopiera. Markera länken och kopiera den själv.",
+    "opened_one": "Öppnad {{count}} gång, senast {{when}}.",
+    "opened_other": "Öppnad {{count}} gånger, senast {{when}}.",
+    "neverOpened": "Ingen har öppnat länken än.",
+    "today": "i dag",
+    "yesterday": "i går",
+    "close": "Stäng länken",
+    "closeHint": "Alla som kom in via den tappar åtkomsten. Du kan skapa en ny.",
+    "closed": "Länken är stängd. Ingen kommer in via den längre.",
+    "createNew": "Skapa en ny länk",
+    "loadFailed": "Det gick inte att hämta länken. Försök igen.",
+    "closeFailed": "Det gick inte att stänga länken. Försök igen.",
+    "retry": "Försök igen",
+    "guest": {
+      "hint": "Titta runt. Inget du gör här ändrar ritningen.",
+      "cta": "Rita din egen bostad",
+      "opening": "Öppnar ritningen…",
+      "closedTitle": "Länken är stängd. Be den som skickade den om en ny.",
+      "toRenofine": "Till Renofine",
+      "failed": "Det gick inte att öppna ritningen just nu. Försök igen om en stund.",
+      "retry": "Försök igen"
+    }
   }
 }

@@ -9902,5 +9902,45 @@
     "placeByRelationHint": "Die Haube über dem Kochfeld, der Ofen darunter, Hängeschränke über der Reihe der Unterschränke. Rückgängig möglich.",
     "placeByRelationDone": "{{count}} Dinge eingefügt, wo sie hingehören",
     "placeByRelationUndo": "Einfügen, wo sie hingehören"
+  },
+  "planShare": {
+    "button": "Teilen",
+    "buttonHint": "Einen Link senden, der die Zeichnung jedem zeigt, ohne Konto",
+    "title": "Zeichnung teilen",
+    "body": "Alle mit dem Link können die Zeichnung ansehen: Grundriss, Wände, 3D und Rundgang. Sie können nichts ändern und sehen keine Preise, Arbeiten, Dateien oder Gespräche.",
+    "startIn": "Beginnen in:",
+    "views": {
+      "plan": "Grundriss",
+      "wall": "Wände",
+      "3d": "3D",
+      "walk": "Rundgang"
+    },
+    "inRoom": "Im Raum:",
+    "anyRoom": "Kein bestimmter Raum",
+    "linkLabel": "Der Link",
+    "copy": "Link kopieren",
+    "copied": "Der Link ist kopiert. Füge ihn in eine SMS oder E-Mail ein.",
+    "copyFailed": "Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst.",
+    "opened_one": "{{count}}-mal geöffnet, zuletzt {{when}}.",
+    "opened_other": "{{count}}-mal geöffnet, zuletzt {{when}}.",
+    "neverOpened": "Noch niemand hat den Link geöffnet.",
+    "today": "heute",
+    "yesterday": "gestern",
+    "close": "Link schließen",
+    "closeHint": "Alle, die darüber hereingekommen sind, verlieren den Zugang. Du kannst einen neuen erstellen.",
+    "closed": "Der Link ist geschlossen. Niemand kommt mehr darüber herein.",
+    "createNew": "Neuen Link erstellen",
+    "loadFailed": "Der Link konnte nicht geladen werden. Versuche es erneut.",
+    "closeFailed": "Der Link konnte nicht geschlossen werden. Versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "guest": {
+      "hint": "Schau dich um. Nichts, was du hier tust, ändert die Zeichnung.",
+      "cta": "Zeichne dein eigenes Zuhause",
+      "opening": "Zeichnung wird geöffnet…",
+      "closedTitle": "Der Link ist geschlossen. Bitte die Person, die ihn geschickt hat, um einen neuen.",
+      "toRenofine": "Zu Renofine",
+      "failed": "Die Zeichnung lässt sich gerade nicht öffnen. Versuche es gleich noch einmal.",
+      "retry": "Erneut versuchen"
+    }
   }
 }

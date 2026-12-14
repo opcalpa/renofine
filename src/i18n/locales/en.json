@@ -12609,5 +12609,45 @@
     "frontCut": "Angled",
     "frontSquare": "Square corner",
     "frontHint": "Angled: the front runs diagonally across the corner. Square corner: the fireplace is a square block and the opening wraps round its outer corner, so the fire shows from the front and the side."
+  },
+  "planShare": {
+    "button": "Share",
+    "buttonHint": "Send a link that shows the drawing to anyone, no account needed",
+    "title": "Share the drawing",
+    "body": "Anyone with the link can look at the drawing: plan, walls, 3D and walk around. They cannot change anything and do not see prices, jobs, files or conversations.",
+    "startIn": "Start in:",
+    "views": {
+      "plan": "Plan",
+      "wall": "Walls",
+      "3d": "3D",
+      "walk": "Walk around"
+    },
+    "inRoom": "In the room:",
+    "anyRoom": "No particular room",
+    "linkLabel": "The link",
+    "copy": "Copy the link",
+    "copied": "The link is copied. Paste it into a text message or an email.",
+    "copyFailed": "Could not copy. Select the link and copy it yourself.",
+    "opened_one": "Opened {{count}} time, last {{when}}.",
+    "opened_other": "Opened {{count}} times, last {{when}}.",
+    "neverOpened": "Nobody has opened the link yet.",
+    "today": "today",
+    "yesterday": "yesterday",
+    "close": "Close the link",
+    "closeHint": "Everyone who came in through it loses access. You can create a new one.",
+    "closed": "The link is closed. Nobody gets in through it any more.",
+    "createNew": "Create a new link",
+    "loadFailed": "Could not get the link. Try again.",
+    "closeFailed": "Could not close the link. Try again.",
+    "retry": "Try again",
+    "guest": {
+      "hint": "Look around. Nothing you do here changes the drawing.",
+      "cta": "Draw your own home",
+      "opening": "Opening the drawing…",
+      "closedTitle": "The link is closed. Ask the person who sent it for a new one.",
+      "toRenofine": "Go to Renofine",
+      "failed": "The drawing could not be opened right now. Try again in a moment.",
+      "retry": "Try again"
+    }
   }
 }

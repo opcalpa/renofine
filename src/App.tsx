@@ -65,6 +65,7 @@ const DocPlayground = lazy(() => import("./pages/_DocPlayground"));
 const Capture = lazy(() => import("./pages/Capture"));
 const AddressDetail = lazy(() => import("./pages/AddressDetail"));
 const AddressInviteAccept = lazy(() => import("./pages/AddressInviteAccept"));
+const SharedPlan = lazy(() => import("./pages/SharedPlan"));
 
 // Flip to false to fall back to v1 versions.
 const USE_INVOICE_VIEW_V2 = true;
@@ -91,6 +92,7 @@ function isPublicAppPath(pathname: string): boolean {
   return (
     publicPaths.includes(pathname) ||
     pathname.startsWith("/w/") ||
+    pathname.startsWith("/r/") ||
     pathname.startsWith("/embed/") ||
     pathname.startsWith("/intake/") ||
     pathname.startsWith("/quotes/") ||
@@ -190,6 +192,8 @@ const App = () => (
               {/* PWA landing pad: shared files / home-screen shortcuts → Renaida */}
               <Route path="/capture" element={<Suspense fallback={null}><Capture /></Suspense>} />
               <Route path="/intake/:token" element={<CustomerIntake />} />
+              {/* A drawing sent as a link: opened without an account, read only (beslut-fable-2026-12-14). */}
+              <Route path="/r/:token" element={<SharedPlan />} />
               <Route path="/w/:token" element={<Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>}><WorkerView /></Suspense>} />
               <Route path="/ata/:token" element={<Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>}><AtaApproval /></Suspense>} />
               <Route path="/checkin/:projectId" element={<Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>}><AttendanceCheckIn /></Suspense>} />
