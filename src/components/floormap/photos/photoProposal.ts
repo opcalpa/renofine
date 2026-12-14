@@ -86,6 +86,52 @@ export interface RoomProposal {
   connections: SeenConnection[];
   /** Tables and rugs the photos call round or oval: the plan's square one is asked about, never changed by itself. */
   roundSeen: { libraryId: string; photo: number }[];
+  /**
+   * Ways to another room the photos show without a door leaf, at least as often as with one (dom 14 dec § 10.3 C): the
+   * plan's door there is asked about, never changed by itself. Only this way round: a drawn passage the photos show
+   * with a door is not asked, for a photo's door is too often one into a third room (Gotlandsgatan 09 and 26).
+   */
+  openSeen: { toRoom: string; where: string; photo: number }[];
+}
+
+/**
+ * The photo's room names in the plan's own spelling: the model may write "Kök" for the plan's "KÖK" (Gotlandsgatan's
+ * saved answers against a new import, 14 dec: no photo found its room and all 34 went to the first room offered).
+ * Done once where an answer comes in, so every comparison after it can stay exact.
+ */
+export function inPlanNames(a: RoomPhotoAnswer, planRooms: string[]): RoomPhotoAnswer {
+  const key = (n: string) => n.trim().toLocaleLowerCase('sv');
+  const byKey = new Map(planRooms.map((n) => [key(n), n]));
+  const plan = (n: string | undefined) => (n && byKey.get(key(n))) ?? n;
+  return {
+    ...a,
+    room: a.room ? { ...a.room, planRoom: plan(a.room.planRoom) as string, alternatives: (a.room.alternatives ?? []).map((n) => plan(n) as string) } : a.room,
+    items: (a.items ?? []).map((i) => (i.standsIn ? { ...i, standsIn: plan(i.standsIn) } : i)),
+    connections: (a.connections ?? []).map((c) => ({ ...c, toRoom: plan(c.toRoom) as string })),
+  };
+}
+
+/**
+ * The text says the way has no door leaf ("dörröppning utan dörrblad", "öppning utan dörr"). Not "öppen dörröppning"
+ * or "ingen dörrblad syns": a door standing wide open looks the same (Gotlandsgatan 12, 18, 26: the bedroom's door).
+ */
+const NO_LEAF = /utan\s+dörr(blad)?(?!\p{L})|öppning\s+utan\s+dörr|dörrlös/iu;
+/** The text names a door leaf ("vit fyllningsdörr", "panelad dörr"), not only an opening ("dörröppning"). */
+const LEAF = /\p{L}*dörr(blad)?(?!\p{L})/iu;
+
+/**
+ * Is the way the photo shows open, closed by a door, or not said? The kind field alone is not enough: on
+ * Gotlandsgatan it said "door" five times of eleven where the text beside it said "utan dörrblad" (measured 14 dec);
+ * in home A it was right nine of nine. The text decides when it is clear, the kind field when the text is not.
+ */
+export function wayIsOpen(c: { kind: string; where?: string }): boolean | null {
+  if (c.kind === 'passage') return true;
+  if (c.kind !== 'door') return null;
+  const where = c.where ?? '';
+  if (NO_LEAF.test(where)) return true;
+  // "ingen dörrblad syns": the leaf may stand open against the wall, so neither open nor closed.
+  if (/ingen\s+dörr(blad)?\s+syns/iu.test(where)) return null;
+  return LEAF.test(where) ? false : null;
 }
 
 /**
@@ -349,7 +395,22 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     }
   });
 
-  return { planRoom, rows, questions, alreadyDrawn, forDesktop, connections, roundSeen };
+  // Per room beyond: how many photos show the way open and how many a door leaf; asked unless the door wins, for a
+  // photo's door is as often one into a third room (Gotlandsgatan 09, the closet door behind the sofa).
+  const ways = new Map<string, { open: number; closed: number; where: string; photo: number }>();
+  answers.forEach((a, photo) => {
+    for (const c of a.connections ?? []) {
+      if (!planRooms.includes(c.toRoom)) continue;
+      const open = wayIsOpen(c);
+      if (open === null) continue;
+      const w = ways.get(c.toRoom) ?? { open: 0, closed: 0, where: '', photo: -1 };
+      if (open) { w.open++; if (w.photo < 0) { w.where = c.where; w.photo = photo; } } else w.closed++;
+      ways.set(c.toRoom, w);
+    }
+  });
+  const openSeen = [...ways].filter(([, w]) => w.open > 0 && w.open >= w.closed).map(([toRoom, w]) => ({ toRoom, where: w.where, photo: w.photo }));
+
+  return { planRoom, rows, questions, alreadyDrawn, forDesktop, connections, roundSeen, openSeen };
 }
 
 /** The rows that will change the drawing. */

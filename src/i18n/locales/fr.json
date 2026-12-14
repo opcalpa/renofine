@@ -9672,7 +9672,9 @@
     "openingAboveWallRemove": "Supprimer la porte",
     "openingAboveWallRemoveDone": "La porte est supprimée",
     "openingAboveWallRaise": "Monter le mur à {{door}}",
-    "openingAboveWallRaiseDone": "Le mur fait maintenant {{door}} de haut"
+    "openingAboveWallRaiseDone": "Le mur fait maintenant {{door}} de haut",
+    "objectInDoorwayMove": "Déplacer vers le mur voisin",
+    "objectInDoorwayMoveDone": "{{thing}} est contre le mur voisin"
   },
   "approvals": {
     "title": "À approuver",
@@ -9890,5 +9892,11 @@
     "legendTitle": "Circuits du tableau",
     "legendLoose": "Sans circuit",
     "takeoff": "Électricité par circuit"
+  },
+  "photos": {
+    "seenOpen": "La photo montre une ouverture sans porte vers {{room}}",
+    "seenOpenWhy": "Le plan a une porte à cet endroit. Les mesures restent.",
+    "makeOpening": "En faire une ouverture",
+    "keepDoor": "Garder la porte"
   }
 }

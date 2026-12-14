@@ -1,11 +1,13 @@
 /**
  * One phone photo to read-room-photos: shrunk to 1568 px on its long side (what the model sees anyway,
- * and what the eval measured), as JPEG, with what the plan holds per room.
+ * and what the eval measured), as JPEG, with what the plan holds per room. The file's name goes along for the
+ * logs and for a saved run to answer the same photo again (e2e planner-listing-link); the function ignores it.
  */
 import { supabase } from '@/integrations/supabase/client';
 import { heicToJpeg, isHeicFile } from '@/lib/heic';
 import type { PlanRoomForPhotos, RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 import { rememberReading, rememberedReading } from './photoSession';
+import { inPlanNames } from './photoProposal';
 
 const LONG_SIDE = 1568;
 
@@ -22,9 +24,9 @@ async function toJpegBase64(file: File): Promise<string> {
 
 export async function readRoomPhoto(file: File, rooms: PlanRoomForPhotos[]): Promise<RoomPhotoAnswer> {
   const image = await toJpegBase64(file);
-  const { data, error } = await supabase.functions.invoke('read-room-photos', { body: { image, rooms } });
+  const { data, error } = await supabase.functions.invoke('read-room-photos', { body: { image, rooms, name: file.name } });
   if (error || !data?.answer) throw error ?? new Error('no answer');
-  return data.answer as RoomPhotoAnswer;
+  return inPlanNames(data.answer as RoomPhotoAnswer, rooms.map((r) => r.name));
 }
 
 /** Every photo read, four at a time; a photo that fails is left out, not the room. */
@@ -49,9 +51,11 @@ export async function readRoomPhotos(
         // Read before while the page has been open: the same answer, no second reading.
         const known = rememberedReading(original);
         if (known) {
-          answers.push(known.answer);
-          pairs.push(known);
-          onRead?.(known);
+          // Remembered against the plan as it was: its names follow the plan as it is now.
+          const now = { ...known, answer: inPlanNames(known.answer, rooms.map((r) => r.name)) };
+          answers.push(now.answer);
+          pairs.push(now);
+          onRead?.(now);
           onProgress(++done);
           continue;
         }

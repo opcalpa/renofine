@@ -57,3 +57,34 @@ test('beside the door, over it, a shallow outlet or in front of a window: nothin
   assert.equal(asked([wall, opening('door'), thing(1300, { depth: 50 })]).length, 0, 'an outlet');
   assert.equal(asked([wall, opening('window'), thing(1300)]).length, 0, 'a window');
 });
+
+// Gotlandsgatan's bathroom as the import drew it: 1 110 × 1 870 mm, the door 753 mm wide at the north wall's east
+// end, the wc with its back in the doorway. Beside the door there is 357 mm, the wc is 449: it fits nowhere on that
+// wall. The west wall has room just inside the door, past the walk through it.
+const B = (x: number) => x * K;
+const bathWalls = [
+  { id: 'n', c: [0, 0, 1110, 0] }, { id: 'e', c: [1110, 0, 1110, 1870] }, { id: 's', c: [1110, 1870, 0, 1870] }, { id: 'v', c: [0, 1870, 0, 0] },
+].map(({ id, c }) => ({ id, type: 'wall', planId: 'p', thicknessMM: 100, heightMM: 2400, coordinates: { x1: B(c[0]), y1: B(c[1]), x2: B(c[2]), y2: B(c[3]) } }) as unknown as FloorMapShape);
+const bath = { id: 'r', type: 'room', planId: 'p', name: 'BADRUM', coordinates: { points: [{ x: 0, y: 0 }, { x: B(1110), y: 0 }, { x: B(1110), y: B(1870) }, { x: 0, y: B(1870) }] } } as unknown as FloorMapShape;
+const bathDoor = { id: 'd', type: 'opening', planId: 'p', openingKind: 'door', parentWallId: 'n', positionOnWall: (1110 - 753 / 2) / 1110, coordinates: { points: [] }, metadata: { widthMM: 753 } } as unknown as FloorMapShape;
+const bathWc = { id: 't', type: 'freehand', planId: 'p', name: 'WC', coordinates: { points: [{ x: B(470), y: B(285) }] }, metadata: { placementX: B(470), placementY: B(285) }, wallRelative: { wallId: 'n', distanceFromWallStart: 245, perpendicularOffset: 50, elevationBottom: 0, width: 449, height: 800, depth: 470 } } as unknown as FloorMapShape;
+
+test('a wc in the doorway is offered the next wall first: inside the room, past the walk through the door', () => {
+  const [f] = asked([...bathWalls, bath, bathDoor, bathWc]);
+  assert.equal(f.choices!.length, 3);
+  assert.equal(f.choices![0].text.fallback, 'Flytta till väggen bredvid');
+  const u = f.choices![0].fix.changes[0].updates;
+  assert.equal(u.wallRelative?.wallId, 'v');
+  // The west wall runs north from (0, 1 870): its left normal points east, into the room, so its face there is +50.
+  assert.equal(u.wallRelative?.perpendicularOffset, 50, 'its back on the west wall\'s face, on the room\'s side');
+  const at = (u.metadata as { placementX: number; placementY: number });
+  assert.ok(at.placementX / K > 0 && at.placementX / K < 600, 'against the west wall');
+  assert.ok(at.placementY / K - 449 / 2 >= 400, 'past the 400 mm walk through the door');
+  assert.ok(at.placementY / K < 1000, 'the nearest such spot, just inside the door');
+});
+
+test('a room with no wall it fits on still asks only Ta bort saken · Ta bort dörren', () => {
+  const tiny = { ...bathWc, wallRelative: { ...bathWc.wallRelative!, width: 1500 } } as unknown as FloorMapShape;
+  const [f] = asked([...bathWalls, bath, bathDoor, tiny]);
+  assert.deepEqual(f.choices!.map((c) => c.fix.remove), [['t'], ['d']]);
+});

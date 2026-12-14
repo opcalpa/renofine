@@ -9672,7 +9672,9 @@
     "openingAboveWallRemove": "Quitar la puerta",
     "openingAboveWallRemoveDone": "La puerta se ha quitado",
     "openingAboveWallRaise": "Subir la pared a {{door}}",
-    "openingAboveWallRaiseDone": "La pared mide ahora {{door}} de alto"
+    "openingAboveWallRaiseDone": "La pared mide ahora {{door}} de alto",
+    "objectInDoorwayMove": "Mover a la pared de al lado",
+    "objectInDoorwayMoveDone": "{{thing}} está contra la pared de al lado"
   },
   "approvals": {
     "title": "Por aprobar",
@@ -9890,5 +9892,11 @@
     "legendTitle": "Circuitos del cuadro",
     "legendLoose": "Sin circuito",
     "takeoff": "Electricidad por circuito"
+  },
+  "photos": {
+    "seenOpen": "La foto muestra una abertura sin puerta hacia {{room}}",
+    "seenOpenWhy": "El plano tiene una puerta ahí. Las medidas se mantienen.",
+    "makeOpening": "Convertir en abertura",
+    "keepDoor": "Mantener la puerta"
   }
 }

@@ -9672,7 +9672,9 @@
     "openingAboveWallRemove": "Tür entfernen",
     "openingAboveWallRemoveDone": "Die Tür ist entfernt",
     "openingAboveWallRaise": "Wand auf {{door}} erhöhen",
-    "openingAboveWallRaiseDone": "Die Wand ist jetzt {{door}} hoch"
+    "openingAboveWallRaiseDone": "Die Wand ist jetzt {{door}} hoch",
+    "objectInDoorwayMove": "An die Wand daneben stellen",
+    "objectInDoorwayMoveDone": "{{thing}} steht an der Wand daneben"
   },
   "approvals": {
     "title": "Zu genehmigen",
@@ -9890,5 +9892,11 @@
     "legendTitle": "Stromkreise im Sicherungskasten",
     "legendLoose": "Ohne Stromkreis",
     "takeoff": "Elektro pro Stromkreis"
+  },
+  "photos": {
+    "seenOpen": "Das Foto zeigt eine Öffnung ohne Tür zu {{room}}",
+    "seenOpenWhy": "Die Zeichnung hat dort eine Tür. Die Maße bleiben.",
+    "makeOpening": "Zur Öffnung machen",
+    "keepDoor": "Tür behalten"
   }
 }

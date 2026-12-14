@@ -1,8 +1,8 @@
 /**
  * Nothing stands with its back in a doorway (import-fixture-faces-room, Carl 14 dec: "varför står toaletten mot
  * toadörren?"). The import moves a fixture to a free wall near it; when none is near, it stays where it was read and
- * "Se över ritningen" asks, one row per thing: Ta bort saken · Ta bort dörren. Either the thing or the door was read
- * wrong, and only the person can tell which.
+ * "Se över ritningen" asks, one row per thing: Flytta till väggen bredvid (when a wall of the room has room for it,
+ * doorwayMove.ts) · Ta bort saken · Ta bort dörren. Either the thing, its wall or the door was read wrong.
  *
  * Only things on the floor hosted by the wall the door is in: a cabinet over a door or an outlet beside it is fine.
  */
@@ -10,6 +10,7 @@ import type { FloorMapShape, LineCoordinates } from '../../types';
 import { worldToMm } from '../core/units';
 import { objectSize } from '../objects/objectSize';
 import type { Finding } from './planReview';
+import { moveUpdates, spotOutOfDoorway } from './doorwayMove';
 
 const THROUGH_KINDS: ReadonlyArray<NonNullable<FloorMapShape['openingKind']>> = ['door', 'balcony_door', 'sliding', 'passage'];
 /** Higher than this off the floor is no longer in the way of someone walking through. */
@@ -51,6 +52,17 @@ export function objectInDoorwayFindings(shapes: FloorMapShape[], planId: string 
         ? { key: 'planReview.objectInPassage', fallback: '{{thing}} står i öppningen', vars }
         : { key: 'planReview.objectInDoorway', fallback: '{{thing}} står i dörren', vars },
       choices: [
+        // A free spot on a wall of the same room comes first: most often the thing was right and its wall wrong.
+        ...(() => {
+          const spot = spotOutOfDoorway(o, shapes);
+          return spot
+            ? [{
+                text: { key: 'planReview.objectInDoorwayMove', fallback: 'Flytta till väggen bredvid' },
+                done: { key: 'planReview.objectInDoorwayMoveDone', fallback: '{{thing}} står mot väggen bredvid', vars },
+                fix: { label: 'Flytta till väggen bredvid', changes: [{ id: o.id, updates: moveUpdates(o, spot) }] },
+              }]
+            : [];
+        })(),
         {
           text: { key: 'planReview.objectInDoorwayRemoveThing', fallback: 'Ta bort {{thingLower}}', vars },
           done: { key: 'planReview.objectInDoorwayRemoveThingDone', fallback: '{{thing}} är borttagen', vars },

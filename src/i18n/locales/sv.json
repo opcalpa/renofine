@@ -10993,7 +10993,9 @@
     "openingAboveWallRemoveDone": "Dörren är borttagen",
     "openingAboveWallRaise": "Höj väggen till {{door}}",
     "openingAboveWallRaiseDone": "Väggen är {{door}} hög nu",
-    "entrance": "Ytterdörren syns inte i ritningen. Sätt in den där den sitter (Öppning › Dörr)."
+    "entrance": "Ytterdörren syns inte i ritningen. Sätt in den där den sitter (Öppning › Dörr).",
+    "objectInDoorwayMove": "Flytta till väggen bredvid",
+    "objectInDoorwayMoveDone": "{{thing}} står mot väggen bredvid"
   },
   "floorLegend": {
     "title": "Teckenförklaring",
@@ -12325,7 +12327,11 @@
     "limited": "Du har läst många foton den senaste timmen. Försök igen om en stund, senast om en timme går det.",
     "someLimited": "{{count}} foton fick inte plats i timmens läsningar och är utelämnade. Lägg in dem igen om en stund.",
     "drawFixture": "Lägg in (klicka i planen där den sitter)",
-    "drawFixtureShort": "Lägg in"
+    "drawFixtureShort": "Lägg in",
+    "seenOpen": "Fotot visar en öppning utan dörr mot {{room}}",
+    "seenOpenWhy": "Ritningen har en dörr där. Måtten står kvar.",
+    "makeOpening": "Gör till öppning",
+    "keepDoor": "Behåll dörren"
   },
   "addSheet": {
     "title": "Lägg in",

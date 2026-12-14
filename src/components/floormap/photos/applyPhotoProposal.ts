@@ -20,7 +20,7 @@ import type { FloorMapShape } from '../types';
 import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
-import { familyOf, near, rowsToApply, type PhotoRow, type SeenConnection } from './photoProposal';
+import { familyOf, near, rowsToApply, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
@@ -158,6 +158,24 @@ export function squareButSeenRound(room: FloorMapShape, seen: { libraryId: strin
   });
 }
 
+/**
+ * The plan's door the photos show as an open way (openSeen): asked "Fotot visar en öppning utan dörr mot Hall", a
+ * yes makes it an opening as the menu's Byt mot does. Only when exactly one door joins the two rooms, so the
+ * question is about the door the photo shows and not a guess among several.
+ */
+export function doorsSeenOpen(room: FloorMapShape, seen: RoomProposal['openSeen']): { shape: FloorMapShape; toRoom: string; where: string; photo: number }[] {
+  const shapes = useFloorMapStore.getState().shapes;
+  const here = new Set(wallsAroundRoom(room, shapes).map((w) => w.id));
+  return seen.flatMap((s) => {
+    const other = shapes.find((x) => x.type === 'room' && x.id !== room.id && x.planId === room.planId && (x.name ?? '').toLowerCase() === s.toRoom.toLowerCase());
+    if (!other) return [];
+    const there = new Set(wallsAroundRoom(other, shapes).map((w) => w.id));
+    const between = shapes.filter((o) => o.type === 'opening' && here.has(o.parentWallId ?? '') && there.has(o.parentWallId ?? '') && o.openingKind !== 'window' && o.openingKind !== 'niche');
+    const door = between.length === 1 && (between[0].openingKind ?? 'door') !== 'passage' && between[0].openingKind !== 'balcony_door' ? between[0] : null;
+    return door ? [{ shape: door, toRoom: other.name ?? s.toRoom, where: s.where, photo: s.photo }] : [];
+  });
+}
+
 /** What the photos saw that is to be drawn by hand on the desktop, kept on the room until it is. */
 export function photoReminders(room: FloorMapShape): SeenConnection[] {
   const r = (room.metadata as { photoReminders?: SeenConnection[] } | undefined)?.photoReminders;
@@ -218,11 +236,12 @@ export function takeBackPhotoPreview(): void {
   takeBackPreview(PREVIEW);
 }
 
-export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = [], opts: { preview?: boolean; fixtures?: PhotoThing[]; round?: string[] } = {}): number {
+export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders: SeenConnection[] = [], opts: { preview?: boolean; fixtures?: PhotoThing[]; round?: string[]; open?: string[] } = {}): number {
   const kept = rowsToApply(rows);
   const fixtures = opts.preview ? [] : opts.fixtures ?? [];
   const round = opts.preview ? [] : opts.round ?? [];
-  if (!kept.length && !reminders.length && !fixtures.length && !round.length) return 0;
+  const open = opts.preview ? [] : opts.open ?? [];
+  if (!kept.length && !reminders.length && !fixtures.length && !round.length && !open.length) return 0;
   const mirror = (finish: Parameters<typeof saveRoomFinishToDb>[1]) => {
     if (room.roomId && !opts.preview) void saveRoomFinishToDb(room.roomId, finish);
   };
@@ -235,6 +254,12 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
       const shape = useFloorMapStore.getState().shapes.find((x) => x.id === id);
       if (!shape) continue;
       execute('shape.update', { id, updates: { metadata: { ...shape.metadata, form: 'round' } } });
+      changed++;
+    }
+    // "Fotot visar en öppning utan dörr" answered yes: the door becomes an opening, as Byt mot → Öppning does.
+    for (const id of open) {
+      if (!useFloorMapStore.getState().shapes.some((x) => x.id === id)) continue;
+      execute('opening.setKind', { id, kind: 'passage' });
       changed++;
     }
     if (reminders.length) {
