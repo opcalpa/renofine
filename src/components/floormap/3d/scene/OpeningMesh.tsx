@@ -200,6 +200,9 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
             <meshBasicMaterial transparent opacity={0.12} color="#64B5F6" depthWrite={false} side={THREE.DoubleSide} />
           </mesh>
         )}
+        {/* A passage has no foder by default, but one that is given one shows it (Gotlandsgatan: wood foder round the
+            living room's openings; the hole drew nothing, so the chosen foder never showed in 3D). */}
+        <TrimStrips opening={opening} width={width} height={height} round={false} ghost={ghostMaterial(demolish)} />
       </group>
     );
   }
