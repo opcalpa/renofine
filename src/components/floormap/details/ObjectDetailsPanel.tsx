@@ -35,7 +35,7 @@ import { MIN_TYPED_MM, isSizedObject, objectSize, objectSizeUpdates, type Object
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
-import { Choice, Row, useOpenRow } from './panelParts';
+import { Choice, Row, useOpenRow, usePanelStandalone } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
 import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow } from './ObjectFormRow';
 import { ROD_MATERIALS } from '../editor/objects/rodForm';
@@ -363,6 +363,8 @@ const NameInput = ({ shape, shown, fallback, disabled }: { shape: FloorMapShape;
 
 export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDetailsPanelProps) {
   const { t } = useTranslation();
+  // Outside a project (a link visitor): no purchases to show or link.
+  const standalone = usePanelStandalone();
   const id = useEditorUiStore((s) => s.objectDetailsId);
   const field = usePlanFieldInbox();
   const shape = useFloorMapStore((s) => (id ? s.shapes.find((x) => x.id === id) ?? null : null));
@@ -761,7 +763,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
         {!readsInstruction && <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />}
         <ProductLinkRow shape={shape} item={item} fallback={paint?.url} open={openId === 'object-product-link'} onToggle={toggle} disabled={disabled} />
-        {item && !isDemo && (
+        {item && !isDemo && !standalone && (
           <PurchaseRow
             projectId={projectId}
             item={item}

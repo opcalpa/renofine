@@ -163,6 +163,11 @@ export const AnalyticsEvents = {
   FIELD_REPORT_RETRACTED: "field_report_retracted",
   FIELD_REPORT_ANSWERED: "field_report_answered",
   WORKER_ACKNOWLEDGED: "worker_acknowledged",
+
+  // Dela ritningen som en länk: made by the owner, opened by anyone, and whether the visitor goes on to draw.
+  PLAN_LINK_CREATED: "plan_link_created",
+  PLAN_LINK_OPENED: "plan_link_opened",
+  PLAN_LINK_CTA_CLICKED: "plan_link_cta_clicked",
 } as const;
 
 /**

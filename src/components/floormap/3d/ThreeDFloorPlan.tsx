@@ -209,7 +209,8 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
         </div>
       )}
 
-      <SurfaceInspector3D />
+      {/* Picking a floor or wall colour changes the drawing: never in read mode (a link visitor changed the kitchen floor, blind review 15 dec). */}
+      {!isReadOnly && <SurfaceInspector3D />}
       {placingOpening && (
         <div data-testid="3d-opening-place-hint" className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-gray-900/85 px-3 py-1.5 text-[12px] text-white">
           {t('floormap.openingPlace3d.hint', 'Klicka på en vägg där den ska sitta. Den hamnar i steg om 50 mm, Cmd för fritt. Esc avslutar.')}

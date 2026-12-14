@@ -1968,7 +1968,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     <div
       // Below the planner's top bar, so Visa and Plan · Vägg · 3D are the same ones as on the plan (avskalning 31 okt).
       // z as the bar: above the demo banner (z-[59]), which the wall view always covered.
-      className={embedded ? "absolute inset-0 bg-gray-100 z-10 flex flex-col" : "fixed inset-x-0 bottom-0 top-14 bg-gray-900 z-[60] flex flex-col"}
+      className={embedded ? "absolute inset-0 bg-gray-100 z-10 flex flex-col" : "fixed inset-x-0 bottom-0 top-[var(--rf-planner-top,3.5rem)] bg-gray-900 z-[60] flex flex-col"}
       data-elevation-objects={segmentObjects.length}
       data-wall-direction={currentSegment?.direction}
     >
@@ -2298,15 +2298,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             band per face, construction notes). The summary reads what is set. */}
         {currentSegment?.wall && (
           <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-            {!isPhone && !embedded && <button
+            {!isPhone && !embedded && !viewOnly && <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="elevation-import-open"
               onClick={() => setElevationImportOpen(true)}
             >
               {t('elevationImport.open', 'Hämta kakel och skåp från en ritning')}
             </button>}
-            {/* In a frame the chip only reads: an empty wall has nothing to show and no one to ask. */}
-            {!(embedded && !facePaint && !viewedBand && !currentSegment.wall.material && !currentSegment.wall.treatment) && <button
+            {/* In a frame or read only the chip only reads: an empty wall has nothing to show and no one to ask. */}
+            {!((embedded || viewOnly) && !facePaint && !viewedBand && !currentSegment.wall.material && !currentSegment.wall.treatment) && <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="wall-surface-chip"
               onClick={openWallDetails}

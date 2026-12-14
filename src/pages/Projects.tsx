@@ -399,7 +399,7 @@ const Projects = () => {
     Promise.all([
       supabase.from("quotes").select("id", { count: "exact", head: true }).eq("project_id", deleteTarget.id),
       supabase.from("invoices").select("id, status").eq("project_id", deleteTarget.id),
-      supabase.from("project_shares").select("id", { count: "exact", head: true }).eq("project_id", deleteTarget.id),
+      supabase.from("project_shares").select("id", { count: "exact", head: true }).eq("project_id", deleteTarget.id).is("plan_link_id", null),
     ]).then(([quotesRes, invoicesRes, sharesRes]) => {
       const invoices = invoicesRes.data || [];
       const hasNonDraft = invoices.some((inv) => inv.status !== "draft");

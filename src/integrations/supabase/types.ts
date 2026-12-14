@@ -2090,6 +2090,45 @@ export type Database = {
           },
         ]
       }
+      plan_share_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          last_opened_at: string | null
+          opened_count: number
+          project_id: string
+          revoked_at: string | null
+          start_room: string | null
+          start_view: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_opened_at?: string | null
+          opened_count?: number
+          project_id: string
+          revoked_at?: string | null
+          start_room?: string | null
+          start_view?: string
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_opened_at?: string | null
+          opened_count?: number
+          project_id?: string
+          revoked_at?: string | null
+          start_room?: string | null
+          start_view?: string
+          token?: string
+        }
+        Relationships: []
+      }
       photos: {
         Row: {
           caption: string | null
@@ -2692,6 +2731,7 @@ export type Database = {
           notes: string | null
           overview_access: string | null
           phone: string | null
+          plan_link_id: string | null
           project_id: string
           purchases_access: string | null
           purchases_scope: string | null
@@ -2724,6 +2764,7 @@ export type Database = {
           notes?: string | null
           overview_access?: string | null
           phone?: string | null
+          plan_link_id?: string | null
           project_id: string
           purchases_access?: string | null
           purchases_scope?: string | null
@@ -2756,6 +2797,7 @@ export type Database = {
           notes?: string | null
           overview_access?: string | null
           phone?: string | null
+          plan_link_id?: string | null
           project_id?: string
           purchases_access?: string | null
           purchases_scope?: string | null
@@ -4916,6 +4958,8 @@ export type Database = {
       }
     }
     Functions: {
+      close_plan_link: { Args: { p_link_id: string }; Returns: undefined }
+      redeem_plan_link: { Args: { p_token: string }; Returns: Json }
       _project_data_masked: {
         Args: { p_mode: string; p_project_id: string; p_viewer: string }
         Returns: Json

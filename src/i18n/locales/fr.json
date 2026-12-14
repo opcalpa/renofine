@@ -9911,5 +9911,45 @@
       "cabinet": "Dans le meuble haut"
     },
     "mountHint": "Dans le meuble haut : la hotte est intégrée dans un meuble haut aussi haut et profond que ses voisins, avec une fine bande sous les portes. Au mur : sa propre hotte."
+  },
+  "planShare": {
+    "button": "Partager",
+    "buttonHint": "Envoyer un lien qui montre le plan à tout le monde, sans compte",
+    "title": "Partager le plan",
+    "body": "Toute personne ayant le lien peut regarder le plan : plan, murs, 3D et visite. Elle ne peut rien modifier et ne voit ni prix, ni travaux, ni fichiers, ni conversations.",
+    "startIn": "Commencer en :",
+    "views": {
+      "plan": "Plan",
+      "wall": "Murs",
+      "3d": "3D",
+      "walk": "Visite"
+    },
+    "inRoom": "Dans la pièce :",
+    "anyRoom": "Aucune pièce en particulier",
+    "linkLabel": "Le lien",
+    "copy": "Copier le lien",
+    "copied": "Le lien est copié. Collez-le dans un SMS ou un e-mail.",
+    "copyFailed": "La copie a échoué. Sélectionnez le lien et copiez-le vous-même.",
+    "opened_one": "Ouvert {{count}} fois, dernière fois {{when}}.",
+    "opened_other": "Ouvert {{count}} fois, dernière fois {{when}}.",
+    "neverOpened": "Personne n’a encore ouvert le lien.",
+    "today": "aujourd’hui",
+    "yesterday": "hier",
+    "close": "Fermer le lien",
+    "closeHint": "Toutes les personnes entrées par ce lien perdent l’accès. Vous pouvez en créer un nouveau.",
+    "closed": "Le lien est fermé. Plus personne n’entre par lui.",
+    "createNew": "Créer un nouveau lien",
+    "loadFailed": "Impossible de récupérer le lien. Réessayez.",
+    "closeFailed": "Impossible de fermer le lien. Réessayez.",
+    "retry": "Réessayer",
+    "guest": {
+      "hint": "Regardez autour de vous. Rien de ce que vous faites ici ne modifie le plan.",
+      "cta": "Dessinez votre logement",
+      "opening": "Ouverture du plan…",
+      "closedTitle": "Le lien est fermé. Demandez-en un nouveau à la personne qui l’a envoyé.",
+      "toRenofine": "Aller sur Renofine",
+      "failed": "Le plan ne peut pas être ouvert pour le moment. Réessayez dans un instant.",
+      "retry": "Réessayer"
+    }
   }
 }

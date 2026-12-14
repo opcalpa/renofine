@@ -315,7 +315,7 @@ export const CommentsSection = ({ taskId: taskIdProp, materialId, entityId: enti
           shared_with_user_id,
           profiles:shared_with_user_id(id, name, email)
         `)
-        .eq("project_id", projectId);
+        .eq("project_id", projectId).is("plan_link_id", null);
 
       if (sharesData) {
         const existingIds = new Set(members.map(m => m.id));

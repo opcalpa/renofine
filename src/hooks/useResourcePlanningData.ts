@@ -53,7 +53,7 @@ export function useResourcePlanningData(projectIds: string[]): ResourcePlanningD
         supabase
           .from("project_shares")
           .select("shared_with_user_id, display_name, contractor_role, company, project_id")
-          .in("project_id", projectIds)
+          .in("project_id", projectIds).is("plan_link_id", null)
           .not("shared_with_user_id", "is", null),
         supabase
           .from("tasks")

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, Suspense, lazy } from "react";
+import { useState, useEffect, useMemo, useRef, Suspense, lazy, type CSSProperties, type ReactNode } from "react";
 import { EditorCanvas } from "./editor/EditorCanvas";
 import { EditorToolbar } from "./editor/EditorToolbar";
 import { PlanReturnBar } from "./editor/PlanReturnBar";
@@ -11,7 +11,7 @@ import { useFieldInbox } from "@/hooks/useFieldInbox";
 import { OpeningDetailsPanel } from "./details/OpeningDetailsPanel";
 import { MultiDetailsPanel } from "./details/MultiDetailsPanel";
 import { WorktopDetailsPanel } from "./details/WorktopDetailsPanel";
-import { PanelReadOnlyProvider } from "./details/panelParts";
+import { PanelReadOnlyProvider, PanelStandaloneProvider } from "./details/panelParts";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { supabase } from "@/integrations/supabase/client";
 import { RoomElevationView } from "./RoomElevationView";
@@ -49,9 +49,11 @@ interface FloorMapEditorProps {
   backLabel?: string;
   isReadOnly?: boolean;
   isDemo?: boolean;
+  /** A visitor through a shared link (`/r/:kod`): this row stands under the top bar, and the bar has no way into the project. */
+  guestBar?: ReactNode;
 }
 
-export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isReadOnly, isDemo }: FloorMapEditorProps) => {
+export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isReadOnly, isDemo, guestBar }: FloorMapEditorProps) => {
   const { t } = useTranslation();
   // The canvas fills the screen to its corner controls: toasts go to the top here.
   useToastsAtTop();
@@ -272,16 +274,20 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   };
 
   const [roomUpdateTrigger, setRoomUpdateTrigger] = useState(0);
+  // What stands above the drawing: the top bar, and the demo's banner or a link visitor's row under it.
+  const belowBars = isDemo ? 'top-[96px]' : guestBar ? 'top-[104px]' : 'top-14';
 
   return (
     // overflow-clip: a panel sliding in from the right made the page 30 px wider, and a row
     // scrolled into view in it then scrolled the whole planner sideways (blind review 22 okt).
     <PlanFieldInboxContext.Provider value={planField}>
-    <div className="flex flex-col h-full overflow-clip">
+    {/* --rf-planner-top: where the wall view's sheet starts, under the bars above the drawing. */}
+    <div className="flex flex-col h-full overflow-clip" style={guestBar ? ({ '--rf-planner-top': '104px' } as CSSProperties) : undefined}>
       {/* Top Bar with Plan Selector */}
       {/* The demo IS drawable, so it must not wear a "view only" badge next to a
             canvas that accepts a wall. One answer, not two. */}
-        <SpacePlannerTopBar projectId={projectId} projectName={projectName} onBack={onBack} backLabel={backLabel} isReadOnly={viewOnly} />
+        <SpacePlannerTopBar projectId={projectId} projectName={projectName} onBack={onBack} backLabel={backLabel} isReadOnly={viewOnly} isGuest={!!guestBar} />
+        {guestBar && <div className="fixed inset-x-0 top-14 z-[59] h-12 border-b border-border bg-card">{guestBar}</div>}
       
       <style dangerouslySetInnerHTML={{
         __html: `
@@ -322,7 +328,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           }
         `
       }} />
-      <div className={`flex min-h-0 flex-1 relative ${isDemo ? 'pt-[96px]' : 'pt-14'}`}> {/* Padding for fixed TopBar + optional demo banner */}
+      <div className={`flex min-h-0 flex-1 relative ${isDemo ? 'pt-[96px]' : guestBar ? 'pt-[104px]' : 'pt-14'}`}> {/* Padding for fixed TopBar + optional demo banner */}
         {/* Left Toolbar - Show in floor plan mode when editable, or always in demo.
             v2: ONE consolidated rail (industry-consensus 8 slots) for both roles. */}
         {viewMode === 'floor' && !viewOnly && (
@@ -333,7 +339,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         {viewMode === 'floor' && (
           <main className="flex-1 overflow-hidden relative">
             {/* No PropertyInsightsPanel here: v2's LegendDock holds the area and Visning the grid, in the same corner. */}
-            {isPhone && <PhoneViewNotice />}
+            {isPhone && !guestBar && <PhoneViewNotice />}
             {/* Foton fyller rummet: the one thing a phone adds to the drawing (undantaget i "Mobilen granskar", 26 nov). */}
             {isPhone && !isReadOnly && !isDemo && <RoomPhotosEntry />}
             <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
@@ -398,15 +404,17 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           <div
             id={DOCK_HOST_ID}
             ref={dockInsetRef}
-            className={`pointer-events-none absolute bottom-0 left-0 z-[46] flex ${isDemo ? 'top-[96px]' : 'top-14'}`}
+            className={`pointer-events-none absolute bottom-0 left-0 z-[46] flex ${belowBars}`}
           />
         )}
 
         {viewMode !== 'elevation' && (
           <PanelReadOnlyProvider value={viewOnly}>
+            {/* A link visitor has no project pages behind the panels: no "Rummets sida", jobs or purchases. */}
+            <PanelStandaloneProvider value={!!guestBar}>
             <div
               ref={panelInsetRef}
-              className={`absolute bottom-0 right-0 z-[45] max-md:z-[70] flex ${isDemo ? 'top-[96px]' : 'top-14'}`}
+              className={`absolute bottom-0 right-0 z-[45] max-md:z-[70] flex ${belowBars}`}
               data-testid="details-panels"
             >
               <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={viewOnly} />
@@ -417,11 +425,12 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
               <WorktopDetailsPanel isReadOnly={viewOnly} />
               <TaskConversationPanel />
             </div>
+            </PanelStandaloneProvider>
           </PanelReadOnlyProvider>
         )}
 
         {/* Möbelläget: a group of boards on its own, over the plan and its panels. */}
-        {viewMode !== 'elevation' && <FurnitureFocus readOnly={viewOnly} className={`bottom-0 left-0 right-0 ${isDemo ? 'top-[96px]' : 'top-14'}`} />}
+        {viewMode !== 'elevation' && <FurnitureFocus readOnly={viewOnly} className={`bottom-0 left-0 right-0 ${belowBars}`} />}
 
       </div>
 
