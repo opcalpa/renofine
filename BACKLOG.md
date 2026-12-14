@@ -270,7 +270,7 @@ går på exakt bibliotekets id (`drawn[libraryId]`, rad 288); den behöver sorte
 
 ---
 id: furniture-colour-from-photos-2026-12-14
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, photos, 3d, pelare-visuell]
 created: 2026-12-14
@@ -287,6 +287,12 @@ böcker", "Enkelsäng med sängkläder", "Handfatsskåp i ljust trä" märkta tw
 etiketten (`run-room-photos.mjs` rad 209), så en möbel som beskrivs med sitt innehåll räknas som stök. Okänt om det var
 grönt före ändringen (ingen sparad baslinje; resultaten ligger utanför git). Nästa steg, Carls val: (a) en baslinje-
 körning utan ändringen (≈ 0,8 $) som visar om ändringen eller rättaren är felet, (b) låta Plan B räcka.
+
+### Läge 2026-12-14 kväll: baslinjen avgör, Plan B räcker
+Carl valde baslinjen. Utan schemaändringen är photos grön: stök 0,75, golv 1,0, vägg 1,0, rum 0,93. Med den var båda
+körningarna röda: stök 0,63, golv 0,88, vägg 0,88. Fältet `color` per sak gör läsningen sämre även på ytorna, så det
+läggs inte till. Plan B (färgord ur texten, 3c96619a) är det som gäller; kortet stängs. Notera: stök ligger på exakt
+tröskeln i baslinjen, så nästa ändring av fotoprompten kan falla på den utan att vara sämre.
 
 ---
 ## Möblerna från fotona står vita: de får färg och material som på bilden
