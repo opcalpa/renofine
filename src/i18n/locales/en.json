@@ -12331,7 +12331,11 @@
     "seenOpen": "The photo shows an opening without a door to {{room}}",
     "seenOpenWhy": "The drawing has a door there. The measurements stay.",
     "makeOpening": "Make it an opening",
-    "keepDoor": "Keep the door"
+    "keepDoor": "Keep the door",
+    "placeByRelation": "Add {{count}} where they belong",
+    "placeByRelationHint": "The hood over the hob, the oven under it, wall cabinets over the row of base units. Can be undone.",
+    "placeByRelationDone": "{{count}} things added where they belong",
+    "placeByRelationUndo": "Add where they belong"
   },
   "addSheet": {
     "title": "Add",

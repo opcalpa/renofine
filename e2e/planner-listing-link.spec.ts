@@ -198,8 +198,26 @@ test('länken till annonsen: planritningen hittas bland bilderna och går in fö
   }
   await expect(flow).toHaveCount(0, { timeout: 30_000 });
   // "Klart, titta i 3D" leaves the plan; the count reads it from the plan view.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.waitForFunction(() => (window.__rfEditorDebug?.getShapes?.() ?? []).some((s) => s.type === 'room'), null, { timeout: 30_000 });
+  // Each room's Detaljer, as the owner opens it on the desktop: "Lägg in N där de hör hemma" where it is offered
+  // (dom 14 dec § 10.3 B). RF_NO_RELATION=1 counts without it, for the number before.
+  if (!process.env.RF_NO_RELATION) {
+    const rooms = await page.evaluate(() => (window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'room').map((s) => ({ id: s.id, name: (s as { name?: string }).name ?? '' })));
+    for (const room of rooms) {
+      await page.keyboard.press('Escape');
+      await page.evaluate((id) => window.__rfEditorDebug?.select([id]), room.id);
+      const details = page.getByTestId('open-room-details');
+      if (!(await details.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true).catch(() => false))) continue;
+      await details.click();
+      const place = page.getByTestId('room-photos-place-by-relation');
+      if (await place.waitFor({ state: 'visible', timeout: 3_000 }).then(() => true).catch(() => false)) {
+        console.log(`${room.name}: ${(await place.innerText()).trim()}`);
+        await place.click();
+      }
+    }
+  }
   const snap = await page.evaluate(() => ({
     shapes: window.__rfEditorDebug?.getShapes() ?? [],
     pxPerMm: (window.__rfEditorDebug?.getScale() as { pixelsPerMm?: number } | undefined)?.pixelsPerMm ?? 0.1,

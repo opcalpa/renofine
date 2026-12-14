@@ -9897,6 +9897,10 @@
     "seenOpen": "La photo montre une ouverture sans porte vers {{room}}",
     "seenOpenWhy": "Le plan a une porte à cet endroit. Les mesures restent.",
     "makeOpening": "En faire une ouverture",
-    "keepDoor": "Garder la porte"
+    "keepDoor": "Garder la porte",
+    "placeByRelation": "Ajouter {{count}} à leur place",
+    "placeByRelationHint": "La hotte au-dessus de la plaque, le four dessous, les meubles hauts au-dessus des meubles bas. Annulable.",
+    "placeByRelationDone": "{{count}} éléments ajoutés à leur place",
+    "placeByRelationUndo": "Ajouter à leur place"
   }
 }

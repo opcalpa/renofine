@@ -6,6 +6,7 @@ import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { furnishFromPhotos, unfurnish } from './furnishRoom';
 import { toast } from 'sonner';
+import { placeByRelation, spotsByRelation } from './placeByRelation';
 import { fixturesToDraw, objectsInRoom, photoReminders, setPhotoReminders, strikePhotoFixture, strikePhotoThing, thingsToSetOut } from './applyPhotoProposal';
 
 const RoomPhotosFlow = lazy(() => import('./RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
@@ -24,6 +25,8 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
   const reminders = photoReminders(room);
   const toSetOut = thingsToSetOut(room);
   const fixtures = fixturesToDraw(room);
+  // The ones the drawing itself has a place for (fläkt över hällen, ugn under, överskåp över raden): one press.
+  const spots = fixtures.length ? spotsByRelation(room) : [];
   const thingName = (id: string) => {
     const def = getUnifiedObjectById(id);
     return def ? t(def.nameKey, def.name) : id;
@@ -82,6 +85,20 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
         // beside a narrow "Ritat" column read badly).
         <div className="flex flex-col gap-1" data-testid="room-photos-reminders">
           <span className="text-gray-500">{t('photos.remindersTitle', 'Att rita in, från fotona')}</span>
+          {spots.length > 0 && (
+            <button
+              type="button"
+              className="self-start text-primary hover:underline"
+              title={t('photos.placeByRelationHint', 'Fläkten över hällen, ugnen under den, överskåpen över raden av underskåp. Går att ångra.')}
+              onClick={() => {
+                const n = placeByRelation(room);
+                if (n) toast.success(t('photos.placeByRelationDone', '{{count}} saker inlagda där de hör hemma', { count: n }));
+              }}
+              data-testid="room-photos-place-by-relation"
+            >
+              {t('photos.placeByRelation', 'Lägg in {{count}} där de hör hemma', { count: spots.length })}
+            </button>
+          )}
           {/* What the phone said is drawn on the desktop: offered here until the room has it (kort photos-fixtures-to-desktop). */}
           {fixtures.map((thing) => (
             <div key={thing.libraryId} className="flex items-center gap-2 text-gray-700" data-testid="room-photos-fixture">

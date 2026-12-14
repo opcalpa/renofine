@@ -9897,6 +9897,10 @@
     "seenOpen": "La foto muestra una abertura sin puerta hacia {{room}}",
     "seenOpenWhy": "El plano tiene una puerta ahí. Las medidas se mantienen.",
     "makeOpening": "Convertir en abertura",
-    "keepDoor": "Mantener la puerta"
+    "keepDoor": "Mantener la puerta",
+    "placeByRelation": "Añadir {{count}} donde corresponden",
+    "placeByRelationHint": "La campana sobre la placa, el horno debajo, los altos sobre la fila de bajos. Se puede deshacer.",
+    "placeByRelationDone": "{{count}} cosas añadidas donde corresponden",
+    "placeByRelationUndo": "Añadir donde corresponden"
   }
 }

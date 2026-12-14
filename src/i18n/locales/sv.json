@@ -12331,7 +12331,11 @@
     "seenOpen": "Fotot visar en öppning utan dörr mot {{room}}",
     "seenOpenWhy": "Ritningen har en dörr där. Måtten står kvar.",
     "makeOpening": "Gör till öppning",
-    "keepDoor": "Behåll dörren"
+    "keepDoor": "Behåll dörren",
+    "placeByRelation": "Lägg in {{count}} där de hör hemma",
+    "placeByRelationHint": "Fläkten över hällen, ugnen under den, överskåpen över raden av underskåp. Går att ångra.",
+    "placeByRelationDone": "{{count}} saker inlagda där de hör hemma",
+    "placeByRelationUndo": "Lägg in där de hör hemma"
   },
   "addSheet": {
     "title": "Lägg in",

@@ -9897,6 +9897,10 @@
     "seenOpen": "Das Foto zeigt eine Öffnung ohne Tür zu {{room}}",
     "seenOpenWhy": "Die Zeichnung hat dort eine Tür. Die Maße bleiben.",
     "makeOpening": "Zur Öffnung machen",
-    "keepDoor": "Tür behalten"
+    "keepDoor": "Tür behalten",
+    "placeByRelation": "{{count}} dort einfügen, wo sie hingehören",
+    "placeByRelationHint": "Die Haube über dem Kochfeld, der Ofen darunter, Hängeschränke über der Reihe der Unterschränke. Rückgängig möglich.",
+    "placeByRelationDone": "{{count}} Dinge eingefügt, wo sie hingehören",
+    "placeByRelationUndo": "Einfügen, wo sie hingehören"
   }
 }
