@@ -400,6 +400,16 @@ någon städar bort eller letar fram möbler för hand.
 **Measure:** hur ofta förvalet ändras per källa (PostHog-händelse vid raden); ändras det ofta är förvalet fel.
 **Plan B:** ändrar få förvalet: ta bort raden, behåll lagret.
 
+### Läge 2026-12-14: förslag på canvasen, väntar på Carls ja
+Artboard `MoblerKalla` på Renofine – förslag (https://claude.ai/artifact/NAmwRYwZACnW1YzgHhbe37#artboard-MoblerKalla),
+klickbar: flikarna Annons/Egna foton byter förval. Valet ligger på kortet som redan finns ("Ritningen är inne. 34 foton
+väntar · Fyll rummen", LaterPhotos i AddSheet.tsx): en rad "Möblerna på fotona: Bara i listan · Ställ ut", förvalt
+Bara i listan för annonsen och Ställ ut för egna foton, en rad under som säger följden. Efter Fyll rummen: lagret
+"Möbler från fotona" med öga (döljer/visar, ingen ny läsning); i läget Bara i listan står de i rummets lista (Ställ ut
+alla). Egna foton som fotas i rummet (RoomPhotosFlow) får ingen ny rad: där bockas möblerna redan per rad.
+Valt bort: en fråga per rum i fotoflödet (sex beslut i stället för ett). Inte ritat än: klass per sort (`isMovable` och
+garderoben); det är logik och byggs med raden.
+
 ---
 id: photos-fixtures-to-desktop-2026-12-14
 status: done
