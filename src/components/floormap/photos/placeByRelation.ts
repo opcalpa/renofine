@@ -21,7 +21,7 @@ import { fixturesToDraw, objectsInRoom } from './applyPhotoProposal';
 import i18n from '@/i18n/config';
 
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
-export interface RelationSpot { libraryId: 'range_hood' | 'oven' | 'wall_cabinet'; rel: WallRel; depth: number; height: number; bottom: number }
+export interface RelationSpot { libraryId: 'range_hood' | 'oven' | 'wall_cabinet'; rel: WallRel; width: number; depth: number; height: number; bottom: number }
 
 const UPPER_FROM_MM = 1300;
 const uid = (s: FloorMapShape) => (s.metadata as { unifiedObjectId?: string } | undefined)?.unifiedObjectId ?? '';
@@ -64,7 +64,7 @@ export function spotsByRelation(room: FloorMapShape): RelationSpot[] {
     const w = def.dimensions.width, d = def.dimensions.depth;
     const from = hobRel.distanceFromWallStart + (hobRel.width - w) / 2;
     const taken = onHobWall.some((s) => (objectSize(s)?.bottom ?? 0) >= UPPER_FROM_MM && overlaps(spanOf(s.wallRelative!), [from, from + w]));
-    if (!taken) out.push({ libraryId: 'range_hood', rel: onFaceOf(hobRel, from, w, d), depth: d, height: def.dimensions.height, bottom: def.wallBehavior.defaultElevationMM ?? 1500 });
+    if (!taken) out.push({ libraryId: 'range_hood', rel: onFaceOf(hobRel, from, w, d), width: w, depth: d, height: def.dimensions.height, bottom: def.wallBehavior.defaultElevationMM ?? 1500 });
   }
   const hobBottom = hob ? objectSize(hob)?.bottom ?? 900 : 0;
   if (hobRel && wanted.has('oven') && hobBottom >= 600) {
@@ -73,7 +73,7 @@ export function spotsByRelation(room: FloorMapShape): RelationSpot[] {
     const from = hobRel.distanceFromWallStart + (hobRel.width - w) / 2;
     const taken = onHobWall.some((s) => (objectSize(s)?.bottom ?? 0) < hobBottom && overlaps(spanOf(s.wallRelative!), [from, from + w]));
     const bottom = Math.max(0, hobBottom - def.dimensions.height);
-    if (!taken) out.push({ libraryId: 'oven', rel: onFaceOf(hobRel, from, w, d), depth: d, height: def.dimensions.height, bottom });
+    if (!taken) out.push({ libraryId: 'oven', rel: onFaceOf(hobRel, from, w, d), width: w, depth: d, height: def.dimensions.height, bottom });
   }
   if (wanted.has('wall_cabinet')) {
     const units = inRoom.filter((s) => getObjectDef(s)?.category === 'kitchen' && (objectSize(s)?.bottom ?? 0) < 50);
@@ -87,7 +87,7 @@ export function spotsByRelation(room: FloorMapShape): RelationSpot[] {
         if (windows.some((w) => overlaps(w, span))) continue;
         if (hobRel && hobRel.wallId === wallId && overlaps(spanOf(hobRel), span)) continue;
         if (hood && hood.rel.wallId === wallId && overlaps(spanOf(hood.rel), span)) continue;
-        out.push({ libraryId: 'wall_cabinet', rel: slot.rel, depth: slot.depth, height: slot.height, bottom: slot.bottom });
+        out.push({ libraryId: 'wall_cabinet', rel: slot.rel, width: span[1] - span[0], depth: slot.depth, height: slot.height, bottom: slot.bottom });
       }
     }
   }
@@ -109,7 +109,7 @@ export function placeByRelation(room: FloorMapShape): number {
       if (!placed) continue;
       const shape = execute('object.place', { definitionId: spot.libraryId, center: placed.center, rotation: placed.rotation, wallRelative: rel });
       if (!shape) continue;
-      const updates = objectSizeUpdates(shape, { width: rel.width, depth: spot.depth, height: spot.height, bottom: spot.bottom }, useFloorMapStore.getState().shapes, { along: 'start' });
+      const updates = objectSizeUpdates(shape, { width: spot.width, depth: spot.depth, height: spot.height, bottom: spot.bottom }, useFloorMapStore.getState().shapes, { along: 'start' });
       if (updates) execute('shape.update', { id: shape.id, updates });
       n++;
     }
