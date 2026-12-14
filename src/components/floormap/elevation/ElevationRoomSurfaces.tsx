@@ -16,6 +16,7 @@ import { getAdminDefaults } from '../canvas/constants';
 import { ceilingColor, ceilingLineMM, skirtingColor, skirtingOf } from '../editor/geometry/roomSurfaces';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
+import { floorColor } from '../3d/utils/sceneModel';
 import { skirtingInView } from './skirting';
 
 type Pt = { x: number; y: number };
@@ -114,7 +115,10 @@ export function ElevationSkirting({
   );
 }
 
-/** A strip under the floor line and the ceiling edge, each opening its rows of the room panel. */
+/**
+ * The floor under the floor line and the ceiling over the wall, each a strip in the colour the plan and 3D give it
+ * (rule "Vyerna visar samma bostad", dom 14 dec § 4a), and each opening its rows of the room panel.
+ */
 export function ElevationFloorAndCeiling({
   room,
   frame,
@@ -137,6 +141,7 @@ export function ElevationFloorAndCeiling({
   const ceilingY = frame.wallY - gapMM * frame.effectiveScale;
   const mm = (n: number) => Math.round(n).toLocaleString('sv-SE');
   const band = 14 / zoom;
+  const strip = 7 / zoom;
   const lineMM = ceilingLineMM(room);
   const openFloor = () => interactive && openRoomRow(room.id, null);
   const openCeiling = () => interactive && openRoomRow(room.id, 'ceiling-paint');
@@ -144,7 +149,19 @@ export function ElevationFloorAndCeiling({
   const leave = (e: Konva.KonvaEventObject<MouseEvent>) => pointer(e, 'default');
   return (
     <>
-      {/* The floor: under the floor line, the width of the wall. */}
+      {/* The floor in its colour, a thin strip under the floor line (thin: the opening's measures run under it). */}
+      <Rect
+        name="elevation-floor-colour"
+        x={frame.wallX - 50}
+        y={floorY}
+        width={frame.wallWidth + 100}
+        height={strip}
+        fill={floorColor(room)}
+        stroke={OBJECT_STYLE.ink}
+        strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+        listening={false}
+      />
+      {/* The floor's hit strip, wider than the colour. */}
       <Rect
         name="elevation-floor-strip"
         x={frame.wallX - 50}
@@ -213,6 +230,18 @@ export function ElevationFloorAndCeiling({
               />
             </>
           )}
+          {/* The ceiling: a strip over the wall in the ceiling's colour, as the floor under it. */}
+          <Rect
+            name="elevation-ceiling-strip"
+            x={frame.wallX}
+            y={ceilingY - strip}
+            width={frame.wallWidth}
+            height={strip}
+            fill={ceilingColor(room)}
+            stroke={OBJECT_STYLE.ink}
+            strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+            listening={false}
+          />
           <Line
             points={[frame.wallX, ceilingY, frame.wallX + frame.wallWidth, ceilingY]}
             stroke="transparent"

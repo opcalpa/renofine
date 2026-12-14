@@ -2422,10 +2422,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   fill="#6b7280"
                 />
 
-                {/* Wall rectangle - solid if wall exists, dashed if no wall.
-                    E4: tint the wall face with the room's actual wall paint
-                    (wall_spec.main_color) when set, so the elevation reads as a
-                    paint instruction; otherwise fall back to the subtle room tint. */}
+                {/* Wall rectangle - solid if wall exists, dashed if no wall. The face in its own paint at full
+                    strength, the colour the swatch and 3D show (rule "Vyerna visar samma bostad", dom 14 dec § 4a). */}
                 <Rect
                   x={visualization.wallX}
                   y={visualization.wallY}
@@ -2436,7 +2434,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       ? facePaint
                       : OBJECT_STYLE.paper)
                     : '#fafafa'}
-                  opacity={visualization.hasWall && facePaint ? 0.55 : 1}
                   stroke={OBJECT_STYLE.ink}
                   strokeWidth={(visualization.hasWall ? 1.5 : 1) / zoom}
                   dash={visualization.hasWall ? undefined : [10, 5]}
