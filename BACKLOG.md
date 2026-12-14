@@ -13,6 +13,32 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: request-access-project-link-2026-12-14
+status: todo
+priority: P3
+tags: [delning, pelare-basal, nytt-flöde]
+created: 2026-12-14
+updated: 2026-12-14
+---
+## "Be om åtkomst" när en projektlänk öppnas med fel konto
+Carl 14 dec, skärmbild av `ProjectUnavailable` ("Projektet går inte att öppna här"): i dag säger skärmen "be den
+som skickade länken att bjuda in dig", så personen måste lämna appen och ägaren komma ihåg adressen. Förslag: en
+knapp i stället för en återvändsgränd. Gäller bara projekt; offert- och fakturalänkar behåller "be firman skicka den".
+
+- **Action:** grön knapp "Be om åtkomst" (inloggad) på `src/components/project/ProjectUnavailable.tsx`; ägaren får
+  mejl + en rad i Väntar på dig på Översikt: "<namn> (<e-post>) vill öppna projektet · Bjud in som… · Neka".
+  "Bjud in som…" öppnar befintliga inbjudan med rollval, ingen ny rättighetsmodell. Den som frågade ser
+  "Förfrågan skickad. Du får ett mejl när du släppts in."
+- **Goal:** en delad länk till fel konto blir en inbjudan på två klick i stället för ett stopp.
+- **Evidence:** sett en gång (Carl själv 14 dec). Att andra hamnar där är ett antagande; med 1 aktiv/30 d är
+  effekten troligen svag nu, därav P3.
+- **Measure:** antal förfrågningar skickade och godkända (läses ur tabellen).
+- **Plan B:** inga förfrågningar på en månad: knappen får stå, inget mer byggs ovanpå.
+
+Krav: skärmen visar aldrig projektets namn eller ägare för den utan åtkomst; tak på förfrågningar per person och
+projekt (ingen spam mot ägaren); RLS på den nya tabellen. Nytt flöde: ui-proffs + copywriter och skiss på
+canvasen "Renofine – förslag" före kod.
+---
 id: import-pipeline-stages-and-quantize-2026-12-12
 status: todo
 priority: P1
