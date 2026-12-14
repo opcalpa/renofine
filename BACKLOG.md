@@ -6626,6 +6626,16 @@ vokabulär). Första snittet, fyra verktyg:
    (`CUSTOM_BOX`, boards.ts) med riktiga mått och ett `groupId`. Importregeln gäller: bara det man kan rita
    själv, varje del går att markera, flytta och ta bort för hand.
 4. `move_object` / `remove_object`.
+5. `propose_object` (Carl ja 14 dec): en sak biblioteket saknar beskrivs i grammatiken (sort, mått, form,
+   material, aldrig märke). Valideras deterministiskt, läggs i användarens eget bibliotek och som rad i en kö
+   hos oss; gemensam först efter vår granskning. Ingen kod, bara data.
+6. `report_gap` (Carl ja 14 dec): agenten säger vad den försökte göra och vad som saknades. Dessutom loggas
+   varje verktygsanrop som inte gick att uttrycka (okänd sort, mått utanför gränserna, okänt verktyg) av sig
+   självt i samma tabell. Kön läses av oss och blir kort först efter motbevisförsök. Användares agenter ändrar
+   aldrig appens kod.
+
+**Inte i första snittet, med avsikt:** radera projekt, dela eller bjuda in, pengar. Tak på anrop per timme
+(Nano-instansen). Text ur projektet (kommentarer, namn) lämnas ut märkt som data, aldrig som instruktion.
 
 Projekt och planering (rum, arbeten, inköp) är vanlig CRUD under RLS och följer septemberplanens
 föreslå-och-bekräfta-väg, inte det här kortet.
@@ -6650,6 +6660,9 @@ skiljer demo från verktyg.
    mot Carls testprojekt. Byggaren ur `objectModel.ts` lyfts till en ren modul utan store-import (två
    geometrifiler importerar `useFloorMapStore` idag, de får ta planen som argument). 1–2 dagar.
 2. `sketch_custom` + `move`/`remove` + versionssnapshot före skrivning. 1 dag.
+2b. `propose_object` + `report_gap` + luckloggen: en tabell (`agent_gaps`, RLS: användaren ser sina, vi alla),
+   eget bibliotek per användare för föreslagna saker, taket per timme. 1 dag. Mått: Carl möblerar ett rum från
+   Claude och loggen visar minst en lucka vi inte kände till. Plan B: ingen ansluter på en månad, inget mer byggs.
 3. Realtid i editorn + sparbas som tål främmande rader. 1 dag.
 4. Blind granskning: Claude Code får bara önskan "möblera sovrummet på Furusundsgatan med en säng 160 och två
    sängbord" och appen, inga verktygsnamn. Rapporterar vad den anropade, var den tvekade, hur det såg ut.
@@ -6777,7 +6790,7 @@ Väntar på Carls ja till de tre artboardsen 11 dec (Renaida på ritytan, Idél�
 
 ### Läge 2026-12-14 (omdömesmodellen): Carls fråga om agenter som bygger vidare på appen
 Carl frågade om användarnas agenter också kan föreslå och bygga egna tillägg (nya funktioner, saknade möbler).
-Dom, tre lager med olika svar. Inget beslutat, väntar på Carls ja:
+Dom, tre lager med olika svar. **Carl ja 14 dec:** lager 2 och 3 in i första snittet (verktyg 5–6, steg 2b):
 1. **Använda appen** (det här kortet): ja, oförändrat.
 2. **Tillföra innehåll:** ja. Nytt verktyg `propose_object`: en sak som saknas beskrivs i grammatiken (sort, mått,
    form, material, aldrig märke), valideras deterministiskt, hamnar i användarens eget bibliotek och i en kö hos oss;
