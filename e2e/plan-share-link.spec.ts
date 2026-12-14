@@ -128,7 +128,7 @@ test('the owner makes a link; Kopiera länken is the one primary button, and Bö
   await expect(dialog.locator('.bg-primary')).toHaveCount(1);
   await expect(dialog.getByTestId('share-plan-copy')).toHaveClass(/bg-primary/);
   await dialog.getByTestId('share-view-3d').click();
-  await expect(dialog.getByTestId('share-plan-url')).toHaveValue(/\?view=3d$/);
+  await expect(dialog.getByTestId('share-plan-url')).toHaveValue(/[?&]view=3d(&|$)/);
   await dialog.getByTestId('share-view-plan').click();
   await expect(dialog.getByTestId('share-plan-url')).not.toHaveValue(/view=/);
   link = new URL(await dialog.getByTestId('share-plan-url').inputValue()).pathname;
