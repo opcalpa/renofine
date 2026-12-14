@@ -115,7 +115,7 @@ function otherRoomNames(selectedIds: string[], t: TFunction): ScreenBox[] {
   const out: ScreenBox[] = [];
   for (const [id, place] of roomLabelPlacements(shapes, currentPlanId, projectSettings.showAreaLabels ?? true, t)) {
     if (chosen.has(id) || !place.label) continue;
-    const b = roomLabelBox(place.anchor, place.label, zoom);
+    const b = roomLabelBox(place.anchor, place.label, zoom, place.span);
     out.push({ x0: b.x0 * zoom + panX, y0: b.y0 * zoom + panY, x1: b.x1 * zoom + panX, y1: b.y1 * zoom + panY });
   }
   return out;

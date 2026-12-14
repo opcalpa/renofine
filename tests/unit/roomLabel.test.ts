@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { roomLabelAnchor, roomLabelBox } from '@/components/floormap/editor/geometry/roomLabel';
+import { centredInRun, roomLabelAnchor, roomLabelBox, roomLabelFit, ROOM_LABEL_MIN_SCALE } from '@/components/floormap/editor/geometry/roomLabel';
 
 const rect = (w: number, h: number) => [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
 
@@ -34,4 +34,23 @@ test('the box grows with lines and shrinks as the plan zooms in', () => {
   assert.ok(two.y1 > one.y1);
   const near = roomLabelBox({ x: 0, y: 0 }, 'Kök', 4);
   assert.ok(Math.abs((near.x1 - near.x0) - (one.x1 - one.x0) / 4) < 1e-9);
+});
+
+// Kort room-label-fits-narrow-room (Gotlandsgatan 14 dec): the bath read "ADRUM", the bedroom's name lay under the bed.
+test('a name finds free floor beside what stands in the room, never under it', () => {
+  const room = rect(5000, 3400);
+  const bed = [{ x: 1700, y: 0 }, { x: 3300, y: 0 }, { x: 3300, y: 2000 }, { x: 1700, y: 2000 }];
+  const a = centredInRun(room, roomLabelAnchor(room, [], [bed]));
+  assert.ok(a.y > 2000, `below the bed, y ${Math.round(a.y)}`);
+  assert.ok(Math.abs(a.x - 2500) < 1, 'centred across the free run');
+});
+
+test('a name too wide for its room is lettered smaller, then along a tall narrow room', () => {
+  assert.deepEqual(roomLabelFit('BADRUM', 1, { w: 1000, h: 1000 }), { scale: 1, vertical: false });
+  const small = roomLabelFit('BADRUM', 1, { w: 45, h: 40 });
+  assert.ok(small.scale < 1 && small.scale >= ROOM_LABEL_MIN_SCALE && !small.vertical);
+  const turned = roomLabelFit('KAPPRUM', 1, { w: 25, h: 300 });
+  assert.equal(turned.vertical, true);
+  const box = roomLabelBox({ x: 0, y: 0 }, 'KAPPRUM', 1, { w: 25, h: 300 });
+  assert.ok(box.y1 - box.y0 > box.x1 - box.x0, 'the box stands up with the name');
 });

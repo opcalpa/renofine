@@ -464,7 +464,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             mmToWorld(1),
           ),
           zoom,
-          [...(roomLabels?.values() ?? [])].map((l) => roomLabelBox(l.anchor, l.label, zoom)),
+          [...(roomLabels?.values() ?? [])].map((l) => roomLabelBox(l.anchor, l.label, zoom, l.span)),
           objectBoxes,
           (run) => ({
             ...runFaces(run, drawnWalls, shapes, planId, dimensionReference),

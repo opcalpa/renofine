@@ -39,7 +39,7 @@ import { useFileUrl } from '@/lib/fileUrl';
 import { effectiveImageSize } from './imageSize';
 import { formatSqm } from '@/components/floormap/utils/units';
 import { roomLabelText, type RoomLabelPlacement } from './roomLabels';
-import { ROOM_LABEL_FONT_PX } from '../geometry/roomLabel';
+import { ROOM_LABEL_FONT_PX, roomLabelFit, roomLabelLinePx } from '../geometry/roomLabel';
 import { surfaceTokens } from './surfaceTokens';
 import { washRoomColor } from './roomTone';
 
@@ -100,6 +100,9 @@ const RoomMark: React.FC<{
   const label = placement?.label ?? roomLabelText(shape, showAreaLabels, t);
   // The name is centred on its spot, both ways; the lines under it hang from its top.
   const top = cy - (label ? label.split('\n').length * ROOM_LABEL_FONT_PX : 0) / 2 / zoom;
+  // A narrow room letters its name smaller, or along its length (roomLabelFit).
+  const fit = roomLabelFit(label, zoom, placement?.span);
+  const labelPx = ROOM_LABEL_FONT_PX * fit.scale;
   if (part === 'floor') {
     return (
       <Group>
@@ -154,12 +157,14 @@ const RoomMark: React.FC<{
       {shape.name && (
         <Text
           x={cx}
-          y={top}
+          y={cy}
           text={label}
-          fontSize={ROOM_LABEL_FONT_PX / zoom}
+          fontSize={labelPx / zoom}
           fill={shape.metadata?.scaleGuessed || outdoor ? '#6b7280' : '#1f2937'}
           align="center"
-          offsetX={(Math.max(...label.split('\n').map((l) => l.length)) * 3.5) / zoom}
+          offsetX={(Math.max(...label.split('\n').map((l) => roomLabelLinePx(l, labelPx)))) / 2 / zoom}
+          offsetY={(label.split('\n').length * labelPx) / 2 / zoom}
+          rotation={fit.vertical ? -90 : 0}
           // The name is the room's grip: a drag on the floor draws a marquee.
           name={`roomlabel:${shape.id}`}
           onMouseEnter={(e) => {
