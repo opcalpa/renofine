@@ -488,10 +488,15 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
         const strip = Math.min(100, h * 0.17);
         const hy = strip + Math.min(60, h * 0.1);
         const hw = w * 0.7;
+        // Its window under the handle, as the stove's door has it: what tells an oven from a drawer front in 3D.
+        const side = Math.min(70, w * 0.12);
+        const winTop = hy + Math.min(40, h * 0.07);
+        const winBottom = h - Math.min(60, h * 0.1);
         return [
           box(w, h),
           seg(0, strip, w, strip),
           { t: 'rect', x: (w - hw) / 2, y: hy - 7, w: hw, h: 14, r: 7, line: 'outline', fill: 'paper' },
+          ...(winBottom - winTop > 60 ? [{ t: 'rect', x: side, y: winTop, w: w - 2 * side, h: winBottom - winTop, r: 6, line: 'hair', fill: 'paper' } as Prim] : []),
           { t: 'code', x: w / 2, y: strip + (h - strip) / 2, code: spec.code },
         ];
       }
