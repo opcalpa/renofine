@@ -443,6 +443,24 @@ Kulörerna stämmer i alla fyra (sovrummets blågrå tak känns igen direkt). Sk
 element), taklist, kakel, golvets sort (tiljor, heltäckning i vardagsrummet), mäklarritningens möbler. Misstanke att pröva:
 öppningen vardagsrum–hall ritad som dörr 887 mm där foto 11 visar öppen passage med teakfoder.
 
+### Läge 2026-12-14 kl 22: kopian rättad för hand efter Carls genomgång, lärdomarna väntar på omdömesmodellen
+Rättat i klonen: köket överskåp ×3, fläkt, ugn under hällen, element; sovrummet skåp och skrivbord bort, element,
+taklinje 120 mm; skrivbord och stol i kapprummet; vardagsrummet bokhylla bort, väggen vid skrubbdörren 2 400 → 2 700,
+dörren mot hallen → öppning med teakfoder, taklinje 120 mm; badrummet toaletten vägghängd mot västra väggen innanför
+dörren (stod med ryggen i dörröppningen; importen 13 dec är äldre än d0d75eb4). Taklinjens val 15 · 100 · 150 mm i koden.
+**Parkerat för omdömesmodellen (vad verktyget ska lära sig, rangordnas där):**
+1. Fotoläsningen såg överskåp, "spis med ugn", fläkt och element, men inget kom in förrän någon tryckte Lägg in:
+   ska fasta saker ur fotona gå in av sig själva när ritningen har en plats för dem?
+2. En häll i ett kök står på en ugn om inget säger annat (rumstypen fyller i).
+3. Ett element står under varje fönster i ett bostadsrum om fotona inte säger emot.
+4. Mäklarritningens möbelsymboler (skrivbord, bokhyllor, "G" som blev skåp) står som sanning fast fotona visar annat:
+   dom § 8 "möbler efter källa", och "G" framför en dörr till ett litet rum är en skrubbdörr, inte ett skåp.
+5. Fotoläsningens kopplingar ("dörröppning utan dörrblad", "rum med skrivbord bakom") rättar inte planens dörr eller
+   möblernas rum: dom-regeln "en kontroll ur en annan källa" har här en källa som inte används.
+6. Taklinjen: läsningen frågade om den (foto 14) men har inget fält; 10–15 cm i äldre hus.
+7. Badrummets toalett: importen 13 dec ställde den med ryggen i dörren; d0d75eb4 lagar nya importer, gamla ritningar
+   rättas inte. Ska "Se över ritningen" fråga om det i redan importerade ritningar?
+
 ---
 id: photos-loose-furniture-by-source-2026-12-14
 status: todo

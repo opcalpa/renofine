@@ -12548,7 +12548,7 @@
     "label": "How far down, mm",
     "no": "No",
     "value": "{{mm}} mm",
-    "hint": "The painter takes the ceiling colour a little way down the wall, so the joint is a straight line. Does not change how much paint is used.",
+    "hint": "The ceiling colour comes a little way down the wall: often 1–2 cm, 10–15 cm in older homes. Does not change how much paint is needed.",
     "same": "Same ceiling line in {{count}} other rooms?",
     "onWall": "Ceiling colour down {{mm}} mm"
   },

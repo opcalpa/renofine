@@ -99,8 +99,9 @@ export interface RoomCeiling {
   lineMM?: number | null;
 }
 
-/** Taklinjen's choices, mm (domen 8 dec § 4): the painter's usual 10–20 mm. */
-export const CEILING_LINES_MM = [10, 15, 20] as const;
+/** Taklinjen's choices, mm: a painter's line of 15 mm, or the 10–15 cm an older flat's ceiling colour comes down
+ * (Gotlandsgatan's bedroom and living room, Carl 14 dec; the 8 dec choice of 10–20 mm was an assumption). */
+export const CEILING_LINES_MM = [15, 100, 150] as const;
 export const ceilingLineMM = (room: FloorMapShape | null | undefined) => {
   const v = (room?.metadata?.ceiling as RoomCeiling | undefined)?.lineMM;
   return typeof v === 'number' && v > 0 ? v : 0;
