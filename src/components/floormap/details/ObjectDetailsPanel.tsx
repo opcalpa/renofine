@@ -40,7 +40,7 @@ import { ObjectTypeRow } from './ObjectTypeRow';
 import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow } from './ObjectFormRow';
 import { ROD_MATERIALS } from '../editor/objects/rodForm';
 import { PhaseRow } from './PhaseRow';
-import { ColdMakeRow, HingeRow } from './ApplianceRows';
+import { ColdMakeRow, HingeRow, HoodMountRow } from './ApplianceRows';
 import { UnderLightRow } from './UnderLightRow';
 import { FireplaceRows } from './FireplaceRows';
 import { EndPanelRow } from './EndPanelRow';
@@ -697,6 +697,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <PanelCircuitsRow shape={shape} disabled={disabled} open={openId === 'object-circuits'} onToggle={toggle} />
         <ThingCircuitRow shape={shape} disabled={disabled} open={openId === 'object-circuit'} onToggle={toggle} />
         <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
+        <HoodMountRow shape={shape} disabled={disabled} open={openId === 'object-hood-mount'} onToggle={toggle} />
         <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
         <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />

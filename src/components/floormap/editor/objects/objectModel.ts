@@ -216,6 +216,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
     motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,
     underLight: shape.metadata?.underLight === true || undefined,
+    hoodInCabinet: shape.metadata?.hoodMount === 'cabinet' || undefined,
     hearth: parseHearth(shape.metadata?.hearth),
     fireplace: parseFireplaceLook(shape.metadata?.fireplace),
   };
