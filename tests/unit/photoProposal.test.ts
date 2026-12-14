@@ -246,3 +246,14 @@ test('a thing\'s row carries the colour the reading named for it, and none when 
   assert.match(row('furniture_dining_table').hex ?? '', /^#[0-9a-f]{6}$/);
   assert.equal(row('furniture_bed_double').hex, null);
 });
+
+test('the reading\'s own colour for a thing wins over a colour word in its label', () => {
+  const p = proposeRoom(
+    [answer({ items: [{ label: 'grå soffa', libraryId: 'furniture_sofa_3', count: 1, keep: 'twin', standsIn: 'here', color: { hex: '#cbbfa8', name: 'havrebeige', certainty: 'sure' } }] })],
+    {},
+    ROOMS,
+  );
+  const row = p.rows.find((r) => r.libraryId === 'furniture_sofa_3')!;
+  assert.equal(row.hex, '#cbbfa8');
+  assert.equal(row.colorName, 'havrebeige');
+});

@@ -304,7 +304,9 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     const libraryId = libraryIdOf(item.libraryId);
     const e = byId.get(familyOf(libraryId)) ?? { libraryId, count: 0, twin: false, colour: null };
     e.count = Math.max(e.count, Math.max(1, item.count || 1));
-    e.colour = e.colour ?? colourFromLabel(item.label);
+    // The reading's own colour for the thing, else a colour word in its label (Plan B, readings from before 14 dec).
+    const read = item.color?.hex && /^#[0-9a-f]{6}$/i.test(item.color.hex) ? { hex: item.color.hex, name: item.color.name } : null;
+    e.colour = e.colour ?? read ?? colourFromLabel(item.label);
     e.twin = e.twin || item.keep === 'twin';
     byId.set(familyOf(libraryId), e);
   }

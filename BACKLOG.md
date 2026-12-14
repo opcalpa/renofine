@@ -233,13 +233,23 @@ går på exakt bibliotekets id (`drawn[libraryId]`, rad 288); den behöver sorte
 
 ---
 id: furniture-colour-from-photos-2026-12-14
-status: done
+status: todo
 priority: P2
 tags: [floorplanner, photos, 3d, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
 ### Läge 2026-12-14
 Plan B byggd 3c96619a: färgord i läsningens text (teak, beige, ek …) blir möbelns färg när den ställs ut, utan ny fråga till modellen. Inte provat på klonen (kräver en ny fotoläsning). Kvar som beslut för Carl: be modellen om färg per sak (prompt + eval-grind photos ≈ 0,8 $ + deploy).
+
+### Läge 2026-12-14 eftermiddag: modellens färg per sak stoppad av grinden, inte i drift
+Carl sa ja till frågan om färg per sak. Schemat fick `items[].color` och klienten läser den (committat, ofarligt utan
+fältet). Eval-grinden photos blev röd två körningar av två: "clutter kept out" 0,63 mot tröskeln 0,75, allt annat grönt
+(rum 0,93, golv 0,88, vägg 0,88, saker 1). Ingen deploy, schemaändringen är tillbakatagen i repot och sparad som
+`~/PA/Documents/Projekt/Renofine/mobelfarg-schema-2026-12-14.patch`. De tre fallen: "bänk/hylla i furu vid fotänden med
+böcker", "Enkelsäng med sängkläder", "Handfatsskåp i ljust trä" märkta twin; rättaren letar stökord som delsträng i
+etiketten (`run-room-photos.mjs` rad 209), så en möbel som beskrivs med sitt innehåll räknas som stök. Okänt om det var
+grönt före ändringen (ingen sparad baslinje; resultaten ligger utanför git). Nästa steg, Carls val: (a) en baslinje-
+körning utan ändringen (≈ 0,8 $) som visar om ändringen eller rättaren är felet, (b) låta Plan B räcka.
 
 ---
 ## Möblerna från fotona står vita: de får färg och material som på bilden

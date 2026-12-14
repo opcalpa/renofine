@@ -34,7 +34,7 @@ export interface PhotoColor { hex: string; name: string; certainty: Certainty }
  * or an opening (beslut 12 dec importens steg (B): the hall got the bedroom's bed, armchair and sofa from three hall
  * photos, 6 of 119 library things in Gotlandsgatan's 34). Optional: answers recorded before it lack it.
  */
-export interface RoomPhotoItem { label: string; libraryId: (typeof ROOM_PHOTO_LIBRARY)[number] | 'none'; count: number; keep: (typeof KEEP)[number]; standsIn?: string }
+export interface RoomPhotoItem { label: string; libraryId: (typeof ROOM_PHOTO_LIBRARY)[number] | 'none'; count: number; keep: (typeof KEEP)[number]; standsIn?: string; color?: PhotoColor | null }
 export interface RoomPhotoAnswer {
   room: { planRoom: string; alternatives: string[]; use: string; why: string };
   floor: { material: (typeof FLOOR_MATERIALS)[number]; pattern: (typeof FLOOR_PATTERNS)[number]; color: PhotoColor; certainty: Certainty };
