@@ -4,7 +4,7 @@
 --    Ägaren och inbjudna oförändrade (deras rader har plan_link_id null).
 -- 2. photos: en RESTRICTIVE spärr för den som bara är länkgäst i fotots projekt.
 -- Revert: kör förra definitionen av visible_profile_ids (utan raden "and s.plan_link_id is null") och
---   drop policy if exists "Plan link guests see no photos" on public.photos; drop function if exists public.is_plan_link_guest(uuid);
+--   drop policy if exists "Plan link guests see no photos" on public.photos; drop policy if exists "Plan link guests see no activity" on public.activity_log; drop function if exists public.is_plan_link_guest(uuid);
 
 CREATE OR REPLACE FUNCTION public.visible_profile_ids()
  RETURNS SETOF uuid
@@ -56,3 +56,8 @@ $$;
 drop policy if exists "Plan link guests see no photos" on public.photos;
 create policy "Plan link guests see no photos" on public.photos as restrictive for select
   using (not public.is_plan_link_guest(public.resolve_project_id_from_entity(linked_to_type, linked_to_id)));
+
+-- 3. activity_log: läses via user_has_project_access och bär medlemmarnas namn; samma spärr som fotona.
+drop policy if exists "Plan link guests see no activity" on public.activity_log;
+create policy "Plan link guests see no activity" on public.activity_log as restrictive for select
+  using (not public.is_plan_link_guest(project_id));
