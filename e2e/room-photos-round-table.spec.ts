@@ -5,6 +5,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { login } from './helpers/auth';
+import { removeKeptRoomPhotos } from './helpers/roomPhotos';
 import { signIn } from '../evals/lib/rag-env.mjs';
 test.skip(!process.env.E2E_PRO_EMAIL || !process.env.E2E_PRO_PASSWORD, 'E2E_PRO_EMAIL / E2E_PRO_PASSWORD not set');
 
@@ -82,6 +83,7 @@ test('a table the photos show round is asked about once, and Gör det runt makes
       }, { timeout: 20_000 })
       .toEqual(['round', 900]);
   } finally {
+    await removeKeptRoomPhotos(sb, p.id);
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }

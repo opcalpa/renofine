@@ -32,6 +32,7 @@ import analytics, { AnalyticsEvents } from '@/lib/analytics';
 import { PhotoZoom } from './PhotoZoom';
 import { corrections, itemsSeenIn, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
+import { keepRoomPhotos, keepsPhotos } from './keepRoomPhotos';
 import { furnishFromPhotos } from './furnishRoom';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 
@@ -118,6 +119,8 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   const [listedCount, setListedCount] = useState(0);
   const [furnishedCount, setFurnishedCount] = useState(0);
   const [roomsDone, setRoomsDone] = useState(0);
+  // The room's photos kept on it as Före at Klart, said on the done screen.
+  const [keptCount, setKeptCount] = useState(0);
 
   // Read when the photos are, not when the flow opens: the drawing may still be loading then.
   const [planRooms, setPlanRooms] = useState<FloorMapShape[]>([]);
@@ -277,7 +280,12 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     const listed = rowsToApply(rowsRef.current).filter((r) => r.kind === 'item').length;
     // The furniture the photos saw is stood out as a suggestion (beslut 11 dec § 6 punkt 2); what fits nowhere waits in the list.
     const furnished = furnishFromPhotos(room);
-    void save();
+    // The room's photos stay on the room as its Före, after the save has given a new room its row (photos-kept-as-before).
+    const roomPhotos = files;
+    setKeptCount(keepsPhotos() ? roomPhotos.length : 0);
+    void save().then(() => keepRoomPhotos(room, roomPhotos)).then((failed) => {
+      if (failed) toast.error(t('photos.keepFailed', { count: failed, defaultValue_one: '1 foto kunde inte sparas i rummet. Lägg in det igen från rummets panel.', defaultValue_other: '{{count}} foton kunde inte sparas i rummet. Lägg in dem igen från rummets panel.' }));
+    });
     const fresh = useFloorMapStore.getState().shapes.find((s) => s.id === room.id) ?? room;
     setListedCount(thingsToSetOut(fresh).length);
     setFurnishedCount(furnished);
@@ -859,9 +867,14 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                 ? t('photos.roomDoneListed', { count: listedCount, done: drawnCount, defaultValue_one: '{{done}} saker ifyllda. 1 möbel väntar i rummets lista: ställ ut den på datorn, där den står.', defaultValue_other: '{{done}} saker ifyllda. {{count}} möbler väntar i rummets lista: ställ ut dem på datorn, där de står.' })
                 : t('photos.roomDoneFilled', '{{count}} saker ifyllda i ritningen.', { count: drawnCount })}
             </p>
+            {keptCount > 0 && (
+              <p className="mt-1 text-sm text-muted-foreground" data-testid="room-photos-kept">
+                {t('photos.kept', { count: keptCount, room: shownRoom, defaultValue_one: 'Fotot sparas som före-bild i {{room}}.', defaultValue_other: 'De {{count}} fotona sparas som före-bilder i {{room}}.' })}
+              </p>
+            )}
             {onlyRoomless && (
               <p className="mt-4 text-sm text-muted-foreground" data-testid="room-photos-roomless">
-                {t('photos.roomless', { count: queue[0].pairs.length, defaultValue_one: '1 foto hörde inte till något rum, till exempel fasaden eller en detalj.', defaultValue_other: '{{count}} foton hörde inte till något rum, till exempel fasaden eller en detalj.' })}
+                {t('photos.roomless', { count: queue[0].pairs.length, defaultValue_one: '1 foto hörde inte till något rum, till exempel fasaden eller en detalj. Det sparas inte.', defaultValue_other: '{{count}} foton hörde inte till något rum, till exempel fasaden eller en detalj. De sparas inte.' })}
               </p>
             )}
             <div className="mt-8 flex w-full flex-col gap-2">

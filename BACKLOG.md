@@ -13,6 +13,72 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: e2e-photos-red-after-toolbar-and-round-2026-12-15
+status: todo
+priority: P2
+tags: [e2e, floorplanner, test-repair]
+created: 2026-12-15
+---
+## Fyra fototester röda: knappen Lager finns inte längre, och det runda bordet sparas inte i testet
+
+Sett 15 dec kväll (8e4faf, under photos-kept-as-before), körda en i taget mot :5002:
+- `room-photos-phone.spec.ts:116`, `:170` och `:403` klickar `getByRole('button', { name: /^(Lager|Layers)$/ })`, som
+  togs bort i 6858daac (Lager blev raden "Hemmet som lista" i filtermenyn). Testfel: klicka via filtermenyn.
+- `room-photos-round-table.spec.ts:26`: efter "Gör det runt" står bordet kvar `[undefined, 900]` i databasen, väntat
+  `['round', 900]`. Rött även med fotoflödet som i HEAD (provat med min ändring bortplockad), så det kommer före den;
+  trolig orsak 66e249b1 (Rund är en cirkel: 1 400 × 900 blir Ø 1 150, alltså ska testet vänta sig 1 150, och formen
+  kanske sparas på ett annat ställe). Avgör om det är ett testfel eller om fotonas "Gör det runt" inte sparas.
+Gröna i samma körning: 10 av 14 i room-photos-phone, round-table och planner-listing-link.
+
+---
+id: photos-kept-as-before-2026-12-15
+status: todo
+priority: P2
+tags: [floorplanner, import, oversikt, pelare-visuell]
+created: 2026-12-15
+updated: 2026-12-15
+---
+## Fotona som hör till ett rum sparas som rummets Före, och Översikt visar bostaden
+
+Carl 15 dec: "när man importerar ex en mäklarannons, ifall miljöbilderna ska kunna leva som länkade bilder i projektet
+också, borde ligga som Före bilder också tillgängliga på Översiktssidan" + "vi struntar i bilderna som inte speglar
+själva bostaden, kanske kan filtrera detta genom att vi kopplar varje bild till ett Rum? ska ju gå att spåra via
+ritningen också". Dom samma dag (omdömesmodellen, i samtalet): rummet är filtret.
+
+**Action:** ett foto som går igenom Foton fyller rummet och får ett rum sparas på det rummet som Före (`photos`
+kind before, linked_to room), med annonsens adress i `source_url` när det kom från en länk. Foton utan rum sparas inte,
+och sista skärmen säger det.
+**Goal:** bilderna finns kvar i projektet när annonsen tas ned, och rummets foton går att se från ritningen och Översikt.
+**Evidence:** uppmätt 15 dec: Gotlandsgatan-klonen har 6 ritade rum och 34 lästa annonsfoton, 0 sparade foton; fotoläsningen
+gav 25 med rum, 6 rätt bortsorterade (trapphus, gård, fasad, park, tom), 3 närbilder.
+**Measure:** en ny länkimport ger foton på rummen (SQL: photos kind before per rum), och inga på fasaden.
+**Plan B:** blir lagringen för stor (100 MB i dag, en annons ≈ 10 MB uppskattat) sparas en mindre JPEG.
+
+Steg:
+1. Spara fotona med rum som Före + annonsens adress (byggs 15 dec).
+2. Bandet överst på Översikt: liten ritning + Före-foton + Öppna ritningen; tom = "Klistra in länken till annonsen
+   eller lägg in planritningen". Canvas "Renofine – förslag" först.
+3. Rummets foto bredvid rummet i 3D (beslut 11 dec § 6 punkt 5).
+Inte med: mäklarens foton visas aldrig för länkgäster; en mapp får frågan "Så ser det ut i dag / Inspiration" (steg 2).
+
+### Läge 2026-12-15 kväll (8e4faf, arbetshästen): steg 1 byggt, steg 2 ritat
+- Byggt (lokalt, ej pushat): `photos/keepRoomPhotos.ts`. Vid Klart för ett rum sparas rummets foton på rummet (kind before,
+  source listing/upload, `source_url` = annonsens adress), efter sparningen så att ett nytt rum har sin rad. Sista
+  skärmen säger "De N fotona sparas som före-bilder i <rum>"; foton utan rum: "… De sparas inte." Inget sparas i demot,
+  scenen eller för en länkgäst. Ett misslyckat foto ger en röd rad.
+- Omslagsbild (Carl 15 dec: "tilldela en automatiskt Cover bild"): ett projekt utan omslag får det största rummets
+  foto; en bild ägaren valt rörs aldrig (villkorad update på `cover_image_url`).
+- e2e: room-photos-phone första testet påstår raden, fotot (before/upload) och omslaget; städningen väntar in sena
+  uppladdningar (`e2e/helpers/roomPhotos.ts`). Fyra röda som var röda före ändringen: kort e2e-photos-red-after-toolbar-and-round-2026-12-15.
+- Canvas: artboards OversiktBostaden + OversiktBostadenTel på "Renofine – förslag" (15 dec, klickbara).
+- Kvar: Carl provar (provlistan), sedan steg 2 på hans ja. Två föräldralösa testfiler (~50 kB) från första körningen
+  ligger kvar i storage under raderade testprojekt; raderna är borta.
+
+### Läge 2026-12-15
+Steg 1 byggt och committat lokalt; väntar på Carls prov (provlistan) och ja till canvasen för steg 2
+
+
+---
 id: request-access-project-link-2026-12-14
 status: todo
 priority: P3

@@ -11,6 +11,7 @@ import { TONE_SIDE, looksLikePlan, pictureTone } from './planPicture';
 export { linkIn };
 import { isRoomName } from '@/lib/rasterPlan/picturePlan';
 import { sortAdded, type AddedFile } from './sortAdded';
+import { markFromListing } from '../photos/keepRoomPhotos';
 
 export type ListingRefusal = 'bad_url' | 'refused' | 'empty' | 'signin' | 'busy' | 'failed';
 
@@ -134,7 +135,12 @@ export async function readListingLink(url: string, onProgress?: (done: number, o
     // The area is read off the name as the home's, unless the words before it name a room: then it goes first.
     const planName = title && isRoomName(title) ? `${area.trim()} ${title}` : `${title ?? 'Planritning'}${area}`;
     if (tone.plan) plans.push(new File([blob], `${planName}${plans.length ? ` ${plans.length + 1}` : ''}.${ext}`, { type: blob.type }));
-    else photos.push(new File([blob], `${title ?? 'Annons'} foto ${photos.length + 1}.${ext}`, { type: blob.type }));
+    else {
+      const photo = new File([blob], `${title ?? 'Annons'} foto ${photos.length + 1}.${ext}`, { type: blob.type });
+      // Kept on its room as Före later, with the listing's address (photos-kept-as-before-2026-12-15).
+      markFromListing(photo, url);
+      photos.push(photo);
+    }
   }
   if (!plans.length && !photos.length) throw new ListingError('empty');
   return {

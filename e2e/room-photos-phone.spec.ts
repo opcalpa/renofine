@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { login } from './helpers/auth';
+import { removeKeptRoomPhotos } from './helpers/roomPhotos';
 import { signIn } from '../evals/lib/rag-env.mjs';
 test.skip(!process.env.E2E_PRO_EMAIL || !process.env.E2E_PRO_PASSWORD, 'E2E_PRO_EMAIL / E2E_PRO_PASSWORD not set');
 
@@ -77,7 +78,16 @@ test('photos of a room become its floor, paint and bed after one confirm and one
     await expect(page.getByText(/(glaspartiet|glass partition)/)).toBeVisible();
     await page.getByTestId('room-photos-conn-add').click();
     await expect(page.getByText(/Sovrum (är klart|is done)/)).toBeVisible();
+    // The photos stay on the room as its Före (photos-kept-as-before-2026-12-15); the two are one picture, kept once.
+    await expect(page.getByTestId('room-photos-kept')).toContainText(/(före-bilder i Sovrum|before photos in Sovrum)/);
     await page.screenshot({ path: 'test-results/room-photos-done.png' });
+    await expect
+      .poll(async () => (await sb.from('photos').select('kind, source').eq('linked_to_type', 'room').eq('linked_to_id', room.id)).data, { timeout: 20_000 })
+      .toEqual([{ kind: 'before', source: 'upload' }]);
+    // A project without a cover gets the room's photo as its cover.
+    await expect
+      .poll(async () => (await sb.from('projects').select('cover_image_url').eq('id', p.id).single()).data?.cover_image_url ?? '', { timeout: 20_000 })
+      .toMatch(new RegExp(`^projects/${p.id}/attachments/room/`));
 
     // What landed: the rooms row has the herringbone parquet, the drawing has the bed.
     await expect
@@ -100,6 +110,7 @@ test('photos of a room become its floor, paint and bed after one confirm and one
       }, { timeout: 20_000 })
       .toEqual([['furniture_bed_double', 'room-photos']]);
   } finally {
+    await removeKeptRoomPhotos(sb, p.id);
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
@@ -154,6 +165,7 @@ test('desktop: the room panel fills that room from photos without asking which, 
       }, { timeout: 20_000 })
       .toBe(1);
   } finally {
+    await removeKeptRoomPhotos(sb, p.id);
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
@@ -196,6 +208,7 @@ test('desktop: after Fota nästa rum the photos decide the room, not the room th
     await expect(page.getByTestId('room-photos-why')).not.toHaveText(/(Fotona hör till rummet du valde|room you chose)/);
     await expect(page.locator('[data-testid="room-photos-flow"] h2').first()).toHaveText('Kök');
   } finally {
+    await removeKeptRoomPhotos(sb, p.id);
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
@@ -242,6 +255,7 @@ test('Lägg in: a camera photo and a drawing are sorted, the photo asked once, t
     // Then the drawing, down the road it always had.
     await expect(page.getByTestId('vector-import-dialog')).toBeVisible({ timeout: 30_000 });
   } finally {
+    await removeKeptRoomPhotos(sb, p.id);
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
@@ -273,6 +287,7 @@ test('Lägg in: an iPhone photo (HEIC) is read in Chrome, which cannot draw HEIC
     await expect(page.getByTestId('room-photos-row').first()).toBeVisible({ timeout: 45_000 });
     expect(sentJpeg).toBe(true);
   } finally {
+    await removeKeptRoomPhotos(sb, p.id);
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
@@ -312,7 +327,8 @@ test('a failed reading keeps the photos: Försök igen reads them again, and Til
     await page.getByTestId('room-photos-back').click();
     await expect(page.getByTestId('room-photos-flow')).toHaveCount(0);
   } finally {
-    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await removeKeptRoomPhotos(sb, p.id);
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
@@ -383,6 +399,7 @@ test('out of the card before Klart: the plan is as it was, and Fortsätt där du
     await expect(page.getByTestId('room-photos-keep')).toHaveText(/(Inget nytt|Nothing new)/);
     await page.screenshot({ path: 'test-results/room-photos-again.png' });
   } finally {
+    await removeKeptRoomPhotos(sb, p.id);
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
@@ -425,7 +442,8 @@ test('a room marked on the plan is where the photos go, said with Byt rum; photo
     await expect(page.getByText(/(Du markerade Kök\. Fotona ser ut som Sovrum|You marked Kök\. The photos look like Sovrum)/)).toBeVisible();
     await page.screenshot({ path: 'test-results/room-photos-marked-asks.png' });
   } finally {
-    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await removeKeptRoomPhotos(sb, p.id);
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
@@ -498,7 +516,8 @@ test('a bathroom: the floor is set to the walls\' mosaic in one tap, and a ceili
     await expect(page.getByTestId('room-photos-row').filter({ hasText: /(Tak|Ceiling)/ })).toHaveCount(1);
     await page.screenshot({ path: 'test-results/room-photos-same-as.png' });
   } finally {
-    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await removeKeptRoomPhotos(sb, p.id);
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
@@ -542,7 +561,8 @@ test('photos of no room (the facade, a door handle) are let go at the end, and n
     // Let go is gone through: no "rooms waiting" to come back to.
     await expect(page.getByText(/(rum väntar|rooms? waiting)/i)).toHaveCount(0);
   } finally {
-    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await removeKeptRoomPhotos(sb, p.id);
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
@@ -583,7 +603,8 @@ test('Klart on the last screen lets the facade go, it never asks which room the 
     // Let go is gone through: no "rooms waiting" to come back to.
     await expect(page.getByText(/(rum väntar|rooms? waiting)/i)).toHaveCount(0);
   } finally {
-    for (const t of ['floor_map_shapes', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
+    await removeKeptRoomPhotos(sb, p.id);
+    for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }
 });
