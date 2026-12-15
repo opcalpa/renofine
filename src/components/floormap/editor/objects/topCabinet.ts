@@ -15,7 +15,8 @@ import { makeUpdatePatch, type Patch } from '../core/patches';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { DEFAULT_WALL_TOP_MM, wallTopOf } from '../geometry/wallTop';
 import { roomDrawnMetrics } from '../sync/roomDrawnMetrics';
-import { getObjectDef, objectElevationMM, objectHeightMM, objectPlacement, objectVerticalUpdates, topCabinetMM } from './objectModel';
+import { worldPerMm } from '../core/units';
+import { getObjectDef, objectDimensionsMM, objectElevationMM, objectHeightMM, objectPlacement, objectVerticalUpdates, topCabinetMM } from './objectModel';
 
 export type TopCabinet = 'none' | 'ceiling';
 
@@ -36,7 +37,14 @@ export function ceilingOverMM(shape: FloorMapShape, shapes: FloorMapShape[]): nu
   const wall = shape.wallRelative?.wallId ? shapes.find((s) => s.id === shape.wallRelative!.wallId && s.type === 'wall') : undefined;
   if (wall) {
     const top = wallTopOf(wall);
-    return Math.min(top.start, top.end);
+    // A sloping top: the ceiling over the object's own span along the wall, its lower end (review 15 dec).
+    const c = wall.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
+    const rel = shape.wallRelative!;
+    const length = typeof c?.x1 === 'number' ? Math.hypot(c.x2! - c.x1, c.y2! - c.y1!) / worldPerMm() : 0;
+    if (length <= 0 || Math.abs(top.start - top.end) < 1) return Math.min(top.start, top.end);
+    const at = (mm: number) => top.start + (top.end - top.start) * Math.min(1, Math.max(0, mm / length));
+    const width = objectDimensionsMM(shape)?.width ?? 0;
+    return Math.min(at(rel.distanceFromWallStart), at(rel.distanceFromWallStart + width));
   }
   const at = objectPlacement(shape).center;
   const room = shapes.find((s) => {

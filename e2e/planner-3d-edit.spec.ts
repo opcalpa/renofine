@@ -35,7 +35,15 @@ const screenAt = (page: Page, p: [number, number, number]) => call<P2>(page, 'sc
 /** `anchor`: the grip's own point when it is drawn beside it (the lift arrow over the top): the pointer moves by as much. */
 async function pullGrip(page: Page, edge: string, to: [number, number, number], anchor?: [number, number, number]) {
   const grip = page.getByTestId(`3d-grip-${edge}`);
-  const from = (await grip.boundingBox())!;
+  // The view may still glide after a selection: press where the grip stands still.
+  let from = (await grip.boundingBox())!;
+  await expect.poll(async () => {
+    await page.waitForTimeout(150);
+    const now = await grip.boundingBox();
+    const still = !!now && !!from && Math.abs(now.x - from.x) < 0.5 && Math.abs(now.y - from.y) < 0.5;
+    if (now) from = now;
+    return still;
+  }).toBe(true);
   const canvas = (await page.locator('canvas').last().boundingBox())!;
   const target = (await screenAt(page, to))!;
   const fx = from.x + from.width / 2, fy = from.y + from.height / 2;
@@ -178,21 +186,19 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   await expect(page.getByTestId('3d-object-menu')).toBeHidden();
   await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual([wall1, wall2].sort());
   // Several selected: no grips and ONE lift arrow for them all (beslut 2 dec kväll); the help line says what works on all.
-  // The height grip of the one clicked last drags them all, and fastens at the ceiling (dom 15 dec § 1.1).
+  // The height grip of the one clicked last drags them all by as much (dom 15 dec § 1.1; the ceiling relation is
+  // in tests/unit/heightsTogether.test.ts: a pull upward leaves the screen at the top).
   await expect(page.getByTestId('3d-grip-top')).toHaveCount(1);
   await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(1);
   const both = [await sizeOf(page, wall1), await sizeOf(page, wall2)];
   const last = ((await call<string[]>(page, 'selectedIds')) ?? []).at(-1)!;
   const topAt = (await call<Grip[]>(page, 'gripsOf', last))!.find((g) => g.edge === 'top')!.at;
-  const toCeiling = await pullGrip(page, 'top', [topAt[0], topAt[1] + 500, topAt[2]], topAt);
-  expect(toCeiling).toContain('till taket');
+  await pullGrip(page, 'top', [topAt[0], topAt[1] - 200, topAt[2]], topAt);
   await expect.poll(async () => {
     const [a, b] = [(await sizeOf(page, wall1))!, (await sizeOf(page, wall2))!];
-    return a.bottom + a.height === b.bottom + b.height && a.height > both[0]!.height + 200;
+    const da = a.height - both[0]!.height, db = b.height - both[1]!.height;
+    return da === db && da <= -100;
   }).toBe(true);
-  const tops = [(await sizeOf(page, wall1))!, (await sizeOf(page, wall2))!].map((z) => z.bottom + z.height);
-  expect(tops[0]).toBe(tops[1]);
-  expect(tops[0]).toBeGreaterThan(both[0]!.bottom + both[0]!.height + 200);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await sizeOf(page, wall1))!).toEqual(both[0]);
   expect(await sizeOf(page, wall2)).toEqual(both[1]);

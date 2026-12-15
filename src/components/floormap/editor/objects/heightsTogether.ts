@@ -13,6 +13,8 @@ import i18n from '@/i18n/config';
 import type { FloorMapShape } from '../../types';
 import { gripLimits, objectSize, objectSizeUpdates } from './objectSize';
 import { ceilingOverMM, topCabinetOf } from './topCabinet';
+import { getObjectDef, liesOnFloor } from './objectModel';
+import { wearsKitchenFront } from '../../utils/siblings';
 
 /** How close to the ceiling the drag fastens there, mm. */
 export const CEILING_SNAP_MM = 40;
@@ -54,12 +56,24 @@ export function heightsTogether(
   const toCeiling = !free && anchorBottom + height >= anchorCeiling - CEILING_SNAP_MM;
   const delta = height - anchorStart;
 
+  // A wardrobe with its överskåp: the grip sets the wardrobe's own height and the överskåp fills to the ceiling, as
+  // before; it is never fastened "Till taket" and never drags others (review 15 dec).
+  if (anchor && topCabinetOf(anchor) === 'ceiling') {
+    const own = objectSizeUpdates(anchor, { height: Math.max(gripLimits(anchor).min, Math.round(heightMM)) }, shapes);
+    return { updates: own ? [{ id: anchorId, updates: own }] : [], heightMM, toCeiling: false, moved: 1, of: ids.length };
+  }
+  // What follows the drag: the same sort as the one dragged, or any kitchen front with a kitchen front. An outlet, a
+  // lamp or a rug in the same box selection keeps its height (review 15 dec).
+  const anchorDef = anchor ? getObjectDef(anchor)?.id : undefined;
+  const follows = (s: FloorMapShape) =>
+    s.id === anchorId || (!liesOnFloor(s) && (getObjectDef(s)?.id === anchorDef || (!!anchor && wearsKitchenFront(anchor) && wearsKitchenFront(s))));
+
   const updates: HeightsTogether['updates'] = [];
   let moved = 0;
   for (const id of ids) {
     const shape = shapes.find((s) => s.id === id);
     const size = shape ? objectSize(shape) : null;
-    if (!shape || !size || size.height == null || shape.locked || topCabinetOf(shape) === 'ceiling') continue;
+    if (!shape || !size || size.height == null || shape.locked || topCabinetOf(shape) === 'ceiling' || !follows(shape)) continue;
     const lim = gripLimits(shape);
     const room = ceilingOverMM(shape, shapes) - (size.bottom ?? 0);
     if (room < lim.min) continue;
@@ -69,13 +83,10 @@ export function heightsTogether(
     const metadata = { ...shape.metadata, ...sized.metadata };
     if (toCeiling) metadata.toCeiling = true;
     else delete metadata.toCeiling;
-    const changed = next !== size.height || !!metadata.toCeiling !== !!shape.metadata?.toCeiling;
-    if (!changed) {
-      if (next === start) moved++;
-      continue;
-    }
-    updates.push({ id, updates: { ...sized, metadata } });
+    // Counted as following whether or not this move changed it: it stands where the drag puts it (review 15 dec).
     moved++;
+    const changed = next !== size.height || !!metadata.toCeiling !== !!shape.metadata?.toCeiling;
+    if (changed) updates.push({ id, updates: { ...sized, metadata } });
   }
   return { updates, heightMM: height, toCeiling, moved, of: ids.length };
 }

@@ -117,3 +117,58 @@ test('a wall cabinet made taller offers the room\'s other wall cabinets, never i
   undo();
   assert.equal(heightOf('b'), 700);
 });
+
+// Code review 15 dec.
+
+test('an outlet in the same box selection keeps its height', () => {
+  const outlet = { ...cabinet('o', 2000, 80), metadata: { ...cabinet('o', 2000, 80).metadata, unifiedObjectId: 'double_outlet', elevationHeight: 80 } } as FloorMapShape;
+  fresh([wall, cabinet('a', 0), outlet]);
+  const r = drag(['a', 'o'], 'a', 1100);
+  assert.equal(heightOf('a'), 1100);
+  assert.equal(heightOf('o'), 80);
+  assert.equal(r.moved, 1);
+  assert.equal(r.of, 2);
+});
+
+test('the count stays right while the drag holds still at the ceiling', () => {
+  fresh([wall, cabinet('a', 0), cabinet('b', 700)]);
+  const ids = ['a', 'b'];
+  const first = starts(ids);
+  const r1 = heightsTogether(getShapes(), ids, 'a', first, 1100, false);
+  transaction('Ändra storlek', () => r1.updates.forEach((u) => execute('shape.update', u)));
+  const r2 = heightsTogether(getShapes(), ids, 'a', first, 1100, false);
+  assert.equal(r2.moved, 2, 'both still follow, though this move changed nothing');
+});
+
+test('under a sloping top, the ceiling is the one over the cabinet, not the wall\'s lowest point', () => {
+  const sloped = { ...wall, heightMM: 2700, wallTop: { startMM: 2700, endMM: 2200 } } as unknown as FloorMapShape;
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: U }, currentPlanId: 'p', shapes: [sloped] });
+  const a = cabinet('a', 0);
+  fresh([sloped, a]);
+  const r = drag(['a'], 'a', 2000);
+  // From 0 to 600 mm along a 4 000 mm wall falling 500: the top over its far edge is 2 625.
+  assert.equal(r.toCeiling, true);
+  assert.equal(heightOf('a'), 2625 - 1400);
+});
+
+test('a wardrobe with an överskåp keeps its own height on the grip', () => {
+  const ward = { ...cabinet('ward', 0, 2700), metadata: { ...cabinet('ward', 0, 2700).metadata, unifiedObjectId: 'furniture_wardrobe', topCabinet: 'ceiling', bodyMM: 2100, elevationHeight: 1100, elevationBottom: 1400 } } as FloorMapShape;
+  fresh([wall, ward]);
+  const r = heightsTogether(getShapes(), ['ward'], 'ward', starts(['ward']), 900, false);
+  assert.equal(r.updates.length, 1);
+  assert.equal(r.toCeiling, false);
+  assert.equal(r.updates[0].updates.metadata?.bodyMM, 900);
+});
+
+test('a base cabinet raised off the floor is still offered to base cabinets, not wall cabinets', async () => {
+  const { objectMeasureOffer } = await import('@/components/floormap/utils/siblings');
+  const room = { id: 'k', type: 'room', planId: 'p', name: 'Kök', coordinates: { points: [{ x: -100, y: -300 }, { x: 500, y: -300 }, { x: 500, y: 300 }, { x: -100, y: 300 }] } } as unknown as FloorMapShape;
+  const baseAt = (id: string, from: number) => {
+    const c = cabinet(id, from, 800);
+    return { ...c, metadata: { ...c.metadata, unifiedObjectId: 'base_cabinet', elevationBottom: 0 }, wallRelative: { ...c.wallRelative!, elevationBottom: 0 } } as FloorMapShape;
+  };
+  fresh([wall, room, cabinet('a', 0), baseAt('c', 1500), baseAt('d', 2200)]);
+  execute('shape.update', { id: 'c', updates: objectSizeUpdates(byId('c'), { bottom: 100 }, getShapes())! });
+  const offer = objectMeasureOffer({ shape: byId('c'), shapes: getShapes(), measure: 'bottom', hungBefore: false, kindName: 'Underskåp', t: (_k, f) => f });
+  assert.deepEqual(offer?.targets.map((x) => x.id), ['d']);
+});

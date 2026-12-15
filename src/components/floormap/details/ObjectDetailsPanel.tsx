@@ -494,6 +494,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         shape: fresh,
         shapes: shapesNow,
         measure,
+        hungBefore: (size.bottom ?? 0) > 0,
         kindName: def ? t(def.nameKey, def.name) : t('siblings.cabinets', 'skåp'),
         t: (key, fallback) => t(key, fallback),
       })

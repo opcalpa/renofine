@@ -389,15 +389,24 @@ export type OfferedMeasure = 'height' | 'depth' | 'bottom';
  * hangs, every one standing when it stands: a wall cabinet asks about wall cabinets, never about base cabinets. Width
  * is never offered: wider ones would run into each other.
  */
-export function objectMeasureOffer({ shape, shapes, measure, kindName, t }: Omit<LookOfferInput, 'valueName'> & { measure: OfferedMeasure }): SiblingOffer | null {
+export function objectMeasureOffer({ shape, shapes, measure, kindName, t, hungBefore }: Omit<LookOfferInput, 'valueName'> & {
+  measure: OfferedMeasure;
+  /** Whether it hung above the floor before this change: a base cabinet raised 100 mm is still a base cabinet. */
+  hungBefore?: boolean;
+}): SiblingOffer | null {
   const def = getObjectDef(shape);
   const room = roomOf(shape, shapes);
   const size = objectSize(shape);
   const value = size?.[measure];
   if (!def || !room || value == null) return null;
+  // A wardrobe's height field is its own body under the överskåp, not the whole: not offered (review 15 dec).
+  const whole = (s: FloorMapShape) => s.metadata?.topCabinet === 'ceiling';
+  if (measure === 'height' && whole(shape)) return null;
   const hangs = (s: FloorMapShape) => (objectSize(s)?.bottom ?? 0) > 0;
+  const hung = hungBefore ?? hangs(shape);
   const fronts = wearsKitchenFront(shape);
-  const alike = (s: FloorMapShape) => (fronts ? wearsKitchenFront(s) && hangs(s) === hangs(shape) : getObjectDef(s)?.id === def.id);
+  const alike = (s: FloorMapShape) =>
+    !(measure === 'height' && whole(s)) && (fronts ? wearsKitchenFront(s) && hangs(s) === hung : getObjectDef(s)?.id === def.id);
   const mm = (n: number) => `${Math.round(n).toLocaleString('sv-SE')} mm`;
   const targets = shapes
     .filter((s) => s.id !== shape.id && !s.locked && alike(s) && roomOf(s, shapes)?.id === room.id)

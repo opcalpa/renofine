@@ -49,7 +49,8 @@ interface ObjectMeshProps {
   object: SceneObject;
   isSelected?: boolean;
   /** `adding`: Shift was held, the click adds to (or takes from) the selection. */
-  onClick?: (adding: boolean) => void;
+  /** `at`: where on the thing it was clicked, scene mm (Gå walks onto a rug). */
+  onClick?: (adding: boolean, at?: { x: number; z: number }) => void;
   onDoubleClick?: () => void;
   /** The ceiling line a light hangs from, mm. */
   ceilingMM?: number;
@@ -412,7 +413,7 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
       // Shift or Cmd adds to the selection (dom 15 dec § 1.1: people Cmd-click, as in Finder).
-      if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey || e.nativeEvent.metaKey);
+      if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey || e.nativeEvent.metaKey, { x: e.point.x, z: e.point.z });
     },
     onContextMenu: (e: ThreeEvent<MouseEvent>) => {
       if (!onContextMenu) return;

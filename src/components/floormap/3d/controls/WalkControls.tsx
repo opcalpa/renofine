@@ -48,7 +48,7 @@ interface WalkControlsProps {
 }
 
 export function WalkControls({ start }: WalkControlsProps) {
-  const { camera, gl } = useThree();
+  const { camera, gl, scene } = useThree();
   const yaw = useRef(0);
   const pitch = useRef(0);
   const held = useRef(new Set<string>());
@@ -153,13 +153,48 @@ export function WalkControls({ start }: WalkControlsProps) {
   }, [camera, gl.domElement]);
 
   // The floor walks you: a tap or a click glides you there.
+  const walkedAt = useRef(0);
   useEffect(() => {
     registerWalkTo((x, z) => {
       glide.current = { from: camera.position.clone(), to: new THREE.Vector3(x, EYE_MM, z), t: 0 };
+      walkedAt.current = performance.now();
       markWalked();
     });
     return () => registerWalkTo(null);
   }, [camera]);
+
+  // Where no room is drawn (walls only, an open import) a click on the ground still walks: nothing in the scene under
+  // the pointer, the ground plane is where you go (review 15 dec; before, a double-click did this).
+  useEffect(() => {
+    const el = gl.domElement;
+    let down: { x: number; y: number } | null = null;
+    const ray = new THREE.Raycaster();
+    const onDown = (e: PointerEvent) => {
+      down = { x: e.clientX, y: e.clientY };
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || e.shiftKey) return;
+      const clickedAt = performance.now();
+      setTimeout(() => {
+        if (walkedAt.current >= clickedAt) return;
+        const rect = el.getBoundingClientRect();
+        ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+        const something = ray.intersectObjects(scene.children, true).some((h) => (h.object as THREE.Mesh).isMesh && h.object.visible);
+        if (something) return;
+        const hit = new THREE.Vector3();
+        if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) {
+          glide.current = { from: camera.position.clone(), to: new THREE.Vector3(hit.x, EYE_MM, hit.z), t: 0 };
+          markWalked();
+        }
+      });
+    };
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('click', onClick);
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('click', onClick);
+    };
+  }, [camera, gl.domElement, scene]);
 
   // Titta med musen: the pointer is locked to the scene and every move turns the head. The browser lets go on Esc.
   useEffect(() => {

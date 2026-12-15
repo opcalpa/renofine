@@ -341,7 +341,8 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
           look={look3d(phasing, phaseOf(obj.id))}
           ceilingHidden={mode !== 'walk' && !showCeiling}
           onPointerDown={(e) => startDrag(e, obj.id)}
-          onClick={(adding) => clickObject(obj.id, adding)}
+          // In Gå a rug is floor: a tap on it walks there (review 15 dec).
+          onClick={(adding, at) => (mode === 'walk' && obj.spec?.kind === 'rug' && !adding && at ? walkTo(at.x, at.z) : clickObject(obj.id, adding))}
           onDoubleClick={() => openObject(obj.id)}
           onContextMenu={readOnly ? undefined : (x, y) => menuOnObject(obj.id, x, y)}
         />
