@@ -42,6 +42,11 @@ useEffect(() => {
     ...storeReaders,
     /** Walls drawn as bodies: none in the möbelvy, where the walls kept are lines on the floor. */
     wallBodies: () => (isolated ? 0 : walls.length),
+    /** An opening as 3D cuts and draws it: its bottom and top, and the top of an överljus over it. */
+    openingOf: (id: string) => {
+      const o = resolvedOpenings.find((x) => x.id === id);
+      return o ? { bottom: Math.round(o.bottom), top: Math.round(o.top), transomTop: o.transom ? Math.round(o.transom.top) : null } : null;
+    },
     counts: () => ({ walls: walls.length, rooms: rooms.length, openings: resolvedOpenings.length, objects: objects.length, worktops: worktops.length }),
     worktops: () => worktops.map((w) => ({ ids: w.ids, length: Math.round(w.length), depth: Math.round(w.depth), thickness: w.thickness, bottom: w.bottom, color: w.color })),
     /** Fasning as 3D draws it: each wall's, opening's and object's look ('plain' | 'muted' | 'demolish'). */
