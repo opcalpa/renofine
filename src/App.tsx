@@ -7,7 +7,8 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { GuestProvider } from "@/contexts/GuestContext";
 import { MeasurementProvider } from "@/contexts/MeasurementContext";
 import "@/i18n/config";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 
 /**
  * Route-splitting (Carl 2026-09-03): landningssidan skickade 2 385 kB gzip i EN

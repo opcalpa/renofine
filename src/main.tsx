@@ -1,3 +1,4 @@
+import { reloadForNewVersion } from "@/lib/lazyWithRetry";
 import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
@@ -58,6 +59,12 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+
+// A module preload that fails after a deploy (vite:preloadError): load the new version instead of breaking the page.
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  reloadForNewVersion();
+});
 
 const root = createRoot(document.getElementById("root")!);
 

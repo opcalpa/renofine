@@ -29,12 +29,22 @@ export function lazyWithRetry<T extends ComponentType<unknown>>(
       } catch {
         // Permanent failure: clean up sticky state and force a fresh page load.
         try { onPermanentFail?.(); } catch { /* ignore cleanup errors */ }
-        if (typeof window !== "undefined" && !sessionStorage.getItem("rf_chunk_reload")) {
-          sessionStorage.setItem("rf_chunk_reload", "1");
-          window.location.reload();
-        }
+        reloadForNewVersion();
         throw firstErr;
       }
     }
   });
+}
+
+/**
+ * A file of the running version is gone or not out yet (a deploy happened while the page was open): load the page
+ * again so it fetches the new version. At most once a minute, so a real outage never loops (Carl 15 dec: "Something
+ * went wrong" on the drawing page right after a push).
+ */
+export function reloadForNewVersion(): void {
+  if (typeof window === "undefined") return;
+  const last = Number(sessionStorage.getItem("rf_chunk_reload") ?? 0);
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem("rf_chunk_reload", String(Date.now()));
+  window.location.reload();
 }
