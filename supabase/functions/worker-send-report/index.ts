@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
+import { memberShareOf } from "../_shared/auth.ts";
 import { parseReport, needsModelPass, type ParsedReport, type ReportPart } from "../_shared/fieldReport.ts";
 
 /**
@@ -456,6 +457,8 @@ serve(async (req) => {
       if (!userRes.ok) return jsonResponse({ error: "Not signed in" }, 401, req);
       const authUser = await userRes.json();
       if (!authUser?.id) return jsonResponse({ error: "Not signed in" }, 401, req);
+      // A guest through a plan link is an anonymous user: they may look at the drawing, never report.
+      if (authUser.is_anonymous === true) return jsonResponse({ error: "Sign in required" }, 401, req);
 
       const { data: profile, error: profileErr } = await sb
         .from("profiles")
@@ -480,17 +483,9 @@ serve(async (req) => {
       if (!project) return jsonResponse({ error: "Project not found" }, 404, req);
 
       const isOwner = project.owner_id === profile.id;
-      let allowed = isOwner;
-      if (!allowed) {
-        const { data: share } = await sb
-          .from("project_shares")
-          .select("project_id")
-          .eq("project_id", project.id)
-          .eq("shared_with_user_id", profile.id)
-          .maybeSingle();
-        allowed = !!share;
-      }
-      if (!allowed) return jsonResponse({ error: "No access to project" }, 403, req);
+      // A share from a plan link (plan_link_id set) is not membership: memberShareOf skips it.
+      const share = isOwner ? null : await memberShareOf(profile.id, project.id);
+      if (!isOwner && !share) return jsonResponse({ error: "No access to project" }, 403, req);
 
       author = {
         tokenId: null,
@@ -499,7 +494,8 @@ serve(async (req) => {
         authorProfileId: profile.id,
         displayName: profile.name || "Okänd",
         language: profile.language_preference ?? null,
-        canCreatePurchases: true,
+        canCreatePurchases:
+          isOwner || share?.role_type === "co_owner" || share?.can_create_purchase_requests === true,
         isProjectOwner: isOwner,
       };
     }

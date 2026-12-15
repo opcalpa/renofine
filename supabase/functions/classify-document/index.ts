@@ -263,11 +263,18 @@ example. A delivery note would instead be:
   "amount_count": "few"}, "invoice_amount": null, "suggested_action": "store_only"}`;
 }
 
-/** Fetch file from Supabase Storage (server-to-server, fast) */
-async function fetchFileFromStorage(filePath: string): Promise<{ base64: string; mimeType: string }> {
+/**
+ * Fetch a file from Supabase Storage (server-to-server, fast) AS THE CALLER, so storage's read policy decides:
+ * a guest through a plan link (files 'none') or anyone outside the project gets nothing. With the service
+ * key any signed-in token, an anonymous one included, could read any file by its path (granskning 15 dec).
+ */
+async function fetchFileFromStorage(filePath: string, authHeader: string): Promise<{ base64: string; mimeType: string }> {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  const supabase = createClient(supabaseUrl, serviceKey);
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+  const supabase = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false },
+  });
 
   const { data, error } = await supabase.storage
     .from('project-files')
@@ -575,7 +582,14 @@ serve(async (req) => {
       const { filePath, fileName } = body;
       console.log('Fast path: fetching file from storage:', filePath);
 
-      const { base64, mimeType } = await fetchFileFromStorage(filePath);
+      const authHeader = req.headers.get('Authorization') ?? '';
+      if (!authHeader) {
+        return new Response(JSON.stringify({ error: 'Sign in required' }), {
+          status: 401,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+      const { base64, mimeType } = await fetchFileFromStorage(filePath, authHeader);
       const isImage = mimeType.startsWith('image/');
       const isPdf = mimeType === 'application/pdf';
 
