@@ -39,6 +39,27 @@ Krav: skärmen visar aldrig projektets namn eller ägare för den utan åtkomst;
 projekt (ingen spam mot ägaren); RLS på den nya tabellen. Nytt flöde: ui-proffs + copywriter och skiss på
 canvasen "Renofine – förslag" före kod.
 ---
+id: wall-object-depth-only-in-details-2026-12-15
+status: todo
+priority: P2
+tags: [floorplanner, 3d, pelare-basal]
+created: 2026-12-15
+updated: 2026-12-15
+---
+## En väggsaks Djup går bara att ändra under Detaljer
+Carl 15 dec, skärmbild av köksfläkten i 3D: "varför kan jag inte ändra Djup?". 3D-etiketten visar
+"Köksfläkt 700 × 500 × 650 mm" som ren text (`FurnitureLabel3D.tsx` rad 71), och raden vid markeringen visar för en
+väggsak bara H och "från golv". Djup finns bara under Detaljer › Mått (provat 15 dec: där går det). Motbevisförsök:
+regeln "Ett mått som syns går att dra och skriva°" väntar på Carls ja, och `measuresOf` läses ännu inte av någon vy
+(steg 5 i en-sanning-per-sak), så det här är det kända gapet och inget nytt fel i Detaljer.
+
+- **Action:** måtten i 3D-etiketten och planens rad går att klicka och skriva, samma fält som i Detaljer.
+- **Goal:** ett mått man ser ändras där man ser det, utan att leta under Detaljer.
+- **Evidence:** sett en gång (Carl, köksfläkten på Gotlandsgatan).
+- **Measure:** Carl ändrar ett djup i 3D utan att fråga.
+- **Plan B:** går det inte att få plats i etiketten: en rad "Djup ändras under Detaljer" vid klick.
+
+---
 id: import-pipeline-stages-and-quantize-2026-12-12
 status: todo
 priority: P1
