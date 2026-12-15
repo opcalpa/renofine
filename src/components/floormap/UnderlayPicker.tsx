@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, FileText, ImageIcon, Loader2, Maximize2, Receipt, Ruler, Upload } from 'lucide-react';
+import { Camera, FileText, FolderOpen, ImageIcon, Loader2, Maximize2, Receipt, Ruler, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getFileUrl } from '@/lib/fileUrl';
 import {
@@ -27,7 +27,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { UNDERLAY_ACCEPT, isPdf, storedPdfPageCount } from './utils/uploadPlanImage';
 import { rasterizePdfPage } from '@/lib/pdfRaster';
-import { readDroppedItems } from '@/lib/dropTree';
+import { readDroppedItems, type DroppedFile } from '@/lib/dropTree';
+import { isZip } from '@/lib/unzip';
+import { pickedFiles } from './import/addedFiles';
 import { isDrawingFile } from './editor/state/drawingHandoff';
 import { isPlannerHome } from './editor/sync/plannerHomeEvents';
 import { ResumePhotos } from './photos/ResumePhotos';
@@ -60,7 +62,7 @@ interface Props {
    * Several files picked, or a folder dropped on the dialog: handed on together (the folder list sorts
    * them). Without it, only the first file is taken.
    */
-  onUploadMany?: (files: File[]) => void;
+  onUploadMany?: (files: DroppedFile[]) => void;
   /** Lägg in: the three things it takes, each with what it becomes, in place of a description (Carl 26 nov). */
   examples?: boolean;
   /** Lägg in: a tile was used to pick, so its kind is known and nothing is asked. */
@@ -165,6 +167,7 @@ export const UnderlayPicker = ({
 }: Props) => {
   const { t } = useTranslation();
   const localInputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<UnderlayCandidate[]>([]);
   const [loading, setLoading] = useState(false);
   /** A PDF awaiting its page choice; null while browsing. */
@@ -294,9 +297,8 @@ export const UnderlayPicker = ({
                 e.preventDefault();
                 setDragging(false);
                 // A folder dropped here is opened all the way down: every drawing in it, in one list.
-                const files = (await readDroppedItems(e.dataTransfer)).map((d) => d.file).filter(isDrawingFile);
-                if (files.length > 1) onUploadMany(files);
-                else if (files[0]) onUploadLocal(files[0]);
+                const files = (await readDroppedItems(e.dataTransfer)).filter((d) => isDrawingFile(d.file) || isZip(d.file));
+                if (files.length) onUploadMany(files);
               },
             }
           : {})}
@@ -378,6 +380,26 @@ export const UnderlayPicker = ({
                   ? t('addSheet.pick', 'Välj filer')
                   : t('floormap.underlayPicker.uploadLocal', 'Ladda upp från datorn')}
             </Button>
+            {examples && onUploadMany && (
+              <>
+                <Button variant="outline" onClick={() => folderInputRef.current?.click()} data-testid="underlay-picker-folder">
+                  <FolderOpen className="mr-2 h-4 w-4" />
+                  {t('addSheet.pickFolder', 'Välj en mapp')}
+                </Button>
+                <input
+                  ref={folderInputRef}
+                  type="file"
+                  className="hidden"
+                  data-testid="underlay-picker-folder-file"
+                  {...({ webkitdirectory: '' } as Record<string, string>)}
+                  onChange={(e) => {
+                    const files = pickedFiles(e.target.files);
+                    e.target.value = '';
+                    if (files.length) onUploadMany(files);
+                  }}
+                />
+              </>
+            )}
             {onUploadMany && (
               <span className={cn('text-xs text-muted-foreground', !examples && 'ml-3')}>
                 {examples
@@ -388,15 +410,15 @@ export const UnderlayPicker = ({
             <input
               ref={localInputRef}
               type="file"
-              accept={pdfOnly ? 'application/pdf' : examples ? `${UNDERLAY_ACCEPT},.heic,.heif` : UNDERLAY_ACCEPT}
+              accept={pdfOnly ? 'application/pdf' : examples ? `${UNDERLAY_ACCEPT},.heic,.heif,.zip` : UNDERLAY_ACCEPT}
               multiple={!!onUploadMany}
               className="hidden"
               data-testid="underlay-picker-file"
               onChange={(e) => {
-                const files = [...(e.target.files ?? [])];
+                const files = pickedFiles(e.target.files);
                 e.target.value = '';
-                if (files.length > 1 && onUploadMany) onUploadMany(files);
-                else if (files[0]) onUploadLocal(files[0]);
+                if (onUploadMany && (files.length > 1 || (files[0] && isZip(files[0].file)))) onUploadMany(files);
+                else if (files[0]) onUploadLocal(files[0].file);
               }}
             />
           </div>

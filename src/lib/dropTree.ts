@@ -52,9 +52,16 @@ async function readEntry(
   } else if (entry.isDirectory) {
     const dirEntry = entry as FileSystemDirectoryEntry;
     const reader = dirEntry.createReader();
-    const subEntries = await new Promise<FileSystemEntry[]>((resolve, reject) => {
-      reader.readEntries(resolve, reject);
-    });
+    // Chrome hands out at most 100 at a time and an empty list when it is done: asked once, the rest of a large
+    // folder was lost without a word.
+    const subEntries: FileSystemEntry[] = [];
+    for (;;) {
+      const some = await new Promise<FileSystemEntry[]>((resolve, reject) => {
+        reader.readEntries(resolve, reject);
+      });
+      if (!some.length) break;
+      subEntries.push(...some);
+    }
     for (const sub of subEntries) {
       await readEntry(sub, basePath + entry.name + '/', results);
     }

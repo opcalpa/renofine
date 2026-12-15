@@ -77,6 +77,8 @@ import { placeRoomOnPlan } from './placeRoomFromList';
 import { useEditorUiStore } from './state/uiStore';
 import { isDrawingFile, useDrawingHandoff } from './state/drawingHandoff';
 import { readDroppedItems } from '@/lib/dropTree';
+import { openAdded } from '../import/addedFiles';
+import { sayingSoWhenMany } from '../import/sayingSoWhenMany';
 import { useAutosave } from './sync/useAutosave';
 import { openGuestView } from './proposals/useGuestEdits';
 import { startObjectRoomMirror } from './sync/objectRoomMirror';
@@ -719,13 +721,14 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   // Files from the desktop: the same road as "Ladda upp en ritning", landing where let go.
   const dropFiles = async (e: React.DragEvent) => {
     const at = dropWorld(e) ?? undefined;
-    const dropped = await readDroppedItems(e.dataTransfer);
-    const drawings = dropped.map((d) => d.file).filter(isDrawingFile);
+    const { files: dropped, failed } = await openAdded(await readDroppedItems(e.dataTransfer));
+    const drawings = dropped.filter(isDrawingFile);
     const others = dropped.length - drawings.length;
+    if (failed) toast.info(t('addSheet.zipFailed', { count: failed, defaultValue_one: '1 fil i zip-mappen gick inte att öppna', defaultValue_other: '{{count}} filer i zip-mappen gick inte att öppna' }));
     // Lägg in (beslut 26 nov): photos of a room, receipts and camera photos are not drawings. Let go on a room,
     // a camera photo belongs to that room; only drawings keep the road below.
     const room = at ? roomAt(at) : null;
-    const { sorted } = await sortAdded(drawings, !!room);
+    const { sorted } = await sayingSoWhenMany(drawings.length, () => sortAdded(drawings, !!room));
     if (!onlyDrawings(sorted) && sorted.length) {
       if (room && sorted.every((f) => f.kind === 'photos')) useAddStore.getState().openPhotos(sorted.map((f) => f.file), room);
       else useAddStore.getState().open(sorted, { at, room: room ?? undefined });

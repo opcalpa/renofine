@@ -1,9 +1,12 @@
 /**
  * Lägg in (beslut-fable-2026-11-26-renaida-vagen-in.md § 1, 5): what was added, sorted into heaps without a
- * model. The sure needs no question: a PDF, a screenshot or a picture without camera data is a drawing; a file
- * named like a receipt is a receipt. Only a camera photo may be either a room or a photographed sketch, so it
- * is the one thing asked, once for all of them, unless where it was dropped already says (on a room).
+ * model. The sure needs no question: a PDF or a picture drawn in a few flat tones is a drawing; a file named like
+ * a receipt is a receipt. A photo may be either a room or a photographed sketch, so it is the one thing asked,
+ * once for all of them, unless something already says: it was dropped on a room, or several came together with a
+ * drawing (a home's folder). A photo saved from a web page or a chat has no camera data, so the pixels are asked
+ * too: 34 of a broker's photos were taken for 34 drawings (folder-picks-the-best-photos-2026-12-16).
  */
+import { toneOf } from './toneOf';
 
 export type AddedKind = 'drawing' | 'photos' | 'receipt' | 'unsure';
 
@@ -50,26 +53,45 @@ export async function isCameraPhoto(file: File): Promise<boolean> {
   }
 }
 
-/** The kind of one file, given whether it is a camera photo (read beforehand: it is async). */
-export function kindOf(file: { name: string; type?: string }, camera: boolean): AddedKind | null {
+/** The kind of one file, given whether it is a photo (read beforehand: it is async). */
+export function kindOf(file: { name: string; type?: string }, photo: boolean): AddedKind | null {
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
   const isImage = (file.type ?? '').startsWith('image/') || /\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name);
   if (!isPdf && !isImage) return null;
   if (RECEIPT_NAME.test(file.name)) return 'receipt';
-  if (isPdf || !camera) return 'drawing';
+  if (isPdf || !photo) return 'drawing';
   return 'unsure';
 }
 
 export async function sortAdded(files: File[], droppedOnRoom = false): Promise<{ sorted: AddedFile[]; other: number }> {
-  const sorted: AddedFile[] = [];
-  let other = 0;
-  for (const file of files) {
-    const kind = kindOf(file, await isCameraPhoto(file));
-    if (!kind) other++;
-    // On a room, a camera photo is a photo of that room: nothing to ask.
-    else sorted.push({ file, kind: kind === 'unsure' && droppedOnRoom ? 'photos' : kind });
-  }
-  return { sorted, other };
+  const kinds = new Array<AddedKind | null>(files.length).fill(null);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(4, files.length) }, async () => {
+      while (next < files.length) {
+        const i = next++;
+        kinds[i] = kindOf(files[i], await isPhoto(files[i]));
+      }
+    }),
+  );
+  const settled = settle(kinds, droppedOnRoom);
+  return { sorted: files.flatMap((file, i) => (settled[i] ? [{ file, kind: settled[i]! }] : [])), other: settled.filter((k) => !k).length };
+}
+
+/** Photos that came with a drawing, this many or more, are the home's: nobody photographs three sketches beside a plan. */
+const HOME_PHOTOS = 3;
+
+/** The question taken away where what the files came with has answered it. */
+export function settle(kinds: (AddedKind | null)[], droppedOnRoom = false): (AddedKind | null)[] {
+  const home = kinds.includes('drawing') && kinds.filter((k) => k === 'unsure').length >= HOME_PHOTOS;
+  return kinds.map((k) => (k === 'unsure' && (droppedOnRoom || home) ? 'photos' : k));
+}
+
+async function isPhoto(file: File): Promise<boolean> {
+  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return false;
+  if (await isCameraPhoto(file)) return true;
+  const tone = await toneOf(file);
+  return !!tone && !tone.plan;
 }
 
 /** Nothing but drawings: the road as before, straight to the drawing import. */

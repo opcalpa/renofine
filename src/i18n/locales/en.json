@@ -9767,7 +9767,7 @@
       "files": "Just save them to Files",
       "filesHint": "Sorted into the right folder — nothing is added to the project's data.",
       "planner": "Open in the drawing tool",
-      "plannerHint": "One file at a time: the drawing tool says whether it is a floor plan, a wall view or a picture, and you choose what is added."
+      "plannerHint": "The floor plan becomes walls and rooms, the photos floors, colours and furniture. You see what happens before anything is added."
     },
     "nothingFound": "I didn't find anything to add — the files are saved in Files.",
     "proposal": {
@@ -12449,13 +12449,34 @@
     "placeByRelation": "Add {{count}} where they belong",
     "placeByRelationHint": "The hood over the hob, the oven under it, wall cabinets over the row of base units. Can be undone.",
     "placeByRelationDone": "{{count}} things added where they belong",
-    "placeByRelationUndo": "Add where they belong"
+    "placeByRelationUndo": "Add where they belong",
+    "pick": {
+      "looking": "Looking through the photos, {{done}} of {{count}}",
+      "sorting": "Sorting them room by room",
+      "takeOut": "Leave this photo out",
+      "takeIn": "Read this photo too",
+      "ofRoom": "{{n}} of {{count}}",
+      "fewer": "Show chosen",
+      "all": "Show all",
+      "title": "We picked {{n}} of {{count}} photos",
+      "why": "The ones that show the most of each room. The rest are neither read nor saved.",
+      "whyNoRooms": "The photos could not be sorted by room just now, so these are the sharpest.",
+      "others": "Others",
+      "pictures": "Photos",
+      "othersHint": "Facade, stairwell, close-ups and the same view twice",
+      "noPhotosOf": "No photos of {{rooms}}",
+      "unopenable_one": "1 photo could not be opened",
+      "unopenable_other": "{{count}} photos could not be opened",
+      "read_one": "Read 1 photo (≈{{seconds}} s)",
+      "read_other": "Read {{count}} photos (≈{{seconds}} s)",
+      "waiting": "{{count}} photos are waiting"
+    }
   },
   "addSheet": {
     "title": "Add",
     "toolHint": "Drawings, photos of rooms, receipts. You see what happens before anything is added.",
     "pick": "Choose files",
-    "dropHint": "or drop files and folders here",
+    "dropHint": "or drop files, a folder or a zip here",
     "exDrawing": "A drawing",
     "exDrawingBecomes": "becomes walls and rooms",
     "exPhotos": "Photos of a room",
@@ -12501,11 +12522,18 @@
     "linkFailed": "The page could not be fetched right now. Try again, or drop a screenshot of the floor plan here.",
     "laterPhotos_one": "The drawing is in. 1 photo is waiting",
     "laterPhotos_other": "The drawing is in. {{count}} photos are waiting",
-    "laterPhotosBecome": "They become floors, paint and furniture, room by room. If you skip: paste the link again when you want them.",
     "laterPhotosSkip": "Skip",
     "laterPhotosRead": "Fill the rooms",
     "drawingHeld": "The plan already has its rooms, so the drawing is not added again",
-    "drawingAnyway": "Add it anyway"
+    "drawingAnyway": "Add it anyway",
+    "zipFailed_one": "1 file in the zip could not be opened",
+    "zipFailed_other": "{{count}} files in the zip could not be opened",
+    "nothingIn": "There are no drawings or pictures in there",
+    "looking": "Looking through {{count}} files …",
+    "pickFolder": "Choose a folder",
+    "photosBest": "The best of each room are picked out and become floors, colours and furniture",
+    "laterPhotosBest": "The best of each room are picked out and become floors, colours and furniture. You see which before they are read.",
+    "laterPhotosRooms": "They become floors, colours and furniture, room by room."
   },
   "objectSize": {
     "width": "W",

@@ -18,6 +18,7 @@ import type { FloorMapShape } from '../types';
 
 const unifiedIdOf = (s: FloorMapShape) => (s.metadata as { unifiedObjectId?: string } | undefined)?.unifiedObjectId;
 import { FLOOR_FINISH_CHOICES, WALL_PAINT_CHIPS, floorMaterialLabel } from '../utils/roomFinish';
+import { writesToProject } from '../editor/sync/projectWrites';
 import { useAutosave } from '../editor/sync/useAutosave';
 import { showFinding } from '../editor/review/reviewActions';
 import type { Finding } from '../editor/review/planReview';
@@ -32,11 +33,13 @@ import analytics, { AnalyticsEvents } from '@/lib/analytics';
 import { PhotoZoom } from './PhotoZoom';
 import { corrections, itemsSeenIn, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
+import { READ_ALL_UP_TO, pickPhotos, type PickResult } from './pick/pickPhotos';
+import { PickStep, PickingStep } from './pick/PickStep';
 import { keepRoomPhotos, keepsPhotos } from './keepRoomPhotos';
 import { furnishFromPhotos } from './furnishRoom';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 
-type Step = 'camera' | 'reading' | 'room' | 'rows' | 'q' | 'done';
+type Step = 'camera' | 'picking' | 'pick' | 'reading' | 'room' | 'rows' | 'q' | 'done';
 type Sheet = { type: 'change'; rowId: string } | { type: 'add' } | { type: 'other'; q: PhotoQuestion } | { type: 'room' } | null;
 
 const FLOOR_CHOICES = FLOOR_FINISH_CHOICES.filter((c): c is typeof c & { value: string } => !!c.value).map((c) => ({ value: c.value, key: c.labelKey, fallback: c.fallback }));
@@ -70,13 +73,24 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     takeBackPhotoPreview();
     const waiting = waitingPhotos();
     leave();
+    // Closed while the photos are being chosen: nothing is read yet, and the folder is one tap away.
+    if ((step === 'picking' || step === 'pick') && initialFiles?.length) {
+      const left = initialFiles;
+      toast.info(t('photos.pick.waiting', '{{count}} bilder väntar', { count: left.length }), {
+        duration: 10000,
+        action: { label: t('photos.resume', 'Fortsätt där du var'), onClick: () => useAddStore.getState().openPhotos(left, presetRoomProp) },
+      });
+      return;
+    }
     if (!waiting) return;
     toast.info(t('photos.waiting', { count: waiting.rooms, defaultValue_one: 'Fotona är lästa, 1 rum väntar', defaultValue_other: 'Fotona är lästa, {{count}} rum väntar' }), {
       duration: 10000,
       action: { label: t('photos.resume', 'Fortsätt där du var'), onClick: () => useAddStore.getState().openPhotos(waiting.files, waiting.room) },
     });
   };
-  const save = useAutosave({ enabled: true, onFailure: () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')) });
+  // The demo saves nothing: without this its guest was told the plan could not be saved (found 16 dec).
+  const autosave = useAutosave({ enabled: writesToProject(), onFailure: () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')) });
+  const save = () => (writesToProject() ? autosave() : Promise.resolve(true));
   const fileInput = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<Step>('camera');
   const [files, setFiles] = useState<File[]>([]);
@@ -185,6 +199,35 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     } else startRows(p, p.planRoom);
   };
 
+  // A folder of photos: the ones that show the most of each room are read, not two hundred (Carl 16 dec).
+  const [picked, setPicked] = useState<PickResult | null>(null);
+  const [chosen, setChosen] = useState<Set<number>>(new Set());
+  const [looked, setLooked] = useState({ done: 0, of: 0 });
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+  const pickThenRead = async (list: File[]) => {
+    const rooms = planRoomsForPhotos();
+    // Read already and left half-way (Fortsätt där du var): the choice is made.
+    const left = new Set(waitingPhotos()?.files);
+    if (list.length <= READ_ALL_UP_TO || !rooms.length || list.every((f) => left.has(f))) return read(list);
+    setPlanRooms(rooms);
+    setStep('picking');
+    const result = await pickPhotos(list, planRoomsForPrompt(rooms), (done, of) => setLooked({ done, of }), roomSoft ? undefined : presetRoomProp);
+    if (gone.current) return;
+    setPicked(result);
+    setChosen(new Set(result.chosen));
+    setStep('pick');
+  };
+  const zoomPicked = (indexes: number[], index: number) => {
+    const srcs = indexes.map((i) => picked!.photos[i].small!);
+    setZoom({ srcs, index });
+  };
+
   const read = async (list: File[] = files) => {
     if (!list.length) return;
     // Kept before anything is checked: photos handed over are never lost to a plan still loading.
@@ -243,7 +286,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     const tick = window.setInterval(() => {
       if (planRoomsForPhotos().length || ++tries >= 20) {
         window.clearInterval(tick);
-        void read(initialFiles);
+        void pickThenRead(initialFiles);
       }
     }, 500);
     return () => window.clearInterval(tick);
@@ -483,8 +526,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   if (!has('tiles')) missingSurfaces.push({ kind: 'tiles', label: t('photos.addTiles', 'Kakel eller mosaik på väggarna'), row: { ...blank, id: 'tiles', kind: 'tiles', bandMaterial: 'tile', bandFull: true } });
   if (!has('ceiling')) missingSurfaces.push({ kind: 'ceiling', label: t('photos.kind.ceiling', 'Tak'), row: { ...blank, id: 'ceiling', kind: 'ceiling' } });
   const dots: Step[] = ['camera', 'rows', 'q', 'done'];
-  const at = dots.indexOf(step === 'reading' || step === 'room' ? 'camera' : step);
-  const firstStep = step === 'camera' || step === 'reading' || step === 'done';
+  const choosing = step === 'picking' || step === 'pick';
+  const at = dots.indexOf(choosing || step === 'reading' || step === 'room' ? 'camera' : step);
+  const firstStep = choosing || step === 'camera' || step === 'reading' || step === 'done';
   const backLeaves = !sheet && step === 'camera' && !!(initialFiles?.length || presetRoomProp);
   const shownRoom = roomName ?? t('photos.thisRoom', 'Rummet');
   const changing = sheet?.type === 'change' ? rows.find((r) => r.id === sheet.rowId) : undefined;
@@ -543,7 +587,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
         <button type="button" onClick={back} aria-label={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : t('photos.back', 'Tillbaka')} title={backLeaves ? t('photos.backLeaves', 'Stäng, tolkningen finns kvar') : undefined} className={cn('flex h-10 w-10 items-center justify-center', firstStep && !sheet && !(step === 'camera' && (initialFiles?.length || presetRoomProp)) && 'invisible')} data-testid="room-photos-back">
           <ChevronLeft className="h-6 w-6" />
         </button>
-        <span className="flex-1 truncate text-center text-sm font-medium">{step === 'camera' || step === 'reading' ? t('photos.title', 'Foton fyller rummet') : shownRoom}</span>
+        <span className="flex-1 truncate text-center text-sm font-medium">{choosing || step === 'camera' || step === 'reading' ? t('photos.title', 'Foton fyller rummet') : shownRoom}</span>
         <div className="flex w-10 items-center justify-end gap-1" aria-hidden="true">
           {dots.map((d, i) => (
             <span key={d} className={cn('h-1.5 rounded-full', i === at ? 'w-4 bg-primary' : i < at ? 'w-1.5 bg-primary' : 'w-1.5 bg-muted')} />
@@ -598,7 +642,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                 e.target.value = '';
               }}
             />
-            <div className="sticky bottom-0 -mx-4 mt-auto bg-background px-4 pb-1 pt-4">
+            <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto bg-background px-4 pb-5 pt-4">
               <p className="mb-2 text-center text-xs text-muted-foreground">{t('photos.privacy', 'Fotona läses av en AI och sparas inte. Inget ritas förrän du bekräftat.')}</p>
               <Button className="h-12 w-full" disabled={!files.length} onClick={() => void read()} data-testid="room-photos-read">
                 {readFailed
@@ -607,6 +651,18 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
               </Button>
             </div>
           </>
+        )}
+
+        {step === 'picking' && <PickingStep {...looked} />}
+        {step === 'pick' && picked && (
+          <PickStep
+            result={picked}
+            roomNames={!roomSoft && presetRoomProp ? [presetRoomProp] : planRooms.map((r) => r.name!.trim())}
+            chosen={chosen}
+            onChosen={setChosen}
+            onZoom={zoomPicked}
+            onRead={() => void read([...chosen].sort((a, b) => a - b).map((i) => picked.photos[i].file))}
+          />
         )}
 
         {step === 'reading' && (
@@ -724,7 +780,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
                 {t('photos.addMissed', 'Lägg till något vi missade')}
               </button>
             </div>
-            <div className="sticky bottom-0 -mx-4 mt-auto bg-background px-4 pb-1 pt-4">
+            <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto bg-background px-4 pb-5 pt-4">
               <Button className="h-12 w-full" onClick={afterRows} data-testid="room-photos-keep">
                 {kept ? t('photos.keepN', 'Ta med {{count}}', { count: kept }) : t('photos.nothingNew', 'Inget nytt, gå vidare')}
               </Button>

@@ -15,6 +15,9 @@
  * through the handoff queue and take this same road, one at a time.
  */
 
+import type { DroppedFile } from '@/lib/dropTree';
+import { openAdded, pickedFiles } from '../import/addedFiles';
+import { sayingSoWhenMany } from '../import/sayingSoWhenMany';
 import { sortAdded, onlyDrawings } from '../import/sortAdded';
 import { useAddStore } from '../import/addStore';
 import { ListingLinkRow } from '../import/ListingLinkRow';
@@ -31,7 +34,7 @@ import { useFloorMapStore } from '../store';
 import { updatePlanInDB } from '../utils/plans';
 import type { FloorMapShape, ViewSettings } from '../types';
 import { useEditorUiStore } from './state/uiStore';
-import { useDrawingHandoff, type DrawingVia, type FolderStep, type HandedDrawing } from './state/drawingHandoff';
+import { isDrawingFile, useDrawingHandoff, type DrawingVia, type FolderStep, type HandedDrawing } from './state/drawingHandoff';
 import { FolderImportDialog, sheetWhat } from './FolderImportDialog';
 import type { FolderFile, FolderReading } from './folderSheets';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
@@ -232,9 +235,17 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     return name ? { room: name, roomSoft: true } : undefined;
   };
   // Lägg in: only drawings go the road they always went; photos, receipts or a camera photo open the sheet.
-  const routeAdded = async (files: File[], asDrawings: () => void) => {
-    const { sorted } = await sortAdded(files);
-    if (onlyDrawings(sorted)) return asDrawings();
+  const routeAdded = async (added: DroppedFile[]) => {
+    const { files: opened, failed } = await openAdded(added);
+    if (failed) toast.info(t('addSheet.zipFailed', { count: failed, defaultValue_one: '1 fil i zip-mappen gick inte att öppna', defaultValue_other: '{{count}} filer i zip-mappen gick inte att öppna' }));
+    const files = opened.filter(isDrawingFile);
+    if (!files.length) return void toast.info(t('addSheet.nothingIn', 'Det finns inga ritningar eller bilder där'));
+    const { sorted } = await sayingSoWhenMany(files.length, () => sortAdded(files));
+    if (onlyDrawings(sorted)) {
+      if (files.length === 1) return handleLocal(files[0]);
+      onOpenChange(false);
+      return useDrawingHandoff.getState().hand(files.map((file) => ({ kind: 'file' as const, file, via: 'button' as const })));
+    }
     onOpenChange(false);
     useAddStore.getState().open(sorted, markedRoom());
   };
@@ -280,13 +291,8 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
             }}
           />
         }
-        onUploadLocal={(file) => void routeAdded([file], () => void handleLocal(file))}
-        onUploadMany={(files) =>
-          void routeAdded(files, () => {
-            onOpenChange(false);
-            useDrawingHandoff.getState().hand(files.map((file) => ({ kind: 'file' as const, file, via: 'button' as const })));
-          })
-        }
+        onUploadLocal={(file) => void routeAdded(pickedFiles([file]))}
+        onUploadMany={(files) => void routeAdded(files)}
       />
       <FolderImportDialog files={idleForFolder(open, pendingPages, source, layer, staging) ? folderFiles : null} onStart={startFolder} onCancel={closeFolder} />
       <UnderlayPageDialog

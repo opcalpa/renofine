@@ -1,0 +1,180 @@
+{
+ "model": "claude-sonnet-5-5",
+ "usage": {
+  "input": 10486,
+  "output": 2371
+ },
+ "seconds": 22,
+ "picks": [
+  {
+   "n": 1,
+   "room": "Vardagsrum",
+   "shows": "part"
+  },
+  {
+   "n": 2,
+   "room": "Vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 3,
+   "room": "Vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 4,
+   "room": "Vardagsrum",
+   "shows": "part"
+  },
+  {
+   "n": 5,
+   "room": "Kök",
+   "shows": "detail"
+  },
+  {
+   "n": 6,
+   "room": "Kök",
+   "shows": "part"
+  },
+  {
+   "n": 7,
+   "room": "Kök",
+   "shows": "part"
+  },
+  {
+   "n": 8,
+   "room": "Kök",
+   "shows": "room"
+  },
+  {
+   "n": 9,
+   "room": "Vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 10,
+   "room": "Vardagsrum",
+   "shows": "part"
+  },
+  {
+   "n": 11,
+   "room": "Vardagsrum",
+   "shows": "part"
+  },
+  {
+   "n": 12,
+   "room": "Hall",
+   "shows": "part"
+  },
+  {
+   "n": 13,
+   "room": "Sovrum",
+   "shows": "room"
+  },
+  {
+   "n": 14,
+   "room": "Sovrum",
+   "shows": "part"
+  },
+  {
+   "n": 15,
+   "room": "Sovrum",
+   "shows": "part"
+  },
+  {
+   "n": 16,
+   "room": "Sovrum",
+   "shows": "detail"
+  },
+  {
+   "n": 17,
+   "room": "Sovrum",
+   "shows": "detail"
+  },
+  {
+   "n": 18,
+   "room": "Sovrum",
+   "shows": "room"
+  },
+  {
+   "n": 19,
+   "room": "Hall",
+   "shows": "room"
+  },
+  {
+   "n": 20,
+   "room": "Hall",
+   "shows": "part"
+  },
+  {
+   "n": 21,
+   "room": "Hall",
+   "shows": "detail"
+  },
+  {
+   "n": 22,
+   "room": "okänt",
+   "shows": "detail"
+  },
+  {
+   "n": 23,
+   "room": "Badrum",
+   "shows": "part"
+  },
+  {
+   "n": 24,
+   "room": "Badrum",
+   "shows": "part"
+  },
+  {
+   "n": 25,
+   "room": "Badrum",
+   "shows": "part"
+  },
+  {
+   "n": 26,
+   "room": "Hall",
+   "shows": "room"
+  },
+  {
+   "n": 27,
+   "room": "Hall",
+   "shows": "part"
+  },
+  {
+   "n": 28,
+   "room": "Kapprum",
+   "shows": "room"
+  },
+  {
+   "n": 29,
+   "room": "okänt",
+   "shows": "none"
+  },
+  {
+   "n": 30,
+   "room": "okänt",
+   "shows": "none"
+  },
+  {
+   "n": 1,
+   "room": "okänt",
+   "shows": "none"
+  },
+  {
+   "n": 2,
+   "room": "okänt",
+   "shows": "none"
+  },
+  {
+   "n": 3,
+   "room": "okänt",
+   "shows": "none"
+  },
+  {
+   "n": 4,
+   "room": "okänt",
+   "shows": "none"
+  }
+ ]
+}

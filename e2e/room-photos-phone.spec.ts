@@ -5,7 +5,7 @@
  * button, the way a first-time user goes. Throwaway project on the e2e Pro account, removed after.
  */
 import { readFileSync } from 'node:fs';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { login } from './helpers/auth';
 import { removeKeptRoomPhotos } from './helpers/roomPhotos';
 import { signIn } from '../evals/lib/rag-env.mjs';
@@ -27,6 +27,12 @@ const ANSWER = {
   connections: [{ toRoom: 'okänt', kind: 'glass_partition', where: 'till höger om dörren' }],
   questions: [],
 };
+
+/** "Hemmet som lista" is a row in the filter menu since 15 dec (it was the button Lager). */
+async function openHomeList(page: Page) {
+  await page.getByTestId('sheet-picker').click({ timeout: 45_000 });
+  await page.getByTestId('layers-toggle').click();
+}
 
 test.describe('phone', () => {
 test.use({ viewport: { width: 390, height: 844 } });
@@ -134,7 +140,7 @@ test('desktop: the room panel fills that room from photos without asking which, 
     );
     await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
     await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
-    await page.getByRole('button', { name: /^(Lager|Layers)$/ }).click({ timeout: 45_000 });
+    await openHomeList(page);
     await page.getByText('Sovrum', { exact: true }).last().click();
     await page.getByTestId('room-photos-desktop-open').click();
     await page.getByTestId('room-photos-input').setInputFiles(['public/landing/stage-plan.webp']);
@@ -191,7 +197,7 @@ test('desktop: after Fota nästa rum the photos decide the room, not the room th
     );
     await login(page, process.env.E2E_PRO_EMAIL!, process.env.E2E_PRO_PASSWORD!);
     await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
-    await page.getByRole('button', { name: /^(Lager|Layers)$/ }).click({ timeout: 45_000 });
+    await openHomeList(page);
     await page.getByText('Sovrum', { exact: true }).last().click();
     await page.getByTestId('room-photos-desktop-open').click();
     await page.getByTestId('room-photos-input').setInputFiles(['public/landing/stage-plan.webp']);
@@ -423,7 +429,7 @@ test('a room marked on the plan is where the photos go, said with Byt rum; photo
     await page.goto(`/projects/${p.id}?tab=spaceplanner&subtab=floorplan`);
     const addPhotosWith = async (room: string) => {
       const item = page.getByText(room, { exact: true }).first();
-      if (!(await item.isVisible())) await page.getByRole('button', { name: /^(Lager|Layers)$/ }).click({ timeout: 45_000 });
+      if (!(await item.isVisible())) await openHomeList(page);
       await item.click();
       await page.getByTestId('tool-import-drawing').click();
       const chooser = page.waitForEvent('filechooser');

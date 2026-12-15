@@ -9767,7 +9767,7 @@
       "files": "Bara spara i Filer",
       "filesHint": "Sorteras i rätt mapp — inget läggs till i projektets data.",
       "planner": "Öppna i ritverktyget",
-      "plannerHint": "En fil i taget: ritverktyget säger om det är en planritning, en väggvy eller en bild, och du väljer vad som läggs in."
+      "plannerHint": "Planritningen blir väggar och rum, fotona golv, färg och möbler. Du ser vad som händer innan något läggs in."
     },
     "nothingFound": "Jag hittade inget att lägga till — filerna är sparade i Filer.",
     "proposal": {
@@ -12449,13 +12449,34 @@
     "placeByRelation": "Lägg in {{count}} där de hör hemma",
     "placeByRelationHint": "Fläkten över hällen, ugnen under den, överskåpen över raden av underskåp. Går att ångra.",
     "placeByRelationDone": "{{count}} saker inlagda där de hör hemma",
-    "placeByRelationUndo": "Lägg in där de hör hemma"
+    "placeByRelationUndo": "Lägg in där de hör hemma",
+    "pick": {
+      "looking": "Tittar igenom bilderna, {{done}} av {{count}}",
+      "sorting": "Sorterar dem rum för rum",
+      "takeOut": "Läs inte den här bilden",
+      "takeIn": "Läs den här bilden också",
+      "ofRoom": "{{n}} av {{count}}",
+      "fewer": "Visa valda",
+      "all": "Visa alla",
+      "title": "Vi valde {{n}} av {{count}} bilder",
+      "why": "De som visar mest av varje rum. Resten läses inte och sparas inte.",
+      "whyNoRooms": "Bilderna gick inte att sortera rum för rum just nu, så det blev de skarpaste.",
+      "others": "Övriga",
+      "pictures": "Bilder",
+      "othersHint": "Fasad, trapphus, närbilder och samma vy två gånger",
+      "noPhotosOf": "Inga bilder av {{rooms}}",
+      "unopenable_one": "1 bild gick inte att öppna",
+      "unopenable_other": "{{count}} bilder gick inte att öppna",
+      "read_one": "Läs 1 bild (≈{{seconds}} s)",
+      "read_other": "Läs {{count}} bilder (≈{{seconds}} s)",
+      "waiting": "{{count}} bilder väntar"
+    }
   },
   "addSheet": {
     "title": "Lägg in",
     "toolHint": "Ritningar, foton av rum, kvitton. Du ser vad som händer innan något läggs in.",
     "pick": "Välj filer",
-    "dropHint": "eller släpp filer och mappar här",
+    "dropHint": "eller släpp filer, en mapp eller en zip här",
     "exDrawing": "En ritning",
     "exDrawingBecomes": "blir väggar och rum",
     "exPhotos": "Foton av ett rum",
@@ -12501,11 +12522,18 @@
     "linkFailed": "Det gick inte att hämta sidan just nu. Försök igen, eller släpp en skärmbild av planritningen här.",
     "laterPhotos_one": "Ritningen är inne. 1 foto väntar",
     "laterPhotos_other": "Ritningen är inne. {{count}} foton väntar",
-    "laterPhotosBecome": "De blir golv, färg och möbler, rum för rum. Hoppar du över: klistra in länken igen när du vill ha dem.",
     "laterPhotosSkip": "Hoppa över",
     "laterPhotosRead": "Fyll rummen",
     "drawingHeld": "Planen har redan sina rum, så ritningen läggs inte in igen",
-    "drawingAnyway": "Lägg in den ändå"
+    "drawingAnyway": "Lägg in den ändå",
+    "zipFailed_one": "1 fil i zip-mappen gick inte att öppna",
+    "zipFailed_other": "{{count}} filer i zip-mappen gick inte att öppna",
+    "nothingIn": "Det finns inga ritningar eller bilder där",
+    "looking": "Tittar igenom {{count}} filer …",
+    "pickFolder": "Välj en mapp",
+    "photosBest": "De bästa av varje rum väljs ut och blir golv, färg och möbler",
+    "laterPhotosBest": "De bästa av varje rum väljs ut och blir golv, färg och möbler. Du ser vilka innan de läses.",
+    "laterPhotosRooms": "De blir golv, färg och möbler, rum för rum."
   },
   "objectSize": {
     "width": "B",

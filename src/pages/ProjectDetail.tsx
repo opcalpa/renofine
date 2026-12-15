@@ -81,7 +81,9 @@ import { requestImport } from "@/components/floormap/editor/viewJump";
 import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
 import type { OpenDrawing } from "@/components/project/overview/HomeBand";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { isDrawingFile, useDrawingHandoff } from "@/components/floormap/editor/state/drawingHandoff";
+import { isDrawingFile } from "@/components/floormap/editor/state/drawingHandoff";
+import { openInPlanner } from "@/components/floormap/import/openInPlanner";
+import { isZip } from "@/lib/unzip";
 import { useEnabledModules } from "@/hooks/useEnabledModules";
 import { useMarket } from "@/hooks/useMarket";
 import { FloorMapShape } from "@/components/floormap/types";
@@ -150,8 +152,6 @@ interface Project {
   cover_image_zoom?: number | null;
 }
 
-/** More drawings than this at once is a project folder, not a few sheets to open in the planner. */
-const MAX_PLANNER_DROP = 5;
 
 const NoAccessPlaceholder = () => {
   const { t } = useTranslation();
@@ -1503,7 +1503,7 @@ const ProjectDetail = () => {
       choice,
     });
     if (choice === 'planner') {
-      useDrawingHandoff.getState().hand(droppedFiles.map((d) => ({ kind: 'file' as const, file: d.file, via: 'folder_drop' as const })));
+      void openInPlanner(droppedFiles);
       setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });
       setActiveTab('spaceplanner');
       setActiveSubTab('floorplan');
@@ -2617,8 +2617,7 @@ const ProjectDetail = () => {
         fileCount={droppedFiles.length}
         onChoose={handleDropChoice}
         offerPlanner={
-          droppedFiles.length > 0 && droppedFiles.length <= MAX_PLANNER_DROP &&
-          droppedFiles.every((d) => isDrawingFile(d.file)) && !isPhone
+          droppedFiles.length > 0 && droppedFiles.every((d) => isDrawingFile(d.file) || isZip(d.file)) && !isPhone
         }
       />
       {project?.id && batchFiles.length > 0 && (

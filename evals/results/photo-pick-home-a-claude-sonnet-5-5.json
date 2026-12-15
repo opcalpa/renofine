@@ -1,0 +1,150 @@
+{
+ "model": "claude-sonnet-5-5",
+ "usage": {
+  "input": 8763,
+  "output": 1518
+ },
+ "seconds": 11,
+ "picks": [
+  {
+   "n": 1,
+   "room": "Rum 2",
+   "shows": "room"
+  },
+  {
+   "n": 2,
+   "room": "Rum 2",
+   "shows": "part"
+  },
+  {
+   "n": 3,
+   "room": "Rum 2",
+   "shows": "room"
+  },
+  {
+   "n": 4,
+   "room": "Rum 2",
+   "shows": "room"
+  },
+  {
+   "n": 5,
+   "room": "Rum 2",
+   "shows": "detail"
+  },
+  {
+   "n": 6,
+   "room": "Rum 5",
+   "shows": "room"
+  },
+  {
+   "n": 7,
+   "room": "Korridor",
+   "shows": "room"
+  },
+  {
+   "n": 8,
+   "room": "okänt",
+   "shows": "room"
+  },
+  {
+   "n": 9,
+   "room": "Rum 4",
+   "shows": "room"
+  },
+  {
+   "n": 10,
+   "room": "Rum 4",
+   "shows": "room"
+  },
+  {
+   "n": 11,
+   "room": "Rum 4",
+   "shows": "part"
+  },
+  {
+   "n": 12,
+   "room": "Korridor",
+   "shows": "room"
+  },
+  {
+   "n": 13,
+   "room": "okänt",
+   "shows": "room"
+  },
+  {
+   "n": 14,
+   "room": "Korridor",
+   "shows": "part"
+  },
+  {
+   "n": 15,
+   "room": "HALL 1",
+   "shows": "room"
+  },
+  {
+   "n": 16,
+   "room": "WC",
+   "shows": "room"
+  },
+  {
+   "n": 17,
+   "room": "WC",
+   "shows": "part"
+  },
+  {
+   "n": 18,
+   "room": "HALL 1",
+   "shows": "room"
+  },
+  {
+   "n": 19,
+   "room": "HALL 1",
+   "shows": "part"
+  },
+  {
+   "n": 20,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 21,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 22,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 23,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 24,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 25,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 26,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  },
+  {
+   "n": 27,
+   "room": "Kök/vardagsrum",
+   "shows": "part"
+  },
+  {
+   "n": 28,
+   "room": "Kök/vardagsrum",
+   "shows": "room"
+  }
+ ]
+}

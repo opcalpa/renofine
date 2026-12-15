@@ -16,6 +16,8 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useDrawingHandoff } from '../editor/state/drawingHandoff';
 import { PhotoZoom } from '../photos/PhotoZoom';
 import { sortAdded, type AddedFile, type AddedKind } from './sortAdded';
+import { READ_ALL_UP_TO } from '../photos/pick/pickPhotos';
+import { openAdded, pickedFiles } from './addedFiles';
 
 const HEAPS: Exclude<AddedKind, 'unsure'>[] = ['drawing', 'photos', 'receipt'];
 
@@ -83,7 +85,10 @@ export function AddSheet() {
   const becomes = (k: AddedKind) =>
     ({
       drawing: t('addSheet.drawingsBecome', 'Blir väggar och rum, en i taget'),
-      photos: t('addSheet.photosBecome', 'Blir golv, färg och möbler, rum för rum'),
+      photos:
+        as(k).length > READ_ALL_UP_TO
+          ? t('addSheet.photosBest', 'De bästa av varje rum väljs ut och blir golv, färg och möbler')
+          : t('addSheet.photosBecome', 'Blir golv, färg och möbler, rum för rum'),
       receipt: t('addSheet.receiptsBecome', 'Renaida läser dem in i budgeten'),
       unsure: '',
     })[k];
@@ -98,7 +103,7 @@ export function AddSheet() {
         </DialogHeader>
 
         {unsure.length > 0 && (
-          <div className="flex flex-col gap-3 rounded-xl border bg-card p-4" data-testid="add-sheet-unsure">
+          <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-card p-4" data-testid="add-sheet-unsure">
             <div className="flex gap-2">
               {unsure.slice(0, 4).map((f, i) => (
                 <Thumb key={i} file={f.file} size={64} zoomable />
@@ -116,7 +121,7 @@ export function AddSheet() {
           </div>
         )}
 
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="mt-4 divide-y rounded-xl border bg-card">
           {HEAPS.filter((k) => as(k).length).map((k) => (
             <div key={k} data-testid={`add-sheet-heap-${k}`}>
               <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setOpenHeap(openHeap === k ? null : k)}>
@@ -166,7 +171,7 @@ export function AddSheet() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-3">
           <Button variant="ghost" className="text-primary" onClick={() => more.current?.click()}>
             <Plus className="mr-1 h-4 w-4" />
             {t('addSheet.more', 'Fler filer')}
@@ -175,12 +180,12 @@ export function AddSheet() {
             ref={more}
             type="file"
             multiple
-            accept="image/*,application/pdf,.heic,.heif"
+            accept="image/*,application/pdf,.heic,.heif,.zip"
             className="hidden"
             onChange={async (e) => {
-              const picked = [...(e.target.files ?? [])];
+              const picked = pickedFiles(e.target.files);
               e.target.value = '';
-              const { sorted: added } = await sortAdded(picked);
+              const { sorted: added } = await sortAdded((await openAdded(picked)).files);
               setSorted([...(useAddStore.getState().sorted ?? []), ...added]);
             }}
           />
@@ -236,7 +241,11 @@ function LaterPhotos() {
           <span className="text-[15px] font-medium">
             {t('addSheet.laterPhotos', { count: later.length, defaultValue_one: 'Ritningen är inne. 1 foto väntar', defaultValue_other: 'Ritningen är inne. {{count}} foton väntar' })}
           </span>
-          <span className="text-sm text-muted-foreground">{t('addSheet.laterPhotosBecome', 'De blir golv, färg och möbler, rum för rum. Hoppar du över: klistra in länken igen när du vill ha dem.')}</span>
+          <span className="text-sm text-muted-foreground">
+            {later.length > READ_ALL_UP_TO
+              ? t('addSheet.laterPhotosBest', 'De bästa av varje rum väljs ut och blir golv, färg och möbler. Du ser vilka innan de läses.')
+              : t('addSheet.laterPhotosRooms', 'De blir golv, färg och möbler, rum för rum.')}
+          </span>
         </span>
       </div>
       <div className="flex justify-end gap-2">

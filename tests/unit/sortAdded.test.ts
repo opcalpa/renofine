@@ -29,7 +29,7 @@ test('a JPEG whose EXIF names a camera is a camera photo, in either byte order',
   assert.equal(jpegHasCameraMake(new Uint8Array([0x89, 0x50, 0x4e, 0x47])), false);
 });
 
-test('the sure needs no question; only a camera photo is unsure', () => {
+test('the sure needs no question; only a photo is unsure', () => {
   assert.equal(kindOf({ name: 'Layout rev A.pdf', type: 'application/pdf' }, false), 'drawing');
   assert.equal(kindOf({ name: 'Skärmavbild 2026-11-26.png', type: 'image/png' }, false), 'drawing');
   assert.equal(kindOf({ name: 'Kvitto Bauhaus.pdf', type: 'application/pdf' }, false), 'receipt');

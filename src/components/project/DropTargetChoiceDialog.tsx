@@ -66,7 +66,7 @@ export function DropTargetChoiceDialog({ open, onOpenChange, fileCount, onChoose
               <span className="flex min-w-0 flex-col gap-0.5 whitespace-normal">
                 <span className="font-medium">{t('folderDrop.target.planner', 'Öppna i ritverktyget')}</span>
                 <span className="text-xs font-normal text-muted-foreground">
-                  {t('folderDrop.target.plannerHint', 'En fil i taget: ritverktyget säger om det är en planritning, en väggvy eller en bild, och du väljer vad som läggs in.')}
+                  {t('folderDrop.target.plannerHint', 'Planritningen blir väggar och rum, fotona golv, färg och möbler. Du ser vad som händer innan något läggs in.')}
                 </span>
               </span>
             </Button>
