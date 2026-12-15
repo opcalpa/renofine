@@ -14,6 +14,7 @@ import { execute } from '../editor/core/commands';
 import { transaction } from '../editor/core/executor';
 import { faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish, WALL_SIDE_KEYS, type WallSideKey } from '../editor/geometry/wallSides';
 import { getObjectDef, objectGrammarContext, objectPlacement } from '../editor/objects/objectModel';
+import { objectSize, objectSizeUpdates } from '../editor/objects/objectSize';
 import { hasDoors, plinthHeight } from '../objectLibrary/grammar/rules';
 import { hasPlinthChoice, plinthRowPatches } from '../elevation/plinthRow';
 import { useFloorMapStore } from '../store';
@@ -373,6 +374,58 @@ export function objectPlinthOffer({ shape, shapes, kindName, valueName, t }: Loo
     anchor: 'plinth',
     questionKey: 'siblings.objectPlinth',
     questionFallback: 'Samma sockel under {{count}} till {{kind}} i {{room}}?',
+    values: { count: targets.length, kind: kindName.toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
+    targets,
+  };
+}
+
+// ── A measure on the room's others (dom 15 dec § 1.2) ─────────────────────────────────────────────────
+
+export type OfferedMeasure = 'height' | 'depth' | 'bottom';
+
+/**
+ * After a cabinet's height, depth or height above the floor changed: the room's others of the same sort with another
+ * value. The same sort is the same library card, or for the kitchen's fronts every one hung on the wall when this one
+ * hangs, every one standing when it stands: a wall cabinet asks about wall cabinets, never about base cabinets. Width
+ * is never offered: wider ones would run into each other.
+ */
+export function objectMeasureOffer({ shape, shapes, measure, kindName, t }: Omit<LookOfferInput, 'valueName'> & { measure: OfferedMeasure }): SiblingOffer | null {
+  const def = getObjectDef(shape);
+  const room = roomOf(shape, shapes);
+  const size = objectSize(shape);
+  const value = size?.[measure];
+  if (!def || !room || value == null) return null;
+  const hangs = (s: FloorMapShape) => (objectSize(s)?.bottom ?? 0) > 0;
+  const fronts = wearsKitchenFront(shape);
+  const alike = (s: FloorMapShape) => (fronts ? wearsKitchenFront(s) && hangs(s) === hangs(shape) : getObjectDef(s)?.id === def.id);
+  const mm = (n: number) => `${Math.round(n).toLocaleString('sv-SE')} mm`;
+  const targets = shapes
+    .filter((s) => s.id !== shape.id && !s.locked && alike(s) && roomOf(s, shapes)?.id === room.id)
+    .filter((s) => {
+      const v = objectSize(s)?.[measure];
+      return v != null && Math.round(v) !== Math.round(value);
+    })
+    .map((s) => ({
+      id: s.id,
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
+      current: mm(objectSize(s)![measure]!),
+      apply: () => {
+        const store = useFloorMapStore.getState();
+        const fresh = store.shapes.find((x) => x.id === s.id);
+        const updates = fresh ? objectSizeUpdates(fresh, { [measure]: value }, store.shapes) : null;
+        if (updates) execute('shape.update', { id: s.id, updates });
+      },
+    }));
+  if (targets.length === 0) return null;
+  const question = {
+    height: ['siblings.objectHeight', 'Samma höjd på {{count}} till {{kind}} i {{room}}?'],
+    depth: ['siblings.objectDepth', 'Samma djup på {{count}} till {{kind}} i {{room}}?'],
+    bottom: ['siblings.objectBottom', 'Samma höjd över golvet på {{count}} till {{kind}} i {{room}}?'],
+  }[measure];
+  return {
+    anchor: 'size',
+    questionKey: question[0],
+    questionFallback: question[1],
     values: { count: targets.length, kind: kindName.toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
     targets,
   };

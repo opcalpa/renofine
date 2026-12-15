@@ -178,8 +178,24 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   await expect(page.getByTestId('3d-object-menu')).toBeHidden();
   await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual([wall1, wall2].sort());
   // Several selected: no grips and ONE lift arrow for them all (beslut 2 dec kväll); the help line says what works on all.
-  await expect(page.getByTestId('3d-grip-top')).toHaveCount(0);
+  // The height grip of the one clicked last drags them all, and fastens at the ceiling (dom 15 dec § 1.1).
+  await expect(page.getByTestId('3d-grip-top')).toHaveCount(1);
   await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(1);
+  const both = [await sizeOf(page, wall1), await sizeOf(page, wall2)];
+  const last = ((await call<string[]>(page, 'selectedIds')) ?? []).at(-1)!;
+  const topAt = (await call<Grip[]>(page, 'gripsOf', last))!.find((g) => g.edge === 'top')!.at;
+  const toCeiling = await pullGrip(page, 'top', [topAt[0], topAt[1] + 500, topAt[2]], topAt);
+  expect(toCeiling).toContain('till taket');
+  await expect.poll(async () => {
+    const [a, b] = [(await sizeOf(page, wall1))!, (await sizeOf(page, wall2))!];
+    return a.bottom + a.height === b.bottom + b.height && a.height > both[0]!.height + 200;
+  }).toBe(true);
+  const tops = [(await sizeOf(page, wall1))!, (await sizeOf(page, wall2))!].map((z) => z.bottom + z.height);
+  expect(tops[0]).toBe(tops[1]);
+  expect(tops[0]).toBeGreaterThan(both[0]!.bottom + both[0]!.height + 200);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await sizeOf(page, wall1))!).toEqual(both[0]);
+  expect(await sizeOf(page, wall2)).toEqual(both[1]);
   await page.getByTestId('3d-help-open').click();
   await expect(page.getByTestId('3d-help')).toContainText('2 markerade');
   await page.getByTestId('3d-help-open').click();

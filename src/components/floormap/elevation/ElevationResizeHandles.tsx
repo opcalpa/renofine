@@ -15,8 +15,11 @@ import { execute } from '../editor/core/commands';
 import { beginGesture, endGesture } from '../editor/core/executor';
 import { gripLimits, objectSize, objectSizeUpdates } from '../editor/objects/objectSize';
 import { snapWallEdge, wallGapAround } from '../editor/objects/objectSnap';
+import { heightsNote, heightsTogether } from '../editor/objects/heightsTogether';
 
 const SNAP_PX = 8;
+/** The readout's pill fits its text ("1 100 mm · till taket"). */
+const labelW = (text: string) => Math.max(68, text.length * 6 + 16);
 const GRIP = '#22c55e';
 
 type Edge = 'left' | 'right' | 'top';
@@ -30,11 +33,13 @@ interface Props {
   /** +1 when screen-right runs toward the object's wall's end, −1 when the view runs that wall backwards. */
   direction: 1 | -1;
   wallHeightMM: number;
+  /** One of several selected: only the top, and it drags them all (dom 15 dec § 1.1). */
+  heightOnly?: boolean;
 }
 
-export function ElevationResizeHandles({ shape, box, scale, direction, wallHeightMM }: Props) {
+export function ElevationResizeHandles({ shape, box, scale, direction, wallHeightMM, heightOnly = false }: Props) {
   const [label, setLabel] = useState<{ text: string; x: number; y: number } | null>(null);
-  const drag = useRef<{ edge: Edge; start: NonNullable<FloorMapShape['wallRelative']>; height: number } | null>(null);
+  const drag = useRef<{ edge: Edge; start: NonNullable<FloorMapShape['wallRelative']>; height: number; ids: string[]; heights: Map<string, number> } | null>(null);
 
   const begin = (edge: Edge, e: Konva.KonvaEventObject<MouseEvent>) => {
     e.cancelBubble = true;
@@ -46,7 +51,14 @@ export function ElevationResizeHandles({ shape, box, scale, direction, wallHeigh
     const layer = e.target.getLayer();
     const stage = e.target.getStage();
     if (!rel || !size || !layer || !stage) return;
-    drag.current = { edge, start: { ...rel }, height: size.height ?? rel.height };
+    const all = useFloorMapStore.getState();
+    const ids = edge === 'top' && all.selectedShapeIds.length > 1 && all.selectedShapeIds.includes(shape.id) ? [...all.selectedShapeIds] : [shape.id];
+    const heights = new Map(ids.flatMap((id) => {
+      const s = all.shapes.find((x) => x.id === id);
+      const z = s ? objectSize(s) : null;
+      return z?.height != null ? [[id, z.height] as [string, number]] : [];
+    }));
+    drag.current = { edge, start: { ...rel }, height: size.height ?? rel.height, ids, heights };
     beginGesture('Ändra storlek');
 
     const onMove = (ev: MouseEvent) => {
@@ -65,10 +77,10 @@ export function ElevationResizeHandles({ shape, box, scale, direction, wallHeigh
       if (d.edge === 'top') {
         const bottomPx = box.y + box.height;
         const bottomMM = d.start.elevationBottom ?? 0;
-        const height = Math.min(wallHeightMM - bottomMM, step((bottomPx - p.y) / scale));
-        const updates = objectSizeUpdates(current, { height }, shapes);
-        if (updates) execute('shape.update', { id: shape.id, updates });
-        setLabel({ text: `${Math.round(height).toLocaleString('sv-SE')} mm`, x: box.x + box.width / 2, y: bottomPx - height * scale - 24 });
+        const r = heightsTogether(shapes, d.ids, shape.id, d.heights, Math.min(wallHeightMM - bottomMM, step((bottomPx - p.y) / scale)), free);
+        for (const u of r.updates) execute('shape.update', u);
+        const note = heightsNote(r);
+        setLabel({ text: `${Math.round(r.heightMM).toLocaleString('sv-SE')} mm${note ? ` · ${note}` : ''}`, x: box.x + box.width / 2, y: bottomPx - r.heightMM * scale - 24 });
         return;
       }
 
@@ -114,7 +126,7 @@ export function ElevationResizeHandles({ shape, box, scale, direction, wallHeigh
 
   return (
     <Group>
-      {grips.map((g) => (
+      {grips.filter((g) => !heightOnly || g.edge === 'top').map((g) => (
         <Rect
           key={g.edge}
           name={`elev-resize-${g.edge}`}
@@ -134,8 +146,8 @@ export function ElevationResizeHandles({ shape, box, scale, direction, wallHeigh
       ))}
       {label && (
         <Group x={label.x} y={label.y} listening={false}>
-          <Rect x={-34} y={0} width={68} height={18} cornerRadius={9} fill="#2563eb" />
-          <Text x={-34} y={4} width={68} align="center" text={label.text} fontSize={11} fill="#ffffff" />
+          <Rect x={-labelW(label.text) / 2} y={0} width={labelW(label.text)} height={18} cornerRadius={9} fill="#2563eb" />
+          <Text x={-labelW(label.text) / 2} y={4} width={labelW(label.text)} align="center" text={label.text} fontSize={11} fill="#ffffff" />
         </Group>
       )}
     </Group>

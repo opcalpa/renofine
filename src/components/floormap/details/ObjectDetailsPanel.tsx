@@ -51,7 +51,7 @@ import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
 import { isShapeInstalled } from '../utils/installStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { SiblingOfferBar } from './SiblingOfferBar';
-import { objectHandleOffer, objectPaintOffer, objectPlinthOffer, type SiblingOffer } from '../utils/siblings';
+import { objectHandleOffer, objectMeasureOffer, objectPaintOffer, objectPlinthOffer, type SiblingOffer } from '../utils/siblings';
 import { applyObjectMaterial, applyObjectPaint, objectPaint } from '../utils/objectLook';
 import { paletteChip } from '../utils/paintPalettes';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
@@ -482,7 +482,22 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const overlaps = shape.wallRelative ? wallOverlaps(shape.id, shape.wallRelative, allShapes) : [];
   const commitSize = (next: Partial<ObjectSize>) => {
     const updates = objectSizeUpdates(shape, next, useFloorMapStore.getState().shapes);
-    if (updates) execute('shape.update', { id: shape.id, updates });
+    if (!updates) return;
+    execute('shape.update', { id: shape.id, updates });
+    // A height, depth or height above the floor: the room's others of the same sort are offered it (dom 15 dec § 1.2).
+    const measure = next.height != null ? 'height' : next.depth != null ? 'depth' : next.bottom != null ? 'bottom' : null;
+    const shapesNow = useFloorMapStore.getState().shapes;
+    const fresh = shapesNow.find((x) => x.id === shape.id);
+    if (!measure || !fresh) return;
+    setOffer(
+      objectMeasureOffer({
+        shape: fresh,
+        shapes: shapesNow,
+        measure,
+        kindName: def ? t(def.nameKey, def.name) : t('siblings.cabinets', 'skåp'),
+        t: (key, fallback) => t(key, fallback),
+      })
+    );
   };
 
   const color = objectColor(shape);
@@ -666,6 +681,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
                 .join(' · ')}
             </p>
           )}
+          {offer?.anchor === 'size' && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           {isModule && !disabled && (
             <div className="mt-3">
               <p className="mb-1.5 text-[11px] text-gray-500">{t('objectDetails.moduleWidths', 'Standardbredder')}</p>

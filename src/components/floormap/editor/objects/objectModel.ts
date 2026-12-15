@@ -154,6 +154,8 @@ export function objectVerticalUpdates(
   const ownHeight = values.heightMM !== undefined && !keepCeiling && shape.metadata?.topCabinet === 'ceiling' && getObjectDef(shape)?.grammar?.kind === 'wardrobe';
   const wholeMM = ownHeight ? undefined : values.heightMM;
   if (ownHeight) metadata.bodyMM = values.heightMM;
+  // A height written or dragged lets go of "Till taket" (heightsTogether sets it again when the drag is at the ceiling).
+  if (values.heightMM !== undefined && !keepCeiling) delete metadata.toCeiling;
   if (wholeMM !== undefined) metadata.elevationHeight = wholeMM;
   if (values.elevationMM !== undefined) metadata.elevationBottom = values.elevationMM;
   const updates: Partial<FloorMapShape> = { metadata };

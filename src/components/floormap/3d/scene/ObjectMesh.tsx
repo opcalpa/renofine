@@ -411,7 +411,8 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     },
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
-      if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey);
+      // Shift or Cmd adds to the selection (dom 15 dec § 1.1: people Cmd-click, as in Finder).
+      if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey || e.nativeEvent.metaKey);
     },
     onContextMenu: (e: ThreeEvent<MouseEvent>) => {
       if (!onContextMenu) return;

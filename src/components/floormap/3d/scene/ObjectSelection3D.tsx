@@ -99,6 +99,29 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
     ) : null;
   })()}
 
+  {/* Several selected: the height grip on the one clicked last drags them all (dom 15 dec § 1.1). */}
+  {!single && !readOnly && !placingId && selectedIds.length > 1 && (() => {
+    const lastId = [...selectedIds].reverse().find((id) => {
+      const o = objects.find((x) => x.id === id);
+      const s = shapes.find((x) => x.id === id);
+      return !!o && !!s && o.spec?.kind !== 'light' && !o.footprint && isSizedObject(s) && !liesOnFloor(s) && !s.locked;
+    });
+    const o = lastId ? objects.find((x) => x.id === lastId) : undefined;
+    const s = lastId ? shapes.find((x) => x.id === lastId) : undefined;
+    return o && s ? (
+      <ObjectGrips3D
+        key={`height-${o.id}`}
+        object={o}
+        onWall={!!s.wallRelative?.wallId}
+        name=""
+        grips="height"
+        ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
+        portal={overlay}
+        words={gripWords}
+      />
+    ) : null;
+  })()}
+
   {/* A whole furniture selected: its name, size and row, as one thing gets (blind review 8 dec). */}
   {!single && !readOnly && !placingId && mode !== 'walk' && <FurnitureLabel3D selectedIds={selectedIds} shapes={shapes} objects={objects} portal={overlay} onMenu={onMenu} renameTitle={readOnly ? undefined : t('floormap.3dGrip.rename', 'Klicka för att byta namn')} />}
     </>

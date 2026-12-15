@@ -68,7 +68,7 @@ export function topCabinetUpdates(shape: FloorMapShape, next: TopCabinet, shapes
   return { ...updates, metadata: { ...updates.metadata, topCabinet: 'ceiling', bodyMM: body } };
 }
 
-/** Wardrobes with an överskåp to the ceiling follow it: a higher or lower wall takes the top along. */
+/** Wardrobes with an överskåp to the ceiling, and what was dragged "Till taket", follow it: a higher or lower wall takes the top along. */
 export function buildTopCabinetSyncPatches(shapes: FloorMapShape[]): Patch[] {
   const patches: Patch[] = [];
   for (const shape of shapes) {
@@ -76,6 +76,13 @@ export function buildTopCabinetSyncPatches(shapes: FloorMapShape[]): Patch[] {
     const body = wardrobeBodyMM(shape);
     const whole = Math.round(Math.max(body, ceilingOverMM(shape, shapes) - (objectElevationMM(shape) ?? 0)));
     if (whole === objectHeightMM(shape)) continue;
+    patches.push(makeUpdatePatch(shape, objectVerticalUpdates(shape, { heightMM: whole }, true)));
+  }
+  // Whatever was dragged "Till taket" (heightsTogether) keeps its top there: a higher wall, a lifted cabinet.
+  for (const shape of shapes) {
+    if (shape.metadata?.toCeiling !== true || topCabinetOf(shape) === 'ceiling' || shape.locked) continue;
+    const whole = Math.round(ceilingOverMM(shape, shapes) - (objectElevationMM(shape) ?? 0));
+    if (whole < 1 || whole === objectHeightMM(shape)) continue;
     patches.push(makeUpdatePatch(shape, objectVerticalUpdates(shape, { heightMM: whole }, true)));
   }
   return patches;

@@ -29,8 +29,9 @@ interface Props {
   /** Stands against a wall: its back stays there, and if it hangs above the floor it gets a grip under it. */
   onWall: boolean;
   name: string;
-  /** 'all': the one selected object's grips; 'lift': one of several, only the grip under it; 'none': read-only. */
-  grips: 'all' | 'lift' | 'none';
+  /** 'all': the one selected object's grips; 'lift': one of several, only the grip under it; 'height': the last clicked of
+   * several, only its top, which drags them all (dom 15 dec § 1.1); 'none': read-only. */
+  grips: 'all' | 'lift' | 'height' | 'none';
   ceilingMM: number;
   portal: React.MutableRefObject<HTMLElement>;
   /** What the readout calls each measure. */
@@ -68,13 +69,13 @@ export function ObjectGrips3D({ object, onWall, name, grips: shown, ceilingMM, p
   const [active, setActive] = useState<{ edge: GripEdge; mm: number; stop?: string } | null>(null);
   const readout = useCallback((edge: GripEdge | null, mm: number, stop?: string) => setActive(edge ? { edge, mm, stop } : null), []);
   const grips = gripPoints(object, onWall)
-    .filter((g) => shown === 'all' || (shown === 'lift' && g.edge === 'bottom'))
+    .filter((g) => shown === 'all' || (shown === 'lift' && g.edge === 'bottom') || (shown === 'height' && g.edge === 'top'))
     .filter((g) => lift || g.edge !== 'bottom');
   const arrow = grips.some((g) => g.edge === 'bottom');
 
   return (
     <>
-      {shown !== 'lift' && <Html
+      {shown !== 'lift' && shown !== 'height' && <Html
         position={[object.centerX, object.bottom + object.height, object.centerY]}
         portal={portal}
         zIndexRange={Z_RANGE}

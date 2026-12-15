@@ -16,6 +16,7 @@
  *   each from where it hung, in the same undo step.
  */
 
+import { heightsNote, heightsTogether } from '../../editor/objects/heightsTogether';
 import { sceneShapes } from '../isolate';
 import { useCallback } from 'react';
 import * as THREE from 'three';
@@ -181,6 +182,13 @@ export function useObjectResize() {
 
       // Several selected: the others raised above the floor lift with this one.
       const { selectedShapeIds, shapes: all } = useFloorMapStore.getState();
+      // The height grip of one of several drags them all (dom 15 dec § 1.1): the heights at the press.
+      const together = edge === 'top' && selectedShapeIds.length > 1 && selectedShapeIds.includes(box.id) ? [...selectedShapeIds] : [box.id];
+      const startHeights = new Map(together.flatMap((id) => {
+        const h = all.find((s) => s.id === id);
+        const z = h ? objectSize(h) : null;
+        return z?.height != null ? [[id, z.height] as [string, number]] : [];
+      }));
       const lifted = edge === 'bottom' && selectedShapeIds.length > 1 && selectedShapeIds.includes(box.id)
         ? all
             .filter((s) => s.id !== box.id && selectedShapeIds.includes(s.id) && !s.locked)
@@ -218,8 +226,11 @@ export function useObjectResize() {
         if (edge === 'top') {
           const top = p.y + grabOffset;
           const lim = gripLimits(current);
-          const height = Math.min(Math.max(lim.min, ceilingMM - box.bottom), stepMM(top - box.bottom, free, lim.min, lim.step));
-          result = { updates: objectSizeUpdates(current, { height }, shapes), mm: height };
+          const height = stepMM(top - box.bottom, free, lim.min, lim.step);
+          const r = heightsTogether(useFloorMapStore.getState().shapes, together, box.id, startHeights, height, free);
+          for (const u of r.updates) execute('shape.update', u);
+          readout(edge, r.heightMM, heightsNote(r));
+          return;
         } else if (edge === 'bottom') {
           const raw = p.y + grabOffset;
           const stepped = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0, LIFT_STEP_MM)));

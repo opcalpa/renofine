@@ -3153,7 +3153,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         // Select the object (Shift: add or remove it); an open
                         // details panel follows to it.
                         e.cancelBubble = true;
-                        if (e.evt.shiftKey && obj.type !== 'text') {
+                        if ((e.evt.shiftKey || e.evt.metaKey) && obj.type !== 'text') {
                           elevSel.clickObject(obj.id, true);
                           return;
                         }
@@ -3457,8 +3457,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 )}
 
                 {/* Resize grips on the selected object (v2) */}
-                {selectedObjectId && !draggingObjectId && visualization.wall && (() => {
-                  const obj = segmentObjects.find((o) => o.id === selectedObjectId && o.type !== 'text' && o.wallRelative);
+                {(selectedObjectId || elevSel.multiIds.length > 1) && !draggingObjectId && visualization.wall && (() => {
+                  // Several selected: the one clicked last carries the height grip, and it drags them all (dom 15 dec § 1.1).
+                  const gripId = selectedObjectId ?? elevSel.multiIds[elevSel.multiIds.length - 1];
+                  const obj = segmentObjects.find((o) => o.id === gripId && o.type !== 'text' && o.wallRelative);
                   if (!obj?.wallRelative) return null;
                   const pos = wallRelativeToElevation(obj.wallRelative, visualization.wall, visualization.wallHeightMM, 0, visualization.effectiveScale, visualization.wallX, visualization.wallY);
                   // Does screen-right run toward the end of the object's own wall? (A run of
@@ -3478,8 +3480,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         scale={visualization.effectiveScale}
                         direction={direction}
                         wallHeightMM={visualization.wallHeightMM}
+                        heightOnly={!selectedObjectId}
                       />
-                      <ElevationFrontJoints shape={obj} box={{ x: pos.x, y: pos.y, width: pos.width, height: pos.height }} scale={visualization.effectiveScale} />
+                      {selectedObjectId && <ElevationFrontJoints shape={obj} box={{ x: pos.x, y: pos.y, width: pos.width, height: pos.height }} scale={visualization.effectiveScale} />}
                     </>
                   );
                 })()}

@@ -131,6 +131,57 @@ test('väggvyn: rutmarkering och Shift-klick, en panel för hela raden, Space pa
   await page.keyboard.up('Shift');
   await expect.poll(() => selection(page)).toEqual([...ids].sort());
 
+  // Cmd-click does what Shift-click does, as in Finder (dom 15 dec § 1.1).
+  await page.keyboard.down('Meta');
+  await page.mouse.click(l.x + l.width / 2, l.y + l.height / 2);
+  await page.keyboard.up('Meta');
+  await expect.poll(() => selection(page)).toEqual([m.id, r.id].sort());
+  // The view may re-fit when the selection changes: aim where the unit stands now.
+  const still = async () => {
+    const a = await boxOf(page, l.id);
+    await page.waitForTimeout(200);
+    return JSON.stringify(a) === JSON.stringify(await boxOf(page, l.id)) ? a : null;
+  };
+  await expect.poll(still).not.toBeNull();
+  const lNow = (await still()) ?? (await boxOf(page, l.id))!;
+  await page.keyboard.down('Meta');
+  await page.mouse.click(lNow.x + lNow.width / 2, lNow.y + lNow.height / 2);
+  await page.keyboard.up('Meta');
+  await expect.poll(() => selection(page)).toEqual([...ids].sort());
+
+  // Three selected: ONE grip, the height of the one clicked last, and it drags all three by as much (§ 1.1).
+  const heights = () =>
+    page.evaluate((ids) => {
+      const shapes = (window as unknown as { __keepDbg: Dbg }).__keepDbg.getShapes() as unknown as { id: string; metadata?: { elevationHeight?: number } }[];
+      return ids.map((id) => Math.round(shapes.find((s) => s.id === id)?.metadata?.elevationHeight ?? 0));
+    }, ids);
+  const gripAt = () =>
+    page.evaluate(() => {
+      type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement } };
+      const stages = (window as unknown as { Konva: { stages: { find: (sel: string) => N[] }[] } }).Konva.stages;
+      const found = stages.flatMap((st) => st.find('.elev-resize-top').map((n) => ({ n, c: n.getStage().container().getBoundingClientRect() })));
+      return {
+        count: found.length,
+        sides: stages.flatMap((st) => st.find('.elev-resize-left')).length,
+        at: found[0] ? { x: found[0].c.left + found[0].n.getClientRect().x + found[0].n.getClientRect().width / 2, y: found[0].c.top + found[0].n.getClientRect().y + found[0].n.getClientRect().height / 2 } : null,
+      };
+    });
+  await expect.poll(async () => (await gripAt()).count).toBe(1);
+  expect((await gripAt()).sides).toBe(0);
+  const was = await heights();
+  const grip = (await gripAt()).at!;
+  // 100 mm on the screen: the unit's own height in px over its height in mm.
+  const pxPerMm = (await boxOf(page, l.id))!.height / was[ids.indexOf(l.id)];
+  await drag(page, grip, { x: grip.x, y: grip.y - 100 * pxPerMm });
+  // The drag steps in 50 mm: all three by the same amount, up.
+  await expect.poll(async () => {
+    const now = await heights();
+    const d = now.map((h, i) => h - was[i]);
+    return d.every((x) => x === d[0]) && d[0] >= 50;
+  }).toBe(true);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(heights).toEqual(was);
+
   // Double-click one of them: the plan's panel for all three; one height, one undo step.
   await page.mouse.dblclick(m.x + m.width / 2, m.y + m.height / 2);
   const panel = page.getByTestId('multi-details-panel');
