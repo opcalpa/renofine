@@ -390,16 +390,13 @@ skrubb med dörr, träfoder ur fotona; dörrfrågan byggd 14 dec
 
 ---
 id: walk-mode-under-3d-2026-12-14
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, 3d, reflektion, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-15 12:42
 ---
 ## Gå runt som ett eget val under 3D
-Rör: src/components/floormap/3d/controls/WalkControls.tsx, 3d/ThreeDToolbar.tsx, 3d/utils/sceneModel.ts, i18n
 
 ### Reflektion 2026-12-15 (Carl, till omdömesmodellen): hur fattar en icke-gamer Gå?
 "Gamers vet W A S D, men icke-gamers, hur fattar dom walk mode?!" I dag: en hjälprad (`floormap.3dWalkHelp`: dra för att
@@ -432,6 +429,10 @@ Ett tryck/klick på golv man ser går dit (FloorMesh → walkTo), ring under mus
 steget (localStorage `rf-walk-walked`), vänster/höger vrider, start med 3 m fri sikt och 0,5 m till möbler, annars
 största rummet. Provat i simulerad telefon på delad länk: tryck flyttar 3,3 m, raden går. e2e `planner-walk-tap-floor`.
 Kvar: § 2.5 nypa (två fingrar vrider fortfarande blicken), en riktig iPhone, blind granskning.
+
+### Läge 2026-12-15
+Kvar: nypa (två fingrar vrider blicken), prov på riktig iPhone, blind granskning
+
 
 ---
 id: photo-chain-facit-and-counter-2026-12-14
@@ -29417,15 +29418,12 @@ F7:s rad byggd: "Dörren är 2 100 mm hög, väggen bara 1 100 mm" i Se över ri
 
 ---
 id: toolbar-send-menu-view-eye-filter-2026-12-15
-status: doing
+status: done
 priority: P2
 tags: [planerare, verktygsrad, pelare-basal]
 created: 2026-12-15
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-15 12:07
 ---
 ## Planerarens översta rad: Skicka som meny, ögat säger vyn, Lager och Visa blir ett filter
-Rör: src/components/floormap/editor/TopBar*, PlannerViewSwitch.tsx, i18n
 
 ### Läge 2026-12-15 (8e4faf): byggt lokalt, väntar på Carls prov
 Byggt direkt (en rad = småsak i regeln Förslag först). Skicka-ikonen öppnar Dela uppgift / Dela ritning
@@ -29444,15 +29442,12 @@ Ordlistan: Dela uppgift / Dela ritning följer ordet Dela; kör copywriter på m
 
 ---
 id: fixed-furnishing-standard-sizes-2026-12-15
-status: doing
+status: todo
 priority: P2
 tags: [planerare, bibliotek, import, kök, pelare-smart]
 created: 2026-12-15
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-15 12:42
 ---
 ## Fast inredning i riktiga modulmått: importen hamnar på 600, inte 588
-Rör: 3d/scene/ObjectSelection3D.tsx, 3d/hooks/useObjectResize.ts, elevation/ElevationResizeHandles.tsx, RoomElevationView.tsx, editor/objects/topCabinet.ts, utils/siblings.ts
 
 ### Reflektion 2026-12-15 (Carl, till omdömesmodellen): samma ändring på många skåp
 "Hur drar jag snabbt alla väggskåp i köket till taket?" Carl föreslår tre vägar: kopiera format med en pensel (klicka
@@ -29485,3 +29480,7 @@ relation (`metadata.toCeiling`, följer taket i buildTopCabinetSyncPatches, skri
 fler i väggvyn och 3D. Detaljer › Mått: "Samma höjd/djup/höjd över golvet på N till?" för samma sorts skåp i rummet.
 Kvar: frågan också i skåpets rad på ritytan efter ett drag; Cmd-klick i planen (Cmd + dra är fritt där, behöver ett
 beslut); valet "Skåp ovanpå" i raden Överskåp för väggskåp (§ 1.4, kräver att grammatiken ritar överskåpet).
+
+### Läge 2026-12-15
+Kvar: frågan i skåpets rad på ritytan, Cmd-klick i planen, valet Skåp ovanpå (§ 1.4)
+
