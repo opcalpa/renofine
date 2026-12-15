@@ -167,6 +167,8 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing, compact =
   const [chosenKind, setKind] = useState<PhotoFilter | null>(null);
   const [allOpen, setAllOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
+  const [kindMenu, setKindMenu] = useState(false);
+  const [addMenu, setAddMenu] = useState(false);
   const [link, setLink] = useState('');
   const [zoom, setZoom] = useState<{ list: InspoPhoto[]; index: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -283,7 +285,7 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing, compact =
       </div>
       <div className="flex min-h-0 min-w-0 flex-col gap-2 p-3 pt-0 md:p-5">
         <div className="flex items-center gap-1">
-          <Popover>
+          <Popover open={kindMenu} onOpenChange={setKindMenu}>
             <PopoverTrigger asChild>
               <button type="button" className="inline-flex items-center gap-1 border-b border-dotted border-muted-foreground/60 text-[15px] font-semibold hover:border-primary" data-testid="home-band-kind" aria-label={t('overview.home.kindPick', 'Välj vilka bilder som visas')}>
                 {kindLabel(kind)}
@@ -298,7 +300,10 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing, compact =
                   role="menuitemradio"
                   aria-checked={k === kind}
                   className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-accent ${k === kind ? 'font-semibold' : ''}`}
-                  onClick={() => setKind(k)}
+                  onClick={() => {
+                    setKind(k);
+                    setKindMenu(false);
+                  }}
                   data-testid={`home-band-kind-${k}`}
                 >
                   <span>{kindLabel(k)}</span>
@@ -314,7 +319,7 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing, compact =
             </button>
           )}
           {canAdd && (
-            <Popover>
+            <Popover open={addMenu} onOpenChange={setAddMenu}>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="icon" className="ml-auto h-8 w-8" aria-label={t('overview.home.add', 'Lägg in bilder')} disabled={uploading} data-testid="home-band-add">
                   <Plus className="h-4 w-4" />
@@ -323,14 +328,14 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing, compact =
               <PopoverContent align="end" className="w-64 p-1">
                 <p className="px-2 pb-1 pt-1.5 text-xs text-muted-foreground">{addTo}</p>
                 {isMobile && (
-                  <button type="button" className="flex w-full rounded px-2 py-2 text-sm hover:bg-accent" onClick={() => cameraRef.current?.click()}>
+                  <button type="button" className="flex w-full rounded px-2 py-2 text-sm hover:bg-accent" onClick={() => { setAddMenu(false); cameraRef.current?.click(); }}>
                     {t('overview.home.takePhoto', 'Ta ett foto')}
                   </button>
                 )}
-                <button type="button" className="flex w-full rounded px-2 py-2 text-sm hover:bg-accent" onClick={() => fileRef.current?.click()} data-testid="home-band-add-files">
+                <button type="button" className="flex w-full rounded px-2 py-2 text-sm hover:bg-accent" onClick={() => { setAddMenu(false); fileRef.current?.click(); }} data-testid="home-band-add-files">
                   {t('overview.home.chooseFiles', 'Välj bilder')}
                 </button>
-                <button type="button" className="flex w-full rounded px-2 py-2 text-sm hover:bg-accent" onClick={() => setLinkOpen(true)} data-testid="home-band-add-link">
+                <button type="button" className="flex w-full rounded px-2 py-2 text-sm hover:bg-accent" onClick={() => { setAddMenu(false); setLinkOpen(true); }} data-testid="home-band-add-link">
                   {t('overview.home.fromLink', 'Från en länk (även Pinterest)')}
                 </button>
               </PopoverContent>
