@@ -160,12 +160,14 @@ test('in English the planner, the wall view and 3D show no Swedish', async ({ pa
 
   // The wall view, on the wall the cabinet stands at.
   await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), cabinet);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   await page.waitForTimeout(1500);
   report.wall = await swedishOnScreen(page, allowed);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/A-3-engelska-vagg-efter.png` });
 
   // 3D, from the wall view's own switch.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await page.waitForTimeout(1500);

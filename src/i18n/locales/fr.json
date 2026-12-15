@@ -1963,9 +1963,11 @@
     "uploadTraceImage": "Importer un dessin (calque)",
     "aiImport": "Interpréter le plan par IA",
     "roomsPlacedFromImport": "{{count}} pièces placées à côté du plan — faites-les glisser en place",
-    "3dWalk": "Se promener",
+    "3dWalk": "Marcher",
     "3dOrbit": "Vue d’ensemble",
-    "3dWalkHelp": "Glissez pour regarder · Flèches/WASD ou deux doigts pour marcher · Double-clic sur le sol pour y aller",
+    "3dWalkHelp": "Glissez pour regarder · Flèches/WASD ou deux doigts pour marcher · Double-clic sur le sol pour y aller · Regarder avec la souris : la tête suit la souris, Échap la libère · Glissez un objet sélectionné pour le déplacer",
+    "3dMouseLook": "Regarder avec la souris",
+    "3dMouseLookHint": "La souris tourne la tête sans cliquer. Marchez avec WASD ou les flèches. Échap libère la souris.",
     "deletedNamed": "{{name}} supprimé",
     "deletedCount": "{{count}} supprimés",
     "opening": {
@@ -2315,7 +2317,8 @@
     "menu": {
       "openingDetails": "Détails de l’ouverture : dimensions, cadre et type"
     },
-    "viewWalkHint": "Se tenir dans une pièce et regarder autour"
+    "viewWalkHint": "Se tenir dans une pièce et regarder autour",
+    "viewSwitchHint": "Choisir la vue : plan, mur, 3D ou marcher"
   },
   "heating": {
     "convector": "Convecteur",

@@ -72,6 +72,7 @@ test('Form: Rund gör matbordet runt i planen och i 3D, ett Ångra tar tillbaka 
   await expect.poll(() => formOf(page, table)).toBe('round');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/form-plan.png` });
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0), { timeout: 20000 })
@@ -82,6 +83,7 @@ test('Form: Rund gör matbordet runt i planen och i 3D, ett Ångra tar tillbaka 
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${process.env.SHOTS}/form-3d.png` });
   }
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => formOf(page, table)).toBe(null);

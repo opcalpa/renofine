@@ -32,6 +32,7 @@ test('3D: en skiva som dras mot en annan skiva tar stopp mot den', async ({ page
     d.select([]);
     return { cab: cab.id, board: b.id, cabRel: JSON.stringify(cab.wallRelative) };
   }, [c, ppm, rot] as const);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await page.getByTestId('3d-loading').waitFor({ state: 'hidden', timeout: 60000 });
   await page.waitForFunction(() => !!(window as unknown as { __rf3dScene?: unknown }).__rf3dScene, null, { timeout: 60000 });
@@ -85,6 +86,7 @@ test('3D: en hyllsida som står tvärs mot väggen behåller vridningen när den
     d.select([]);
     return b.id;
   }, [c, ppm] as const);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await page.getByTestId('3d-loading').waitFor({ state: 'hidden', timeout: 60000 });
   await page.waitForFunction(() => !!(window as unknown as { __rf3dScene?: unknown }).__rf3dScene, null, { timeout: 60000 });
@@ -108,6 +110,7 @@ test('3D: en hyllsida som står tvärs mot väggen behåller vridningen när den
   }
   await page.mouse.up();
   await page.waitForTimeout(500);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.waitForFunction(() => !!window.__rfEditorDebug, null, { timeout: 30000 });
   const after = await page.evaluate(([id, c, ppm]) => {

@@ -3,8 +3,10 @@
  *
  * Drag looks (yaw/pitch), arrow keys or WASD walk (Shift walks faster), a
  * two-finger swipe walks forward/back and sideways, a pinch steps forward or
- * back, and a double-click on the floor walks you there. No collisions in v1:
- * walls you walk into you walk through.
+ * back, and a double-click on the floor walks you there. "Titta med musen"
+ * locks the pointer so the head follows the mouse without a press, as in a
+ * game; Esc lets go. A drag that starts on a selected object moves the object
+ * and the head stands still. No collisions in v1: walls you walk into you walk through.
  *
  * Units are mm, like the rest of the scene. Entering starts at `start` facing
  * the way the orbit camera was facing, so the switch does not spin you round.
@@ -14,11 +16,14 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { dragSign } from '../hooks/useInvertDrag';
+import { sceneGesture } from '../scene/clickSlop';
+import { useEditorUiStore } from '../../editor/state/uiStore';
 
 const EYE_MM = 1600;
 const WALK_MM_PER_S = 1400;
 const RUN_FACTOR = 2.5;
 const LOOK_RAD_PER_PX = 0.004;
+const MOUSE_LOOK_RAD_PER_PX = 0.0025;
 const MAX_PITCH = (80 * Math.PI) / 180;
 const WALK_FOV = 70;
 const TELEPORT_S = 0.6;
@@ -84,6 +89,11 @@ export function WalkControls({ start }: WalkControlsProps) {
     };
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
+      // The press landed on a selected object: it moves, the head stands still (as in 3D from outside).
+      if (sceneGesture.objectDragging) {
+        dragging = null;
+        return;
+      }
       // Drag the scene: dragging right turns you left, like grabbing the view.
       const sign = dragSign();
       yaw.current += (e.clientX - dragging.x) * LOOK_RAD_PER_PX * sign;
@@ -147,6 +157,51 @@ export function WalkControls({ start }: WalkControlsProps) {
       window.removeEventListener('blur', onBlur);
     };
   }, [camera, gl.domElement, raycaster, pointer]);
+
+  // Titta med musen: the pointer is locked to the scene and every move turns the head. The browser lets go on Esc.
+  useEffect(() => {
+    const el = gl.domElement;
+    const ui = useEditorUiStore.getState;
+    const locked = () => document.pointerLockElement === el;
+    const lock = (on: boolean) => {
+      if (on && !locked()) {
+        const asked = el.requestPointerLock() as Promise<void> | undefined;
+        asked?.catch?.(() => ui().setWalkMouseLook(false));
+      } else if (!on && locked()) document.exitPointerLock();
+    };
+    const onLockChange = () => {
+      if (!locked() && ui().walkMouseLook) ui().setWalkMouseLook(false);
+    };
+    const onLockError = () => ui().setWalkMouseLook(false);
+    const onMouseMove = (e: MouseEvent) => {
+      if (!locked()) return;
+      yaw.current -= e.movementX * MOUSE_LOOK_RAD_PER_PX;
+      pitch.current = THREE.MathUtils.clamp(pitch.current - e.movementY * MOUSE_LOOK_RAD_PER_PX, -MAX_PITCH, MAX_PITCH);
+    };
+    // The cursor is hidden while the mouse looks: a press selects or drags nothing it cannot see.
+    const swallow = (e: Event) => {
+      if (!locked()) return;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    lock(ui().walkMouseLook);
+    const unsubscribe = useEditorUiStore.subscribe((state, prev) => {
+      if (state.walkMouseLook !== prev.walkMouseLook) lock(state.walkMouseLook);
+    });
+    document.addEventListener('pointerlockchange', onLockChange);
+    document.addEventListener('pointerlockerror', onLockError);
+    el.addEventListener('mousemove', onMouseMove);
+    for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) window.addEventListener(type, swallow, true);
+    return () => {
+      unsubscribe();
+      document.removeEventListener('pointerlockchange', onLockChange);
+      document.removeEventListener('pointerlockerror', onLockError);
+      el.removeEventListener('mousemove', onMouseMove);
+      for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) window.removeEventListener(type, swallow, true);
+      if (locked()) document.exitPointerLock();
+      if (ui().walkMouseLook) ui().setWalkMouseLook(false);
+    };
+  }, [gl.domElement]);
 
   useFrame((_, dt) => {
     let forward = 0, right = 0;

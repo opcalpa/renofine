@@ -127,6 +127,7 @@ test.describe('L-trappan i hallen', () => {
     await expect(page.getByRole('button', { name: /15 steg à 180 mm/ })).toBeVisible();
 
     await page.evaluate(() => window.__rfEditorDebug!.getUi().setObjectDetailsId(null));
+    await page.getByTestId('view-switch').click();
     await page.getByTestId('view-3d').click();
     await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
     const stairIn3d = () =>

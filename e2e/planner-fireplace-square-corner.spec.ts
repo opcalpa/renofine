@@ -74,6 +74,7 @@ test('hörnspisen får Front Rak hörna: ett fyrkantigt block med öppningen run
   await page.screenshot({ path: 'test-results/fireplace-square-plan.png' });
 
   const px = await page.evaluate(() => window.__rfEditorDebug!.getScale().pixelsPerMm || 0.1);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
   const at = { x: placed.metadata!.placementX! / px, z: placed.metadata!.placementY! / px };

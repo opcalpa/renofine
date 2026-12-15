@@ -64,6 +64,7 @@ test('ett rundat hörn i planen står runt i 3D', async ({ page }) => {
   expect(corner.walls).toHaveLength(2);
   await page.keyboard.press('Escape');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => scene(page, 'counts'), { timeout: 60000 }).toMatchObject({ walls: 4, rooms: 1 });
   const bends = (await scene<{ wallId: string; end: string; points: number }[]>(page, 'bends'))!;
@@ -100,10 +101,12 @@ test('Vägg → 3D: kameran står i rummet framför väggen man tittade på', as
     };
   });
   await page.evaluate((i) => (window.__rfEditorDebug as unknown as { select: (ids: string[]) => void }).select(i), [plan.kitchen]);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   const wallView = page.locator('[data-elevation-objects]');
   await expect(wallView).toBeVisible({ timeout: 15000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/A-2-vaggvy-fore-3d.png` });
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(wallView).toHaveCount(0);
 

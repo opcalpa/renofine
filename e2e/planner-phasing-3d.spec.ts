@@ -63,6 +63,7 @@ test('fasning: rivs syns i planen och i 3D, rumsfärgerna dämpas, det som står
   await expect.poll(async () => (await konva(page, 'plan-worktop-demolish')).count).toBeGreaterThan(0);
   if (SHOTS) await page.getByTestId('editor-v2-canvas').screenshot({ path: `${SHOTS}/A-3-fasning-plan-efter.png` });
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => scene(page, 'counts'), { timeout: 60000 }).not.toBeNull();
   const looks = (await scene<Record<string, string>>(page, 'looks'))!;
@@ -80,16 +81,19 @@ test('fasning: rivs syns i planen och i 3D, rumsfärgerna dämpas, det som står
   }
 
   // Färdigt in the plan is Färdigt in 3D (nivå 2): what is torn out is gone, what stays is still there.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-phase-stage-after').click();
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => scene(page, 'counts'), { timeout: 60000 }).not.toBeNull();
   await expect.poll(async () => Object.keys((await scene<Record<string, string>>(page, 'looks')) ?? {}).includes(ids.wall)).toBe(false);
   const finished = (await scene<Record<string, string>>(page, 'looks'))!;
   expect(ids.cabinets.filter((id) => id in finished)).toEqual([]);
   for (const id of kept) expect(finished[id]).toBe('muted');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-phase-stage-all').click();

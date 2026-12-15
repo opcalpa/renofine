@@ -46,6 +46,7 @@ test('3D: halvväggen sänks, hörnet rundas och lutas, ett drag är ett Ångra'
     (window.__rfEditorDebug!.getShapes() as unknown as Wall[]).find((s) => s.type === 'wall' && !before.includes(s.id))!.id, before);
 
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), stub);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-wall-grip-height')).toBeVisible({ timeout: 60000 });
   const row = page.getByTestId('3d-wall-row');
@@ -122,6 +123,7 @@ test('3D: Vägg ritar på golvet från väggens sida, längden i steg om 50, och
   await naming.getByRole('button', { name: 'Spara' }).click();
   await expect(naming).toBeHidden();
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: { counts: () => { walls: number } } }).__rf3dScene?.counts().walls ?? 0), { timeout: 60000 }).toBe(4);
   await page.waitForTimeout(800);

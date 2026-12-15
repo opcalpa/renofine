@@ -89,6 +89,7 @@ test('våtrummet: vägghängd WC, spolplatta, handdukstork, spegel, duschset, ta
 
   // 3D: all nine stand in the model; looked at from the south, inside the room.
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => sceneCounts(page), { timeout: 20000 }).toBe(9);
   if (process.env.SHOTS) {
@@ -101,6 +102,7 @@ test('våtrummet: vägghängd WC, spolplatta, handdukstork, spegel, duschset, ta
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${process.env.SHOTS}/wet-3d.png` });
   }
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
 
   // The north wall's view draws the four.

@@ -29,6 +29,7 @@ test('väggen mot hallen: raden säger delen, kulören målar bara hallens del, 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openDemoPlanner(page);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: Scene }).__rf3dScene?.counts().walls ?? 0), { timeout: 20000 })
@@ -51,6 +52,7 @@ test('väggen mot hallen: raden säger delen, kulören målar bara hallens del, 
   await row.getByTestId('3d-wall-face-colour').click();
   await expect(page.getByTestId('3d-wall-menu')).toContainText(/mot hall/i);
   await page.getByTestId('wall-side-swatch').nth(3).click();
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
   const painted = await page.evaluate(() => {

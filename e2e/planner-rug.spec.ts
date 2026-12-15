@@ -57,11 +57,13 @@ test('Matta: hittas i sökningen, ligger under bordet och kan bli rund', async (
   await expect(naming).toBeHidden();
 
   // The way Carl looked: 3D, "Ställ in ett objekt", "mat".
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await page.getByTestId('tool-objects').click();
   await page.keyboard.type('mat');
   await expect(page.getByText('Matta', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
 
   const table = await drop(page, 'furniture_coffee_table', 2500, 2000);
@@ -96,6 +98,7 @@ test('Matta: hittas i sökningen, ligger under bordet och kan bli rund', async (
   await expect.poll(() => formOf(page, rug)).toBe('round');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rug-plan.png` });
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0), { timeout: 20000 })

@@ -92,6 +92,7 @@ async function backToPlan(page: Page) {
     await page.waitForTimeout(200);
   }
   await expect(hint).toHaveCount(0);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect(page.locator('[data-elevation-objects]')).toBeHidden();
   await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);

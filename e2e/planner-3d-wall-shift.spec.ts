@@ -47,6 +47,7 @@ test('3D: pilparet flyttar väggen i steg om 50, innermåttet skrivs, "+" ritar 
   const east = (await walls(page)).find((w) => Math.abs(w.coordinates.x1 - (c.x + 250)) < 1 && Math.abs(w.coordinates.x2 - (c.x + 250)) < 1)!;
   expect(east).toBeTruthy();
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: { counts: () => { walls: number } } }).__rf3dScene?.counts().walls ?? 0), { timeout: 60000 }).toBe(5);
   // From inside the room, looking at the east wall.

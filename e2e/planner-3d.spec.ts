@@ -73,6 +73,7 @@ test('3D: väggar, rum och skåp syns, drag vrider kameran, väggen framför fä
   });
   await page.keyboard.press('Escape');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => scene(page, 'counts'), { timeout: 60000 }).toEqual({ walls: 4, rooms: 1, openings: 0, objects: 1, worktops: 1 });
   // The worktop lies on the cabinet: as long as it, 20 past its front, on top of it.
@@ -156,6 +157,7 @@ test('3D: ställ in ett objekt ur biblioteket på golvet, dra det till andra vä
   });
   await page.keyboard.press('Escape');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   // "Bygger 3D-vyn…" stands until the scene is up, then goes.
   await expect.poll(() => scene(page, 'counts'), { timeout: 60000 }).toMatchObject({ walls: 4, objects: 0 });
@@ -226,10 +228,11 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
 
   // "Gå runt": walk mode, standing inside the room at eye height.
   await page.evaluate((id) => (window.__rfEditorDebug as unknown as { getUi: () => Ui }).getUi().setWalkRoomId(id), room.id);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   // The 3D chunk loads first (no loading line yet), then the scene: wait for the bar, then the line to go.
   // Gå runt is the fourth view in the switcher (dom 14 dec § 5): it is the one pressed.
-  await expect(page.getByTestId('view-walk')).toHaveAttribute('aria-pressed', 'true', { timeout: 60000 });
+  await expect(page.getByTestId('view-switch')).toHaveAttribute('data-view', 'walk', { timeout: 60000 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await expect(page.getByTestId('3d-mode-toggle')).toHaveCount(0);
   await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0), { timeout: 60000 }).toBe(1600);
@@ -237,8 +240,10 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
   expect(inside(eye[0], eye[2])).toBe(true);
 
   // Back on the plan, "3D" on the room: the orbit view framed on that room, not the whole flat.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.evaluate((id) => (window.__rfEditorDebug as unknown as { getUi: () => Ui }).getUi().setFocusRoomId(id), room.id);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await expect.poll(async () => {
@@ -273,9 +278,11 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
   }).toBeGreaterThan(focusedDistance * 1.2);
 
   // Gå runt in the switcher stands you inside at eye height, and 3D takes you back out.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-walk').click();
   await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0), { timeout: 30000 }).toBe(1600);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
-  await expect(page.getByTestId('view-3d')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('view-switch')).toHaveAttribute('data-view', '3d');
   await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0), { timeout: 30000 }).not.toBe(1600);
 });

@@ -62,6 +62,7 @@ test('skivans mått skrivs in med ett dubbelklick, i planen och i 3D', async ({ 
   await expect.poll(async () => (await meta(page, id)).customDepthMM).toBe(19);
 
   // 3D: the size under the name, a double-click, the same fields.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   const size = page.getByTestId('3d-selection-size');

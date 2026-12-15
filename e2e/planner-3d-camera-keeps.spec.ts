@@ -40,12 +40,14 @@ const roomId = (page: Page, name: string) =>
 
 /** To the plan, once 3D is gone (it keeps its camera as it closes). */
 async function toPlan(page: Page) {
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { __rf3d?: unknown }).__rf3d)).toBe('undefined');
   await expect(page.locator('[data-testid="editor-v2-canvas"]')).toBeVisible();
 }
 
 async function open3d(page: Page) {
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => walls3d(page), { timeout: 30000 }).toBeGreaterThan(0);
   await expect.poll(() => camera(page).then((c) => c?.at ?? null), { timeout: 10000 }).not.toBeNull();
@@ -78,6 +80,7 @@ test('3D öppnar vid rummet som är markerat i planen, kommer tillbaka dit det s
   const at: V3 = [kitchenX, 900, c.y / PPM];
   await look(page, from, at);
   await toPlan(page);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(async () => { const k = await camera(page); return !!k && near(k.from, from, 50) && near(k.at!, at, 50); }, { timeout: 30000 }).toBe(true);
 

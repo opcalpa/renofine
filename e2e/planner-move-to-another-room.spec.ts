@@ -68,6 +68,7 @@ test('3D: skåpet dras till golvet i rummet bredvid och hamnar där; Klipp ut + 
     return id;
   }, [c, ppm] as const);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 1 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

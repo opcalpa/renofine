@@ -40,6 +40,7 @@ test('3D: ett klick på soffan visar raden, färgen byts utan högerklick, ⋯ �
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__rfEditorDebug!.select([]));
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 1 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
@@ -89,6 +90,7 @@ test('3D: Rotera 90° i högerklicksmenyn lämnar soffan markerad, inte rummet (
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__rfEditorDebug!.select([]));
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 1 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

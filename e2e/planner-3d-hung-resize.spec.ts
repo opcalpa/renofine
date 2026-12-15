@@ -56,6 +56,7 @@ test('3D: spegeln högt på väggen blir smalare när vänstra greppet dras inå
   });
   expect(mirror.onWall).toBe(true);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { __rf3dScene?: { lookFrom?: unknown } }).__rf3dScene?.lookFrom), { timeout: 30000 }).toBe('function');

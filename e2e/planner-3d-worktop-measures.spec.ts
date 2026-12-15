@@ -55,6 +55,7 @@ test('3D: bänkskivans Bredd och Djup skrivs och dras, raden säger vart; ⌘C g
   });
   await page.keyboard.press('Escape');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => scene<{ worktops: number }>(page, 'counts').then((x) => x?.worktops ?? 0), { timeout: 60000 }).toBe(1);
   const worktop = async () => (await scene<Worktop[]>(page, 'worktops'))![0];

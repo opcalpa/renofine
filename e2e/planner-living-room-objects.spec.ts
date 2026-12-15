@@ -71,6 +71,7 @@ test('vardagsrummets nya saker: hittas, ställs in, tavlan får motiv, allt syns
   await expect.poll(() => page.evaluate((id) => (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: { motif?: string } }[]).find((s) => s.id === id)?.metadata?.motif, art)).toBe('landscape');
   await page.keyboard.press('Escape');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0), { timeout: 60000 }).toBe(IDS.length);
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

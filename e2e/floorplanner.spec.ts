@@ -690,9 +690,11 @@ test.describe('Floor planner v2', () => {
     await openDemoPlanner(page);
 
     // Segment control: Plan · Vägg · 3D, the trade's words (Carl 2026-10-21).
-    await expect(page.getByRole('button', { name: 'Plan', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Vägg', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: '3D', exact: true })).toBeVisible();
+    await expect(page.getByTestId('view-switch')).toContainText('Plan');
+    await page.getByTestId('view-switch').click();
+    await expect(page.getByTestId('view-wall')).toBeVisible();
+    await expect(page.getByTestId('view-3d')).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: '2D', exact: true })).toHaveCount(0);
 
     const cluster = page.getByTestId('zoom-cluster');

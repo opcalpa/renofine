@@ -86,6 +86,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   // The room menu's requests, taken once: the store is cleared, so the next 3D opens as usual.
   const focusRequest = useEditorUiStore((s) => s.focusRoomId);
   const walkRequest = useEditorUiStore((s) => s.walkRoomId);
+  const mouseLook = useEditorUiStore((s) => s.walkMouseLook);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
   const [walkRoomId, setWalkRoomId] = useState<string | null>(null);
   const [focusWallId, setFocusWallId] = useState<string | null>(null);
@@ -284,6 +285,16 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
             },
           }}
         />
+      )}
+
+      {/* Titta med musen hides the cursor: a hairline cross marks where you look. */}
+      {mode === 'walk' && mouseLook && (
+        <div data-testid="3d-mouse-look-cross" className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
+          <div className="relative h-4 w-4">
+            <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-foreground/60" />
+            <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-foreground/60" />
+          </div>
+        </div>
       )}
 
       <ThreeDToolbar

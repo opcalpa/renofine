@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Map as MapIcon, PanelTop, Box, Footprints, type LucideIcon } from "lucide-react";
+import { Map as MapIcon, PanelTop, Box, Footprints, ChevronDown, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useFloorMapStore } from "./store";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { findRoomForWall } from "./editor/FloatingSelectionToolbar";
@@ -88,8 +88,9 @@ export const walkRoomFrom = (lookedAt?: string): string | undefined => {
 };
 
 /**
- * The planner's four views, always visible: Plan · Vägg · 3D · Gå runt (dom 14 dec § 5: four angles on one home).
- * Gå runt stands you in the selected room, else the one 3D looked at. From the wall
+ * The planner's four views: Plan · Vägg · 3D · Gå (dom 14 dec § 5: four angles on one home). One button shows the
+ * view you are in and opens the four (Carl 14 dec: four buttons took the top bar's room for one purpose).
+ * Gå stands you in the selected room, else the one 3D looked at. From the wall
  * view, `roomShapeId` and `wallId` are the room and the wall you were looking
  * at: 3D opens framed on the room with that wall marked, and the plan comes
  * back with the wall marked (the room when the page has no wall).
@@ -158,29 +159,52 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
     } },
   ];
 
+  const current = views.find((v) => v.mode === viewMode) ?? views[0];
+  // Opens on the click, not the press: in 3D the press that opened the menu also counted as one outside it and shut it.
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const CurrentIcon = current.icon;
+
   return (
-    <div className="flex items-center bg-muted/50 rounded-lg p-0.5 md:p-1" role="group">
-      {views.map(({ mode, icon: Icon, label, hint, testId, onClick }) => (
+    // Not modal: a modal menu turns the page's pointer off while it closes, and the first click on the drawing after
+    // choosing a view went nowhere.
+    <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
         <Button
-          key={mode}
-          variant={viewMode === mode ? "secondary" : "ghost"}
+          ref={triggerRef}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => setOpen((o) => !o)}
+          variant="outline"
           size="sm"
-          onClick={onClick}
-          // The active view gets a hairline frame: secondary alone barely
-          // differs from the segment's ground, so 3D looked like no view at all.
-          className={cn(
-            "h-8 px-1.5 lg:px-3 text-xs",
-            viewMode === mode ? "bg-background text-foreground ring-1 ring-border hover:bg-background" : "text-muted-foreground"
-          )}
-          data-testid={testIdPrefix + testId}
-          aria-pressed={viewMode === mode}
-          aria-label={label}
-          title={hint}
+          className="h-8 gap-1.5 px-2 text-xs"
+          data-testid={testIdPrefix + "view-switch"}
+          data-view={viewMode}
+          title={t("floormap.viewSwitchHint")}
         >
-          <Icon className="h-4 w-4 lg:mr-1" />
-          <span className="hidden lg:inline">{label}</span>
+          <CurrentIcon className="h-4 w-4" />
+          <span>{current.label}</span>
+          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
         </Button>
-      ))}
-    </div>
+      </DropdownMenuTrigger>
+      {/* Open until a click outside or Esc: a panel that takes focus as it mounts (a selected room's) does not close it. */}
+      <DropdownMenuContent align="end" className="z-[70] w-64" onCloseAutoFocus={(e) => e.preventDefault()} onFocusOutside={(e) => e.preventDefault()}
+        onPointerDownOutside={(e) => {
+          // A press on the button itself is its click's to toggle.
+          if (triggerRef.current?.contains(e.target as Node)) e.preventDefault();
+        }}
+      >
+        <DropdownMenuRadioGroup value={viewMode}>
+          {views.map(({ mode, icon: Icon, label, hint, testId, onClick }) => (
+            <DropdownMenuRadioItem key={mode} value={mode} onSelect={onClick} data-testid={testIdPrefix + testId} className="items-start py-2">
+              <Icon className="mr-2 mt-0.5 h-4 w-4 shrink-0" />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm">{label}</span>
+                <span className="text-xs text-muted-foreground">{hint}</span>
+              </span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

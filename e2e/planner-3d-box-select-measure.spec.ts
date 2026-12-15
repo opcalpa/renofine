@@ -50,6 +50,7 @@ test('3D: Shift + dra markerar skåpen i rutan och aldrig väggen bakom; Mät m�
   await page.evaluate(() => window.__rfEditorDebug!.select([]));
   const wallId = await page.evaluate(() => (window.__rfEditorDebug!.getShapes() as unknown as { id: string; type: string }[]).find((s) => s.type === 'wall')!.id);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 4 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
@@ -87,7 +88,7 @@ test('3D: Shift + dra markerar skåpen i rutan och aldrig väggen bakom; Mät m�
   // 3. Mät stays in 3D: from the first cabinet's top front corner to the second's, 1 000 mm.
   await page.getByTestId('tool-measure').click();
   await expect(page.getByTestId('3d-measure-hint')).toBeVisible();
-  await expect(page.getByTestId('view-3d')).toBeVisible();
+  await expect(page.getByTestId('view-switch')).toHaveAttribute('data-view', '3d');
   for (const s of [sizes[0], sizes[1]]) {
     const p = await screenAt(page, [s.x - s.width / 2, s.bottom + s.height, z + s.depth / 2]);
     await page.mouse.move(box.x + p.x + 4, box.y + p.y + 2, { steps: 3 });

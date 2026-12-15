@@ -204,6 +204,7 @@ test('Jossis kök: plan, väggvy och 3D', async ({ page }) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${PREFIX}-vaggvy.png` });
 
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect
     .poll(() => page.evaluate(() => ((window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0)), { timeout: 20000 })

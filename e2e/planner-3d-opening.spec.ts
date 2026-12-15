@@ -43,6 +43,7 @@ test('3D: ett klick i öppningens kant tar öppningen, den dras till taket och t
   }, c);
   const stored = () => page.evaluate((id) => (window as unknown as { __rf3dScene: { shape: (id: string) => Shape } }).__rf3dScene.shape(id), id);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: Scene }).__rf3dScene?.counts().openings ?? 0), { timeout: 60000 }).toBe(1);
   await page.waitForTimeout(800);

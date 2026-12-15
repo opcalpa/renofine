@@ -76,6 +76,7 @@ test('a change in the wall view is saved by itself: no Spara button, and a reloa
 
   // Into the room's wall view. Its own Spara button is gone.
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), room.id);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   await expect(page.locator('[data-elevation-objects]')).toBeVisible({ timeout: 10000 });
   await expect(page.getByTitle(/^Spara/)).toHaveCount(0);

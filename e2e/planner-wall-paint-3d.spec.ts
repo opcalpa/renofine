@@ -42,6 +42,7 @@ test('en vägg klickad i 3D visar bara väggens rad; golvet ger rummets rad, som
   await page.keyboard.press('Escape');
   const roomBefore = await roomColor(page);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: Scene }).__rf3dScene?.counts().walls ?? 0), { timeout: 20000 })
@@ -79,6 +80,7 @@ test('en vägg klickad i 3D visar bara väggens rad; golvet ger rummets rad, som
   }
 
   // The room's colour is set: every wall in it reads it in 3D and in the plan.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect.poll(() => roomColor(page)).toBe('#a8b59b');
   await page.keyboard.press('ControlOrMeta+z');
@@ -106,6 +108,7 @@ test('högerklick på en vägg i 3D: kulör på den sidan, Väggdetaljer och Tit
   await page.keyboard.press('Escape');
   const roomBefore = await roomColor(page);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: Scene }).__rf3dScene?.counts().walls ?? 0), { timeout: 20000 })
@@ -148,6 +151,7 @@ test('högerklick på en vägg i 3D: kulör på den sidan, Väggdetaljer och Tit
   await menu.getByTestId('3d-wall-details').click();
   await expect(page.getByTestId('wall-details-panel')).toBeVisible();
   // The room's own colour was never touched.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   expect(await roomColor(page)).toBe(roomBefore);
   expect(errors).toEqual([]);

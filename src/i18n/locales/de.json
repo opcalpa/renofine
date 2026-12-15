@@ -1963,9 +1963,11 @@
     "uploadTraceImage": "Zeichnung hochladen (Vorlage)",
     "aiImport": "Grundriss per KI interpretieren",
     "roomsPlacedFromImport": "{{count}} Räume neben der Zeichnung platziert — an die richtige Stelle ziehen",
-    "3dWalk": "Herumgehen",
+    "3dWalk": "Gehen",
     "3dOrbit": "Übersicht",
-    "3dWalkHelp": "Ziehen zum Umsehen · Pfeiltasten/WASD oder zwei Finger zum Gehen · Doppelklick auf den Boden, um dorthin zu gehen",
+    "3dWalkHelp": "Ziehen zum Umsehen · Pfeiltasten/WASD oder zwei Finger zum Gehen · Doppelklick auf den Boden, um dorthin zu gehen · Mit der Maus schauen: der Kopf folgt der Maus, Esc lässt los · Ein ausgewähltes Objekt ziehen, um es zu verschieben",
+    "3dMouseLook": "Mit der Maus schauen",
+    "3dMouseLookHint": "Die Maus dreht den Kopf ohne Klicken. Gehen mit WASD oder den Pfeiltasten. Esc lässt die Maus los.",
     "deletedNamed": "{{name}} gelöscht",
     "deletedCount": "{{count}} gelöscht",
     "opening": {
@@ -2315,7 +2317,8 @@
     "menu": {
       "openingDetails": "Öffnungsdetails: Maße, Rahmen und Typ"
     },
-    "viewWalkHint": "In einem Raum stehen und sich umsehen"
+    "viewWalkHint": "In einem Raum stehen und sich umsehen",
+    "viewSwitchHint": "Ansicht wählen: Plan, Wand, 3D oder gehen"
   },
   "heating": {
     "convector": "Konvektor",

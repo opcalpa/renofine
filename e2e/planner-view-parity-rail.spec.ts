@@ -38,6 +38,7 @@ test('Vägg ritar i 3D, Rum i 3D tar dig till planen med verktyget i handen, och
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await room(page);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   const rail = page.getByTestId('editor-v2-toolbar');
   await expect(rail).toBeVisible();
@@ -54,8 +55,12 @@ test('Vägg ritar i 3D, Rum i 3D tar dig till planen med verktyget i handen, och
   // Vägg stays in 3D: it draws on the floor, and Esc puts it down.
   await page.getByTestId('tool-wall').click();
   await expect(page.getByTestId('3d-wall-draw-hint')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('3d-wall-draw-hint')).toBeHidden();
+  // The hint stands outside the scene and shows a frame before the tool inside it listens: an Esc that early does
+  // nothing (the tool in hand keeps the scene's own Esc away), so press until it is put down.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('3d-wall-draw-hint')).toBeHidden({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await expect(page.getByTestId('editor-v2-canvas')).toHaveCount(0);
 
   await page.getByTestId('tool-room').click();

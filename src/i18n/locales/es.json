@@ -1963,9 +1963,11 @@
     "uploadTraceImage": "Subir dibujo (calcar)",
     "aiImport": "Interpretar plano con IA",
     "roomsPlacedFromImport": "{{count}} habitaciones colocadas junto al plano — arrástralas a su sitio",
-    "3dWalk": "Recorrer",
+    "3dWalk": "Caminar",
     "3dOrbit": "Vista general",
-    "3dWalkHelp": "Arrastre para mirar · Flechas/WASD o dos dedos para caminar · Doble clic en el suelo para ir allí",
+    "3dWalkHelp": "Arrastre para mirar · Flechas/WASD o dos dedos para caminar · Doble clic en el suelo para ir allí · Mirar con el ratón: la cabeza sigue al ratón, Esc lo suelta · Arrastre un objeto seleccionado para moverlo",
+    "3dMouseLook": "Mirar con el ratón",
+    "3dMouseLookHint": "El ratón gira la cabeza sin pulsar. Camine con WASD o las flechas. Esc suelta el ratón.",
     "deletedNamed": "{{name}} eliminado",
     "deletedCount": "{{count}} eliminados",
     "opening": {
@@ -2315,7 +2317,8 @@
     "menu": {
       "openingDetails": "Detalles de la abertura: medidas, marco y tipo"
     },
-    "viewWalkHint": "Estar en una habitación y mirar alrededor"
+    "viewWalkHint": "Estar en una habitación y mirar alrededor",
+    "viewSwitchHint": "Elegir vista: plano, pared, 3D o caminar"
   },
   "heating": {
     "convector": "Convector",
