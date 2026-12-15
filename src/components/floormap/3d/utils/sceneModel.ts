@@ -9,7 +9,8 @@
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial, sideFinish, type FaceRoom } from '../../editor/geometry/wallSides';
-import { nicheOf, openingHeights, openingWidthMM, windowGlassOf, type WindowGlass } from '../../editor/geometry/openingGeometry';
+import { nicheOf, openingHeights, openingWidthMM, transomOf, windowGlassOf, type WindowGlass } from '../../editor/geometry/openingGeometry';
+import { wallTopOf } from '../../editor/geometry/wallTop';
 import { trimSides } from '../../editor/geometry/openingTrim';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
 import { washRoomColor } from '../../editor/render/roomTone';
@@ -58,6 +59,11 @@ export interface ResolvedOpening {
    * door is selected): hinged at the start or the end, opening to the wall's normal side (1) or the other (-1).
    */
   leaf?: { hingeAtStart: boolean; side: 1 | -1 };
+  /**
+   * An överljus (Carl 15 dec): glass over the door from its top up to `top`, mm from the floor. The wall is cut to
+   * there, and the door keeps its own `top`.
+   */
+  transom?: { top: number };
   /** Fodret per wall side (dom 8 dec § 3): a flat strip at its width round the opening; the side's own colour. */
   trim?: { front?: { widthMM: number; color: string | null }; back?: { widthMM: number; color: string | null } };
 }
@@ -333,6 +339,10 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
     const wallHeight = hostFrame?.height ?? DEFAULT_WALL_HEIGHT_MM;
     // Same answer as the plan's panel and the wall view.
     const { heightMM: height, sillMM: bottom } = openingHeights({ openingKind: kind, metadata: meta });
+    // The glass over a door goes to the wall's top, the lowest point of it when the top slopes.
+    const hostWall = wallId ? walls.find((w) => w.id === wallId) : undefined;
+    const ceiling = hostWall ? Math.min(wallHeight, wallTopOf(hostWall).start, wallTopOf(hostWall).end) : wallHeight;
+    const transom = transomOf({ openingKind: kind, metadata: meta }, ceiling);
     result.push({
       id: opening.id,
       kind,
@@ -345,6 +355,7 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
       ...(kind === 'niche' ? { niche: nicheOf({ openingKind: kind, metadata: meta }, hostFrame?.thickness)! } : {}),
       ...(windowGlassOf(meta) !== 'clear' ? { glass: windowGlassOf(meta) } : {}),
       ...(kind === 'door' || kind === 'sliding' ? { leaf: leafOf(opening.openingDirection, meta.swingSide) } : {}),
+      ...(transom ? { transom: { top: transom.top } } : {}),
       ...trimOf3D(opening, shapes),
     });
   }
@@ -472,7 +483,8 @@ export function buildWallRenderData(
           start: Math.max(0, Math.min(a, b)),
           end: Math.min(f.length, Math.max(a, b)),
           bottom: o.bottom,
-          top: o.top,
+          // An överljus opens the wall above the door up to its glass.
+          top: o.transom ? Math.max(o.top, o.transom.top) : o.top,
           niche: o.niche,
         };
       })

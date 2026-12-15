@@ -11060,7 +11060,11 @@
     "glassClear": "Klart",
     "glassWired": "Armerat",
     "glassFrosted": "Frostat",
-    "glassHint": "Armerat glas har ett tunt stålnät i sig, som i ett innerfönster mot hallen."
+    "glassHint": "Armerat glas har ett tunt stålnät i sig, som i ett innerfönster mot hallen.",
+    "aboveDoor": "Ovanför dörren",
+    "aboveWall": "Vägg",
+    "aboveGlass": "Glas",
+    "aboveDoorHint": "Glas = ett överljus: en glasruta från dörrkarmen upp till taket i stället för vägg. Dörren behåller sina mått. Syns i väggvyn och i 3D."
   },
   "siblings": {
     "objectPaint": "Samma kulör på {{count}} till {{kind}} i {{room}}?",

@@ -9420,7 +9420,11 @@
     "glassClear": "Transparente",
     "glassWired": "Armado",
     "glassFrosted": "Esmerilado",
-    "glassHint": "El vidrio armado lleva una fina malla de acero, como una ventana interior al recibidor."
+    "glassHint": "El vidrio armado lleva una fina malla de acero, como una ventana interior al recibidor.",
+    "aboveDoor": "Sobre la puerta",
+    "aboveWall": "Pared",
+    "aboveGlass": "Vidrio",
+    "aboveDoorHint": "Vidrio = un montante: un cristal desde el marco de la puerta hasta el techo en lugar de pared. La puerta conserva sus medidas. Se ve en la vista de pared y en 3D."
   },
   "groupCutList": {
     "outer": "Medidas exteriores",

@@ -9,7 +9,7 @@
 
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import { faceLengthInRoomMm, roomsBesideWall } from '../geometry/wallSides';
-import { openingHeights, openingPlacement, wallFrame } from '../geometry/openingGeometry';
+import { openingCeilingMM, openingHeights, openingPlacement, transomOf, wallFrame } from '../geometry/openingGeometry';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { mmToWorld, worldToMm } from '../core/units';
 import { roomTypeOf } from '../../utils/roomType';
@@ -85,6 +85,9 @@ export function roomDrawnMetrics(
       if (!wall || !openingOpensInto(opening, wall, points)) continue;
       const widthMm = (opening.metadata?.widthMM as number | undefined) ?? 900;
       openingsMm2 += widthMm * openingHeights(opening).heightMM;
+      // An överljus is glass too, not wall to paint.
+      const transom = transomOf(opening, openingCeilingMM(opening, wall));
+      if (transom) openingsMm2 += widthMm * (transom.top - transom.bottom);
     }
   }
   return {

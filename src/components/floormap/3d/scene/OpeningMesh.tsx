@@ -210,6 +210,8 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
   const isWindow = kind === 'window' || kind === 'balcony_door';
   const frameColor = isSelected ? '#64B5F6' : isWindow ? '#f7f6f3' : '#e9e4dc';
   const depth = thickness + 10;
+  // An överljus: how far the glass rises over the door's top, mm.
+  const transomRise = opening.transom ? Math.max(0, opening.transom.top - top) : 0;
   // Torn out with its wall (or on its own): a ghost like the wall.
   const ghost = ghostMaterial(demolish);
 
@@ -253,8 +255,46 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
         </>
       )}
       {!isWindow && <DoorLeaf opening={opening} width={width} height={height} isSelected={!!isSelected} ghost={ghost} />}
-      <TrimStrips opening={opening} width={width} height={height} round={kind === 'window'} ghost={ghost} />
+      {transomRise > 0 ? (
+        <>
+          <Transom width={width} height={height} rise={transomRise} depth={depth} frameColor={frameColor} ghost={ghost} />
+          {/* The foder runs on up the sides to the ceiling: no head piece above the glass. */}
+          <group position={[0, transomRise / 2, 0]}>
+            <TrimStrips opening={opening} width={width} height={height + transomRise} round={false} head={false} ghost={ghost} />
+          </group>
+        </>
+      ) : (
+        <TrimStrips opening={opening} width={width} height={height} round={kind === 'window'} ghost={ghost} />
+      )}
     </group>
+  );
+}
+
+/**
+ * Överljuset (Carl 15 dec): the door frame's head is the post between door and glass; the frame's sides go on up to
+ * the ceiling, and a pane fills the rest. Drawn in the door's group: y = 0 is the door's middle.
+ */
+function Transom({ width, height, rise, depth, frameColor, ghost }: { width: number; height: number; rise: number; depth: number; frameColor: string; ghost: ReturnType<typeof ghostMaterial> }) {
+  const y0 = height / 2;
+  const paneH = rise - FRAME;
+  return (
+    <>
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * (width / 2 - FRAME / 2), y0 + rise / 2, 0]}>
+          <boxGeometry args={[FRAME, rise, depth]} />
+          <meshStandardMaterial color={frameColor} roughness={0.6} {...ghost} />
+        </mesh>
+      ))}
+      <mesh position={[0, y0 + rise - FRAME / 2, 0]}>
+        <boxGeometry args={[width, FRAME, depth]} />
+        <meshStandardMaterial color={frameColor} roughness={0.6} {...ghost} />
+      </mesh>
+      {paneH > 0 && (
+        <group position={[0, y0 + paneH / 2, 0]}>
+          <Pane width={width - FRAME * 2} height={paneH} glass={undefined} />
+        </group>
+      )}
+    </>
   );
 }
 
@@ -265,7 +305,7 @@ const TRIM_THICK = 12;
  * Fodret i 3D (dom 8 dec § 3): flat strips on each wall face that has one, at its width round the opening. A door's
  * stop at the floor; a window's go round. Local +z is the wall's front (the plan's normal side).
  */
-function TrimStrips({ opening, width, height, round, ghost }: { opening: ResolvedOpening; width: number; height: number; round: boolean; ghost: ReturnType<typeof ghostMaterial> }) {
+function TrimStrips({ opening, width, height, round, head = true, ghost }: { opening: ResolvedOpening; width: number; height: number; round: boolean; head?: boolean; ghost: ReturnType<typeof ghostMaterial> }) {
   const sides = (['front', 'back'] as const).flatMap((side) => {
     const t = opening.trim?.[side];
     return t && t.widthMM > 0 ? [{ side, ...t }] : [];
@@ -278,7 +318,7 @@ function TrimStrips({ opening, width, height, round, ghost }: { opening: Resolve
         const pieces: [number, number, number, number][] = [
           [-width / 2 - f / 2, 0, f, height + (round ? 2 * f : 0)],
           [width / 2 + f / 2, 0, f, height + (round ? 2 * f : 0)],
-          [0, height / 2 + f / 2, width + 2 * f, f],
+          ...(head ? [[0, height / 2 + f / 2, width + 2 * f, f] as [number, number, number, number]] : []),
           ...(round ? [[0, -height / 2 - f / 2, width + 2 * f, f] as [number, number, number, number]] : []),
         ];
         return pieces.map(([x, y, w, h], i) => (

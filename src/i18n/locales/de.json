@@ -9420,7 +9420,11 @@
     "glassClear": "Klar",
     "glassWired": "Drahtglas",
     "glassFrosted": "Satiniert",
-    "glassHint": "Drahtglas hat ein dünnes Stahlnetz, wie in einem Innenfenster zum Flur."
+    "glassHint": "Drahtglas hat ein dünnes Stahlnetz, wie in einem Innenfenster zum Flur.",
+    "aboveDoor": "Über der Tür",
+    "aboveWall": "Wand",
+    "aboveGlass": "Glas",
+    "aboveDoorHint": "Glas = ein Oberlicht: eine Glasscheibe vom Türrahmen bis zur Decke statt Wand. Die Tür behält ihre Maße. Sichtbar in der Wandansicht und in 3D."
   },
   "groupCutList": {
     "outer": "Außenmaß",

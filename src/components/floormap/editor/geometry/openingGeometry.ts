@@ -295,3 +295,35 @@ export type WindowGlass = 'clear' | 'wired' | 'frosted';
 export const WINDOW_GLASSES: WindowGlass[] = ['clear', 'wired', 'frosted'];
 export const windowGlassOf = (meta: Record<string, unknown> | undefined): WindowGlass =>
   meta?.glass === 'wired' || meta?.glass === 'frosted' ? meta.glass : 'clear';
+
+/**
+ * What is over a door (`metadata.aboveDoor`, Carl 15 dec: "en ovanpåliggande mindre glasfönsterruta i stället för vägg
+ * ovanför dörrkarmen"): the wall, or an överljus, a pane of glass from the door's frame up to the ceiling. The door's
+ * own size is untouched; the glass reaches the wall's top as a relation, so a higher ceiling takes it along.
+ */
+export type AboveDoor = 'wall' | 'glass';
+export const ABOVE_DOOR: AboveDoor[] = ['wall', 'glass'];
+
+/** Doors that can have glass over them: a door and a sliding door that do not already reach the ceiling. */
+export function hasAboveDoorChoice(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>): boolean {
+  const kind = opening.openingKind ?? 'door';
+  return (kind === 'door' || kind === 'sliding') && !goesToCeiling(opening);
+}
+
+export function aboveDoorOf(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>): AboveDoor {
+  return hasAboveDoorChoice(opening) && opening.metadata?.aboveDoor === 'glass' ? 'glass' : 'wall';
+}
+
+/** Below this there is no room for a pane over the door: the frame alone fills it. */
+export const MIN_TRANSOM_MM = 100;
+
+/**
+ * The överljus over a door, mm from the floor: from the top of the door to `ceilingMM` (the wall's top over it).
+ * Null when the door has wall over it, or the ceiling leaves no room for glass.
+ */
+export function transomOf(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>, ceilingMM: number): { bottom: number; top: number } | null {
+  if (aboveDoorOf(opening) !== 'glass') return null;
+  const { heightMM, sillMM } = openingHeights(opening);
+  const bottom = sillMM + heightMM;
+  return ceilingMM - bottom >= MIN_TRANSOM_MM ? { bottom, top: ceilingMM } : null;
+}

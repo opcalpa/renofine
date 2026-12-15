@@ -75,7 +75,8 @@ import { wheelZoomFactor, zoomAbout } from './editor/core/wheelZoom';
 import { planCeilingMM } from './editor/geometry/wallHeight';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
-import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/geometry/openingGeometry';
+import { wallFrame, projectOntoWall, openingHeights, nicheOf, openingCeilingMM, transomOf } from './editor/geometry/openingGeometry';
+import { ElevationTransom } from './elevation/ElevationTransom';
 import { useEditorUiStore } from './editor/state/uiStore';
 import { openDetailsFor } from './details/openDetails';
 import { SaveStatus } from './editor/SaveStatus';
@@ -2703,6 +2704,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   // only a selected opening slides (as rooms on the plan,
                   // Carl 2026-10-12; box over a kitchen, 2026-10-15).
                   const slides = !viewOnly && !!storeOpening && isOpeningSelected;
+                  // An överljus: glass from the door's top up to the wall's top over it.
+                  const hostWall = storeOpening ? shapes.find((w) => w.id === storeOpening.parentWallId && w.type === 'wall') : undefined;
+                  const transom = storeOpening ? transomOf(storeOpening, hostWall ? openingCeilingMM(storeOpening, hostWall) : visualization.wallHeightMM) : null;
 
                   return (
                     <Group
@@ -2785,6 +2789,16 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         strokeWidth={(isOpeningSelected ? 1.5 : niche && !nicheSeen ? OBJECT_STYLE.linePx.hidden : 1.15) / zoom}
                         dash={niche && !nicheSeen ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : undefined}
                       />
+                      {transom && (
+                        <ElevationTransom
+                          x={openingX}
+                          top={visualization.wallY + visualization.wallHeight - transom.top * visualization.effectiveScale}
+                          bottom={openingY}
+                          width={openingWidth}
+                          scale={visualization.effectiveScale}
+                          zoom={zoom}
+                        />
+                      )}
                       {niche && nicheSeen && (
                         // The reveal: the recess's back face, inset by its depth seen in perspective.
                         <Rect

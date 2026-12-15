@@ -9420,7 +9420,11 @@
     "glassClear": "Clair",
     "glassWired": "Armé",
     "glassFrosted": "Dépoli",
-    "glassHint": "Le verre armé contient un fin grillage d’acier, comme une fenêtre intérieure côté entrée."
+    "glassHint": "Le verre armé contient un fin grillage d’acier, comme une fenêtre intérieure côté entrée.",
+    "aboveDoor": "Au-dessus de la porte",
+    "aboveWall": "Mur",
+    "aboveGlass": "Verre",
+    "aboveDoorHint": "Verre = une imposte vitrée : une vitre du cadre de la porte jusqu’au plafond au lieu du mur. La porte garde ses dimensions. Visible en vue murale et en 3D."
   },
   "groupCutList": {
     "outer": "Dimensions hors tout",

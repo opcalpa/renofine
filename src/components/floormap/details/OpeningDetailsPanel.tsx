@@ -15,7 +15,7 @@ import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
-import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, WINDOW_GLASSES, goesToCeiling, hasSill, nicheOf, openingHeights, openingMaxWidthMM, windowGlassOf, type WindowGlass } from '../editor/geometry/openingGeometry';
+import { ABOVE_DOOR, OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, WINDOW_GLASSES, aboveDoorOf, goesToCeiling, hasAboveDoorChoice, type AboveDoor, hasSill, nicheOf, openingHeights, openingMaxWidthMM, windowGlassOf, type WindowGlass } from '../editor/geometry/openingGeometry';
 import { innerWindowLabel, isInnerWindow } from '../editor/geometry/openingName';
 import { roomsBesideOpening } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
@@ -119,6 +119,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const isWindow = hasSill(kind);
   const glassLabel = (g: WindowGlass) =>
     g === 'wired' ? t('openingDetails.glassWired', 'Armerat') : g === 'frosted' ? t('openingDetails.glassFrosted', 'Frostat') : t('openingDetails.glassClear', 'Klart');
+  const aboveLabel = (v: AboveDoor) => (v === 'glass' ? t('openingDetails.aboveGlass', 'Glas') : t('openingDetails.aboveWall', 'Vägg'));
   const swings = kind === 'door' || kind === 'balcony_door';
   // What every view draws: never wider than the wall.
   const widthMM = Math.round(Math.min((opening.metadata?.widthMM as number | undefined) ?? OPENING_DEFAULT_WIDTH_MM[kind] ?? 900, openingMaxWidthMM(opening, shapes) ?? Infinity));
@@ -222,6 +223,27 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             </div>
           )}
         </Row>
+
+        {hasAboveDoorChoice(opening) && (
+          <Row
+            id="opening-above"
+            label={t('openingDetails.aboveDoor', 'Ovanför dörren')}
+            value={aboveLabel(aboveDoorOf(opening))}
+            unset={aboveDoorOf(opening) === 'wall'}
+            open={openId === 'opening-above'}
+            onToggle={toggle}
+          >
+            <Choice
+              label={t('openingDetails.aboveDoor', 'Ovanför dörren')}
+              options={ABOVE_DOOR.map((v) => ({ value: v, label: aboveLabel(v) }))}
+              value={aboveDoorOf(opening)}
+              hint={t('openingDetails.aboveDoorHint', 'Glas = ett överljus: en glasruta från dörrkarmen upp till taket i stället för vägg. Dörren behåller sina mått. Syns i väggvyn och i 3D.')}
+              onPick={(v) => execute('shape.update', { id: opening.id, updates: { metadata: { ...opening.metadata, aboveDoor: v === 'glass' ? 'glass' : undefined } } })}
+              disabled={disabled}
+              testPrefix="opening-above"
+            />
+          </Row>
+        )}
 
         {isWindow && (
           <Row

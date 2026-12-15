@@ -11060,7 +11060,11 @@
     "glassClear": "Clear",
     "glassWired": "Wired",
     "glassFrosted": "Frosted",
-    "glassHint": "Wired glass has a thin steel mesh in it, as in an inner window to the hall."
+    "glassHint": "Wired glass has a thin steel mesh in it, as in an inner window to the hall.",
+    "aboveDoor": "Above the door",
+    "aboveWall": "Wall",
+    "aboveGlass": "Glass",
+    "aboveDoorHint": "Glass = a transom: a pane of glass from the door frame up to the ceiling instead of wall. The door keeps its size. Shown in the wall view and in 3D."
   },
   "siblings": {
     "objectPaint": "Same colour on {{count}} more {{kind}} in {{room}}?",
