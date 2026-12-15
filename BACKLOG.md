@@ -461,6 +461,19 @@ Skäl: ritningen har ofta fel som mottagaren vill rätta direkt, och den som st�
 "Spara som min". Mitt antagande att bekräfta: gästens ändringar ligger bara i hens webbläsare tills kontot finns och
 sparas då som **en egen kopia**, aldrig i avsändarens ritning. Öppet: telefonen (regeln Mobilen granskar).
 
+### Läge 2026-12-15 kväll: Carl vill ha ändringsförslag i SAMMA ritning, före push (väntar på omdömespasset)
+**Beslutat (Carl):** gästens ändringar byggs FÖRE push. Telefonen bara visar; en liten rad "Ändra på datorn" som inte
+tar plats från att titta och utforska i alla lägen.
+**Önskan att tänka igenom (omdömesmodellen):** ändringar ska gå att spåra i originalritningen som i ett Google Doc
+med föreslagna ändringar: ägaren godkänner eller avvisar dem en i taget. Tänk igenom verkliga ICP-scenarier:
+projektledare ⇄ bostadsägare ⇄ arkitekt, två arkitekter ihop. Frågor: vem får föreslå och vem godkänner (roll, länk,
+konto), hur ett förslag syns på ritytan och i 3D, vad som händer när två förslag rör samma vägg eller ritningen ändrats
+under förslaget, om gästen fortfarande måste skapa konto för att skicka (Spara ändringar → konto → förslag till ägaren),
+och hur det möter regeln "Ritningen visar samtalet om arbetet, den äger inget eget".
+**Fakta ur koden (15 dec, arbetshästen):** varje ändring är redan ett namngivet steg av patchar med före/efter
+(`editor/core/patches.ts`, add/remove/update, inverterbara, JSON) som i dag bara blir ångra-historik; ett förslag kan
+vara en sådan stegserie sparad med författare. Delning har `space_planner_access` view/edit/none, inget "föreslå".
+
 ---
 id: kitchen-cooking-three-ways-2026-12-14
 status: done
