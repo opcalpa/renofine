@@ -397,6 +397,11 @@ created: 2026-12-14
 updated: 2026-12-14
 ---
 ## Gå runt som ett eget val under 3D
+
+### Reflektion 2026-12-15 (Carl, till omdömesmodellen): hur fattar en icke-gamer Gå?
+"Gamers vet W A S D, men icke-gamers, hur fattar dom walk mode?!" I dag: en hjälprad (`floormap.3dWalkHelp`: dra för att
+titta, piltangenter/WASD eller två fingrar, dubbelklicka på golvet för att gå dit, Esc). Särskilt viktigt för den som
+öppnar en delad länk med "Börja i: Gå" och aldrig sett appen. Dom behövs: vad visas första gången, och räcker klick på golvet.
 Carl 14 dec: Gå runt ("Walk mode") känns som en tydlig variant av 3D och borde hittas direkt där, t.ex. som ett val
 när man vilar musen på 3D. Husregeln säger "inga menyer som fälls ut av hover", så formen är öppen: en delad knapp
 (3D | ▾ Gå runt), två lägen i vyväljaren, eller Gå runt först i 3D:s rad. Ritas som förslag på Renofine-canvasen före
