@@ -1,6 +1,7 @@
 /**
- * Who may share the drawing as a link (beslut-fable-2026-12-14 § 3): only the project's owner; never in the demo,
- * never a link visitor or an invited member. "Dela ritning" in the share menu (ShareMenu) asks this.
+ * Who may share the drawing as a link (beslut-fable-2026-12-14 § 3): the project's owner, or an admin invited as
+ * co-owner (Carl 15 dec); never in the demo, never a link visitor or another invited member. Asks the same rule the
+ * database holds the links to (user_owns_project), so the menu never offers what the database refuses.
  */
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,12 +19,13 @@ export function useOwnerProfileId(projectId: string): string | null {
       const { data: session } = await supabase.auth.getSession();
       const user = session.session?.user;
       if (!user || user.is_anonymous) return;
-      const [{ data: profile }, { data: project }] = await Promise.all([
+      const [{ data: profile }, { data: project }, { data: owns }] = await Promise.all([
         supabase.from('profiles').select('id').eq('user_id', user.id).maybeSingle(),
-        supabase.from('projects').select('owner_id, project_type').eq('id', projectId).maybeSingle(),
+        supabase.from('projects').select('project_type').eq('id', projectId).maybeSingle(),
+        supabase.rpc('user_owns_project', { project_id: projectId }),
       ]);
       if (cancelled || !profile || !project || isDemoProject(project.project_type)) return;
-      if (project.owner_id === profile.id) setOwnerId(profile.id);
+      if (owns === true) setOwnerId(profile.id);
     })();
     return () => {
       cancelled = true;
