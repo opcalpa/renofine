@@ -29484,3 +29484,21 @@ beslut); valet "Skåp ovanpå" i raden Överskåp för väggskåp (§ 1.4, kräv
 ### Läge 2026-12-15
 Kvar: frågan i skåpets rad på ritytan, Cmd-klick i planen, valet Skåp ovanpå (§ 1.4)
 
+
+---
+id: e2e-table-form-dblclick-opens-room-2026-12-15
+status: todo
+priority: P2
+tags: [floorplanner, e2e, pelare-basal]
+created: 2026-12-15
+updated: 2026-12-15
+---
+## Dubbelklick på matbordet i planen öppnar Kök, inte bordet (e2e planner-table-form röd)
+
+`e2e/planner-table-form.spec.ts:69` är röd två körningar i rad (15 dec kväll): ett dubbelklick där matbordet står öppnar
+rummets panel (Kök), inte Objektdetaljer. Motbevisförsök: dagens ändringar rör inte planens dubbelklick (bara 3D,
+väggvyn, Form-raden), och golden var grön före. Inte avgjort om det är appen (ett nytt grepp eller lager som tar
+klicket) eller testets klickpunkt. Första steg: kör testet på `2fb20cd4`, sedan bisekt om det var grönt där.
+
+Samma kväll: `e2e/plan-share-link.spec.ts:247` faller när en tidigare körning lämnat Provgästens förslag kvar
+(`plan_proposals`, unik per ritning och författare). Testet behöver städa sitt förslag före eller efter sig.
