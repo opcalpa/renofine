@@ -451,6 +451,16 @@ e-post, projektets foton och aktivitetsloggen. Dela inte länken utanför familj
 worker-send-report, classify-document, index-document, proxy-image, pinterest-oembed. Kvar: Gå på telefon kommer inte
 framåt (gästen), planen öppnas avklippt på telefon, ritarens hjälptexter syns för gästen, 31 anonyma testanvändare.
 
+### Läge 2026-12-15 eftermiddag: läckrättelsen i prod, Carl vill att gästen får ändra
+Migration 20261215150000 körd (Carls ok): länkgästen ser 3 profiler (sig själv + demot) i stället för 25 och 0
+aktivitetsrader i stället för 11; ägare, inbjuden, utomstående och anon oförändrade, ritningen 76 delar för gästen.
+**Nytt beslut (Carl 15 dec):** gästen får ändra på länken (flytta, ta bort, lägga till, ändra mått). Vid första egna
+ändringen visas en diskret men tydlig knapp **Spara ändringar** (mitt nere eller mitt uppe) som leder till kontoskapande.
+Skäl: ritningen har ofta fel som mottagaren vill rätta direkt, och den som står inför renovering vill prova sina
+ändringar; det visar appens värde och leder till konto. Ersätter "inte ändra förrän de skapar konto" och steg 2:3
+"Spara som min". Mitt antagande att bekräfta: gästens ändringar ligger bara i hens webbläsare tills kontot finns och
+sparas då som **en egen kopia**, aldrig i avsändarens ritning. Öppet: telefonen (regeln Mobilen granskar).
+
 ---
 id: kitchen-cooking-three-ways-2026-12-14
 status: done
@@ -29327,3 +29337,44 @@ F6 och F8 byggda (db752122). Kvar: F7 (raden "Dörren är högre än väggen", F
 
 ### Läge 2026-12-13 (8e4faf, kortgenomgång)
 F7:s rad byggd: "Dörren är 2 100 mm hög, väggen bara 1 100 mm" i Se över ritningen med valen Gör till öppning · Ta bort dörren · Höj väggen till 2 100 mm (editor/review/openingAboveWallFindings.ts; raden fick `choices`, varje val ett eget Ångra-steg). Höj väggen erbjuds inte för en vägg med formad överkant. Unit openingAboveWall.test.ts, e2e planner-door-above-wall. Kvar: raden i draget ("Dörren är 2 100, väggen 1 100" när väggen sänks) och e2e för punkt 4. På vägen: Ångra efter "Ta bort väggbiten" ångrade för mycket (letade efter steget Radera, som heter Ta bort sedan ordlistan), lagat; planner-review-cleanup grön igen.
+
+---
+id: toolbar-send-menu-view-eye-filter-2026-12-15
+status: todo
+priority: P2
+tags: [planerare, verktygsrad, pelare-basal]
+created: 2026-12-15
+---
+## Planerarens översta rad: Skicka som meny, ögat säger vyn, Lager och Visa blir ett filter
+
+Carl 15 dec:
+1. **Skicka-ikonen blir en meny** med korta rader: "Dela uppgift" (dagens Skicka till hantverkare) och "Dela ritning"
+   (dagens Dela-knapp). Bara ikonen syns i raden, texterna lever i menyn.
+2. **Lager och "Visa: allt" är otydligt lika.** Slå ihop dem till EN filterikon.
+3. **Ögat visar aktiv vy:** "👁 : Plan ⌄", menyn byter till Väggar, 3D, Gå (ersätter vyväljaren "Plan ⌄").
+
+Förslag först (regeln Förslag först): ny uppbyggnad av raden ritas på canvasen "Renofine – förslag" innan bygget,
+med dagens rad bredvid. Läs först vad Lager och Visa var för sig gör i koden, så sammanslagningen inte tappar ett val.
+Ordlistan: Dela uppgift / Dela ritning följer ordet Dela; kör copywriter på menyraderna.
+
+---
+id: fixed-furnishing-standard-sizes-2026-12-15
+status: todo
+priority: P2
+tags: [planerare, bibliotek, import, kök, pelare-smart]
+created: 2026-12-15
+---
+## Fast inredning i riktiga modulmått: importen hamnar på 600, inte 588
+
+Underlag: `docs/bibliotek-standardmatt-2026-12-15.md` (tre köksraster 70/80/768, garderober, badrum, SS 91 42 21,
+Furusundsgatan). Carl 15 dec: "håller med alla dina rekommendationer". Ordning:
+- [ ] Upp till taket på överskåp och högskåp (och badrummets högskåp): samma relation som garderoben (`topCabinet.ts`),
+  lätt att slå på där det är vanligt. Höjd = skåpets eget mått, överskåpet/passbiten fyller till taket.
+- [ ] Importen drar skåp mot sortens modulmått inom max(25 mm, 4 %); en skåprad delas i moduler + passbitar så summan
+  är radens längd; raden säger "Rättad till 600 (ritningen 588)" med Ångra. Platsbyggt och utanför toleransen rörs inte.
+- [ ] Raden "Höjdmått: 70 · 80" på underskåp, bänkhöjden fast (Carls kök på Furusundsgatan är 80-raster).
+- [ ] En modullista per sort, samma i Detaljer och väggvyn (i dag 300–900 mot 400/600/800).
+- [ ] Garderob förval 2360 × 580, snabbval höjd 2010/2250/2360 och djup 350/580/600 (grund hallgarderob).
+- [ ] Nya kort Spegelskåp och Torktumlare; bredd- och höjdval på kommoden.
+- [ ] Städa: kitchen.ts huvudkommentar (870 + 20 = 890 är fel), sökordet `ikea` på tre kort (märken aldrig).
+Neutral: ingen rekommendation om mikro i överskåp (Carl 15 dec, minnet feedback_neutral_unless_law).
