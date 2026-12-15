@@ -2090,6 +2090,42 @@ export type Database = {
           },
         ]
       }
+      plan_proposals: {
+        Row: {
+          author_id: string
+          author_name: string
+          created_at: string
+          edits: Json
+          id: string
+          plan_id: string
+          project_id: string
+          rejected: Json
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          author_name?: string
+          created_at?: string
+          edits?: Json
+          id?: string
+          plan_id: string
+          project_id: string
+          rejected?: Json
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          created_at?: string
+          edits?: Json
+          id?: string
+          plan_id?: string
+          project_id?: string
+          rejected?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       plan_share_links: {
         Row: {
           created_at: string
@@ -4960,6 +4996,8 @@ export type Database = {
     Functions: {
       close_plan_link: { Args: { p_link_id: string }; Returns: undefined }
       redeem_plan_link: { Args: { p_token: string }; Returns: Json }
+      save_plan_proposal: { Args: { p_plan_id: string; p_edits: Json; p_author_name: string }; Returns: Json }
+      reject_plan_edit: { Args: { p_proposal_id: string; p_shape_id: string; p_fingerprint: string | null }; Returns: undefined }
       _project_data_masked: {
         Args: { p_mode: string; p_project_id: string; p_viewer: string }
         Returns: Json

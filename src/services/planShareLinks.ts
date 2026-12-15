@@ -17,7 +17,7 @@ export interface PlanShareLink {
 }
 
 export type RedeemResult =
-  | { status: 'open'; projectId: string; projectName: string; startView: PlanLinkView; startRoom: string | null }
+  | { status: 'open'; projectId: string; projectName: string; ownerName: string | null; startView: PlanLinkView; startRoom: string | null }
   | { status: 'closed' };
 
 export const asPlanLinkView = (value: string | null | undefined): PlanLinkView =>
@@ -92,6 +92,7 @@ export async function redeemPlanLink(token: string): Promise<RedeemResult> {
     status: 'open',
     projectId: answer.project_id,
     projectName: typeof answer.project_name === 'string' ? answer.project_name : '',
+    ownerName: typeof answer.owner_name === 'string' && answer.owner_name ? answer.owner_name : null,
     startView: asPlanLinkView(typeof answer.start_view === 'string' ? answer.start_view : null),
     startRoom: typeof answer.start_room === 'string' ? answer.start_room : null,
   };
