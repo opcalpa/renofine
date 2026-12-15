@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Blocks, Footprints, Info, Maximize2, Orbit, Redo2, PanelTop, Undo2 } from 'lucide-react';
+import { Blocks, Footprints, Info, Maximize2, Mouse, Orbit, Redo2, PanelTop, Undo2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { ObjectLibraryPanel } from '../objectLibrary/ObjectLibraryPanel';
@@ -41,6 +41,7 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
   const canUndo = useEditorUiStore((s) => s.canUndo);
   const canRedo = useEditorUiStore((s) => s.canRedo);
   const paletteDragging = useEditorUiStore((s) => s.paletteDragging);
+  const mouseLook = useEditorUiStore((s) => s.walkMouseLook);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const placing = placingId ? getUnifiedObjectById(placingId) : null;
   // What the help line says follows what is selected: how to change one object, or several.
@@ -74,6 +75,20 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
             <Maximize2 className="h-3.5 w-3.5" />
             {t('floormap.3dResetView')}
           </button>
+          {/* Gå as in a game: the mouse turns the head without a press, WASD walks, Esc lets go. A computer's, not a phone's. */}
+          {mode === 'walk' && (
+            <button
+              type="button"
+              data-testid="3d-mouse-look"
+              aria-pressed={mouseLook}
+              title={t('floormap.3dMouseLookHint')}
+              onClick={() => useEditorUiStore.getState().setWalkMouseLook(true)}
+              className={cn(BUTTON, 'ml-1 hidden md:inline-flex', mouseLook && 'border-foreground/40 bg-muted')}
+            >
+              <Mouse className="h-3.5 w-3.5" />
+              {t('floormap.3dMouseLook')}
+            </button>
+          )}
           {bare && mode === 'orbit' && (
             <button
               type="button"

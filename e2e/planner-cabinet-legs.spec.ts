@@ -74,6 +74,7 @@ test('Ben: skåpen står kvar på 87 cm, på ben i stället för sockel, i vägg
   await page.getByTestId('object-details-close').click();
 
   // 3D: the worktop where it was, 870 up; the units on legs, no plinth.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   const worktops3d = () =>
     page.evaluate(() => {
@@ -87,6 +88,7 @@ test('Ben: skåpen står kvar på 87 cm, på ben i stället för sockel, i vägg
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${SHOTS}/A-5-ben-3d-efter.png` });
   }
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible();
 
@@ -97,6 +99,7 @@ test('Ben: skåpen står kvar på 87 cm, på ben i stället för sockel, i vägg
     const s = window.__rfEditorDebug!.getShapes().find((x) => x.id === id) as unknown as { wallRelative: { wallId: string } };
     window.__rfEditorDebug!.select([s.wallRelative.wallId]);
   }, ids[0]);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   await expect(page.locator('[data-elevation-objects]')).toBeVisible({ timeout: 15000 });
   await expect.poll(() => count(page, '.elevation-plinths')).toBe(0);

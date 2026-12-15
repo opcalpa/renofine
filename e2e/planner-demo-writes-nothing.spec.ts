@@ -140,6 +140,7 @@ test('demot: fem vanliga handlingar skickar inget skrivande anrop och ger inga f
   await versions.getByTestId('versions-close').click();
 
   // 5. Place a cabinet in 3D, on the floor of the same room.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await expect.poll(() => call3d(page, 'counts'), { timeout: 60000 }).not.toBeNull();

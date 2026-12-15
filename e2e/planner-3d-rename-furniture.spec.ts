@@ -37,6 +37,7 @@ test('3D: hela den egna möbeln markerad, klick på namnet, skriv Nattduksbord',
   });
   expect(ids).toHaveLength(2);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   const name = page.getByTestId('3d-furniture-name-edit');

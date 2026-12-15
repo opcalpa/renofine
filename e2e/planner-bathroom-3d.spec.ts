@@ -93,6 +93,7 @@ test('badrummet i 3D: kommoden med nedsänkta tvättställ, spegeln med lampor, 
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${process.env.SHOTS}/B-0-plan-${process.env.SFX ?? 'efter'}.png` });
   }
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   // 14 dropped + 3 basins + the flush plate.
   await expect.poll(() => sceneCount(page), { timeout: 20000 }).toBe(18);
@@ -122,6 +123,7 @@ test('badrummet i 3D: kommoden med nedsänkta tvättställ, spegeln med lampor, 
   }
 
   // The north wall's view: the basin's rim on the vanity's top, the lamps over the mirror, the plate over the WC.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
   const onWall = await page.evaluate(({ x, y }) => {

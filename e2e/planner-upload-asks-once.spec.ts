@@ -15,7 +15,9 @@ test('ladda upp en ritning, stäng, byt till 3D och tillbaka: dialogen öppnas i
   await page.keyboard.press('Escape');
   await expect(picker).toBeHidden();
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await page.waitForTimeout(1500);
   await expect(picker).toBeHidden();

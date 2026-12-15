@@ -60,6 +60,7 @@ test('3D: bara det markerade flyttas, aldrig in i ett annat, pilarna finjusterar
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__rfEditorDebug!.select([]));
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 2 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

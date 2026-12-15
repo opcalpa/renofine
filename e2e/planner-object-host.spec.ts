@@ -202,6 +202,7 @@ test('fronten lämnar plats: högskåpets luckor ritas runt ugnen i väggvyn och
 
   // 3D, standing in the room facing the unit: the oven's face is in the housing's slot.
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect
     .poll(() => page.evaluate(() => ((window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0)), { timeout: 20000 })
@@ -241,21 +242,25 @@ test('taket som värd: downlights hänger i rummets tak, i ett sänkt tak från 
 
   // 3D: the open one under the room's ceiling, the other under the lowered ceiling, which hangs 200 from the ceiling.
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => scene3d(page, open).then((s) => s?.ceiling), { timeout: 20000 }).toBe(2700);
   expect((await scene3d(page, inLowered))!.ceiling).toBe(2500);
   expect(await scene3d(page, lowered)).toMatchObject({ bottom: 2500, height: 200 });
 
   // A higher ceiling: everything in it follows.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
   await page.evaluate(() => {
     const d = window.__rfEditorDebug!;
     d.execute('wall.setHeight', { ids: d.getShapes().filter((s) => s.type === 'wall').map((s) => s.id), heightMM: 3000 });
   });
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => scene3d(page, open).then((s) => s?.ceiling), { timeout: 20000 }).toBe(3000);
   expect((await scene3d(page, inLowered))!.ceiling).toBe(2800);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
 

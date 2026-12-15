@@ -41,6 +41,7 @@ test('3D: Öppning → Dörr i raden, dörren syns på väggen med avstånden, e
   }, c);
   const openings = () => page.evaluate(() => (window as unknown as { __rf3dScene: { openings: () => Shape[] } }).__rf3dScene.openings());
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: Scene }).__rf3dScene?.counts().walls ?? 0), { timeout: 60000 }).toBeGreaterThan(0);
   await page.waitForTimeout(800);

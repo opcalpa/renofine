@@ -42,6 +42,7 @@ test('3D: två hyllplan, 312 mm fritt mellan dem, skriv 300 så flyttas det sena
   await page.evaluate((x) => window.__rfEditorDebug!.select([x[1], x[0]]), ids);
   await expect(page.getByTestId('pair-gap')).toHaveValue('312');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   const figure = page.getByTestId('3d-pair-gap');

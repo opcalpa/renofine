@@ -113,7 +113,7 @@ test('the demo kitchen and bath show what goes where', async ({ page }) => {
 
 test('the top bar fits a 390 px phone: Visa and 3D are on screen, Rumsbeskrivning is in the menu', async ({ page }) => {
   await openDemoPlanner(page);
-  for (const el of [page.getByTestId('sheet-picker'), page.getByTestId('view-3d')]) {
+  for (const el of [page.getByTestId('sheet-picker'), page.getByTestId('view-switch')]) {
     const box = (await el.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   }
@@ -134,8 +134,9 @@ test('on a phone the wall view is for looking too: no tool rail, no library, no 
   });
   await page.touchscreen.tap(box.x + target.x, box.y + target.y);
   await expect(page.getByTestId('room-floor-panel')).toBeVisible();
-  await page.getByTestId('view-wall').first().tap();
-  await expect(page.getByTestId('view-wall')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+  await page.getByTestId('view-switch').tap();
+  await page.getByTestId('view-wall').tap();
+  await expect(page.getByTestId('view-switch')).toHaveAttribute('data-view', 'elevation', { timeout: 15_000 });
   const shapesBefore = await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()));
   await expect(page.getByTestId('editor-v2-toolbar')).toHaveCount(0);
   await expect(page.getByTestId('tool-opening')).toHaveCount(0);

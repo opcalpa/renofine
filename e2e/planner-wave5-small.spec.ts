@@ -102,6 +102,7 @@ test('Rivs/Nytt på skåpets rad, "mot Sovrum" på den delade väggen, dörren s
     return s!.id;
   });
   expect(stair).toBeTruthy();
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   await expect(page.locator('[data-elevation-objects]')).toBeVisible({ timeout: 15000 });
   await expect

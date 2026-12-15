@@ -50,6 +50,8 @@ useEffect(() => {
     /** Rounded corners as drawn: each wall's half of a bend and how many points its face arc has. */
     bends: () => [...wallRenderData].flatMap(([id, d]) => (d.bends ?? []).map((b) => ({ wallId: id, end: b.end, points: b.front.length, along: Math.round(b.along) }))),
     camera: () => camera.position.toArray(),
+    /** The way the camera looks (unit vector): Gå turns it, a drag on a selected object must not. */
+    cameraDir: () => camera.getWorldDirection(new THREE.Vector3()).toArray(),
     /** Where the orbit camera looks (mm). */
     target: () => targetRef.current.toArray(),
     /** Stand the camera somewhere and look at a point (mm), as a hand in the room would (a mirror seen at eye height). */

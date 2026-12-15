@@ -87,6 +87,7 @@ test('sockeln under skåpet: 20 cm på ett skåp lyfter hela raden och bänkskiv
   await page.getByTestId('object-details-close').click();
 
   // 3D: the worktop lies 920 up, on the lifted row.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   const worktops3d = () =>
     page.evaluate(() => {
@@ -94,6 +95,7 @@ test('sockeln under skåpet: 20 cm på ett skåp lyfter hela raden och bänkskiv
       return s ? s.worktops().map((w) => w.bottom) : null;
     });
   await expect.poll(worktops3d, { timeout: 60000 }).toEqual([920]);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible();
 
@@ -105,6 +107,7 @@ test('sockeln under skåpet: 20 cm på ett skåp lyfter hela raden och bänkskiv
     const s = window.__rfEditorDebug!.getShapes().find((x) => x.id === id) as unknown as { wallRelative: { wallId: string } };
     window.__rfEditorDebug!.select([s.wallRelative.wallId]);
   }, ids[0]);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   const worktopBottom = () =>
     page.evaluate(() => {
@@ -167,6 +170,7 @@ test('demoköket: 20 cm sockel på ett skåp lyfter alla underskåp längs vägg
   if (process.env.SHOT_DEMO_WALL) {
     await page.getByTestId('object-details-close').click();
     await page.evaluate((w) => window.__rfEditorDebug!.select([w]), first.wallId);
+    await page.getByTestId('view-switch').click();
     await page.getByTestId('view-wall').click();
     await page.waitForTimeout(1500);
     await page.screenshot({ path: process.env.SHOT_DEMO_WALL });

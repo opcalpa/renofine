@@ -70,6 +70,7 @@ test('vardagsrummet i 3D: soffan, borden, stolarna och sängen har sina former',
   const sofa = (await shapes(page)).find((x) => x.metadata?.unifiedObjectId === 'furniture_sofa_3')!.id;
   const chair = (await shapes(page)).find((x) => x.metadata?.unifiedObjectId === 'furniture_armchair')!.id;
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), sofa);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => sceneCount(page), { timeout: 20000 }).toBe(7);
   await page.waitForTimeout(1500);

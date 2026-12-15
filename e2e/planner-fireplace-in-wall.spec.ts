@@ -73,6 +73,7 @@ test('spisen mot väggen går 300 ut, och "Går ut i rummet" flyttar bara framsi
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
   const at = { x: c.x / px, z: (c.y + 200) / px };

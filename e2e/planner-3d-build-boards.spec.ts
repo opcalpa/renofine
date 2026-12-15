@@ -71,6 +71,7 @@ test('3D: en skiva reses på kant, sitsen lyfts med pilen och landar på foten',
   await expect(page.getByTestId('board-stand')).toHaveText('Res upp');
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), ids.seat);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 2 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
@@ -191,6 +192,7 @@ test('3D: två skivor blir en möbel, ett klick markerar hela, och den delas upp
   expect(ids).toHaveLength(2);
   await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 2 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });
@@ -295,6 +297,7 @@ test('Möbelvyn: bara skivorna syns i 3D, en kopia går med i möbeln, Esc visar
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('isolation-bar')).toBeHidden();
   await expect.poll(() => call(page, 'counts')).toMatchObject({ objects: 5, walls: 4 });
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect.poll(() => page.evaluate((ids) =>
     (window.__rfEditorDebug?.getShapes() as unknown as S[] | undefined)?.filter((s) => ids.includes(s.id)).map((s) => [s.metadata?.placementX, s.metadata?.placementY]) ?? null, boards), { timeout: 30000 }).toEqual(placeBefore);
@@ -350,6 +353,7 @@ test('Utseende först i 3D-menyn: material och kulör på en skiva utan Detaljer
     d.execute('shape.update', { id, updates: { metadata: { ...s.metadata, customDepthMM: 600, elevationHeight: 750 } } });
   }, id);
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), id);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 1 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

@@ -671,7 +671,7 @@ export function MenuRows(ctx: MenuContext) {
             })}
           >
             <Footprints className="h-4 w-4" />
-            {t('contextMenu.roomWalk', 'Gå runt: stå i rummet och titta dig omkring')}
+            {t('contextMenu.roomWalk', 'Gå: stå i rummet och titta dig omkring')}
           </button>
         </>
       ),

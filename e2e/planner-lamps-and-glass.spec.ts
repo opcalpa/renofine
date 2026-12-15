@@ -67,6 +67,7 @@ test('armerat glas i fönstret och pendlar i olika modeller, i 3D', async ({ pag
     await page.keyboard.press('Escape');
   }
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0), { timeout: 60000 }).toBe(3);
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

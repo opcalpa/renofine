@@ -160,6 +160,7 @@ test('taket: kulör i Taket-raden, dolt uppifrån i 3D, "Visa tak" lägger på d
   await expect(page.getByTestId('row-ceiling-paint-value')).toHaveText('Ljusgrå');
   await expect(page.getByTestId('row-ceiling-height-value')).toContainText('mm');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   const surfaces = () =>
@@ -176,6 +177,7 @@ test('taket: kulör i Taket-raden, dolt uppifrån i 3D, "Visa tak" lägger på d
   await page.getByTestId('3d-show-ceiling').click();
   await page.keyboard.press('Escape');
   await expect.poll(async () => (await surfaces())?.ceilings?.[0]?.look).toBe('fromAbove');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-walk').click();
   await expect.poll(async () => (await surfaces())?.ceilings?.[0]?.look).toBe('shown');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/B-3-tak-ga-runt-efter.png` });

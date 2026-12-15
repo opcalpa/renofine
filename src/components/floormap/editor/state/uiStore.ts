@@ -238,9 +238,12 @@ interface EditorUiState {
   setWallViewLooking: (looking: EditorUiState['wallViewLooking']) => void;
   /** "Visa tak" in 3D, set from the Visa menu: orbiting, the ceilings are hidden unless this is on. */
   showCeiling3d: boolean;
-  /** How 3D looks: from outside (orbit) or standing inside (walk). The view switcher's 3D and Gå runt set it. */
+  /** How 3D looks: from outside (orbit) or standing inside (walk). The view switcher's 3D and Gå set it. */
   mode3d: 'orbit' | 'walk';
   setMode3d: (mode: 'orbit' | 'walk') => void;
+  /** Gå: the mouse turns the head without a press (pointer lock); Esc lets go. Read by WalkControls. */
+  walkMouseLook: boolean;
+  setWalkMouseLook: (on: boolean) => void;
   /** Save the drawing now (⌘S) where the plan's canvas is not mounted: set by the wall view's and 3D's autosave. */
   saveNow: (() => Promise<boolean>) | null;
   setSaveNow: (save: EditorUiState['saveNow']) => void;
@@ -377,6 +380,7 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   wallViewLooking: null,
   showCeiling3d: false,
   mode3d: 'orbit',
+  walkMouseLook: false,
   saveNow: null,
   drawingSheet: null,
   saveTemplateIds: null,
@@ -453,6 +457,7 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   setWallViewLooking: (looking) => set({ wallViewLooking: looking }),
   setShowCeiling3d: (on) => set({ showCeiling3d: on }),
   setMode3d: (mode) => set({ mode3d: mode }),
+  setWalkMouseLook: (on) => set({ walkMouseLook: on }),
   setSaveNow: (save) => set({ saveNow: save }),
   setPlanTakeoffOpen: (open) => set({ planTakeoffOpen: open }),
   setOpeningGhost: (g) => set({ openingGhost: g }),

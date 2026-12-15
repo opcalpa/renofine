@@ -59,6 +59,7 @@ test('3D: bänkskivan delas vid en skåpkant och slås ihop igen', async ({ page
   });
   await page.keyboard.press('Escape');
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   const lengths = async () => ((await scene<Worktop[]>(page, 'worktops')) ?? []).map((w) => Math.round(w.length)).sort((a, b) => a - b);
   await expect.poll(lengths, { timeout: 60000 }).toEqual([1800]);

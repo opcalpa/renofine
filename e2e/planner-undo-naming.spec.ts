@@ -50,6 +50,8 @@ const dropCabinet = (page: Page, wx: number, wy: number) =>
   }, { wx, wy });
 
 test('Ångra ×10 and Gör om ×10 bring back the same drawing, and never ask for the room’s name', async ({ page }) => {
+  // Twenty presses with a 650 ms wait each are 13 s of the budget alone; opening the demo takes 8 s on a busy machine.
+  test.setTimeout(60_000);
   await openDemoPlanner(page, { blank: true });
   // The room, with the room tool, the way a hand draws it: 3 000 × 2 000.
   const a = await toScreen(page, 300, 200);
@@ -89,10 +91,11 @@ test('Ångra ×10 and Gör om ×10 bring back the same drawing, and never ask fo
   // A look at the wall view and back: the plan is unmounted and mounted again.
   const wall = before.find((s) => s.type === 'wall')!;
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), wall.id);
-  await page.getByTestId('view-wall').locator('visible=true').first().click();
+  await page.getByTestId('view-switch').click();
+  await page.getByTestId('view-wall').click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeHidden({ timeout: 5000 });
   // The wall view's own way back (its header lies over the planner's view switch).
-  await page.getByRole('button', { name: 'Planritning', exact: true }).click();
+  await page.locator('[data-elevation-objects]').getByRole('button', { name: 'Planritning', exact: true }).click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 5000 });
   await page.waitForFunction(() => !!window.__rfEditorDebug);
   await page.keyboard.press('Escape');

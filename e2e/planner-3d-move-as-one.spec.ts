@@ -86,6 +86,7 @@ test('3D: sängskåpet hålls i locket och trycks mot väggen: det håller ihop 
   }, [c, ppm] as const);
   expect(ids.parts.every(Boolean) && !!ids.cab).toBe(true);
 
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect.poll(() => call(page, 'counts'), { timeout: 60000 }).toMatchObject({ objects: 5 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 30000 });

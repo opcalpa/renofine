@@ -58,12 +58,15 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection!())).toEqual([cabinet]);
 
   // 3D: the note stands in the margin with its line to the object, wherever the camera is.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('instruction-callout-text')).toHaveText(NOTE, { timeout: 60000 });
   if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}/instruktioner-3d.png` }); }
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
 
   // The wall view of the cabinet's wall draws the same note beside it.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   await expect(page.getByTestId('instruction-callout-text')).toHaveText(NOTE);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-vaggvy.png` });
@@ -100,6 +103,7 @@ test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D
   await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen');
 
   // 3D: the room's note points at its floor.
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen', { timeout: 60000 });
   if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}/instruktioner-rum-3d.png` }); }
@@ -110,6 +114,7 @@ test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await page.keyboard.press('Escape');
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
   await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
 
@@ -118,6 +123,7 @@ test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D
   await page.getByTestId('view-instructions').click();
   await page.keyboard.press('Escape');
   await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), room);
+  await page.getByTestId('view-switch').click();
   await page.getByTestId('view-wall').click();
   await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-rum-vaggvy.png` });
