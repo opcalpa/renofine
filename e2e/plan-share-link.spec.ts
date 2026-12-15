@@ -38,11 +38,26 @@ async function toScreen(page: Page, p: Pt): Promise<Pt> {
 /** The view switch: four buttons, or one button whose menu holds them. */
 async function openView(page: Page, id: 'view-plan' | 'view-wall' | 'view-3d' | 'view-walk') {
   const menu = page.getByTestId('view-switch');
-  if ((await menu.count()) > 0 && !(await page.getByTestId(id).isVisible())) await menu.click();
-  await page.getByTestId(id).click();
+  const item = page.getByTestId(id);
+  // The wall view re-renders its top bar while it loads; an open menu can close under the click. Try again then.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if ((await menu.count()) > 0 && !(await item.isVisible())) await menu.click();
+    try {
+      await item.click({ timeout: 5_000 });
+      return;
+    } catch {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(500);
+    }
+  }
+  await item.click();
 }
 
-const pressed = (page: Page, id: string) => expect(page.getByTestId(id)).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+/** The chosen view: the label on the view menu's button. */
+const LABEL: Record<string, RegExp> = { 'view-plan': /Plan/, 'view-wall': /Vägg|Wall/, 'view-3d': /3D/, 'view-walk': /Gå|Walk/ };
+async function pressed(page: Page, id: string) {
+  await expect(page.getByTestId('view-switch')).toHaveText(LABEL[id], { timeout: 30_000 });
+}
 
 let link = '';
 
