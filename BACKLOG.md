@@ -443,9 +443,17 @@ Beslut och byggplan: `docs/beslut-fable-2026-12-14-dela-ritningen-som-lank.md`. 
 läsrätt (`project_shares`, bara Ritning = titta) för en anonym gäst; befintlig RLS rörs inte. Adress `/r/<kod>?view=&room=`.
 Steg 2: förhandsbild per ritning, stäng projektraden för gäster, Spara som min.
 
+### Läge 2026-12-15 natt: steg 1 byggt och på main (f11a5c43), ej pushat
+`/r/<kod>?view=&room=`, Dela-knappen, Stäng länken; migration 20261214230000 i prod. Kodgranskningen (high) fann sex fel,
+fem lagade (edge functions räknar inte länkrader som medlemskap, länkprojekt syns inte i Mina projekt, ugnen,
+dubbla ugnsrader). **Väntar på Carls ok:** `supabase/väntar-på-ok/20261215010000_…sql`: gästen läser i dag medlemmars
+e-post, projektets foton och aktivitetsloggen. Dela inte länken utanför familjen före det. Deploya efter push:
+worker-send-report, classify-document, index-document, proxy-image, pinterest-oembed. Kvar: Gå på telefon kommer inte
+framåt (gästen), planen öppnas avklippt på telefon, ritarens hjälptexter syns för gästen, 31 anonyma testanvändare.
+
 ---
 id: kitchen-cooking-three-ways-2026-12-14
-status: todo
+status: done
 priority: P1
 tags: [planerare, kök, bibliotek, pelare-basal]
 created: 2026-12-14
@@ -464,6 +472,11 @@ på 300 mm utan skåp. Det som ska gå att rita, på riktigt mått:
    sätt att sitta, alltså en rad på fläkten (Sitter: På väggen · I överskåpet), inte två kort, om kaplistan klarar det.
 Relationerna i `placeByRelation` följer: spis = ingen ugn under; fläkt över spis eller häll.
 Kontroll: fotot säger spis → en spis; hem A (häll + ugn) ska fortfarande få ugnen under hällen i ett skåp.
+
+### Läge 2026-12-15 natt: byggt och på main (f11a5c43), ej pushat
+Spis (`stove`, 600×600×900, skivan slutar på var sida), ugn under häll får eget underskåp i samma Ångra, fläkten
+"Sitter: På väggen · I överskåpet". Fotonas stove_4burner → spis. Gotlandsgatans kök har en spis. Kvar: väggfläkten
+är en låda i 3D (ingen skorsten), importens hällsymbol blir aldrig spis, Alt+U sätter fläkten på väggen.
 
 ---
 id: photo-fixtures-placed-by-relation-2026-12-14
