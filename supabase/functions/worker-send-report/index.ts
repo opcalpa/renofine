@@ -494,8 +494,7 @@ serve(async (req) => {
         authorProfileId: profile.id,
         displayName: profile.name || "Okänd",
         language: profile.language_preference ?? null,
-        canCreatePurchases:
-          isOwner || share?.role_type === "co_owner" || share?.can_create_purchase_requests === true,
+        canCreatePurchases: true, // a member could always report purchases; plan-link guests never get this far
         isProjectOwner: isOwner,
       };
     }
