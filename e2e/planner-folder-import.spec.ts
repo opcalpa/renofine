@@ -66,8 +66,11 @@ test('a folder: the list says the base and what the floor sheet adds, the base g
   // picture grey with why, "Lägg till blad" last.
   const layers = page.getByTestId('layers-panel');
   if (!(await layers.getByTestId('layers-list').isVisible())) {
-    await page.getByTestId('sheet-picker').click();
-    await page.getByTestId('sheet-picker').click();
+    // The filter menu: open it once (a second click closes it), then its first row.
+    await expect(async () => {
+      if (!(await page.getByTestId('layers-toggle').isVisible())) await page.getByTestId('sheet-picker').click();
+      await expect(page.getByTestId('layers-toggle')).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
     await page.getByTestId('layers-toggle').click();
   }
   const imported = layers.getByTestId('imported-drawing');
@@ -126,8 +129,11 @@ test('two copies of one wall view sheet: one goes in as the new version, the oth
   // Lager: the cancelled sheet stands as not laid in, with "Lägg in"; the base is not on that list.
   const layers = page.getByTestId('layers-panel');
   if (!(await layers.getByTestId('layers-list').isVisible())) {
-    await page.getByTestId('sheet-picker').click();
-    await page.getByTestId('sheet-picker').click();
+    // The filter menu: open it once (a second click closes it), then its first row.
+    await expect(async () => {
+      if (!(await page.getByTestId('layers-toggle').isVisible())) await page.getByTestId('sheet-picker').click();
+      await expect(page.getByTestId('layers-toggle')).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
     await page.getByTestId('layers-toggle').click();
   }
   const leftOut = layers.getByTestId('imported-drawing-left-out');
