@@ -390,13 +390,16 @@ skrubb med dörr, träfoder ur fotona; dörrfrågan byggd 14 dec
 
 ---
 id: walk-mode-under-3d-2026-12-14
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, 3d, reflektion, pelare-visuell]
 created: 2026-12-14
 updated: 2026-12-14
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-15 12:42
 ---
 ## Gå runt som ett eget val under 3D
+Rör: src/components/floormap/3d/controls/WalkControls.tsx, 3d/ThreeDToolbar.tsx, 3d/utils/sceneModel.ts, i18n
 
 ### Reflektion 2026-12-15 (Carl, till omdömesmodellen): hur fattar en icke-gamer Gå?
 "Gamers vet W A S D, men icke-gamers, hur fattar dom walk mode?!" I dag: en hjälprad (`floormap.3dWalkHelp`: dra för att
@@ -423,6 +426,12 @@ Kvar: "innanför ytterdörren" och "aldrig intill en vägg" (sett: inifrån 3D k
 Dom: `docs/beslut-fable-2026-12-15-det-folk-gor-av-sig-sjalva.md` § 2. Provat på delad länk i simulerad telefon: inget sätt att gå hittades (tryck, dubbeltryck, två fingrar) och ingen
 hjälptext. Bygg först: ett tryck på golv man ser går dit, en rad som försvinner efter första steget, start med minst tre
 meter fri sikt. Sedan pilar som vrider och nypa. Ska provas på en riktig iPhone.
+
+### Läge 2026-12-15 kväll: byggt (63d51cc5), kvar nypa och iPhone
+Ett tryck/klick på golv man ser går dit (FloorMesh → walkTo), ring under musen, raden "Tryck på golvet…" tills första
+steget (localStorage `rf-walk-walked`), vänster/höger vrider, start med 3 m fri sikt och 0,5 m till möbler, annars
+största rummet. Provat i simulerad telefon på delad länk: tryck flyttar 3,3 m, raden går. e2e `planner-walk-tap-floor`.
+Kvar: § 2.5 nypa (två fingrar vrider fortfarande blicken), en riktig iPhone, blind granskning.
 
 ---
 id: photo-chain-facit-and-counter-2026-12-14
@@ -29435,12 +29444,15 @@ Ordlistan: Dela uppgift / Dela ritning följer ordet Dela; kör copywriter på m
 
 ---
 id: fixed-furnishing-standard-sizes-2026-12-15
-status: todo
+status: doing
 priority: P2
 tags: [planerare, bibliotek, import, kök, pelare-smart]
 created: 2026-12-15
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-15 12:42
 ---
 ## Fast inredning i riktiga modulmått: importen hamnar på 600, inte 588
+Rör: 3d/scene/ObjectSelection3D.tsx, 3d/hooks/useObjectResize.ts, elevation/ElevationResizeHandles.tsx, RoomElevationView.tsx, editor/objects/topCabinet.ts, utils/siblings.ts
 
 ### Reflektion 2026-12-15 (Carl, till omdömesmodellen): samma ändring på många skåp
 "Hur drar jag snabbt alla väggskåp i köket till taket?" Carl föreslår tre vägar: kopiera format med en pensel (klicka
@@ -29466,3 +29478,10 @@ Neutral: ingen rekommendation om mikro i överskåp (Carl 15 dec, minnet feedbac
 Dom: `docs/beslut-fable-2026-12-15-det-folk-gor-av-sig-sjalva.md` § 1. Bygg: (1) höjdgreppet kvar när flera är markerade, i väggvyn och 3D, fäster i taket som relation, Cmd-klick
 markerar fler; (2) "Samma höjd på N till?" också för mått, i raden på ritytan. Ingen pensel. Ändrar punkt 1 ovan: dras skåpet
 till taket blir luckan hel, "Skåp ovanpå" är ett val i raden Överskåp.
+
+### Läge 2026-12-15 kväll: § 1.1 och 1.2 byggda (01b4b8ca), kvar tre saker
+Flera markerade: det senast klickade har höjdgreppet i väggvyn och 3D, alla ändras lika mycket, nära taket fäster de som
+relation (`metadata.toCeiling`, följer taket i buildTopCabinetSyncPatches, skriven höjd släpper). Cmd-klick markerar
+fler i väggvyn och 3D. Detaljer › Mått: "Samma höjd/djup/höjd över golvet på N till?" för samma sorts skåp i rummet.
+Kvar: frågan också i skåpets rad på ritytan efter ett drag; Cmd-klick i planen (Cmd + dra är fritt där, behöver ett
+beslut); valet "Skåp ovanpå" i raden Överskåp för väggskåp (§ 1.4, kräver att grammatiken ritar överskåpet).
