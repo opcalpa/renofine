@@ -2707,6 +2707,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   // An överljus: glass from the door's top up to the wall's top over it.
                   const hostWall = storeOpening ? shapes.find((w) => w.id === storeOpening.parentWallId && w.type === 'wall') : undefined;
                   const transom = storeOpening ? transomOf(storeOpening, hostWall ? openingCeilingMM(storeOpening, hostWall) : visualization.wallHeightMM) : null;
+                  const transomTopY = transom ? visualization.wallY + visualization.wallHeight - transom.top * visualization.effectiveScale : null;
+                  // The width is written over the whole opening, the glass over the door too.
+                  const widthDimY = transomTopY ?? openingY;
 
                   return (
                     <Group
@@ -2792,7 +2795,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       {transom && (
                         <ElevationTransom
                           x={openingX}
-                          top={visualization.wallY + visualization.wallHeight - transom.top * visualization.effectiveScale}
+                          top={transomTopY!}
                           bottom={openingY}
                           width={openingWidth}
                           scale={visualization.effectiveScale}
@@ -2833,26 +2836,26 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       <Line
                         points={[
                           openingX,
-                          openingY - 15,
+                          widthDimY - 15,
                           openingX + openingWidth,
-                          openingY - 15,
+                          widthDimY - 15,
                         ]}
                         stroke={openingColor}
                         strokeWidth={1}
                       />
                       <Line
-                        points={[openingX, openingY - 20, openingX, openingY - 10]}
+                        points={[openingX, widthDimY - 20, openingX, widthDimY - 10]}
                         stroke={openingColor}
                         strokeWidth={1}
                       />
                       <Line
-                        points={[openingX + openingWidth, openingY - 20, openingX + openingWidth, openingY - 10]}
+                        points={[openingX + openingWidth, widthDimY - 20, openingX + openingWidth, widthDimY - 10]}
                         stroke={openingColor}
                         strokeWidth={1}
                       />
                       <KonvaText
                         x={openingX + openingWidth / 2 - 15}
-                        y={openingY - 30}
+                        y={widthDimY - 30}
                         text={formatDim(openingWidthMM)}
                         fontSize={10}
                         fontStyle="bold"
