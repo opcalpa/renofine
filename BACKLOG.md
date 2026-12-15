@@ -486,6 +486,14 @@ vara en sådan stegserie sparad med författare. Delning har `space_planner_acce
 Att pröva i domen: punkt 4 mot regeln "inga trådar på objekt eller rum" (en tråd per ändring är en ny sorts tråd);
 vad mottagaren ser när ägaren ändrat originalet under spegeln; godkänn en ändring som beror på en annan.
 
+### Läge 2026-12-15 kväll: dom skriven, ritad, väntar på Carls ja
+`docs/beslut-fable-2026-12-15-foresla-andringar.md` (omdömesmodellen). Två roller, samma för alla (Carl: "lika simpelt som
+ett google doc"). Canvasen "Renofine – förslag", raden 15 dec: LankAndra, LankGodkann, LankTelefon.
+- [ ] S1 mottagaren ändrar på datorn, webbläsaren minns, Spara egen kopia (ingen ny tabell)
+- [ ] S2 `plan_changes`, gruppering med § 4-tabellen som tester, Godkänn/Avvisa i dockan; stäng hålet där länkgäster
+  får skriva i `comments`
+- [ ] S3 tråd per ändring + mejl (efter push)
+
 ---
 id: kitchen-cooking-three-ways-2026-12-14
 status: done
