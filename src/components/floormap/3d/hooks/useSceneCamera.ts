@@ -14,7 +14,7 @@ import { useCutaway } from './useCutaway';
 import { registerViewDir } from '../utils/nudge3d';
 import { withBendPartners } from '../utils/cutaway';
 import { wallFacingView, wallsBetween } from '../utils/wallView';
-import { DEFAULT_WALL_HEIGHT_MM, walkRoomOf, walkStartView } from '../utils/sceneModel';
+import { DEFAULT_WALL_HEIGHT_MM, largestRoom, walkRoomOf, walkStartView, WALK_MIN_SIGHT_MM } from '../utils/sceneModel';
 import type { SceneObject } from '../utils/sceneObjects';
 import type { SceneModel } from './useSceneModel';
 
@@ -79,12 +79,22 @@ export function useSceneCamera({ planId, fitRequest, mode, isolated, walls, room
     registerLookAt(() => ({ x: targetRef.current.x, y: targetRef.current.z }));
     return () => registerLookAt(null);
   }, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per switch into walk mode
+  // Read once per switch into walk mode.
   const walkStart = useMemo(() => {
     const things = objects.map((o) => ({ id: o.id, x: o.centerX, y: o.centerY }));
-    const room = walkRoom ?? walkRoomOf(useFloorMapStore.getState().selectedShapeIds, rooms, things);
-    const v = walkStartView({ x: targetRef.current.x, y: targetRef.current.z }, room ? [room] : rooms, windows);
+    const target = { x: targetRef.current.x, y: targetRef.current.z };
+    // A room asked for (the link's, the menu's, the selection's) is kept; otherwise the first room, and when it has no
+    // free sight of three metres the largest room instead (dom 15 dec § 2.4).
+    const asked = walkRoom ?? walkRoomOf(useFloorMapStore.getState().selectedShapeIds, rooms, things, false);
+    const room = asked ?? walkRoomOf([], rooms, things);
+    let v = walkStartView(target, room ? [room] : rooms, windows, objects);
+    const big = !asked && v && v.sight < WALK_MIN_SIGHT_MM ? largestRoom(rooms) : null;
+    if (big && big.id !== room?.id) {
+      const w = walkStartView(target, [big], windows, objects);
+      if (w && w.sight > (v?.sight ?? 0)) v = w;
+    }
     return v ? { x: v.at.x, z: v.at.y, facing: { x: v.facing.x, z: v.facing.y } } : { x: targetRef.current.x, z: targetRef.current.z };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per switch into walk mode
   }, [mode, walkRoom?.id]);
   // Walls between the orbit camera and its target are drawn cut down.
   const sightCut = useCutaway(walls, rooms, targetRef, mode === 'orbit');

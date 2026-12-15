@@ -23,3 +23,22 @@ test('of the two ends, it faces the one with a window', () => {
   const right = walkStartView({ x: 2500, y: 1500 }, [room(5000, 3000)], [{ x: 5000, y: 1500 }])!;
   assert.ok(right.facing.x > 0.99);
 });
+
+const box = (x: number, y: number, w: number, d: number) => ({ centerX: x, centerY: y, width: w, depth: d, height: 2100, bottom: 0, rotationDeg: 0 });
+
+test('a wardrobe in the way is not where the walk starts or looks (dom 15 dec § 2.4)', () => {
+  // A 5 × 3 m room with a wardrobe across the middle of its length.
+  const v = walkStartView({ x: 2500, y: 1500 }, [room(5000, 3000)], [], [box(2500, 1500, 600, 2000)])!;
+  assert.ok(v.sight >= 1500, `sees past it, sight ${Math.round(v.sight)}`);
+  assert.ok(!(v.at.x > 2200 - 500 && v.at.x < 2800 + 500 && v.at.y > 500 - 500 && v.at.y < 2500 + 500), 'half a metre from the wardrobe');
+});
+
+test('a free room still opens as before, with how far it sees', () => {
+  const v = walkStartView({ x: 2500, y: 1500 }, [room(5000, 3000)])!;
+  assert.ok(v.sight > 3000, `sight ${Math.round(v.sight)}`);
+});
+
+test('a small hall sees under three metres, so the caller may pick the largest room', () => {
+  const v = walkStartView({ x: 900, y: 900 }, [room(1800, 1800)])!;
+  assert.ok(v.sight < 3000);
+});

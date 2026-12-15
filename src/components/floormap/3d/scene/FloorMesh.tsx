@@ -19,6 +19,9 @@ interface FloorMeshProps {
   isSelected?: boolean;
   /** `adding`: Shift was held (the floor never joins a selection of things). */
   onClick?: (adding: boolean) => void;
+  /** Gå: a click on this floor, where it is seen first, walks there (scene mm); hover shows the ring. */
+  onWalk?: (x: number, z: number) => void;
+  onWalkHover?: (p: { x: number; z: number } | null) => void;
   onDoubleClick?: () => void;
 }
 
@@ -62,7 +65,7 @@ function floorTexture(points: { x: number; y: number }[], pattern: FloorPattern,
   return texture;
 }
 
-export function FloorMesh({ room, isSelected, onClick, onDoubleClick }: FloorMeshProps) {
+export function FloorMesh({ room, isSelected, onClick, onDoubleClick, onWalk, onWalkHover }: FloorMeshProps) {
   // Get polygon coordinates (already converted to mm)
   const coords = room.coordinates as PolygonCoordinates;
 
@@ -117,8 +120,16 @@ export function FloorMesh({ room, isSelected, onClick, onDoubleClick }: FloorMes
         position={[0, 1, 0]} // Slightly above 0 to avoid z-fighting
         onClick={(e) => {
           e.stopPropagation();
-          if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey);
+          if (wasDrag(e)) return;
+          // Walking, the floor is what you walk on: only floor seen first, not floor behind a wall or under a cabinet.
+          if (onWalk) {
+            if (e.intersections[0]?.object === e.eventObject && !e.nativeEvent.shiftKey) onWalk(e.point.x, e.point.z);
+            return;
+          }
+          onClick?.(e.nativeEvent.shiftKey);
         }}
+        onPointerMove={onWalkHover ? (e) => onWalkHover(e.intersections[0]?.object === e.eventObject ? { x: e.point.x, z: e.point.z } : null) : undefined}
+        onPointerOut={onWalkHover ? () => onWalkHover(null) : undefined}
         onDoubleClick={(e) => {
           // Only when the floor is what was hit first: a double-click on a cabinet standing on it is the cabinet's.
           if (!onDoubleClick || e.intersections[0]?.object !== e.eventObject) return;

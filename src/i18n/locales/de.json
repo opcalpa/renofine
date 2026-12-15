@@ -1965,7 +1965,9 @@
     "roomsPlacedFromImport": "{{count}} Räume neben der Zeichnung platziert — an die richtige Stelle ziehen",
     "3dWalk": "Gehen",
     "3dOrbit": "Übersicht",
-    "3dWalkHelp": "Ziehen zum Umsehen · Pfeiltasten/WASD oder zwei Finger zum Gehen · Doppelklick auf den Boden, um dorthin zu gehen · Mit der Maus schauen: der Kopf folgt der Maus, Esc lässt los · Ein ausgewähltes Objekt ziehen, um es zu verschieben",
+    "3dWalkHelp": "Ziehen zum Umsehen · Auf den Boden klicken, um dorthin zu gehen · Hoch/runter oder W/S zum Gehen, links/rechts dreht, A/D seitwärts · Mit der Maus schauen: der Kopf folgt der Maus, Esc lässt los · Ein ausgewähltes Objekt ziehen, um es zu verschieben",
+    "3dWalkHintTouch": "Tippen Sie auf den Boden, um dorthin zu gehen. Ziehen zum Umsehen.",
+    "3dWalkHintMouse": "Klicken Sie auf den Boden, um dorthin zu gehen. Ziehen zum Umsehen.",
     "3dMouseLook": "Mit der Maus schauen",
     "3dMouseLookHint": "Die Maus dreht den Kopf ohne Klicken. Gehen mit WASD oder den Pfeiltasten. Esc lässt die Maus los.",
     "deletedNamed": "{{name}} gelöscht",
@@ -2291,6 +2293,8 @@
       "backWall": "Zurück zur Wandansicht"
     },
     "3dGrip": {
+      "toCeiling": "bis zur Decke",
+      "someMoved": "{{moved}} von {{of}} geändert",
       "lift": "Ziehen zum Anheben oder Absenken. Landet auf dem, was darunter steht.",
       "turn": "Zum Drehen herumziehen. Rastet alle 45° ein, Umschalt = 15°-Schritte.",
       "typeSize": "Klicken, um genaue Maße einzugeben",

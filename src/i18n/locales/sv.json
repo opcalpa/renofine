@@ -2963,7 +2963,9 @@
     },
     "3dWalk": "Gå",
     "3dOrbit": "Översikt",
-    "3dWalkHelp": "Dra för att titta · Piltangenter/WASD eller två fingrar för att gå · Dubbelklicka på golvet för att gå dit · Titta med musen: huvudet följer musen, Esc släpper · Dra en markerad sak för att flytta den",
+    "3dWalkHelp": "Dra för att titta · Klicka på golvet för att gå dit · Upp/ner eller W/S för att gå, vänster/höger vrider, A/D i sidled · Titta med musen: huvudet följer musen, Esc släpper · Dra en markerad sak för att flytta den",
+    "3dWalkHintTouch": "Tryck på golvet för att gå dit. Dra för att se dig omkring.",
+    "3dWalkHintMouse": "Klicka på golvet för att gå dit. Dra för att se dig omkring.",
     "3dMouseLook": "Titta med musen",
     "3dMouseLookHint": "Musen vrider huvudet utan att du trycker. Gå med WASD eller piltangenterna. Esc släpper musen.",
     "deletedNamed": "{{name}} borttaget",
@@ -3362,6 +3364,8 @@
     "3dPlaceCancel": "Avbryt (Esc)",
     "3dBuilding": "Bygger 3D-vyn…",
     "3dGrip": {
+      "toCeiling": "till taket",
+      "someMoved": "{{moved}} av {{of}} ändrade",
       "aboveFloor": "över golvet",
       "width": "Bredd",
       "depth": "Djup",
@@ -11075,6 +11079,9 @@
     "aboveDoorHint": "Glas = ett överljus: en glasruta från dörrkarmen upp till taket i stället för vägg. Dörren behåller sina mått. Syns i väggvyn och i 3D."
   },
   "siblings": {
+    "objectHeight": "Samma höjd på {{count}} till {{kind}} i {{room}}?",
+    "objectDepth": "Samma djup på {{count}} till {{kind}} i {{room}}?",
+    "objectBottom": "Samma höjd över golvet på {{count}} till {{kind}} i {{room}}?",
     "objectPaint": "Samma kulör på {{count}} till {{kind}} i {{room}}?",
     "yes": "Ja, alla",
     "choose": "Välj…",

@@ -54,6 +54,11 @@ import { shapeBounds } from '../editor/geometry/bounds';
 import { worktopPhase } from '../elevation/worktops';
 import { DEFAULT_WALL_HEIGHT_MM } from './utils/sceneModel';
 import { SnapFaces3D } from './scene/SnapFaces3D';
+import { showWalkRing, walkTo } from './controls/walkTo';
+import { WalkRing } from './controls/WalkRing';
+
+/** A finger has no hover: no ring to show where it would walk. */
+const coarsePointer = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 
 // Placeholder until CameraControls frames the plan; a stable reference so
 // re-renders never move the camera back.
@@ -204,7 +209,10 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
         far={100000}
       />
       {mode === 'walk' ? (
-        <WalkControls key={walkRoom?.id ?? 'walk'} start={walkStart} />
+        <>
+          <WalkControls key={walkRoom?.id ?? 'walk'} start={walkStart} />
+          <WalkRing />
+        </>
       ) : (
         <CameraControls
           bounds={framed}
@@ -294,7 +302,10 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
           room={phasing ? fadedFloor(room) : room}
           isSelected={room.id === selectedShapeId}
           onClick={(adding) => { if (!adding) selectShape(room.id); }}
-          // Walking, a double-click walks there; in orbit it opens Golvdetaljer, as on the plan.
+          // Walking, a click on the floor walks there (dom 15 dec § 2.1); the floor's row is in 3D and on right-click.
+          onWalk={mode === 'walk' ? (x, z) => walkTo(x, z) : undefined}
+          onWalkHover={mode === 'walk' && !coarsePointer ? showWalkRing : undefined}
+          // In orbit a double-click opens Golvdetaljer, as on the plan.
           onDoubleClick={mode === 'walk' ? undefined : () => {
             selectShape(room.id);
             openDetailsFor(room.id);

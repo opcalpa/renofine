@@ -28,6 +28,10 @@ import { ObjectMenu3D } from './ObjectMenu3D';
 import { WallMenu3D, type WallMenuAt } from './WallMenu3D';
 import { Instructions3DOverlay } from '../editor/instructions/Instructions3D';
 import { SceneContent, type ViewMode } from './SceneContent';
+import { useWalkHint } from './controls/walkTo';
+
+/** A finger: the hint says tap, a mouse: click. */
+const coarsePointer = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 
 interface ThreeDFloorPlanProps {
   projectId: string;
@@ -87,6 +91,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
   const focusRequest = useEditorUiStore((s) => s.focusRoomId);
   const walkRequest = useEditorUiStore((s) => s.walkRoomId);
   const mouseLook = useEditorUiStore((s) => s.walkMouseLook);
+  const walked = useWalkHint((s) => s.walked);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
   const [walkRoomId, setWalkRoomId] = useState<string | null>(null);
   const [focusWallId, setFocusWallId] = useState<string | null>(null);
@@ -285,6 +290,15 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
             },
           }}
         />
+      )}
+
+      {/* Gå, the first time: one line saying how, gone after the first step (dom 15 dec § 2.2). */}
+      {mode === 'walk' && !walked && !mouseLook && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center px-4" data-testid="3d-walk-hint">
+          <p className="rounded-full bg-white/95 px-4 py-2 text-center text-sm text-gray-800 shadow-md">
+            {coarsePointer ? t('floormap.3dWalkHintTouch', 'Tryck på golvet för att gå dit. Dra för att se dig omkring.') : t('floormap.3dWalkHintMouse', 'Klicka på golvet för att gå dit. Dra för att se dig omkring.')}
+          </p>
+        </div>
       )}
 
       {/* Titta med musen hides the cursor: a hairline cross marks where you look. */}

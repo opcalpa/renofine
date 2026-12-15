@@ -193,6 +193,8 @@ export function walkRoomOf(
   selectedIds: string[],
   rooms: FloorMapShape[],
   things: { id: string; x: number; y: number }[],
+  /** False: null when nothing selected points at a room, instead of the plan's first room. */
+  fallback = true,
 ): FloorMapShape | null {
   for (const id of selectedIds) {
     const room = rooms.find((r) => r.id === id);
@@ -204,7 +206,7 @@ export function walkRoomOf(
     });
     if (inRoom) return inRoom;
   }
-  return rooms.find((r) => polygonPoints(r)) ?? null;
+  return fallback ? rooms.find((r) => polygonPoints(r)) ?? null : null;
 }
 
 function insidePolygon(pt: Point, poly: Point[]): boolean {
@@ -603,40 +605,129 @@ function trimOf3D(opening: FloorMapShape, shapes: FloorMapShape[]): Pick<Resolve
 
 /** How far from the wall behind you the walk starts, mm: a step in from it, as you would stand in a doorway. */
 const WALK_BACK_MM = 700;
+/** The free sight a start needs, mm, and how far from anything standing it stands (dom 15 dec § 2.4). */
+export const WALK_MIN_SIGHT_MM = 3000;
+const WALK_CLEAR_MM = 500;
+const WALK_WALL_CLEAR_MM = 400;
+/** Eye height in Gå, mm (WalkControls stands you there). */
+const EYE_HEIGHT_MM = 1600;
+
+/** Something standing in the room, as walk mode's start sees it (scene mm, plan rotation in degrees). */
+export interface WalkObstacle {
+  centerX: number;
+  centerY: number;
+  width: number;
+  depth: number;
+  height: number;
+  bottom: number;
+  rotationDeg: number;
+}
+
+type Seg = [Point, Point];
+
+/** The box's outline on the floor. */
+function obstacleOutline(o: WalkObstacle): Point[] {
+  const r = (o.rotationDeg * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
+    const x = (a * o.width) / 2, y = (b * o.depth) / 2;
+    return { x: o.centerX + x * c - y * s, y: o.centerY + x * s + y * c };
+  });
+}
+
+const ringSegs = (pts: Point[]): Seg[] => pts.map((a, i) => [a, pts[(i + 1) % pts.length]] as Seg);
+
+function pointSegDist(p: Point, [a, b]: Seg): number {
+  const ex = b.x - a.x, ey = b.y - a.y, l2 = ex * ex + ey * ey;
+  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * ex + (p.y - a.y) * ey) / l2)) : 0;
+  return Math.hypot(p.x - (a.x + t * ex), p.y - (a.y + t * ey));
+}
+
+/** How far a ray from `from` along `d` reaches before it meets a segment. */
+function reachAlong(from: Point, d: Point, segs: Seg[]): number {
+  let t = Infinity;
+  for (const [a, b] of segs) {
+    const ex = b.x - a.x, ey = b.y - a.y, den = d.x * ey - d.y * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const s = ((a.x - from.x) * ey - (a.y - from.y) * ex) / den;
+    const u = ((a.x - from.x) * d.y - (a.y - from.y) * d.x) / den;
+    if (s > 1e-6 && u >= 0 && u <= 1) t = Math.min(t, s);
+  }
+  return t;
+}
 
 /**
  * Where walk mode stands you and which way you face: at one end of the room's longest free sight, looking down it, so
  * the first picture shows the room (its bed, its sofa, a window), not the nearest wall (kort walk-starts-facing-the-room:
- * the bedroom opened on the wardrobe, the kitchen on the sink). A room too small to step back in keeps its middle.
+ * the bedroom opened on the wardrobe, the kitchen on the sink). What stands in the room blocks the sight too, and the
+ * start keeps half a metre from it (dom 15 dec § 2.4: a shared link opened with half the screen a wardrobe). `sight` is
+ * how far you see from there; under WALK_MIN_SIGHT_MM the caller may try a bigger room.
  */
-export function walkStartView(target: Point, rooms: FloorMapShape[], windows: Point[] = []): { at: Point; facing: Point } | null {
+export function walkStartView(
+  target: Point,
+  rooms: FloorMapShape[],
+  windows: Point[] = [],
+  obstacles: WalkObstacle[] = [],
+): { at: Point; facing: Point; sight: number } | null {
   const start = walkStartPoint(target, rooms);
   if (!start) return null;
   const room = rooms.map(polygonPoints).filter((p): p is Point[] => !!p && p.length >= 3).find((p) => insidePolygon(start, p));
-  if (!room) return { at: start, facing: { x: 0, y: -1 } };
-  const reach = (d: Point) => {
-    let t = Infinity;
-    room.forEach((a, i) => {
-      const b = room[(i + 1) % room.length];
-      const ex = b.x - a.x, ey = b.y - a.y, den = d.x * ey - d.y * ex;
-      if (Math.abs(den) < 1e-9) return;
-      const s = ((a.x - start.x) * ey - (a.y - start.y) * ex) / den;
-      const u = ((a.x - start.x) * d.y - (a.y - start.y) * d.x) / den;
-      if (s > 1e-6 && u >= 0 && u <= 1) t = Math.min(t, s);
-    });
-    return t;
+  if (!room) return { at: start, facing: { x: 0, y: -1 }, sight: 0 };
+  const walls = ringSegs(room);
+  // Only what stands at eye height and is in this room: a rug or a ceiling lamp blocks nothing.
+  const boxes = obstacles
+    .filter((o) => o.bottom < EYE_HEIGHT_MM && o.bottom + o.height > 300 && insidePolygon({ x: o.centerX, y: o.centerY }, room))
+    .map(obstacleOutline);
+  const things = boxes.flatMap(ringSegs);
+  const segs = [...walls, ...things];
+  const clearOf = (p: Point) =>
+    insidePolygon(p, room) &&
+    !boxes.some((b) => insidePolygon(p, b)) &&
+    things.every((g) => pointSegDist(p, g) >= WALK_CLEAR_MM) &&
+    walls.every((g) => pointSegDist(p, g) >= WALK_WALL_CLEAR_MM);
+
+  const viewFrom = (p: Point) => {
+    const sights = Array.from({ length: 16 }, (_, k) => {
+      const d = { x: Math.cos((k * Math.PI) / 8), y: Math.sin((k * Math.PI) / 8) };
+      const ahead = reachAlong(p, d, segs), back = reachAlong(p, { x: -d.x, y: -d.y }, segs);
+      const far = { x: p.x + d.x * ahead, y: p.y + d.y * ahead };
+      // A sight is as long both ways: face the end with a window, the way you would look into a room from its door.
+      const window = Math.min(Infinity, ...windows.map((w) => Math.hypot(w.x - far.x, w.y - far.y)));
+      return { d, len: ahead + back, back, window };
+    }).filter((v) => Number.isFinite(v.len));
+    if (!sights.length) return null;
+    const longest = Math.max(...sights.map((v) => v.len));
+    const best = sights.filter((v) => v.len >= 0.9 * longest).reduce((a, b) => (b.window < a.window - 1 || (Math.abs(b.window - a.window) <= 1 && b.len > a.len) ? b : a));
+    const step = Math.max(0, best.back - WALK_BACK_MM);
+    const at = { x: p.x - best.d.x * step, y: p.y - best.d.y * step };
+    return { at, facing: best.d, sight: reachAlong(at, best.d, segs) };
   };
-  const sights = Array.from({ length: 16 }, (_, k) => {
-    const d = { x: Math.cos((k * Math.PI) / 8), y: Math.sin((k * Math.PI) / 8) };
-    const ahead = reach(d), back = reach({ x: -d.x, y: -d.y });
-    const far = { x: start.x + d.x * ahead, y: start.y + d.y * ahead };
-    // A sight is as long both ways: face the end with a window, the way you would look into a room from its door.
-    const window = Math.min(Infinity, ...windows.map((w) => Math.hypot(w.x - far.x, w.y - far.y)));
-    return { d, len: ahead + back, back, window };
-  }).filter((v) => Number.isFinite(v.len));
-  if (!sights.length) return { at: start, facing: { x: 0, y: -1 } };
-  const longest = Math.max(...sights.map((v) => v.len));
-  const best = sights.filter((v) => v.len >= 0.9 * longest).reduce((a, b) => (b.window < a.window - 1 || (Math.abs(b.window - a.window) <= 1 && b.len > a.len) ? b : a));
-  const step = Math.max(0, best.back - WALK_BACK_MM);
-  return { at: { x: start.x - best.d.x * step, y: start.y - best.d.y * step }, facing: best.d };
+
+  // The room's middle, when it is free and sees far: as before, so a room without furniture opens as it did.
+  const first = clearOf(start) ? viewFrom(start) : null;
+  if (first && first.sight >= WALK_MIN_SIGHT_MM && clearOf(first.at)) return first;
+  // Otherwise the free spot that sees furthest.
+  const xs = room.map((q) => q.x), ys = room.map((q) => q.y);
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const cell = Math.max(250, Math.max(maxX - minX, maxY - minY) / 14);
+  let best = first && clearOf(first.at) ? first : null;
+  for (let x = minX + cell / 2; x < maxX; x += cell) {
+    for (let y = minY + cell / 2; y < maxY; y += cell) {
+      const p = { x, y };
+      if (!clearOf(p)) continue;
+      const v = viewFrom(p);
+      if (v && clearOf(v.at) && (!best || v.sight > best.sight + 1)) best = v;
+    }
+  }
+  return best ?? first ?? { at: start, facing: { x: 0, y: -1 }, sight: 0 };
+}
+
+/** The room with the largest floor, for a walk that found no free sight where it began. */
+export function largestRoom(rooms: FloorMapShape[]): FloorMapShape | null {
+  let best: FloorMapShape | null = null, area = 0;
+  for (const r of rooms) {
+    const pts = polygonPoints(r);
+    const a = pts ? polygonArea(pts) : 0;
+    if (a > area) [best, area] = [r, a];
+  }
+  return best;
 }

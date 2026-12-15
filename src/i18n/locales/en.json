@@ -3624,7 +3624,9 @@
     },
     "3dWalk": "Walk",
     "3dOrbit": "Overview",
-    "3dWalkHelp": "Drag to look · Arrow keys/WASD or two fingers to walk · Double-click the floor to go there · Look with the mouse: the head follows the mouse, Esc lets go · Drag a selected thing to move it",
+    "3dWalkHelp": "Drag to look · Click the floor to walk there · Up/down or W/S to walk, left/right to turn, A/D to step sideways · Look with the mouse: the head follows the mouse, Esc lets go · Drag a selected thing to move it",
+    "3dWalkHintTouch": "Tap the floor to walk there. Drag to look around.",
+    "3dWalkHintMouse": "Click the floor to walk there. Drag to look around.",
     "3dMouseLook": "Look with the mouse",
     "3dMouseLookHint": "The mouse turns your head without pressing. Walk with WASD or the arrow keys. Esc lets go of the mouse.",
     "deletedNamed": "{{name}} deleted",
@@ -4023,6 +4025,8 @@
     "3dPlaceCancel": "Cancel (Esc)",
     "3dBuilding": "Building the 3D view…",
     "3dGrip": {
+      "toCeiling": "to the ceiling",
+      "someMoved": "{{moved}} of {{of}} changed",
       "aboveFloor": "above the floor",
       "width": "Width",
       "depth": "Depth",
@@ -11075,6 +11079,9 @@
     "aboveDoorHint": "Glass = a transom: a pane of glass from the door frame up to the ceiling instead of wall. The door keeps its size. Shown in the wall view and in 3D."
   },
   "siblings": {
+    "objectHeight": "Same height on {{count}} more {{kind}} in {{room}}?",
+    "objectDepth": "Same depth on {{count}} more {{kind}} in {{room}}?",
+    "objectBottom": "Same height above the floor on {{count}} more {{kind}} in {{room}}?",
     "objectPaint": "Same colour on {{count}} more {{kind}} in {{room}}?",
     "yes": "Yes, all",
     "choose": "Choose…",

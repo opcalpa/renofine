@@ -1965,7 +1965,9 @@
     "roomsPlacedFromImport": "{{count}} pièces placées à côté du plan — faites-les glisser en place",
     "3dWalk": "Marcher",
     "3dOrbit": "Vue d’ensemble",
-    "3dWalkHelp": "Glissez pour regarder · Flèches/WASD ou deux doigts pour marcher · Double-clic sur le sol pour y aller · Regarder avec la souris : la tête suit la souris, Échap la libère · Glissez un objet sélectionné pour le déplacer",
+    "3dWalkHelp": "Glissez pour regarder · Cliquez sur le sol pour y aller · Haut/bas ou W/S pour marcher, gauche/droite pour tourner, A/D de côté · Regarder avec la souris : la tête suit la souris, Échap la libère · Glissez un objet sélectionné pour le déplacer",
+    "3dWalkHintTouch": "Touchez le sol pour y aller. Glissez pour regarder autour.",
+    "3dWalkHintMouse": "Cliquez sur le sol pour y aller. Glissez pour regarder autour.",
     "3dMouseLook": "Regarder avec la souris",
     "3dMouseLookHint": "La souris tourne la tête sans cliquer. Marchez avec WASD ou les flèches. Échap libère la souris.",
     "deletedNamed": "{{name}} supprimé",
@@ -2291,6 +2293,8 @@
       "backWall": "Retour à la vue du mur"
     },
     "3dGrip": {
+      "toCeiling": "jusqu'au plafond",
+      "someMoved": "{{moved}} sur {{of}} modifiés",
       "lift": "Faites glisser pour monter ou descendre. Se pose sur ce qui est en dessous.",
       "turn": "Faites glisser autour pour tourner. S’arrête tous les 45°, Maj = pas de 15°.",
       "typeSize": "Cliquez pour saisir les mesures exactes",

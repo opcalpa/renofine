@@ -1,9 +1,11 @@
 /**
  * Walk mode: stand in the home at eye height and look around.
  *
- * Drag looks (yaw/pitch), arrow keys or WASD walk (Shift walks faster), a
- * two-finger swipe walks forward/back and sideways, a pinch steps forward or
- * back, and a double-click on the floor walks you there. "Titta med musen"
+ * Drag looks (yaw/pitch), a tap or a click on the floor walks you there (the
+ * floor asks, through walkTo), up/down and W/S walk, left/right turn and A/D
+ * step sideways (Shift walks faster; dom 15 dec § 2.3: someone who never
+ * played expects the left arrow to look left), a two-finger swipe walks
+ * forward/back and sideways, a pinch steps forward or back. "Titta med musen"
  * locks the pointer so the head follows the mouse without a press, as in a
  * game; Esc lets go. A drag that starts on a selected object moves the object
  * and the head stands still. No collisions in v1: walls you walk into you walk through.
@@ -18,6 +20,7 @@ import * as THREE from 'three';
 import { dragSign } from '../hooks/useInvertDrag';
 import { sceneGesture } from '../scene/clickSlop';
 import { useEditorUiStore } from '../../editor/state/uiStore';
+import { markWalked, registerWalkTo } from './walkTo';
 
 const EYE_MM = 1600;
 const WALK_MM_PER_S = 1400;
@@ -27,13 +30,16 @@ const MOUSE_LOOK_RAD_PER_PX = 0.0025;
 const MAX_PITCH = (80 * Math.PI) / 180;
 const WALK_FOV = 70;
 const TELEPORT_S = 0.6;
+const TURN_RAD_PER_S = 1.6;
 
 const KEYS: Record<string, [number, number]> = {
   KeyW: [1, 0], ArrowUp: [1, 0],
   KeyS: [-1, 0], ArrowDown: [-1, 0],
-  KeyA: [0, -1], ArrowLeft: [0, -1],
-  KeyD: [0, 1], ArrowRight: [0, 1],
+  KeyA: [0, -1],
+  KeyD: [0, 1],
 };
+/** Left and right turn you, as a person expects; A and D step sideways, as a player expects. */
+const TURN: Record<string, number> = { ArrowLeft: 1, ArrowRight: -1 };
 
 interface WalkControlsProps {
   /** Floor point (mm) to stand on when walk mode opens. */
@@ -42,7 +48,7 @@ interface WalkControlsProps {
 }
 
 export function WalkControls({ start }: WalkControlsProps) {
-  const { camera, gl, raycaster, pointer } = useThree();
+  const { camera, gl } = useThree();
   const yaw = useRef(0);
   const pitch = useRef(0);
   const held = useRef(new Set<string>());
@@ -81,6 +87,7 @@ export function WalkControls({ start }: WalkControlsProps) {
       const r = new THREE.Vector3(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
       camera.position.addScaledVector(f, forward).addScaledVector(r, right);
       glide.current = null;
+      markWalked();
     };
 
     const onDown = (e: PointerEvent) => {
@@ -110,17 +117,6 @@ export function WalkControls({ start }: WalkControlsProps) {
       if (e.ctrlKey) step(-e.deltaY * 20, 0);
       else step(-e.deltaY * 4, e.deltaX * 4);
     };
-    const onDoubleClick = (e: MouseEvent) => {
-      raycaster.setFromCamera(pointer, camera);
-      const hit = new THREE.Vector3();
-      if (!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
-      // Objects handle the double-click after this listener (it opens their
-      // details): walk there only if none did.
-      setTimeout(() => {
-        if (e.defaultPrevented) return;
-        glide.current = { from: camera.position.clone(), to: new THREE.Vector3(hit.x, EYE_MM, hit.z), t: 0 };
-      });
-    };
     const typing = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
@@ -128,7 +124,7 @@ export function WalkControls({ start }: WalkControlsProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (typing(e)) return;
       run.current = e.shiftKey;
-      if (!KEYS[e.code]) return;
+      if (!KEYS[e.code] && !TURN[e.code]) return;
       e.preventDefault();
       held.current.add(e.code);
     };
@@ -142,7 +138,6 @@ export function WalkControls({ start }: WalkControlsProps) {
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerup', onUp);
     el.addEventListener('wheel', onWheel, { passive: false });
-    el.addEventListener('dblclick', onDoubleClick);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
@@ -151,12 +146,20 @@ export function WalkControls({ start }: WalkControlsProps) {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('wheel', onWheel);
-      el.removeEventListener('dblclick', onDoubleClick);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [camera, gl.domElement, raycaster, pointer]);
+  }, [camera, gl.domElement]);
+
+  // The floor walks you: a tap or a click glides you there.
+  useEffect(() => {
+    registerWalkTo((x, z) => {
+      glide.current = { from: camera.position.clone(), to: new THREE.Vector3(x, EYE_MM, z), t: 0 };
+      markWalked();
+    });
+    return () => registerWalkTo(null);
+  }, [camera]);
 
   // Titta med musen: the pointer is locked to the scene and every move turns the head. The browser lets go on Esc.
   useEffect(() => {
@@ -204,17 +207,22 @@ export function WalkControls({ start }: WalkControlsProps) {
   }, [gl.domElement]);
 
   useFrame((_, dt) => {
-    let forward = 0, right = 0;
+    let forward = 0, right = 0, turn = 0;
     for (const code of held.current) {
-      forward += KEYS[code][0];
-      right += KEYS[code][1];
+      if (TURN[code]) turn += TURN[code];
+      else {
+        forward += KEYS[code][0];
+        right += KEYS[code][1];
+      }
     }
+    if (turn) yaw.current += turn * TURN_RAD_PER_S * dt;
     if (forward || right) {
       const d = WALK_MM_PER_S * (run.current ? RUN_FACTOR : 1) * dt;
       const f = new THREE.Vector3(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
       const r = new THREE.Vector3(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
       camera.position.addScaledVector(f, forward * d).addScaledVector(r, right * d);
       glide.current = null;
+      markWalked();
     }
     const g = glide.current;
     if (g) {

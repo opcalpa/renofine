@@ -1965,7 +1965,9 @@
     "roomsPlacedFromImport": "{{count}} habitaciones colocadas junto al plano — arrástralas a su sitio",
     "3dWalk": "Caminar",
     "3dOrbit": "Vista general",
-    "3dWalkHelp": "Arrastre para mirar · Flechas/WASD o dos dedos para caminar · Doble clic en el suelo para ir allí · Mirar con el ratón: la cabeza sigue al ratón, Esc lo suelta · Arrastre un objeto seleccionado para moverlo",
+    "3dWalkHelp": "Arrastre para mirar · Clic en el suelo para ir allí · Arriba/abajo o W/S para caminar, izquierda/derecha para girar, A/D de lado · Mirar con el ratón: la cabeza sigue al ratón, Esc lo suelta · Arrastre un objeto seleccionado para moverlo",
+    "3dWalkHintTouch": "Toque el suelo para ir allí. Arrastre para mirar alrededor.",
+    "3dWalkHintMouse": "Haga clic en el suelo para ir allí. Arrastre para mirar alrededor.",
     "3dMouseLook": "Mirar con el ratón",
     "3dMouseLookHint": "El ratón gira la cabeza sin pulsar. Camine con WASD o las flechas. Esc suelta el ratón.",
     "deletedNamed": "{{name}} eliminado",
@@ -2291,6 +2293,8 @@
       "backWall": "Volver a la vista de pared"
     },
     "3dGrip": {
+      "toCeiling": "hasta el techo",
+      "someMoved": "{{moved}} de {{of}} cambiados",
       "lift": "Arrastra para subir o bajar. Se apoya en lo que haya debajo.",
       "turn": "Arrastra alrededor para girar. Se fija cada 45°, Mayús = pasos de 15°.",
       "typeSize": "Haz clic para escribir medidas exactas",
