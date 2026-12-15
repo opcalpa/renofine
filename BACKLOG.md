@@ -419,6 +419,11 @@ annars det största; i 3D: där kameran tittar. Läget bor i `uiStore.mode3d`. e
 Kvar: "innanför ytterdörren" och "aldrig intill en vägg" (sett: inifrån 3D kan man hamna med näsan i ett hörn,
 `walkStartView` i useSceneCamera). Klickas Gå runt innan ritningen laddat öppnas vanlig 3D.
 
+### Läge 2026-12-15: dömt, väntar på Carls ja och arbetshästen
+Dom: `docs/beslut-fable-2026-12-15-det-folk-gor-av-sig-sjalva.md` § 2. Provat på delad länk i simulerad telefon: inget sätt att gå hittades (tryck, dubbeltryck, två fingrar) och ingen
+hjälptext. Bygg först: ett tryck på golv man ser går dit, en rad som försvinner efter första steget, start med minst tre
+meter fri sikt. Sedan pilar som vrider och nypa. Ska provas på en riktig iPhone.
+
 ---
 id: photo-chain-facit-and-counter-2026-12-14
 status: done
@@ -29456,3 +29461,8 @@ Furusundsgatan). Carl 15 dec: "håller med alla dina rekommendationer". Ordning:
 - [ ] Nya kort Spegelskåp och Torktumlare; bredd- och höjdval på kommoden.
 - [ ] Städa: kitchen.ts huvudkommentar (870 + 20 = 890 är fel), sökordet `ikea` på tre kort (märken aldrig).
 Neutral: ingen rekommendation om mikro i överskåp (Carl 15 dec, minnet feedback_neutral_unless_law).
+
+### Läge 2026-12-15: dömt, väntar på Carls ja och arbetshästen
+Dom: `docs/beslut-fable-2026-12-15-det-folk-gor-av-sig-sjalva.md` § 1. Bygg: (1) höjdgreppet kvar när flera är markerade, i väggvyn och 3D, fäster i taket som relation, Cmd-klick
+markerar fler; (2) "Samma höjd på N till?" också för mått, i raden på ritytan. Ingen pensel. Ändrar punkt 1 ovan: dras skåpet
+till taket blir luckan hel, "Skåp ovanpå" är ett val i raden Överskåp.

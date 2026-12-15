@@ -139,6 +139,9 @@ Import och foton
   annonsen" sist i importen. Ett foto får ifrågasätta sorten på något som finns på planen, aldrig flytta eller lägga till.
 
 Verktyg, menyer och vyer
+- **Börja i det folk gör av sig själva** (Carl 15 dec). Skriv vad en person provar först och låt just det fungera;
+  genvägen får finnas bredvid, aldrig i stället.
+- **I Gå går man dit man trycker.°** Ett tryck på golv man ser går dit, dra tittar. Hjälpen är en rad som försvinner efter första steget.
 - **Esc gör en sak i alla ritverktyg:** behåller det färdiga, släpper det ofärdiga, går till Markera. En obekräftad
   siffra rensas av första Esc. Mät och Kalibrera rörs inte.
 - **En meny per sak, två vägar in.°** Raden vid klicket visar sakens vanligaste val; ⋯ och högerklick öppnar samma
