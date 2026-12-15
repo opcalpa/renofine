@@ -297,3 +297,16 @@ export function wallRowShift(rows: FloorMapShape[], shapes: FloorMapShape[]): nu
   if (fits(-span)) return -span;
   return null;
 }
+
+/**
+ * Rund on a table or a rug is a circle (Carl 15 dec: "vårt runda matbord är lite ovalt"): unequal sides meet in the
+ * middle, rounded to 50 mm, standing where it stood. An oval is a circle dragged at one side.
+ */
+export function roundFormUpdates(shape: FloorMapShape, shapes: FloorMapShape[]): Partial<FloorMapShape> {
+  const size = objectSize(shape);
+  const metadata = { ...shape.metadata, form: 'round' as const };
+  if (!size || Math.abs(size.width - size.depth) < 1) return { metadata };
+  const across = Math.round((size.width + size.depth) / 2 / 50) * 50;
+  const sized = objectSizeUpdates({ ...shape, metadata }, { width: across, depth: across }, shapes) ?? {};
+  return { ...sized, metadata: { ...metadata, ...(sized.metadata ?? {}) } };
+}

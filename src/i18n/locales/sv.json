@@ -10557,7 +10557,7 @@
     "form": "Form",
     "formSquare": "Kantig",
     "formRound": "Rund",
-    "formHint": "Lika mått ger kvadrat eller cirkel; dra i en sida för rektangel eller oval.",
+    "formHint": "Rund ger en cirkel och Kantig en kvadrat eller rektangel. Dra i en sida för en oval.",
     "typeHint": "Det här är en … Storlek och plats behålls, höjden blir typens.",
     "undoType": "Byt typ",
     "front": "Front",

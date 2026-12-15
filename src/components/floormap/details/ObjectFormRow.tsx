@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { getObjectDef, objectDimensionsMM, objectHeightMM } from '../editor/objects/objectModel';
+import { roundFormUpdates } from '../editor/objects/objectSize';
+import { useFloorMapStore } from '../store';
 import { Choice, Row } from './panelParts';
 import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, type ArtMotif, type LampShade, type PillarForm } from '../objectLibrary/grammar/types';
 import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
@@ -29,7 +31,7 @@ export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: Floo
         options={(['square', 'round'] as Form[]).map((f) => ({ value: f, label: label(f) }))}
         value={form}
         hint={t('objectDetails.formHint', 'Lika mått ger kvadrat eller cirkel; dra i en sida för rektangel eller oval.')}
-        onPick={(f) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, form: f === 'round' ? 'round' : undefined } } })}
+        onPick={(f) => execute('shape.update', { id: shape.id, updates: f === 'round' ? roundFormUpdates(shape, useFloorMapStore.getState().shapes) : { metadata: { ...shape.metadata, form: undefined } } })}
         disabled={disabled}
         testPrefix="object-form"
       />

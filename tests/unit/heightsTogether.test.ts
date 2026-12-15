@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { execute } from '@/components/floormap/editor/core/commands';
 import { getShapes, resetHistory, transaction, undo } from '@/components/floormap/editor/core/executor';
-import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
+import { objectPlacement, worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
 import { objectSize, objectSizeUpdates } from '@/components/floormap/editor/objects/objectSize';
 import { heightsTogether, keepsToCeiling } from '@/components/floormap/editor/objects/heightsTogether';
 import type { FloorMapShape } from '@/components/floormap/types';
@@ -171,4 +171,19 @@ test('a base cabinet raised off the floor is still offered to base cabinets, not
   execute('shape.update', { id: 'c', updates: objectSizeUpdates(byId('c'), { bottom: 100 }, getShapes())! });
   const offer = objectMeasureOffer({ shape: byId('c'), shapes: getShapes(), measure: 'bottom', hungBefore: false, kindName: 'Underskåp', t: (_k, f) => f });
   assert.deepEqual(offer?.targets.map((x) => x.id), ['d']);
+});
+
+test('Rund on a 1 400 × 900 table makes a circle, Ø 1 150, standing where it stood', async () => {
+  const { roundFormUpdates } = await import('@/components/floormap/editor/objects/objectSize');
+  const c = cabinet('tbl', 0, 740);
+  const t = { ...c, wallRelative: undefined, metadata: { ...c.metadata, unifiedObjectId: 'furniture_dining_table', elevationBottom: 0 } } as unknown as FloorMapShape;
+  fresh([t]);
+  assert.deepEqual([objectSize(byId('tbl'))!.width, objectSize(byId('tbl'))!.depth], [1400, 900]);
+  const mid = objectPlacement(byId('tbl')).center;
+  execute('shape.update', { id: 'tbl', updates: roundFormUpdates(byId('tbl'), getShapes()) });
+  const after = objectSize(byId('tbl'))!;
+  assert.deepEqual([after.width, after.depth], [1150, 1150]);
+  assert.equal(byId('tbl').metadata?.form, 'round');
+  const now = objectPlacement(byId('tbl')).center;
+  assert.ok(Math.abs(now.x - mid.x) < 1e-6 && Math.abs(now.y - mid.y) < 1e-6, 'it stands where it stood');
 });

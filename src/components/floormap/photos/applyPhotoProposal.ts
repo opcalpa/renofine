@@ -5,6 +5,7 @@
  * object placed in a row in the middle of the room, marked as from a photo, to be moved on the desktop.
  */
 import i18n from '@/i18n/config';
+import { roundFormUpdates } from '../editor/objects/objectSize';
 import { execute, transaction } from '../editor/core/commands';
 import { takeBackPreview } from '../editor/core/executor';
 import { ceilingOf } from '../editor/geometry/roomSurfaces';
@@ -254,7 +255,7 @@ export function applyPhotoRows(room: FloorMapShape, rows: PhotoRow[], reminders:
     for (const id of round) {
       const shape = useFloorMapStore.getState().shapes.find((x) => x.id === id);
       if (!shape) continue;
-      execute('shape.update', { id, updates: { metadata: { ...shape.metadata, form: 'round' } } });
+      execute('shape.update', { id, updates: roundFormUpdates(shape, useFloorMapStore.getState().shapes) });
       changed++;
     }
     // "Fotot visar en öppning utan dörr" answered yes: the door becomes an opening, as Byt mot → Öppning does.
