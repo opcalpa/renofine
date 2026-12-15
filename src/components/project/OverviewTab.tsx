@@ -1,3 +1,4 @@
+import { HomeBand, type OpenDrawing } from "./overview/HomeBand";
 import { Fragment, useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -112,6 +113,8 @@ interface OverviewTabProps {
   onNavigateToBudget?: () => void;
   onNavigateToFiles?: () => void;
   onNavigateToRoom?: (roomId: string) => void;
+  /** Opens the drawing (a room, 3D, or Lägg in); absent when the drawing is off for this viewer. */
+  onOpenDrawing?: (how: OpenDrawing) => void;
 }
 
 const OverviewTab = ({
@@ -131,6 +134,7 @@ const OverviewTab = ({
   onNavigateToBudget,
   onNavigateToFiles,
   onNavigateToRoom,
+  onOpenDrawing,
 }: OverviewTabProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -497,6 +501,23 @@ const OverviewTab = ({
             </div>
           );
         },
+      },
+      {
+        // The home first (BACKLOG photos-kept-as-before-2026-12-15): the drawing and the rooms' Före photos.
+        // Läget, so it sits under whatever waits; without a drawing it is where the home begins.
+        id: "home",
+        kind: "status",
+        placement: "lead",
+        rank: { default: 40 },
+        absentReason: onOpenDrawing ? null : "The drawing is off for this viewer.",
+        render: () => (
+          <HomeBand
+            projectId={project.id}
+            isMobile={isMobile}
+            canAdd={isProjectOwner || overviewAccess === "edit"}
+            onOpenDrawing={(how) => onOpenDrawing?.(how)}
+          />
+        ),
       },
       {
         // What has stopped somebody on site. Renders nothing when nothing waits.

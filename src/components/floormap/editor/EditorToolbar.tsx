@@ -221,11 +221,14 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
 
   // "Lägg in" from another view: the plan's rail opens it once the plan is there.
   const importRequest = useViewJump((s) => s.importRequest);
-  const seenImport = useRef(importRequest);
+  // A request made before the plan opened (Översikt's band) is not seen as old: it opens Lägg in once.
+  const seenImport = useRef(useViewJump.getState().pendingLink !== null ? -1 : importRequest);
   useEffect(() => {
     if (here || importRequest === seenImport.current) return;
     seenImport.current = importRequest;
     setImportOpen(true);
+    // Opened without a link: nothing more waits (a link is taken by the link row).
+    if (useViewJump.getState().pendingLink === '') useViewJump.setState({ pendingLink: null });
   }, [importRequest, here]);
 
   // Outside the plan the plan's tools are never shown as in hand.

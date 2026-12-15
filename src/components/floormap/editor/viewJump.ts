@@ -22,12 +22,18 @@ interface ViewJumpState {
   back: PlanReturn | null;
   /** Bumped to open "Lägg in" on the plan once the plan's rail is there. */
   importRequest: number;
+  /**
+   * Lägg in asked for before the plan was open (Översikt's band): '' opens it, a link also fetches that link.
+   * Null when nothing waits.
+   */
+  pendingLink: string | null;
   setBack: (b: PlanReturn | null) => void;
 }
 
 export const useViewJump = create<ViewJumpState>((set) => ({
   back: null,
   importRequest: 0,
+  pendingLink: null,
   setBack: (back) => set({ back }),
 }));
 
@@ -35,6 +41,11 @@ export const useViewJump = create<ViewJumpState>((set) => ({
 useFloorMapStore.subscribe((state, prev) => {
   if (state.viewMode !== prev.viewMode && state.viewMode !== 'floor' && useViewJump.getState().back) useViewJump.getState().setBack(null);
 });
+
+/** Lägg in, opened on the plan when it is there; with a listing's link it fetches that link at once. */
+export function requestImport(link?: string): void {
+  useViewJump.setState((s) => ({ importRequest: s.importRequest + 1, pendingLink: link ?? '' }));
+}
 
 /** Where the 3D camera looks on the floor (mm), registered by the 3D scene while it is open. */
 let lookAt: (() => { x: number; y: number }) | null = null;

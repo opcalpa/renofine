@@ -77,6 +77,9 @@ import { RoomsListV2 } from "@/components/floormap/rooms-list-v2/RoomsListV2";
 const USE_ROOMS_LIST_V2 = true;
 import { RoomDetailDialog } from "@/components/floormap/RoomDetailDialog";
 import { useFloorMapStore } from "@/components/floormap/store";
+import { requestImport } from "@/components/floormap/editor/viewJump";
+import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
+import type { OpenDrawing } from "@/components/project/overview/HomeBand";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isDrawingFile, useDrawingHandoff } from "@/components/floormap/editor/state/drawingHandoff";
 import { useEnabledModules } from "@/hooks/useEnabledModules";
@@ -1420,6 +1423,20 @@ const ProjectDetail = () => {
     }
   };
 
+  // Översikt's band (photos-kept-as-before-2026-12-15): the drawing, at a room, in 3D, or with Lägg in open.
+  const handleOpenDrawing = (how: OpenDrawing) => {
+    if (how.add) requestImport(how.add.link);
+    if (how.view === '3d') {
+      const shape = how.roomId ? useFloorMapStore.getState().shapes.find((s) => s.roomId === how.roomId && s.type === 'room') : undefined;
+      useEditorUiStore.getState().setFocusRoomId(shape?.id ?? null);
+      useFloorMapStore.getState().setViewMode('3d');
+    }
+    if (how.roomId && how.view !== '3d') return handleNavigateToRoomById(how.roomId);
+    setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });
+    setActiveTab('spaceplanner');
+    setActiveSubTab('floorplan');
+  };
+
   // Handle placing an unplaced room on the floor plan
   const handlePlaceRoom = (room: { id: string; name: string }) => {
     const { setPendingRoomPlacement } = useFloorMapStore.getState();
@@ -2260,6 +2277,7 @@ const ProjectDetail = () => {
                   setActiveSubTab(null);
                 }}
                 onNavigateToRoom={handleNavigateToRoomById}
+                onOpenDrawing={isTabBlocked("spaceplanner") ? undefined : handleOpenDrawing}
               />
             </div>
           )}

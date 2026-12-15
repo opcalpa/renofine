@@ -2,7 +2,8 @@
  * Lägg in: "eller klistra in länken till annonsen" (BACKLOG listing-link-to-plan-2026-12-11). One field, one
  * button; what was fetched opens in the same sheet as dropped files, so nothing goes in before it is seen.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useViewJump } from '../editor/viewJump';
 import { useTranslation } from 'react-i18next';
 import { Link2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,16 @@ export function ListingLinkRow({ onRead }: { onRead: (read: ListingRead) => void
       setBusy(false);
     }
   };
+
+  // A link given on Översikt: fetched as soon as Lägg in opens, as if pasted here.
+  useEffect(() => {
+    const link = useViewJump.getState().pendingLink;
+    if (!link) return;
+    useViewJump.setState({ pendingLink: null });
+    setValue(link);
+    void fetchIt(link);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <form

@@ -225,12 +225,14 @@ export async function copyPlanToProject(
 
 export interface PlanPreview {
   planId: string;
-  rooms: { points: { x: number; y: number }[]; color: string | null }[];
+  /** roomId is the room's row (null for a room not saved as one); name is what the plan calls it. */
+  rooms: { points: { x: number; y: number }[]; color: string | null; roomId: string | null; name: string | null }[];
   walls: { x1: number; y1: number; x2: number; y2: number }[];
 }
 
 interface PreviewShapeRow {
   plan_id: string | null;
+  room_id: string | null;
   project_id: string;
   shape_type: string;
   shape_data: Record<string, unknown> | null;
@@ -283,7 +285,7 @@ export async function fetchPlanPreviews(
 
   const { data: shapes, error: shapeError } = await supabase
     .from('floor_map_shapes')
-    .select('plan_id, project_id, shape_type, shape_data, color, schema_version')
+    .select('plan_id, project_id, room_id, shape_type, shape_data, color, schema_version')
     .in('plan_id', plans.map((p) => p.id))
     .in('shape_type', ['room', 'wall']);
 
@@ -319,6 +321,8 @@ export async function fetchPlanPreviews(
           color: r.color ?? (typeof r.shape_data?.fillColor === 'string'
             ? (r.shape_data.fillColor as string)
             : null),
+          roomId: r.room_id,
+          name: typeof r.shape_data?.name === 'string' && r.shape_data.name.trim() ? r.shape_data.name.trim() : null,
         }))
         .filter((r) => r.points.length > 2),
       walls: rows

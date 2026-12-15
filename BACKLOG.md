@@ -32,13 +32,16 @@ Gröna i samma körning: 10 av 14 i room-photos-phone, round-table och planner-l
 
 ---
 id: photos-kept-as-before-2026-12-15
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, import, oversikt, pelare-visuell]
 created: 2026-12-15
 updated: 2026-12-15
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-15 19:04
 ---
 ## Fotona som hör till ett rum sparas som rummets Före, och Översikt visar bostaden
+Rör: src/components/project/overview/HomeBand*, OverviewTab.tsx, ProjectDetail.tsx (navigering), locales
 
 Carl 15 dec: "när man importerar ex en mäklarannons, ifall miljöbilderna ska kunna leva som länkade bilder i projektet
 också, borde ligga som Före bilder också tillgängliga på Översiktssidan" + "vi struntar i bilderna som inte speglar
@@ -73,6 +76,15 @@ Inte med: mäklarens foton visas aldrig för länkgäster; en mapp får frågan 
 - Canvas: artboards OversiktBostaden + OversiktBostadenTel på "Renofine – förslag" (15 dec, klickbara).
 - Kvar: Carl provar (provlistan), sedan steg 2 på hans ja. Två föräldralösa testfiler (~50 kB) från första körningen
   ligger kvar i storage under raderade testprojekt; raderna är borta.
+
+### Läge 2026-12-15 kväll, steg 2 byggt (Carl: "vi kör på detta!")
+- `overview/HomeBand.tsx` + `useHomeBand.ts`: modul `home` i Översikts register (läget, lead, rank 40, under det som
+  väntar). Ritningen ur `fetchPlanPreviews` (nu med rummens id och namn), rummens Före-foton signerade. Tryck rum = dess
+  foton, foto i Alla rum = dess rum, foto i ett rum = större. Öppna ritningen (vid rummet), Titta i 3D (rummet i fokus).
+  Utan ritning: "Börja med bostaden" med länkfältet → ritningen öppnas med Lägg in och länken hämtas direkt
+  (`requestImport(link)` / `pendingLink` i viewJump). Telefon: ritning, fotoremsa, Titta på ritningen; ingen inmatning.
+  Läsfel visar inget band (aldrig "ingen ritning" av misstag). Dold när ritningen är avstängd för läsaren.
+- e2e `overview-home-band.spec.ts` 2/2; unit 1618/0. Kvar: Carls prov, blind granskning, steg 3 (rummets foto bredvid 3D).
 
 ### Läge 2026-12-15
 Steg 1 byggt och committat lokalt; väntar på Carls prov (provlistan) och ja till canvasen för steg 2
