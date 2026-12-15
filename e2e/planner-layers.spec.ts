@@ -48,6 +48,7 @@ test('Lager: dölj markerade, dölj en grupp, visa allt', async ({ page }) => {
   await page.keyboard.press('Escape');
 
   // Lager (the home's tree): the lamps stand in no room, under "Utanför rum › El", half hidden; "Visa allt (2 dolda)".
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('layers-toggle').click();
   const tree = page.getByTestId('layers-panel');
   const showAll = page.getByTestId('layers-show-all');

@@ -2318,7 +2318,17 @@
       "openingDetails": "Detalles de la abertura: medidas, marco y tipo"
     },
     "viewWalkHint": "Estar en una habitación y mirar alrededor",
-    "viewSwitchHint": "Elegir vista: plano, pared, 3D o caminar"
+    "viewSwitchHint": "Elegir vista: plano, pared, 3D o caminar",
+    "shareMenu": {
+      "label": "Share",
+      "task": "Share a task",
+      "drawing": "Share the drawing",
+      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
+    },
+    "tree": {
+      "menuRow": "The home as a list",
+      "menuHint": "Rooms, floors, walls, fittings and electrics in a list on the left. Click in the list = select on the drawing."
+    }
   },
   "heating": {
     "convector": "Convector",

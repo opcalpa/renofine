@@ -48,12 +48,14 @@ test('Ta bort allt: Delete efter Cmd+A frågar om det dolda och underlaget, töm
   await expect.poll(async () => (await shapes(page)).find((s) => s.id === ids.cabinet)?.hidden).toBe(true);
 
   // Lager says it is hidden.
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('layers-toggle').click();
   // The tree: the cabinet stands in no room, under "Utanför rum › Inredning".
   const tree = page.getByTestId('layers-panel');
   await tree.locator('[data-key="out"]').getByTestId('tree-row-chevron').click();
   await tree.locator('[data-key="out/furnishing"]').getByTestId('tree-row-chevron').click();
   await expect(page.getByTestId(`layer-item-hidden-${ids.cabinet}`)).toBeVisible();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('layers-toggle').click();
 
   // Cmd+A takes the table only; Delete asks, and names the hidden cabinet and the drawing.
@@ -96,6 +98,7 @@ test('Ta bort allt: Delete efter Cmd+A frågar om det dolda och underlaget, töm
   await page.getByTestId('clear-plan-cancel').click();
 
   // The drawing under the plan has its own Ta bort in Lager.
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('layers-toggle').click();
   await page.locator('[data-testid="layer-drawings"] button').first().click();
   const row = page.getByTestId(`layer-item-remove-${ids.drawing}`);

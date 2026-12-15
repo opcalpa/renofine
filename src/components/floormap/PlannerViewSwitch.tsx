@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Map as MapIcon, PanelTop, Box, Footprints, ChevronDown, type LucideIcon } from "lucide-react";
+import { Map as MapIcon, PanelTop, Box, Footprints, ChevronDown, Eye, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -163,7 +163,6 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
   // Opens on the click, not the press: in 3D the press that opened the menu also counted as one outside it and shut it.
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const CurrentIcon = current.icon;
 
   return (
     // Not modal: a modal menu turns the page's pointer off while it closes, and the first click on the drawing after
@@ -181,7 +180,8 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
           data-view={viewMode}
           title={t("floormap.viewSwitchHint")}
         >
-          <CurrentIcon className="h-4 w-4" />
+          {/* The eye says what you are looking at (Carl 15 dec: "👁 : Plan ⌄"); the rows keep each view's own icon. */}
+          <Eye className="h-4 w-4" />
           <span>{current.label}</span>
           <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
         </Button>

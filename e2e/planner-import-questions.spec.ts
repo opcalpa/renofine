@@ -273,6 +273,7 @@ test('två importer av samma ritning syns i Lager med klockslag, så det går at
   await expect(dialog).toBeHidden({ timeout: 15000 });
   await acceptStages(page);
   await page.keyboard.press('Escape');
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('layers-toggle').click();
   const listed = page.getByTestId('imported-drawing');
   await expect(listed).toHaveCount(2);

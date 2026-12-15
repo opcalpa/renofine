@@ -2968,7 +2968,9 @@
       "crumbHint": "Click = show where it sits in Layers",
       "floorsKept": "The floor in rooms you already had stays.",
       "hintIdle": "Point at an eye and this line says what it hides. Everything can be undone.",
-      "fromHint": "Click = show the drawing in Layers, where you can remove what it added"
+      "fromHint": "Click = show the drawing in Layers, where you can remove what it added",
+      "menuRow": "The home as a list",
+      "menuHint": "Rooms, floors, walls, fittings and electrics in a list on the left. Click in the list = select on the drawing."
     },
     "showWallView": "Show wall view",
     "draftStartOverAsk": "Start over?",
@@ -4254,6 +4256,12 @@
       "colour": "Colour of the wall facing {{room}}",
       "details": "Wall details (double-click)",
       "detailsButton": "Details"
+    },
+    "shareMenu": {
+      "label": "Share",
+      "task": "Share a task",
+      "drawing": "Share the drawing",
+      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
     }
   },
   "canvas": {

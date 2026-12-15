@@ -47,10 +47,9 @@ import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans"
 import { useVersionsStore } from "./editor/versions/versionsStore";
 import { ViewMenu } from "./editor/ViewMenu";
 import { InstructionsToggle } from "./editor/instructions/InstructionsToggle";
-import { SendToWorkerButton } from "./editor/SendToWorkerButton";
-import { SharePlanButton } from "./share/SharePlanButton";
+import { ShareMenu } from "./share/ShareMenu";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { activeSheet } from "./editor/sheets";
-import { LayersButton } from "./editor/layersTree/LayersButton";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { InheritPlanSection } from "./InheritPlanSection";
 import { PlannerViewSwitch } from "./PlannerViewSwitch";
@@ -101,6 +100,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
     deletePlan,
     shapes,
   } = useFloorMapStore();
+  const isPhone = useIsMobile();
   const [showNewPlanDialog, setShowNewPlanDialog] = useState(false);
   const [newPlanName, setNewPlanName] = useState("");
   const [newPlanDescription, setNewPlanDescription] = useState("");
@@ -527,13 +527,11 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         {/* Dela: the owner's, in every view and on the phone too (where the link is sent from). */}
         {reviewsProposals && viewMode === 'floor' && <ProposalsPill />}
         {guestAside}
-        {!isGuest && <SharePlanButton projectId={projectId} />}
-        {viewMode === 'floor' && !isReadOnly && !isGuest && <SendToWorkerButton projectId={projectId} />}
-        {/* View settings: display-only, safe in read-only */}
-        {viewMode === 'floor' && !isReadOnly && <LayersButton />}
-        {/* One Visa menu in all three views: what it holds follows the view. */}
+        {/* One share icon: Dela uppgift (the job to a tradesperson) and Dela ritning (the owner's link). */}
+        {!isGuest && <ShareMenu projectId={projectId} canSendTask={viewMode === 'floor' && !isReadOnly} />}
         <InstructionsToggle />
-        <ViewMenu />
+        {/* One filter in all three views: what it holds follows the view; on the plan it opens the home's list too. */}
+        <ViewMenu treeToggle={viewMode === 'floor' && !isReadOnly && !isPhone} />
 
         {viewMode === 'elevation'
           ? <PlannerViewSwitch roomShapeId={wallViewLooking?.roomShapeId} wallId={wallViewLooking?.wallId} />

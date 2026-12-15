@@ -3,11 +3,9 @@
  * tasks yet the click makes the whole job ("Arbeten enligt ritningen", no room = the whole plan on the
  * worker's link) and opens the send dialog with it picked; with tasks, the dialog lets the sender pick.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Send } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { InviteWizard } from '@/components/project/team/invite-wizard';
 import { createWholeJobTask } from '@/components/project/team/invite-wizard/wholeJobTask';
@@ -15,7 +13,8 @@ import { explainNeedsAccount } from '@/lib/needsAccount';
 import { PUBLIC_DEMO_PROJECT_ID } from '@/constants/publicDemo';
 import { isPlannerHome } from './sync/plannerHomeEvents';
 
-export function SendToWorkerButton({ projectId }: { projectId: string }) {
+/** "Dela uppgift" in the planner's share menu: start() picks or makes the job, `dialog` sends it. */
+export function useSendToWorker(projectId: string): { start: () => Promise<void>; busy: boolean; dialog: ReactNode } {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [wizard, setWizard] = useState<{ taskIds: string[] } | null>(null);
@@ -49,30 +48,15 @@ export function SendToWorkerButton({ projectId }: { projectId: string }) {
     }
   };
 
-  return (
-    <>
-      <Button
-        variant="outline"
-        size="sm"
-        className="gap-2"
-        onClick={start}
-        disabled={busy}
-        title={t('floormap.sendToWorker.hint', 'Hantverkaren får en länk till ritningen och dina instruktioner, på sitt språk, utan konto')}
-        data-testid="planner-send-to-worker"
-      >
-        <Send className="h-4 w-4" />
-        <span className="hidden md:inline">{t('floormap.sendToWorker.label', 'Skicka till hantverkare')}</span>
-      </Button>
-      {wizard && (
-        <InviteWizard
-          open
-          onOpenChange={(open) => !open && setWizard(null)}
-          initialPersona="worker"
-          skipStep1
-          projectId={projectId}
-          prefillWorker={{ taskIds: wizard.taskIds }}
-        />
-      )}
-    </>
-  );
+  const dialog = wizard ? (
+    <InviteWizard
+      open
+      onOpenChange={(open) => !open && setWizard(null)}
+      initialPersona="worker"
+      skipStep1
+      projectId={projectId}
+      prefillWorker={{ taskIds: wizard.taskIds }}
+    />
+  ) : null;
+  return { start, busy, dialog };
 }

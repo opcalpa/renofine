@@ -34,7 +34,8 @@ test('eget blad: Börja om ger ett tomt blad, spärren säger Spara ritningen f�
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().length)).toBeGreaterThan(0);
 
   // The lock on her own sheet asks for a save, not an account for "the example".
-  await page.getByRole('button', { name: 'Skicka till hantverkare' }).click();
+  await page.getByTestId('planner-share-menu').click();
+  await page.getByRole('menuitem', { name: /Dela uppgift/ }).click();
   await expect(page.getByText('Spara ritningen först')).toBeVisible();
   await expect(page.getByText('Exemplet går inte att ändra')).toHaveCount(0);
   await page.getByRole('button', { name: 'Spara min ritning' }).last().click();

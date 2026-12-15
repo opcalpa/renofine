@@ -63,6 +63,7 @@ test('en ritning in: planen först, sedan väggvyn från planen landar på rätt
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-elevation-objects]')).toBeHidden({ timeout: 10000 });
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('layers-toggle').click();
   const listed = page.getByTestId('imported-drawing');
   await expect(listed).toHaveCount(2);

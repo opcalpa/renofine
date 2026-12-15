@@ -71,6 +71,7 @@ async function ownerDialog(page: Page) {
   await login(page, PRO_EMAIL, PRO_PASSWORD);
   await page.goto(`/projects/${PROJECT}?tab=spaceplanner&subtab=floorplan`);
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('planner-share-menu').click();
   await page.getByTestId('planner-share-link').click();
   const dialog = page.getByTestId('share-plan-dialog');
   await expect(dialog.getByTestId('share-plan-url')).toHaveValue(/\/r\/[a-z0-9]{16}/, { timeout: 15_000 });

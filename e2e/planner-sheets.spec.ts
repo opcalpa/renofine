@@ -17,8 +17,8 @@ async function pick(page: Page, id: string) {
 test('blad: Golv, Planritning och Eget urval över demots plan', async ({ page }) => {
   await openDemoPlanner(page);
   const picker = page.getByTestId('sheet-picker');
-  // The sheet picker is "Visa", the Lager panel keeps its name: one word per idea (Carl 18 okt).
-  await expect(picker).toContainText('Visa: Allt');
+  // The filter icon says nothing while it shows everything, and the sheet's name once it leaves things out (Carl 15 dec).
+  await expect(picker).toHaveText('');
   await expect(page.getByText('Alla lager')).toHaveCount(0);
 
   await pick(page, 'floor');
@@ -83,6 +83,6 @@ test('Visning: bocka ur Inredning döljer all inredning med ett klick, sedan bar
   // A sheet is still one tap, and it puts everything back the way it says.
   await page.keyboard.press('Escape');
   await pick(page, 'all');
-  await expect(picker).toContainText('Visa: Allt');
+  await expect(picker).toHaveText('');
   await expect.poll(async () => (await drawnObjects(page)).drawn).toBe(before.drawn);
 });

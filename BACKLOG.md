@@ -29398,12 +29398,20 @@ F7:s rad byggd: "Dörren är 2 100 mm hög, väggen bara 1 100 mm" i Se över ri
 
 ---
 id: toolbar-send-menu-view-eye-filter-2026-12-15
-status: todo
+status: doing
 priority: P2
 tags: [planerare, verktygsrad, pelare-basal]
 created: 2026-12-15
+owner: Opus-jobbet enligt rekommendation [8e4faf]
+claimed: 2026-12-15 12:07
 ---
 ## Planerarens översta rad: Skicka som meny, ögat säger vyn, Lager och Visa blir ett filter
+Rör: src/components/floormap/editor/TopBar*, PlannerViewSwitch.tsx, i18n
+
+### Läge 2026-12-15 (8e4faf): byggt lokalt, väntar på Carls prov
+Byggt direkt (en rad = småsak i regeln Förslag först). Skicka-ikonen öppnar Dela uppgift / Dela ritning
+(`share/ShareMenu.tsx`, icke-modal); filterikonen (ListFilter) har "Hemmet som lista" överst och visar bladets namn bara
+när det inte är Allt; vyväljaren har ögat. Lager-knappen borta. e2e 19/19 (en vacklade, grön ensam). Ej pushat.
 
 Carl 15 dec:
 1. **Skicka-ikonen blir en meny** med korta rader: "Dela uppgift" (dagens Skicka till hantverkare) och "Dela ritning"

@@ -2307,7 +2307,9 @@
       "crumbHint": "Klicka = visa var den sitter i Lager",
       "floorsKept": "Golvet i rum du redan hade står kvar.",
       "hintIdle": "Peka på ett öga så står det här vad som döljs. Allt går att ångra.",
-      "fromHint": "Klicka = visa ritningen i Lager, där du kan ta bort det den lade in"
+      "fromHint": "Klicka = visa ritningen i Lager, där du kan ta bort det den lade in",
+      "menuRow": "Hemmet som lista",
+      "menuHint": "Rum, golv, väggar, inredning och el i en lista till vänster. Klicka i listan = markera på ritningen."
     },
     "showWallView": "Visa väggvy",
     "draftStartOverAsk": "Börja om?",
@@ -3593,6 +3595,12 @@
       "colour": "Kulör på väggen mot {{room}}",
       "details": "Väggdetaljer (dubbelklick)",
       "detailsButton": "Detaljer"
+    },
+    "shareMenu": {
+      "label": "Dela",
+      "task": "Dela uppgift",
+      "drawing": "Dela ritning",
+      "drawingHint": "En länk som visar ritningen, utan konto. Din ritning ändras bara om du säger ja."
     }
   },
   "canvas": {

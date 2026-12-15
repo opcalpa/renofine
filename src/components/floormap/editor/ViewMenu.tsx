@@ -9,7 +9,7 @@
  */
 
 import { useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Eye, Settings } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, ListFilter, ListTree, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -29,6 +29,7 @@ import { PlanLayerGroups } from './PlanLayerGroups';
 import { useEditorUiStore } from './state/uiStore';
 import { useInvertDrag } from '../3d/hooks/useInvertDrag';
 import { SHEETS, activeSheet, sheetSettings } from './sheets';
+import { useTreeStore } from './layersTree/treeStore';
 
 const GRID_INTERVAL_OPTIONS = [
   { value: 50, labelKey: 'canvas.gridFine' },
@@ -52,7 +53,8 @@ const SubRow = ({ label, children }: { label: string; children: React.ReactNode 
   </div>
 );
 
-export const ViewMenu = () => {
+/** `treeToggle`: the plan's list of the home (was Lager) is the menu's first row (Carl 15 dec: one filter, not two). */
+export const ViewMenu = ({ treeToggle = false }: { treeToggle?: boolean }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // Set once and left: Mått, enhet and rutnät fold away under a gear at the bottom (avskalning 31 okt).
@@ -67,6 +69,7 @@ export const ViewMenu = () => {
   // Switched on with nothing written: say so, or the switch looks broken (blind review 4 nov).
   const anyInstruction = useFloorMapStore((s) => s.shapes.some((x) => !!x.notes?.trim() && (!s.currentPlanId || !x.planId || x.planId === s.currentPlanId)));
   const phaseStage = usePlanPhaseStage();
+  const treeOpen = useTreeStore((s) => s.open);
   const active = activeSheet(projectSettings);
   // Sheets and groups are the plan's; 3D and the wall view keep the switches that mean something there.
   const viewMode = useFloorMapStore((s) => s.viewMode);
@@ -154,14 +157,41 @@ export const ViewMenu = () => {
           size="sm"
           className="h-8 gap-1.5 px-2 text-xs text-muted-foreground"
           title={t('sheets.title', 'Välj vad ritningen ska visa')}
+          aria-label={t('sheets.title', 'Välj vad ritningen ska visa')}
           data-testid="sheet-picker"
         >
-          <Eye className="h-4 w-4" />
-          <span className="max-lg:hidden">{onPlan ? t('sheets.trigger', 'Visa: {{name}}', { name: sheetName }) : t('sheets.triggerPlain', 'Visa')}</span>
+          <ListFilter className="h-4 w-4" />
+          {/* A filter that leaves things out says which; "Allt" needs no word. */}
+          {onPlan && active?.id !== 'all' && <span className="max-lg:hidden">{sheetName}</span>}
         </Button>
       </PopoverTrigger>
       {/* z above the demo banner (z-[59]) which otherwise covers the top rows */}
       <PopoverContent align="end" sideOffset={8} collisionPadding={8} className="z-[70] max-h-[var(--radix-popover-content-available-height)] w-80 overflow-y-auto overscroll-contain p-2" data-testid="view-menu">
+        {treeToggle && (
+          <>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={treeOpen}
+              onClick={() => {
+                useTreeStore.getState().setOpen(!treeOpen);
+                setOpen(false);
+              }}
+              className="flex w-full items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-muted"
+              data-testid="layers-toggle"
+            >
+              <ListTree className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm">{t('floormap.tree.menuRow', 'Hemmet som lista')}</span>
+                <span className="block text-[11px] leading-snug text-muted-foreground">
+                  {t('floormap.tree.menuHint', 'Rum, golv, väggar, inredning och el i en lista till vänster. Klicka i listan = markera på ritningen.')}
+                </span>
+              </span>
+              <Switch checked={treeOpen} tabIndex={-1} aria-hidden className="pointer-events-none mt-0.5" />
+            </button>
+            <Separator className="my-1" />
+          </>
+        )}
         {onPlan && (
           <>
             <div role="radiogroup" aria-label={t('sheets.title', 'Välj vad ritningen ska visa')}>

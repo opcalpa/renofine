@@ -51,6 +51,7 @@ test('Lager som hemmets träd: spotten spåras till Kök › Taket, golvet dölj
 
   // "Lager" in the top bar opens the tree on the left; with nothing marked, everything is folded.
   await page.evaluate(() => window.__rfEditorDebug!.select!([]));
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('layers-toggle').click();
   const tree = page.getByTestId('layers-panel');
   await expect(tree).toBeVisible();
