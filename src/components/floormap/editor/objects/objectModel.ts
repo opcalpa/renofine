@@ -139,8 +139,11 @@ export function objectElevationMM(shape: FloorMapShape): number | null {
 }
 
 /**
- * Shape updates for a new height and/or floor elevation — one shape.update. A height written here is a number, so a
- * wardrobe's överskåp to the ceiling lets go of the ceiling (topCabinet.ts), unless the ceiling itself is writing it.
+ * Shape updates for a new height and/or floor elevation — one shape.update. On a wardrobe with an överskåp to the
+ * ceiling a written or dragged height is the wardrobe's own (`metadata.bodyMM`, the supplier's or the joiner's
+ * measure): the överskåp stays and fills up to the ceiling, which the ceiling sync works out (topCabinet.ts, Carl
+ * 15 dec: "låt garderobshöjder justera sig efter takhöjden snarare än att ta bort dom"). `keepCeiling` is the sync
+ * itself writing the whole.
  */
 export function objectVerticalUpdates(
   shape: FloorMapShape,
@@ -148,17 +151,16 @@ export function objectVerticalUpdates(
   keepCeiling = false
 ): Partial<FloorMapShape> {
   const metadata = { ...shape.metadata };
-  if (values.heightMM !== undefined) metadata.elevationHeight = values.heightMM;
-  if (values.heightMM !== undefined && !keepCeiling) {
-    delete metadata.topCabinet;
-    delete metadata.bodyMM;
-  }
+  const ownHeight = values.heightMM !== undefined && !keepCeiling && shape.metadata?.topCabinet === 'ceiling' && getObjectDef(shape)?.grammar?.kind === 'wardrobe';
+  const wholeMM = ownHeight ? undefined : values.heightMM;
+  if (ownHeight) metadata.bodyMM = values.heightMM;
+  if (wholeMM !== undefined) metadata.elevationHeight = wholeMM;
   if (values.elevationMM !== undefined) metadata.elevationBottom = values.elevationMM;
   const updates: Partial<FloorMapShape> = { metadata };
   if (shape.wallRelative) {
     updates.wallRelative = {
       ...shape.wallRelative,
-      ...(values.heightMM !== undefined ? { height: values.heightMM } : {}),
+      ...(wholeMM !== undefined ? { height: wholeMM } : {}),
       ...(values.elevationMM !== undefined ? { elevationBottom: values.elevationMM } : {}),
     };
   }

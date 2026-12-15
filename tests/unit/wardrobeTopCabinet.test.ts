@@ -97,18 +97,29 @@ test('Inget takes the överskåp away: back to the wardrobe’s own height', () 
   assert.equal(objectHeightMM(a), 2100);
 });
 
-test('a height written by hand lets go of the ceiling, as a door dragged down gets its lintel back', () => {
+test('a height written or dragged is the wardrobe’s own: the överskåp stays and fills up to the ceiling', () => {
   fresh([wall, wardrobe('a', 0)]);
   pick('a', 'ceiling');
-  const updates = objectSizeUpdates(byId('a'), { height: 2300 }, getShapes())!;
-  execute('shape.update', { id: 'a', updates });
-  assert.equal(topCabinetOf(byId('a')), 'none');
-  assert.equal(objectHeightMM(byId('a')), 2300);
-  // A width change keeps the relation.
-  pick('a', 'ceiling');
-  execute('shape.update', { id: 'a', updates: objectSizeUpdates(byId('a'), { width: 800 }, getShapes())! });
+  execute('shape.update', { id: 'a', updates: objectSizeUpdates(byId('a'), { height: 2010 }, getShapes())! });
+  const a = byId('a');
+  assert.equal(topCabinetOf(a), 'ceiling');
+  assert.equal(a.metadata?.bodyMM, 2010);
+  assert.equal(objectHeightMM(a), 2500, 'the whole still reaches the ceiling');
+  assert.equal(topCabinetMM(a), 490);
+  // The ceiling moves only the top of the överskåp.
+  execute('wall.setHeight', { ids: ['w'], heightMM: 2700 });
+  assert.equal(byId('a').metadata?.bodyMM, 2010);
+  assert.equal(topCabinetMM(byId('a')), 690);
+  // A wardrobe taller than the room leaves no överskåp, and keeps the relation for a higher ceiling.
+  execute('shape.update', { id: 'a', updates: objectSizeUpdates(byId('a'), { height: 2800 }, getShapes())! });
   assert.equal(topCabinetOf(byId('a')), 'ceiling');
-  assert.equal(objectHeightMM(byId('a')), 2500);
+  assert.equal(objectHeightMM(byId('a')), 2800);
+  assert.equal(topCabinetMM(byId('a')), 0);
+  // A width change keeps the relation and the wardrobe's height.
+  execute('shape.update', { id: 'a', updates: objectSizeUpdates(byId('a'), { width: 800, height: 2100 }, getShapes())! });
+  assert.equal(topCabinetOf(byId('a')), 'ceiling');
+  assert.equal(objectHeightMM(byId('a')), 2700);
+  assert.equal(topCabinetMM(byId('a')), 600);
 });
 
 test('the wall view draws as many överskåp doors as wardrobe doors, a thin line between, handles at their bottom', () => {

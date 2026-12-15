@@ -12671,6 +12671,6 @@
     "none": "Inget",
     "ceiling": "Upp till taket",
     "ceilingValue": "Upp till taket · {{mm}} mm",
-    "hint": "Ett skåp ovanpå garderoben ända upp till taket, med lika många dörrar. Följer med om takhöjden ändras. Syns i väggvyn och i 3D."
+    "hint": "Ett skåp ovanpå garderoben ända upp till taket, med lika många dörrar. Höjd under Mått är garderobens egen, som leverantören eller snickaren anger den; överskåpet fyller resten och följer taket. Syns i väggvyn och i 3D."
   }
 }

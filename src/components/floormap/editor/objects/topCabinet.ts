@@ -6,8 +6,8 @@
  * "Upp till taket" is a relation, not a number (as an opening's "Till taket"): `metadata.topCabinet` 'ceiling'. The
  * object's height is the whole, wardrobe + överskåp, so collisions and the measures see what stands there; the
  * wardrobe's own height is kept in `metadata.bodyMM`. The sync below keeps the whole at the ceiling when a wall's
- * height changes. A height written by hand lets go of the relation (objectVerticalUpdates), as a door dragged down
- * gets its lintel back.
+ * height changes. A height written or dragged by hand is the wardrobe's own (objectVerticalUpdates): the överskåp
+ * stays and the sync fills it up to the ceiling; only Inget takes it away.
  */
 
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
@@ -47,8 +47,10 @@ export function ceilingOverMM(shape: FloorMapShape, shapes: FloorMapShape[]): nu
   return (room && roomDrawnMetrics(room, shapes, DEFAULT_WALL_TOP_MM).ceilingHeightMm) || DEFAULT_WALL_TOP_MM;
 }
 
-/** The wardrobe's own height under its överskåp, mm (the whole when it has none). */
+/** The wardrobe's own height under its överskåp, mm (the whole when it has none; may stand above a low ceiling). */
 export function wardrobeBodyMM(shape: FloorMapShape): number {
+  const own = shape.metadata?.bodyMM;
+  if (topCabinetOf(shape) === 'ceiling' && typeof own === 'number' && own > 0) return own;
   return (objectHeightMM(shape) ?? 0) - topCabinetMM(shape);
 }
 
@@ -57,7 +59,9 @@ export function topCabinetUpdates(shape: FloorMapShape, next: TopCabinet, shapes
   if (!hasTopCabinetChoice(shape) || topCabinetOf(shape) === next) return null;
   const body = wardrobeBodyMM(shape);
   if (next === 'none') {
-    return objectVerticalUpdates(shape, { heightMM: body });
+    const updates = objectVerticalUpdates(shape, { heightMM: body }, true);
+    const { topCabinet: _top, bodyMM: _body, ...metadata } = updates.metadata ?? {};
+    return { ...updates, metadata };
   }
   const whole = Math.max(body, ceilingOverMM(shape, shapes) - (objectElevationMM(shape) ?? 0));
   const updates = objectVerticalUpdates(shape, { heightMM: whole }, true);

@@ -27,6 +27,7 @@ import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
 import { shownObjectName } from '../editor/objects/objectName';
 import { isStraightFireplace } from '../editor/objects/hearth';
+import { topCabinetOf, wardrobeBodyMM } from '../editor/objects/topCabinet';
 import { wallOverlaps } from '../editor/objects/objectSnap';
 import { hasDoors, plinthIsChoice } from '../objectLibrary/grammar/rules';
 import { ObjectFrontRow } from './ObjectFrontRow';
@@ -475,6 +476,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   // A board's material comes with its usual thickness (edited after, if need be).
   const setBoardMaterial = (m: string) => applyObjectMaterial(shape, m);
   const onCeiling = def?.wallBehavior.mount === 'ceiling';
+  // A wardrobe with an överskåp to the ceiling: Höjd is the wardrobe's own, the överskåp is its own row.
+  const ownHeight = topCabinetOf(shape) === 'ceiling' ? wardrobeBodyMM(shape) : size.height;
   const pendantMM = typeof shape.metadata?.pendantMM === 'number' ? (shape.metadata.pendantMM as number) : 0;
   const overlaps = shape.wallRelative ? wallOverlaps(shape.id, shape.wallRelative, allShapes) : [];
   const commitSize = (next: Partial<ObjectSize>) => {
@@ -621,7 +624,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <Row
           id="object-size"
           label={t('objectDetails.size', 'Mått')}
-          value={`${mmText(size.width)} × ${mmText(size.depth)} × ${mmText(size.height)} mm${
+          value={`${mmText(size.width)} × ${mmText(size.depth)} × ${mmText(ownHeight)} mm${
             onCeiling
               ? ` · ${pendantMM ? t('objectDetails.pendantShort', 'hänger {{mm}} från taket', { mm: mmText(pendantMM) }) : t('objectDetails.onCeiling', 'i taket')}`
               : size.bottom
@@ -636,7 +639,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             {/* A stair is measured along its flight, not along the object's axes (våg 4: "Djup" widened a turned stair). */}
             <MmField label={isStair ? t('objectDetails.stairWidth', 'Bredd') : t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
             <MmField label={isStair ? t('objectDetails.stairLength', 'Längd') : isStraightFireplace(shape) ? t('fireplace.out', 'Går ut i rummet') : t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
-            <MmField label={isStair ? t('objectDetails.stairStorey', 'Golv till golv') : t('objectDetails.height', 'Höjd')} value={size.height} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
+            <MmField label={isStair ? t('objectDetails.stairStorey', 'Golv till golv') : t('objectDetails.height', 'Höjd')} value={ownHeight} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
             {/* A ceiling object hangs from the ceiling: no height above the floor of its own, a pendant its rod. */}
             {!onCeiling ? (
               <MmField label={t('objectDetails.fromFloorUnderside', 'Underkant från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />

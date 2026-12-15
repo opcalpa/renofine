@@ -12671,6 +12671,6 @@
     "none": "None",
     "ceiling": "Up to the ceiling",
     "ceilingValue": "Up to the ceiling · {{mm}} mm",
-    "hint": "A cupboard on top of the wardrobe all the way up to the ceiling, with as many doors. Follows along if the ceiling height changes. Shown in the wall view and in 3D."
+    "hint": "A cupboard on top of the wardrobe all the way up to the ceiling, with as many doors. Height under Measures is the wardrobe's own, as your supplier or joiner gives it; the cupboard fills the rest and follows the ceiling. Shown in the wall view and in 3D."
   }
 }

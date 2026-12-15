@@ -35,7 +35,7 @@ export function TopCabinetRow({ shape, disabled, open, onToggle }: { shape: Floo
         value={now}
         hint={t(
           'topCabinet.hint',
-          'Ett skåp ovanpå garderoben ända upp till taket, med lika många dörrar. Följer med om takhöjden ändras. Syns i väggvyn och i 3D.'
+          'Ett skåp ovanpå garderoben ända upp till taket, med lika många dörrar. Höjd under Mått är garderobens egen, som leverantören eller snickaren anger den; överskåpet fyller resten och följer taket. Syns i väggvyn och i 3D.'
         )}
         onPick={pick}
         disabled={disabled}
