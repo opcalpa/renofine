@@ -143,7 +143,8 @@ export const TV_BENCH: UnifiedObjectDefinition = grammarObject({
   nameKey: 'objects.furniture.tvBench',
   category: 'furniture',
   dimensions: { width: 1600, height: 500, depth: 400 },
-  grammar: { kind: 'cabinet', plinth: false },
+  // One length: its front is long drawers, so the plan draws no three compartments (the two disagreed).
+  grammar: { kind: 'cabinet', plinth: false, doors: 1 },
   wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
   tags: ['tv-bänk', 'tv', 'mediabänk', 'vardagsrum', 'möbel'],
 });
@@ -242,13 +243,11 @@ export const ARTWORK: UnifiedObjectDefinition = grammarObject({
 });
 
 export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
-  CUPBOARD,
-  LINEN_CUPBOARD,
-  CLEANING_CUPBOARD,
-  BED_DOUBLE,
-  BED_SINGLE,
+  // What a home is furnished with first, so the shelf opens on things one recognises; the coded cupboards last.
   SOFA_3SEAT,
   SOFA_2SEAT,
+  BED_DOUBLE,
+  BED_SINGLE,
   DAYBED,
   ARMCHAIR,
   OTTOMAN,
@@ -263,6 +262,9 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   TV,
   ARTWORK,
   BOOKSHELF,
+  CUPBOARD,
+  LINEN_CUPBOARD,
+  CLEANING_CUPBOARD,
   DRYING_CABINET,
 ];
 

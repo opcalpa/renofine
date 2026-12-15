@@ -16,6 +16,7 @@ import { buildOpeningSyncPatches } from '../geometry/openingSync';
 import { buildTopCabinetSyncPatches } from '../objects/topCabinet';
 import { buildOpeningRebasePatches } from '../geometry/openingRebase';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
+import { buildObjectRebasePatches } from '../geometry/objectRebase';
 import { buildObjectRoomPatches } from '../geometry/objectRooms';
 import { buildHostSyncPatches } from '../objects/objectHost';
 import { buildCeilingFollowPatches } from '../objects/ceilingHost';
@@ -168,8 +169,8 @@ function commitPatches(label: string, patches: Patch[]): Patch[] {
     reconciling = true;
     try {
       if (wallsTouched) {
-        // Doors and windows stay where they stand when their wall changes length.
-        const rebasePatches = buildOpeningRebasePatches(patches, getShapes());
+        // Doors, windows and the things on a wall stay where they stand when it changes length.
+        const rebasePatches = [...buildOpeningRebasePatches(patches, getShapes()), ...buildObjectRebasePatches(patches, getShapes())];
         if (rebasePatches.length > 0) {
           setShapes(applyPatches(getShapes(), rebasePatches));
           all = [...all, ...rebasePatches];

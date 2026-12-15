@@ -208,7 +208,8 @@ export const SINK: UnifiedObjectDefinition = grammarObject({
   name: 'Diskho',
   nameKey: 'objects.kitchen.sink',
   category: 'kitchen',
-  dimensions: { width: 800, height: 200, depth: 500 },
+  // Goes in a 600 unit, the one it is put over: 800 stuck out over both neighbours.
+  dimensions: { width: 560, height: 200, depth: 500 },
   grammar: { kind: 'sink' },
   wallBehavior: onWall(900),
   tags: ['kök', 'disk', 'diskho', 'vask', 'sink', 'kitchen sink', 'vatten'],

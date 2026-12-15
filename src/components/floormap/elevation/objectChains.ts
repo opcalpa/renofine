@@ -60,12 +60,12 @@ function rowSpans(items: ChainItem[], wallLengthMM: number): ChainSpan[] {
 export function objectChains(items: ChainItem[], wallLengthMM: number): ObjectChain[] {
   const units = items.filter((i) => i.widthMM >= MIN_UNIT_MM && i.heightMM >= MIN_UNIT_MM);
   const floor = units.filter((u) => u.bottomMM < FLOOR_ROW_MAX_BOTTOM_MM);
-  // A sink or hob standing on a floor unit belongs to that unit, not to the hung row.
+  // A sink or hob standing on a floor unit belongs to that unit, not to the hung row, also when it is wider than the
+  // unit or sits a little beside it: it then cut the wall cabinets' numbers to 697 and 503 (review 16 dec).
   const onFloorUnit = (u: ChainItem) =>
     floor.some(
       (f) =>
-        u.leftMM >= f.leftMM - 1 &&
-        u.leftMM + u.widthMM <= f.leftMM + f.widthMM + 1 &&
+        Math.min(u.leftMM + u.widthMM, f.leftMM + f.widthMM) - Math.max(u.leftMM, f.leftMM) > 1 &&
         Math.abs(u.bottomMM - (f.bottomMM + f.heightMM)) <= RESTS_ON_MM
     );
   // An oven built into a tall unit is inside the floor row's span: no hung row of its own over it.

@@ -307,7 +307,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                         }}
                         onDragEnd={() => useEditorUiStore.getState().setPaletteDragging(false)}
                         className={cn(
-                          "flex flex-col items-center p-2 rounded-lg border-2 transition-all hover:bg-muted/50",
+                          "flex min-w-0 flex-col items-center px-0.5 py-2 rounded-lg border-2 transition-all hover:bg-muted/50",
                           isSelected
                             ? "border-blue-500 bg-blue-50"
                             : "border-transparent hover:border-muted"
@@ -323,7 +323,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                           />
                         </div>
                         {/* Name */}
-                        <span className="text-xs text-center leading-tight line-clamp-2 w-full">
+                        <span className="text-[11px] text-center leading-tight line-clamp-2 w-full hyphens-auto [overflow-wrap:anywhere]">
                           {t(obj.nameKey, obj.name)}
                         </span>
                       </button>

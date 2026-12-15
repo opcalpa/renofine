@@ -4,6 +4,7 @@ import { Map as MapIcon, PanelTop, Box, Footprints, ChevronDown, Eye, type Lucid
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { faceRoomAt } from './3d/wallFace';
 import { useFloorMapStore } from "./store";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { findRoomForWall } from "./editor/FloatingSelectionToolbar";
@@ -55,7 +56,10 @@ export const wallTarget = (remembered: WallTarget | null): WallTarget | null => 
   const room = selected.find((s) => s.type === "room");
   if (room) return { roomShapeId: room.id, wallId: busiestWall(room, shapes) };
   for (const wall of selected.filter((s) => s.type === "wall")) {
-    const wallRoom = findRoomForWall(wall, shapes, currentPlanId);
+    // The side you clicked is the side you see there (painted in the hall, the wall view opened in the living room).
+    const face = useEditorUiStore.getState().wallFace;
+    const seen = face?.wallId === wall.id ? faceRoomAt(wall, face.side, face.t, shapes, currentPlanId).room : null;
+    const wallRoom = seen ?? findRoomForWall(wall, shapes, currentPlanId);
     if (wallRoom) return { roomShapeId: wallRoom.id, wallId: wall.id };
   }
   // An object: the wall it hangs on, or the one it stands against (a stair along the hall).
@@ -129,7 +133,11 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
   // Leaving the wall view: what you looked at stays marked where you go.
   const markLookedAt = () => {
     const target = wallId ?? roomShapeId;
-    if (target && useFloorMapStore.getState().shapes.some((s) => s.id === target)) useFloorMapStore.getState().setSelectedShapeIds([target]);
+    const { shapes: all, selectedShapeIds: marked, setSelectedShapeIds } = useFloorMapStore.getState();
+    if (!target || !all.some((s) => s.id === target)) return;
+    // A cabinet or a door marked on that wall is what you looked at; the wall would take its mark away.
+    const onIt = (s: FloorMapShape) => marked.includes(s.id) && (s.wallRelative?.wallId === target || s.parentWallId === target);
+    if (!all.some(onIt)) setSelectedShapeIds([target]);
   };
 
   const views: { mode: ViewMode; icon: LucideIcon; label: string; hint: string; testId: string; onClick: () => void }[] = [

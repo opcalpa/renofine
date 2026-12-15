@@ -8,7 +8,11 @@
 
 import type { UnifiedObjectDefinition } from './types';
 
-/** 4 = the code drawn in its box, 3 = a tag exactly, 2 = the name starts with it, 1 = anywhere in name or tags, 0 = no match. */
+/** Swedish builds words together ("säng" is in dubbelsäng), so a part of a word counts, but only at its end or start: "vas" is not in diskvask. */
+const partOf = (text: string, q: string): boolean =>
+  text.split(/[^\p{L}\p{N}]+/u).some((word) => word.startsWith(q) || word.endsWith(q)) || (q.includes(' ') && text.includes(q));
+
+/** 4 = the code drawn in its box, 3 = a tag exactly, 2 = the name starts with it, 1 = a word in name or tags starts or ends with it, 0 = no match. */
 export function searchScore(obj: UnifiedObjectDefinition, query: string, label: { name: string; code?: string }): number {
   const q = query.trim().toLowerCase();
   if (!q) return 1;
@@ -17,7 +21,7 @@ export function searchScore(obj: UnifiedObjectDefinition, query: string, label: 
   if (label.code?.toLowerCase() === q) return 4;
   if (tags.includes(q)) return 3;
   if (name.startsWith(q) || obj.name.toLowerCase().startsWith(q)) return 2;
-  if (name.includes(q) || obj.name.toLowerCase().includes(q) || tags.some((tag) => tag.includes(q))) return 1;
+  if (partOf(name, q) || partOf(obj.name.toLowerCase(), q) || tags.some((tag) => partOf(tag, q))) return 1;
   return 0;
 }
 

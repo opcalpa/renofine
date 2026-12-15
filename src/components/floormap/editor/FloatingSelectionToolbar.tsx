@@ -40,6 +40,7 @@ import {
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { faceRoomAt } from '../3d/wallFace';
+import { openingLine } from './geometry/openingSync';
 import { execute } from './core/commands';
 import { deleteWithUndo } from './core/deleteWithUndo';
 import { unionBounds } from './geometry/bounds';
@@ -148,14 +149,15 @@ export const FloatingSelectionToolbar = () => {
   );
 
   const anchor = useMemo(() => {
-    const bounds = unionBounds(selected);
+    // A door read from the database has no line of its own until something on the plan changes: it is read off its wall.
+    const bounds = unionBounds(selected.map((s) => (s.type === 'opening' ? { ...s, coordinates: openingLine(s, shapes) ?? s.coordinates } : s)));
     if (!bounds) return null;
     return {
       x: ((bounds.minX + bounds.maxX) / 2) * viewState.zoom + viewState.panX,
       y: bounds.minY * viewState.zoom + viewState.panY,
       bottom: bounds.maxY * viewState.zoom + viewState.panY,
     };
-  }, [selected, viewState]);
+  }, [selected, shapes, viewState]);
 
   // Keep the whole row inside the canvas: centred over an object near the edge
   // (or beside the details panel) it would otherwise be cut off.

@@ -86,3 +86,11 @@ test('every span is labelled: narrow ends outside, narrow middles above', () => 
   assert.equal(places[2], 'above');
   assert.equal(places[places.length - 1], 'afterEnd');
 });
+
+test('a sink wider than its unit is still on it: the row over the worktop measures the wall units', () => {
+  const base = [0, 600, 1200].map((x) => unit(x, 600, { heightMM: 900, bottomMM: 0 }));
+  const hung = [unit(0, 600, { bottomMM: 1400 }), unit(600, 600, { bottomMM: 1400 })];
+  const sink = unit(497, 800, { heightMM: 200, bottomMM: 900 });
+  const wall = objectChains([...base, ...hung, sink], 2400).find((c) => c.row === 'wall')!;
+  assert.deepEqual(wall.spans.filter((s) => s.kind === 'object').map((s) => s.toMM - s.fromMM), [600, 600]);
+});

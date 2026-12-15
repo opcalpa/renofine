@@ -34,7 +34,7 @@ import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/board
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 import { isBathSpec } from '../../objectLibrary/grammar/bathRules';
 import { topWithBasins, wetRoomParts, type WetPart } from '../utils/wetRoomForms';
-import { hobParts, sinkParts } from '../utils/kitchenForms';
+import { hobParts, hoodParts, sinkParts } from '../utils/kitchenForms';
 import { electricalParts } from '../utils/electricalForms';
 
 /** A sink or a hob in a worktop as its form; null for anything else. */
@@ -434,7 +434,9 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
   // The wet room's objects as their forms, not boxes (F121); a vanity with its top cut for the basins.
   // A sink on bare cabinets is still a sink (Carl 10 dec): its rim and tap on the units' top when no worktop holds it.
   const kitchen = !footprint ? kitchenParts(object.spec, width, depth, height) : null;
-  const electrical = !footprint ? electricalParts(object.electrical, width, depth, height) : null;
+  // On the wall an extractor is its canopy and duct; in the cabinets it wears their front (frontTexture.ts).
+  const onWall = object.spec?.kind === 'hood' && !front ? hoodParts(width, depth, height) : electricalParts(object.electrical, width, depth, height);
+  const electrical = !footprint ? onWall : null;
   if (electrical) {
     return (
       <group {...common} position={[centerX, bottom, centerY]}>

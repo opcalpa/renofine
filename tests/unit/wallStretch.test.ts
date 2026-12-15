@@ -117,3 +117,25 @@ test('a wall dragged across itself takes its straight continuation along, nothin
   assert.deepEqual(mm(out, 'lower'), [300, 3000, 300, 4000]);
   assert.deepEqual(mm(out, 'tee'), [300, 3000, 2000, 3000]);
 });
+
+// Two rooms side by side: the partition stands on the top and the bottom wall between their ends.
+const twoRooms = () => [...box(), wall('partition', 1500, 0, 1500, 2400)];
+
+test('a typed length on a partition moves the wall it stands on, never through it', () => {
+  const shapes = twoRooms();
+  const moved = apply(shapes, setWallLength(shapes, 'partition', 3000)!);
+  assert.deepEqual(mm(moved, 'partition'), [1500, 0, 1500, 3000]);
+  assert.deepEqual(mm(moved, 'bottom'), [3000, 3000, 0, 3000]);
+  assert.deepEqual(mm(moved, 'left'), [0, 3000, 0, 0]);
+  assert.deepEqual(mm(moved, 'right'), [3000, 0, 3000, 3000]);
+  assert.deepEqual(mm(moved, 'top'), [0, 0, 3000, 0]);
+});
+
+test('with a corner at one end and a wall passing the other, the corner moves', () => {
+  // A room on top of a longer wall: its right wall ends on that wall.
+  const shapes = [wall('long', 0, 2400, 6000, 2400), wall('up', 0, 2400, 0, 0), wall('roof', 0, 0, 3000, 0), wall('down', 3000, 0, 3000, 2400)];
+  const moved = apply(shapes, setWallLength(shapes, 'down', 3000)!);
+  assert.deepEqual(mm(moved, 'long'), [0, 2400, 6000, 2400]);
+  assert.deepEqual(mm(moved, 'down'), [3000, -600, 3000, 2400]);
+  assert.deepEqual(mm(moved, 'roof'), [0, -600, 3000, -600]);
+});

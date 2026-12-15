@@ -97,6 +97,60 @@ E2e, golden och blinda granskningar kör mot samma databas som kunderna.
 **Väg:** lokal Supabase eller ett eget gratisprojekt med demoseeden. Alternativ: större server, kostar. Carl väljer.
 
 ---
+id: folder-picks-the-best-photos-2026-12-16
+status: doing
+priority: P1
+tags: [import, photos, planner, pelare-smart]
+created: 2026-12-16
+updated: 2026-12-16
+---
+## Mapp eller zip: appen väljer de bästa bilderna per rum
+Carl 16 dec: "mappen är viktigast", "så det inte laddas upp mappar med 200 bilder". Byggt i 36b813c4: hela mappen
+läses, zip packas upp i webbläsaren, ritningen skiljs från fotona, och fler än tolv foton sållas till "Vi valde 15 av 34".
+Mätt på två hem: 50 av 51 säkra rum rätt, cirka 50 öre i stället för cirka 9 kr.
+
+**Kvar:**
+- Driftsätt `pick-room-photos` (Carls ja): `npm run deploy:fn -- pick-room-photos`. Utan den läses de 40 skarpaste.
+- På datorn kör fotoflödet och ritningen varsin autospar samtidigt. Prova att de inte skriver över varandra.
+- `RoomPhotosFlow.tsx` är 1140 rader, över gränsen på 1000. Dela.
+
+---
+id: planner-review-night-2026-12-16
+status: todo
+priority: P2
+tags: [planner, quality, pelare-basal, pelare-visuell]
+created: 2026-12-16
+updated: 2026-12-16
+---
+## Nattens granskning av ritverktyget: det som återstår
+Tre granskare 16 dec: objekten, en blind förstagångsanvändare (stabilt 6, snyggt 7, proffsigt 6, smart 7) och
+vyerna. Det tydligaste lagades samma natt. Kvar, det viktigaste först. Pröva varje rad mot koden innan du bygger.
+
+**Stör den som ritar**
+- 3D öppnade för nära första gången efter en omladdning. Gick INTE att återskapa 16 dec på egen ritning i demon
+  (7 former, två omladdningar, med och utan väntan). Börja i `useSceneCamera` `startBox` om det syns igen.
+- Köksskåp hamnar inte kant i kant när man klickar ut dem (3 cm överlapp, 5 cm glipa).
+- Rumsverktyget kan lägga väggar ovanpå varandra; "Se över ritningen" säger inget om uppenbara krockar.
+- Ett kopierat rum får med bitar av grannens väggar. En vägg går att dra genom en möbel.
+- Dörr på golvet, där ingen vägg finns: verktyget släcks utan ett ord.
+- 3D: dra i en omarkerad möbel snurrar vyn, fast hjälpen säger dra.
+- Raden vid klicket täcker det man arbetar med.
+
+**Samma sak, olika i vyerna**
+- Rummet har två olika menyer. Dörrens rad skiljer mellan plan, väggvy och 3D.
+- Väggens yta i väggvyn svarar inte på klick.
+- Elcentralen ritas 315 bred i stället för 450 och är en tom låda i 3D. Data- och TV-uttag ser ut som eluttag.
+- El i väggvyn är gråa, suddiga plattor.
+
+**Ser ofärdigt ut**
+- Väggvyn går knappt att läsa på telefon (marginalerna) och ryms inte i 1280×720.
+- Väggmått hamnar halvt under möbler i planen. Små saker blir tomma rutor när man zoomar ut.
+- Väggens rad säger tjockleken två gånger. Menyer klipps i kanten (`ObjectMenu3D.tsx`).
+- Fläktens skorsten slutar 500 mm under taket. Bokhyllan ser målad ut i 3D.
+
+**Saknas i biblioteket:** nattduksbord, byrå, torktumlare, golvlampa, hörnskåp, barstol, hörnsoffa, gardin.
+
+---
 id: menu-review-leftovers-2026-12-15
 status: todo
 priority: P2
@@ -124,8 +178,7 @@ created: 2026-12-15
 ## Fyra fototester röda: knappen Lager finns inte längre, och det runda bordet sparas inte i testet
 
 Sett 15 dec kväll (8e4faf, under photos-kept-as-before), körda en i taget mot :5002:
-- `room-photos-phone.spec.ts:116`, `:170` och `:403` klickar `getByRole('button', { name: /^(Lager|Layers)$/ })`, som
-  togs bort i 6858daac (Lager blev raden "Hemmet som lista" i filtermenyn). Testfel: klicka via filtermenyn.
+- LAGAT 16 dec (36b813c4): de tre i `room-photos-phone.spec.ts` klickade på Lager-knappen som inte finns längre.
 - `room-photos-round-table.spec.ts:26`: efter "Gör det runt" står bordet kvar `[undefined, 900]` i databasen, väntat
   `['round', 900]`. Rött även med fotoflödet som i HEAD (provat med min ändring bortplockad), så det kommer före den;
   trolig orsak 66e249b1 (Rund är en cirkel: 1 400 × 900 blir Ø 1 150, alltså ska testet vänta sig 1 150, och formen

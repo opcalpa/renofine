@@ -71,6 +71,18 @@ function useGeometry(part: WetPart): THREE.BufferGeometry | null {
         geo.translate(part.x, part.y, part.z);
         return geo;
       }
+      case 'canopy': {
+        const geo = new THREE.BoxGeometry(part.w, part.h, part.d);
+        const at = geo.getAttribute('position');
+        for (let i = 0; i < at.count; i++) {
+          if (at.getY(i) <= 0) continue;
+          at.setX(i, (at.getX(i) * part.tw) / part.w);
+          if (at.getZ(i) > 0) at.setZ(i, -part.d / 2 + part.td);
+        }
+        geo.computeVertexNormals();
+        geo.translate(0, part.y0 + part.h / 2, 0);
+        return geo;
+      }
       case 'column': {
         const geo = new THREE.CylinderGeometry(1, part.taper, part.h, 40);
         geo.scale(part.rx, 1, part.rz);

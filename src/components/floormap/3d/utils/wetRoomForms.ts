@@ -31,6 +31,8 @@ export type WetPart =
   | { t: 'block'; x: number; y: number; z: number; w: number; h: number; d: number; surface: Surface }
   /** An elliptic column from y0, h tall; `taper` < 1 narrows it toward the bottom (a WC's bowl). */
   | { t: 'column'; x: number; z: number; rx: number; rz: number; y0: number; h: number; taper: number; surface: Surface }
+  /** An extractor's canopy from y0, h tall: w × d at the bottom, tw × td at the top, both against the back wall. */
+  | { t: 'canopy'; w: number; d: number; tw: number; td: number; y0: number; h: number; surface: Surface }
   /** The wall view's front painted on a plane over the room-facing side (a built-in tub's tiles). */
   | { t: 'front'; w: number; h: number; y0: number; z: number };
 

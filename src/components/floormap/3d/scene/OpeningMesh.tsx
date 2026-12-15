@@ -52,7 +52,8 @@ function DoorLeaf({ opening, width, height, isSelected, ghost }: { opening: Reso
   }, [leaf, opening.kind, width]);
   useEffect(() => () => arc?.dispose(), [arc]);
   if (!leaf) return null;
-  const leafColor = isSelected ? '#64B5F6' : '#efebe4';
+  // The frame says it is selected; the leaf keeps its look (a solid blue door hid the door being worked on).
+  const leafColor = isSelected ? '#dfe9f1' : '#efebe4';
   const inner = width - FRAME * 2;
   const leafH = height - FRAME;
   const hingeX = leaf.hingeAtStart ? -width / 2 + FRAME : width / 2 - FRAME;

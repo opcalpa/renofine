@@ -14,6 +14,13 @@ import { goesToCeiling, openingCeilingMM, openingHeights, openingPlacement } fro
 
 const EPSILON = 0.01; // world units
 
+/** Where an opening's line lies on its wall now, or null when it has no wall. */
+export function openingLine(opening: FloorMapShape, shapes: FloorMapShape[]): LineCoordinates | null {
+  const wall = shapes.find((s) => s.type === 'wall' && s.id === opening.parentWallId);
+  const at = wall ? openingPlacement(opening, wall) : null;
+  return at ? { x1: at.edgeStart.x, y1: at.edgeStart.y, x2: at.edgeEnd.x, y2: at.edgeEnd.y } : null;
+}
+
 export function buildOpeningSyncPatches(shapes: FloorMapShape[]): Patch[] {
   const wallById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
   const patches: Patch[] = [];

@@ -67,3 +67,10 @@ test('"spis" finds the hob and the oven, not only the open fireplace (3D-ronden 
   assert.ok(ids.includes('cooktop'), ids.join(','));
   assert.ok(ids.includes('oven'), ids.join(','));
 });
+
+test('a part of a word counts at its end or start, never in the middle', () => {
+  const scored = (name: string, q: string) => searchScore({ id: 'x', name: 'x', tags: [] } as unknown as UnifiedObjectDefinition, q, { name });
+  assert.ok(scored('Dubbelsäng', 'säng') > 0);
+  assert.ok(scored('Dubbelsäng', 'dubbel') > 0);
+  assert.equal(scored('Diskvasken', 'vas'), 0);
+});

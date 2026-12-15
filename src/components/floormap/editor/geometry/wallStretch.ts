@@ -73,11 +73,11 @@ export function teeStemsOn(
   return out;
 }
 
-/** Whether `p` stands on another wall's centre line between its ends: a T. */
-function standsOnWall(shapes: FloorMapShape[], p: Point, skip: Set<string>): boolean {
+/** The walls whose centre line `p` stands on between their ends: the head of a T. */
+function wallsUnder(shapes: FloorMapShape[], p: Point, skip: Set<string>): FloorMapShape[] {
   const tol = Math.max(1, mmToWorld(TEE_MM));
   const weld = mmToWorld(WALL_WELD_MM);
-  return shapes.some((s) => {
+  return shapes.filter((s) => {
     const c = lineOf(s);
     if (!c || skip.has(s.id)) return false;
     const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
@@ -87,6 +87,8 @@ function standsOnWall(shapes: FloorMapShape[], p: Point, skip: Set<string>): boo
     return t > weld && t < L - weld && Math.abs((p.x - c.x1) * uy - (p.y - c.y1) * ux) <= tol;
   });
 }
+
+const standsOnWall = (shapes: FloorMapShape[], p: Point, skip: Set<string>): boolean => wallsUnder(shapes, p, skip).length > 0;
 
 /** `q` dropped square onto the line a→b. */
 export function projectOnLine(q: Point, a: Point, b: Point): Point {
@@ -260,7 +262,9 @@ export function wallsDragged(shapes: FloorMapShape[], ids: string[]): Set<string
 /**
  * New coordinates when a wall gets a typed length. The end shared with fewer
  * walls moves; walls meeting it at an angle move whole with it (a rectangle
- * stays a rectangle), a wall continuing straight on just gives way.
+ * stays a rectangle), a wall continuing straight on just gives way. An end
+ * standing on another wall (a partition between two rooms) pushes that wall
+ * the same way: it used to go straight through it (blind review 16 dec).
  */
 export function setWallLength(
   shapes: FloorMapShape[],
@@ -275,7 +279,9 @@ export function setWallLength(
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   if (length === 0) return null;
   const skip = new Set([wallId]);
-  const moveEnd = wallEndsAt(shapes, b, skip).length <= wallEndsAt(shapes, a, skip).length;
+  // A wall passing the end counts as two: it goes on both ways, and more rooms lie along it than at a corner.
+  const joins = (p: Point) => wallEndsAt(shapes, p, skip).length + 2 * wallsUnder(shapes, p, skip).length;
+  const moveEnd = joins(b) <= joins(a);
   const from = moveEnd ? b : a;
   const anchor = moveEnd ? a : b;
   const u = { x: (from.x - anchor.x) / length, y: (from.y - anchor.y) / length };
@@ -284,7 +290,7 @@ export function setWallLength(
   const dy = target.y - from.y;
 
   const pushed = new Set<string>();
-  for (const other of wallEndsAt(shapes, from, skip)) {
+  for (const other of [...wallEndsAt(shapes, from, skip), ...wallsUnder(shapes, from, skip)]) {
     const oc = lineOf(shapes.find((s) => s.id === other.id)!)!;
     const olen = Math.hypot(oc.x2 - oc.x1, oc.y2 - oc.y1);
     if (olen === 0) continue;

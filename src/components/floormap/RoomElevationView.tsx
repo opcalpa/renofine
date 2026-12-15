@@ -84,6 +84,7 @@ import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
 import { ElevationEndPanels } from './elevation/ElevationEndPanels';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
+import { paintLabel } from '@/lib/paintColour';
 import { bandMaterial, sideFinish, wallFaceColor, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { WorktopDetailsPanel } from './details/WorktopDetailsPanel';
@@ -1969,7 +1970,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     <div
       // Below the planner's top bar, so Visa and Plan · Vägg · 3D are the same ones as on the plan (avskalning 31 okt).
       // z as the bar: above the demo banner (z-[59]), which the wall view always covered.
-      className={embedded ? "absolute inset-0 bg-gray-100 z-10 flex flex-col" : "fixed inset-x-0 bottom-0 top-[var(--rf-planner-top,3.5rem)] bg-gray-900 z-[60] flex flex-col"}
+      className={embedded ? "absolute inset-0 bg-gray-100 z-10 flex flex-col" : "fixed inset-x-0 bottom-0 top-[var(--rf-planner-top,3.5rem)] bg-gray-100 z-[60] flex flex-col"}
       data-elevation-objects={segmentObjects.length}
       data-wall-direction={currentSegment?.direction}
     >
@@ -2321,7 +2322,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   : null,
                 currentSegment.wall.material,
                 currentSegment.wall.treatment,
-                currentSegment.wall.treatmentColor,
+                // This side's own code; the wall's one code from before the sides only while no side is painted.
+                paintLabel(sideFinish(currentSegment.wall, viewedSide, room?.id)?.paint) ?? (currentSegment.wall.sides ? null : currentSegment.wall.treatmentColor),
               ]
                 .filter(Boolean)
                 .join(' · ') || t('elevation.wallSurfaceEmpty', 'Ange ytskikt för väggen')}

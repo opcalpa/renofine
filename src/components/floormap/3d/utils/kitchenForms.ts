@@ -47,6 +47,19 @@ export function sinkParts(w: number, d: number, h: number, bowls?: number): WetP
   return parts;
 }
 
+/** An extractor on the wall: the lip, the sloping canopy and the duct the wall view draws (rules.ts, 'hood'). */
+export function hoodParts(w: number, d: number, h: number): WetPart[] {
+  const canopy = Math.min(h * 0.35, 160);
+  const lip = Math.min(40, canopy * 0.3);
+  const ductW = Math.min(w * 0.4, 300);
+  const ductD = Math.min(d * 0.6, ductW);
+  return [
+    { t: 'block', x: 0, y: lip / 2, z: 0, w, h: lip, d, surface: 'body' },
+    { t: 'canopy', w, d, tw: ductW, td: ductD, y0: lip, h: canopy - lip, surface: 'body' },
+    { t: 'block', x: 0, y: (canopy + h) / 2, z: -d / 2 + ductD / 2, w: ductW, h: h - canopy, d: ductD, surface: 'body' },
+  ];
+}
+
 /** A hob (and a stove's top): dark glass flush on the top, four zones as thin light rings, as the plan draws them. */
 export function hobParts(w: number, d: number): WetPart[] {
   const big = Math.min(w, d) * 0.17;

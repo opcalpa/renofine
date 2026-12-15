@@ -294,7 +294,7 @@ export function ThreeDFloorPlan({ projectId, isReadOnly = false, bare = false }:
 
       {/* Gå, the first time: one line saying how, gone after the first step (dom 15 dec § 2.2). */}
       {mode === 'walk' && !walked && !mouseLook && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center px-4" data-testid="3d-walk-hint">
+        <div className="pointer-events-none absolute inset-x-0 bottom-20 flex justify-center px-4" data-testid="3d-walk-hint">
           <p className="rounded-full bg-white/95 px-4 py-2 text-center text-sm text-gray-800 shadow-md">
             {coarsePointer ? t('floormap.3dWalkHintTouch', 'Tryck på golvet för att gå dit. Dra för att se dig omkring.') : t('floormap.3dWalkHintMouse', 'Klicka på golvet för att gå dit. Dra för att se dig omkring.')}
           </p>
