@@ -29432,6 +29432,13 @@ created: 2026-12-15
 ---
 ## Fast inredning i riktiga modulmått: importen hamnar på 600, inte 588
 
+### Reflektion 2026-12-15 (Carl, till omdömesmodellen): samma ändring på många skåp
+"Hur drar jag snabbt alla väggskåp i köket till taket?" Carl föreslår tre vägar: kopiera format med en pensel (klicka
+nästa kompatibla sak), markera alla och dra en höjd, eller ändra ett och få "justera resterande likadant". I dag
+(koden 15 dec): markera alla (Shift-klick eller ruta) → Detaljer › Mått › Höjd sätter höjden på alla på en gång;
+erbjudandet "Samma … på N till" finns bara för kulör, handtag och sockel, inte mått; ingen pensel; "Upp till taket" finns
+bara på garderoben (`topCabinet.ts`), punkt 1 ovan. Dom behövs: vilken mekanism (en eller flera), och hur "kompatibel" avgörs.
+
 Underlag: `docs/bibliotek-standardmatt-2026-12-15.md` (tre köksraster 70/80/768, garderober, badrum, SS 91 42 21,
 Furusundsgatan). Carl 15 dec: "håller med alla dina rekommendationer". Ordning:
 - [ ] Upp till taket på överskåp och högskåp (och badrummets högskåp): samma relation som garderoben (`topCabinet.ts`),
