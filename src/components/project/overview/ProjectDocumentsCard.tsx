@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/currency";
+import { documentToPay } from "@/lib/documentToPay";
 import { getDisplayStatus } from "@/services/invoiceService";
 import { formatDistanceToNow } from "date-fns";
 import { sv, enUS, pl, uk } from "date-fns/locale";
@@ -40,6 +41,8 @@ interface ProjectDocumentsCardProps {
   embedded?: boolean;
   /** Hide draft quotes and draft/cancelled invoices (customer view) */
   excludeDrafts?: boolean;
+  /** Only the quotes or only the invoices (Ekonomi): the plain list, without the summary above it. */
+  kind?: "quote" | "invoice";
 }
 
 interface DocRow {
@@ -88,6 +91,7 @@ export function ProjectDocumentsCard({
   estimatedProfit,
   embedded = false,
   excludeDrafts = false,
+  kind,
 }: ProjectDocumentsCardProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -113,7 +117,7 @@ export function ProjectDocumentsCard({
 
       let quotesQuery = supabase
         .from("quotes")
-        .select("id, title, status, total_amount, total_after_rot, updated_at, created_at, quote_number, is_ata, revised_from, viewed_at")
+        .select("id, title, status, total_amount, vat_total, total_rot_deduction, total_after_rot, updated_at, created_at, quote_number, is_ata, revised_from, viewed_at")
         .eq("project_id", projectId)
         .order("updated_at", { ascending: false });
 
@@ -123,7 +127,7 @@ export function ProjectDocumentsCard({
 
       let invoicesQuery = supabase
         .from("invoices")
-        .select("id, title, status, total_amount, total_after_rot, paid_amount, updated_at, created_at, invoice_number, is_ata, due_date, sent_at, viewed_at")
+        .select("id, title, status, total_amount, vat_total, total_rot_deduction, total_after_rot, paid_amount, updated_at, created_at, invoice_number, is_ata, due_date, sent_at, viewed_at")
         .eq("project_id", projectId)
         .order("updated_at", { ascending: false });
 
@@ -142,11 +146,11 @@ export function ProjectDocumentsCard({
       // Compute financial summary from raw data
       const contractTotal = allQuotes
         .filter((q) => q.status === "accepted")
-        .reduce((sum, q) => sum + (q.total_after_rot || q.total_amount || 0), 0);
+        .reduce((sum, q) => sum + (documentToPay(q)), 0);
 
       const invoicedTotal = allInvoices
         .filter((inv) => inv.status !== "draft" && inv.status !== "cancelled")
-        .reduce((sum, inv) => sum + (inv.total_after_rot || inv.total_amount || 0), 0);
+        .reduce((sum, inv) => sum + (documentToPay(inv)), 0);
 
       const totalPaid = allInvoices.reduce((sum, inv) => sum + ((inv.paid_amount as number) || 0), 0);
 
@@ -162,7 +166,7 @@ export function ProjectDocumentsCard({
           title: q.title || t("quotes.untitled", "Untitled quote"),
           status: q.status,
           displayStatus: q.status,
-          amount: q.total_after_rot || q.total_amount || 0,
+          amount: documentToPay(q),
           updatedAt: q.updated_at || q.created_at,
           number: q.quote_number,
           isAta: q.is_ata ?? false,
@@ -180,7 +184,7 @@ export function ProjectDocumentsCard({
           title: inv.title || inv.invoice_number || t("invoices.newInvoice", "New invoice"),
           status: inv.status,
           displayStatus: display,
-          amount: inv.total_after_rot || inv.total_amount || 0,
+          amount: documentToPay(inv),
           updatedAt: inv.updated_at || inv.created_at,
           number: inv.invoice_number,
           isAta: inv.is_ata ?? false,
@@ -191,15 +195,15 @@ export function ProjectDocumentsCard({
       }
 
       docs.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-      setRows(docs);
+      setRows(kind ? docs.filter((d) => d.kind === kind) : docs);
       setLoading(false);
     };
 
     fetchDocs();
-  }, [projectId, excludeDrafts, t]);
+  }, [projectId, excludeDrafts, kind, t]);
 
   const handleClick = (row: DocRow) => {
-    const returnTo = encodeURIComponent(`/projects/${projectId}`);
+    const returnTo = encodeURIComponent(`/projects/${projectId}${kind ? `?tab=${kind}s` : ""}`);
     if (row.kind === "quote") {
       navigate(`/quotes/${row.id}?returnTo=${returnTo}`);
     } else {
@@ -234,7 +238,7 @@ export function ProjectDocumentsCard({
   const { contractTotal, invoicedTotal, totalPaid } = financials;
   const paidPct = contractTotal > 0 ? (totalPaid / contractTotal) * 100 : 0;
   const invoicedPct = contractTotal > 0 ? (invoicedTotal / contractTotal) * 100 : 0;
-  const showSummary = contractTotal > 0;
+  const showSummary = !kind && contractTotal > 0;
 
   const content = (
     <>
@@ -298,9 +302,13 @@ export function ProjectDocumentsCard({
           {/* ── Document list ── */}
           {rows.length > 0 && (
             <div className="space-y-1.5">
-              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                {t("overview.documents", "Documents")}
-              </h4>
+              {kind ? (
+                <p className="text-xs text-muted-foreground">{t("economy.amountsNote", "Beloppen är inkl. moms, efter ROT.")}</p>
+              ) : (
+                <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  {t("overview.documents", "Documents")}
+                </h4>
+              )}
               <div className="divide-y divide-border">
                 {rows.map((row) => (
                   <button
@@ -364,11 +372,17 @@ export function ProjectDocumentsCard({
             <div className="flex flex-col items-center py-6 gap-2">
               <FileText className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm font-medium text-muted-foreground">
-                {t("overview.noDocuments", "No quotes or invoices yet")}
+                {kind === "quote"
+                  ? t("economy.noQuotes", "Inga offerter än")
+                  : kind === "invoice"
+                    ? t("economy.noInvoices", "Inga fakturor än")
+                    : t("overview.noDocuments", "No quotes or invoices yet")}
               </p>
-              <p className="text-xs text-muted-foreground/60">
-                {t("overview.noDocumentsHint", "Create a quote to get started with your client")}
-              </p>
+              {!kind && (
+                <p className="text-xs text-muted-foreground/60">
+                  {t("overview.noDocumentsHint", "Create a quote to get started with your client")}
+                </p>
+              )}
               {(onCreateQuote || onCreateInvoice) && (
                 <div className="flex gap-2 mt-1">
                   {onCreateQuote && (
@@ -393,6 +407,14 @@ export function ProjectDocumentsCard({
   );
 
   if (embedded) return content;
+
+  if (kind) {
+    return (
+      <Card>
+        <CardContent className="p-4 md:p-5">{content}</CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>

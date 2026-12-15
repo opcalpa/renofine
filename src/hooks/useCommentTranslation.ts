@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -8,9 +8,13 @@ interface CommentInput {
   content: string;
 }
 
+// One translation per text and language, shared by every list on the page: two cards showing the same words must not
+// ask twice, and coming back to a page asks for nothing (the function stops answering after too many calls).
+const cache = new Map<string, string>();
+const asked = new Map<string, Promise<void>>();
+
 /**
- * Translates comment content on demand. The cache lives in-memory per
- * mount; on rerender or remount we re-fetch any missing keys.
+ * Translates comment content on demand, from a cache shared by all mounts.
  *
  * Default is "translations enabled" so workers and project members land
  * on content in their UI language without an extra click. Consumers
@@ -22,7 +26,6 @@ export function useCommentTranslation() {
   const { t, i18n } = useTranslation();
   const [translationsEnabled, setTranslationsEnabled] = useState(true);
   const [translating, setTranslating] = useState(false);
-  const cacheRef = useRef<Map<string, string>>(new Map());
 
   const targetLang = i18n.language;
 
@@ -34,17 +37,20 @@ export function useCommentTranslation() {
   const ensureTranslations = useCallback(
     async (comments: CommentInput[]) => {
       const uncached = comments.filter(
-        (c) => !cacheRef.current.has(`${c.id}:${targetLang}`)
+        (c) => !cache.has(`${c.id}:${targetLang}`)
       );
       if (uncached.length === 0) return;
 
       setTranslating(true);
-      try {
+      const key = (id: string) => `${id}:${targetLang}`;
+      const fresh = uncached.filter((c) => !asked.has(key(c.id)));
+      const translate = async () => {
+        if (fresh.length === 0) return;
         const { data, error } = await supabase.functions.invoke(
           "translate-comments",
           {
             body: {
-              comments: uncached.map((c) => ({ id: c.id, content: c.content })),
+              comments: fresh.map((c) => ({ id: c.id, content: c.content })),
               targetLanguage: targetLang,
             },
           }
@@ -53,13 +59,14 @@ export function useCommentTranslation() {
         const translations: { id: string; translatedContent: string }[] =
           data?.translations ?? [];
         for (const item of translations) {
-          cacheRef.current.set(`${item.id}:${targetLang}`, item.translatedContent);
+          cache.set(key(item.id), item.translatedContent);
         }
-      } catch (err) {
-        console.error("Translation error:", err);
-      } finally {
-        setTranslating(false);
-      }
+      };
+      const mine = translate().catch((err) => console.error("Translation error:", err));
+      for (const c of fresh) asked.set(key(c.id), mine);
+      await Promise.all(uncached.map((c) => asked.get(key(c.id))));
+      for (const c of fresh) asked.delete(key(c.id));
+      setTranslating(false);
     },
     [targetLang]
   );
@@ -87,7 +94,7 @@ export function useCommentTranslation() {
   const getTranslatedContent = useCallback(
     (id: string, original: string): string => {
       if (!translationsEnabled) return original;
-      return cacheRef.current.get(`${id}:${targetLang}`) ?? original;
+      return cache.get(`${id}:${targetLang}`) ?? original;
     },
     [translationsEnabled, targetLang]
   );

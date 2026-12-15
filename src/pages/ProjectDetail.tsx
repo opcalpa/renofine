@@ -37,19 +37,18 @@ import { ProjectUnavailable } from "@/components/project/ProjectUnavailable";
 import { SaveDrawingDialog } from "@/components/demo/SaveDrawingDialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, ChevronDown, FolderOpen, Lock, BookOpen, Loader2, MessageSquare, PartyPopper, X, Zap, FileText, LayoutGrid } from "lucide-react";
+import { ArrowLeft, Lock, BookOpen, Loader2, PartyPopper, X } from "lucide-react";
 import { isDemoProject, refreshDemoProjectDates } from "@/services/demoProjectService";
 import { normalizeStatus } from "@/lib/projectStatus";
 import { rememberLastProject } from "@/lib/autoEntry";
 import { ProjectDetailSkeleton } from "@/components/ui/skeleton-screens";
 import { cn } from "@/lib/utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useTranslation } from "react-i18next";
 import SpacePlannerTab from "@/components/project/SpacePlannerTab";
 import TasksTab from "@/components/project/TasksTab";
 import OverviewTab from "@/components/project/OverviewTab";
 import TeamManagement from "@/components/project/TeamManagement";
-import { TeamSharingSwitcher } from "@/components/project/TeamSharingSwitcher";
 import PurchaseRequestsTab from "@/components/project/PurchaseRequestsTab";
 import BudgetTab from "@/components/project/BudgetTab";
 import { TimeTrackingTab } from "@/components/project/TimeTrackingTab";
@@ -68,8 +67,9 @@ import type { FeedComment } from "@/components/project/feed/types";
 import { getContextType } from "@/components/project/feed/utils";
 import { MobileBottomNav } from "@/components/project/MobileBottomNav";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
-import { HoverTabMenu } from "@/components/ui/HoverTabMenu";
-import { ResponsiveTabBar, type ResponsiveTabDefinition } from "@/components/project/ResponsiveTabBar";
+import { ProjectMenu, ProjectSubTabs } from "@/components/project/ProjectMenu";
+import { ProjectDocumentsPage } from "@/components/project/ProjectDocumentsPage";
+import { activeNav, projectNav, type ProjectNavPage } from "@/components/project/projectNav";
 import { RoomsList } from "@/components/floormap/RoomsList";
 import { RoomsListV2 } from "@/components/floormap/rooms-list-v2/RoomsListV2";
 
@@ -165,7 +165,7 @@ const NoAccessPlaceholder = () => {
 };
 
 /** The tabs ?tab= may open. */
-const VALID_TABS = ["overview", "spaceplanner", "files", "tasks", "purchases", "budget", "timetracking", "table", "team", "sharing", "planning", "chat", "inspections"];
+const VALID_TABS = ["overview", "spaceplanner", "files", "tasks", "purchases", "budget", "quotes", "invoices", "timetracking", "table", "team", "sharing", "planning", "chat", "inspections"];
 
 const ProjectDetail = () => {
   const { projectId } = useParams();
@@ -193,19 +193,6 @@ const ProjectDetail = () => {
   const [market] = useMarket();
 
   // Menu configurations for hover dropdowns
-  const menuConfigs = {
-    overview: [],
-    // The tab is the drawing (beslut 27 okt): Ritning first, the room list under it.
-    spaceplanner: [
-      { label: t('projectDetail.floorPlan', 'Floor Plan'), value: "floorplan", description: t('projectDetail.floorPlanDesc', 'Design and plan your floor layout') },
-      { label: t('projectDetail.rooms', 'Rooms'), value: "rooms", description: t('projectDetail.roomsDesc', 'Manage and configure rooms') },
-    ],
-    files: [],
-    tasks: [],
-    purchases: [],
-    budget: [],
-    team: [],
-  };
   const permissions = useProjectPermissions(projectId);
   const headerHidden = useScrollDirection();
   const [profile, setProfile] = useState<any>(null);
@@ -306,6 +293,8 @@ const ProjectDetail = () => {
     tasks: guestProjectActive ? "edit" : "none",
     purchases: "none",
     budget: "none",
+    quotes: "none",
+    invoices: "none",
     table: "none",
     team: "none",
     sharing: "none",
@@ -323,6 +312,9 @@ const ProjectDetail = () => {
     // not reach the tab even with a legacy budget grant. Flag off → unchanged.
     budget: economyTabAllowed ? permissions.budget : "none",
     table: economyTabAllowed ? permissions.budget : "none",
+    // A customer reads the quotes and invoices sent to them whatever the budget grant says; RLS decides which.
+    quotes: permissions.isClient || isDemoHomeowner ? "view" : economyTabAllowed ? permissions.budget : "none",
+    invoices: permissions.isClient || isDemoHomeowner ? "view" : economyTabAllowed ? permissions.budget : "none",
     team: permissions.teams,
     // Tid saknades i kartan, så isTabBlocked() föll tillbaka på enbart
     // modulflaggan medan skrivbordsfliken ALSO kollade permissions.timeTracking.
@@ -540,6 +532,12 @@ const ProjectDetail = () => {
   // Scroll to anchor element after tab switch (e.g. section=chat → #project-chat)
   useEffect(() => {
     if (!pendingSection) return;
+    // The conversation has its own page; links to it on the old places open that.
+    if (pendingSection === "chat" && activeTab !== "chat") {
+      setPendingSection(null);
+      navigateToTab("chat");
+      return;
+    }
     const anchorId = pendingSection === "chat" ? "project-chat" : pendingSection;
     const timer = setTimeout(() => {
       const el = document.getElementById(anchorId);
@@ -560,6 +558,11 @@ const ProjectDetail = () => {
       overview: 'nav.mobileNav.overview',
       sharing: 'nav.mobileNav.sharing',
       tasks: 'nav.mobileNav.tasks',
+      planning: 'nav.mobileNav.planning',
+      chat: 'nav.mobileNav.chat',
+      timetracking: 'nav.mobileNav.time',
+      quotes: 'quotes.title',
+      invoices: 'invoices.title',
       purchases: 'nav.mobileNav.purchases',
       files: 'nav.mobileNav.files',
       budget: 'nav.mobileNav.budget',
@@ -946,40 +949,6 @@ const ProjectDetail = () => {
   };
 
   // Handle menu item selection
-  const handleMenuSelect = (menuId: string, itemValue: string) => {
-    if (menuId !== "sharing" && isTabBlocked(menuId)) return;
-    if (isSubTabBlocked(menuId, itemValue)) return;
-
-    // Save current tab before navigating to floor planner (for Back button)
-    if (menuId === 'spaceplanner' && (itemValue === 'floorplan' || !itemValue)) {
-      // Only save if we're not already in spaceplanner
-      if (activeTab !== 'spaceplanner') {
-        setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });
-      }
-    }
-
-    setActiveTab(menuId);
-
-    // Handle sub-tabs for menus with sub-items
-    if (menuId === 'overview') {
-      if (menuConfigs.overview.find(item => item.value === itemValue)) {
-        setActiveSubTab(itemValue === 'overview' ? null : itemValue);
-      } else {
-        setActiveSubTab(null);
-      }
-    } else if (menuId === 'spaceplanner') {
-      if (menuConfigs.spaceplanner.find(item => item.value === itemValue)) {
-        setActiveSubTab(itemValue);
-      } else {
-        setActiveSubTab('rooms');
-      }
-    } else if (menuId === 'tasks') {
-      setActiveSubTab(null);
-    } else {
-      setActiveSubTab(null);
-    }
-  };
-
   // Handle using an image as canvas background
   /**
    * The import review was cancelled. The files are already in Files, so this
@@ -1955,6 +1924,33 @@ const ProjectDetail = () => {
     </>
   ) : null;
 
+  const navGroups = projectNav({
+    role: permissions.isPlanningContributor
+      ? "planningContributor"
+      : permissions.isClient
+        ? "customer"
+        : effectiveUserType === "homeowner"
+          ? "homeowner"
+          : "firm",
+    isQuotePhase,
+    // A guest's rooms live on the planning page; the room list needs an account.
+    isPageBlocked: (page) => isTabBlocked(page.tab) || (page.id === "rooms" && isGuest),
+  });
+  const here = activeNav(navGroups, activeTab, activeSubTab);
+  const openNavPage = (page: ProjectNavPage) => {
+    // The drawing's Tillbaka goes to where you came from.
+    if (page.id === "drawing" && activeTab !== "spaceplanner") {
+      setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });
+    }
+    navigateToTab(page.tab, page.subTab ?? null);
+  };
+  const navProps = {
+    groups: navGroups,
+    activeGroupId: here.group?.id ?? null,
+    activePageId: here.page?.id ?? null,
+    onOpen: openNavPage,
+  };
+
   return (
     <FolderDropZone
       onDropped={handleFolderDropped}
@@ -2001,181 +1997,7 @@ const ProjectDetail = () => {
                 className="hidden xl:inline-flex shrink-0"
               />
             )}
-            {(() => {
-              const responsiveTabs: ResponsiveTabDefinition[] = [];
-
-              // Kundvy — first tab for clients
-              if (!isTabBlocked("sharing") && permissions.isClient) {
-                responsiveTabs.push({
-                  key: 'sharing-client',
-                  label: t("nav.mobileNav.customerView", "My Project"),
-                  active: activeTab === "sharing",
-                  onClick: () => handleMenuSelect('sharing', 'sharing'),
-                });
-              }
-
-              // Planering is a free-standing top-level tab only during the
-              // planning/quote phase. Once the project is active it folds into
-              // the Översikt dropdown (still one click away, less top clutter).
-              const planningStandalone =
-                !isTabBlocked("planning") && !permissions.isClient && isQuotePhase;
-              const planningInOverview =
-                !isTabBlocked("planning") && !permissions.isClient && !isQuotePhase;
-
-              if (planningStandalone) {
-                responsiveTabs.push({
-                  key: 'planning',
-                  label: t("projectDetail.planning", "Planering"),
-                  active: activeTab === "planning",
-                  onClick: () => handleMenuSelect('planning', 'planning'),
-                });
-              }
-
-              if (!isTabBlocked("overview")) {
-                const overviewItems = planningInOverview
-                  ? [
-                      { label: t("projectDetail.overview"), value: "overview" },
-                      { label: t("projectDetail.planning", "Planering"), value: "planning" },
-                    ]
-                  : menuConfigs.overview;
-                responsiveTabs.push({
-                  key: 'overview',
-                  label: t("projectDetail.overview"),
-                  active:
-                    activeTab === "overview" ||
-                    (planningInOverview && activeTab === "planning"),
-                  items: overviewItems,
-                  onMainClick: () => handleMenuSelect('overview', 'overview'),
-                  onSelect: (v) =>
-                    v === "planning"
-                      ? handleMenuSelect('planning', 'planning')
-                      : handleMenuSelect('overview', v),
-                  activeValue:
-                    activeTab === "planning"
-                      ? "planning"
-                      : activeTab === "overview"
-                        ? (activeSubTab || "overview")
-                        : undefined,
-                });
-              }
-
-              if (!isTabBlocked("tasks")) {
-                responsiveTabs.push({
-                  key: 'tasks',
-                  label: t("projectDetail.tasks"),
-                  active: activeTab === "tasks",
-                  items: menuConfigs.tasks,
-                  onMainClick: () => handleMenuSelect('tasks', 'tasks'),
-                  onSelect: (v) => handleMenuSelect('tasks', v),
-                  activeValue: activeTab === "tasks" ? "tasks" : undefined,
-                });
-              }
-
-              if (!isTabBlocked("purchases")) {
-                responsiveTabs.push({
-                  key: 'purchases',
-                  label: t('projectDetail.purchases'),
-                  active: activeTab === "purchases",
-                  items: menuConfigs.purchases,
-                  onMainClick: () => handleMenuSelect('purchases', 'purchases'),
-                  onSelect: (v) => handleMenuSelect('purchases', v),
-                  activeValue: activeTab === "purchases" ? (activeSubTab || "purchases") : undefined,
-                });
-              }
-
-              if (!isTabBlocked("budget")) {
-                responsiveTabs.push({
-                  key: 'budget',
-                  label: t('common.budget'),
-                  active: activeTab === "budget",
-                  items: menuConfigs.budget,
-                  onMainClick: () => handleMenuSelect('budget', 'budget'),
-                  onSelect: (v) => handleMenuSelect('budget', v),
-                  activeValue: activeTab === "budget" ? "budget" : undefined,
-                });
-              }
-
-              if (permissions.timeTracking !== "none" && isTabEnabled("timetracking")) {
-                responsiveTabs.push({
-                  key: 'timetracking',
-                  label: t('timeTracking.tabLabel'),
-                  active: activeTab === "timetracking",
-                  onClick: () => setActiveTab("timetracking"),
-                });
-              }
-
-              if (!isTabBlocked("spaceplanner")) {
-                responsiveTabs.push({
-                  key: 'spaceplanner',
-                  // Ritning, as on the phone: the word opens the drawing (beslut 27 okt; "Yta" led to the room list).
-                  label: t('nav.mobileNav.drawing', 'Ritning'),
-                  active: activeTab === "spaceplanner",
-                  items: menuConfigs.spaceplanner,
-                  onMainClick: () => handleMenuSelect('spaceplanner', 'floorplan'),
-                  onSelect: (v) => handleMenuSelect('spaceplanner', v),
-                  activeValue: activeTab === "spaceplanner" ? (activeSubTab || "rooms") : undefined,
-                });
-              }
-
-              if (!isTabBlocked("files")) {
-                responsiveTabs.push({
-                  key: 'files',
-                  label: t('projectDetail.files'),
-                  active: activeTab === "files",
-                  items: menuConfigs.files,
-                  onMainClick: () => handleMenuSelect('files', 'files'),
-                  onSelect: (v) => handleMenuSelect('files', v),
-                  activeValue: activeTab === "files" ? "files" : undefined,
-                });
-              }
-
-              if (!isTabBlocked("team")) {
-                // Delning lives as a sub-item under Team for owners/proffs.
-                // Clients keep their own top-level Kundvy entry (sharing-client).
-                const showSharingInTeam =
-                  !isTabBlocked("sharing") && !permissions.isClient;
-                const teamItems = showSharingInTeam
-                  ? [
-                      { label: t('projectDetail.team'), value: 'team' },
-                      { label: t('sharing.tabTitle', 'Sharing'), value: 'sharing' },
-                    ]
-                  : menuConfigs.team;
-                responsiveTabs.push({
-                  key: 'team',
-                  label: t('projectDetail.team'),
-                  active:
-                    activeTab === "team" ||
-                    (showSharingInTeam && activeTab === "sharing"),
-                  items: teamItems,
-                  onMainClick: () => handleMenuSelect('team', 'team'),
-                  onSelect: (v) =>
-                    v === 'sharing'
-                      ? handleMenuSelect('sharing', 'sharing')
-                      : handleMenuSelect('team', 'team'),
-                  activeValue:
-                    activeTab === "sharing"
-                      ? "sharing"
-                      : activeTab === "team"
-                        ? (activeSubTab || "team")
-                        : undefined,
-                });
-              }
-
-              if (!isTabBlocked("inspections")) {
-                responsiveTabs.push({
-                  key: 'inspections',
-                  label: t("inspections.tabLabel", "Kontroll"),
-                  active: activeTab === "inspections",
-                  onClick: () => setActiveTab("inspections"),
-                });
-              }
-
-              return (
-                <div className="hidden md:flex flex-1 min-w-0 items-center">
-                  <ResponsiveTabBar tabs={responsiveTabs} />
-                </div>
-              );
-            })()}
+            <ProjectMenu {...navProps} />
           </div>
         </AppHeader>
         {/* Public demo banner with role/phase stepper */}
@@ -2220,6 +2042,8 @@ const ProjectDetail = () => {
           {demoBannerContent}
         </div>
       )}
+
+      {isHeaderVisible && <ProjectSubTabs {...navProps} />}
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
 
@@ -2280,6 +2104,7 @@ const ProjectDetail = () => {
                   setActiveTab('overview');
                   setActiveSubTab('feed');
                 }}
+                onNavigateToMessages={() => navigateToTab('chat')}
                 onNavigateToBudget={() => {
                   setActiveTab('budget');
                   setActiveSubTab(null);
@@ -2489,6 +2314,28 @@ const ProjectDetail = () => {
           </ErrorBoundary>
         </TabsContent>
 
+        {(["quotes", "invoices"] as const).map((tab) => (
+          <TabsContent key={tab} value={tab} className="m-0 pb-8">
+            <ErrorBoundary>
+              {isTabBlocked(tab) ? (
+                <NoAccessPlaceholder />
+              ) : (
+                <div className="container py-4 md:py-8">
+                  <ProjectDocumentsPage
+                    projectId={project.id}
+                    currency={project.currency}
+                    kind={tab === "quotes" ? "quote" : "invoice"}
+                    canCreate={
+                      effectiveUserType !== "homeowner" && !permissions.isClient && !isPublicDemoProject && permissions.budget === "edit"
+                    }
+                    isQuotePhase={isQuotePhase}
+                  />
+                </div>
+              )}
+            </ErrorBoundary>
+          </TabsContent>
+        ))}
+
         <TabsContent value="timetracking" className="m-0 pb-8">
           <ErrorBoundary>
           {isTabBlocked("timetracking") ? (
@@ -2587,12 +2434,6 @@ const ProjectDetail = () => {
             <NoAccessPlaceholder />
           ) : (
             <div className="container py-4 md:py-8">
-              {!permissions.isClient && (
-                <TeamSharingSwitcher
-                  active="sharing"
-                  onChange={(v) => handleMenuSelect(v, v)}
-                />
-              )}
               <SharingTab
                 projectId={project.id}
                 projectName={project.name}
@@ -2610,11 +2451,9 @@ const ProjectDetail = () => {
                 }
                 coverImageUrl={project.cover_image_url}
                 isClient={permissions.isClient}
-                onOpenTask={(taskId) => {
-                  setActiveTab("tasks");
-                  setActiveSubTab(null);
-                  setOpenEntityId(taskId);
-                }}
+                onOpenTasks={isTabBlocked("tasks") ? undefined : () => navigateToTab("tasks")}
+                onOpenMessages={isTabBlocked("chat") ? undefined : () => navigateToTab("chat")}
+                onOpenEconomy={() => navigateToTab("quotes")}
               />
             </div>
           )}
@@ -2654,12 +2493,6 @@ const ProjectDetail = () => {
             )
           ) : (
             <div className="container pt-4 md:pt-8 pb-24 md:pb-8">
-              {!permissions.isClient && (
-                <TeamSharingSwitcher
-                  active="team"
-                  onChange={(v) => handleMenuSelect(v, v)}
-                />
-              )}
               <TeamManagement projectId={project.id} isOwner={permissions.isOwner} canManageTeam={permissions.isOwner || permissions.teams === "invite"} />
             </div>
           )}
@@ -2700,30 +2533,7 @@ const ProjectDetail = () => {
       />
 
       {isHeaderVisible && (
-        <MobileBottomNav
-          activeTab={activeTab}
-          activeSubTab={activeSubTab}
-          onTabChange={(tab, subTab) => {
-            // Save where we came from before entering the floor planner so its
-            // Tillbaka button can restore it (desktop's handleMenuSelect already
-            // does this; mobile previously always fell back to Översikt)
-            if (tab === "spaceplanner" && activeTab !== "spaceplanner") {
-              setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });
-            }
-            navigateToTab(tab, subTab ?? null);
-          }}
-          isTabBlocked={isTabBlocked}
-          isQuotePhase={isQuotePhase}
-          userRole={
-            permissions.isOwner
-              ? "owner"
-              : permissions.isClient
-                ? "client"
-                : permissions.tasks === "edit" || permissions.spacePlanner === "edit"
-                  ? "editor"
-                  : "viewer"
-          }
-        />
+        <MobileBottomNav {...navProps} />
       )}
 
       {/* Demo role selection modal */}

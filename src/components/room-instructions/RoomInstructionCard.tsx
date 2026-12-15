@@ -165,7 +165,7 @@ export function RoomInstructionCard({
       </div>
 
       {/* Floor plan + wall instruction views */}
-      {(room.id !== "__none__" || room.wholePlan) &&
+      {(room.id !== "__none__" || room.wholePlan || room.tasks.some((tk) => tk.instructionImages.length > 0)) &&
         ((floorPlanShapes && floorPlanShapes.length > 0) ||
           (floorPlanObjects || []).some((o) => o.roomId === room.id) ||
           (wallObjects || []).some((o) => o.roomId === room.id) ||

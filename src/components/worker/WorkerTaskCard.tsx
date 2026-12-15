@@ -280,13 +280,13 @@ export function WorkerTaskCard({
         )}
       </div>
 
-      {/* Floor plan + wall instruction views */}
-      {((floorPlan && floorPlan.length > 0) ||
-        scopedWallObjects.some((o) => o.roomId === task.roomId) ||
-        (wallNotes || []).some((n) => n.roomId === task.roomId) ||
-        (wallSurfaces || []).some((s) => s.roomId === task.roomId) ||
-        (task.instructionImages?.length ?? 0) > 0) &&
-        task.room && (
+      {/* Floor plan + wall instruction views; a job with no room still has the firm's photo */}
+      {(((task.instructionImages?.length ?? 0) > 0) ||
+        (task.room &&
+          ((floorPlan && floorPlan.length > 0) ||
+            scopedWallObjects.some((o) => o.roomId === task.roomId) ||
+            (wallNotes || []).some((n) => n.roomId === task.roomId) ||
+            (wallSurfaces || []).some((s) => s.roomId === task.roomId)))) && (
           <div className="px-4 pb-2">
             <div className="rounded-lg bg-muted/30 border p-2">
               <RoomObjectViews
@@ -297,12 +297,12 @@ export function WorkerTaskCard({
                 wallObjects={scopedWallObjects}
                 wallSurfaces={wallSurfaces}
                 wallNotes={wallNotes}
-                planNotes={task.room.planNotes}
-                roomName={task.room.name}
+                planNotes={task.room?.planNotes}
+                roomName={task.room?.name}
                 askTaskId={task.id}
                 wallFinishes={wallFinishes}
                 jobPhotos={task.instructionImages}
-                wholePlan={!task.roomId && !!task.room.wholePlan}
+                wholePlan={!task.roomId && !!task.room?.wholePlan}
                 ceilingHeightMm={ceilingH}
                 token={token}
                 className="rounded"

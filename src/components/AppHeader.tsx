@@ -1,6 +1,7 @@
+import { RenaidaButton } from "@/components/renaida/RenaidaButton";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { LogOut, User, Globe, Lightbulb, MessageSquare, FolderOpen, ChevronDown, MoreHorizontal, Users, FileText, BarChart3, Sparkles } from "lucide-react";
+import { LogOut, User, Globe, Lightbulb, MessageSquare, FolderOpen, ChevronDown, MoreHorizontal, Users, BarChart3, Sparkles } from "lucide-react";
 const ProfileDrawer = lazy(() => import("@/components/ProfileDrawer").then(m => ({ default: m.ProfileDrawer })));
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
@@ -251,44 +252,9 @@ export const AppHeader = ({ userName, userEmail, avatarUrl, onSignOut, children,
         )}
 
         <div className="flex items-center gap-1 shrink-0">
+          {isProjectMode && <RenaidaButton />}
           <GlobalSearch />
           <NotificationBell />
-
-          {/* In project mode, show a "more" menu with site nav links */}
-          {isProjectMode && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9">
-                  <MoreHorizontal className="h-5 w-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem onClick={() => navigate("/start")} className="cursor-pointer">
-                  <FolderOpen className="mr-2 h-4 w-4" />
-                  <span>{t('nav.myStart')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {isProfessional && (
-                  <DropdownMenuItem onClick={() => navigate("/clients")} className="cursor-pointer">
-                    <Users className="mr-2 h-4 w-4" />
-                    <span>{t('clients.title')}</span>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => navigate("/tips")} className="cursor-pointer">
-                  <Lightbulb className="mr-2 h-4 w-4" />
-                  <span>{t('nav.tips')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/changelog")} className="cursor-pointer">
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  <span>{t('nav.changelog', "What's new")}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/feedback")} className="cursor-pointer">
-                  <MessageSquare className="mr-2 h-4 w-4" />
-                  <span>{t('nav.feedback')}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
 
           {/* Mobile "more" menu for default mode (site links hidden on small screens) */}
           {!isProjectMode && (
@@ -367,6 +333,35 @@ export const AppHeader = ({ userName, userEmail, avatarUrl, onSignOut, children,
                   <DropdownMenuItem onClick={() => setProfileDrawerOpen(true)} className="cursor-pointer">
                     <User className="mr-2 h-4 w-4" />
                     <span>{t('nav.profile')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
+              {/* Inside a project the app's own pages live here: the row above is the project's menu. */}
+              {isProjectMode && (
+                <>
+                  <DropdownMenuItem onClick={() => navigate("/start")} className="cursor-pointer">
+                    <FolderOpen className="mr-2 h-4 w-4" />
+                    <span>{t('nav.myStart')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {isProfessional && (
+                    <DropdownMenuItem onClick={() => navigate("/clients")} className="cursor-pointer">
+                      <Users className="mr-2 h-4 w-4" />
+                      <span>{t('clients.title')}</span>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => navigate("/tips")} className="cursor-pointer">
+                    <Lightbulb className="mr-2 h-4 w-4" />
+                    <span>{t('nav.tips')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/changelog")} className="cursor-pointer">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    <span>{t('nav.changelog', "What's new")}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/feedback")} className="cursor-pointer">
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    <span>{t('nav.feedback')}</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                 </>

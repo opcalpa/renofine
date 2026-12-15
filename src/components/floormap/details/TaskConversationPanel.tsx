@@ -127,7 +127,7 @@ export function TaskConversationPanel() {
             <h3 className="text-[11px] uppercase tracking-wide text-gray-500">
               {t('floormap.taskPanel.waiting', 'Väntar på dig')}
             </h3>
-            <FieldInboxSection projectId={field.projectId} enabled inbox={field.inbox} taskId={taskId!} variant="panel" />
+            <FieldInboxSection projectId={field.projectId} enabled inbox={field.inbox} taskId={taskId!} />
           </section>
         )}
         <section className="space-y-2">

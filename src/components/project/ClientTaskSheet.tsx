@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // ClientTaskSheet — read-only task detail for homeowners / clients
 // Shows only what's relevant: title, description, status, room, dates, photos, comments.
-// No pricing, hours, margins, or edit capabilities.
+// No pricing, hours, margins, or edit capabilities. The one price shown is the one she is asked to say yes to.
 // ---------------------------------------------------------------------------
 
 import { useEffect, useState, useCallback } from "react";
@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { Calendar, MapPin, Clock, CheckSquare, Image as ImageIcon } from "lucide-react";
+import { AtaAwaitingCustomer } from "./AtaApprovalSection";
+import { formatCurrency } from "@/lib/currency";
 import { getStatusBadgeColor } from "@/lib/statusColors";
 import { CommentsSection } from "@/components/comments/CommentsSection";
 import { EntityPhotoGallery } from "@/components/shared/EntityPhotoGallery";
@@ -52,6 +54,8 @@ interface ClientTaskSheetProps {
   projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** A change waiting for this person's answer: what it costs them, inkl. moms, and the way to answer. */
+  approval?: { amount: number; currency: string } | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -79,7 +83,7 @@ function formatDate(iso: string | null): string {
 // Component
 // ---------------------------------------------------------------------------
 
-export function ClientTaskSheet({ taskId, projectId, open, onOpenChange }: ClientTaskSheetProps) {
+export function ClientTaskSheet({ taskId, projectId, open, onOpenChange, approval = null }: ClientTaskSheetProps) {
   const { t } = useTranslation();
   const [task, setTask] = useState<ClientTask | null>(null);
   const [loading, setLoading] = useState(false);
@@ -145,7 +149,7 @@ export function ClientTaskSheet({ taskId, projectId, open, onOpenChange }: Clien
           <div className="flex flex-col h-full">
             {/* Header */}
             <SheetHeader className="px-5 pt-5 pb-3 space-y-2">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-3 pr-8">
                 <SheetTitle className="text-base leading-snug pr-2">{task.title}</SheetTitle>
                 <Badge className={`shrink-0 text-xs ${getStatusBadgeColor(task.status)}`}>
                   {t(`statuses.${statusKey(task.status)}`, task.status)}
@@ -168,6 +172,19 @@ export function ClientTaskSheet({ taskId, projectId, open, onOpenChange }: Clien
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+              {approval && (
+                <div className="space-y-3 rounded-lg border p-4" data-testid="client-approval">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm">{t("waiting.ata", "Utöver offerten")}</span>
+                    <span className="font-display text-xl tabular-nums">
+                      {formatCurrency(approval.amount, approval.currency)}{" "}
+                      <span className="font-sans text-xs text-muted-foreground">{t("common.inclVat", "inkl. moms")}</span>
+                    </span>
+                  </div>
+                  <AtaAwaitingCustomer taskId={task.id} projectId={projectId} />
+                </div>
+              )}
+
               {/* Description */}
               {task.description && (
                 <div className="space-y-1">

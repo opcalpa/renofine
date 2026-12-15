@@ -1,8 +1,8 @@
 /**
  * Blind reviews 19 okt (four of them): the arrow next to Yta changed page on the first click instead
  * of opening its menu. Beslut 27 okt: the tab is Ritning on the computer as on the phone, and the word
- * itself opens the drawing (a beginner did not find the drawing tool behind "Yta"). The room list is
- * the menu's second line.
+ * itself opens the drawing (a beginner did not find the drawing tool behind "Yta"). Since 15 dec there is no arrow:
+ * the room list is under Mer, the same on computer and phone.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { dismissDemoGuide } from './lib/demoPlanner';
@@ -22,20 +22,13 @@ test('fliken Ritning öppnar ritverktyget med ett klick', async ({ page }) => {
   expect(new URL(page.url()).searchParams.get('subtab')).toBe('floorplan');
 });
 
-test('pilen bredvid Ritning öppnar menyn redan första gången, och Rum visar rumslistan', async ({ page }) => {
+test('Rum ligger under Mer, och Mer byter inte sida av sig självt', async ({ page }) => {
   await openDemo(page);
   const before = new URL(page.url()).search;
-  const arrows = page.getByTestId('tab-menu-arrow');
-  await expect(arrows.first()).toBeVisible();
-  const roomsItem = page.getByRole('button', { name: /^Rum/ });
-  let opened = false;
-  for (let i = 0; i < (await arrows.count()) && !opened; i++) {
-    await arrows.nth(i).click();
-    opened = await roomsItem.first().isVisible();
-    if (!opened) await page.mouse.move(5, 700);
-  }
-  expect(opened, 'one arrow opens a menu with Rum').toBe(true);
-  expect(new URL(page.url()).search, 'the arrow did not change page').toBe(before);
-  await roomsItem.first().click();
+  await page.getByTestId('project-menu-more').click();
+  const rooms = page.getByRole('menuitem', { name: /^Rum/ });
+  await expect(rooms).toBeVisible();
+  expect(new URL(page.url()).search, 'Mer did not change page').toBe(before);
+  await rooms.click();
   await expect.poll(() => new URL(page.url()).searchParams.get('subtab')).toBe('rooms');
 });

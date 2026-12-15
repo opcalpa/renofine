@@ -29,7 +29,9 @@ interface SharingTabProps {
   coverImageUrl?: string | null;
   isClient?: boolean;
   /** Opens the task where the customer answers an ÄTA. */
-  onOpenTask?: (taskId: string) => void;
+  onOpenTasks?: () => void;
+  onOpenMessages?: () => void;
+  onOpenEconomy?: () => void;
 }
 
 interface WorkerEntry {
@@ -55,7 +57,9 @@ export default function SharingTab({
   contractValue,
   coverImageUrl,
   isClient,
-  onOpenTask,
+  onOpenTasks,
+  onOpenMessages,
+  onOpenEconomy,
 }: SharingTabProps) {
   const { t } = useTranslation();
   const [selectedView, setSelectedView] = useState(CUSTOMER_VIEW_KEY);
@@ -102,7 +106,9 @@ export default function SharingTab({
         status={status}
         contractValue={contractValue}
         coverImageUrl={coverImageUrl}
-        onOpenTask={onOpenTask}
+        onOpenTasks={onOpenTasks}
+        onOpenMessages={onOpenMessages}
+        onOpenEconomy={onOpenEconomy}
       />
     );
   }
@@ -167,7 +173,9 @@ export default function SharingTab({
           status={status}
           contractValue={contractValue}
           coverImageUrl={coverImageUrl}
-          onOpenTask={onOpenTask}
+          onOpenTasks={onOpenTasks}
+          onOpenMessages={onOpenMessages}
+          onOpenEconomy={onOpenEconomy}
           preview
         />
       ) : selectedView === ANY_WORKER_KEY ? (

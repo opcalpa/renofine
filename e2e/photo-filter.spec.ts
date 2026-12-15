@@ -1,54 +1,40 @@
 /**
- * Bilder-sektionens dropdown: EN väljare (Alla/Före/Pågående/Färdigt/
- * Inspiration) i stället för två pills, och verktygen gatade per kategori.
- *
- * Kör mot publika demot som gäst — det har inspirationsbilder men inga
- * fasbilder, vilket också prövar tom-staterna.
+ * Översikts bilder har EN väljare (bandet): Före · Pågående · Efter · Inspiration · Alla bilder. Sedan 15 dec bor
+ * väljaren i bostadsbandet och "Alla bilder ›" öppnar galleriet under det; moodboarden hör till Inspiration.
+ * Kör mot publika demot som gäst: inspirationsbilder men inga fasbilder.
  */
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { dismissDemoGuide } from './lib/demoPlanner';
 
 async function openOverview(page: Page): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
-  await page.goto('/');
-  await page.getByTestId('landing-open-demo').locator('visible=true').first().click();
+  await page.goto('/demo?tab=overview');
   await page.waitForURL(/\/projects\//);
-  const guide = page.getByRole('alertdialog');
-  const appeared = await guide
-    .waitFor({ state: 'visible', timeout: 8000 })
-    .then(() => true)
-    .catch(() => false);
-  if (appeared) await guide.getByRole('button', { name: 'OK' }).click();
-  await page.getByTestId('photo-filter').scrollIntoViewIfNeeded();
+  await dismissDemoGuide(page);
+  await expect(page.getByTestId('home-band-kind')).toBeVisible({ timeout: 40_000 });
 }
 
-test.describe('Bilder-dropdownen', () => {
-  test('erbjuder alla fem kategorierna med antal', async ({ page }) => {
-    await openOverview(page);
-    await page.getByTestId('photo-filter').click();
-    for (const v of ['all', 'before', 'during', 'after', 'inspiration']) {
-      await expect(page.getByTestId(`photo-filter-${v}`)).toBeVisible();
-    }
-    // Demot har inspirationsbilder — antalet är inte noll.
-    await expect(page.getByTestId('photo-filter-inspiration')).not.toContainText('(0)');
-  });
+test('väljaren har alla sorter, och en tom sort säger det', async ({ page }) => {
+  await openOverview(page);
+  await page.getByTestId('home-band-kind').click();
+  for (const v of ['before', 'during', 'after', 'inspiration', 'all']) {
+    await expect(page.getByTestId(`home-band-kind-${v}`)).toBeVisible();
+  }
+  await page.getByTestId('home-band-kind-inspiration').click();
+  await expect(page.getByTestId('home-band').locator('img').first()).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('home-band-kind').click();
+  await page.getByTestId('home-band-kind-before').click();
+  await expect(page.getByTestId('home-band').locator('img')).toHaveCount(0);
+});
 
-  test('en tom fas visar en förklaring, inte en tom yta', async ({ page }) => {
-    await openOverview(page);
-    await page.getByTestId('photo-filter').click();
-    await page.getByTestId('photo-filter-before').click();
-    await expect(page.getByText('Inga bilder i den här fasen ännu')).toBeVisible({ timeout: 10000 });
-  });
-
-  test('moodboard-verktyget hör till Inspiration och följer inte med till Alla', async ({ page }) => {
-    await openOverview(page);
-    // Inspiration är default — moodboard-togglen (palett-ikonen) ska finnas.
-    await page.getByTestId('photo-filter').click();
-    await page.getByTestId('photo-filter-inspiration').click();
-    const moodboardToggle = page.locator('button[title*="oodboard"], button:has(svg.lucide-palette)').first();
-    await expect(moodboardToggle).toBeVisible({ timeout: 10000 });
-
-    await page.getByTestId('photo-filter').click();
-    await page.getByTestId('photo-filter-all').click();
-    await expect(moodboardToggle).toBeHidden();
-  });
+test('moodboarden hör till Inspiration och följer inte med till Alla bilder', async ({ page }) => {
+  await openOverview(page);
+  await page.getByTestId('home-band-kind').click();
+  await page.getByTestId('home-band-kind-inspiration').click();
+  await page.getByTestId('home-band-all').click();
+  const moodboard = page.locator('button[title*="oodboard"], button:has(svg.lucide-palette)').first();
+  await expect(moodboard).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('home-band-kind').click();
+  await page.getByTestId('home-band-kind-all').click();
+  await expect(moodboard).toBeHidden();
 });

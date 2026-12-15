@@ -31,7 +31,10 @@ interface RenaidaStoreState {
   /** Panel open-state lives here so ANY surface (FAB, mobile nav slot, a future
    *  share-target route) can open Renaida — not just her own floating button. */
   panelOpen: boolean;
+  /** The project's header shows her button; then the floating bubble stays away. */
+  headerButton: boolean;
   setPanelOpen: (open: boolean) => void;
+  setHeaderButton: (shown: boolean) => void;
   /** Files handed over by the PWA share-target (/capture) — the panel consumes
    *  them through the same D1 document flow as the paperclip button. */
   pendingShareFiles: File[] | null;
@@ -60,7 +63,9 @@ export const useRenaidaStore = create<RenaidaStoreState>((set) => ({
   projectCountry: null,
   autonomy: cachedAutonomy(),
   panelOpen: false,
+  headerButton: false,
   setPanelOpen: (open) => set({ panelOpen: open }),
+  setHeaderButton: (headerButton) => set({ headerButton }),
   pendingShareFiles: null,
   setPendingShareFiles: (files) => set({ pendingShareFiles: files }),
   importSession: null,

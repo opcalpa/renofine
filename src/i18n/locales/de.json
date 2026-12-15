@@ -2769,7 +2769,11 @@
     "quotes": "Angebote",
     "start": "Start",
     "tips": "Tipps",
-    "purchases": "Einkäufe"
+    "purchases": "Einkäufe",
+    "economy": "Finanzen",
+    "allTasks": "Alle Arbeiten",
+    "customersView": "Kundenansicht",
+    "projectMenu": "Projektmenü"
   },
   "notifications": {
     "inProject": "in {{project}}",
@@ -3026,6 +3030,17 @@
       "unassigned": "Keinem Raum zugeordnet",
       "unknownVendor": "Unbekannter Lieferant",
       "receipts": "{{withReceipt}} von {{total}} Einkäufen haben Belege gespeichert."
+    },
+    "tiles": {
+      "unread": "{{count}} ungelesen",
+      "latest": "Neueste",
+      "noMessages": "Noch keine",
+      "writeFirst": "Schreib den anderen im Projekt",
+      "noImages": "Noch keine",
+      "imagesSub": "Vorher, Inspiration und fertig",
+      "addImages": "Fotos und Inspiration hinzufügen",
+      "goodToDo": "Als Nächstes sinnvoll:",
+      "you": "Du"
     }
   },
   "ownerStart": {
@@ -7180,7 +7195,22 @@
       "onTrack": "Das Budget liegt im Plan. Für verbleibende Arbeiten stehen noch {{remaining}} zur Verfügung.",
       "warning": "Das Budget nähert sich der Grenze. {{remaining}} von {{total}} verbleibend."
     },
-    "detailedTimeline": "Detaillierte Zeitleiste"
+    "detailedTimeline": "Detaillierte Zeitleiste",
+    "progress": {
+      "label": "So läuft es",
+      "done": "{{done}} von {{total}} Arbeiten fertig",
+      "none": "Die Arbeiten erscheinen hier",
+      "finish": "Geplant fertig am {{date}}"
+    },
+    "message": {
+      "none": "Hier schreibt ihr euch mit der Firma.",
+      "open": "Lesen und schreiben",
+      "write": "Nachricht schreiben"
+    },
+    "toPay": {
+      "label": "Vereinbart zu zahlen",
+      "sub": "inkl. MwSt., nach Steuerabzug · {{amount}} berechnet"
+    }
   },
   "customer": {
     "projectCustomer": "Projektkunde",
@@ -7440,8 +7470,8 @@
       },
       "overview": {
         "title": "Projekt-Dashboard",
-        "body": "Die Startseite für Ihr aktives Projekt. Sehen Sie schnell den Status — Aufgaben, Budget, Nachrichten und Aktionspunkte, die Ihre Aufmerksamkeit erfordern.\n\nDen Projektumfang änderst du unter Übersicht → Planung.",
-        "tip": "Tipp: Die Übersichtskarten oben zeigen, was gerade Aufmerksamkeit benötigt."
+        "body": "Die Startseite für Ihr aktives Projekt. Sehen Sie schnell den Status — Aufgaben, Budget, Nachrichten und Aktionspunkte, die Ihre Aufmerksamkeit erfordern.\n\nDen Projektumfang änderst du unter Arbeiten, Planung.",
+        "tip": "Tipp: Was auf dich wartet, steht immer ganz oben. Die Kacheln darunter zeigen den Stand des Projekts."
       },
       "tasks": {
         "title": "Aufgabenverwaltung",
@@ -9981,5 +10011,22 @@
     "ceiling": "Bis zur Decke",
     "ceilingValue": "Bis zur Decke · {{mm}} mm",
     "hint": "Ein Schrank auf dem Kleiderschrank bis zur Decke, mit gleich vielen Türen. Folgt, wenn sich die Raumhöhe ändert. Sichtbar in der Wandansicht und in 3D."
+  },
+  "economy": {
+    "amountsNote": "Beträge inkl. MwSt., nach Steuerabzug.",
+    "noQuotes": "Noch keine Angebote",
+    "noInvoices": "Noch keine Rechnungen"
+  },
+  "waiting": {
+    "title": "Wartet auf dich",
+    "show": "Anzeigen",
+    "open": "Öffnen",
+    "readAndAnswer": "Lesen und antworten",
+    "ata": "Zusätzlich zum Angebot",
+    "quote": "Angebot",
+    "invoiceFrom": "Rechnung: {{name}}",
+    "hours": "{{count}} Stunden zur Freigabe",
+    "orders": "{{count}} Einkäufe zur Freigabe",
+    "showAll": "{{count}} weitere anzeigen"
   }
 }

@@ -583,7 +583,9 @@ export function Renaida() {
   useEffect(() => {
     if (!open) return;
     const handleClick = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      // The button in the project's header closes her itself; closing here too would open her again on the click.
+      const onOpener = (e.target as HTMLElement).closest?.("[data-renaida-opener]");
+      if (panelRef.current && !onOpener && !panelRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
@@ -1555,6 +1557,8 @@ export function Renaida() {
     messages.length <= 2 &&
     !messages.some((m) => m.role === "user" || m.proposals) &&
     !loading && !feedbackMode && !capturing;
+  // While the project loads, and over the drawing, there is no header: there her bubble stays.
+  const headerHasHer = useRenaidaStore((s) => s.headerButton);
   const voiceBusy = recorder.state !== "idle";
   const onProjectPage = getPageContext() === "project";
   const rankedReminders = [...renaidaReminders].sort(
@@ -1572,11 +1576,12 @@ export function Renaida() {
   return (
     <>
       {/* FAB — hidden on mobile /start, where the bottom nav's Renaida slot is
-          the entry (one clear door per surface, no double affordance). Also
+          the entry (one clear door per surface, no double affordance), and in a
+          project, where the header has her (RenaidaButton). Also
           hidden in the mobile floor-planner editor: the bottom-right corner is
           already taken by the zoom pill and the FAB stacked on top of it,
           covering the canvas empty-state cards (Carl's screenshot 14 aug). */}
-      {!open && !(isMobile && (location.pathname === "/start" || location.search.includes("subtab=floorplan"))) && (
+      {!open && !headerHasHer && !(isMobile && (location.pathname === "/start" || location.search.includes("subtab=floorplan"))) && (
         <button
           onClick={() => setOpen(true)}
           className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-[calc(var(--rf-panel-w,0px)+1.5rem)] z-50 h-14 w-14 rounded-full shadow-lg bg-white border-2 border-primary/20 hover:border-primary/40 transition-colors flex items-center justify-center"

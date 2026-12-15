@@ -212,7 +212,7 @@ export function OverviewTab({
   // the conversation. Band 1 vanishes when nothing waits; band 3 is always there, the composer the card's end.
   return (
     <div className="flex flex-col gap-5 px-6 py-5">
-      <FieldInboxSection projectId={projectId} enabled={answersField} taskId={task.id} variant="panel" />
+      <FieldInboxSection projectId={projectId} enabled={answersField} taskId={task.id} />
 
       {/* Only when the gallery below is actually mounted — else the ref is null
           and the quick button would no-op (gallery hidden via field prefs) */}

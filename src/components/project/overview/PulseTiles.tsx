@@ -1,21 +1,18 @@
 import { useTranslation } from "react-i18next";
 import { Progress } from "@/components/ui/progress";
 import { Tile } from "@/components/shared/Tile";
-import { CheckSquare, Calendar, Wallet, ShoppingCart, AlertTriangle } from "lucide-react";
+import { CheckSquare, Calendar, Wallet, AlertTriangle } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
-import type { TaskStats, BudgetStats, OrderStats, TimelineStats, OverviewNavigation } from "./types";
+import type { TaskStats, BudgetStats, TimelineStats, OverviewNavigation } from "./types";
 
 interface PulseTilesProps {
   taskStats: TaskStats;
   budgetStats: BudgetStats;
-  orderStats: OrderStats;
   timelineStats: TimelineStats;
   navigation: OverviewNavigation;
   currency?: string | null;
   isBuilder?: boolean;
   loading?: boolean;
-  /** False when the purchases tab is module-gated off for the viewer's role. */
-  showOrders?: boolean;
 }
 
 /**
@@ -56,26 +53,18 @@ function getBudgetBarColor(percentage: number): string {
   return "[&>div]:bg-green-500";
 }
 
-function getOrderColor(count: number): string {
-  return count > 0
-    ? "text-amber-600 dark:text-amber-400"
-    : "text-green-600 dark:text-green-400";
-}
-
 /**
- * Läget — four tiles that sit in the overview's grid beside "Att betala" and
- * "Rapportera". Returns grid children, not a grid: the page owns the columns.
+ * Läget: Arbeten, Tidslinje and Budget, in the overview's grid beside Meddelanden and Bilder. Returns grid
+ * children, not a grid: the page owns the columns. Purchases to approve are in "Väntar på dig".
  */
 export function PulseTiles({
   taskStats,
   budgetStats,
-  orderStats,
   timelineStats,
   navigation,
   currency,
   isBuilder,
   loading,
-  showOrders = true,
 }: PulseTilesProps) {
   const { t } = useTranslation();
   const PLACEHOLDER = "—";
@@ -234,25 +223,6 @@ export function PulseTiles({
           </>
         )}
       </Tile>
-
-      {/* Hidden when the purchases tab is module-gated off for the role
-          (homeowner): the click landed on "Ingen behörighet" otherwise */}
-      {showOrders && (
-        <Tile
-          icon={<ShoppingCart className={icon} />}
-          kicker={t("overview.pulseCards.orders")}
-          value={loading ? PLACEHOLDER : orderStats.pendingCount}
-          valueClassName={loading ? "text-muted-foreground" : getOrderColor(orderStats.pendingCount)}
-          sub={
-            loading
-              ? undefined
-              : orderStats.pendingCount > 0
-                ? t("overview.pulseCards.needsReview")
-                : t("overview.pulseCards.noPending")
-          }
-          onClick={() => navigation.onNavigateToPurchases()}
-        />
-      )}
     </>
   );
 }

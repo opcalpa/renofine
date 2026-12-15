@@ -35,6 +35,7 @@ export function budgetStatusKey(s: string): string {
     to_do: "toDo",
     in_progress: "inProgress",
     on_hold: "onHold",
+    awaiting_review: "awaitingReview",
   };
   return map[s] || s;
 }

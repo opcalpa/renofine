@@ -63,6 +63,56 @@ Steg 2 ritat: artboards MenyDator och MenyTelefon på "Renofine – förslag". V
 ### Läge 2026-12-15
 Steg 1 klart och committat lokalt, inte pushat. Kvar: Carls prov (provlistan), Carls ja till skisserna, sedan steg 2. Demons hemägare och firmans kostnad tas först.
 
+### Läge 15 dec natt: steg 2 byggt (Carl: "ja tack"), lokalt, inte pushat
+Menyn har en lista per roll (`projectNav.ts`), samma på dator och telefon. Firma och hemägare: Översikt · Arbeten · Ritning ·
+Ekonomi · Mer. Kund: Mitt projekt · Meddelanden · Ekonomi · Ritning · Filer. Översikt och kundens sida börjar med "Väntar på dig".
+Avvikelser från skissen: Rum ligger under Mer; Tidslinjen är kvar i Alla arbeten; "Skicka ett foto" och snabbknapparna är kvar;
+rutan Bilder visas bara när bostadsbandet inte visar bilderna.
+Dessutom lagat: hantverkarens foto på ett jobb utan rum syntes aldrig; Svara gjorde inget direkt efter att en rad fällts ut.
+**Blind granskning (firma, kund, demons hemägare; hitta runt 8, 9, 8 av 10).** Lagat efter den: kundens tillägg öppnar kundbladet
+med pris och svar i stället för redigeringen; firmans egen offert i firmans "Väntar på dig"; menyn som försvann efter en dialog;
+dubbla översättningsanrop; en faktura utan rader säger sin summa; kundens Ekonomi öppnar Offerter; demoguidens text.
+Test: waiting-and-menus-per-role, overview-homeowner-waiting, worker-thread-round-trip, sharing-preview (14/14), unit 1629.
+Golden och /code-review är INTE körda; krävs före push. Resten av granskningen: `menu-review-leftovers-2026-12-15`.
+
+
+### Läge 2026-12-15
+Steg 1 och 2 byggda och committade lokalt, inte pushade. Kvar: Carls prov (provlistan), golden och /code-review före push.
+
+
+---
+id: e2e-mot-egen-databas
+status: todo
+priority: P1
+tags: [infra, supabase, e2e, driftsakerhet]
+created: 2026-12-15
+---
+## Testerna ska köra mot en egen databas, inte den kunderna använder
+Produktionen gick ner 15 dec ca 22:33 och startades om 22:43 med Carls ja. Supabase mejlade 19:30 "running out of Disk IO Budget".
+Servern har 431 MB minne, växlade ca 236 MB till disk och läste 2,3 GB mot en databas på 42 MB. Samma sak hände 22 okt.
+E2e, golden och blinda granskningar kör mot samma databas som kunderna.
+
+**Goal:** en kväll med tester kan aldrig göra renofine.com otillgänglig.
+**Measure:** noll e2e-anrop mot pfyxywuchbakuphxhgec under en golden-körning.
+**Väg:** lokal Supabase eller ett eget gratisprojekt med demoseeden. Alternativ: större server, kostar. Carl väljer.
+
+---
+id: menu-review-leftovers-2026-12-15
+status: todo
+priority: P2
+tags: [ux, kundvy, oversikt, offert]
+created: 2026-12-15
+---
+## Det den blinda granskningen såg men som inte är lagat
+Sett av granskaren 15 dec, ej prövat mot koden om inget annat står.
+- Kundens obesvarade fråga syns inte i firmans "Väntar på dig".
+- Inköpslistans nio rader ser lika ut och saknar namn.
+- Kunden ser inget slutdatum och ingen försening.
+- Offerten från kundens håll: "Mottagare", "Tillbaka till start", ROT-rutans etikett, utgången giltighet.
+- "Skapa ny kund" klipps på telefonen i Kundregister.
+- Demobudgeten blandar 4 800 och 3 840 kr. Demofakturan saknar rader (seeden).
+- "project" och "task" som mappnamn; "73.2k kr"; "Du har 1 aktiva projekt"; dubbla rubriker på Rum.
+- Tillgänglighet: ingen kontroll av menyn med tangentbord och skärmläsare är gjord.
 
 ---
 id: e2e-photos-red-after-toolbar-and-round-2026-12-15

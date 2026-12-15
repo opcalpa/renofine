@@ -2769,7 +2769,11 @@
     "quotes": "Devis",
     "start": "Démarrer",
     "tips": "Conseils",
-    "purchases": "Achats"
+    "purchases": "Achats",
+    "economy": "Finances",
+    "allTasks": "Tous les travaux",
+    "customersView": "Vue du client",
+    "projectMenu": "Menu du projet"
   },
   "notifications": {
     "inProject": "dans {{project}}",
@@ -3026,6 +3030,17 @@
       "unassigned": "Sans pièce attribuée",
       "unknownVendor": "Fournisseur inconnu",
       "receipts": "{{withReceipt}} achats sur {{total}} ont un justificatif enregistré."
+    },
+    "tiles": {
+      "unread": "{{count}} non lus",
+      "latest": "Dernier",
+      "noMessages": "Aucun pour le moment",
+      "writeFirst": "Écrivez aux autres du projet",
+      "noImages": "Aucune pour le moment",
+      "imagesSub": "Avant, inspiration et terminé",
+      "addImages": "Ajouter photos et inspiration",
+      "goodToDo": "À faire ensuite :",
+      "you": "Vous"
     }
   },
   "ownerStart": {
@@ -7180,7 +7195,22 @@
       "onTrack": "Le budget est respecté. Il vous reste {{remaining}} pour les travaux restants.",
       "warning": "Le budget approche de sa limite. Il reste {{remaining}} sur {{total}}."
     },
-    "detailedTimeline": "Chronologie détaillée"
+    "detailedTimeline": "Chronologie détaillée",
+    "progress": {
+      "label": "Où en est-on",
+      "done": "{{done}} travaux terminés sur {{total}}",
+      "none": "Les travaux apparaîtront ici",
+      "finish": "Fin prévue le {{date}}"
+    },
+    "message": {
+      "none": "Ici, vous et l’entreprise vous écrivez.",
+      "open": "Lire et écrire",
+      "write": "Écrire un message"
+    },
+    "toPay": {
+      "label": "Montant convenu",
+      "sub": "TTC, après déduction fiscale · {{amount}} facturés"
+    }
   },
   "customer": {
     "projectCustomer": "Client du projet",
@@ -7440,8 +7470,8 @@
       },
       "overview": {
         "title": "Tableau de bord du projet",
-        "body": "La page d'accueil de votre projet actif. Consultez rapidement le statut — tâches, budget, messages et actions nécessitant votre attention.\n\nModifiez le périmètre du projet sous Aperçu → Planification.",
-        "tip": "Astuce : les cartes de résumé en haut montrent ce qui nécessite votre attention en ce moment."
+        "body": "La page d'accueil de votre projet actif. Consultez rapidement le statut — tâches, budget, messages et actions nécessitant votre attention.\n\nModifiez le périmètre du projet sous Travaux, Planification.",
+        "tip": "Astuce : ce qui vous attend est toujours en haut. Les tuiles en dessous montrent où en est le projet."
       },
       "tasks": {
         "title": "Gestion des tâches",
@@ -9981,5 +10011,22 @@
     "ceiling": "Jusqu’au plafond",
     "ceilingValue": "Jusqu’au plafond · {{mm}} mm",
     "hint": "Un placard au-dessus de l’armoire jusqu’au plafond, avec autant de portes. Suit la hauteur sous plafond si elle change. Visible en vue murale et en 3D."
+  },
+  "economy": {
+    "amountsNote": "Montants TTC, après déduction fiscale.",
+    "noQuotes": "Pas encore de devis",
+    "noInvoices": "Pas encore de factures"
+  },
+  "waiting": {
+    "title": "En attente de vous",
+    "show": "Afficher",
+    "open": "Ouvrir",
+    "readAndAnswer": "Lire et répondre",
+    "ata": "En plus du devis",
+    "quote": "Devis",
+    "invoiceFrom": "Facture : {{name}}",
+    "hours": "{{count}} heures à approuver",
+    "orders": "{{count}} achats à approuver",
+    "showAll": "Afficher {{count}} de plus"
   }
 }

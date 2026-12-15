@@ -4,13 +4,13 @@ import { dismissDemoGuide } from './lib/demoPlanner';
 /**
  * Hemägarens "väntar på dig" (beslut 27 okt § 5, docs/beslut-fable-2026-10-27.md).
  *
- * The example project seen as Hemägare: Översikt shows Att godkänna (the waiting ÄTA "Flytta eluttag i köket",
- * 3 840 kr ex moms = 4 800 kr inkl. moms) before Att betala (the builder's "Delfaktura 1 – 50%", 67 000 + moms
+ * The example project seen as Hemägare: Väntar på dig shows the answer she owes (the waiting ÄTA "Flytta eluttag i köket",
+ * 3 840 kr ex moms = 4 800 kr inkl. moms) before the invoice (the builder's "Delfaktura 1 – 50%", 67 000 + moms
  * − ROT = 73 190 kr). The ÄTA opens on the task's Ekonomi, where the price reads inkl. moms (§ 13). Seen as
- * the firm, neither customer tile exists and the budget tile says what its numbers are.
+ * the firm, the customer's rows do not exist and the budget tile says what its numbers are.
  *
  * Needs migration 20261028010000_demo_waiting_ata_and_vat.sql on the database. The public demo writes nothing,
- * so "godkänn ⇒ brickan försvinner" is not tested here: answering happens on /ata/:token, which the demo has none of.
+ * so "godkänn ⇒ raden försvinner" is not tested here: answering happens on /ata/:token, which the demo has none of.
  */
 
 const amount = (n: string) => new RegExp(n.replace(' ', '\\s?'));
@@ -25,45 +25,43 @@ async function openDemoOverview(page: Page, role: 'homeowner' | 'contractor') {
   await dismissDemoGuide(page);
 }
 
-test('hemägaren: Att godkänna före Att betala, med beloppen inkl. moms', async ({ page }) => {
+test('hemägaren: det hon ska svara på före fakturan, med beloppen inkl. moms', async ({ page }) => {
   await openDemoOverview(page, 'homeowner');
 
-  const approvals = page.getByTestId('tile-approvals');
-  const payments = page.getByTestId('tile-upcoming-payments');
-  await expect(approvals).toBeVisible({ timeout: 15000 });
-  await expect(approvals).toContainText('Att godkänna');
-  await expect(approvals).toContainText('1 väntar på ditt svar');
-  await expect(approvals).toContainText(amount('4 800'));
-  await expect(payments).toBeVisible();
-  await expect(payments).toContainText('Att betala');
-  await expect(payments).toContainText(amount('73 190'));
+  const waiting = page.getByTestId('waiting-on-you');
+  await expect(waiting).toBeVisible({ timeout: 40_000 });
+  const approval = waiting.getByTestId('waiting-ata');
+  const invoice = waiting.getByTestId('waiting-invoice');
+  await expect(approval).toContainText('Flytta eluttag i köket');
+  await expect(approval).toContainText(amount('4 800'));
+  await expect(approval).toContainText('inkl. moms');
+  await expect(invoice).toContainText('Delfaktura 1');
+  await expect(invoice).toContainText(amount('73 190'));
+  await expect(invoice).toContainText('inkl. moms, efter ROT');
+  // The builder's invoice has no "Betald": the firm settles it.
+  await expect(invoice.getByRole('button', { name: 'Betald' })).toHaveCount(0);
 
-  // Rank for the homeowner: Att godkänna, then Att betala (CLAUDE.md Modulregler).
-  const a = (await approvals.boundingBox())!;
-  const p = (await payments.boundingBox())!;
-  expect(a.y < p.y || (a.y === p.y && a.x < p.x)).toBe(true);
+  // Rank for the homeowner: the answer she owes, then the money (CLAUDE.md Modulregler).
+  expect((await approval.boundingBox())!.y).toBeLessThan((await invoice.boundingBox())!.y);
+  // One green button on the page: the first thing that waits.
+  await expect(page.locator('main button.bg-primary, [data-testid="waiting-on-you"] button.bg-primary')).toHaveCount(1);
 
-  // The invoice list: the builder's part invoice, what is left to pay, and no "Betald" — the firm settles it.
-  await payments.click();
-  const invoicePanel = page.getByTestId('panel-upcoming-payments');
-  await expect(invoicePanel).toContainText('Delfaktura 1');
-  await expect(invoicePanel).toContainText(amount('73 190'));
-  await expect(invoicePanel).toContainText('inkl. moms, efter ROT');
-  await expect(invoicePanel.getByRole('button', { name: 'Betald' })).toHaveCount(0);
+  // The ÄTA opens on the customer's own sheet: the price and the answer, never the firm's edit fields.
+  await approval.getByRole('button', { name: 'Läs och svara' }).click();
+  const sheet = page.getByRole('dialog').filter({ has: page.getByTestId('client-approval') });
+  await expect(sheet.getByTestId('client-approval')).toContainText(amount('4 800'), { timeout: 15000 });
+  await expect(sheet.getByTestId('ata-awaiting-customer')).toContainText('Väntar på ditt godkännande');
+  await expect(sheet.getByRole('button', { name: 'Uppdatera arbete' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
-  // The ÄTA opens where it is answered: the task's Ekonomi, priced inkl. moms.
-  await approvals.click();
-  const approvalPanel = page.getByTestId('panel-approvals');
-  await expect(approvalPanel).toContainText('Flytta eluttag i köket');
-  await expect(approvalPanel).toContainText(amount('4 800'));
-  await approvalPanel.getByTestId('approval-ata').click();
-  await expect(page.getByTestId('task-economy-total')).toContainText(amount('4 800'), { timeout: 15000 });
-  await expect(page.getByTestId('task-economy-total')).toContainText('inkl. moms');
-  await expect(page.getByTestId('ata-awaiting-customer')).toContainText('Väntar på ditt godkännande');
+  // The invoice says the same sum as the row.
+  await invoice.getByRole('button', { name: 'Öppna' }).click();
+  await expect(page).toHaveURL(/\/invoices\//);
+  await expect(page.getByText(amount('73 190')).first()).toBeVisible({ timeout: 20_000 });
 });
 
-test('firman: inga kundbrickor, och budgetbrickan säger fakturerat av avtalat, ex moms', async ({ page }) => {
+test('firman: ingen rad för kunden, och budgetbrickan säger fakturerat av avtalat, ex moms', async ({ page }) => {
   await openDemoOverview(page, 'contractor');
   await expect(page.getByTestId('pulse-budget-builder')).toContainText('fakturerat av avtalat, ex moms', { timeout: 15000 });
-  await expect(page.getByTestId('tile-approvals')).toHaveCount(0);
+  await expect(page.getByTestId('waiting-ata')).toHaveCount(0);
 });

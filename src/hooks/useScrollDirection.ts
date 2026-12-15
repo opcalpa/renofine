@@ -24,6 +24,8 @@ export function useScrollDirection(options?: {
   useEffect(() => {
     const onScroll = (e: Event) => {
       const target = e.target;
+      // A list scrolled inside a dialog says nothing about the page under it.
+      if (target instanceof HTMLElement && target.closest("[role=dialog], [role=alertdialog]")) return;
       let y: number;
       let prev: number;
 

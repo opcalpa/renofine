@@ -142,6 +142,8 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
   const [cards, setCards] = useState<FieldInboxCard[]>([]);
   const [settled, setSettled] = useState<FieldInboxSettledItem[]>([]);
   const [loading, setLoading] = useState(false);
+  // The project whose inbox has been read; before that an empty list says nothing.
+  const [readFor, setReadFor] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!projectId || !enabled) {
@@ -489,6 +491,7 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
       console.error("Failed to load field inbox:", err);
     } finally {
       setLoading(false);
+      setReadFor(projectId);
     }
   }, [projectId, enabled]);
 
@@ -525,6 +528,6 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
     );
   }, []);
 
-  return { cards, settled, counts, loading, reload: load, removePart, markForwarded };
+  return { cards, settled, counts, loading, ready: !enabled || readFor === projectId, reload: load, removePart, markForwarded };
 }
 export type FieldInbox = ReturnType<typeof useFieldInbox>;

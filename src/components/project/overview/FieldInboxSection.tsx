@@ -5,8 +5,6 @@ import { toast } from "sonner";
 import {
   Check,
   CheckCircle2,
-  Clock,
-  HelpCircle,
   Languages,
   MessageSquare,
   Send,
@@ -20,7 +18,6 @@ import {
   useFieldInbox,
   type FieldInboxCard,
   type FieldInboxPart,
-  type FieldInboxSettledItem,
   type FieldInbox,
 } from "@/hooks/useFieldInbox";
 import { useCurrentProfileId } from "@/hooks/useCurrentProfileId";
@@ -44,7 +41,7 @@ import { WorkerConversationSheet } from "./WorkerConversationSheet";
  *      because a blocked tradesperson costs more than an unanswered
  *      notification.
  *   4. Translated by default, with a quiet way to the original.
- *   5. Settled work sinks into "Klart idag" instead of disappearing.
+ *   5. Settled work is listed under "Från bygget" (FieldSettledList) instead of disappearing.
  *
  * Renders nothing at all when nothing is waiting.
  */
@@ -54,21 +51,16 @@ interface FieldInboxSectionProps {
   /** Only the builder side sees the field. Off for the customer view. */
   enabled: boolean;
   currency?: string | null;
-  /** Project address — the eyebrow, so a builder with several sites knows where. */
-  addressLabel?: string | null;
   onNavigateToPurchases?: (materialId?: string) => void;
   /** The planner already holds the project's inbox, so an answer here also clears the mark on the plan. */
   inbox?: FieldInbox;
-  /** Only this task's reports (the planner's task panel). */
+  /** Only this task's reports (the planner's task panel and the job card), stacked to the panel's width. */
   taskId?: string;
-  variant?: "section" | "panel";
 }
-
-type Filter = "all" | "questions" | "purchases" | "hours";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-function useWaitLabel() {
+export function useWaitLabel() {
   const { t } = useTranslation();
   return useCallback(
     (createdAt: string) => {
@@ -115,16 +107,14 @@ export function FieldInboxSection({
   projectId,
   enabled,
   currency,
-  addressLabel,
   onNavigateToPurchases,
   inbox,
   taskId,
-  variant = "section",
 }: FieldInboxSectionProps) {
   const { t } = useTranslation();
   const profileId = useCurrentProfileId();
   const own = useFieldInbox(projectId, enabled && !inbox);
-  const { cards: allCards, settled, counts, reload, removePart, markForwarded } = inbox ?? own;
+  const { cards: allCards, reload, removePart, markForwarded } = inbox ?? own;
   const cards = useMemo(
     () => (taskId ? allCards.filter((c) => c.taskId === taskId) : allCards),
     [allCards, taskId]
@@ -132,7 +122,6 @@ export function FieldInboxSection({
   const { ensureTranslations, getTranslatedContent } = useCommentTranslation();
   const waitLabel = useWaitLabel();
 
-  const [filter, setFilter] = useState<Filter>("all");
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
   // One conversation per person: the name on a card opens everything said on his jobs (beslut 18 nov § 15).
@@ -145,19 +134,8 @@ export function FieldInboxSection({
     const withWords = cards
       .filter((c) => c.textId && c.text.trim())
       .map((c) => ({ id: c.textId as string, content: c.text }));
-    for (const s of settled) {
-      if (s.content.trim()) withWords.push({ id: s.id, content: s.content });
-    }
     if (withWords.length > 0) void ensureTranslations(withWords);
-  }, [cards, settled, ensureTranslations]);
-
-  const visible = useMemo(() => {
-    if (filter === "all") return cards;
-    const kind = filter === "questions" ? "question" : filter === "purchases" ? "purchase" : "hours";
-    return cards
-      .map((c) => ({ ...c, parts: c.parts.filter((p) => p.kind === kind) }))
-      .filter((c) => c.parts.length > 0);
-  }, [cards, filter]);
+  }, [cards, ensureTranslations]);
 
   /**
    * Time-to-answer is the one number that says whether the builder actually
@@ -349,30 +327,6 @@ export function FieldInboxSection({
     [markForwarded, t]
   );
 
-  if (!enabled || (cards.length === 0 && settled.length === 0)) return null;
-
-  const filters: { key: Filter; label: string; count: number; icon: JSX.Element | null }[] = [
-    { key: "all", label: t("fieldInbox.filterAll", "Allt"), count: counts.total, icon: null },
-    {
-      key: "questions",
-      label: t("fieldInbox.filterQuestions", "Frågor"),
-      count: counts.questions,
-      icon: <HelpCircle className="h-3.5 w-3.5 text-[var(--rf-warn)]" />,
-    },
-    {
-      key: "purchases",
-      label: t("fieldInbox.filterPurchases", "Inköp"),
-      count: counts.purchases,
-      icon: <ShoppingCart className="h-3.5 w-3.5 text-[var(--rf-green)]" />,
-    },
-    {
-      key: "hours",
-      label: t("fieldInbox.filterHours", "Timmar"),
-      count: counts.hours,
-      icon: <Timer className="h-3.5 w-3.5 text-[var(--rf-green)]" />,
-    },
-  ];
-
   const btnPrimary =
     "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] bg-[var(--rf-green)] px-4 text-sm font-medium text-[var(--rf-paper-2)] disabled:opacity-50 md:min-h-[44px]";
   const btnSecondary =
@@ -400,9 +354,9 @@ export function FieldInboxSection({
       return (
         <article
           key={card.id}
-          className={`flex flex-col overflow-hidden rounded-xl border border-[var(--rf-hairline)] bg-[var(--rf-surface)] ${variant === "panel" ? "" : "md:flex-row"}`}
+          className={`flex flex-col overflow-hidden rounded-xl border border-[var(--rf-hairline)] bg-[var(--rf-surface)] ${taskId ? "" : "md:flex-row"}`}
         >
-          <PhotoPanel card={card} className={variant === "panel" ? "h-[152px] w-full" : "h-[152px] w-full md:h-auto md:w-[168px] md:shrink-0"} />
+          <PhotoPanel card={card} className={taskId ? "h-[152px] w-full" : "h-[152px] w-full md:h-auto md:w-[168px] md:shrink-0"} />
 
           <div className="flex min-w-0 flex-grow flex-col gap-3 p-4 md:p-5">
             {/* Who, when, where — skipped when the report is only its parts */}
@@ -413,7 +367,7 @@ export function FieldInboxSection({
                   <div className="mb-1 text-xs text-[var(--rf-fg-subtle)]">{card.context}</div>
                 )}
                 {body.trim() ? (
-                  <div className={variant === "panel" ? "text-sm leading-snug text-[var(--rf-ink)]" : "rf-display text-lg leading-snug md:text-[22px]"}>{body}</div>
+                  <div className={taskId ? "text-sm leading-snug text-[var(--rf-ink)]" : "rf-display text-lg leading-snug md:text-[22px]"}>{body}</div>
                 ) : null}
                 {isTranslated && (
                   <div className="mt-1.5 flex items-center gap-1.5">
@@ -466,7 +420,7 @@ export function FieldInboxSection({
 
             {/* One action row per part — the report stays one thing said */}
             {card.parts.map((part, index) => {
-              const disabled = busy === part.id;
+              const disabled = busy === part.id || !profileId;
 
               if (part.kind === "review" && part.review) {
                 return (
@@ -747,112 +701,12 @@ export function FieldInboxSection({
       );
   };
 
-  // In the planner's panel the task is the heading already: only its cards, stacked to the panel's width.
-  if (variant === "panel") {
-    // Nothing waits on this task: no band at all (the card's gap would otherwise show an empty one).
-    if (visible.length === 0) return null;
-    return (
-      <div className="flex flex-col gap-3" data-testid="field-inbox-for-task">
-        {visible.map(renderCard)}
-      </div>
-    );
-  }
-
+  // Nothing waits: no band at all (the card's gap would otherwise show an empty one).
+  if (!enabled || cards.length === 0) return null;
   return (
-    <section className="rf-paper rounded-xl border border-[var(--rf-hairline)] bg-[var(--rf-paper)] p-4 md:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          {addressLabel && <div className="rf-eyebrow">{addressLabel}</div>}
-          <h2 className="rf-display mt-1 text-2xl leading-tight md:text-[32px]">
-            {t("fieldInbox.title", "Från fältet")}
-          </h2>
-        </div>
-        {counts.total > 0 && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--rf-warn-soft)] px-3 py-1.5 text-[13px] font-medium text-[var(--rf-warn-soft-fg)]">
-            <Clock className="h-3.5 w-3.5" />
-            <span className="rf-num">{counts.total}</span>{" "}
-            {t("fieldInbox.waitingOnYou", "väntar på dig")}
-          </span>
-        )}
-      </div>
-
-      <p className="mt-2.5 max-w-[52ch] text-sm leading-relaxed text-[var(--rf-fg-muted)]">
-        {counts.total > 0
-          ? t(
-              "fieldInbox.subtitle",
-              "Frågor, inköp och klara arbeten som väntar på ditt ord. Svara här, så går arbetet vidare."
-            )
-          : t("fieldInbox.subtitleClear", "Ingen på plats väntar på dig just nu.")}
-      </p>
-
-      {counts.total > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {filters
-            .filter((f) => f.key === "all" || f.count > 0)
-            .map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                onClick={() => setFilter(f.key)}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-                  filter === f.key
-                    ? "border-[var(--rf-green)] bg-[var(--rf-green)] text-[var(--rf-paper-2)]"
-                    : "border-[var(--rf-hairline)] bg-[var(--rf-surface)] text-[var(--rf-ink)]"
-                }`}
-              >
-                {filter !== f.key && f.icon}
-                {f.label}
-                <span className={`rf-num ${filter === f.key ? "opacity-75" : "text-[var(--rf-fg-muted)]"}`}>
-                  {f.count}
-                </span>
-              </button>
-            ))}
-        </div>
-      )}
-
-      <div className="mt-4 flex flex-col gap-3.5">
-        {visible.map(renderCard)}
-      </div>
-
-      {settled.length > 0 && (
-        <div className="mt-7 border-t border-[var(--rf-hairline)] pt-5">
-          <div className="rf-eyebrow mb-3">
-            {t("fieldInbox.settledDay", "Senaste dygnet · inget att göra")}
-          </div>
-          <div className="flex flex-col gap-2">
-            {settled.map((s: FieldInboxSettledItem) => (
-              <div
-                key={s.id}
-                className="flex items-center gap-3 rounded-[10px] bg-[var(--rf-surface-2)] px-3.5 py-2.5"
-              >
-                {s.intent === "klart" ? (
-                  <Check className="h-4 w-4 shrink-0 text-[var(--rf-green-soft-fg)]" />
-                ) : (
-                  <MessageSquare className="h-4 w-4 shrink-0 text-[var(--rf-fg-muted)]" />
-                )}
-                <span className="min-w-0 flex-grow truncate text-sm">
-                  {s.authorName ? `${s.authorName}: ` : ""}
-                  <span className="text-[var(--rf-fg-muted)]">{getTranslatedContent(s.id, s.content)}</span>
-                </span>
-                {s.context && (
-                  <span className="hidden shrink-0 text-xs text-[var(--rf-fg-subtle)] sm:inline">
-                    {s.context}
-                  </span>
-                )}
-                <span className="rf-num shrink-0 text-xs text-[var(--rf-fg-subtle)]">
-                  {new Date(s.createdAt).toDateString() !== new Date().toDateString() &&
-                    `${t("fieldInbox.yesterday", "i går")} `}
-                  {new Date(s.createdAt).toLocaleTimeString(undefined, {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+    <div className="flex flex-col gap-3" data-testid={taskId ? "field-inbox-for-task" : "field-inbox"}>
+      {cards.map(renderCard)}
       <WorkerConversationSheet projectId={projectId} workerName={talkTo} onOpenChange={(open) => !open && setTalkTo(null)} />
-    </section>
+    </div>
   );
 }

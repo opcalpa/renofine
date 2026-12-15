@@ -161,7 +161,7 @@ export function AtaApprovalSection({ taskId, projectId, ataStatus, isHomeowner }
  * builder's link opens (/ata/:token), so a signed-in customer gets the same page one click away. The public demo
  * writes nothing, so there it only says so.
  */
-function AtaAwaitingCustomer({ taskId, projectId }: { taskId: string; projectId: string }) {
+export function AtaAwaitingCustomer({ taskId, projectId }: { taskId: string; projectId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isPublicDemo = projectId === PUBLIC_DEMO_PROJECT_ID;

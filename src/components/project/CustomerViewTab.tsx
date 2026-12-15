@@ -1,21 +1,18 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PiggyBank, MessageSquare, ChevronDown, ChevronUp, Calendar } from "lucide-react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ChevronDown, ChevronUp, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KonvaTimeline } from "@/components/project/timeline/KonvaTimeline";
 import { TasksCalendarView } from "@/components/project/calendar";
-import { ProjectDocumentsCard } from "@/components/project/overview/ProjectDocumentsCard";
 import { ProjectChatSection } from "@/components/project/overview/ProjectChatSection";
 import { ClientTaskSheet } from "@/components/project/ClientTaskSheet";
 import { useOverviewData } from "@/components/project/overview/useOverviewData";
 import { useClientViewData } from "@/components/project/customer-view/useClientViewData";
 import { HeroSection } from "@/components/project/customer-view/HeroSection";
 import { ProgressRibbon } from "@/components/project/customer-view/ProgressRibbon";
-import { ThisWeekTasks } from "@/components/project/customer-view/ThisWeekTasks";
+import { LatestMessageCard, ProgressCard, ToPayTile } from "@/components/project/customer-view/CustomerCards";
 import { SitePhotosGrid } from "@/components/project/customer-view/SitePhotosGrid";
 import { WaitingForYou } from "@/components/project/customer-view/WaitingForYou";
-import { ClientBudgetSummary } from "@/components/project/customer-view/ClientBudgetSummary";
 import type { OverviewProject } from "@/components/project/overview/types";
 
 interface CustomerViewTabProps {
@@ -33,7 +30,10 @@ interface CustomerViewTabProps {
   /** Rendered in Delning for the owner: show what the customer gets, not what the owner may read. */
   preview?: boolean;
   /** Given where the customer can act: shows what waits for their answer or payment, and opens the task of an ÄTA. */
-  onOpenTask?: (taskId: string) => void;
+  /** The ways on to the customer's other pages; absent in the preview and where the page is closed to them. */
+  onOpenTasks?: () => void;
+  onOpenMessages?: () => void;
+  onOpenEconomy?: () => void;
 }
 
 type ScheduleView = "timeline" | "calendar";
@@ -51,7 +51,9 @@ export default function CustomerViewTab({
   contractValue,
   coverImageUrl,
   preview = false,
-  onOpenTask,
+  onOpenTasks,
+  onOpenMessages,
+  onOpenEconomy,
 }: CustomerViewTabProps) {
   const { t } = useTranslation();
 
@@ -79,7 +81,7 @@ export default function CustomerViewTab({
     currency,
     address,
   };
-  const { taskStats, budgetStats, timelineStats } = useOverviewData(overviewProject, false, true);
+  const { taskStats, budgetStats, loading: statsLoading } = useOverviewData(overviewProject, false, true);
   const { milestones, activeTasks, recentPhotos } = useClientViewData(projectId);
 
   const handleViewChange = (view: ScheduleView) => {
@@ -94,46 +96,41 @@ export default function CustomerViewTab({
   };
 
   return (
-    <div className="space-y-10 md:space-y-12">
-      {/* 1. Hero */}
+    <div className="space-y-4 md:space-y-6">
       <HeroSection
         projectName={projectName}
         address={address}
         description={description}
-        taskStats={taskStats}
-        timelineStats={timelineStats}
       />
 
       {/* What waits for the customer comes before everything that only informs */}
-      {onOpenTask && (
-        <WaitingForYou projectId={projectId} currency={currency || "SEK"} onOpenTask={onOpenTask} />
-      )}
+      <WaitingForYou projectId={projectId} currency={currency || "SEK"} />
 
-      {/* 2. Progress ribbon */}
-      <ProgressRibbon
-        percentage={taskStats.percentage}
-        milestones={milestones}
-        startDate={projectStartDate}
-        finishDate={projectFinishDate}
-      />
-
-      {/* 3. This week + Site photos (2-col) */}
-      {(activeTasks.length > 0 || recentPhotos.length > 0) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <ThisWeekTasks tasks={activeTasks} onTaskClick={handleTaskClick} />
-          <SitePhotosGrid photos={recentPhotos} />
-        </div>
-      )}
-
-      {/* 4. Budget summary */}
-      <ClientBudgetSummary budgetStats={budgetStats} currency={currency} />
-
-      {/* 5. Messages */}
-      <div id="project-chat">
-        <ProjectChatSection projectId={projectId} userType={userType} previewAsClient={preview} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ProgressCard
+          taskStats={taskStats}
+          loading={statsLoading}
+          finishDate={projectFinishDate}
+          activeTasks={activeTasks}
+          onTaskClick={handleTaskClick}
+          onAllTasks={onOpenTasks}
+        />
+        <LatestMessageCard projectId={projectId} preview={preview} onOpen={onOpenMessages} />
       </div>
 
-      {/* 6. Detailed timeline (collapsible) */}
+      <ToPayTile budgetStats={budgetStats} currency={currency} onOpen={onOpenEconomy} />
+
+      {recentPhotos.length > 0 && <SitePhotosGrid photos={recentPhotos} />}
+
+      {/* The owner's preview: the messages the customer reads on their own page, as they read them. */}
+      {preview && (
+        <section className="space-y-3">
+          <h2 className="font-display text-xl font-normal tracking-tight">{t("overview.messagesHeading", "Meddelanden")}</h2>
+          <ProjectChatSection projectId={projectId} userType={userType} previewAsClient />
+        </section>
+      )}
+
+      {/* Detailed timeline (collapsible) */}
       <div className="border rounded-lg">
         <div
           role="button"
@@ -179,6 +176,16 @@ export default function CustomerViewTab({
         </div>
         {scheduleOpen && (
           <div className="border-t">
+            {milestones.length > 0 && (
+              <div className="p-4">
+                <ProgressRibbon
+                  percentage={taskStats.percentage}
+                  milestones={milestones}
+                  startDate={projectStartDate}
+                  finishDate={projectFinishDate}
+                />
+              </div>
+            )}
             {scheduleView === "timeline" ? (
               <KonvaTimeline
                 projectId={projectId}
@@ -205,28 +212,6 @@ export default function CustomerViewTab({
           </div>
         )}
       </div>
-
-      {/* 7. Documents (collapsible) */}
-      <Collapsible className="border rounded-lg">
-        <CollapsibleTrigger className="flex items-center gap-3 w-full p-4 hover:bg-muted/50 transition-colors">
-          <PiggyBank className="h-5 w-5 text-primary shrink-0" />
-          <div className="flex-1 text-left">
-            <h3 className="text-sm font-semibold">{t("customerView.budget")}</h3>
-            <p className="text-xs text-muted-foreground">{t("customerView.budgetDescription")}</p>
-          </div>
-          <ChevronDown className="h-4 w-4 text-muted-foreground" />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="border-t">
-          <div className="p-4">
-            <ProjectDocumentsCard
-              projectId={projectId}
-              currency={currency}
-              embedded
-              excludeDrafts
-            />
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
 
       {/* Task detail sheet */}
       <ClientTaskSheet

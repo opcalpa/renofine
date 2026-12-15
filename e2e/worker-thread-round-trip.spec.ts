@@ -6,7 +6,7 @@
  * Runs on the nattprov project with Piotr's link and Marek (E2E_FIRM_*). Everything it changes it puts back:
  * the VVS task returns to planned, the purchase suggestion is never ordered.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { login } from './helpers/auth';
 
 const FIRM = { email: process.env.E2E_FIRM_EMAIL ?? '', password: process.env.E2E_FIRM_PASSWORD ?? '' };
@@ -51,23 +51,31 @@ async function report(token: string, fields: Record<string, string>) {
   return res.json();
 }
 
+/** The report's card in "Väntar på dig": behind "Visa N till" and "Visa" when others wait longer. */
+async function openWaiting(page: Page, text: string): Promise<Locator> {
+  const waiting = page.getByTestId('waiting-on-you');
+  await expect(waiting).toBeVisible({ timeout: 40_000 });
+  const more = waiting.getByRole('button', { name: /^Visa \d+ till$/ });
+  if (await more.count()) await more.click();
+  const row = waiting.getByTestId('waiting-field').filter({ hasText: text });
+  const open = waiting.getByTestId('waiting-field-open').filter({ hasText: text });
+  await expect(row.or(open).first()).toBeVisible({ timeout: 25_000 });
+  if (await row.count()) await row.first().getByRole('button', { name: 'Visa' }).click();
+  await expect(open).toBeVisible();
+  return open;
+}
+
 test("the builder's answer reaches the worker under the question", async ({ page, browser }) => {
   const { token } = await firmSession(page);
   const stamp = `e2e-${Date.now()}`;
   await report(token, { text: `Czy listwa ${stamp} ma być biała?` });
 
   await page.goto(`/projects/${PROJECT_ID}`);
-  const inbox = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Från fältet' }) });
-  const card = inbox
-    .locator('div')
-    .filter({ hasText: stamp })
-    .filter({ has: page.getByRole('button', { name: 'Svara' }) })
-    .last();
-  await expect(card).toBeVisible({ timeout: 25000 });
+  const card = await openWaiting(page, stamp);
   await card.getByRole('button', { name: 'Svara' }).click();
-  await inbox.getByPlaceholder('Skriv ditt svar…').fill(`Vit, ${stamp}.`);
-  await inbox.getByRole('button', { name: 'Skicka' }).click();
-  await expect(inbox.getByText(stamp)).toHaveCount(0, { timeout: 10000 });
+  await card.getByPlaceholder('Skriv ditt svar…').fill(`Vit, ${stamp}.`);
+  await card.getByRole('button', { name: 'Skicka' }).click();
+  await expect(page.getByTestId('waiting-on-you').getByText(stamp)).toHaveCount(0, { timeout: 10000 });
 
   const worker = await browser.newPage();
   await worker.goto(`/w/${token}`);
@@ -101,7 +109,8 @@ test('"gotowe" with no task asks which; the builder approves or sends it back fr
     expect(after.status).toBe('awaiting_review');
 
     await page.goto(`/projects/${PROJECT_ID}`);
-    const row = page.getByTestId('field-inbox-review').filter({ hasText: 'VVS - Badrum' });
+    const card = await openWaiting(page, 'VVS - Badrum');
+    const row = card.getByTestId('field-inbox-review').filter({ hasText: 'VVS - Badrum' });
     await expect(row).toBeVisible({ timeout: 25000 });
     await row.getByRole('button', { name: 'Inte än' }).click();
     await expect(row).toHaveCount(0, { timeout: 10000 });
@@ -118,9 +127,7 @@ test('material from the field: "Jag köper" approves it and tells the worker in 
   await report(token, { text: `Målartejp ${stamp}`, purchaseItems: JSON.stringify([{ name: `Målartejp ${stamp}`, quantity: 3 }]) });
 
   await page.goto(`/projects/${PROJECT_ID}`);
-  const inbox = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Från fältet' }) });
-  const card = inbox.locator('div').filter({ hasText: stamp }).filter({ has: page.getByTestId('field-purchase-i-buy') }).last();
-  await expect(card).toBeVisible({ timeout: 25000 });
+  const card = await openWaiting(page, stamp);
   await card.getByTestId('field-purchase-i-buy').click();
   await expect
     .poll(async () => ((await rest(`materials?select=status&name=ilike.*${stamp}*`)) as { status: string }[])[0]?.status, { timeout: 15000 })

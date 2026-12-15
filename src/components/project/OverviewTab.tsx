@@ -5,23 +5,21 @@ import { toast } from "sonner";
 import { useProjectReminders } from "@/hooks/useProjectReminders";
 import { useRenaidaStore } from "@/stores/renaidaStore";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Settings2, ShoppingCart, FileText, Mail, ChevronDown, ChevronRight, ExternalLink, UserPlus, Bell, Info, X, Play } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { Card, CardContent } from "@/components/ui/card";
+import { FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useOverviewData } from "./overview/useOverviewData";
 import { PulseTiles } from "./overview/PulseTiles";
-import { UnpaidInvoicesPanel, UnpaidInvoicesTile, useUnpaidInvoices } from "./overview/UnpaidInvoices";
-import { ApprovalsPanel, ApprovalsTile, useAwaitingApproval, useCustomerInvoicesToPay } from "./overview/WaitingForCustomer";
+import { useUnpaidInvoices } from "./overview/UnpaidInvoices";
+import { useAwaitingApproval, useCustomerInvoicesToPay, type ApprovalItem } from "./overview/WaitingForCustomer";
+import { WaitingOnYou } from "./overview/WaitingOnYou";
+import { waitingEntries } from "./overview/waitingEntries";
+import { ImagesTile, MessagesTile, NudgeRow } from "./overview/OverviewTiles";
+import { FieldSettledList } from "./overview/FieldSettledList";
+import { useHomeBand } from "./overview/useHomeBand";
+import { useFieldInbox } from "@/hooks/useFieldInbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { usePendingQuoteRequests } from "./overview/pendingQuoteRequests";
-import { ProjectDocumentsCard } from "./overview/ProjectDocumentsCard";
 // OverviewFeedSection removed — unified into ProjectChatSection
 import { ProjectSettingsDialog } from "./overview/ProjectSettingsDialog";
 import { QuickReceiptCaptureModal } from "./QuickReceiptCaptureModal";
@@ -29,30 +27,22 @@ import { RegisterPaymentDialog } from "./RegisterPaymentDialog";
 import { CreateQuoteDialog } from "./CreateQuoteDialog";
 import { SendCustomerFormDialog } from "./SendCustomerFormDialog";
 import { InvoiceMethodDialog } from "@/components/invoices/InvoiceMethodDialog";
-import { useProjectLock } from "@/hooks/useProjectLock";
-import { CommentsSection } from "@/components/comments/CommentsSection";
-import { ProjectChatSection } from "./overview/ProjectChatSection";
-import { FieldInboxSection } from "./overview/FieldInboxSection";
 import { SiteReportComposer, SiteReportTile } from "./overview/SiteReport";
 import { QuickSendPhoto, QuickSendPhotoTile } from "./overview/QuickSendPhoto";
-import { PlanningTaskList } from "./overview/PlanningTaskList";
-import { PlanningRoomList } from "./overview/PlanningRoomList";
-import { HomeownerPlanningView } from "./overview/HomeownerPlanningView";
 import { GuestPlanningSection } from "./overview/GuestPlanningSection";
 import { ProjectHeader } from "./overview/ProjectHeader";
 import { HouseholdRotDialog } from "./overview/HouseholdRotDialog";
 import { GUEST_JUST_SAVED_KEY } from "@/services/guestAccount";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
+import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CompletedProjectSummary } from "./overview/CompletedProjectSummary";
-import { ReminderSection } from "./overview/ReminderSection";
 import { InspirationSection } from "./overview/InspirationSection";
 import { normalizeStatus, isQuotePhase } from "@/lib/projectStatus";
 import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
 import { supabase } from "@/integrations/supabase/client";
 import { updateGuestProject } from "@/services/guestStorageService";
 import { useContextualTips } from "@/hooks/useContextualTips";
-import { TipList } from "@/components/ui/TipCard";
 import type { TipContext } from "@/lib/contextualTips";
 import { InviteCustomerPlanningDialog } from "./overview/InviteCustomerPlanningDialog";
 import { ProjectCustomerCard } from "./ProjectCustomerCard";
@@ -61,38 +51,7 @@ import { layoutOverviewModules, overviewRole } from "./overview/overviewModules"
 import type { OverviewProject, OverviewNavigation } from "./overview/types";
 import type { FeedComment } from "./feed/types";
 
-function CollapsibleSection({
-  title,
-  icon,
-  defaultOpen = false,
-  children,
-}: {
-  title: string;
-  icon?: React.ReactNode;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-
-  return (
-    <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsibleTrigger asChild>
-        <button className="flex items-center gap-2 w-full text-left py-2 group">
-          <ChevronRight
-            className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
-          />
-          {icon}
-          <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-            {title}
-          </span>
-        </button>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="space-y-4 sm:space-y-6 pt-2">
-        {children}
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
+const NONE: ApprovalItem[] = [];
 
 interface OverviewTabProps {
   project: OverviewProject;
@@ -110,6 +69,7 @@ interface OverviewTabProps {
   onNavigateToPurchases?: (materialId?: string) => void;
   onNavigateToTasks?: (taskId?: string) => void;
   onNavigateToFeed?: () => void;
+  onNavigateToMessages?: () => void;
   onNavigateToBudget?: () => void;
   onNavigateToFiles?: () => void;
   onNavigateToRoom?: (roomId: string) => void;
@@ -131,6 +91,7 @@ const OverviewTab = ({
   onNavigateToPurchases,
   onNavigateToTasks,
   onNavigateToFeed,
+  onNavigateToMessages,
   onNavigateToBudget,
   onNavigateToFiles,
   onNavigateToRoom,
@@ -138,10 +99,8 @@ const OverviewTab = ({
 }: OverviewTabProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { lockStatus } = useProjectLock(isGuest ? undefined : project.id);
   const { showTaxDeduction } = useTaxDeductionVisible(project.country);
   const isHomeowner = userType === "homeowner";
-  const [roomsVersion, setRoomsVersion] = useState(0);
   const isInvitedClient = isHomeowner && !isProjectOwner;
   const projectStatus = normalizeStatus(project.status);
   const isPlanning = projectStatus === "planning" || isQuotePhase(projectStatus);
@@ -165,7 +124,6 @@ const OverviewTab = ({
   const [rotPersonnummer, setRotPersonnummer] = useState<string | null>(null);
   const [hasClient, setHasClient] = useState(false);
   const [householdDialogOpen, setHouseholdDialogOpen] = useState(false);
-  const [planningActions, setPlanningActions] = useState<React.ReactNode>(null);
 
   // Check if household ROT dialog should show (once for homeowners)
   useEffect(() => {
@@ -265,13 +223,30 @@ const OverviewTab = ({
   const [openTile, setOpenTile] = useState<string | null>(null);
   const toggleTile = (id: string) => setOpenTile((cur) => (cur === id ? null : id));
   const isMobile = useIsMobile();
-  const { data: supplierInvoices = [] } = useUnpaidInvoices(project.id, !isGuest && purchasesTabEnabled);
+  const { data: supplierInvoices = [], isLoading: supplierInvoicesLoading } = useUnpaidInvoices(project.id, !isGuest && purchasesTabEnabled);
   // The homeowner's "väntar på dig" (beslut 27 okt § 5): the builder's invoices to pay come first, then any
   // supplier invoice they read in themselves; changes and quotes to answer are their own tile.
-  const { data: customerInvoices = [] } = useCustomerInvoicesToPay(project.id, !isGuest && isHomeowner);
-  const { data: approvals = [] } = useAwaitingApproval(project.id, !isGuest && isHomeowner);
+  const { data: customerInvoices = [], isLoading: customerInvoicesLoading } = useCustomerInvoicesToPay(project.id, !isGuest && isHomeowner);
+  const { data: awaiting = [], isLoading: approvalsLoading } = useAwaitingApproval(project.id, !isGuest && isHomeowner);
+  // The firm's preview of the customer's page reads the same list: the firm never answers its own quote.
+  const approvals = isHomeowner ? awaiting : NONE;
   const { data: pendingQuotes = [] } = usePendingQuoteRequests(project.id, !isGuest && isHomeowner && isProjectOwner);
+  const canEdit = isProjectOwner || overviewAccess === "edit";
+  const fieldReason = isInvitedClient
+    ? "The field talks to the builder; the customer gets what the builder forwards."
+    : !canEdit
+      ? "Only members who may change the project answer the field."
+      : null;
+  const answersField = !isGuest && fieldReason === null;
+  const field = useFieldInbox(project.id, answersField);
+  const pendingOrders = purchasesTabEnabled && canEdit ? orderStats.pendingCount : 0;
+  const { data: homeBand } = useHomeBand(project.id, !isGuest && !!onOpenDrawing);
+  const hasDrawing = (homeBand?.plan?.rooms.length ?? 0) + (homeBand?.plan?.walls.length ?? 0) > 0;
   const unpaidInvoices = isHomeowner ? [...customerInvoices, ...supplierInvoices] : supplierInvoices;
+  // Nothing moves once it is on the page: the card and the drawing beside it wait for each other.
+  const waitingIsRead = field.ready && !approvalsLoading && !customerInvoicesLoading && !supplierInvoicesLoading && !overviewLoading;
+  const somethingWaits =
+    waitingEntries({ cards: field.cards, approvals, invoices: unpaidInvoices, pendingOrders }).length > 0;
   const openUnpaidInvoice = (id: string) => {
     if (customerInvoices.some((inv) => inv.id === id)) navigate(`/invoices/${id}`);
     else onNavigateToPurchases?.(id);
@@ -290,7 +265,7 @@ const OverviewTab = ({
     hasTeam: hasClient,
     hasPendingQuoteRequest: pendingQuotes.length > 0,
   };
-  const { tips, dismiss, isDismissed } = useContextualTips(tipContext);
+  const { tips, dismiss } = useContextualTips(tipContext);
 
   // ----- Project reminders (grundfunktioner) -----
   // A guest project lives in this browser only: no reminders to look up.
@@ -310,7 +285,7 @@ const OverviewTab = ({
     showTaxDeduction,
   }), [isGuest, overviewLoaded, project, taskStats, budgetStats, hasClient, isPlanning, isHomeowner, rotPersonnummer, showTaxDeduction]);
 
-  const { reminders, dismissReminder, dismissAll: dismissAllReminders } = useProjectReminders(reminderCtx);
+  const { reminders, dismissReminder } = useProjectReminders(reminderCtx);
 
   // Sync reminders to Renaida store. Project identity is owned by ProjectDetail
   // (survives tab switches — Radix unmounts this tab's content); we only own reminders.
@@ -380,48 +355,11 @@ const OverviewTab = ({
 
   const isRfqProject = !!project.source_rfq_project_id;
 
-  // ----- Scope / Planning section (always available for authenticated users) -----
-  const planningSection = (isHomeowner && isProjectOwner) || isPlanningContributor ? (
-    <HomeownerPlanningView
-      projectId={project.id}
-      projectName={project.name}
-      projectAddress={project.address}
-      currency={project.currency}
-      onActivate={isPlanningContributor ? undefined : handleProjectUpdate}
-      contributorMode={isPlanningContributor}
-      reminders={reminders}
-      onDismissReminder={dismissReminder}
-      onDismissAllReminders={dismissAllReminders}
-      onHeaderActions={setPlanningActions}
-    />
-  ) : (
-    <>
-      <PlanningTaskList
-        projectId={project.id}
-        currency={project.currency}
-        isHomeowner={isHomeowner}
-        onNavigateToTasks={(taskId) => onNavigateToTasks?.(taskId)}
-        onCreateQuote={() => setQuoteDialogOpen(true)}
-        onActivateProject={handleProjectUpdate}
-        locked={lockStatus.isLocked}
-        roomsVersion={roomsVersion}
-      />
-      <PlanningRoomList
-        projectId={project.id}
-        locked={lockStatus.isLocked}
-        onRoomChange={() => setRoomsVersion((v) => v + 1)}
-      />
-    </>
-  );
-
   // ----- Modules — what exists, of which kind, in which order (Modulregler) -----
-  const canEdit = isProjectOwner || overviewAccess === "edit";
   const role = overviewRole({ isHomeowner, isProjectOwner, canEdit });
-  const fieldReason = isInvitedClient
-    ? "The field talks to the builder; the customer gets what the builder forwards."
-    : !canEdit
-      ? "Only members who may change the project answer the field."
-      : null;
+  const homeLast = isMobile && role === "firmaagare";
+  // The firm's drawing stands beside what waits; with nothing waiting, or no drawing yet, the home has the row to itself.
+  const homeBeside = somethingWaits && !isMobile && role === "firmaagare" && hasDrawing;
 
   const layout = layoutOverviewModules(
     [
@@ -467,49 +405,33 @@ const OverviewTab = ({
         ),
       },
       {
-        // ONE next thing, the first of the reminders that otherwise only lived behind "Påminnelser"
-        // (ux-rond 13 nov: "sidan pekar inte ut något"). Gone when there is none; × dismisses it like in the list.
-        id: "next-step",
+        // Everything that needs this person's answer, in one card: the site, the customer's yes, the money.
+        id: "waiting",
         kind: "waiting",
         placement: "lead",
-        rank: { default: 30 },
-        absentReason: isProjectOwner ? null : "Only the project's owner is pointed to what to do next.",
-        render: () => {
-          const next = reminders[0];
-          if (!next) return null;
-          return (
-            <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3" data-testid="overview-next-step">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{t(next.titleKey)}</p>
-                <p className="text-xs text-muted-foreground">{t(next.bodyKey)}</p>
-              </div>
-              {next.actionKey && next.actionTarget && (
-                <Button
-                  size="sm"
-                  onClick={() => window.dispatchEvent(new CustomEvent("renaida-navigate", { detail: next.actionTarget }))}
-                >
-                  {t(next.actionKey)}
-                </Button>
-              )}
-              <button
-                type="button"
-                onClick={() => dismissReminder(next.id)}
-                className="shrink-0 text-muted-foreground hover:text-foreground"
-                aria-label={t("common.dismiss", "Stäng")}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          );
-        },
+        rank: { default: 20 },
+        absentReason: somethingWaits ? null : "Nothing waits for this person's answer.",
+        render: () => (
+          <WaitingOnYou
+            projectId={project.id}
+            currency={project.currency || "SEK"}
+            field={answersField ? field : undefined}
+            approvals={approvals}
+            invoices={unpaidInvoices}
+            pendingOrders={pendingOrders}
+            onOpenQuote={(id) => navigate(`/quotes/${id}`)}
+            onOpenInvoice={openUnpaidInvoice}
+            onOpenOrders={() => onNavigateToPurchases?.()}
+          />
+        ),
       },
       {
-        // The home first (BACKLOG photos-kept-as-before-2026-12-15): the drawing and the rooms' Före photos.
-        // Läget, so it sits under whatever waits; without a drawing it is where the home begins.
+        // The home (BACKLOG photos-kept-as-before-2026-12-15): the drawing and the rooms' Före photos. On the
+        // firm's phone it comes after the tiles: on site the numbers and the answers are what you reach for.
         id: "home",
         kind: "status",
-        placement: "lead",
-        rank: { default: 40 },
+        placement: homeLast ? "column" : "lead",
+        rank: { default: homeLast ? 10 : 40 },
         absentReason: onOpenDrawing ? null : "The drawing is off for this viewer.",
         render: () => (
           <HomeBand
@@ -517,23 +439,9 @@ const OverviewTab = ({
             isMobile={isMobile}
             canAdd={isProjectOwner || overviewAccess === "edit"}
             onOpenDrawing={(how) => onOpenDrawing?.(how)}
-          />
-        ),
-      },
-      {
-        // What has stopped somebody on site. Renders nothing when nothing waits.
-        id: "field-inbox",
-        kind: "waiting",
-        placement: "lead",
-        rank: { default: 20 },
-        absentReason: fieldReason,
-        render: () => (
-          <FieldInboxSection
-            projectId={project.id}
-            enabled
-            currency={project.currency}
-            addressLabel={project.address ?? null}
-            onNavigateToPurchases={onNavigateToPurchases}
+            compact={homeBeside}
+            currency={project.currency || "SEK"}
+            quiet={somethingWaits}
           />
         ),
       },
@@ -551,7 +459,12 @@ const OverviewTab = ({
             ? "A homeowner reports from site once the work has started."
             : null),
         render: () => <SiteReportTile open={openTile === "site-report"} onToggle={() => toggleTile("site-report")} />,
-        renderPanel: () => <SiteReportComposer projectId={project.id} />,
+        renderPanel: () => (
+          <div className="space-y-5">
+            <SiteReportComposer projectId={project.id} />
+            <FieldSettledList items={field.settled} />
+          </div>
+        ),
       },
       {
         // Kilen c: a photo with an instruction to a worker, from the phone on site.
@@ -563,6 +476,42 @@ const OverviewTab = ({
           isProjectOwner || isGuest ? null : "Only the project's owner sends work to a worker's link.",
         render: () => <QuickSendPhotoTile open={openTile === "quick-send"} onToggle={() => toggleTile("quick-send")} />,
         renderPanel: () => <QuickSendPhoto projectId={project.id} onSent={refetch} isGuest={!!isGuest} />,
+      },
+      {
+        id: "pulse",
+        kind: "status",
+        placement: "tiles",
+        rank: { default: 10 },
+        absentReason: null,
+        render: () => (
+          <PulseTiles
+            taskStats={taskStats}
+            budgetStats={budgetStats}
+            timelineStats={timelineStats}
+            navigation={navigation}
+            currency={project.currency}
+            isBuilder={!isHomeowner}
+            loading={overviewLoading}
+          />
+        ),
+      },
+      {
+        id: "messages",
+        kind: "status",
+        placement: "tiles",
+        rank: { default: 20 },
+        absentReason: null,
+        render: () => <MessagesTile projectId={project.id} onOpen={() => onNavigateToMessages?.()} />,
+      },
+      {
+        id: "images",
+        kind: "status",
+        placement: "tiles",
+        rank: { default: 30 },
+        // The home band shows the photos and has "Alla bilder": one way to the same thing.
+        absentReason: onOpenDrawing && hasDrawing && !homeBeside ? "The home band shows the photos." : null,
+        render: () => <ImagesTile projectId={project.id} open={openTile === "images"} onToggle={() => toggleTile("images")} />,
+        renderPanel: () => <InspirationSection projectId={project.id} currency={project.currency || "SEK"} />,
       },
       {
         id: "quick-actions",
@@ -585,95 +534,6 @@ const OverviewTab = ({
         ),
       },
       {
-        id: "pulse",
-        kind: "status",
-        placement: "tiles",
-        rank: { default: 10 },
-        absentReason: null,
-        render: () => (
-          <PulseTiles
-            taskStats={taskStats}
-            budgetStats={budgetStats}
-            orderStats={orderStats}
-            timelineStats={timelineStats}
-            navigation={navigation}
-            currency={project.currency}
-            isBuilder={!isHomeowner}
-            loading={overviewLoading}
-            showOrders={purchasesTabEnabled}
-          />
-        ),
-      },
-      {
-        // What the homeowner is asked to say yes to: ÄTA and quotes. Vanishes when nothing waits.
-        id: "approvals",
-        kind: "waiting",
-        placement: "tiles",
-        rank: { default: 10 },
-        absentReason: isHomeowner ? null : "Only the customer approves changes and quotes.",
-        render: () => (
-          <ApprovalsTile
-            items={approvals}
-            currency={project.currency}
-            open={openTile === "approvals"}
-            onToggle={() => toggleTile("approvals")}
-          />
-        ),
-        renderPanel: () =>
-          approvals.length > 0 ? (
-            <ApprovalsPanel
-              items={approvals}
-              currency={project.currency}
-              onOpen={(item) =>
-                item.kind === "ata" ? onNavigateToTasks?.(item.id) : navigate(`/quotes/${item.id}`)
-              }
-            />
-          ) : null,
-      },
-      {
-        // Unpaid invoices are a decision, not orientation. The tile vanishes when none are due.
-        // The firm sees its supplier invoices; the homeowner the builder's invoices (inkl. moms, efter ROT).
-        id: "upcoming-payments",
-        kind: "waiting",
-        placement: "tiles",
-        rank: { default: 30, hemagare: 20, kund: 20 },
-        absentReason:
-          purchasesTabEnabled || isHomeowner ? null : "The purchases tab is off for this role.",
-        render: () => (
-          <UnpaidInvoicesTile
-            invoices={unpaidInvoices}
-            currency={project.currency}
-            open={openTile === "upcoming-payments"}
-            onToggle={() => toggleTile("upcoming-payments")}
-            amountNote={isHomeowner ? t("common.inclVat", "inkl. moms") : undefined}
-          />
-        ),
-        renderPanel: () =>
-          unpaidInvoices.length > 0 ? (
-            <UnpaidInvoicesPanel
-              projectId={project.id}
-              invoices={unpaidInvoices}
-              currency={project.currency}
-              amountNote={
-                !isHomeowner
-                  ? undefined
-                  : supplierInvoices.length > 0
-                    ? t("common.inclVat", "inkl. moms")
-                    : t("upcomingPayments.inclVatAfterRot", "inkl. moms, efter ROT")
-              }
-              onOpenInvoice={openUnpaidInvoice}
-              onViewAll={
-                isHomeowner
-                  ? onNavigateToBudget && (() => onNavigateToBudget())
-                  : onNavigateToPurchases && (() => onNavigateToPurchases())
-              }
-              viewAllLabel={
-                isHomeowner ? t("upcomingPayments.viewAllInBudget", "Alla fakturor i Budget") : undefined
-              }
-            />
-          ) : null,
-      },
-      {
         id: "customer",
         kind: "status",
         rank: { default: 20 },
@@ -681,39 +541,31 @@ const OverviewTab = ({
         render: () => <ProjectCustomerCard projectId={project.id} />,
       },
       {
-        id: "messages",
-        kind: "input",
-        placement: "trail",
-        rank: { default: 10 },
-        absentReason: null,
-        render: () => (
-          <>
-            <h2 className="font-display text-xl font-normal tracking-tight mb-3">
-              {t("overview.messagesHeading", "Meddelanden")}
-            </h2>
-            <ProjectChatSection
-              projectId={project.id}
-              userType={userType}
-              onNavigateToEntity={onNavigateToEntity}
-              onNavigateToFiles={onNavigateToFiles}
-            />
-          </>
-        ),
-      },
-      {
-        id: "images",
+        // ONE thing that would help, the first of the reminders and tips: the only place they are shown.
+        id: "next-step",
         kind: "status",
-        placement: "trail",
-        rank: { default: 20 },
-        absentReason: null,
-        render: () => (
-          <>
-            <h2 className="font-display text-xl font-normal tracking-tight mb-3">
-              {t("overview.imagesHeading", "Bilder")}
-            </h2>
-            <InspirationSection projectId={project.id} currency={project.currency || "SEK"} />
-          </>
-        ),
+        placement: "foot",
+        rank: { default: 10 },
+        absentReason: !isProjectOwner
+          ? "Only the project's owner is pointed to what to do next."
+          : reminders.length + tips.length === 0
+            ? "Nothing is missing."
+            : null,
+        render: () => {
+          const reminder = reminders[0];
+          if (reminder) {
+            return (
+              <NudgeRow
+                text={t(reminder.bodyKey)}
+                action={reminder.actionKey ? t(reminder.actionKey) : undefined}
+                onAction={reminder.actionTarget ? () => handleTipAction(reminder.actionTarget!) : undefined}
+                onDismiss={() => dismissReminder(reminder.id)}
+              />
+            );
+          }
+          const tip = tips[0];
+          return <NudgeRow text={t(tip.bodyKey)} onDismiss={() => dismiss(tip.id)} />;
+        },
       },
     ],
     role
@@ -722,73 +574,24 @@ const OverviewTab = ({
   // ----- All phases: unified dashboard view -----
   return (
     <div className="space-y-6">
-      <ProjectHeader project={project} onOpenSettings={(isProjectOwner || overviewAccess === 'edit') ? () => setSettingsOpen(true) : undefined} onStatusChange={isProjectOwner ? handleStatusChange : undefined} actions={isPlanning ? planningActions : undefined} />
+      <ProjectHeader project={project} onOpenSettings={(isProjectOwner || overviewAccess === 'edit') ? () => setSettingsOpen(true) : undefined} onStatusChange={isProjectOwner ? handleStatusChange : undefined} />
 
-      {/* Reminders/tips + settings — page chrome, not a module */}
-      <div className="flex items-center gap-2 flex-wrap">
-              {/* Reminders + tips popover — compact button */}
-              {(reminders.length > 0 || tips.length > 0) && (
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-1.5">
-                      <Bell className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">{t("reminders.sectionTitle", "Reminders")}</span>
-                      <span className="h-4 min-w-4 px-1 rounded-full bg-blue-500 text-white text-[10px] font-medium flex items-center justify-center">
-                        {reminders.length + tips.length}
-                      </span>
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align="end" className="w-80 p-3 max-h-[400px] overflow-y-auto">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm font-medium">{t("reminders.sectionTitle", "Reminders")}</p>
-                      {reminders.length > 0 && (
-                        <Button variant="ghost" size="sm" className="h-6 text-xs text-muted-foreground" onClick={dismissAllReminders}>
-                          {t("reminders.dismissAll", "Clear all")}
-                        </Button>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      {reminders.map((r) => (
-                        <div key={r.id} className="flex items-start gap-2 text-sm p-2 rounded-md bg-muted/50">
-                          <Info className="h-3.5 w-3.5 text-blue-500 shrink-0 mt-0.5" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-xs">{t(r.titleKey)}</p>
-                            <p className="text-xs text-muted-foreground">{t(r.bodyKey)}</p>
-                          </div>
-                          <button onClick={() => dismissReminder(r.id)} className="text-muted-foreground hover:text-foreground shrink-0">
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                      {tips.map((tip) => (
-                        <div key={tip.id} className="flex items-start gap-2 text-sm p-2 rounded-md bg-blue-50/50 dark:bg-blue-950/20">
-                          <Info className="h-3.5 w-3.5 text-blue-500 shrink-0 mt-0.5" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-xs">{t(tip.titleKey)}</p>
-                            <p className="text-xs text-muted-foreground">{t(tip.bodyKey)}</p>
-                          </div>
-                          <button onClick={() => dismiss(tip.id)} className="text-muted-foreground hover:text-foreground shrink-0">
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              )}
-              {(isProjectOwner || overviewAccess === 'edit') && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="hidden md:flex"
-                onClick={() => setSettingsOpen(true)}
-              >
-                <Settings2 className="h-5 w-5" />
-              </Button>
-              )}
-      </div>
-
-      {layout.lead.map((m) => <div key={m.id}>{m.render()}</div>)}
+      {waitingIsRead ? (
+        homeBeside ? (
+          <>
+            {layout.lead.filter((m) => m.id !== "waiting" && m.id !== "home").map((m) => <div key={m.id}>{m.render()}</div>)}
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+              {layout.lead.filter((m) => m.id === "waiting" || m.id === "home").map((m) => (
+                <div key={m.id} className="min-w-0">{m.render()}</div>
+              ))}
+            </div>
+          </>
+        ) : (
+          layout.lead.map((m) => <div key={m.id}>{m.render()}</div>)
+        )
+      ) : (
+        <Skeleton className="h-[300px] w-full rounded-xl" />
+      )}
 
       {layout.tiles.length > 0 && (() => {
         const panel = layout.tiles.find((m) => m.id === openTile)?.renderPanel?.();
@@ -798,7 +601,14 @@ const OverviewTab = ({
         const status = layout.tiles.filter((m) => m.kind === "status");
         const panelBox = panel ? <div className="col-span-full">{panel}</div> : null;
         return (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <div
+            className={cn(
+              "grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]",
+              // A phone with an odd tile left lets it fill its row; an open panel is one child more.
+              panel ? "max-md:[&>*:last-child:nth-child(even)]:col-span-2" : "max-md:[&>*:last-child:nth-child(odd)]:col-span-2",
+            )}
+            data-testid="overview-tiles"
+          >
             {action.map((m) => <Fragment key={m.id}>{m.render()}</Fragment>)}
             {isMobile && panelBox}
             {status.map((m) => <Fragment key={m.id}>{m.render()}</Fragment>)}
@@ -827,12 +637,9 @@ const OverviewTab = ({
             {layout.side.map((m) => <div key={m.id}>{m.render()}</div>)}
           </div>
         )}
-        {layout.trail.length > 0 && (
-          <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2 lg:self-start">
-            {layout.trail.map((m) => <div key={m.id}>{m.render()}</div>)}
-          </div>
-        )}
       </div>
+
+      {layout.foot.map((m) => <div key={m.id}>{m.render()}</div>)}
 
       {isHomeowner && isProjectOwner && showTaxDeduction && (
         <HouseholdRotDialog

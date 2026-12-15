@@ -585,7 +585,11 @@
       "time": "Tid"
     },
     "purchases": "Inköp",
-    "accountMenu": "Konto, språk och inställningar"
+    "accountMenu": "Konto, språk och inställningar",
+    "economy": "Ekonomi",
+    "allTasks": "Alla arbeten",
+    "customersView": "Kundens vy",
+    "projectMenu": "Projektets meny"
   },
   "landing": {
     "heroTitle": "Vinn fler jobb,",
@@ -4510,6 +4514,18 @@
       "linkToPicture": "Länk till bilden eller Pinterest-pinnen",
       "allOpen": "Alla bilder ›",
       "allClose": "Fäll ihop"
+    },
+    "tiles": {
+      "unread": "{{count}} olästa",
+      "latest": "Senaste",
+      "noMessages": "Inga än",
+      "writeFirst": "Skriv till de andra i projektet",
+      "noImages": "Inga än",
+      "imagesSub": "Före, inspiration och färdigt",
+      "addImages": "Lägg till foton och inspiration",
+      "goodToDo": "Bra att göra:",
+      "unread_one": "{{count}} oläst",
+      "you": "Du"
     }
   },
   "receipt": {
@@ -7669,7 +7685,22 @@
       "onTrack": "Budgeten är i fas. Ni har ännu {{remaining}} kvar för resterande arbeten.",
       "warning": "Budgeten närmar sig taket. {{remaining}} kvar av {{total}}."
     },
-    "detailedTimeline": "Detaljerad tidslinje"
+    "detailedTimeline": "Detaljerad tidslinje",
+    "progress": {
+      "label": "Så går det",
+      "done": "{{done}} av {{total}} arbeten klara",
+      "none": "Arbetena läggs upp här",
+      "finish": "Planerat klart {{date}}"
+    },
+    "message": {
+      "none": "Här skriver du och firman till varandra.",
+      "open": "Läs och skriv",
+      "write": "Skriv ett meddelande"
+    },
+    "toPay": {
+      "label": "Avtalat att betala",
+      "sub": "inkl. moms, efter ROT · {{amount}} fakturerat"
+    }
   },
   "customer": {
     "projectCustomer": "Projektets kund",
@@ -7964,8 +7995,8 @@
       },
       "overview": {
         "title": "Projektöversikt",
-        "body": "Startsidan för ett pågående projekt. Här ser du läget: arbeten, budget, meddelanden och det som väntar på dig.\n\nProjektets omfattning ändrar du under Översikt, Planering.",
-        "tip": "Tips: Sammanfattningskorten överst ger dig en snabb bild av vad som behöver uppmärksamhet."
+        "body": "Startsidan för ett pågående projekt. Här ser du läget: arbeten, budget, meddelanden och det som väntar på dig.\n\nProjektets omfattning ändrar du under Arbeten, Planering.",
+        "tip": "Tips: Det som väntar på dig ligger alltid överst. Rutorna under visar hur projektet ligger till."
       },
       "tasks": {
         "title": "Arbetshantering",
@@ -12823,6 +12854,25 @@
       "rejected": "{{title}}: avvisad",
       "rejectFailed": "Det gick inte att avvisa just nu. Försök igen."
     }
+  },
+  "economy": {
+    "amountsNote": "Beloppen är inkl. moms, efter ROT.",
+    "noQuotes": "Inga offerter än",
+    "noInvoices": "Inga fakturor än"
+  },
+  "waiting": {
+    "title": "Väntar på dig",
+    "show": "Visa",
+    "open": "Öppna",
+    "readAndAnswer": "Läs och svara",
+    "ata": "Utöver offerten",
+    "quote": "Offert",
+    "invoiceFrom": "Faktura: {{name}}",
+    "hours": "{{count}} timmar att godkänna",
+    "orders": "{{count}} inköp att godkänna",
+    "showAll": "Visa {{count}} till",
+    "hours_one": "{{count}} timme att godkänna",
+    "orders_one": "{{count}} inköp att godkänna"
   },
   "moodboard": {
     "title": "Moodboard",

@@ -92,7 +92,8 @@ test.describe('The plan shows the work conversation', () => {
   test('Arbeten i rummet opens the task, and ‹ goes back to the room', async ({ page }) => {
     await login(page, PRO_EMAIL, PRO_PASSWORD);
     await page.goto(`/projects/${projectId}?tab=spaceplanner&subtab=floorplan`);
-    await expect(page.getByText('Badrum').first()).toBeVisible({ timeout: 45_000 });
+    // The room's name is drawn on the canvas; its floor in the status row says the plan is there.
+    await expect(page.getByText(/^(Golv|Floor) 7[,.]5 m²$/)).toBeVisible({ timeout: 45_000 });
     const canvas = page.locator('canvas').first();
     const box = (await canvas.boundingBox())!;
     await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2 + 80);

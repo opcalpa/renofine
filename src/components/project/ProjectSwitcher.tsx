@@ -28,8 +28,8 @@ export function ProjectSwitcher({ projectId, projectName, enabled, className }: 
 
   if (!enabled || others.length === 0) {
     return (
-      <span className={`text-sm font-medium text-foreground truncate max-w-[180px] ${className ?? ""}`} title={projectName}>
-        {projectName}
+      <span className={`text-sm font-medium text-foreground max-w-[180px] ${className ?? ""}`} title={projectName}>
+        <span className="truncate">{projectName}</span>
       </span>
     );
   }

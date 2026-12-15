@@ -2769,7 +2769,11 @@
     "quotes": "Presupuestos",
     "start": "Comenzar",
     "tips": "Consejos",
-    "purchases": "Compras"
+    "purchases": "Compras",
+    "economy": "Economía",
+    "allTasks": "Todos los trabajos",
+    "customersView": "Vista del cliente",
+    "projectMenu": "Menú del proyecto"
   },
   "notifications": {
     "inProject": "en {{project}}",
@@ -3026,6 +3030,17 @@
       "unassigned": "Sin estancia asignada",
       "unknownVendor": "Proveedor desconocido",
       "receipts": "{{withReceipt}} de {{total}} compras tienen justificante guardado."
+    },
+    "tiles": {
+      "unread": "{{count}} sin leer",
+      "latest": "Último",
+      "noMessages": "Ninguno aún",
+      "writeFirst": "Escribe a los demás del proyecto",
+      "noImages": "Ninguna aún",
+      "imagesSub": "Antes, inspiración y acabado",
+      "addImages": "Añade fotos e inspiración",
+      "goodToDo": "Conviene hacer:",
+      "you": "Tú"
     }
   },
   "ownerStart": {
@@ -7180,7 +7195,22 @@
       "onTrack": "El presupuesto va según lo previsto. Aún le quedan {{remaining}} para el trabajo restante.",
       "warning": "El presupuesto se está acercando a su límite. Quedan {{remaining}} de {{total}}."
     },
-    "detailedTimeline": "Cronología detallada"
+    "detailedTimeline": "Cronología detallada",
+    "progress": {
+      "label": "Cómo va",
+      "done": "{{done}} de {{total}} trabajos terminados",
+      "none": "Los trabajos aparecerán aquí",
+      "finish": "Fin previsto: {{date}}"
+    },
+    "message": {
+      "none": "Aquí os escribís tú y la empresa.",
+      "open": "Leer y escribir",
+      "write": "Escribir un mensaje"
+    },
+    "toPay": {
+      "label": "Acordado a pagar",
+      "sub": "con IVA, tras la deducción · {{amount}} facturado"
+    }
   },
   "customer": {
     "projectCustomer": "Cliente del proyecto",
@@ -7440,8 +7470,8 @@
       },
       "overview": {
         "title": "Panel del proyecto",
-        "body": "La página de inicio de su proyecto activo. Vea el estado rápido: tareas, presupuesto, mensajes y acciones que requieren su atención.\n\nCambia el alcance del proyecto en Resumen → Planificación.",
-        "tip": "Consejo: las tarjetas de resumen en la parte superior muestran lo que necesita atención en este momento."
+        "body": "La página de inicio de su proyecto activo. Vea el estado rápido: tareas, presupuesto, mensajes y acciones que requieren su atención.\n\nCambia el alcance del proyecto en Trabajos, Planificación.",
+        "tip": "Consejo: lo que le espera está siempre arriba. Los recuadros de abajo muestran cómo va el proyecto."
       },
       "tasks": {
         "title": "Gestión de tareas",
@@ -9981,5 +10011,22 @@
     "ceiling": "Hasta el techo",
     "ceilingValue": "Hasta el techo · {{mm}} mm",
     "hint": "Un armario sobre el ropero hasta el techo, con tantas puertas como abajo. Sigue la altura del techo si cambia. Se ve en la vista de pared y en 3D."
+  },
+  "economy": {
+    "amountsNote": "Importes con IVA, tras la deducción fiscal.",
+    "noQuotes": "Aún no hay presupuestos",
+    "noInvoices": "Aún no hay facturas"
+  },
+  "waiting": {
+    "title": "Te espera",
+    "show": "Mostrar",
+    "open": "Abrir",
+    "readAndAnswer": "Leer y responder",
+    "ata": "Además del presupuesto",
+    "quote": "Presupuesto",
+    "invoiceFrom": "Factura: {{name}}",
+    "hours": "{{count}} horas por aprobar",
+    "orders": "{{count}} compras por aprobar",
+    "showAll": "Mostrar {{count}} más"
   }
 }

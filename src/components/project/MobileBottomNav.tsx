@@ -1,140 +1,78 @@
-import { useMemo, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { LayoutDashboard, Map as MapIcon, CheckSquare, ShoppingCart, FolderOpen, PiggyBank, Users, MessageSquare, ClipboardList, Share2, Timer, ClipboardCheck } from "lucide-react";
+import { CheckSquare, FolderOpen, Home, Map as MapIcon, MessageSquare, MoreHorizontal, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import type { ProjectNavGroup, ProjectNavIcon, ProjectNavPage } from "./projectNav";
 
-interface TabConfig {
-  tab: string;
-  icon: React.ElementType;
-  labelKey: string;
-  subTab?: string;
-}
+const ICONS: Record<ProjectNavIcon, React.ElementType> = {
+  home: Home,
+  work: CheckSquare,
+  drawing: MapIcon,
+  economy: Wallet,
+  messages: MessageSquare,
+  files: FolderOpen,
+  more: MoreHorizontal,
+};
 
 interface MobileBottomNavProps {
-  activeTab: string;
-  activeSubTab?: string | null;
-  onTabChange: (tab: string, subTab?: string | null) => void;
-  isTabBlocked: (tab: string) => boolean;
-  userRole?: "owner" | "editor" | "viewer" | "client";
-  /** Planering is a primary tab only during the quote phase, mirroring desktop. */
-  isQuotePhase?: boolean;
+  groups: ProjectNavGroup[];
+  activeGroupId: string | null;
+  activePageId: string | null;
+  onOpen: (page: ProjectNavPage) => void;
 }
 
-const ALL_TABS: TabConfig[] = [
-  { tab: "planning", icon: ClipboardList, labelKey: "nav.mobileNav.planning" },
-  { tab: "overview", icon: LayoutDashboard, labelKey: "nav.mobileNav.overview" },
-  { tab: "chat", icon: MessageSquare, labelKey: "nav.mobileNav.chat" },
-  { tab: "tasks", icon: CheckSquare, labelKey: "nav.mobileNav.tasks" },
-  // On a phone the planner is for looking at the drawing, so the tab says what it shows and
-  // opens it directly; room details step forward from inside the drawing.
-  { tab: "spaceplanner", icon: MapIcon, labelKey: "nav.mobileNav.drawing", subTab: "floorplan" },
-  { tab: "purchases", icon: ShoppingCart, labelKey: "nav.mobileNav.purchases" },
-  { tab: "budget", icon: PiggyBank, labelKey: "nav.mobileNav.budget" },
-  // Tid saknades helt i mobilnavet: fliken gick bara att nå genom att skriva
-  // ?tab=timetracking i adressfältet. I en 2–5-mannafirma står ägaren på bygget,
-  // och timmarna rapporteras från telefonen eller inte alls.
-  { tab: "timetracking", icon: Timer, labelKey: "nav.mobileNav.time" },
-  { tab: "files", icon: FolderOpen, labelKey: "nav.mobileNav.files" },
-  { tab: "team", icon: Users, labelKey: "nav.mobileNav.team" },
-  { tab: "sharing", icon: Share2, labelKey: "nav.mobileNav.sharing" },
-  { tab: "inspections", icon: ClipboardCheck, labelKey: "inspections.tabLabel" },
-];
-
-const CLIENT_TABS: TabConfig[] = [
-  { tab: "sharing", icon: LayoutDashboard, labelKey: "nav.mobileNav.customerView" },
-  { tab: "chat", icon: MessageSquare, labelKey: "nav.mobileNav.chat" },
-  { tab: "files", icon: FolderOpen, labelKey: "nav.mobileNav.files" },
-];
-
-export function MobileBottomNav({ activeTab, onTabChange, isTabBlocked, userRole, isQuotePhase }: MobileBottomNavProps) {
+/** The project's menu on a phone: at most five choices, all in sight, the same as the computer's (projectNav). */
+export function MobileBottomNav({ groups, activeGroupId, activePageId, onOpen }: MobileBottomNavProps) {
   const { t } = useTranslation();
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [showFadeRight, setShowFadeRight] = useState(false);
-  const [showFadeLeft, setShowFadeLeft] = useState(false);
 
-  const isClientRole = userRole === "client";
-  const baseTabs = isClientRole ? CLIENT_TABS : ALL_TABS;
-  const tabs = useMemo(
-    () =>
-      baseTabs.filter(
-        (item) =>
-          !isTabBlocked(item.tab) &&
-          // Planering folds away once the project is active (desktop parity).
-          (item.tab !== "planning" || isQuotePhase),
-      ),
-    [baseTabs, isTabBlocked, isQuotePhase],
-  );
-
-  // Scroll active tab into view on mount/tab change
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const activeEl = el.querySelector("[data-active='true']") as HTMLElement;
-    if (activeEl) {
-      activeEl.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-    }
-  }, [activeTab]);
-
-  // Update fade indicators on scroll
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const update = () => {
-      setShowFadeLeft(el.scrollLeft > 8);
-      setShowFadeRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 8);
-    };
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => { el.removeEventListener("scroll", update); observer.disconnect(); };
-  }, [tabs]);
+  const inner = (group: ProjectNavGroup) => {
+    const Icon = ICONS[group.icon];
+    return (
+      <>
+        <Icon className="h-5 w-5" />
+        <span className="max-w-full truncate text-[11px] font-medium">{t(group.labelKey)}</span>
+      </>
+    );
+  };
+  const shell = (on: boolean) =>
+    cn("flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 transition-colors", on ? "text-primary" : "text-muted-foreground");
 
   return (
-    <>
-      <div aria-hidden="true" className="fixed inset-x-0 bottom-0 bg-card md:hidden z-[49] h-[calc(4rem+env(safe-area-inset-bottom))] pointer-events-none" />
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card md:hidden pb-[env(safe-area-inset-bottom)]">
-        <div className="relative">
-          {/* Fade indicators */}
-          {showFadeLeft && (
-            <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-card to-transparent z-10 pointer-events-none" />
-          )}
-          {showFadeRight && (
-            <div className="absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-card to-transparent z-10 pointer-events-none" />
-          )}
-
-          {/* Scrollable tab bar */}
-          <div
-            ref={scrollRef}
-            className="flex overflow-x-auto scrollbar-hide h-16 px-1"
-          >
-            {tabs.map(({ tab, icon: Icon, labelKey, subTab }) => {
-              const active = activeTab === tab;
-              const btnClass = cn(
-                "flex flex-col items-center justify-center gap-0.5 min-w-[64px] px-3 flex-shrink-0 transition-colors",
-                active ? "text-primary" : "text-muted-foreground"
-              );
-              const inner = (
-                <>
-                  <Icon className="h-5 w-5" />
-                  <span className="text-[10px] font-medium whitespace-nowrap">{t(labelKey)}</span>
-                  {active && <div className="w-4 h-0.5 rounded-full bg-primary mt-0.5" />}
-                </>
-              );
-              return (
-                <button
-                  key={tab}
-                  data-active={active}
-                  onClick={() => onTabChange(tab, subTab || null)}
-                  className={btnClass}
+    <nav
+      aria-label={t("nav.projectMenu", "Projektets meny")}
+      className="fixed bottom-0 left-0 right-0 z-50 flex border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      data-testid="project-menu-phone"
+    >
+      {groups.map((group) => {
+        const on = group.id === activeGroupId;
+        if (group.main) {
+          return (
+            <button key={group.id} type="button" aria-current={on ? "page" : undefined} className={shell(on)} onClick={() => onOpen(group.main!)}>
+              {inner(group)}
+            </button>
+          );
+        }
+        return (
+          <DropdownMenu key={group.id}>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className={shell(on)} data-testid="project-menu-more-phone">
+                {inner(group)}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" sideOffset={8} collisionPadding={8} className="w-64">
+              {group.pages.map((page) => (
+                <DropdownMenuItem
+                  key={page.id}
+                  onSelect={() => onOpen(page)}
+                  className={cn("h-12 cursor-pointer px-3 text-base", page.id === activePageId && "bg-accent font-medium")}
                 >
-                  {inner}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
-    </>
+                  {t(page.labelKey)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      })}
+    </nav>
   );
 }

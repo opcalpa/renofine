@@ -585,7 +585,11 @@
       "time": "Time"
     },
     "purchases": "Purchases",
-    "accountMenu": "Account, language and settings"
+    "accountMenu": "Account, language and settings",
+    "economy": "Economy",
+    "allTasks": "All tasks",
+    "customersView": "Customer's view",
+    "projectMenu": "The project's menu"
   },
   "landing": {
     "heroTitle": "Win More Jobs,",
@@ -5171,6 +5175,18 @@
       "linkToPicture": "Link to the picture or the Pinterest pin",
       "allOpen": "All pictures ›",
       "allClose": "Collapse"
+    },
+    "tiles": {
+      "unread": "{{count}} unread",
+      "latest": "Latest",
+      "noMessages": "None yet",
+      "writeFirst": "Write to the others in the project",
+      "noImages": "None yet",
+      "imagesSub": "Before, inspiration and finished",
+      "addImages": "Add photos and inspiration",
+      "goodToDo": "Good to do:",
+      "unread_one": "{{count}} unread",
+      "you": "You"
     }
   },
   "receipt": {
@@ -7669,7 +7685,22 @@
       "onTrack": "The budget is on track. You still have {{remaining}} left for remaining work.",
       "warning": "The budget is approaching its limit. {{remaining}} left of {{total}}."
     },
-    "detailedTimeline": "Detailed timeline"
+    "detailedTimeline": "Detailed timeline",
+    "progress": {
+      "label": "How it's going",
+      "done": "{{done}} of {{total}} tasks done",
+      "none": "The tasks will show here",
+      "finish": "Planned to finish {{date}}"
+    },
+    "message": {
+      "none": "This is where you and the builder write to each other.",
+      "open": "Read and write",
+      "write": "Write a message"
+    },
+    "toPay": {
+      "label": "Agreed to pay",
+      "sub": "incl. VAT, after tax deduction · {{amount}} invoiced"
+    }
   },
   "customer": {
     "projectCustomer": "Project customer",
@@ -7964,8 +7995,8 @@
       },
       "overview": {
         "title": "Project Dashboard",
-        "body": "The home page for your active project. See quick status — tasks, budget, messages and action items that need your attention.\n\nChange the project scope under Overview → Planning.",
-        "tip": "Tip: The summary cards at the top show what needs attention right now."
+        "body": "The home page for your active project. See quick status — tasks, budget, messages and action items that need your attention.\n\nChange the project scope under Tasks, Planning.",
+        "tip": "Tip: What waits for you is always at the top. The tiles below show how the project is going."
       },
       "tasks": {
         "title": "Task Management",
@@ -12823,6 +12854,25 @@
       "rejected": "{{title}}: rejected",
       "rejectFailed": "Could not reject right now. Try again."
     }
+  },
+  "economy": {
+    "amountsNote": "Amounts include VAT, after tax deduction.",
+    "noQuotes": "No quotes yet",
+    "noInvoices": "No invoices yet"
+  },
+  "waiting": {
+    "title": "Waiting for you",
+    "show": "Show",
+    "open": "Open",
+    "readAndAnswer": "Read and answer",
+    "ata": "In addition to the quote",
+    "quote": "Quote",
+    "invoiceFrom": "Invoice: {{name}}",
+    "hours": "{{count}} hours to approve",
+    "orders": "{{count}} purchases to approve",
+    "showAll": "Show {{count}} more",
+    "hours_one": "{{count}} hour to approve",
+    "orders_one": "{{count}} purchase to approve"
   },
   "moodboard": {
     "title": "Moodboard",

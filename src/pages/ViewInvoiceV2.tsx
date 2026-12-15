@@ -9,6 +9,7 @@
  * back to the original ViewInvoice.
  */
 
+import { documentWithVat } from "@/lib/documentToPay";
 import { useEffect, useState } from "react";
 import { documentVat, vatLabel } from "@/lib/vat";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -84,6 +85,7 @@ interface InvoiceData {
   project_id: string;
   creator_id: string;
   total_amount: number;
+  vat_total?: number | null;
   total_rot_deduction: number;
   reverse_charge?: boolean | null;
   buyer_vat_number?: string | null;
@@ -346,19 +348,21 @@ export default function ViewInvoiceV2() {
     );
   }
 
-  const subtotal = items.reduce((s, i) => s + (i.total_price ?? 0), 0);
+  // An invoice without lines still says its own sum, the one the overview asks the customer to pay.
+  const noLines = items.length === 0;
+  const subtotal = noLines ? invoice.total_amount || 0 : items.reduce((s, i) => s + (i.total_price ?? 0), 0);
   // Momsen är lagrad per rad (härledd kolumn) — den räknas inte om här.
-  const vat = documentVat(items);
+  const vat = noLines ? documentWithVat(invoice) - subtotal : documentVat(items);
   const vatRowLabel = (base: string) => vatLabel(base, items.map((i) => i.vat_rate));
   // Radernas avdrag summeras, men arstaket ar en egenskap hos hushallet och
   // kan darfor bara laggas pa summan — se lib/rot.ts.
   const rot = capRot(
-    items.reduce((s, i) => s + (i.rot_deduction ?? 0), 0),
+    noLines ? invoice.total_rot_deduction || 0 : items.reduce((s, i) => s + (i.rot_deduction ?? 0), 0),
     rotCapacityForProject,
   );
   const totalRot = rot.deduction;
   const totalToPay = subtotal + vat - totalRot;
-  const hasRotEligible = items.some((i) => i.is_rot_eligible);
+  const hasRotEligible = noLines ? totalRot > 0 : items.some((i) => i.is_rot_eligible);
   const paidAmount = invoice.paid_amount ?? 0;
   const remaining = totalToPay - paidAmount;
   const displayStatus = getDisplayStatus(invoice);

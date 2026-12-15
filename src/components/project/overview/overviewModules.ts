@@ -23,10 +23,9 @@ export type OverviewRole = "firmaagare" | "hemagare" | "kund" | "medarbetare";
 /**
  * lead: full width above the columns · tiles: the grid of equal tiles under
  * the lead (decided 2026-10-07, canvas "Översikt som brickor") ·
- * default: column by kind · trail: bottom of the main column — after the side
- * column on mobile, under the main modules on desktop.
+ * default: column by kind · foot: the last line of the page, full width.
  */
-export type OverviewPlacement = "lead" | "tiles" | "column" | "trail";
+export type OverviewPlacement = "lead" | "tiles" | "column" | "foot";
 
 export interface OverviewModuleDef {
   id: string;
@@ -47,7 +46,7 @@ export interface OverviewLayout {
   tiles: OverviewModuleDef[];
   main: OverviewModuleDef[];
   side: OverviewModuleDef[];
-  trail: OverviewModuleDef[];
+  foot: OverviewModuleDef[];
   absent: { id: string; reason: string }[];
 }
 
@@ -74,7 +73,7 @@ export function layoutOverviewModules(
   defs: OverviewModuleDef[],
   role: OverviewRole
 ): OverviewLayout {
-  const layout: OverviewLayout = { lead: [], tiles: [], main: [], side: [], trail: [], absent: [] };
+  const layout: OverviewLayout = { lead: [], tiles: [], main: [], side: [], foot: [], absent: [] };
 
   const present = defs.filter((def) => {
     if (def.absentReason === null) return true;
@@ -90,7 +89,7 @@ export function layoutOverviewModules(
     const placement = def.placement ?? "column";
     if (placement === "lead") layout.lead.push(def);
     else if (placement === "tiles") layout.tiles.push(def);
-    else if (placement === "trail") layout.trail.push(def);
+    else if (placement === "foot") layout.foot.push(def);
     else if (def.kind === "status") layout.side.push(def);
     else layout.main.push(def);
   }
