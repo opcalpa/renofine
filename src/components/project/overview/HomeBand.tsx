@@ -28,12 +28,15 @@ interface Props {
   /** May add to the drawing (owner or edit): the empty band invites; otherwise it is not there. */
   canAdd: boolean;
   onOpenDrawing: (how: OpenDrawing) => void;
+  /** Only the drawing and its buttons: it stands beside what waits on the firm, and leaves the photos to their tile. */
+  compact?: boolean;
+  /** Something above has the page's one primary button. */
+  quiet?: boolean;
 }
 
 const MAX_TILES = 8;
 
-function PlanSketch({ plan, selected, photoRooms, onPick }: { plan: PlanPreview; selected: string | null; photoRooms: Set<string>; onPick: (roomId: string) => void }) {
-  const { t } = useTranslation();
+function PlanSketch({ plan, selected, photoRooms, onPick, label: ariaLabel }: { label: string; plan: PlanPreview; selected: string | null; photoRooms: Set<string>; onPick: (roomId: string) => void }) {
   const box = useMemo(() => {
     const xs: number[] = [];
     const ys: number[] = [];
@@ -59,7 +62,7 @@ function PlanSketch({ plan, selected, photoRooms, onPick }: { plan: PlanPreview;
       viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
       className="h-full w-full"
       role="img"
-      aria-label={t('overview.home.planLabel', 'Ritningen. Tryck på ett rum för dess foton.')}
+      aria-label={ariaLabel}
       data-testid="home-band-plan"
     >
       {plan.rooms.map((r, i) => {
@@ -144,7 +147,7 @@ function ListingStart({ isMobile, onOpenDrawing }: { isMobile: boolean; onOpenDr
   );
 }
 
-export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing }: Props) {
+export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing, compact = false, quiet = false }: Props) {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useHomeBand(projectId, true);
   const [room, setRoom] = useState<string | null>(null);
@@ -181,6 +184,24 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing }: Props) 
   const tiles = shown.slice(0, MAX_TILES);
   const more = shown.length - tiles.length;
 
+  if (compact) {
+    return (
+      <section aria-label={t('overview.home.label', 'Bostaden')} className="flex h-full min-h-[280px] flex-col gap-3 rounded-xl border bg-card p-4" data-testid="home-band">
+        <div className="min-h-0 flex-1 rounded-lg bg-muted/60 p-2">
+          <PlanSketch label={t('overview.home.drawing', 'Ritningen')} plan={plan} selected={null} photoRooms={photoRooms} onPick={(id) => onOpenDrawing({ roomId: id })} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => onOpenDrawing({})} data-testid="home-band-open">
+            {t('overview.home.open', 'Öppna ritningen')}
+          </Button>
+          <Button variant="outline" onClick={() => onOpenDrawing({ view: '3d' })} data-testid="home-band-3d">
+            {t('overview.home.open3d', 'Titta i 3D')}
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section aria-label={t('overview.home.label', 'Bostaden')} className="grid overflow-hidden rounded-xl border bg-card md:h-[372px] md:grid-cols-[1.15fr_1fr]" data-testid="home-band">
       <div className="flex min-h-0 flex-col gap-3 p-3 md:border-r md:p-5">
@@ -189,11 +210,11 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing }: Props) 
           <span className="text-sm text-muted-foreground">{t('overview.home.rooms', { count: names.size, defaultValue_one: '1 rum', defaultValue_other: '{{count}} rum' })}</span>
         </div>
         <div className="h-44 min-h-0 rounded-lg bg-muted/60 p-2 md:h-auto md:flex-1">
-          <PlanSketch plan={plan} selected={room} photoRooms={photoRooms} onPick={(id) => setRoom((cur) => (cur === id ? null : id))} />
+          <PlanSketch label={t('overview.home.planLabel', 'Ritningen. Tryck på ett rum för dess foton.')} plan={plan} selected={room} photoRooms={photoRooms} onPick={(id) => setRoom((cur) => (cur === id ? null : id))} />
         </div>
         {!isMobile && (
           <div className="flex gap-2">
-            <Button onClick={() => onOpenDrawing({ roomId: room ?? undefined })} data-testid="home-band-open">
+            <Button variant={quiet ? 'outline' : 'default'} onClick={() => onOpenDrawing({ roomId: room ?? undefined })} data-testid="home-band-open">
               {t('overview.home.open', 'Öppna ritningen')}
             </Button>
             <Button variant="outline" onClick={() => onOpenDrawing({ roomId: room ?? undefined, view: '3d' })} data-testid="home-band-3d">
@@ -239,7 +260,7 @@ export function HomeBand({ projectId, isMobile, canAdd, onOpenDrawing }: Props) 
           </a>
         )}
         {isMobile && (
-          <Button className="mt-2 h-12" onClick={() => onOpenDrawing({ roomId: room ?? undefined })} data-testid="home-band-open">
+          <Button variant={quiet ? 'outline' : 'default'} className="mt-2 h-12" onClick={() => onOpenDrawing({ roomId: room ?? undefined })} data-testid="home-band-open">
             {t('overview.home.look', 'Titta på ritningen')}
           </Button>
         )}
