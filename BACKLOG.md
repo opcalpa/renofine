@@ -474,6 +474,18 @@ och hur det möter regeln "Ritningen visar samtalet om arbetet, den äger inget 
 (`editor/core/patches.ts`, add/remove/update, inverterbara, JSON) som i dag bara blir ångra-historik; ett förslag kan
 vara en sådan stegserie sparad med författare. Delning har `space_planner_access` view/edit/none, inget "föreslå".
 
+**Carls modell (15 dec kväll, hans ord sammanfattade, underlag till domen):**
+1. Mottagaren ändrar direkt, som om hen ägde ritningen: samma verktyg, inget konstlat förslagsläge.
+2. En uppmaning säger att ändringarna sparas lokalt tills de kan sparas i en profil (konto).
+3. Grundritningen bor hos ägaren. Mottagaren arbetar i en speglad version där hens ändringar lever tills ägaren
+   godkänner eller avvisar dem; vid godkännande ändras originalet.
+4. Ägaren ser alla ändringar enkelt och godkänner eller avvisar dem en i taget, och kan ställa frågor och kommentarer
+   kopplade till en ändring, med Resolved, som föreslagna ändringar i Google Docs/Slides (och som våra tidigare
+   kommentarer på ritningar).
+5. "Spara egen kopia" till mottagarens profil, som i Google Docs, för den som vill jobba vidare helt fritt.
+Att pröva i domen: punkt 4 mot regeln "inga trådar på objekt eller rum" (en tråd per ändring är en ny sorts tråd);
+vad mottagaren ser när ägaren ändrat originalet under spegeln; godkänn en ändring som beror på en annan.
+
 ---
 id: kitchen-cooking-three-ways-2026-12-14
 status: done
