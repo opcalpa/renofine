@@ -163,6 +163,7 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
   // through to the wall, so the hole could not be made wider or taller).
   if (kind === 'passage') {
     const angle = Math.atan2(end.y - start.y, end.x - start.x);
+    const passageRise = opening.transom ? Math.max(0, opening.transom.top - top) : 0;
     return (
       <group
         position={[(start.x + end.x) / 2, bottom + height / 2, (start.y + end.y) / 2]}
@@ -201,8 +202,23 @@ export function OpeningMesh({ opening, isSelected, onClick, onDoubleClick, onPoi
           </mesh>
         )}
         {/* A passage has no foder by default, but one that is given one shows it (Gotlandsgatan: wood foder round the
-            living room's openings; the hole drew nothing, so the chosen foder never showed in 3D). */}
-        <TrimStrips opening={opening} width={width} height={height} round={false} ghost={ghostMaterial(demolish)} />
+            living room's openings; the hole drew nothing, so the chosen foder never showed in 3D). With glass over
+            it (Gotlandsgatan's kitchen, Carl 15 dec) a post closes the hole's head and the glass sits above, as over
+            a door; the foder runs on up the sides. */}
+        {passageRise > 0 ? (
+          <>
+            <mesh position={[0, height / 2 - FRAME / 2, 0]}>
+              <boxGeometry args={[width, FRAME, thickness + 10]} />
+              <meshStandardMaterial color="#e9e4dc" roughness={0.6} {...ghostMaterial(demolish)} />
+            </mesh>
+            <Transom width={width} height={height} rise={passageRise} depth={thickness + 10} frameColor="#e9e4dc" ghost={ghostMaterial(demolish)} />
+            <group position={[0, passageRise / 2, 0]}>
+              <TrimStrips opening={opening} width={width} height={height + passageRise} round={false} head={false} ghost={ghostMaterial(demolish)} />
+            </group>
+          </>
+        ) : (
+          <TrimStrips opening={opening} width={width} height={height} round={false} ghost={ghostMaterial(demolish)} />
+        )}
       </group>
     );
   }

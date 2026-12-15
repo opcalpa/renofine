@@ -304,10 +304,13 @@ export const windowGlassOf = (meta: Record<string, unknown> | undefined): Window
 export type AboveDoor = 'wall' | 'glass';
 export const ABOVE_DOOR: AboveDoor[] = ['wall', 'glass'];
 
-/** Doors that can have glass over them: a door and a sliding door that do not already reach the ceiling. */
+/**
+ * Openings that can have glass over them: a door, a sliding door and a doorless opening (the post into Gotlandsgatan's
+ * kitchen, Carl 15 dec) that do not already reach the ceiling.
+ */
 export function hasAboveDoorChoice(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>): boolean {
   const kind = opening.openingKind ?? 'door';
-  return (kind === 'door' || kind === 'sliding') && !goesToCeiling(opening);
+  return (kind === 'door' || kind === 'sliding' || kind === 'passage') && !goesToCeiling(opening);
 }
 
 export function aboveDoorOf(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>): AboveDoor {

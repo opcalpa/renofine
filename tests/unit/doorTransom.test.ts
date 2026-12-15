@@ -45,11 +45,11 @@ const inMm = (s: FloorMapShape): FloorMapShape => {
   return c && typeof c.x1 === 'number' ? ({ ...s, coordinates: { x1: c.x1 / K, y1: c.y1 / K, x2: c.x2 / K, y2: c.y2 / K } } as FloorMapShape) : s;
 };
 
-test('a door and a sliding door are asked what is over them; a window, a passage and a door to the ceiling are not', () => {
+test('a door, a sliding door and a passage are asked what is over them; a window and a door to the ceiling are not', () => {
   assert.equal(hasAboveDoorChoice({ openingKind: 'door', metadata: {} }), true);
   assert.equal(hasAboveDoorChoice({ openingKind: 'sliding', metadata: {} }), true);
   assert.equal(hasAboveDoorChoice({ openingKind: 'window', metadata: {} }), false);
-  assert.equal(hasAboveDoorChoice({ openingKind: 'passage', metadata: {} }), false);
+  assert.equal(hasAboveDoorChoice({ openingKind: 'passage', metadata: {} }), true);
   assert.equal(hasAboveDoorChoice({ openingKind: 'door', metadata: { toCeiling: true } }), false);
 });
 
