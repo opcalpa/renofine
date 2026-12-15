@@ -528,7 +528,8 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         {reviewsProposals && viewMode === 'floor' && <ProposalsPill />}
         {guestAside}
         {/* One share icon: Dela uppgift (the job to a tradesperson) and Dela ritning (the owner's link). */}
-        {!isGuest && <ShareMenu projectId={projectId} canSendTask={viewMode === 'floor' && !isReadOnly} />}
+        {/* In every view: what is shared does not depend on the angle it is seen from (Carl 15 dec). */}
+        {!isGuest && <ShareMenu projectId={projectId} canSendTask={!isReadOnly} />}
         <InstructionsToggle />
         {/* One filter in all three views: what it holds follows the view; on the plan it opens the home's list too. */}
         <ViewMenu treeToggle={viewMode === 'floor' && !isReadOnly && !isPhone} />
