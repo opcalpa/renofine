@@ -20,7 +20,7 @@ import type { FloorMapShape } from '../types';
 import { polygonAreaM2, polygonCentroid } from '../utils/floorZones';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
-import { familyOf, near, partsOf, rowsToApply, stillToDraw, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
+import { familyOf, near, oncePerLibraryId, partsOf, rowsToApply, stillToDraw, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { wallKindOf } from '../utils/wallKind';
 
 type Pt = { x: number; y: number };
@@ -96,7 +96,8 @@ export function fixturesToDraw(room: FloorMapShape): PhotoThing[] {
   const there: Record<string, number> = {};
   for (const s of objectsInRoom(room)) there[unifiedId(s)!] = (there[unifiedId(s)!] ?? 0) + 1;
   // A stove seen where the plan has the hob: the oven is what is left to draw (stillToDraw).
-  return photoFixtures(room).flatMap((t) => stillToDraw(t.libraryId, t.count, there));
+  // A stove and an oven both seen leave one oven, never two rows of it.
+  return oncePerLibraryId(photoFixtures(room).flatMap((t) => stillToDraw(t.libraryId, t.count, there)));
 }
 
 /** Struck from the fixtures to draw: not in this room after all, or not wanted in the plan. */

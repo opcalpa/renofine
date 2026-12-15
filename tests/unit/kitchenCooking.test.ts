@@ -17,7 +17,9 @@ import { buildOvenRowPatches, ovenRowUnit } from '@/components/floormap/editor/o
 import { hoodSizeFor, wallCabinetsOf } from '@/components/floormap/editor/objects/hoodMount';
 import { fillAboveSlots } from '@/components/floormap/editor/objects/fillRowAbove';
 import { placeByRelation, spotsByRelation } from '@/components/floormap/photos/placeByRelation';
-import { libraryIdOf, stillToDraw } from '@/components/floormap/photos/photoProposal';
+import { libraryIdOf, proposeRoom, stillToDraw } from '@/components/floormap/photos/photoProposal';
+import { fixturesToDraw } from '@/components/floormap/photos/applyPhotoProposal';
+import type { RoomPhotoAnswer } from '../../supabase/functions/_shared/roomPhotos';
 
 const U = 0.1;
 const wall = { id: 'w', type: 'wall', planId: 'p', coordinates: { x1: 0, y1: 0, x2: 4000 * U, y2: 0 }, thicknessMM: 100, heightMM: 2500 } as unknown as FloorMapShape;
@@ -229,4 +231,23 @@ test('Lägg in där de hör hemma under a hob over nothing: the new unit\'s back
   assert.equal(cabinet.wallRelative?.perpendicularOffset, 50, 'the unit stands against the wall like its neighbours');
   assert.equal(oven.wallRelative?.perpendicularOffset, 100, 'the oven\'s front flush with the unit\'s, not 50 mm proud');
   assert.equal(oven.wallRelative?.elevationBottom, 270);
+});
+
+test('photos that saw both a stove and an oven over a drawn hob give one oven, not two rows with one id', () => {
+  const answer = {
+    room: { planRoom: 'Kök', alternatives: [], use: '', why: '' }, floor: null, walls: null, ceiling: null, worktop: null, cabinetFronts: null,
+    items: [{ libraryId: 'stove', count: 1, label: 'spis' }, { libraryId: 'oven', count: 1, label: 'ugn' }],
+    connections: [], questions: [],
+  } as unknown as RoomPhotoAnswer;
+  const p = proposeRoom([answer], { cooktop: 1 }, ['Kök']);
+  const ovens = [...p.forDesktop, ...p.rows.filter((r) => r.kind === 'item')].filter((t) => t.libraryId === 'oven');
+  assert.equal(ovens.length, 1, 'one oven');
+  assert.equal(ovens[0].count, 1);
+  const ids = p.rows.map((r) => r.id);
+  assert.equal(new Set(ids).size, ids.length, 'every row id once');
+
+  // The room's list from before (a stove and an oven both kept) gives one oven to draw once the hob is drawn.
+  const r = room([{ libraryId: 'stove', count: 1 }, { libraryId: 'oven', count: 1 }]);
+  useFloorMapStore.setState({ currentPlanId: 'p', shapes: [wall, r, onWall('h', 'cooktop', 600, 600, 50, 870, 520)] });
+  assert.deepEqual(fixturesToDraw(r), [{ libraryId: 'oven', count: 1 }]);
 });

@@ -213,6 +213,13 @@ const FLOOR_MATERIAL: Record<string, string | undefined> = {
 };
 
 /** Furniture the phone may place: it stands free in the room and is moved on the desktop. */
+/** Things to draw, one per library id with the most any of them says: "a stove and an oven" over a drawn hob is one oven. */
+export function oncePerLibraryId(things: { libraryId: string; count: number }[]): { libraryId: string; count: number }[] {
+  const out = new Map<string, number>();
+  for (const t of things) out.set(t.libraryId, Math.max(out.get(t.libraryId) ?? 0, t.count));
+  return [...out].map(([libraryId, count]) => ({ libraryId, count }));
+}
+
 export function isMovable(libraryId: string): boolean {
   return /^(furniture_|sofa_|table_)/.test(libraryId);
 }
@@ -394,14 +401,21 @@ export function proposeRoom(answers: RoomPhotoAnswer[], drawn: Record<string, nu
     byId.set(familyOf(libraryId), e);
   }
   const alreadyDrawn: SeenThing[] = [];
-  const forDesktop: SeenThing[] = [];
+  // What is left to draw, one entry per library id: a stove over a drawn hob leaves its oven, and an oven seen on
+  // its own is the same oven, so the most either says is the count, never two rows with one id.
+  const toDraw = new Map<string, { count: number; twin: boolean; colour: { hex: string; name: string } | null }>();
   for (const e of byId.values()) {
     const rest = stillToDraw(e.libraryId, e.count, drawn);
     if (!rest.length) alreadyDrawn.push({ libraryId: e.libraryId, count: e.count });
     for (const { libraryId, count } of rest) {
-      if (!isMovable(libraryId)) forDesktop.push({ libraryId, count });
-      else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count, hex: e.colour?.hex ?? null, colorName: e.colour?.name ?? null, keep: e.twin });
+      const t = toDraw.get(libraryId);
+      toDraw.set(libraryId, t ? { count: Math.max(t.count, count), twin: t.twin || e.twin, colour: t.colour ?? e.colour } : { count, twin: e.twin, colour: e.colour });
     }
+  }
+  const forDesktop: SeenThing[] = [];
+  for (const [libraryId, t] of toDraw) {
+    if (!isMovable(libraryId)) forDesktop.push({ libraryId, count: t.count });
+    else rows.push({ id: `item:${libraryId}`, kind: 'item', label: libraryId, libraryId, count: t.count, hex: t.colour?.hex ?? null, colorName: t.colour?.name ?? null, keep: t.twin });
   }
 
   const connections: SeenConnection[] = [];
