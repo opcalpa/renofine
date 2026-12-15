@@ -21,6 +21,27 @@ function isPinterestUrl(raw: unknown): raw is string {
   }
 }
 
+/**
+ * A pin.it short link (the phone app's Share) leads to the pin through Pinterest's own redirects. Follow them by hand,
+ * every hop on a Pinterest host, and answer with the pin's own address; anything else is not a pin.
+ */
+async function pinAddress(raw: string): Promise<string | null> {
+  let url = raw;
+  for (let hop = 0; hop < 4; hop++) {
+    const u = new URL(url);
+    const id = u.pathname.match(/^\/pin\/([0-9A-Za-z_-]+)/)?.[1];
+    if (id && /(^|\.)pinterest\./i.test(u.hostname)) return `https://www.pinterest.com/pin/${id}/`;
+    if (!/(^|\.)pin\.it$/i.test(u.hostname) && hop === 0) return null;
+    const res = await fetch(url, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 (compatible; Renofine/1.0)" } });
+    const next = res.headers.get("location");
+    await res.body?.cancel();
+    if (!next) return null;
+    url = new URL(next, url).toString();
+    if (!isPinterestUrl(url)) return null;
+  }
+  return null;
+}
+
 function isPinterestImage(raw: string): boolean {
   try {
     const u = new URL(raw);
@@ -63,16 +84,17 @@ serve(async (req) => {
   }
 
   try {
-    const { pinUrl, projectId } = await req.json();
+    const { pinUrl: givenUrl, projectId } = await req.json();
 
-    if (!pinUrl) {
+    if (!givenUrl) {
       return new Response(
         JSON.stringify({ error: "pinUrl is required" }),
         { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
       );
     }
 
-    if (!isPinterestUrl(pinUrl)) {
+    const pinUrl = isPinterestUrl(givenUrl) ? await pinAddress(givenUrl) : null;
+    if (!pinUrl) {
       return new Response(
         JSON.stringify({ error: "Invalid Pinterest URL" }),
         { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }

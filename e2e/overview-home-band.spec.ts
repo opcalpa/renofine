@@ -36,18 +36,19 @@ test('the band shows the drawing and the rooms’ Före photos, and opens the dr
     await page.goto(`/projects/${p.id}`);
     const band = page.getByTestId('home-band');
     await expect(band).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('home-band-heading')).toHaveText(/(Före · alla rum|Before · all rooms)/);
+    await expect(page.getByTestId('home-band-kind')).toHaveText(/^(Före|Before)$/);
+    await expect(page.getByTestId('home-band-heading')).toHaveText(/· (alla rum|all rooms)/);
     await expect(band.getByText(/(Från annonsen hos|From the listing at) example-maklare\.se/)).toBeVisible();
     await expect(page.getByTestId('home-band-photos').locator('img')).toHaveCount(1);
     await page.screenshot({ path: 'test-results/home-band-all.png' });
 
     // A room without photos says so; a photo in Alla rum shows its room.
     await page.getByTestId('home-band-room-Sovrum').click();
-    await expect(page.getByTestId('home-band-heading')).toHaveText(/(Före · Sovrum|Before · Sovrum)/);
-    await expect(band.getByText(/(Inga före-bilder av rummet än|No before photos of the room yet)/)).toBeVisible();
+    await expect(page.getByTestId('home-band-heading')).toHaveText(/· Sovrum/);
+    await expect(band.getByText(/(Inga bilder av rummet här än|No pictures of the room here yet)/)).toBeVisible();
     await band.getByRole('button', { name: /(Alla rum|All rooms)/ }).click();
     await page.getByTestId('home-band-photos').locator('button').first().click();
-    await expect(page.getByTestId('home-band-heading')).toHaveText(/(Före · Kök|Before · Kök)/);
+    await expect(page.getByTestId('home-band-heading')).toHaveText(/· Kök/);
     await page.screenshot({ path: 'test-results/home-band-room.png' });
 
     // On a phone: the drawing, a strip of photos, one button.
@@ -56,12 +57,45 @@ test('the band shows the drawing and the rooms’ Före photos, and opens the dr
     await page.getByTestId('home-band').screenshot({ path: 'test-results/home-band-phone.png' });
     await page.setViewportSize({ width: 1280, height: 720 });
 
+    // Inspiration for Kök: + puts a picture on the kitchen as inspiration, and Alla bilder opens the moodboard.
+    await page.getByTestId('home-band-room-Kök').click();
+    await expect(page.getByTestId('home-band-heading')).toHaveText(/· Kök/);
+    await page.getByTestId('home-band-kind').click();
+    await page.getByTestId('home-band-kind-inspiration').click();
+    await expect(page.getByTestId('home-band-kind')).toHaveText(/Inspiration/);
+    await page.getByTestId('home-band-file').setInputFiles('public/landing/stage-plan.webp');
+    await expect
+      .poll(async () => (await sb.from('photos').select('kind, linked_to_type, linked_to_id').like('url', `projects/${p.id}/inspiration/%`)).data, { timeout: 30_000 })
+      .toEqual([{ kind: 'inspiration', linked_to_type: 'room', linked_to_id: kitchen.id }]);
+    await expect(page.getByTestId('home-band-photos').locator('img')).toHaveCount(1);
+    await page.getByTestId('home-band-all').click();
+    await expect(page.getByTestId('inspiration-section')).toBeVisible();
+    // The section follows the band: no kind or room picker of its own.
+    await expect(page.getByTestId('photo-filter')).toHaveCount(0);
+    await page.screenshot({ path: 'test-results/home-band-inspiration.png', fullPage: true });
+    await page.getByTestId('home-band-all').click();
+    await page.getByTestId('home-band-kind').click();
+    await page.getByTestId('home-band-kind-before').click();
+
     // Öppna ritningen is the band's one primary button and goes to the drawing.
     await expect(band.locator('button.bg-primary')).toHaveCount(1);
     await band.locator('button.bg-primary').click();
     await expect(page).toHaveURL(/tab=spaceplanner/, { timeout: 15_000 });
+
+    // The moodboard sits in the list of plans and opens the same inspiration pictures large.
+    await page.getByTestId('plan-menu-trigger').click({ timeout: 30_000 });
+    await page.getByTestId('plan-menu-moodboard').click();
+    const board = page.getByTestId('moodboard-dialog');
+    await expect(board).toBeVisible();
+    await expect(board.getByTestId('inspiration-section')).toBeVisible();
+    await page.screenshot({ path: 'test-results/moodboard-dialog.png' });
   } finally {
     await removeKeptRoomPhotos(sb, p.id);
+    const added = (await sb.from('photos').select('id, url').like('url', `projects/${p.id}/inspiration/%`)).data ?? [];
+    if (added.length) {
+      await sb.storage.from('project-files').remove(added.map((a) => a.url));
+      await sb.from('photos').delete().in('id', added.map((a) => a.id));
+    }
     for (const t of ['floor_map_shapes', 'rooms', 'floor_map_plans']) await sb.from(t).delete().eq('project_id', p.id);
     await sb.from('projects').delete().eq('id', p.id);
   }

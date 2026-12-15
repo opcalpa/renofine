@@ -15,7 +15,10 @@ import type { InspoPhoto, CropShape } from "../types";
 export interface InspirationActionsResult {
   uploading: boolean;
   baUploading: boolean;
-  handleUpload: (files: FileList | File[]) => Promise<void>;
+  /** Adds photos; with `to` they are saved as that kind on that room (null = the whole project). */
+  handleUpload: (files: FileList | File[], to?: PhotoTarget) => Promise<void>;
+  /** Adds a picture from a link (a Pinterest pin, pin.it, or an image address); true when it was saved. */
+  importLink: (url: string, to?: PhotoTarget) => Promise<boolean>;
   handleBeforeAfterUpload: (file: File, category: "before" | "during" | "after", roomId: string | null) => Promise<void>;
   handleUrlImport: () => Promise<void>;
   urlInput: string;
@@ -33,6 +36,12 @@ export interface InspirationActionsResult {
   toggleCircle: (photoId: string, isCircle: boolean) => Promise<void>;
   saveCropTransform: (photoId: string, zoom: number, offsetX: number, offsetY: number) => void;
   reorderPhotos: (dragId: string, targetId: string) => Promise<void>;
+}
+
+/** Where an added picture goes: what it shows and which room it belongs to (null = the whole project). */
+export interface PhotoTarget {
+  kind: string;
+  roomId: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -64,7 +73,7 @@ export function useInspirationActions(
 
   // ---- Upload ----
   const handleUpload = useCallback(
-    async (files: FileList | File[]) => {
+    async (files: FileList | File[], to?: PhotoTarget) => {
       if (uploading) return;
       setUploading(true);
       try {
@@ -99,20 +108,22 @@ export function useInspirationActions(
             continue;
           }
           const isBA = inspoView === "beforeafter";
-          const roomId =
-            selectedRoom !== "all" && selectedRoom !== "untagged"
+          // A room chosen is where the picture goes, inspiration too (Carl 15 dec: kökets moodboard).
+          const roomId = to
+            ? to.roomId
+            : selectedRoom !== "all" && selectedRoom !== "untagged"
               ? selectedRoom
               : null;
           await supabase.from("photos").insert({
-            linked_to_type: isBA && roomId ? "room" : "project",
-            linked_to_id: isBA && roomId ? roomId : projectId,
+            linked_to_type: roomId ? "room" : "project",
+            linked_to_id: roomId ?? projectId,
             // Store the storage path; readers sign it on demand.
             url: path,
             caption: null,
             uploaded_by_user_id: profile.id,
             // kind = vad bilden visar; source = varifrån den kom. Fasen bor i
             // kind sedan 2026-08-26 — source är ren proveniens.
-            kind: isBA ? baPhase : "inspiration",
+            kind: to ? to.kind : isBA ? baPhase : "inspiration",
             source: "upload",
           });
           uploaded++;
@@ -184,9 +195,16 @@ export function useInspirationActions(
   );
 
   // ---- URL import ----
-  const handleUrlImport = useCallback(async () => {
-    const url = urlInput.trim();
-    if (!url) return;
+  const importLink = useCallback(async (raw: string, to?: PhotoTarget): Promise<boolean> => {
+    const url = raw.trim();
+    if (!url) return false;
+    const roomId = to
+      ? to.roomId
+      : selectedRoom !== "all" && selectedRoom !== "untagged"
+        ? selectedRoom
+        : null;
+    const kind = to?.kind ?? "inspiration";
+    const link = roomId ? { linked_to_type: "room", linked_to_id: roomId } : { linked_to_type: "project", linked_to_id: projectId };
     setUploading(true);
     try {
       const {
@@ -225,62 +243,64 @@ export function useInspirationActions(
           }
           if (!finalUrl) {
             toast.error(t("inspiration.pinFetchFailed"));
-            return;
+            return false;
           }
           await supabase.from("photos").insert({
-            linked_to_type: "project",
-            linked_to_id: projectId,
+            ...link,
             url: finalUrl,
             caption: pinData.title || null,
-            kind: "inspiration",
+            kind,
             source: "pinterest",
-            source_url: pinUrl,
+            source_url: pinData.sourceUrl || pinUrl,
             pinterest_pin_id: pinData.pinId,
             uploaded_by_user_id: profile.id,
           });
           toast.success(t("inspiration.pinImported"));
-          setUrlInput("");
-          setShowUrlInput(false);
           invalidate();
+          return true;
         } catch (pinErr) {
           console.error("Pinterest pin fetch failed:", pinErr);
           toast.error(t("inspiration.pinFetchFailed"));
         }
-        return;
+        return false;
       }
 
       const boardParsed = parsePinterestBoardUrl(url);
       if (boardParsed) {
         toast.info(t("inspiration.boardHint"));
-        setUrlInput("");
-        setShowUrlInput(false);
-        return;
+        return false;
       }
 
       if (isPinterest) {
         toast.error(t("inspiration.pinterestInvalid"));
-        return;
+        return false;
       }
 
       await supabase.from("photos").insert({
-        linked_to_type: "project",
-        linked_to_id: projectId,
+        ...link,
         url,
-        kind: "inspiration",
+        kind,
         source: "url",
         source_url: url,
         uploaded_by_user_id: profile.id,
       });
       toast.success(t("inspiration.imported"));
-      setUrlInput("");
-      setShowUrlInput(false);
       invalidate();
+      return true;
     } catch {
       toast.error(t("common.error"));
+      return false;
     } finally {
       setUploading(false);
     }
-  }, [urlInput, projectId, t, invalidate]);
+  }, [projectId, selectedRoom, t, invalidate]);
+
+  const handleUrlImport = useCallback(async () => {
+    if (await importLink(urlInput)) {
+      setUrlInput("");
+      setShowUrlInput(false);
+    }
+  }, [importLink, urlInput]);
 
   // ---- Assign photo to entity ----
   const assignPhoto = useCallback(
@@ -515,6 +535,7 @@ export function useInspirationActions(
     handleUpload,
     handleBeforeAfterUpload,
     handleUrlImport,
+    importLink,
     urlInput,
     setUrlInput,
     showUrlInput,

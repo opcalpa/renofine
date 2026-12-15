@@ -4485,7 +4485,31 @@
       "open": "Öppna ritningen",
       "open3d": "Titta i 3D",
       "look": "Titta på ritningen",
-      "allRooms": "Alla rum"
+      "allRooms": "Alla rum",
+      "kind": {
+        "before": "Före",
+        "during": "Pågående",
+        "after": "Efter",
+        "inspiration": "Inspiration",
+        "all": "Alla bilder"
+      },
+      "kindPick": "Välj vilka bilder som visas",
+      "allRoomsLower": "alla rum",
+      "roomNoneKind": "Inga bilder av rummet här än",
+      "looseCount_one": "1 bild för hela projektet",
+      "looseCount_other": "{{count}} bilder för hela projektet",
+      "noneDuring": "Inga bilder från bygget än.",
+      "noneAfter": "Efter-bilderna tas när bygget är klart.",
+      "noneAny": "Inga bilder här än.",
+      "add": "Lägg in bilder",
+      "addTo": "Sparas som {{kind}} i {{room}}",
+      "addToProject": "Sparas som {{kind}} för hela projektet",
+      "takePhoto": "Ta ett foto",
+      "chooseFiles": "Välj bilder",
+      "fromLink": "Från en länk (även Pinterest)",
+      "linkToPicture": "Länk till bilden eller Pinterest-pinnen",
+      "allOpen": "Alla bilder ›",
+      "allClose": "Fäll ihop"
     }
   },
   "receipt": {
@@ -8903,7 +8927,8 @@
     "noRoom": "Ej kopplat",
     "source": "Källa",
     "noPhasePhotos": "Inga bilder i den här fasen ännu",
-    "collapse": "Fäll ihop"
+    "collapse": "Fäll ihop",
+    "dropOrPaste": "Släpp bilder här, eller klicka här och klistra in en bild eller Pinterest-länk (⌘V)"
   },
   "evidence": {
     "verified": "Verifierad",
@@ -12798,5 +12823,10 @@
       "rejected": "{{title}}: avvisad",
       "rejectFailed": "Det gick inte att avvisa just nu. Försök igen."
     }
+  },
+  "moodboard": {
+    "title": "Moodboard",
+    "description": "Projektets inspirationsbilder, samma som under Inspiration på Översikt. Välj ett rum för bara dess bilder.",
+    "menuHint": "Projektets inspirationsbilder"
   }
 }

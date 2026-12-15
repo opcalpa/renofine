@@ -2,10 +2,19 @@
 // Shared types and constants for the Inspiration feature
 // ---------------------------------------------------------------------------
 
+/** What the section shows: one kind of picture, or all of them. */
+export type PhotoFilter = "all" | "before" | "during" | "after" | "inspiration";
+
 export interface InspirationSectionProps {
   projectId: string;
   currency: string;
   isPlanning?: boolean;
+  /** Chosen from outside (Översikt's band): the section follows and hides its own kind picker. */
+  filter?: PhotoFilter;
+  /** Chosen from outside: a room's id, or null for every room. The section hides its own room picker. */
+  room?: string | null;
+  /** Inside something that already has a heading (the band's "Alla bilder", the planner's Moodboard): no collapse. */
+  embedded?: boolean;
 }
 
 export type DisplaySize = "sm" | "md" | "lg";

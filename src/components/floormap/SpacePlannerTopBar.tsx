@@ -1,11 +1,12 @@
 import { useSetLanguage } from '@/hooks/useSetLanguage';
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Sparkles, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useFloorMapStore } from "./store";
 import { useState, useEffect, type ReactNode } from "react";
+import { MoodboardDialog } from "./moodboard/MoodboardDialog";
 import { ProposalsPill } from "./editor/proposals/ProposalReview";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -256,6 +257,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
     }
   };
 
+  const [moodboardOpen, setMoodboardOpen] = useState(false);
   const currentPlan = plans.find(p => p.id === currentPlanId);
   // The wall view's room and wall, so Plan · Vägg · 3D up here leaves it the way its own switch used to.
   const wallViewLooking = useEditorUiStore((s) => s.wallViewLooking);
@@ -498,6 +500,19 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               })
             )}
             
+            {/* The moodboard lives beside the drawings: the project's inspiration pictures, not a plan. Never for a link guest. */}
+            {!isGuest && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setMoodboardOpen(true)} className="cursor-pointer" data-testid="plan-menu-moodboard">
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  <span className="flex flex-col">
+                    <span className="font-medium">{t('moodboard.title', 'Moodboard')}</span>
+                    <span className="text-xs text-muted-foreground">{t('moodboard.menuHint', 'Projektets inspirationsbilder')}</span>
+                  </span>
+                </DropdownMenuItem>
+              </>
+            )}
             {!isGuest && <DropdownMenuSeparator />}
             {/* The plan's saved versions and what changed since (plan-versions-and-revision-clouds). */}
             {!isGuest && (
@@ -664,6 +679,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <MoodboardDialog projectId={projectId} open={moodboardOpen} onClose={() => setMoodboardOpen(false)} />
     </header>
   );
 };

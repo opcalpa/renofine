@@ -5146,7 +5146,31 @@
       "open": "Open the drawing",
       "open3d": "Look in 3D",
       "look": "Look at the drawing",
-      "allRooms": "All rooms"
+      "allRooms": "All rooms",
+      "kind": {
+        "before": "Before",
+        "during": "During",
+        "after": "After",
+        "inspiration": "Inspiration",
+        "all": "All pictures"
+      },
+      "kindPick": "Choose which pictures are shown",
+      "allRoomsLower": "all rooms",
+      "roomNoneKind": "No pictures of the room here yet",
+      "looseCount_one": "1 picture for the whole project",
+      "looseCount_other": "{{count}} pictures for the whole project",
+      "noneDuring": "No pictures from the build yet.",
+      "noneAfter": "The after pictures are taken when the build is done.",
+      "noneAny": "No pictures here yet.",
+      "add": "Add pictures",
+      "addTo": "Saved as {{kind}} in {{room}}",
+      "addToProject": "Saved as {{kind}} for the whole project",
+      "takePhoto": "Take a photo",
+      "chooseFiles": "Choose pictures",
+      "fromLink": "From a link (Pinterest too)",
+      "linkToPicture": "Link to the picture or the Pinterest pin",
+      "allOpen": "All pictures ›",
+      "allClose": "Collapse"
     }
   },
   "receipt": {
@@ -8903,7 +8927,8 @@
     "noRoom": "Not linked",
     "source": "Source",
     "noPhasePhotos": "No photos in this phase yet",
-    "collapse": "Collapse"
+    "collapse": "Collapse",
+    "dropOrPaste": "Drop pictures here, or click here and paste a picture or a Pinterest link (⌘V)"
   },
   "evidence": {
     "verified": "Verified",
@@ -12798,5 +12823,10 @@
       "rejected": "{{title}}: rejected",
       "rejectFailed": "Could not reject right now. Try again."
     }
+  },
+  "moodboard": {
+    "title": "Moodboard",
+    "description": "The project's inspiration pictures, the same as under Inspiration on Overview. Choose a room for only its pictures.",
+    "menuHint": "The project's inspiration pictures"
   }
 }

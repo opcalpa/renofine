@@ -164,6 +164,22 @@ Storlek, beskärning, rund form och ordning behålls. Väntar: kulörer ur ritni
 **Plan B:** börjar folk arrangera och vill ha fri placering med anteckningar tas en fri yta upp igen.
 **Nästa (arbetshästen):** uppdatera artboardet OversiktBilder med moodboarden enligt ovan, Carls ja på det, sedan bygget.
 
+### Läge 2026-12-15 natt (arbetshästen, Carl: "vi kör"): beslutet byggt, väntar på Carls prov
+- Bandet: ordet Före är en meny (Före · Pågående · Efter · Inspiration · Alla bilder, med antal; Inköp utanför som förut).
+  Förval ur fasen (planning Före, active Pågående, completed Efter), eller första sorten som har bilder. Ritningens rum kombineras
+  med sorten. Bilder utan rum syns i "alla rum". + = Välj bilder / Från en länk (även Pinterest) / Ta ett foto (telefon), och raden
+  säger vart bilden går ("Sparas som inspiration i Kök"). "Alla bilder ›" öppnar InspirationSection under bandet, styrd av bandet
+  (props `filter`, `room`, `embedded`; utan dem som förut, så Bilder-brickan fungerar oförändrad).
+- Uppladdning och länk sparar på valt rum även för inspiration (`handleUpload(files, to?)`, ny `importLink(url, to?)`).
+- Moodboarden: Cmd+V (bild eller länk) och släpp var som helst på sektionen; tom yta säger det. Bakgrund och mellanrum på
+  projektet (`projects.moodboard_settings`, migration 20261215220000, pushad; bara ägaren kan ändra, andras val stannar på deras
+  skärm). Det man hade satt själv är startvärde.
+- Ritningen: "Moodboard" i planlistan öppnar samma bilder stort (`floormap/moodboard/MoodboardDialog.tsx`).
+- Pinterest: pin.it följs på servern till pinnens adress (högst fyra steg, varje steg inom Pinterest); `pinterest-oembed`
+  driftsatt 15 dec. Ej provat med en riktig pin.it, väntar på en länk från Carl.
+- e2e `overview-home-band.spec.ts` 2/2 (lägger en bild på köket som inspiration, öppnar Alla bilder och Moodboard), unit 1629/0.
+  Kvar: Carls prov (provlistan), blind granskning, steg 3 (rummets foto bredvid 3D).
+
 ---
 id: request-access-project-link-2026-12-14
 status: todo

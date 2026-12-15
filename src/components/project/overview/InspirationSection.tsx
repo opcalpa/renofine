@@ -48,12 +48,14 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-import type { InspirationSectionProps } from "./inspiration/types";
+import type { InspirationSectionProps, PhotoFilter } from "./inspiration/types";
+import { useMoodboardSettings } from "./inspiration/hooks/useMoodboardSettings";
 
-export function InspirationSection({ projectId, currency, isPlanning = false }: InspirationSectionProps) {
+export function InspirationSection({ projectId, currency, isPlanning = false, filter, room, embedded = false }: InspirationSectionProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedRoom, setSelectedRoom] = useState<string>("all");
+  const [ownRoom, setSelectedRoom] = useState<string>("all");
+  const selectedRoom = room !== undefined ? room ?? "all" : ownRoom;
   const [dragging, setDragging] = useState(false);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
@@ -67,16 +69,21 @@ export function InspirationSection({ projectId, currency, isPlanning = false }: 
    * produktbilder) is deliberately absent: those are documents, not views of
    * the room, and live under Inköp.
    */
-  const [photoFilter, setPhotoFilter] = usePersistedPreference<
-    "all" | "before" | "during" | "after" | "inspiration"
-  >("inspo-photo-filter", "inspiration");
+  const [ownFilter, setPhotoFilter] = usePersistedPreference<PhotoFilter>("inspo-photo-filter", "inspiration");
+  const photoFilter = filter ?? ownFilter;
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [baViewMode, setBaViewMode] = useState<"gallery" | "compare">("gallery");
   const [inspoView, setInspoView] = usePersistedPreference<"gallery" | "moodboard" | "beforeafter">("inspo-view-mode", "gallery");
-  const [collapsed, setCollapsed] = usePersistedPreference("inspo-collapsed", false);
-  const [moodboardBg, setMoodboardBg] = usePersistedPreference("moodboard-bg", "#f5f0eb");
-  const [moodboardGap, setMoodboardGap] = usePersistedPreference("moodboard-gap", true);
-  const [moodboardGapSize, setMoodboardGapSize] = usePersistedPreference("moodboard-gap-size", 8);
+  const [ownCollapsed, setCollapsed] = usePersistedPreference("inspo-collapsed", false);
+  const collapsed = embedded ? false : ownCollapsed;
+  // Background and spacing are the project's: everyone sees the same board.
+  const { settings: moodboard, set: setMoodboard } = useMoodboardSettings(projectId);
+  const moodboardBg = moodboard.bg;
+  const moodboardGap = moodboard.gap;
+  const moodboardGapSize = moodboard.gapSize;
+  const setMoodboardBg = (bg: string) => setMoodboard({ bg });
+  const setMoodboardGap = (gap: boolean) => setMoodboard({ gap });
+  const setMoodboardGapSize = (gapSize: number) => setMoodboard({ gapSize });
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [fullscreenMoodboard, setFullscreenMoodboard] = useState(false);
   const [dragPhotoId, setDragPhotoId] = useState<string | null>(null);
@@ -96,12 +103,23 @@ export function InspirationSection({ projectId, currency, isPlanning = false }: 
 
   // ---- Actions hook ----
   const {
-    uploading, baUploading, handleUpload, handleBeforeAfterUpload, handleUrlImport,
+    uploading, baUploading, handleUpload, handleBeforeAfterUpload, handleUrlImport, importLink,
     urlInput, setUrlInput, showUrlInput, setShowUrlInput,
     assignPhoto, deletePhoto, updateCaption,
     createRoomAndLink, newRoomName, setNewRoomName, creatingRoom,
     updateGridSpan, toggleCircle, saveCropTransform, reorderPhotos,
   } = useInspirationActions(projectId, inspoView, baPhase, selectedRoom, filteredPhotos, setEditingCaption);
+
+  // A kind chosen outside picks the view the way the section's own menu does; Inspiration opens the moodboard.
+  useEffect(() => {
+    if (!filter) return;
+    if (filter === "before" || filter === "during" || filter === "after") {
+      setBaPhase(filter);
+      setInspoView("beforeafter");
+    } else if (filter === "all") setInspoView("gallery");
+    else setInspoView("moodboard");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
 
   // Check for room filter deep-link from room details
   useEffect(() => {
@@ -124,9 +142,40 @@ export function InspirationSection({ projectId, currency, isPlanning = false }: 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragging(false);
-    if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files);
+    if (e.dataTransfer.files.length) handleUpload(Array.from(e.dataTransfer.files), target);
   };
 
+
+  /** Where a picture dropped or pasted anywhere on the section goes: the kind and room shown. */
+  const target = {
+    kind: photoFilter === "all" ? "inspiration" : photoFilter,
+    roomId: selectedRoom !== "all" && selectedRoom !== "untagged" ? selectedRoom : null,
+  };
+  // Cmd+V after a click on the section: a picture is added, a link (a pin, pin.it, an image) is fetched.
+  const onPaste = (e: React.ClipboardEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.closest("input, textarea, [contenteditable='true']")) return;
+    const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
+    if (files.length) {
+      e.preventDefault();
+      void handleUpload(files, target);
+      return;
+    }
+    const text = e.clipboardData.getData("text/plain").trim();
+    if (/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}\/\S*$/i.test(text)) {
+      e.preventDefault();
+      void importLink(text, target);
+    }
+  };
+  // Files dropped anywhere on the section that no inner drop zone took.
+  const onSectionDragOver = (e: React.DragEvent) => {
+    if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+  };
+  const onSectionDrop = (e: React.DragEvent) => {
+    if (e.defaultPrevented || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    void handleUpload(Array.from(e.dataTransfer.files), target);
+  };
 
   const hasPhotos = totalCount > 0;
 
@@ -167,11 +216,20 @@ export function InspirationSection({ projectId, currency, isPlanning = false }: 
   const galleryNext = () => setGalleryIndex((i) => i !== null && i < allGalleryPhotos.length - 1 ? i + 1 : i);
 
   return (
-    <Card ref={inspoRef}>
+    <Card
+      ref={inspoRef}
+      tabIndex={-1}
+      onPaste={onPaste}
+      onDragOver={onSectionDragOver}
+      onDrop={onSectionDrop}
+      className="outline-none"
+      data-testid="inspiration-section"
+    >
       <CardContent className="p-4 sm:p-5">
         {/* Header */}
         <div className={cn("flex items-center gap-2 flex-wrap", !collapsed && "mb-3")}>
           {/* Section title */}
+          {!filter && (
           <div className="flex rounded-full border overflow-hidden">
             <Popover open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
               <PopoverTrigger asChild>
@@ -235,8 +293,9 @@ export function InspirationSection({ projectId, currency, isPlanning = false }: 
               <ChevronDown className={cn("h-3 w-3 transition-transform", collapsed && "-rotate-90")} />
             </button>
           </div>
+          )}
           {/* Room filter — shared across all views */}
-          {hasPhotos && rooms.length > 0 && (
+          {room === undefined && hasPhotos && rooms.length > 0 && (
             <Popover>
               <PopoverTrigger asChild>
                 <button type="button" className="flex items-center gap-1 px-2 py-1 rounded-md border text-xs hover:bg-accent transition-colors">
@@ -746,6 +805,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false }: 
                 >
                   <Upload className="h-5 w-5" />
                   {t("inspiration.emptyTitle")}
+                  <span className="text-xs">{t("inspiration.dropOrPaste", "Släpp bilder här, eller klicka här och klistra in en bild eller Pinterest-länk (⌘V)")}</span>
                 </label>
               ) : (
                 <div

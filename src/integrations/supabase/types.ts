@@ -2893,6 +2893,7 @@ export type Database = {
           locked_at: string | null
           locked_by_quote_id: string | null
           locked_for_quote: boolean | null
+          moodboard_settings: Json
           name: string
           owner_id: string
           owner_user_type: string | null
@@ -2929,6 +2930,7 @@ export type Database = {
           locked_at?: string | null
           locked_by_quote_id?: string | null
           locked_for_quote?: boolean | null
+          moodboard_settings?: Json
           name: string
           owner_id: string
           owner_user_type?: string | null
@@ -2965,6 +2967,7 @@ export type Database = {
           locked_at?: string | null
           locked_by_quote_id?: string | null
           locked_for_quote?: boolean | null
+          moodboard_settings?: Json
           name?: string
           owner_id?: string
           owner_user_type?: string | null
