@@ -15,6 +15,8 @@ interface Pt {
 export interface Ghost {
   points: Pt[];
   closed?: boolean;
+  /** A proposal's part: as it is (dashed, grey) or as the visitor made it (solid, blue). Without: a version's difference. */
+  tone?: 'before' | 'after';
 }
 
 export type DiffKind = 'wallLength' | 'wallMoved' | 'wallAdded' | 'wallRemoved' | 'openingMoved' | 'openingAdded' | 'openingRemoved' | 'roomAdded' | 'kept';

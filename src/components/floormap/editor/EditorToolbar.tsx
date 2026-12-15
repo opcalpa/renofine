@@ -47,6 +47,7 @@ import { OwnTemplatesShelf } from './OwnTemplates';
 import { undo, redo } from './core/executor';
 import { useEditorUiStore } from './state/uiStore';
 import { DrawingImport } from './DrawingImport';
+import { useGuestProposal } from './proposals/guestProposal';
 import type { UnifiedObjectDefinition } from '../objectLibrary/types';
 import { toPlanWith, useViewJump, type JumpReason, type PlanReturn } from './viewJump';
 
@@ -192,6 +193,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
   const [shapesOpen, setShapesOpen] = useState(false);
   const [objectsOpen, setObjectsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const guestDraws = useGuestProposal((s) => s.active);
   const [searchOpen, setSearchOpen] = useState(false);
 
   // ⌘K in the planner opens Sök (what to draw), not the app's project search: the planner is where the hand is.
@@ -482,8 +484,9 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
 
       <div className="my-0.5 h-px w-8 bg-gray-200" />
 
-      {/* One door in for every drawing: it says what the file is and offers what fits. */}
-      <RailButton
+      {/* One door in for every drawing: it says what the file is and offers what fits. Not for a link visitor: a file
+          would be stored in the owner's project. */}
+      {!guestDraws && <RailButton
         label={t('addSheet.title', 'Lägg in')}
         word={t('addSheet.title', 'Lägg in')}
         hint={t('addSheet.toolHint', 'Ritningar, foton av rum, kvitton. Du ser vad som händer innan något läggs in.')}
@@ -492,7 +495,7 @@ export const EditorToolbar = ({ projectId, here }: EditorToolbarProps) => {
         testId="tool-import-drawing"
       >
         <FileInput className="h-5 w-5" />
-      </RailButton>
+      </RailButton>}
 
       <div className="my-0.5 h-px w-10 bg-gray-200" />
 

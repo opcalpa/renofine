@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useFloorMapStore } from "./store";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
+import { ProposalsPill } from "./editor/proposals/ProposalReview";
 import { supabase } from "@/integrations/supabase/client";
 import {
   DropdownMenu,
@@ -67,9 +68,13 @@ interface SpacePlannerTopBarProps {
   isReadOnly?: boolean;
   /** A visitor through a shared link: no menu into the project, no way back into it, the home's name always shown. */
   isGuest?: boolean;
+  /** The link visitor's few words at the right ("Ändra på datorn" on a phone). */
+  guestAside?: ReactNode;
+  /** The owner's planner: what people with the link changed waits here ("Anna har ändrat 3 saker"). */
+  reviewsProposals?: boolean;
 }
 
-export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, isReadOnly, isGuest }: SpacePlannerTopBarProps) => {
+export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, isReadOnly, isGuest, guestAside, reviewsProposals }: SpacePlannerTopBarProps) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -520,8 +525,10 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
 
       <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
         {/* Dela: the owner's, in every view and on the phone too (where the link is sent from). */}
+        {reviewsProposals && viewMode === 'floor' && <ProposalsPill />}
+        {guestAside}
         {!isGuest && <SharePlanButton projectId={projectId} />}
-        {viewMode === 'floor' && !isReadOnly && <SendToWorkerButton projectId={projectId} />}
+        {viewMode === 'floor' && !isReadOnly && !isGuest && <SendToWorkerButton projectId={projectId} />}
         {/* View settings: display-only, safe in read-only */}
         {viewMode === 'floor' && !isReadOnly && <LayersButton />}
         {/* One Visa menu in all three views: what it holds follows the view. */}

@@ -25,14 +25,15 @@ export type SaveDrawingResult =
   | { status: 'email-taken'; linkSent: boolean }
   | { status: 'failed'; message: string };
 
-export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): Promise<SaveDrawingResult> {
+/** `projectName`: what the new project is called; "Min ritning" when not given. */
+export async function saveDemoDrawing(email: string, shapes: FloorMapShape[], projectName?: string): Promise<SaveDrawingResult> {
   const user = await becomeUserByEmail(email);
   if (user.status !== 'user') return user;
   const { profileId: ownerId, signedIn } = user;
 
   const { data: project, error: projectError } = await supabase
     .from('projects')
-    .insert({ name: i18n.t('demoSave.projectName', 'Min ritning'), owner_id: ownerId })
+    .insert({ name: projectName || i18n.t('demoSave.projectName', 'Min ritning'), owner_id: ownerId })
     .select('id')
     .single();
   if (projectError || !project) return { status: 'failed', message: projectError?.message ?? 'No project' };

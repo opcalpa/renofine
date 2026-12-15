@@ -17,16 +17,24 @@ import { queueDraftRooms } from "@/components/floormap/editor/sync/demoDraft";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useGuestProposal } from "@/components/floormap/editor/proposals/guestProposal";
+import { GuestPhoneHint } from "@/components/floormap/editor/proposals/GuestChangesBar";
+import { whose } from "@/components/floormap/editor/proposals/names";
 
-type Opened = { projectId: string; projectName: string; view: PlanLinkView; room: string | null };
+type Opened = { projectId: string; projectName: string; ownerName: string | null; view: PlanLinkView; room: string | null };
 type PageState = { kind: "opening" } | { kind: "closed" } | { kind: "failed" } | ({ kind: "open" } & Opened);
 
-function GuestBar({ onDraw }: { onDraw: () => void }) {
-  const { t } = useTranslation();
+/** On a computer: she may change anything, and the owner's drawing does not change (beslut-fable-2026-12-15 § 2). */
+function GuestBar({ onDraw, ownerName }: { onDraw: () => void; ownerName: string | null }) {
+  const { t, i18n } = useTranslation();
   return (
     <div className="flex h-full items-center gap-3 px-3 md:px-4" data-testid="shared-plan-bar">
-      <p className="min-w-0 flex-1 text-xs leading-tight text-muted-foreground md:text-sm">{t("planShare.guest.hint")}</p>
-      <Button size="sm" className="h-8 shrink-0 px-3" onClick={onDraw} data-testid="shared-plan-draw-own">
+      <p className="min-w-0 flex-1 text-xs leading-tight text-muted-foreground md:text-sm">
+        {ownerName
+          ? t("proposals.guest.hint", "Ändra fritt. {{whose}} ritning ändras bara om {{owner}} säger ja.", { whose: whose(ownerName, i18n.language), owner: ownerName })
+          : t("proposals.guest.hintNoName", "Ändra fritt. Ritningen ändras bara om den som delade den säger ja.")}
+      </p>
+      <Button size="sm" variant="outline" className="h-8 shrink-0 px-3" onClick={onDraw} data-testid="shared-plan-draw-own">
         {t("planShare.guest.cta")}
       </Button>
     </div>
@@ -35,9 +43,22 @@ function GuestBar({ onDraw }: { onDraw: () => void }) {
 
 function SharedPlanEditor({ opened, onDraw }: { opened: Opened; onDraw: () => void }) {
   usePlanStartView(opened.view, opened.room);
+  const isPhone = useIsMobile();
+  // On a computer she draws as if it were hers; her edits become a proposal (beslut-fable-2026-12-15).
+  useEffect(() => {
+    useGuestProposal.getState().start(opened.ownerName);
+    return () => useGuestProposal.getState().stop();
+  }, [opened.ownerName]);
   return (
     <div className="h-[100dvh]">
-      <FloorMapEditor projectId={opened.projectId} projectName={opened.projectName} isReadOnly guestBar={<GuestBar onDraw={onDraw} />} />
+      <FloorMapEditor
+        projectId={opened.projectId}
+        projectName={opened.projectName}
+        isReadOnly
+        proposes={!isPhone}
+        guestBar={isPhone ? null : <GuestBar onDraw={onDraw} ownerName={opened.ownerName} />}
+        guestAside={isPhone ? <GuestPhoneHint /> : undefined}
+      />
     </div>
   );
 }
@@ -66,7 +87,7 @@ export default function SharedPlan() {
       // The address wins over what the link was made with; an unknown view is the plan.
       const view = params.has("view") ? asPlanLinkView(params.get("view")) : answer.startView;
       const room = params.get("room") ?? (params.has("view") ? null : answer.startRoom);
-      setState({ kind: "open", projectId: answer.projectId, projectName: answer.projectName, view, room });
+      setState({ kind: "open", projectId: answer.projectId, projectName: answer.projectName, ownerName: answer.ownerName, view, room });
     } catch (error) {
       console.error("Opening shared plan failed:", error);
       setState({ kind: "failed" });

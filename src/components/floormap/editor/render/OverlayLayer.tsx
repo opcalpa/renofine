@@ -317,9 +317,9 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
           key={`diff-ghost-${i}`}
           points={g.points.flatMap((p) => [p.x, p.y])}
           closed={g.closed}
-          stroke="#dc2626"
-          strokeWidth={px(2)}
-          dash={[px(7), px(4)]}
+          stroke={g.tone === 'after' ? '#2563eb' : g.tone === 'before' ? '#6b7280' : '#dc2626'}
+          strokeWidth={px(g.tone === 'after' ? 2.5 : 2)}
+          dash={g.tone === 'after' ? undefined : [px(7), px(4)]}
           listening={false}
           perfectDrawEnabled={false}
           name="import-diff-ghost"

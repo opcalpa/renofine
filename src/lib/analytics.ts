@@ -168,6 +168,9 @@ export const AnalyticsEvents = {
   PLAN_LINK_CREATED: "plan_link_created",
   PLAN_LINK_OPENED: "plan_link_opened",
   PLAN_LINK_CTA_CLICKED: "plan_link_cta_clicked",
+  PLAN_LINK_PROPOSED: "plan_link_proposed",
+  PLAN_LINK_COPIED: "plan_link_copied",
+  PLAN_PROPOSAL_DECIDED: "plan_proposal_decided",
 } as const;
 
 /**

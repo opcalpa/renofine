@@ -78,6 +78,7 @@ import { useEditorUiStore } from './state/uiStore';
 import { isDrawingFile, useDrawingHandoff } from './state/drawingHandoff';
 import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
+import { openGuestView, useGuestEdits } from './proposals/useGuestEdits';
 import { startObjectRoomMirror } from './sync/objectRoomMirror';
 import { clearDemoDraft, isOwnSheet, readDemoDraft, setDemoBaseline, startOwnSheetOver, takeCarriedFromStage, writeDemoDraft } from './sync/demoDraft';
 import { drawDraftRooms, type DraftRoomLoop } from './sync/draftRooms';
@@ -129,9 +130,14 @@ interface EditorCanvasProps {
    * Files dropped here are not taken in either; the scene has no import.
    */
   scratch?: boolean;
+  /**
+   * Someone with the drawing's link, on a computer (beslut-fable-2026-12-15-foresla-andringar § 2): she draws as if the
+   * drawing were hers, nothing is written to the owner's project, and her edits are kept as a proposal (useGuestEdits).
+   */
+  proposes?: boolean;
 }
 
-export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instructions, scratch }: EditorCanvasProps) => {
+export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instructions, scratch, proposes }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
   useVersionsLoader({ isDemo, isReadOnly });
   const { t, i18n } = useTranslation();
@@ -233,7 +239,9 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   // The demo's drawing is kept in this browser, except in the landing page's scene.
   const keepsDraft = !!isDemo && !scratch;
   // A scratch canvas changes only this page: no helper writes to the project's tables while it is up.
-  useEffect(() => (scratch ? holdScratch() : undefined), [scratch]);
+  useEffect(() => (scratch || proposes ? holdScratch() : undefined), [scratch, proposes]);
+  const proposesRef = useRef(proposes);
+  proposesRef.current = proposes;
   const keepsDraftRef = useRef(keepsDraft);
   keepsDraftRef.current = keepsDraft;
   const announceDraft = useCallback(
@@ -313,6 +321,17 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
         migrateShapes(await loadShapesForPlan(currentPlanId))
       );
       if (cancelled) return;
+      if (proposesRef.current) {
+        await openGuestView(currentPlanId, fromDatabase);
+        if (cancelled) return;
+        loadDirtyRef.current = useEditorUiStore.getState().dirtyCounter;
+        useFloorMapStore.getState().setLoadedPlanId(currentPlanId);
+        const el = containerRef.current;
+        const planShapes = useFloorMapStore.getState().shapes.filter((s) => s.planId === currentPlanId || !s.planId);
+        const fitted = el && planShapes.length > 0 ? calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, fitPadding()) : null;
+        if (fitted) useFloorMapStore.getState().setViewState(fitted);
+        return;
+      }
       // The demo's visitor gets back what they drew here last time.
       const draft = keepsDraftRef.current ? readDemoDraft(currentPlanId) : null;
       const loaded = draft ? draft.shapes : fromDatabase;
@@ -526,13 +545,14 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   // The demo never saves — the write would be refused by RLS anyway, and a
   // guest deserves to hear that their drawing is temporary ONCE, not a failure
   // notice every few seconds.
-  const save = useAutosave({ enabled: !isReadOnly && !isDemo, onFailure: notifySaveFailed });
+  const save = useAutosave({ enabled: !isReadOnly && !isDemo && !proposes, onFailure: notifySaveFailed });
+  useGuestEdits(!!proposes && !isReadOnly, loadDirtyRef);
 
   // An object moved to another room moves its post in the room's list too.
   useEffect(() => {
-    if (isReadOnly || isDemo) return;
+    if (isReadOnly || isDemo || proposes) return;
     return startObjectRoomMirror();
-  }, [isReadOnly, isDemo]);
+  }, [isReadOnly, isDemo, proposes]);
 
   // Keep the visitor's drawing in this browser, a moment after each change.
   useEffect(() => {
@@ -717,7 +737,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
     useDrawingHandoff.getState().hand(drawings.map((file) => ({ kind: 'file' as const, file, at, via: 'canvas_drop' as const })));
   };
 
-  const isFileDrag = (e: React.DragEvent) => !scratch && e.dataTransfer.types.includes('Files');
+  const isFileDrag = (e: React.DragEvent) => !scratch && !proposes && e.dataTransfer.types.includes('Files');
 
   const dndHandlers = isReadOnly
     ? {}
@@ -788,10 +808,10 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
       {!bare && <EmptyPlanInvite isReadOnly={isReadOnly} hidden={fileDragOver} />}
       {!isReadOnly && <ClearPlanDialog />}
       {!bare && <EditorHud isReadOnly={isReadOnly} />}
-      {!bare && <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />}
+      {!bare && <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo && !proposes} showSnap={!isReadOnly} />}
       {(!bare || instructions) && <InstructionCallouts size={size} bare={bare} />}
       {!bare && <LegendDock canEdit={!isReadOnly} />}
-      {!bare && <VersionsPanel isReadOnly={isReadOnly} isDemo={isDemo} />}
+      {!bare && <VersionsPanel isReadOnly={isReadOnly || proposes} isDemo={isDemo} />}
       {!bare && <ChangesBanner />}
       {!bare && <KeyboardShortcutsDialog />}
       {!bare && <PlanTakeoffDialog isDemo={isDemo} />}

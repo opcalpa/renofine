@@ -41,6 +41,8 @@ import { DrawingSheetDialog } from './editor/export/DrawingSheetDialog';
 import { SaveTemplateHost } from './editor/OwnTemplates';
 import { ViewAutosave } from './editor/sync/ViewAutosave';
 import { FurnitureFocus } from './furniture/FurnitureFocus';
+import { GuestChangesBar } from './editor/proposals/GuestChangesBar';
+import { ProposalReview } from './editor/proposals/ProposalReview';
 
 interface FloorMapEditorProps {
   projectId: string;
@@ -49,11 +51,21 @@ interface FloorMapEditorProps {
   backLabel?: string;
   isReadOnly?: boolean;
   isDemo?: boolean;
-  /** A visitor through a shared link (`/r/:kod`): this row stands under the top bar, and the bar has no way into the project. */
+  /**
+   * A visitor through a shared link (`/r/:kod`): this row stands under the top bar, and the bar has no way into the
+   * project. `null` (on a phone): a visitor without the row.
+   */
   guestBar?: ReactNode;
+  /** The link visitor's few words at the right of the top bar ("Ändra på datorn" on a phone). */
+  guestAside?: ReactNode;
+  /**
+   * The link visitor draws on a computer (beslut-fable-2026-12-15-foresla-andringar): the tools as for the owner,
+   * nothing written to the project, her edits kept as a proposal.
+   */
+  proposes?: boolean;
 }
 
-export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isReadOnly, isDemo, guestBar }: FloorMapEditorProps) => {
+export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isReadOnly, isDemo, guestBar, guestAside, proposes }: FloorMapEditorProps) => {
   const { t } = useTranslation();
   // The canvas fills the screen to its corner controls: toasts go to the top here.
   useToastsAtTop();
@@ -62,7 +74,10 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   // The phone is for looking at the drawing, never for building it (Carl 2026-10-20):
   // no tools, every panel in read mode, the demo included.
   const isPhone = useIsMobile();
-  const viewOnly = (!!isReadOnly && !isDemo) || isPhone;
+  const viewOnly = (!!isReadOnly && !isDemo && !proposes) || isPhone;
+  const isGuest = guestBar !== undefined;
+  // She draws on a computer only; on a phone the link shows the drawing, as for everyone.
+  const guestDraws = !!proposes && !isPhone;
   // Who answers the field also answers it from the plan, on a phone too: answering is reviewing,
   // never drawing (beslut-fable-2026-11-06). Not in the demo, not for a read-only member.
   const answersField = !isReadOnly && !isDemo;
@@ -286,7 +301,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       {/* Top Bar with Plan Selector */}
       {/* The demo IS drawable, so it must not wear a "view only" badge next to a
             canvas that accepts a wall. One answer, not two. */}
-        <SpacePlannerTopBar projectId={projectId} projectName={projectName} onBack={onBack} backLabel={backLabel} isReadOnly={viewOnly} isGuest={!!guestBar} />
+        <SpacePlannerTopBar projectId={projectId} projectName={projectName} onBack={onBack} backLabel={backLabel} isReadOnly={viewOnly} isGuest={isGuest} guestAside={guestAside} reviewsProposals={!isGuest && !isDemo && !viewOnly} />
         {guestBar && <div className="fixed inset-x-0 top-14 z-[59] h-12 border-b border-border bg-card">{guestBar}</div>}
       
       <style dangerouslySetInnerHTML={{
@@ -342,7 +357,9 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
             {isPhone && !guestBar && <PhoneViewNotice />}
             {/* Foton fyller rummet: the one thing a phone adds to the drawing (undantaget i "Mobilen granskar", 26 nov). */}
             {isPhone && !isReadOnly && !isDemo && <RoomPhotosEntry />}
-            <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
+            <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} proposes={guestDraws} />
+            {guestDraws && <GuestChangesBar />}
+            {!isGuest && !isDemo && !viewOnly && <ProposalReview />}
             {/* Came here with a plan-only tool from 3D or the wall view: why, and the way back. */}
             {!viewOnly && <PlanReturnBar />}
             {/* Lager: the home's tree, docked left while the details stand right (one selection, two views). */}
@@ -353,7 +370,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         {viewMode === 'elevation' && (
           <main className="flex-1 overflow-hidden relative">
             {/* The wall view saves like the plan: by itself, no Spara button (Carl 4 nov). */}
-            <ViewAutosave enabled={!viewOnly && !isDemo} />
+            <ViewAutosave enabled={!viewOnly && !isDemo && !guestDraws} />
             {/* Single room-centric elevation view. When no room is chosen yet the
                 RoomPickerDialog overlays this area; cancelling it returns to floor. */}
             {elevationRoom && (
@@ -378,7 +395,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
 
         {viewMode === '3d' && (
           <main className="flex-1 overflow-hidden relative">
-            <ViewAutosave enabled={!viewOnly && !isDemo} />
+            <ViewAutosave enabled={!viewOnly && !isDemo && !guestDraws} />
             <Suspense fallback={
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-b from-sky-100 to-sky-50">
                 <div className="text-center">
@@ -411,7 +428,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         {viewMode !== 'elevation' && (
           <PanelReadOnlyProvider value={viewOnly}>
             {/* A link visitor has no project pages behind the panels: no "Rummets sida", jobs or purchases. */}
-            <PanelStandaloneProvider value={!!guestBar}>
+            <PanelStandaloneProvider value={isGuest}>
             <div
               ref={panelInsetRef}
               className={`absolute bottom-0 right-0 z-[45] max-md:z-[70] flex ${belowBars}`}
@@ -437,8 +454,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       {/* Exportera som ritning / Rumsblad: the sheet on paper, and its PDF */}
       <DrawingSheetDialog projectId={projectId} projectName={projectName} />
       {/* Lägg in: the sorted sheet and the photos it hands to Foton fyller rummet (beslut 26 nov § 5). */}
-      {!viewOnly && <AddSheetHost />}
-      {!viewOnly && <SaveTemplateHost />}
+      {!viewOnly && !guestDraws && <AddSheetHost />}
+      {!viewOnly && !guestDraws && <SaveTemplateHost />}
 
 
       {/* Room-linked canvas delete → 3-choice intent dialog (drawing+room / drawing only / cancel).
