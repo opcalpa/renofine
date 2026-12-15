@@ -494,6 +494,10 @@ ett google doc"). Canvasen "Renofine – förslag", raden 15 dec: LankAndra, Lan
   får skriva i `comments`
 - [ ] S3 tråd per ändring + mejl (efter push)
 
+### Läge 2026-12-15
+15 dec: S1+S2 byggda lokalt (5e14e64e, ef6d7e00, 07353846; migration 20261215160000_plan_proposals i prod, roller provade). Gästen ritar på datorn, Spara ändringar = Föreslå i ägarens ritning / Spara egen kopia; ägaren godkänner/avvisar en i taget i vänsterdockan; telefon = Ändra på datorn; länkgäster skriver inga kommentarer. e2e plan-share-link 6/6 grön. KVAR: Carl provar på :5002 (lista i sessionen 8e4faf), sedan blind granskning, /code-review high, golden, push. Sedan S3: tråd per ändring + mejl till ägaren. SharePlanDialog-texten ändrad (de kan ändra på dator).
+
+
 ---
 id: kitchen-cooking-three-ways-2026-12-14
 status: done
