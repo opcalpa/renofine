@@ -56,7 +56,9 @@ export function useMyProjects(enabled: boolean, withQuotes = false) {
         supabase
           .from("project_shares")
           .select("project_id")
-          .eq("shared_with_user_id", profileId),
+          .eq("shared_with_user_id", profileId)
+          // A drawing opened through a plan link is not one of my projects.
+          .is("plan_link_id", null),
       ]);
 
       let sharedRows: SimpleProject[] = [];

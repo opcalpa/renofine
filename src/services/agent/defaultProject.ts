@@ -32,7 +32,8 @@ export async function resolveFallbackProject(): Promise<FallbackProject | null> 
   const { data: shares } = await supabase
     .from("project_shares")
     .select("project_id")
-    .eq("shared_with_user_id", prof.id);
+    .eq("shared_with_user_id", prof.id)
+    .is("plan_link_id", null);
   const sharedIds = (shares ?? []).map((s) => s.project_id);
   const orFilter = sharedIds.length > 0
     ? `owner_id.eq.${prof.id},id.in.(${sharedIds.join(",")})`

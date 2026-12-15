@@ -1,6 +1,7 @@
 import { isTaskDone } from "@/lib/taskStatus";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { planLinkOnlyProjectIds } from "@/lib/myProjects";
 
 export interface DashboardProject {
   id: string;
@@ -79,12 +80,14 @@ export function useDashboardData(userId: string | undefined): DashboardData {
           .select("project_id"),
       ]);
 
+      // A drawing opened through someone's plan link is not one of the user's projects.
+      const linkOnly = await planLinkOnlyProjectIds();
       const projectIds = [
         ...new Set([
           ...(ownedRes.data || []).map((p) => p.id),
           ...(sharedRes.data || []).map((s) => s.project_id),
         ]),
-      ];
+      ].filter((id) => !linkOnly.has(id));
 
       if (projectIds.length === 0) return [];
 

@@ -11,6 +11,7 @@ import { useGuestMode } from "@/hooks/useGuestMode";
 import { getGuestProjects } from "@/services/guestStorageService";
 import { PUBLIC_DEMO_PROJECT_TYPE } from "@/constants/publicDemo";
 import { TASK_COSTS_EMBED, flattenTaskCostRows } from "@/lib/taskCosts";
+import { planLinkOnly } from "@/lib/myProjects";
 
 export interface ProjectItem {
   id: string;
@@ -178,17 +179,19 @@ export function useProjectsData(): ProjectsDataResult {
         .order("created_at", { ascending: false });
       if (error) throw error;
 
-      setProjects(data || []);
-
       const { data: shares } = await supabase
         .from("project_shares")
-        .select("project_id")
+        .select("project_id, plan_link_id")
         .eq("shared_with_user_id", prof.id);
+      // A drawing opened through someone's plan link (/r/<kod>) is theirs, not "Mina projekt".
+      const linkOnly = planLinkOnly(shares ?? []);
+      const mine = (data || []).filter((p: ProjectItem) => !linkOnly.has(p.id));
+      setProjects(mine);
       if (shares) {
-        setSharedProjectIds(new Set(shares.map((s: { project_id: string }) => s.project_id)));
+        setSharedProjectIds(new Set(shares.filter((s) => !linkOnly.has(s.project_id)).map((s) => s.project_id)));
       }
 
-      const uniqueOwnerIds = [...new Set((data || []).map((p: ProjectItem) => p.owner_id).filter(Boolean))] as string[];
+      const uniqueOwnerIds = [...new Set(mine.map((p: ProjectItem) => p.owner_id).filter(Boolean))] as string[];
       if (uniqueOwnerIds.length > 0) {
         const { data: owners } = await supabase
           .from("profiles")
@@ -202,7 +205,7 @@ export function useProjectsData(): ProjectsDataResult {
       }
 
       const laborCostPct = (prof as { default_labor_cost_percent?: number | null })?.default_labor_cost_percent ?? 50;
-      fetchProjectFinancials((data || []).map((p: ProjectItem) => p.id), laborCostPct);
+      fetchProjectFinancials(mine.map((p: ProjectItem) => p.id), laborCostPct);
     } catch (error) {
       console.error("Error fetching projects:", error);
     } finally {

@@ -195,7 +195,7 @@ export function useOnboarding(): OnboardingState {
       // For invited clients, check shared projects
       let hasSharedProject = false;
       if (profile.onboarding_user_type === "invited_client") {
-        const sharesRes = await supabase.from("project_shares").select("id").eq("shared_with_user_id", profile.id).limit(1);
+        const sharesRes = await supabase.from("project_shares").select("id").eq("shared_with_user_id", profile.id).is("plan_link_id", null).limit(1);
         hasSharedProject = (sharesRes.data?.length ?? 0) > 0;
       }
 
