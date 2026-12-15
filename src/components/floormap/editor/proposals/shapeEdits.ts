@@ -199,7 +199,8 @@ export function carriedEdit(edit: ShapeEdit): ShapeEdit | null {
     }
     return { ...edit, shape: shape as unknown as FloorMapShape };
   }
-  const fields = Object.fromEntries(Object.entries(edit.fields).filter(([k]) => !NEVER_CARRIED.has(k)));
+  // The edits come from the visitor as stored jsonb: never let them rename, retype or move a shape to another plan.
+  const fields = Object.fromEntries(Object.entries(edit.fields).filter(([k]) => !NEVER_CARRIED.has(k) && !IGNORED.has(k) && k !== 'id' && k !== 'type'));
   return Object.keys(fields).length ? { ...edit, fields } : null;
 }
 

@@ -46,6 +46,12 @@ export const useGuestProposal = create<GuestProposalState>((set) => ({
 
 export const isGuestPlanner = (): boolean => useGuestProposal.getState().active;
 
+/** Who is drawing in this browser now: edits another account proposed are never picked up as hers. */
+let editsOf = '';
+export function setGuestEditsUser(userId: string): void {
+  editsOf = userId;
+}
+
 const key = (planId: string) => `rf:link-edits:v1:${planId}`;
 
 interface StoredEdits {
@@ -53,13 +59,16 @@ interface StoredEdits {
   savedAt: string;
   /** She chose "Föreslå" under this name: later edits go to the owner by themselves. */
   proposedAs?: string;
+  /** The account that proposed them. Edits not yet proposed follow whoever signs in (the return link). */
+  userId?: string;
 }
 
 export function readGuestEdits(planId: string): StoredEdits | null {
   try {
     const raw = localStorage.getItem(key(planId));
     const parsed = raw ? (JSON.parse(raw) as StoredEdits) : null;
-    return parsed && Array.isArray(parsed.edits) ? parsed : null;
+    if (!parsed || !Array.isArray(parsed.edits)) return null;
+    return parsed.userId && editsOf && parsed.userId !== editsOf ? null : parsed;
   } catch {
     return null;
   }
@@ -71,7 +80,7 @@ export function writeGuestEdits(planId: string, edits: ShapeEdit[], proposedAs?:
       localStorage.removeItem(key(planId));
       return;
     }
-    const stored: StoredEdits = { edits, savedAt: new Date().toISOString(), ...(proposedAs ? { proposedAs } : {}) };
+    const stored: StoredEdits = { edits, savedAt: new Date().toISOString(), ...(proposedAs ? { proposedAs, userId: editsOf } : {}) };
     localStorage.setItem(key(planId), JSON.stringify(stored));
   } catch {
     // Full or blocked storage: the edits live as long as the tab.

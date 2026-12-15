@@ -52,7 +52,11 @@ export interface PendingChange {
 export function pendingChanges(proposals: readonly PlanProposal[], current: readonly FloorMapShape[]): PendingChange[] {
   const out: PendingChange[] = [];
   for (const proposal of proposals) {
-    const pending = proposal.edits.filter((e) => carriedEdit(e) && !isSettled(current, e) && proposal.rejected[e.id] !== fingerprint(e));
+    // Settled is judged on what approving carries: a field the owner's drawing keeps (roomId) never blocks it.
+    const pending = proposal.edits.filter((e) => {
+      const carried = carriedEdit(e);
+      return carried && !isSettled(current, carried) && proposal.rejected[e.id] !== fingerprint(e);
+    });
     if (pending.length === 0) continue;
     const mine = applyEdits(current, pending, 'mine').shapes;
     for (const group of groupEdits(current, mine, pending)) {

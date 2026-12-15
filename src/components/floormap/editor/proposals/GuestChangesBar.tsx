@@ -128,9 +128,10 @@ function SaveChangesDialog({ open, onOpenChange }: { open: boolean; onOpenChange
       if (!g.planId) return;
       const author = name.trim() || t('proposals.guest.someone', 'Någon');
       const { edits, count } = guestEditsNow(g.baseline, useFloorMapStore.getState().shapes.filter((s) => !s.planId || s.planId === g.planId));
+      // Only what reached the owner is said to be with the owner; a failed save stays in this browser.
+      if (!(await sendGuestEdits(g.planId, edits, author))) return;
       writeGuestEdits(g.planId, edits, author);
       g.set({ saved: 'proposed', author, count });
-      await sendGuestEdits(g.planId, edits, author);
       analytics.capture(AnalyticsEvents.PLAN_LINK_PROPOSED, { changes: count });
       onOpenChange(false);
     } finally {

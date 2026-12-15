@@ -13,6 +13,7 @@ import { displayRoomName } from '../../utils/roomName';
 import { centredInRun, edgesOf, roomLabelAnchor, roomLabelSpan, type LabelSpan } from '../geometry/roomLabel';
 import { getObjectDef, objectBounds } from '../objects/objectModel';
 import { mmToWorld } from '../core/units';
+import { pointInPolygon } from '../geometry/pointInPolygon';
 
 export type RoomLabelPlacement = { anchor: { x: number; y: number }; label: string; outdoor: boolean; span?: LabelSpan };
 
@@ -62,14 +63,15 @@ export function roomLabelPlacements(
       if (!b) return [];
       return [[{ x: b.minX, y: b.minY }, { x: b.maxX, y: b.minY }, { x: b.maxX, y: b.maxY }, { x: b.minX, y: b.maxY }]];
     });
-  const standingEdges = standing.flatMap(edgesOf);
   const out = new Map<string, RoomLabelPlacement>();
   for (const s of shapes) {
     if (s.type !== 'room' || !s.name || s.metadata?.isUnifiedObject || !onPlan(s, planId)) continue;
     const points = (s.coordinates as PolygonCoordinates).points;
     if (!points?.length) continue;
-    const obstacles = [...partitions, ...standingEdges];
-    const spot = roomLabelAnchor(points, partitions, standing);
+    // Only what stands in this room: the sofa beyond the wall never moves the hall's name, and the search stays small.
+    const inRoom = standing.filter((box) => pointInPolygon({ x: (box[0].x + box[2].x) / 2, y: (box[0].y + box[2].y) / 2 }, points));
+    const obstacles = [...partitions, ...inRoom.flatMap(edgesOf)];
+    const spot = roomLabelAnchor(points, partitions, inRoom);
     const anchor = centredInRun(points, spot, obstacles, wallFaces);
     out.set(s.id, {
       anchor,

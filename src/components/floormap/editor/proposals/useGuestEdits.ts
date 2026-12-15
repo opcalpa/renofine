@@ -12,26 +12,30 @@ import { getShapes, resetHistory, settleLoadedRooms } from '../core/executor';
 import { useEditorUiStore } from '../state/uiStore';
 import { fetchPlanProposals, savePlanProposal } from '@/services/planProposals';
 import type { ShapeEdit } from './shapeEdits';
-import { guestEditsNow, guestView, readGuestEdits, useGuestProposal, withoutRejected, writeGuestEdits } from './guestProposal';
+import { guestEditsNow, guestView, readGuestEdits, setGuestEditsUser, useGuestProposal, withoutRejected, writeGuestEdits } from './guestProposal';
+import { supabase } from '@/integrations/supabase/client';
 
 const ofPlan = (shapes: FloorMapShape[], planId: string) => shapes.filter((s) => !s.planId || s.planId === planId);
 
 let sending: Promise<void> = Promise.resolve();
 let failedOnce = false;
 
-/** Her edits to the owner, one save at a time, the newest last. */
-export function sendGuestEdits(planId: string, edits: ShapeEdit[], author: string): Promise<void> {
-  sending = sending.then(async () => {
+/** Her edits to the owner, one save at a time, the newest last; answers whether this save reached the owner. */
+export function sendGuestEdits(planId: string, edits: ShapeEdit[], author: string): Promise<boolean> {
+  const result = sending.then(async () => {
     try {
       await savePlanProposal(planId, edits, author);
       failedOnce = false;
+      return true;
     } catch (error) {
       console.error('Saving the proposal failed:', error);
       if (!failedOnce) toast.error(i18n.t('proposals.guest.sendFailed', 'Ändringarna nådde inte fram. De finns kvar här och skickas när du ändrar något igen.'));
       failedOnce = true;
+      return false;
     }
   });
-  return sending;
+  sending = result.then(() => undefined);
+  return result;
 }
 
 /** The owner's drawing now, settled, with her edits on top; the owner's rejections leave her view. */
@@ -40,7 +44,9 @@ export async function openGuestView(planId: string, fromDatabase: FloorMapShape[
   store.setShapes(fromDatabase);
   settleLoadedRooms();
   const baseline = ofPlan(getShapes(), planId);
-  const local = readGuestEdits(planId);
+  const { data: session } = await supabase.auth.getSession();
+  setGuestEditsUser(session.session?.user.id ?? '');
+  let local = readGuestEdits(planId);
   let edits = local?.edits ?? [];
   let proposedAs = local?.proposedAs;
   let rejected: Record<string, string> = {};
@@ -49,6 +55,8 @@ export async function openGuestView(planId: string, fromDatabase: FloorMapShape[
     const [own] = await fetchPlanProposals(planId);
     if (own) {
       rejected = own.rejected;
+      // The newer of this browser's copy and what she sent from elsewhere: an old copy here never overwrites it.
+      if (local && Date.parse(local.savedAt) < Date.parse(own.updatedAt)) local = null;
       if (!local) edits = own.edits;
       proposedAs ??= own.authorName || i18n.t('proposals.guest.someone', 'Någon');
     }

@@ -21,6 +21,24 @@ import { useGuestProposal } from "@/components/floormap/editor/proposals/guestPr
 import { GuestPhoneHint } from "@/components/floormap/editor/proposals/GuestChangesBar";
 import { whose } from "@/components/floormap/editor/proposals/names";
 
+/** Owner, or a share that is not this link's visitor row. */
+async function isMemberOf(projectId: string): Promise<boolean> {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user || auth.user.is_anonymous) return false;
+  const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", auth.user.id).maybeSingle();
+  if (!profile) return false;
+  const { data: project } = await supabase.from("projects").select("owner_id").eq("id", projectId).maybeSingle();
+  if (project?.owner_id === profile.id) return true;
+  const { data: share } = await supabase
+    .from("project_shares")
+    .select("id")
+    .eq("project_id", projectId)
+    .eq("shared_with_user_id", profile.id)
+    .is("plan_link_id", null)
+    .maybeSingle();
+  return !!share;
+}
+
 type Opened = { projectId: string; projectName: string; ownerName: string | null; view: PlanLinkView; room: string | null };
 type PageState = { kind: "opening" } | { kind: "closed" } | { kind: "failed" } | ({ kind: "open" } & Opened);
 
@@ -82,6 +100,11 @@ export default function SharedPlan() {
       const answer = await redeemPlanLink(token);
       if (answer.status === "closed") {
         setState({ kind: "closed" });
+        return;
+      }
+      // The owner or a member who opens the link works in the project's own planner, never as a visitor proposing.
+      if (await isMemberOf(answer.projectId)) {
+        navigate(`/projects/${answer.projectId}?tab=spaceplanner&subtab=floorplan`, { replace: true });
         return;
       }
       // The address wins over what the link was made with; an unknown view is the plan.

@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useRef, Suspense, lazy, type CSSProperties, type ReactNode } from "react";
+import { holdScratch } from "./editor/sync/projectWrites";
+import { useGuestEdits } from "./editor/proposals/useGuestEdits";
 import { EditorCanvas } from "./editor/EditorCanvas";
 import { EditorToolbar } from "./editor/EditorToolbar";
 import { PlanReturnBar } from "./editor/PlanReturnBar";
@@ -78,6 +80,10 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   const isGuest = guestBar !== undefined;
   // She draws on a computer only; on a phone the link shows the drawing, as for everyone.
   const guestDraws = !!proposes && !isPhone;
+  // Her edits stay hers in every view (plan, wall view, 3D): nothing written to the owner's project, all kept as a proposal.
+  useEffect(() => (guestDraws ? holdScratch() : undefined), [guestDraws]);
+  const guestLoadDirtyRef = useRef(Number.MAX_SAFE_INTEGER);
+  useGuestEdits(guestDraws, guestLoadDirtyRef);
   // Who answers the field also answers it from the plan, on a phone too: answering is reviewing,
   // never drawing (beslut-fable-2026-11-06). Not in the demo, not for a read-only member.
   const answersField = !isReadOnly && !isDemo;
@@ -357,7 +363,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
             {isPhone && !guestBar && <PhoneViewNotice />}
             {/* Foton fyller rummet: the one thing a phone adds to the drawing (undantaget i "Mobilen granskar", 26 nov). */}
             {isPhone && !isReadOnly && !isDemo && <RoomPhotosEntry />}
-            <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} proposes={guestDraws} />
+            <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} proposes={guestDraws} guestLoadDirtyRef={guestLoadDirtyRef} />
             {guestDraws && <GuestChangesBar />}
             {!isGuest && !isDemo && !viewOnly && <ProposalReview />}
             {/* Came here with a plan-only tool from 3D or the wall view: why, and the way back. */}

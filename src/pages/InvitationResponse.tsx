@@ -244,6 +244,8 @@ const InvitationResponse = () => {
       const dbRole = dbRoleMap[invitation.role || ""] || "viewer";
 
       const sharePayload = {
+        // An accepted invite is a membership, never a plan-link guest: closing the link must not remove it.
+        plan_link_id: null,
         role: isCoOwner || isPmHired ? "admin" : dbRole,
         role_type: roleType,
         // Carry the name entered during invite so the Team table can show a

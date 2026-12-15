@@ -81,7 +81,7 @@ function extractChecklistItems(checklists: any): string[] {
  */
 async function fetchMembers(projectId: string, headers: Record<string, string>): Promise<MemberCtx[]> {
   const sharesRes = await fetch(
-    `${supabaseRestUrl("project_shares")}?project_id=eq.${projectId}&select=shared_with_user_id`,
+    `${supabaseRestUrl("project_shares")}?project_id=eq.${projectId}&plan_link_id=is.null&select=shared_with_user_id`,
     { headers },
   );
   const shares: { shared_with_user_id: string | null }[] = sharesRes.ok ? await sharesRes.json() : [];

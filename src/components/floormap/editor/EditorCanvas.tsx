@@ -11,7 +11,7 @@ import { standingUnderFlat } from './objects/flatHit';
 import { pointInPolygon } from './geometry/pointInPolygon';
 import { sortAdded, onlyDrawings } from '../import/sortAdded';
 import { useAddStore } from '../import/addStore';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useStageShapes } from './phaseState';
 import { Stage, Layer } from 'react-konva';
 import Konva from 'konva';
@@ -78,7 +78,7 @@ import { useEditorUiStore } from './state/uiStore';
 import { isDrawingFile, useDrawingHandoff } from './state/drawingHandoff';
 import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
-import { openGuestView, useGuestEdits } from './proposals/useGuestEdits';
+import { openGuestView } from './proposals/useGuestEdits';
 import { startObjectRoomMirror } from './sync/objectRoomMirror';
 import { clearDemoDraft, isOwnSheet, readDemoDraft, setDemoBaseline, startOwnSheetOver, takeCarriedFromStage, writeDemoDraft } from './sync/demoDraft';
 import { drawDraftRooms, type DraftRoomLoop } from './sync/draftRooms';
@@ -135,9 +135,11 @@ interface EditorCanvasProps {
    * drawing were hers, nothing is written to the owner's project, and her edits are kept as a proposal (useGuestEdits).
    */
   proposes?: boolean;
+  /** Where the guest's edits start counting; owned by FloorMapEditor so 3D and the wall view count too. */
+  guestLoadDirtyRef?: MutableRefObject<number>;
 }
 
-export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instructions, scratch, proposes }: EditorCanvasProps) => {
+export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instructions, scratch, proposes, guestLoadDirtyRef }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
   useVersionsLoader({ isDemo, isReadOnly });
   const { t, i18n } = useTranslation();
@@ -202,7 +204,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   );
   const dirtyCounter = useEditorUiStore((s) => s.dirtyCounter);
   // Dirty count after the plan loaded (rooms settled on load are not an edit).
-  const loadDirtyRef = useRef(0);
+  const ownLoadDirtyRef = useRef(0);
+  const loadDirtyRef = guestLoadDirtyRef ?? ownLoadDirtyRef;
 
   const controller = useMemo(() => new ToolController(), []);
 
@@ -239,7 +242,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   // The demo's drawing is kept in this browser, except in the landing page's scene.
   const keepsDraft = !!isDemo && !scratch;
   // A scratch canvas changes only this page: no helper writes to the project's tables while it is up.
-  useEffect(() => (scratch || proposes ? holdScratch() : undefined), [scratch, proposes]);
+  // The guest's hold lives in FloorMapEditor, for every view.
+  useEffect(() => (scratch ? holdScratch() : undefined), [scratch]);
   const proposesRef = useRef(proposes);
   proposesRef.current = proposes;
   const keepsDraftRef = useRef(keepsDraft);
@@ -546,7 +550,6 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   // guest deserves to hear that their drawing is temporary ONCE, not a failure
   // notice every few seconds.
   const save = useAutosave({ enabled: !isReadOnly && !isDemo && !proposes, onFailure: notifySaveFailed });
-  useGuestEdits(!!proposes && !isReadOnly, loadDirtyRef);
 
   // An object moved to another room moves its post in the room's list too.
   useEffect(() => {
