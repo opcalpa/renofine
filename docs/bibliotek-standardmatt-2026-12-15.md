@@ -192,7 +192,7 @@ Kommentaren överst i `kitchen.ts` säger "870 (+ 20 mm legs = 890)" och "Standa
 | Kommod | 400 till 1200 bred, 320 till 490 djup, 290 till 600 hög [K] | 600/1200 x 450 x 460 | Bredderna 400/800/1000 bara via fritt mått; låg kommod (1 låda) saknas | Bredd- och höjdval på kommoden |
 | Spegelskåp | 550 till 1000 x 120 till 150 x 520 till 960 [K] | **saknas** | Ett foto eller en ritning med spegelskåp har ingen sort att landa i | Nytt kort "Spegelskåp" (en sort som ändrar greppen: luckor) |
 | Torktumlare, tvättpelare | 600 x 600 x 850; pelare ca 1700 [A] | bara tvättmaskin och torkskåp | Pelaren blir två lösa maskiner | "Torktumlare" som kort; pelaren = TT ovanpå TM med lyft |
-| Mikro i överskåp | SS: bör inte sitta i överskåp [K] | eget kort | Inget glapp (befintliga kök har det), men ingen rekommendation visas | Rekommendationen med källa i "Se över ritningen", inget lås |
+| Mikro i överskåp | SS: bör inte sitta i överskåp [K] | eget kort | Inget glapp (befintliga kök har det) | **Carl 15 dec: ingen rekommendation.** Vi är neutrala och användaren avgör; appen avråder bara när något är lag eller solklart. |
 | Import, bredd | moduler i 100-steg, passbitar 13 till 100 [O Furusundsgatan] | ritningens mått avrundat till mm | 588 blir 588 | Snäpp, se avsnitt 10 |
 
 ---

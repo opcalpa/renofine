@@ -1,4 +1,4 @@
--- VÄNTAR PÅ CARLS OK (produktionsändring i RLS, CLAUDE.md § Grindbudgeten). Inte körd.
+-- Carls ok 15 dec (produktionsändring i RLS, bevis före/efter för ägare, inbjuden, länkgäst, utomstående, anon i sessionen).
 -- En gäst som kom in via en delningslänk (project_shares.plan_link_id) ska se ritningen, inte människorna eller fotona:
 -- 1. visible_profile_ids(): en länkrad räknas inte som "projekt jag arbetar i", så gästen ser bara sig själv.
 --    Ägaren och inbjudna oförändrade (deras rader har plan_link_id null).
