@@ -42,6 +42,7 @@ import { ROD_MATERIALS } from '../editor/objects/rodForm';
 import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow, HoodMountRow } from './ApplianceRows';
 import { UnderLightRow } from './UnderLightRow';
+import { TopCabinetRow } from './TopCabinetRow';
 import { FireplaceRows } from './FireplaceRows';
 import { EndPanelRow } from './EndPanelRow';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -690,6 +691,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         </Row>
         )}
         <ObjectFrontRow shape={shape} disabled={disabled} open={openId === 'object-front'} onToggle={toggle} />
+        <TopCabinetRow shape={shape} disabled={disabled} open={openId === 'object-top-cabinet'} onToggle={toggle} />
         {def?.grammar && isStairSpec(def.grammar) && size && (
           <StairRow shape={shape} spec={def.grammar} size={size} disabled={disabled} open={openId === 'object-stair'} onToggle={toggle} />
         )}

@@ -83,6 +83,11 @@ export interface GrammarContext {
   hoodInCabinet?: boolean;
   /** Light under a wall cabinet (`metadata.underLight`): a lit strip under its bottom. */
   underLight?: boolean;
+  /**
+   * A wardrobe's överskåp (`metadata.topCabinet` 'ceiling'): how high the cupboard on top of it is, mm. The wardrobe
+   * itself is the rest of the height; the two meet at a thin line (topCabinet.ts).
+   */
+  topCabinetMM?: number;
   /** Golvskydd in front of a fireplace (`metadata.hearth`). */
   hearth?: Hearth;
   /** An open fireplace's surface and shelf (`metadata.fireplace`), defaults filled in. */
@@ -550,6 +555,6 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       if (isBuildingSpec(spec)) return buildingElevation(withShapeForm(spec, ctx), { w, d: h }, ctx.hearth, ctx.fireplace);
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
-      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif);
+      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif, ctx.topCabinetMM);
   }
 }

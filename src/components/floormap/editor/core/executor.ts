@@ -13,6 +13,7 @@ import { Patch, applyPatches, invertPatches } from './patches';
 import { useEditorUiStore } from '../state/uiStore';
 import { buildRoomReconcilePatches, takeMergedRoomsWithRecord } from '../geometry/roomReconciler';
 import { buildOpeningSyncPatches } from '../geometry/openingSync';
+import { buildTopCabinetSyncPatches } from '../objects/topCabinet';
 import { buildOpeningRebasePatches } from '../geometry/openingRebase';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 import { buildObjectRoomPatches } from '../geometry/objectRooms';
@@ -202,6 +203,14 @@ function commitPatches(label: string, patches: Patch[]): Patch[] {
       }
     } finally {
       reconciling = false;
+    }
+  }
+  // A wardrobe whose överskåp reaches the ceiling follows the ceiling (topCabinet.ts).
+  if (!reconciling) {
+    const topPatches = buildTopCabinetSyncPatches(getShapes());
+    if (topPatches.length > 0) {
+      setShapes(applyPatches(getShapes(), topPatches));
+      all = [...all, ...topPatches];
     }
   }
   // A unit made for an appliance brings it (Högskåp för inbyggd ugn → its oven), before the host pass hosts it.

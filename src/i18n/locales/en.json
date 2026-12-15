@@ -12661,5 +12661,12 @@
       "failed": "The drawing could not be opened right now. Try again in a moment.",
       "retry": "Try again"
     }
+  },
+  "topCabinet": {
+    "row": "Top cupboard",
+    "none": "None",
+    "ceiling": "Up to the ceiling",
+    "ceilingValue": "Up to the ceiling · {{mm}} mm",
+    "hint": "A cupboard on top of the wardrobe all the way up to the ceiling, with as many doors. Follows along if the ceiling height changes. Shown in the wall view and in 3D."
   }
 }

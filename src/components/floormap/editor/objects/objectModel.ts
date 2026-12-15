@@ -116,6 +116,20 @@ export function objectHeightMM(shape: FloorMapShape): number | null {
   return positive(shape.wallRelative?.height) ?? positive(shape.metadata?.elevationHeight as number | undefined) ?? def.dimensions.height;
 }
 
+/**
+ * A wardrobe's överskåp (`metadata.topCabinet` 'ceiling'): the cupboard on top of it up to the ceiling, mm, or 0.
+ * The object's height is the whole (wardrobe + överskåp), so collisions and measures see what stands there; the
+ * wardrobe's own height is kept in `metadata.bodyMM`, and the ceiling sync keeps the whole at the ceiling (topCabinet.ts).
+ */
+export function topCabinetMM(shape: FloorMapShape): number {
+  if (shape.metadata?.topCabinet !== 'ceiling') return 0;
+  const def = getObjectDef(shape);
+  if (def?.grammar?.kind !== 'wardrobe') return 0;
+  const total = objectHeightMM(shape) ?? 0;
+  const body = positive(shape.metadata?.bodyMM as number | undefined) ?? catalogDef(shape)?.dimensions.height ?? total;
+  return Math.max(0, total - body);
+}
+
 /** Bottom of the object above the floor (mm), same precedence as the height. */
 export function objectElevationMM(shape: FloorMapShape): number | null {
   const def = getObjectDef(shape);
@@ -124,13 +138,21 @@ export function objectElevationMM(shape: FloorMapShape): number | null {
   return typeof rel === 'number' && rel >= 0 ? rel : def.wallBehavior.defaultElevationMM;
 }
 
-/** Shape updates for a new height and/or floor elevation — one shape.update. */
+/**
+ * Shape updates for a new height and/or floor elevation — one shape.update. A height written here is a number, so a
+ * wardrobe's överskåp to the ceiling lets go of the ceiling (topCabinet.ts), unless the ceiling itself is writing it.
+ */
 export function objectVerticalUpdates(
   shape: FloorMapShape,
-  values: { heightMM?: number; elevationMM?: number }
+  values: { heightMM?: number; elevationMM?: number },
+  keepCeiling = false
 ): Partial<FloorMapShape> {
   const metadata = { ...shape.metadata };
   if (values.heightMM !== undefined) metadata.elevationHeight = values.heightMM;
+  if (values.heightMM !== undefined && !keepCeiling) {
+    delete metadata.topCabinet;
+    delete metadata.bodyMM;
+  }
   if (values.elevationMM !== undefined) metadata.elevationBottom = values.elevationMM;
   const updates: Partial<FloorMapShape> = { metadata };
   if (shape.wallRelative) {
@@ -216,6 +238,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
     motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,
     underLight: shape.metadata?.underLight === true || undefined,
+    topCabinetMM: topCabinetMM(shape) || undefined,
     hoodInCabinet: shape.metadata?.hoodMount === 'cabinet' || undefined,
     hearth: parseHearth(shape.metadata?.hearth),
     fireplace: parseFireplaceLook(shape.metadata?.fireplace),

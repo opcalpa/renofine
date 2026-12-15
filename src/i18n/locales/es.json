@@ -9954,5 +9954,12 @@
       "failed": "No se puede abrir el plano ahora mismo. Inténtalo de nuevo en un momento.",
       "retry": "Reintentar"
     }
+  },
+  "topCabinet": {
+    "row": "Altillo",
+    "none": "Ninguno",
+    "ceiling": "Hasta el techo",
+    "ceilingValue": "Hasta el techo · {{mm}} mm",
+    "hint": "Un armario sobre el ropero hasta el techo, con tantas puertas como abajo. Sigue la altura del techo si cambia. Se ve en la vista de pared y en 3D."
   }
 }

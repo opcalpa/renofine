@@ -81,6 +81,39 @@ export const seatsFor = (w: number, seats?: number) =>
 export const shelvesFor = (h: number, shelves?: number) => shelves ?? Math.max(1, Math.round(h / 380) - 1);
 const wardrobeDoorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math.ceil(w / 600 - 0.01));
 
+/** Below this an överskåp is not drawn: a 10 cm cupboard is a gap, not a door (the ceiling is too low). */
+export const MIN_TOP_CABINET_MM = 150;
+
+/**
+ * A wardrobe from the front: its doors on a plinth, and with an överskåp (`top` mm) a row of small doors above, as
+ * many as below, a thin line where the two meet and the handles at the bottom of the upper doors (Carl 15 dec: three
+ * wardrobes with överskåp to the ceiling). The handles below meet in pairs at hand height on the wardrobe itself.
+ */
+function wardrobeElevation(n: number, w: number, h: number, handle: HandleStyle | undefined, topMM: number): Prim[] {
+  const top = topMM >= MIN_TOP_CABINET_MM && topMM < h - MIN_TOP_CABINET_MM ? topMM : 0;
+  const body = h - top;
+  const plinth = Math.min(80, body * 0.05);
+  const gap = 3;
+  const dw = (w - gap * (n - 1)) / n;
+  const hl = Math.min(300, body * 0.15);
+  const out: Prim[] = [box(w, h, { fill: undefined })];
+  for (let i = 0; i < n; i++) {
+    const x0 = i * (dw + gap);
+    const pull = i % 2 === 0 ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
+    if (top > 0) {
+      out.push({ t: 'rect', x: x0, y: 0, w: dw, h: top - gap, line: 'outline', fill: 'tone' });
+      // A cupboard reached from below is opened at its bottom edge.
+      out.push(...handlePrim(handle, pull, top - gap - Math.min(60, top * 0.25), Math.min(120, top * 0.3)));
+    }
+    out.push({ t: 'rect', x: x0, y: top, w: dw, h: h - top - plinth, line: 'outline', fill: 'tone' });
+    out.push(...handlePrim(handle, pull, top + body * 0.45, hl));
+  }
+  if (top > 0) out.push(seg(0, top - gap / 2, w, top - gap / 2));
+  out.push({ t: 'rect', x: 20, y: h - plinth, w: w - 40, h: plinth, line: 'hair' });
+  out.push({ t: 'code', x: dw / 2, y: top + body * 0.25, code: 'wardrobe' });
+  return out;
+}
+
 /** Evenly divided vertical lines across a span. */
 const dividers = (n: number, x0: number, x1: number, y0: number, y1: number): Prim[] =>
   Array.from({ length: n - 1 }, (_, i) => {
@@ -163,7 +196,14 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
   }
 }
 
-export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims, handle?: HandleStyle, round = false, motif: ArtMotif = 'abstract'): Prim[] {
+export function furnitureElevation(
+  spec: FurnitureSpec,
+  { w, d: h }: GrammarDims,
+  handle?: HandleStyle,
+  round = false,
+  motif: ArtMotif = 'abstract',
+  topCabinetMM = 0
+): Prim[] {
   switch (spec.kind) {
     case 'bed': {
       // Seen from the foot: frame, mattress line, legs.
@@ -284,24 +324,8 @@ export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims
         { t: 'rect', x: w - 2 * leg, y: seatY + seatH, w: leg, h: h - seatY - seatH, line: 'hair' },
       ];
     }
-    case 'wardrobe': {
-      const n = wardrobeDoorsFor(w, spec.doors);
-      const plinth = Math.min(80, h * 0.05);
-      const gap = 3;
-      const dw = (w - gap * (n - 1)) / n;
-      const hl = Math.min(300, h * 0.15);
-      const out: Prim[] = [box(w, h, { fill: undefined })];
-      for (let i = 0; i < n; i++) {
-        const x0 = i * (dw + gap);
-        out.push({ t: 'rect', x: x0, y: 0, w: dw, h: h - plinth, line: 'outline', fill: 'tone' });
-        // Handles meet in pairs, at hand height.
-        const hx = i % 2 === 0 ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
-        out.push(...handlePrim(handle, hx, h * 0.45, hl));
-      }
-      out.push({ t: 'rect', x: 20, y: h - plinth, w: w - 40, h: plinth, line: 'hair' });
-      out.push({ t: 'code', x: dw / 2, y: h * 0.25, code: 'wardrobe' });
-      return out;
-    }
+    case 'wardrobe':
+      return wardrobeElevation(wardrobeDoorsFor(w, spec.doors), w, h, handle, topCabinetMM);
     case 'shelf': {
       const side = Math.min(20, w * 0.04);
       const n = shelvesFor(h, spec.shelves);

@@ -12661,5 +12661,12 @@
       "failed": "Det gick inte att öppna ritningen just nu. Försök igen om en stund.",
       "retry": "Försök igen"
     }
+  },
+  "topCabinet": {
+    "row": "Överskåp",
+    "none": "Inget",
+    "ceiling": "Upp till taket",
+    "ceilingValue": "Upp till taket · {{mm}} mm",
+    "hint": "Ett skåp ovanpå garderoben ända upp till taket, med lika många dörrar. Följer med om takhöjden ändras. Syns i väggvyn och i 3D."
   }
 }

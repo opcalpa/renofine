@@ -9954,5 +9954,12 @@
       "failed": "Die Zeichnung lässt sich gerade nicht öffnen. Versuche es gleich noch einmal.",
       "retry": "Erneut versuchen"
     }
+  },
+  "topCabinet": {
+    "row": "Aufsatzschrank",
+    "none": "Keiner",
+    "ceiling": "Bis zur Decke",
+    "ceilingValue": "Bis zur Decke · {{mm}} mm",
+    "hint": "Ein Schrank auf dem Kleiderschrank bis zur Decke, mit gleich vielen Türen. Folgt, wenn sich die Raumhöhe ändert. Sichtbar in der Wandansicht und in 3D."
   }
 }

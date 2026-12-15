@@ -9954,5 +9954,12 @@
       "failed": "Le plan ne peut pas être ouvert pour le moment. Réessayez dans un instant.",
       "retry": "Réessayer"
     }
+  },
+  "topCabinet": {
+    "row": "Surmeuble",
+    "none": "Aucun",
+    "ceiling": "Jusqu’au plafond",
+    "ceilingValue": "Jusqu’au plafond · {{mm}} mm",
+    "hint": "Un placard au-dessus de l’armoire jusqu’au plafond, avec autant de portes. Suit la hauteur sous plafond si elle change. Visible en vue murale et en 3D."
   }
 }
