@@ -81,7 +81,9 @@ function ovenUnderHob(hob: FloorMapShape, shapes: FloorMapShape[]): { rel: WallR
     if (!at) return null;
     const probe = buildObjectShape(def, at.center, at.rotation, hob.planId, { ...rel, height: h, elevationBottom: 0 }, 0);
     const fit = ovenRowUnit(probe, shapes);
-    return fit ? { rel: fit.ovenRel, bottom: fit.ovenBottom } : null;
+    // The spot keeps the oven's back at the wall: the executor runs ovenRowUnit again when the oven is put down,
+    // builds the unit and brings the front flush. Handing it fit.ovenRel moved both a second time, 50 mm out.
+    return fit ? { rel, bottom: fit.ovenBottom } : null;
   }
   // One base unit under it, holding nothing: the oven goes in at its top, its front flush with the unit's.
   const unit = under.length === 1 ? under[0] : null;

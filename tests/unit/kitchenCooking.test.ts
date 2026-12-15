@@ -16,7 +16,7 @@ import { placeInHousingAt } from '@/components/floormap/editor/objects/housing';
 import { buildOvenRowPatches, ovenRowUnit } from '@/components/floormap/editor/objects/ovenInRow';
 import { hoodSizeFor, wallCabinetsOf } from '@/components/floormap/editor/objects/hoodMount';
 import { fillAboveSlots } from '@/components/floormap/editor/objects/fillRowAbove';
-import { spotsByRelation } from '@/components/floormap/photos/placeByRelation';
+import { placeByRelation, spotsByRelation } from '@/components/floormap/photos/placeByRelation';
 import { libraryIdOf, stillToDraw } from '@/components/floormap/photos/photoProposal';
 
 const U = 0.1;
@@ -208,4 +208,25 @@ test('a hob over nothing between two units: the oven at the row\'s top, the hood
   const hood = out.find((s) => s.libraryId === 'range_hood')!;
   assert.equal(hood.metadata?.hoodMount, 'cabinet');
   assert.deepEqual([hood.height, hood.depth, hood.bottom], [720, 350, 1450]);
+});
+
+test('Lägg in där de hör hemma under a hob over nothing: the new unit\'s back at the wall, the oven\'s front flush with it', () => {
+  const row = [
+    onWall('a', 'base_cabinet', 0, 600, 870, 0),
+    onWall('h', 'cooktop', 600, 600, 50, 870, 520),
+    onWall('b', 'base_cabinet', 1200, 600, 870, 0),
+  ];
+  const r = room([{ libraryId: 'oven', count: 1 }]);
+  useFloorMapStore.setState({ currentPlanId: 'p', shapes: [wall, r, ...row] });
+  assert.equal(placeByRelation(r), 1);
+  const shapes = useFloorMapStore.getState().shapes;
+  const before = new Set(['w', 'r', 'a', 'h', 'b']);
+  const added = shapes.filter((s) => !before.has(s.id));
+  const oven = added.find((s) => s.metadata?.unifiedObjectId === 'oven')!;
+  const cabinet = added.find((s) => s.metadata?.unifiedObjectId === 'base_cabinet')!;
+  assert.ok(oven && cabinet, 'an oven and the unit it sits in');
+  // The wall line is at 50 (the row's units stand there): the unit 600 deep from it, the 550 deep oven 50 further in.
+  assert.equal(cabinet.wallRelative?.perpendicularOffset, 50, 'the unit stands against the wall like its neighbours');
+  assert.equal(oven.wallRelative?.perpendicularOffset, 100, 'the oven\'s front flush with the unit\'s, not 50 mm proud');
+  assert.equal(oven.wallRelative?.elevationBottom, 270);
 });
