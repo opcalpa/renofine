@@ -84,16 +84,13 @@ Gröna i samma körning: 10 av 14 i room-photos-phone, round-table och planner-l
 
 ---
 id: photos-kept-as-before-2026-12-15
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, import, oversikt, pelare-visuell]
 created: 2026-12-15
 updated: 2026-12-15
-owner: Opus-jobbet enligt rekommendation [8e4faf]
-claimed: 2026-12-15 19:04
 ---
 ## Fotona som hör till ett rum sparas som rummets Före, och Översikt visar bostaden
-Rör: src/components/project/overview/HomeBand*, OverviewTab.tsx, ProjectDetail.tsx (navigering), locales
 
 Carl 15 dec: "när man importerar ex en mäklarannons, ifall miljöbilderna ska kunna leva som länkade bilder i projektet
 också, borde ligga som Före bilder också tillgängliga på Översiktssidan" + "vi struntar i bilderna som inte speglar
@@ -141,6 +138,31 @@ Inte med: mäklarens foton visas aldrig för länkgäster; en mapp får frågan 
 ### Läge 2026-12-15
 Steg 1 byggt och committat lokalt; väntar på Carls prov (provlistan) och ja till canvasen för steg 2
 
+
+### Läge 2026-12-15
+Steg 1+2 byggda, lokalt committade; väntar på Carls prov (provlistan) och blind granskning; steg 3 kvar
+
+### Beslut 2026-12-15 kväll (Fable 5.2, Carl: "ja tack"): en plats för bilder, moodboarden en vy
+**Bandet ersätter bildsektionen längre ner på Översikt** (canvas OversiktBilder): ordet Före är filtret för typ, ritningen
+väljer rum, de två kombineras. + lägger till med typ och rum förvalda. "Alla bilder ›" öppnar galleri, moodboard och jämförelse
+under bandet. Förvalet följer fasen. Inget i InspirationSection försvinner.
+
+**Moodboarden är INTE en planritning,** den är en vy över bilder med kind inspiration, som i dag. Skäl: en bild som släpps på en
+planritning läses in som ritning, så samma grepp skulle betyda två saker; storlek, beskärning och ordning bor på `photos` och
+skulle få en andra sanning på ritytan; 3D, mängder och kontroller skulle behöva hoppa över den. Uppmätt 15 dec: 6 av 100
+inspirationsbilder har ändrad storlek eller form.
+1. Egen plats: "Moodboard" i listan med planritningar, öppnas stort. Samma moodboard under "Alla bilder" och i helskärm.
+2. Lägg till på ytan: släppa filer finns; nytt är Cmd+V av bild eller länk. Tom yta: "Släpp bilder här, eller klistra in en
+   bild eller Pinterest-länk".
+3. Följer rummet: Kök valt = kökets bilder, och nya bilder (även pins) sparas på köket.
+4. Bakgrund och mellanrum sparas på projektet; i dag per person (`usePersistedPreference`), så två personer ser olika.
+5. Pinterest följer med. Läst i koden, ej provat: `handleUrlImport` sparar pins alltid på projektet, aldrig på rum; `pin.it`
+   känns inte igen av `parsePinterestPinUrl` och sparas som om länken vore en bild. Lagas här. Prova med en riktig pin av varje
+   sort. Hela tavlor importeras inte via länk.
+Storlek, beskärning, rund form och ordning behålls. Väntar: kulörer ur ritningen på moodboarden, tills någon använder den.
+**Measure:** inspirationsbilder som läggs till från moodboarden, och om fler än i dag ändrar storlek eller ordning.
+**Plan B:** börjar folk arrangera och vill ha fri placering med anteckningar tas en fri yta upp igen.
+**Nästa (arbetshästen):** uppdatera artboardet OversiktBilder med moodboarden enligt ovan, Carls ja på det, sedan bygget.
 
 ---
 id: request-access-project-link-2026-12-14
