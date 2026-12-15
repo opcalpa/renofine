@@ -5544,6 +5544,8 @@
     }
   },
   "pipeline": {
+    "customerPrice": "Precio al cliente",
+    "customerPays": "El cliente paga",
     "quickQuote": "Presupuesto rápido",
     "title": "Contactos y presupuestos",
     "myQuotes": "Mis presupuestos",

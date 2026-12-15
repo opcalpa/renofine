@@ -5544,6 +5544,8 @@
     }
   },
   "pipeline": {
+    "customerPrice": "Prix client",
+    "customerPays": "Le client paie",
     "quickQuote": "Devis rapide",
     "title": "Prospects et devis",
     "myQuotes": "Mes devis",

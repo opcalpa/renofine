@@ -110,13 +110,14 @@ export function ApprovalsTile({
   const { t } = useTranslation();
   if (items.length === 0) return null;
   const sum = items.reduce((n, item) => n + item.amount, 0);
+  const afterRot = items.every((item) => item.kind === "quote");
   return (
     <Tile
       tone="warm"
       icon={<FileSignature className="h-3.5 w-3.5" />}
       kicker={t("approvals.title", "Att godkänna")}
       value={t("approvals.count", "{{count}} väntar på ditt svar", { count: items.length })}
-      sub={`${formatCurrency(sum, currency)} ${t("common.inclVat", "inkl. moms")}`}
+      sub={`${formatCurrency(sum, currency)} ${afterRot ? t("upcomingPayments.inclVatAfterRot", "inkl. moms, efter ROT") : t("common.inclVat", "inkl. moms")}`}
       hint={
         <span className="inline-flex items-center gap-1">
           {open ? t("approvals.hide", "Dölj") : t("approvals.show", "Visa vad som väntar")}
@@ -167,7 +168,11 @@ export function ApprovalsPanel({
             </span>
             <span className="shrink-0 text-right">
               <span className="block font-display text-base tabular-nums">{formatCurrency(item.amount, currency)}</span>
-              <span className="block text-[10px] text-muted-foreground">{t("common.inclVat", "inkl. moms")}</span>
+              <span className="block text-[10px] text-muted-foreground">
+                {item.kind === "quote"
+                  ? t("upcomingPayments.inclVatAfterRot", "inkl. moms, efter ROT")
+                  : t("common.inclVat", "inkl. moms")}
+              </span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>

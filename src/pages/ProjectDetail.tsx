@@ -164,6 +164,9 @@ const NoAccessPlaceholder = () => {
   );
 };
 
+/** The tabs ?tab= may open. */
+const VALID_TABS = ["overview", "spaceplanner", "files", "tasks", "purchases", "budget", "timetracking", "table", "team", "sharing", "planning", "chat", "inspections"];
+
 const ProjectDetail = () => {
   const { projectId } = useParams();
   const { user, signOut, loading: authLoading } = useAuthSession();
@@ -284,7 +287,12 @@ const ProjectDetail = () => {
 
   // L4: economy tabs allowed only for "full" viewers when masking is on.
   // Fail-safe: blocked while viewerMode resolves. Flag off → unchanged.
-  const economyTabAllowed = !isTeamV2MaskingEnabled() || permissions.viewerMode === "full";
+  // The public demo has no members, so it has no viewer mode: its prices are example numbers, shown on purpose.
+  const economyTabAllowed =
+    !isTeamV2MaskingEnabled() || isPublicDemoProject || permissions.viewerMode === "full";
+
+  // The demo shown as Hemägare reads the budget the way an invited customer does.
+  const isDemoHomeowner = isPublicDemoProject && demoPrefs.preferences.role === "homeowner";
 
   // Map tab keys to permission keys
   // Guest users: planning-only when status=planning, more tabs when active
@@ -303,6 +311,7 @@ const ProjectDetail = () => {
     sharing: "none",
     planning: "edit",
     chat: "none",
+    inspections: "none",
   } : {
     overview: permissions.overview,
     spaceplanner: permissions.spacePlanner,
@@ -333,6 +342,7 @@ const ProjectDetail = () => {
         ? "none"
         : permissions.overview,
     chat: "view",
+    inspections: effectiveUserType === "contractor" ? "view" : "none",
   };
 
   // Granskare sees a narrow set: Översikt + Filer + Chatt (+ Kontroll,
@@ -340,7 +350,7 @@ const ProjectDetail = () => {
   // persona's broader DB grants — UI is the authoritative role gate.
   if (isReviewer) {
     Object.keys(tabPermissionMap).forEach((k) => {
-      if (k !== "overview" && k !== "files" && k !== "chat") {
+      if (k !== "overview" && k !== "files" && k !== "chat" && k !== "inspections") {
         tabPermissionMap[k] = "none";
       }
     });
@@ -354,6 +364,8 @@ const ProjectDetail = () => {
     if (tabPermissionMap[tab] === "none") return true;
     // Clients always see sharing tab regardless of module settings
     if (tab === "sharing" && permissions.isClient) return false;
+    // The reviewer is invited for the inspections, whatever modules are on.
+    if (tab === "inspections" && isReviewer) return false;
     return !isTabEnabled(tab);
   };
 
@@ -369,8 +381,7 @@ const ProjectDetail = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => {
     const tabParam = searchParams.get("tab");
-    const validTabs = ["overview", "spaceplanner", "files", "tasks", "purchases", "budget", "timetracking", "table", "team", "sharing", "planning", "chat"];
-    return tabParam && validTabs.includes(tabParam) ? tabParam : "overview";
+    return tabParam && VALID_TABS.includes(tabParam) ? tabParam : "overview";
   });
   const [openEntityId, setOpenEntityId] = useState<string | null>(() => searchParams.get("entityId"));
   // Declared before the tab/subtab URL-sync effects below (they list it as a
@@ -439,9 +450,8 @@ const ProjectDetail = () => {
     const subtabParam = searchParams.get("subtab");
     const sectionParam = searchParams.get("section");
     const entityParam = searchParams.get("entityId");
-    const validTabs = ["overview", "spaceplanner", "files", "tasks", "purchases", "budget", "timetracking", "table", "team", "sharing", "planning", "chat"];
 
-    if (tabParam && validTabs.includes(tabParam)) {
+    if (tabParam && VALID_TABS.includes(tabParam)) {
       // subtab is part of the restorable location (e.g. spaceplanner+floorplan
       // over a reload) — only re-handle when it actually differs, and never
       // strip it from the URL (the old strip sent reloads to Rumshantering).
@@ -515,15 +525,17 @@ const ProjectDetail = () => {
     }
   }, [permissions.loading, permissions.isPlanningContributor, activeTab]);
 
-  // Client on active project → redirect blocked tabs to default client tab (preserve pendingSection)
+  // Client on active project: lands on Mitt projekt, and never stays on a blocked tab (preserve pendingSection).
+  // The landing happens once per project: Översikt has no ?tab=, so asking "no tab?" on every change sent each
+  // click from Översikt back to Mitt projekt (blind review 15 dec).
+  const clientLandedOn = useRef<string | null>(null);
   useEffect(() => {
-    if (!permissions.loading && permissions.isClient && !isQuotePhase) {
-      if (!searchParams.get("tab") || isTabBlocked(activeTab)) {
-        // Clients default to sharing view
-        setActiveTab("sharing");
-      }
+    if (!permissions.loading && project && permissions.isClient && !isQuotePhase) {
+      const landing = clientLandedOn.current !== project.id && !searchParams.get("tab");
+      clientLandedOn.current = project.id;
+      if (landing || isTabBlocked(activeTab)) setActiveTab("sharing");
     }
-  }, [permissions.loading, permissions.isClient, isQuotePhase, activeTab, effectiveUserType]);
+  }, [project?.id, permissions.loading, permissions.isClient, isQuotePhase, activeTab, effectiveUserType]);
 
   // Scroll to anchor element after tab switch (e.g. section=chat → #project-chat)
   useEffect(() => {
@@ -1996,7 +2008,7 @@ const ProjectDetail = () => {
               if (!isTabBlocked("sharing") && permissions.isClient) {
                 responsiveTabs.push({
                   key: 'sharing-client',
-                  label: t("sharing.tabTitle", "Sharing"),
+                  label: t("nav.mobileNav.customerView", "My Project"),
                   active: activeTab === "sharing",
                   onClick: () => handleMenuSelect('sharing', 'sharing'),
                 });
@@ -2149,7 +2161,7 @@ const ProjectDetail = () => {
                 });
               }
 
-              if (effectiveUserType === "contractor" && (isTabEnabled("inspections") || isReviewer)) {
+              if (!isTabBlocked("inspections")) {
                 responsiveTabs.push({
                   key: 'inspections',
                   label: t("inspections.tabLabel", "Kontroll"),
@@ -2467,8 +2479,8 @@ const ProjectDetail = () => {
               <BudgetTab
                 projectId={project.id}
                 currency={project?.currency}
-                isReadOnly={permissions.budget === "view"}
-                readOnlyReader={permissions.isClient ? "customer" : "firm"}
+                isReadOnly={permissions.budget === "view" || isDemoHomeowner}
+                readOnlyReader={permissions.isClient || isDemoHomeowner ? "customer" : "firm"}
                 userType={effectiveUserType}
                 country={project?.country}
               />
@@ -2598,6 +2610,11 @@ const ProjectDetail = () => {
                 }
                 coverImageUrl={project.cover_image_url}
                 isClient={permissions.isClient}
+                onOpenTask={(taskId) => {
+                  setActiveTab("tasks");
+                  setActiveSubTab(null);
+                  setOpenEntityId(taskId);
+                }}
               />
             </div>
           )}
@@ -2650,7 +2667,7 @@ const ProjectDetail = () => {
         </TabsContent>
 
         <TabsContent value="inspections" className="m-0 pb-8">
-          {effectiveUserType === "contractor" ? (
+          {!isTabBlocked("inspections") ? (
             <div className="container py-4 md:py-8">
               <InspectionsTab projectId={project.id} rooms={roomsData} />
             </div>

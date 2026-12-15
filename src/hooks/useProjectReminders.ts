@@ -35,8 +35,8 @@ interface ProjectReminderContext {
 
 function computeReminders(
   ctx: ProjectReminderContext,
-  roomCount: number,
-  unlinkedTaskCount: number
+  roomCount: number | null,
+  unlinkedTaskCount: number | null
 ): ProjectReminder[] {
   const reminders: ProjectReminder[] = [];
 
@@ -65,7 +65,7 @@ function computeReminders(
   }
 
   // Tasks and rooms exist but not linked
-  if (ctx.taskCount > 0 && roomCount > 0 && unlinkedTaskCount > 0) {
+  if (ctx.taskCount > 0 && !!roomCount && !!unlinkedTaskCount) {
     reminders.push({
       id: "unlinked_tasks",
       titleKey: "reminders.unlinkedTasks.title",
@@ -167,11 +167,12 @@ function saveDismissed(projectId: string, ids: Set<string>) {
   } catch { /* ignore */ }
 }
 
+/** @param ctx null until the project's own numbers are loaded: a count of 0 here means there are none. */
 export function useProjectReminders(ctx: ProjectReminderContext | null) {
   const projectId = ctx?.projectId || "";
   const [dismissed, setDismissed] = useState<Set<string>>(() => loadDismissed(projectId));
-  const [roomCount, setRoomCount] = useState(0);
-  const [unlinkedTaskCount, setUnlinkedTaskCount] = useState(0);
+  // Null = the read failed: the reminders that need the number stay silent instead of claiming zero.
+  const [counts, setCounts] = useState<{ projectId: string; rooms: number | null; unlinked: number | null } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Reload dismissed when project changes
@@ -182,6 +183,7 @@ export function useProjectReminders(ctx: ProjectReminderContext | null) {
   // Fetch room count and unlinked task count — refetches on refreshKey
   useEffect(() => {
     if (!ctx) return;
+    let cancelled = false;
     const fetchCounts = async () => {
       const [roomRes, taskRes] = await Promise.all([
         supabase
@@ -193,21 +195,31 @@ export function useProjectReminders(ctx: ProjectReminderContext | null) {
           .select("id, room_id, room_ids")
           .eq("project_id", ctx.projectId),
       ]);
-      setRoomCount(roomRes.count ?? 0);
-      const tasks = taskRes.data ?? [];
-      setUnlinkedTaskCount(tasks.filter(t => {
+      if (cancelled) return;
+      if (roomRes.error) console.error("Failed to count rooms for reminders:", roomRes.error);
+      if (taskRes.error) console.error("Failed to load tasks for reminders:", taskRes.error);
+      const unlinked = (taskRes.data ?? []).filter(t => {
         const hasRoomId = !!t.room_id;
         const hasRoomIds = Array.isArray(t.room_ids) && t.room_ids.length > 0;
         return !hasRoomId && !hasRoomIds;
-      }).length);
+      }).length;
+      setCounts({
+        projectId: ctx.projectId,
+        rooms: roomRes.error ? null : roomRes.count ?? 0,
+        unlinked: taskRes.error ? null : unlinked,
+      });
     };
     fetchCounts();
+    return () => {
+      cancelled = true;
+    };
   }, [ctx?.projectId, ctx?.taskCount, refreshKey]);
 
   const allReminders = useMemo(() => {
-    if (!ctx) return [];
-    return computeReminders(ctx, roomCount, unlinkedTaskCount);
-  }, [ctx, roomCount, unlinkedTaskCount]);
+    // Nothing is said before the counts are read, so a slow load never says "no rooms".
+    if (!ctx || counts?.projectId !== ctx.projectId) return [];
+    return computeReminders(ctx, counts.rooms, counts.unlinked);
+  }, [ctx, counts]);
 
   const reminders = useMemo(
     () => allReminders.filter(r => !dismissed.has(r.id)),

@@ -13,6 +13,58 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: navigation-per-role-and-overview-2026-12-15
+status: todo
+priority: P1
+tags: [navigation, ux, oversikt, kundvy, roller]
+created: 2026-12-15
+---
+## Menyn per roll, och Översikt som säger en sak i taget
+
+Carl 15 dec: "se över hela Renofines meny struktur för våra olika sorters användare, behöver allt visas från start?" Genomgång
+som firma, hemägare, inbjuden kund, inbjuden byggare, demo och hantverkarlänk, plus två oberoende svar från ChatGPT. Carl: "kör tack".
+
+**Steg 1, felen:**
+1. Kunden landar på Delning, men "Att godkänna" låg bara på Översikt, som saknas i kundens mobilmeny.
+2. Demons budgetruta ledde till "Ingen behörighet" och fliken Budget saknades.
+3. "Inga arbeten skapade" visades medan sidan laddade, trots fem arbeten.
+4. Startsidans "Beräknat resultat" var priset efter ROT, inte en vinst.
+5. Kundregistret saknades i startsidans meny på datorn, Kontroll i mobilmenyn.
+
+**Steg 2, canvas före kod (väntar på Carls ja):** samma meny på dator och mobil. Firma och hemägare: Översikt · Arbeten ·
+Ritning · Ekonomi · Mer. Kund: Mitt projekt · Meddelanden · Ekonomi · Ritning · Filer. Planering under Arbeten; offerter,
+fakturor, inköp och tid under Ekonomi; flikar byter aldrig plats mellan faser.
+Översikt: äldsta ärendet öppet och resten som rader, en plats för påminnelser, Meddelanden och Bilder som rutor.
+
+**Goal:** varje roll ser det som väntar på den på första skärmen, och hittar allt med högst fem val i menyn.
+**Measure:** kunden når "Att godkänna" utan att byta flik; firmans Översikt under två skärmar med tre ärenden.
+**Evidence:** uppmätt 15 dec: firman 8 flikar på dator och 10 på mobil (5 syns); Översikt 2,9 skärmar och 67 klickbara saker.
+### Läge 15 dec kväll
+Steg 1 byggt lokalt, inte pushat. Dessutom: demons offert räknades in i alla firmors Start; kundens flikar studsade till Mitt
+projekt från Översikt; demons Hemägare läser budgeten som en kund. Test: `e2e/waiting-and-menus-per-role.spec.ts`.
+Steg 2 ritat: artboards MenyDator och MenyTelefon på "Renofine – förslag". Väntar på Carls ja.
+
+**Blind granskning 15 dec, sett men inte lagat (ej prövat mot koden om inget annat står):**
+- Demons Hemägare ser "Arbetskostnad 11 000 kr" i arbetets flik Ekonomi och köpordern 8 415 kr i Relaterat, samma tal som
+  Byggaren. Bryter mot "hemägaren ser aldrig Kostnad". Pröva om en riktig inbjuden kund ser samma sak. TA FÖRST.
+- Firman skickas från /start till projektet av sig själv efter ett par sekunder (tre av tre besök).
+- Kundens påminnelser ber kunden sätta start, slut och budget; slutdatumet står två gånger.
+- Ritning som kund: appen försöker skapa en plan, servern svarar 403, kunden ser ett tomt rutnät.
+- En offert äldre än sina 30 dagar går att acceptera utan varning.
+- Renaidas knapp täcker skicka-knappen på telefonen (löst i skissen: hon flyttar upp i raden).
+- Demons Byggare: vinst 73,2k på Översikt, 71 295 kr i Budget; Tillägg 0 kr fast ett på 3 840 finns.
+- Råa ord: "awaiting_review", "requested", "project", "task"; "Beräknat resultat" i Finansiell analys; "1 aktiva projekt".
+- Flikarna i toppmenyn är inte knappar, så tangentbord och skärmläsare når dem troligen inte.
+- Röda tester sedan tidigare: `client-reads-task` väntar på fältet Interna anteckningar (rött även på 1b7bee3e),
+  `customer-reaches-quote` väntar sig offertfas men testprojektet är aktivt. Det senare skickar ett mejl per körning.
+
+**Fynd att ta senare:** Översikt gör ca 130 databasanrop varav 40 till profiles; flikbyten mäts inte i PostHog.
+
+### Läge 2026-12-15
+Steg 1 klart och committat lokalt, inte pushat. Kvar: Carls prov (provlistan), Carls ja till skisserna, sedan steg 2. Demons hemägare och firmans kostnad tas först.
+
+
+---
 id: e2e-photos-red-after-toolbar-and-round-2026-12-15
 status: todo
 priority: P2

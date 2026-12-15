@@ -7281,6 +7281,8 @@
     "uploadedRoomPhotos": "Uppladdade rumsbilder"
   },
   "pipeline": {
+    "customerPrice": "Kundpris",
+    "customerPays": "Kunden betalar",
     "title": "Leads & Offerter",
     "myQuotes": "Mina offerter",
     "intakeRequests": "Förfrågningar",

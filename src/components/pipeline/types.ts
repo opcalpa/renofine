@@ -33,6 +33,8 @@ export interface QuoteSummary {
   title: string;
   status: string;
   total_amount: number;
+  vat_total?: number | null;
+  total_rot_deduction?: number | null;
   total_after_rot: number;
   project_id: string;
   project_name?: string | null;

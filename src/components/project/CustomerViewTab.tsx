@@ -14,6 +14,7 @@ import { HeroSection } from "@/components/project/customer-view/HeroSection";
 import { ProgressRibbon } from "@/components/project/customer-view/ProgressRibbon";
 import { ThisWeekTasks } from "@/components/project/customer-view/ThisWeekTasks";
 import { SitePhotosGrid } from "@/components/project/customer-view/SitePhotosGrid";
+import { WaitingForYou } from "@/components/project/customer-view/WaitingForYou";
 import { ClientBudgetSummary } from "@/components/project/customer-view/ClientBudgetSummary";
 import type { OverviewProject } from "@/components/project/overview/types";
 
@@ -31,6 +32,8 @@ interface CustomerViewTabProps {
   coverImageUrl?: string | null;
   /** Rendered in Delning for the owner: show what the customer gets, not what the owner may read. */
   preview?: boolean;
+  /** Given where the customer can act: shows what waits for their answer or payment, and opens the task of an ÄTA. */
+  onOpenTask?: (taskId: string) => void;
 }
 
 type ScheduleView = "timeline" | "calendar";
@@ -48,6 +51,7 @@ export default function CustomerViewTab({
   contractValue,
   coverImageUrl,
   preview = false,
+  onOpenTask,
 }: CustomerViewTabProps) {
   const { t } = useTranslation();
 
@@ -99,6 +103,11 @@ export default function CustomerViewTab({
         taskStats={taskStats}
         timelineStats={timelineStats}
       />
+
+      {/* What waits for the customer comes before everything that only informs */}
+      {onOpenTask && (
+        <WaitingForYou projectId={projectId} currency={currency || "SEK"} onOpenTask={onOpenTask} />
+      )}
 
       {/* 2. Progress ribbon */}
       <ProgressRibbon

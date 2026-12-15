@@ -118,6 +118,8 @@ export function useOverviewData(
   forCustomer = false,
 ): OverviewData {
   const [loading, setLoading] = useState(!skip);
+  // The project whose numbers are in. Stays through a refetch; a failed load never sets it, so 0 is never guessed.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [taskStats, setTaskStats] = useState<TaskStats>({
     total: 0, completed: 0, inProgress: 0, overdue: [], blockedOrOnHold: [], percentage: 0,
   });
@@ -163,6 +165,7 @@ export function useOverviewData(
           });
           const activities = await fetchProjectActivities(project.id);
           setRecentActivities(activities.slice(0, 8));
+          setLoadedFor(project.id);
           return;
         }
       }
@@ -357,6 +360,8 @@ export function useOverviewData(
 
       // Recent activities (limit 8)
       setRecentActivities(activitiesData.slice(0, 8));
+      if (tasksRes.error) console.error("Failed to load tasks for the overview:", tasksRes.error);
+      else setLoadedFor(project.id);
     } catch (error: unknown) {
       console.error("Failed to load overview data:", error);
     } finally {
@@ -377,6 +382,7 @@ export function useOverviewData(
     recentActivities,
     viewerMode,
     loading,
+    loaded: loadedFor === project.id,
     refetch: fetchData,
   };
 }

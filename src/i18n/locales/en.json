@@ -7281,6 +7281,8 @@
     "uploadedRoomPhotos": "Uploaded room photos"
   },
   "pipeline": {
+    "customerPrice": "Customer price",
+    "customerPays": "Customer pays",
     "title": "Leads & Quotes",
     "myQuotes": "My quotes",
     "intakeRequests": "Inquiries",

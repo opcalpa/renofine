@@ -5544,6 +5544,8 @@
     }
   },
   "pipeline": {
+    "customerPrice": "Kundenpreis",
+    "customerPays": "Kunde zahlt",
     "quickQuote": "Schnellangebot",
     "title": "Leads & Angebote",
     "myQuotes": "Meine Angebote",

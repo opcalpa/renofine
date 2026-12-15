@@ -95,6 +95,15 @@ export const AppHeader = ({ userName, userEmail, avatarUrl, onSignOut, children,
 
   const siteNavLinks = (
     <>
+      {isProfessional && !isGuest && (
+        <button
+          type="button"
+          className={`px-2.5 py-1.5 text-[13px] tracking-[-0.002em] rounded-md transition-colors ${isActive("/clients") ? "bg-accent/60 text-foreground font-medium" : "text-muted-foreground hover:text-foreground font-normal"}`}
+          onClick={() => navigate("/clients")}
+        >
+          {t('clients.title')}
+        </button>
+      )}
       <button
         type="button"
         className={`px-2.5 py-1.5 text-[13px] tracking-[-0.002em] rounded-md transition-colors ${isActive("/tips") ? "bg-accent/60 text-foreground font-medium" : "text-muted-foreground hover:text-foreground font-normal"}`}

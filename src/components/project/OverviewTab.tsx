@@ -239,6 +239,7 @@ const OverviewTab = ({
     timelineStats,
     viewerMode,
     loading: overviewLoading,
+    loaded: overviewLoaded,
     refetch,
   } = useOverviewData(project, isGuest);
 
@@ -293,7 +294,7 @@ const OverviewTab = ({
 
   // ----- Project reminders (grundfunktioner) -----
   // A guest project lives in this browser only: no reminders to look up.
-  const reminderCtx = useMemo(() => isGuest ? null : ({
+  const reminderCtx = useMemo(() => isGuest || !overviewLoaded ? null : ({
     projectId: project.id,
     taskCount: taskStats?.total ?? 0,
     completionPct: taskStats?.percentage ?? 0,
@@ -307,7 +308,7 @@ const OverviewTab = ({
     propertyDesignation: project.property_designation,
     rotPersonnummer,
     showTaxDeduction,
-  }), [isGuest, project, taskStats, budgetStats, hasClient, isPlanning, isHomeowner, rotPersonnummer, showTaxDeduction]);
+  }), [isGuest, overviewLoaded, project, taskStats, budgetStats, hasClient, isPlanning, isHomeowner, rotPersonnummer, showTaxDeduction]);
 
   const { reminders, dismissReminder, dismissAll: dismissAllReminders } = useProjectReminders(reminderCtx);
 

@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { documentToPay } from "@/lib/documentToPay";
+import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import type { LeadsPipelineData, IntakeRequestSummary, QuoteSummary, ProjectBucket } from "@/components/pipeline/types";
 
 interface UseLeadsPipelineDataResult {
@@ -28,12 +30,15 @@ function getBestStatus(quotes: QuoteSummary[]): ProjectBucket | null {
   return best;
 }
 
+/** Price + moms − ROT. A draft may still carry 0 in total_after_rot, which means not computed yet. */
+const customerPays = (q: QuoteSummary) => documentToPay({ ...q, total_after_rot: q.total_after_rot || null });
+
 function getRepresentativeAmounts(quotes: QuoteSummary[], bucket: ProjectBucket): { totalAmount: number; totalAfterRot: number } {
   if (bucket === "accepted") {
     const accepted = quotes.filter((q) => q.status === "accepted");
     return {
       totalAmount: accepted.reduce((sum, q) => sum + (q.total_amount || 0), 0),
-      totalAfterRot: accepted.reduce((sum, q) => sum + (q.total_after_rot || q.total_amount || 0), 0),
+      totalAfterRot: accepted.reduce((sum, q) => sum + customerPays(q), 0),
     };
   }
   // For draft/sent: latest quote with that status
@@ -43,7 +48,7 @@ function getRepresentativeAmounts(quotes: QuoteSummary[], bucket: ProjectBucket)
   if (matching.length === 0) return { totalAmount: 0, totalAfterRot: 0 };
   return {
     totalAmount: matching[0].total_amount || 0,
-    totalAfterRot: matching[0].total_after_rot || matching[0].total_amount || 0,
+    totalAfterRot: customerPays(matching[0]),
   };
 }
 
@@ -71,7 +76,9 @@ export function useLeadsPipelineData(): UseLeadsPipelineDataResult {
           .order("created_at", { ascending: false }),
         supabase
           .from("quotes")
-          .select("id, title, status, total_amount, total_after_rot, project_id, updated_at, created_at")
+          .select("id, title, status, total_amount, vat_total, total_rot_deduction, total_after_rot, project_id, updated_at, created_at")
+          // Everyone can read the public demo, so its quote is not the firm's own.
+          .or(`project_id.is.null,project_id.neq.${PUBLIC_DEMO_PROJECT_ID}`)
           .order("updated_at", { ascending: false }),
       ]);
 

@@ -91,5 +91,7 @@ export interface OverviewData {
   recentActivities: ActivityLogItem[];
   viewerMode: ViewerMode | null;
   loading: boolean;
+  /** The numbers belong to this project and were read without error; before that a 0 means nothing. */
+  loaded: boolean;
   refetch: () => void;
 }

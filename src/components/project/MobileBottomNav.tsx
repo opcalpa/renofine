@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { LayoutDashboard, Map as MapIcon, CheckSquare, ShoppingCart, FolderOpen, PiggyBank, Users, MessageSquare, ClipboardList, Share2, Timer } from "lucide-react";
+import { LayoutDashboard, Map as MapIcon, CheckSquare, ShoppingCart, FolderOpen, PiggyBank, Users, MessageSquare, ClipboardList, Share2, Timer, ClipboardCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TabConfig {
@@ -37,10 +37,11 @@ const ALL_TABS: TabConfig[] = [
   { tab: "files", icon: FolderOpen, labelKey: "nav.mobileNav.files" },
   { tab: "team", icon: Users, labelKey: "nav.mobileNav.team" },
   { tab: "sharing", icon: Share2, labelKey: "nav.mobileNav.sharing" },
+  { tab: "inspections", icon: ClipboardCheck, labelKey: "inspections.tabLabel" },
 ];
 
 const CLIENT_TABS: TabConfig[] = [
-  { tab: "sharing", icon: LayoutDashboard, labelKey: "nav.mobileNav.sharing" },
+  { tab: "sharing", icon: LayoutDashboard, labelKey: "nav.mobileNav.customerView" },
   { tab: "chat", icon: MessageSquare, labelKey: "nav.mobileNav.chat" },
   { tab: "files", icon: FolderOpen, labelKey: "nav.mobileNav.files" },
 ];

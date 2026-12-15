@@ -137,8 +137,8 @@ export function LeadsPipelineSection({ onRefetch, userType, onQuickQuote }: Lead
                 <div className="text-xs text-muted-foreground mt-1 space-y-1 min-h-[2.25rem]">
                   {projectQuotes.draft.totalAmount > 0 ? (
                     <>
-                      <p>{t("planningTasks.estimatedBudget", "Estimated budget")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.draft.totalAmount)}</span></p>
-                      <p>{t("planningTasks.estimatedProfit", "Est. profit")}: <span className="font-medium text-green-600">{formatCurrency(projectQuotes.draft.totalAfterRot)}</span></p>
+                      <p>{t("pipeline.customerPrice", "Customer price")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.draft.totalAmount)}</span> {t("budget.exVat", "ex. VAT")}</p>
+                      <p>{t("pipeline.customerPays", "Customer pays")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.draft.totalAfterRot)}</span> {t("upcomingPayments.inclVatAfterRot", "incl. VAT, after ROT")}</p>
                     </>
                   ) : (
                     <p className="text-muted-foreground/60 italic">{t("pipeline.noBudgetYet", "Ingen budget än")}</p>
@@ -164,8 +164,8 @@ export function LeadsPipelineSection({ onRefetch, userType, onQuickQuote }: Lead
                 <div className="text-xs text-muted-foreground mt-1 space-y-1 min-h-[2.25rem]">
                   {projectQuotes.sent.totalAmount > 0 ? (
                     <>
-                      <p>{t("planningTasks.estimatedBudget", "Estimated budget")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.sent.totalAmount)}</span></p>
-                      <p>{t("planningTasks.estimatedProfit", "Est. profit")}: <span className="font-medium text-green-600">{formatCurrency(projectQuotes.sent.totalAfterRot)}</span></p>
+                      <p>{t("pipeline.customerPrice", "Customer price")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.sent.totalAmount)}</span> {t("budget.exVat", "ex. VAT")}</p>
+                      <p>{t("pipeline.customerPays", "Customer pays")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.sent.totalAfterRot)}</span> {t("upcomingPayments.inclVatAfterRot", "incl. VAT, after ROT")}</p>
                     </>
                   ) : (
                     <p className="text-muted-foreground/60 italic">{t("pipeline.noBudgetYet", "Ingen budget än")}</p>
@@ -191,8 +191,8 @@ export function LeadsPipelineSection({ onRefetch, userType, onQuickQuote }: Lead
                 <div className="text-xs text-muted-foreground mt-1 space-y-1 min-h-[2.25rem]">
                   {projectQuotes.accepted.totalAmount > 0 ? (
                     <>
-                      <p>{t("planningTasks.estimatedBudget", "Estimated budget")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.accepted.totalAmount)}</span></p>
-                      <p>{t("planningTasks.estimatedProfit", "Est. profit")}: <span className="font-medium text-green-600">{formatCurrency(projectQuotes.accepted.totalAfterRot)}</span></p>
+                      <p>{t("pipeline.customerPrice", "Customer price")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.accepted.totalAmount)}</span> {t("budget.exVat", "ex. VAT")}</p>
+                      <p>{t("pipeline.customerPays", "Customer pays")}: <span className="font-medium text-foreground">{formatCurrency(projectQuotes.accepted.totalAfterRot)}</span> {t("upcomingPayments.inclVatAfterRot", "incl. VAT, after ROT")}</p>
                     </>
                   ) : (
                     <p className="text-muted-foreground/60 italic">{t("pipeline.noBudgetYet", "Ingen budget än")}</p>
