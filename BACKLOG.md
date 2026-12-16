@@ -189,6 +189,12 @@ status: todo
 priority: P1
 tags: [planerare, pelare-basal, rum, bugg]
 created: 2026-12-16
+### Läge 2026-12-16 kl 15.35
+Byggt och committat lokalt (01adf749), ej pushat: väntar på Carls prov på localhost:5002. `joinedWalls` (en drag tar bara väggar som
+satt ihop när den började), `beginGesture({ settleRooms })` (rummen räknas om vid släpp, bara den dragnas egna), `dropClear.ts`
+(släppt ovanpå andra rum går den vidare i dragets riktning). Unit `sketchCopy.test.ts` 6/6 (röda utan lagningen), e2e
+`planner-copy-whole-home` 2/2. Frågerutan och skräprummen kom av att kopian drogs över originalet (Cmd+D och sedan dra): återskapat i C2.
+
 ---
 ## Alt-dra på hela planen flyttar originalets väggar och tappar kopians rum
 
@@ -214,6 +220,11 @@ status: todo
 priority: P1
 tags: [planerare, pelare-basal, rum, bugg]
 created: 2026-12-16
+### Läge 2026-12-16 kl 15.35
+Byggt och committat lokalt (01adf749), ej pushat: `fetchUnplacedRooms` räknar ett rum ritat på en annan plan som placerat, och
+kopierade rum (`metadata.copiedFrom`, `core/sketchCopy.ts`) får ingen rad och tar inget rum via namnet. "Skapa en kopia" i planlistan
+(`core/planCopy.ts`), e2e `planner-plan-copy` 1/1 på s2-kontot. Väntar på Carls prov.
+
 ---
 ## En ny plan tar över projektets rum och skriver över deras mått
 
