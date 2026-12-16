@@ -6,6 +6,7 @@
  *   E2 Two selected parts go back together; what else changed in between stays
  *   E3 A wall goes back with the walls that moved with it, so its corners hold
  *   E4 A part drawn in the history has no state before it; a state it came back to is listed once
+ *   E5 A state kept on the sheet stays through other steps, and goes when something else is selected or its step is undone
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +14,7 @@ import { useFloorMapStore } from '@/components/floormap/store';
 import { execute } from '@/components/floormap/editor/core/commands';
 import { commit, getShapes, historyEntries, resetHistory, undo } from '@/components/floormap/editor/core/executor';
 import { earlierPatches, earlierSteps } from '@/components/floormap/editor/earlier/earlier';
+import { stillKept } from '@/components/floormap/editor/earlier/earlierPreview';
 import { openingWidthMM } from '@/components/floormap/editor/geometry/openingGeometry';
 import type { FloorMapShape, LineCoordinates } from '@/components/floormap/types';
 
@@ -112,4 +114,19 @@ test('E4 a part drawn in the history has no state before it; a state it came bac
   execute('opening.setWidth', { id: window.id, widthMM: 800 });
   const widths = earlierSteps([byId(window.id)], historyEntries()).map((s) => openingWidthMM(s.before.get(window.id)!));
   assert.deepEqual(widths, [600], '600 once; 800 is what it is now');
+});
+
+test('E5 a kept state stays through other steps, and goes with the selection or with its step', () => {
+  const { door, middle } = home();
+  execute('opening.setWidth', { id: door.id, widthMM: 1800 });
+  const [step] = earlierSteps([byId(door.id)], historyEntries());
+  const kept = { entry: historyEntries()[step.index], selectedIds: [door.id], ghosts: [] };
+  const holds = (ids: string[]) => stillKept(kept, ids, historyEntries());
+  assert.ok(holds([door.id]));
+  execute('shape.update', { id: middle.id, updates: { heightMM: 2100 } });
+  assert.ok(holds([door.id]), 'another step does not take it away');
+  assert.ok(!holds([middle.id]) && !holds([door.id, middle.id]) && !holds([]), 'another selection does');
+  undo();
+  undo();
+  assert.ok(!holds([door.id]), 'its own step undone: there is nothing to compare with');
 });

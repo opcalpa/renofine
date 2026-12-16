@@ -17,7 +17,7 @@ export function EarlierButton({ shape }: { shape: FloorMapShape }) {
   const { t } = useTranslation();
   const { count } = useEarlier([shape]);
   if (!count) return null;
-  const title = t('floormap.earlier.buttonTitle', 'Tidigare: sätt tillbaka bara den här ({{count}} lägen)', { count });
+  const title = t('floormap.earlier.buttonTitle', 'Tidigare: titta på eller sätt tillbaka bara den här ({{count}} lägen)', { count });
   return (
     <Popover>
       <PopoverTrigger asChild>

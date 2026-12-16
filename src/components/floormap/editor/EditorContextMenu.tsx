@@ -111,7 +111,10 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
       if (!menuRef.current?.contains(e.target as Node)) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      // Esc closes the menu and nothing else, as in 3D: what is selected stays selected.
+      e.stopPropagation();
+      onClose();
     };
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('keydown', onKey, true);

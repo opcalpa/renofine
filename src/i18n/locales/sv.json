@@ -2597,6 +2597,8 @@
     "placeOnPlan": "Placera på planritningen",
     "roomPlacedAdjust": "\"{{name}}\" är utplacerat — dra i hörnen för att justera måtten",
     "selection": {
+      "wallTypeIs": "Väggtyp: {{type}}. Välj en annan",
+      "wallTypeChoose": "Välj väggtyp (Yttervägg, Innervägg, Lättvägg, Skiljevägg)",
       "thicknessShort": "Tjocklek",
       "widthCapped": "högst {{mm}} här, väggen är inte längre",
       "widthShort": "Bredd",
@@ -3623,9 +3625,10 @@
       "ago_other": "{{count}} steg sedan",
       "along_one": "{{count}} vägg som satt ihop med den följde med",
       "along_other": "{{count}} väggar som satt ihop med den följde med",
-      "buttonTitle_one": "Tidigare: sätt tillbaka bara den här ({{count}} läge)",
-      "buttonTitle_other": "Tidigare: sätt tillbaka bara den här ({{count}} lägen)",
-      "scope": "Ändringar sedan ritningen öppnades. Bara det markerade ändras."
+      "buttonTitle_one": "Tidigare: titta på eller sätt tillbaka bara den här ({{count}} läge)",
+      "buttonTitle_other": "Tidigare: titta på eller sätt tillbaka bara den här ({{count}} lägen)",
+      "putBack": "Sätt tillbaka",
+      "scope": "Klicka för att titta, strecken ligger kvar. Listan går tillbaka till när ritningen öppnades."
     },
     "original": {
       "label": "I originalet {{measure}}",
@@ -12067,6 +12070,8 @@
     "toward": "mot {{room}}",
     "label": "Längd",
     "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala.",
+    "roomCount_one": "{{count}} rum",
+    "roomCount_other": "{{count}} rum",
     "along": "går mot {{rooms}}"
   },
   "drawingSheet": {

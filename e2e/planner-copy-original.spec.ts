@@ -68,14 +68,16 @@ test('a widened opening in a copy shows the original and goes back alone, in the
   await page.mouse.click(at.x, at.y, { button: 'right' });
   // A short list under Tidigare stands open: the door's earlier width, and last the original.
   await expect(page.getByTestId('earlier-open')).toHaveAttribute('aria-expanded', 'true');
-  const row = page.getByTestId('original-back');
-  await expect(row).toBeVisible();
+  const row = page.getByTestId('original-state');
   await expect(row).toContainText('900');
-  await page.screenshot({ path: 'test-results/copy-original-plan.png' });
+  // Looking changes nothing; going back is the button under the row that is shown.
   await row.click();
+  expect(await widthOf(page, copyDoor)).toBe(2400);
+  await page.screenshot({ path: 'test-results/copy-original-plan.png' });
+  await page.getByTestId('original-state-back').click();
   await expect.poll(() => widthOf(page, copyDoor)).toBe(900);
   expect(await widthOf(page, door)).toBe(900);
-  await expect(page.getByTestId('original-back')).toHaveCount(0);
+  await expect(page.getByTestId('original-state')).toHaveCount(0);
 
   // Ångra gives the wide door back; in 3D its original stands dashed in the wall with the same measure.
   await page.keyboard.press('Meta+z');
@@ -115,22 +117,48 @@ test('Tidigare puts one door back to an earlier width; what else changed stays',
   await expect(steps).toHaveCount(2);
   await expect(steps.nth(0)).toContainText('1 200 × 2 100 mm');
   await expect(steps.nth(1)).toContainText('900 × 2 100 mm');
-  await steps.nth(1).hover();
-  await page.screenshot({ path: 'test-results/earlier-plan.png' });
+  // A click looks: the ghost stays when the menu is gone, and the door is as it was (Carl 16 dec: "bara titta och jämföra").
   await steps.nth(1).click();
+  await expect(steps.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  expect(await widthOf(page, door)).toBe(2400);
+  await page.screenshot({ path: 'test-results/earlier-plan.png' });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('earlier-open')).toHaveCount(0);
+  // Esc closed the menu and left the door selected, so the dashed lines are still there.
+  await page.screenshot({ path: 'test-results/earlier-plan-kept.png' });
+  await page.getByTestId('view-switch').click();
+  await page.getByTestId('view-3d').click();
+  await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
+  await expect(page.getByTestId('original-ghost-3d')).toContainText('900 × 2 100 mm', { timeout: 90000 });
+  await page.screenshot({ path: 'test-results/earlier-3d-kept.png' });
+  // The door let go of: the ghost goes with it.
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('original-ghost-3d')).toHaveCount(0);
+  await page.getByTestId('view-switch').click();
+  await page.getByTestId('view-plan').click();
+  await expect(page.getByTestId('editor-v2-canvas')).toBeVisible();
+
+  // Going back is its own button.
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), door);
+  const again = await openingOnScreen(page, door);
+  await page.mouse.click(again.x, again.y, { button: 'right' });
+  await steps.nth(1).click();
+  await page.getByTestId('earlier-step-back').click();
   await expect.poll(() => widthOf(page, door)).toBe(900);
   expect((await shapes(page)).find((s) => s.id === wall)!).toMatchObject({ thicknessMM: 250 });
   await page.keyboard.press('Meta+z');
   await expect.poll(() => widthOf(page, door)).toBe(2400);
 
   // The same list from the door's details panel (Carl 16 dec: "borde inte versionshistorik finnas på detaljpanelen?").
-  await page.mouse.dblclick(at.x, at.y);
+  await page.mouse.dblclick(again.x, again.y);
   // Ångra's arrow in the panel's header, with how many states; it opens the list over the panel.
   await expect(page.getByTestId('details-earlier-open')).toContainText('2');
   await page.getByTestId('details-earlier-open').click();
   const inPanel = page.getByTestId('details-earlier').getByTestId('earlier-step');
   await expect(inPanel.filter({ hasText: '900 × 2 100 mm' })).toHaveCount(1);
-  await page.screenshot({ path: 'test-results/earlier-panel.png' });
   await inPanel.filter({ hasText: '900 × 2 100 mm' }).click();
+  expect(await widthOf(page, door)).toBe(2400);
+  await page.screenshot({ path: 'test-results/earlier-panel.png' });
+  await page.getByTestId('details-earlier').getByTestId('earlier-step-back').click();
   await expect.poll(() => widthOf(page, door)).toBe(900);
 });

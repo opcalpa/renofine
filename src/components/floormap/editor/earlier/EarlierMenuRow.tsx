@@ -1,7 +1,7 @@
 /**
  * "Tidigare ›" in the menu of what is selected (Carl 16 dec): the selected parts' earlier states from the steps Ångra
- * holds, latest first, each with its measure. Resting on one shows it as a ghost in the plan and in 3D; a click puts the
- * selected parts back to it as one step, with Ångra, and nothing else on the drawing changes. Hidden when nothing
+ * holds, latest first, each with its measure. A click on one shows it as a ghost in the plan and in 3D and leaves it there;
+ * "Sätt tillbaka" puts the selected parts back to it as one step, with Ångra, and nothing else on the drawing changes. Hidden when nothing
  * selected has changed since the drawing was opened.
  */
 import { useEffect, useState } from 'react';
@@ -54,18 +54,18 @@ export function useEarlier(selected: FloorMapShape[]) {
 
 /**
  * The list itself, the same in the menu and in the details panel: each earlier state with its measure and how long
- * ago, then the original of a copy. Resting on one shows it as a ghost; a click puts the selected back to it.
+ * ago, then the original of a copy. A row is for looking: resting on it shows the state as a ghost, a click keeps the
+ * ghost on the sheet while one looks round. Going back is its own button, on the row that is shown.
  */
 export function EarlierList({ selected, itemClass, onDone }: { selected: FloorMapShape[]; itemClass: string; onDone?: () => void }) {
   const { t } = useTranslation();
-  const show = useEarlierPreview((s) => s.show);
-  const clear = useEarlierPreview((s) => s.clear);
+  const { kept, rest, leave, keep, letGo } = useEarlierPreview();
   const { steps, originals } = useEarlier(selected);
-  // The ghost goes with the list.
-  useEffect(() => clear, [clear]);
+  // What the pointer rests on goes with the list; what was kept stays.
+  useEffect(() => leave, [leave]);
 
   const back = (step: EarlierStep) => {
-    clear();
+    letGo();
     const shapes = useFloorMapStore.getState().shapes;
     const { patches, alongIds } = earlierPatches(step, selected, shapes, historyEntries());
     if (!patches.length) return;
@@ -76,34 +76,78 @@ export function EarlierList({ selected, itemClass, onDone }: { selected: FloorMa
     });
     onDone?.();
   };
-  const preview = (step: EarlierStep) =>
-    show(earlierGhosts(step.before, useFloorMapStore.getState().shapes, t('floormap.earlier.label', 'Tidigare {{what}}', { what: stepText(t, step, selected) })));
+  const ghostsOf = (step: EarlierStep) =>
+    earlierGhosts(step.before, useFloorMapStore.getState().shapes, t('floormap.earlier.label', 'Tidigare {{what}}', { what: stepText(t, step, selected) }));
+  const isKept = (step: EarlierStep) => kept?.entry === historyEntries()[step.index];
+  const look = (step: EarlierStep) =>
+    isKept(step) ? letGo() : keep({ entry: historyEntries()[step.index], selectedIds: [...useFloorMapStore.getState().selectedShapeIds], ghosts: ghostsOf(step) });
 
   return (
-    <div onMouseLeave={clear}>
+    <div onMouseLeave={leave}>
       {steps.map((step) => (
-        <button key={step.index} type="button" className={itemClass} data-testid="earlier-step" onMouseEnter={() => preview(step)} onFocus={() => preview(step)} onClick={() => back(step)}>
-          <span className="min-w-0 whitespace-normal">{stepText(t, step, selected)}</span>
-          <span className="ml-auto shrink-0 pl-2 text-[11px] text-gray-400">{t('floormap.earlier.ago', '{{count}} steg sedan', { count: step.stepsAgo })}</span>
-        </button>
+        <StateRow
+          key={step.index}
+          itemClass={itemClass}
+          testId="earlier-step"
+          text={stepText(t, step, selected)}
+          ago={t('floormap.earlier.ago', '{{count}} steg sedan', { count: step.stepsAgo })}
+          shown={isKept(step)}
+          onRest={() => rest(ghostsOf(step))}
+          onLook={() => look(step)}
+          onBack={() => back(step)}
+        />
       ))}
       {originals.length > 0 && (
-        <button
-          type="button"
-          className={itemClass}
-          data-testid="original-back"
+        // The original of what is selected is on the sheet already, unless an earlier state is kept in its place.
+        <StateRow
+          itemClass={itemClass}
+          testId="original-state"
           title={t('floormap.original.hint', 'Måtten från ritningen du kopierade. Inget annat på ritningen ändras.')}
-          onMouseEnter={clear}
-          onClick={() => {
-            clear();
+          text={backToOriginalText(t, originals)}
+          shown={!kept}
+          onRest={() => rest(originals)}
+          onLook={letGo}
+          onBack={() => {
+            letGo();
             backToOriginal(t, originals);
             onDone?.();
           }}
+        />
+      )}
+      <p className="px-2 py-1 text-[11px] text-gray-400">{t('floormap.earlier.scope', 'Klicka för att titta, strecken ligger kvar. Listan går tillbaka till när ritningen öppnades.')}</p>
+    </div>
+  );
+}
+
+/** One state: the row looks, and under the row that is shown stands the button that goes back to it. */
+function StateRow({ itemClass, testId, text, ago, title, shown, onRest, onLook, onBack }: {
+  itemClass: string;
+  testId: string;
+  text: string;
+  ago?: string;
+  title?: string;
+  shown: boolean;
+  onRest: () => void;
+  onLook: () => void;
+  onBack: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className={shown ? 'rounded-md bg-gray-50' : undefined} onMouseEnter={onRest}>
+      <button type="button" className={itemClass} data-testid={testId} aria-pressed={shown} title={title} onFocus={onRest} onClick={onLook}>
+        <span className={`min-w-0 whitespace-normal ${shown ? 'font-medium text-gray-900' : ''}`}>{text}</span>
+        {ago && <span className="ml-auto shrink-0 pl-2 text-[11px] text-gray-400">{ago}</span>}
+      </button>
+      {shown && (
+        <button
+          type="button"
+          data-testid={`${testId}-back`}
+          className="mb-1.5 ml-2 rounded-md border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-100"
+          onClick={onBack}
         >
-          <span className="min-w-0 whitespace-normal">{backToOriginalText(t, originals)}</span>
+          {t('floormap.earlier.putBack', 'Sätt tillbaka')}
         </button>
       )}
-      <p className="px-2 py-1 text-[11px] text-gray-400">{t('floormap.earlier.scope', 'Ändringar sedan ritningen öppnades. Bara det markerade ändras.')}</p>
     </div>
   );
 }

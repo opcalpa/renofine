@@ -7,7 +7,7 @@ import { Group, Label, Line, Tag, Text } from 'react-konva';
 import { useTranslation } from 'react-i18next';
 import type { Point } from '../geometry/openingGeometry';
 import { useOriginalGhosts } from './useOriginals';
-import { useEarlierPreview } from '../earlier/earlierPreview';
+import { useEarlierGhosts } from '../earlier/earlierPreview';
 import { originalLabel } from './originalLabel';
 
 const INK = '#4b5563';
@@ -21,7 +21,7 @@ const centre = (pts: Point[]): Point => ({
 export function OriginalGhostLayer({ zoom }: { zoom: number }) {
   const { t } = useTranslation();
   const originals = useOriginalGhosts();
-  const earlier = useEarlierPreview((s) => s.ghosts);
+  const earlier = useEarlierGhosts();
   const ghosts = earlier.length ? earlier : originals;
   if (!ghosts.length) return null;
   const px = (n: number) => n / zoom;

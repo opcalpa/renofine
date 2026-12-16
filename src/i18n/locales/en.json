@@ -3258,6 +3258,8 @@
     "placeOnPlan": "Place on floor plan",
     "roomPlacedAdjust": "\"{{name}}\" is placed — drag the corners to adjust the dimensions",
     "selection": {
+      "wallTypeIs": "Wall type: {{type}}. Choose another",
+      "wallTypeChoose": "Choose wall type (Exterior, Interior, Light partition, Partition)",
       "thicknessShort": "Thickness",
       "widthCapped": "at most {{mm}} here, the wall is no longer",
       "widthShort": "Width",
@@ -4284,9 +4286,10 @@
       "ago_other": "{{count}} steps ago",
       "along_one": "{{count}} wall joined to it came along",
       "along_other": "{{count}} walls joined to it came along",
-      "buttonTitle_one": "Earlier: put back only this ({{count}} state)",
-      "buttonTitle_other": "Earlier: put back only this ({{count}} states)",
-      "scope": "Changes since the drawing was opened. Only what is selected changes."
+      "buttonTitle_one": "Earlier: look at or put back only this ({{count}} state)",
+      "buttonTitle_other": "Earlier: look at or put back only this ({{count}} states)",
+      "putBack": "Put back",
+      "scope": "Click to look, the dashed lines stay. The list goes back to when the drawing was opened."
     },
     "original": {
       "label": "In the original {{measure}}",
@@ -12067,6 +12070,8 @@
     "toward": "toward {{room}}",
     "label": "Length",
     "title": "Type the wall's real length. There you can also rescale the whole plan if everything was drawn in the wrong scale.",
+    "roomCount_one": "{{count}} room",
+    "roomCount_other": "{{count}} rooms",
     "along": "runs along {{rooms}}"
   },
   "drawingSheet": {

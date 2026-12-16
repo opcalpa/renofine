@@ -8,7 +8,7 @@ import { worldToMm } from '../core/units';
 import type { Point } from '../geometry/openingGeometry';
 import { DEFAULT_WALL_HEIGHT_MM } from '../../3d/utils/sceneModel';
 import { useOriginalGhosts } from './useOriginals';
-import { useEarlierPreview } from '../earlier/earlierPreview';
+import { useEarlierGhosts } from '../earlier/earlierPreview';
 import { originalLabel } from './originalLabel';
 import type { OriginalGhost } from './originalParts';
 
@@ -45,7 +45,7 @@ function lines(g: OriginalGhost): { points: V3[]; dashed: boolean }[] {
 export function OriginalGhost3D() {
   const { t } = useTranslation();
   const originals = useOriginalGhosts();
-  const earlier = useEarlierPreview((s) => s.ghosts);
+  const earlier = useEarlierGhosts();
   const ghosts = earlier.length ? earlier : originals;
   if (!ghosts.length) return null;
   return (
