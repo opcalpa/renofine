@@ -22,6 +22,7 @@ import { cornerFit } from './cornerFit';
 import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
 import { defWithPillarWall } from './pillarForm';
 import { worldToMm } from '../core/units';
+import { inFrontOfPassage } from '../geometry/wallPassages';
 import { openingHeights, openingWidthMM } from '../geometry/openingGeometry';
 
 type Point = { x: number; y: number };
@@ -168,7 +169,8 @@ function settleHere(i: MoveIntent): Settled {
   // A move keeps the turn (dom 8 dec, L2): the wall takes it only when its back already faces the wall, or when it sat
   // with its back to a wall and goes on to the next one round the corner. Anything else goes the free way: it lies
   // flat against the wall face as it stands (the free snap), and never into it.
-  if (snapped && (shape.wallRelative?.wallId || sameTurn(rotation, snapped.rotation))) {
+  // A loose thing in front of an opening without a door has no wall there: it goes on into the opening (Carl 16 dec).
+  if (snapped && !inOpenWall(shape, snapped.wallRelative, shapes) && (shape.wallRelative?.wallId || sameTurn(rotation, snapped.rotation))) {
     let { wallRelative, center, rotation: turned } = snapped;
     // 2. The neighbour along the wall.
     const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, shapes, reach.alongMm);
@@ -216,6 +218,14 @@ function settleHere(i: MoveIntent): Settled {
   // 3. Never into anything, walls included; it stops at the face it came from.
   const { center, stoppedBy } = keepClearAt(shape, at, bottom, shapes, skip);
   return { center, rotation, wallRelative: null, bottom, attached: false, guides: snap?.guides ?? [], faces: snap?.faces ?? [], stoppedBy, form };
+}
+
+/** A loose thing whose place on the wall is an opening it fits through; what already sits on the wall goes past it. */
+function inOpenWall(shape: FloorMapShape, next: WallRel, shapes: FloorMapShape[]): boolean {
+  if (shape.wallRelative?.wallId) return false;
+  const wall = shapes.find((s) => s.id === next.wallId);
+  const from = next.distanceFromWallStart;
+  return !!wall && inFrontOfPassage(wall, shapes, from, from + next.width, (next.elevationBottom ?? 0) + (next.height ?? 0));
 }
 
 /** The units on the same wall and side, in the same height, that a thing moved along the wall could run into. */

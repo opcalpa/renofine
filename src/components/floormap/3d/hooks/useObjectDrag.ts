@@ -201,7 +201,7 @@ export function useObjectDrag(readOnly: boolean) {
         const at = raycaster.ray.intersectPlane(ground, groundHit);
         if (!at) return undefined;
         const { shapes: all, currentPlanId } = useFloorMapStore.getState();
-        const walls = sceneShapes(all).filter((s) => s.type === 'wall' && (!currentPlanId || s.planId === currentPlanId));
+        const walls = sceneShapes(all).filter((s) => (s.type === 'wall' || s.type === 'opening') && (!currentPlanId || s.planId === currentPlanId));
         return floorUnderHand(raycaster.ray.origin, at, walls, ppm) ?? undefined;
       };
 

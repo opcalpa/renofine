@@ -25,6 +25,7 @@ import { WorktopMesh } from './scene/WorktopMesh';
 import { SelectedWorktopGrips } from './scene/WorktopGrips3D';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
+import { openingFloors } from './utils/openingFloors';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useObjectDrag } from './hooks/useObjectDrag';
 import { usePointerFloor } from './hooks/usePointerFloor';
@@ -174,6 +175,7 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
   }, [instructionsShown, objects, rooms, walls, shapes, t, hiddenCategories]);
 
   const { resolvedOpenings, phasing, phases, phaseOf, worktops, fixtureTops, corners, wallRenderData, bounds } = useSceneModel(planId, walls, rooms, openings, objects, shapes);
+  const floorsInOpenings = useMemo(() => openingFloors(resolvedOpenings, rooms), [resolvedOpenings, rooms]);
   const selectedOpening = selectedIds.length === 1 ? resolvedOpenings.find((o) => o.id === selectedIds[0]) ?? null : null;
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
   const windowMiddles = useMemo(
@@ -296,19 +298,19 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
       ))}
 
       {/* Render floors */}
-      {rooms.map((room) => (
+      {[...rooms.map((room) => ({ key: room.id, roomId: room.id, room })), ...floorsInOpenings].map(({ key, roomId, room }) => (
         <FloorMesh
-          key={room.id}
+          key={key}
           room={phasing ? fadedFloor(room) : room}
-          isSelected={room.id === selectedShapeId}
-          onClick={(adding) => { if (!adding) selectShape(room.id); }}
+          isSelected={key === selectedShapeId}
+          onClick={(adding) => { if (!adding) selectShape(roomId); }}
           // Walking, a click on the floor walks there (dom 15 dec § 2.1); the floor's row is in 3D and on right-click.
           onWalk={mode === 'walk' ? (x, z) => walkTo(x, z) : undefined}
           onWalkHover={mode === 'walk' && !coarsePointer ? showWalkRing : undefined}
           // In orbit a double-click opens Golvdetaljer, as on the plan.
           onDoubleClick={mode === 'walk' ? undefined : () => {
-            selectShape(room.id);
-            openDetailsFor(room.id);
+            selectShape(roomId);
+            openDetailsFor(roomId);
           }}
         />
       ))}

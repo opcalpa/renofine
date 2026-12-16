@@ -18,6 +18,7 @@ import { worldPerMm } from '../core/units';
 import { objectSize } from './objectSize';
 import { isBoardId } from '../../objectLibrary/boards';
 import { isBoundary } from '../../utils/wallKind';
+import { wallPieces } from '../geometry/wallPassages';
 import { housingUnits } from './housing';
 import {
   Point,
@@ -442,10 +443,17 @@ function wallBoxes(shapes: FloorMapShape[]): Box[] {
     const c = s.coordinates as Line;
     if (typeof c?.x1 !== 'number') continue;
     const half = wallHalfThicknessMM(s) * ppm;
-    if (Math.abs(c.y1 - c.y2) < 0.5) {
-      out.push({ minX: Math.min(c.x1, c.x2), maxX: Math.max(c.x1, c.x2), minY: c.y1 - half, maxY: c.y1 + half, facesOn: 'y' });
-    } else if (Math.abs(c.x1 - c.x2) < 0.5) {
-      out.push({ minX: c.x1 - half, maxX: c.x1 + half, minY: Math.min(c.y1, c.y2), maxY: Math.max(c.y1, c.y2), facesOn: 'x' });
+    const axis = Math.abs(c.y1 - c.y2) < 0.5 ? 'x' : Math.abs(c.x1 - c.x2) < 0.5 ? 'y' : null;
+    if (!axis) continue;
+    const [from, to] = axis === 'x' ? [c.x1, c.x2] : [c.y1, c.y2];
+    // An opening without a door has no face to lie against (wallPassages); the wall over it is no face either.
+    for (const p of wallPieces(s, axis, Math.min(from, to), Math.max(from, to), shapes)) {
+      if (p.bottom > 0) continue;
+      out.push(
+        axis === 'x'
+          ? { minX: p.from, maxX: p.to, minY: c.y1 - half, maxY: c.y1 + half, facesOn: 'y' }
+          : { minX: c.x1 - half, maxX: c.x1 + half, minY: p.from, maxY: p.to, facesOn: 'x' }
+      );
     }
   }
   return out;

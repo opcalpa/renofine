@@ -239,6 +239,9 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   Cmd. Klipp ut är en flytt: Klistra in lägger saken där pekaren står; en kopia hamnar bredvid originalet som förut,
   utom när pekaren står i ett annat rum. Att hålla kvar handen länge avslogs: lika svårt att hitta som Cmd, och varje
   tvekan vid en vägg skulle byta rum. Lagar i `tests/unit/crossRoomLaws.test.ts`, e2e `planner-move-to-another-room`.
+  **Tillägg 16 dec (Carl: "dra ett matbord och placera det mellan denna öppning"):** en öppning utan dörr är luft upp till sin
+  höjd. Det som får plats flyttas genom den och får stå i den; öppningens sidor, väggen över den och en dörr stoppar som förr.
+  Lagar i `tests/unit/wallPassages.test.ts`.
 - **Börja i det folk gör av sig själva (Carl 2026-12-15).** "Tror användare i första försöker aktivt manuellt markera
   alla skåp istället för att leta efter magisk 'markera alla skåp' knapp." Innan något nytt ritas: skriv vad en person provar
   först, och låt just det fungera. En genväg får finnas bredvid, aldrig i stället. Underlag: `docs/beslut-fable-2026-12-15-det-folk-gor-av-sig-sjalva.md`.

@@ -36,7 +36,7 @@ export function usePointerFloor(): void {
         return;
       }
       const { shapes, currentPlanId } = useFloorMapStore.getState();
-      const walls = shapes.filter((s) => s.type === 'wall' && (!currentPlanId || s.planId === currentPlanId));
+      const walls = shapes.filter((s) => (s.type === 'wall' || s.type === 'opening') && (!currentPlanId || s.planId === currentPlanId));
       last = floorUnderHand(ray.ray.origin, at, walls, worldPerMm());
     };
     const onLeave = () => {

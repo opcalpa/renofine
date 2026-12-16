@@ -6,6 +6,7 @@
  */
 import type { FloorMapShape } from '../../types';
 import { shapeBounds } from '../geometry/bounds';
+import { wallPieces } from '../geometry/wallPassages';
 import { flatOnWall } from './objectSnap';
 import { objectHostOf } from './objectHost';
 import { isUnifiedObjectShape, liesOnFloor, objectPlacement, wallHalfThicknessMM } from './objectModel';
@@ -177,8 +178,8 @@ const WALL_TOP_MM = 100_000;
 
 /**
  * The drawn walls on the plan as boxes to keep clear of (Carl 1 dec: "krocka mot ... skåp, väggar, golv, tak"):
- * straight along x or y, from the floor to their height; an invisible room boundary is no wall. A slanted wall
- * has no box and is left out.
+ * straight along x or y, from the floor to their height; an invisible room boundary is no wall, and an opening without
+ * a door is open up to its height (wallPassages). A slanted wall has no box and is left out.
  */
 export function wallClearBoxes(shapes: FloorMapShape[], planId: string | null): ClearBox[] {
   const ppm = worldPerMm();
@@ -190,10 +191,13 @@ export function wallClearBoxes(shapes: FloorMapShape[], planId: string | null): 
     if (typeof c?.x1 !== 'number' || typeof c.y1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y2 !== 'number') continue;
     const half = wallHalfThicknessMM(s) * ppm;
     const top = s.heightMM ?? WALL_TOP_MM;
-    if (Math.abs(c.y1 - c.y2) < 0.5) {
-      out.push({ minX: Math.min(c.x1, c.x2), maxX: Math.max(c.x1, c.x2), minY: c.y1 - half, maxY: c.y1 + half, bottom: 0, top });
-    } else if (Math.abs(c.x1 - c.x2) < 0.5) {
-      out.push({ minX: c.x1 - half, maxX: c.x1 + half, minY: Math.min(c.y1, c.y2), maxY: Math.max(c.y1, c.y2), bottom: 0, top });
+    const axis = Math.abs(c.y1 - c.y2) < 0.5 ? 'x' : Math.abs(c.x1 - c.x2) < 0.5 ? 'y' : null;
+    if (!axis) continue;
+    const [from, to] = axis === 'x' ? [c.x1, c.x2] : [c.y1, c.y2];
+    for (const p of wallPieces(s, axis, Math.min(from, to), Math.max(from, to), shapes)) {
+      if (p.bottom >= top) continue;
+      const across = axis === 'x' ? { minX: p.from, maxX: p.to, minY: c.y1 - half, maxY: c.y1 + half } : { minX: c.x1 - half, maxX: c.x1 + half, minY: p.from, maxY: p.to };
+      out.push({ ...across, bottom: p.bottom, top });
     }
   }
   return out;
