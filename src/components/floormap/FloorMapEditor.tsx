@@ -32,6 +32,7 @@ import { DOCK_HOST_ID } from "./editor/review/ImportDock";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PhoneViewNotice } from "./editor/PhoneViewNotice";
 import { RoomPhotosEntry } from "./photos/RoomPhotosEntry";
+import { PhotoWindow } from './photos/PhotoWindow';
 import { AddSheetHost } from "./import/AddSheet";
 import { HomeTreePanel } from "./editor/layersTree/HomeTreePanel";
 
@@ -454,6 +455,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
 
         {/* Möbelläget: a group of boards on its own, over the plan and its panels. */}
         {viewMode !== 'elevation' && <FurnitureFocus readOnly={viewOnly} className={`bottom-0 left-0 right-0 ${belowBars}`} />}
+        {/* A room's photo over the drawing, opened from Foton in the room's panel: stays while the drawing is edited. */}
+        <PhotoWindow />
 
       </div>
 

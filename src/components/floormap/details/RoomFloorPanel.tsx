@@ -26,6 +26,7 @@ import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { undo } from '../editor/core/executor';
 import { RoomPhotosSection } from '../photos/RoomPhotosSection';
+import { RoomPhotoStrip } from '../photos/RoomPhotoStrip';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
 import { floorStateOption, stateAfterMaterialChange } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
@@ -136,6 +137,8 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
   if (!room) return null;
 
   const disabled = !!isReadOnly;
+  // The demo has photos to look at but no project of the viewer's own to add them to.
+  const photosProjectId = useFloorMapStore.getState().currentProjectId ?? jobsProjectId ?? projectId;
   const update = (updates: Partial<FloorMapShape>) => execute('shape.update', { id: room.id, updates });
   const dbErrorMsg = t('floormap.finish.roomSaveError', 'Ytan sparades på ritningen men inte i rummets detaljer');
   const mirror = (finish: Parameters<typeof saveRoomFinishToDb>[1]) => {
@@ -580,6 +583,9 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
                 <BalconyRailingOffer room={room} shapes={shapes} planId={useFloorMapStore.getState().currentPlanId} disabled={disabled} />
               )}
             </RowGroup>
+            {room.roomId && photosProjectId && !standalone && (
+              <RoomPhotoStrip projectId={photosProjectId} roomId={room.roomId} canAdd={!disabled && !!projectId} />
+            )}
           </>
         )}
       </div>

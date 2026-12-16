@@ -54,8 +54,26 @@ påminnelserna. Börja med att se vad `RotIdentifiersBlock` och `RotDetailsDialo
 **Plan B:** behåll raden, men ge personnumret en knapp till ROT-uppgifterna.
 
 ---
-id: room-photos-on-canvas-2026-12-16
+id: blind-photos-review-side-findings-2026-12-16
 status: todo
+priority: P2
+tags: [planerare, 3d, blind-granskning]
+created: 2026-12-16
+---
+## Det den blinda granskningen av rummets foton såg utanför fotofönstret (ej motbevisat)
+
+Blind förstagångsanvändare i demot 16 dec (1280×800), bilder i `Design/Granskning/2026-12-16-blind-rummets-foton/`.
+Sett en gång var, inte återskapat eller prövat mot koden än: börja med att försöka motbevisa.
+1. **Dubbelklick på golvet i 3D** bytte till Plan och visade "Din ritning från 16 december finns kvar · Börja om"; Ångra
+   blev grå (`26-3d-dbl.png`). Reglerna säger Dubbelklick = Detaljer i alla vyer; toasten tyder på att ritytan laddades om.
+2. **⋯ i rummets rad** öppnade menyn nedanför skärmens underkant (`07-more.png`): menyn ska rymmas på skärmen.
+3. Demot: två guider i följd (Projektöversikt, sedan Ytplanering) innan första klicket på ritningen gick fram.
+**Goal:** ett dubbelklick i 3D tappar aldrig ritningens Ångra, och en meny syns alltid hel.
+**Measure:** e2e per punkt som håller efter motbevisförsöket.
+
+---
+id: room-photos-on-canvas-2026-12-16
+status: doing
 priority: P2
 tags: [planerare, foton, pelare-visuell]
 created: 2026-12-16
@@ -84,6 +102,16 @@ Före bygget: ui-proffs + copywriter på flödet (rubriken, "Alla 23", tomt läg
 **Measure:** e2e i plan och i 3D: klick på golvet → Bilder → miniatyr → fönstret syns, en vägg går att dra medan det är öppet, pil-
 tangent med pekaren utanför fönstret knuffar det markerade. Blind granskare med önskan "titta på köksfotot medan du ritar köket".
 **Plan B:** om panelen blir för lång: sektionen fälld till en rad "Bilder · 23" som fäller ut.
+
+### Läge 16 dec kväll: byggt, lokalt committat, väntar på testkön och Carls prov
+Carl: "ja vi kör". Sektionen heter Foton (produktens ord), sist i rummets panel. Blind granskning (förstagångsanvändare,
+demot): hittade fotona först efter två minuter längst ner i panelen och saknade vägen i 3D. Därför också **"Foton 3"
+i rummets rad** i plan och i 3D (bredvid Mängder respektive Golv/Väggar), synlig bara när rummet har foton. Granskningens
+fynd i fönstret lagade: det gled upp under toppraden (ett grepp i etiketten träffade raden och stängde allt), inzoomat
+drag flyttade fotot utan att säga det (nu en ruta "250 % · Hela fotot"), osynligt storlekshörn, för snabb zoom, för stort
+första fönster (320 bred). Gröna ensamma: `e2e/planner-room-photos-window.spec.ts` (2 gröna, pilarna hoppas över: demots
+rum har ett foto var), `e2e/planner-3d-room-photos.spec.ts` grön före 3D-radens steg; med steget inte sett grönt (3D laddade
+inte under 16 samtidiga Playwright-körningar). I testkön. Kvar: Carls prov med ett eget rum med flera foton (pilarna).
 
 ---
 id: furniture-styles-2026-12-16

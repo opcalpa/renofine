@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { RoomFinishInput } from '../editor/RoomFinishInput';
+import { RoomPhotosAction } from '../photos/RoomPhotosAction';
 
 export function SurfaceInspector3D() {
   const { t } = useTranslation();
@@ -24,6 +25,7 @@ export function SurfaceInspector3D() {
     >
       <span className="px-2 text-xs font-medium text-gray-700">{room.name || t('floormap.room', 'Rum')}</span>
       <RoomFinishInput room={room} />
+      <RoomPhotosAction room={room} />
       <button
         type="button"
         aria-label={t('common.close', 'Stäng')}

@@ -12311,6 +12311,24 @@
     "saved": "{{name}} står kvar i rummet med dina ändringar"
   },
   "photos": {
+    "action": {
+      "button": "Foton",
+      "title": "Lägger rummets foto bredvid ritningen"
+    },
+    "strip": {
+      "title": "Foton",
+      "titleCount": "Foton · {{count}}",
+      "add": "Lägg till",
+      "empty": "Inga foton av rummet än.",
+      "all": "Alla {{count}}",
+      "fewer": "Färre"
+    },
+    "window": {
+      "count": "{{n}} av {{count}}",
+      "hint": "Dra flyttar · scrolla zoomar · dubbelklick visar 100 %",
+      "resize": "Dra för att ändra storlek",
+      "whole": "{{pct}} % · Hela fotot"
+    },
     "undoLabel": "Foton fyller rummet",
     "title": "Foton fyller rummet",
     "open": "Fota rummen så fylls de i",

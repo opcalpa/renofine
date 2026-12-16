@@ -62,6 +62,7 @@ import { isUnifiedObjectShape } from './objects/objectModel';
 import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { RoomTakeoffAction } from './RoomTakeoffAction';
+import { RoomPhotosAction } from '../photos/RoomPhotosAction';
 import { RoomSheetAction } from './RoomSheetAction';
 import { WallLengthButton } from './WallLengthButton';
 import { BuiltInHeightField } from '../elevation/BuiltInHeightField';
@@ -411,6 +412,7 @@ export const FloatingSelectionToolbar = () => {
           <SelectionDetailsButton selected={selected} />
           <RoomGapAction room={selected[0]} part="bar" />
           <RoomTakeoffAction room={selected[0]} />
+          <RoomPhotosAction room={selected[0]} />
         </>
       )}
       {kind === 'object' && (

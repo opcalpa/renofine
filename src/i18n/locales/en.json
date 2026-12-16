@@ -12311,6 +12311,24 @@
     "saved": "{{name}} stays in the room with your changes"
   },
   "photos": {
+    "action": {
+      "button": "Photos",
+      "title": "Lays the room's photo beside the drawing"
+    },
+    "strip": {
+      "title": "Photos",
+      "titleCount": "Photos · {{count}}",
+      "add": "Add",
+      "empty": "No photos of the room yet.",
+      "all": "All {{count}}",
+      "fewer": "Fewer"
+    },
+    "window": {
+      "count": "{{n}} of {{count}}",
+      "hint": "Drag to move · scroll to zoom · double-click for 100 %",
+      "resize": "Drag to resize",
+      "whole": "{{pct}} % · Whole photo"
+    },
     "undoLabel": "Photos fill the room",
     "title": "Photos fill the room",
     "open": "Photograph rooms to fill them in",
