@@ -122,4 +122,14 @@ test('Tidigare puts one door back to an earlier width; what else changed stays',
   expect((await shapes(page)).find((s) => s.id === wall)!).toMatchObject({ thicknessMM: 250 });
   await page.keyboard.press('Meta+z');
   await expect.poll(() => widthOf(page, door)).toBe(2400);
+
+  // The same list in the door's details panel, last (Carl 16 dec: "borde inte versionshistorik finnas på detaljpanelen?").
+  await page.mouse.dblclick(at.x, at.y);
+  await expect(page.getByTestId('row-earlier-value')).toBeVisible();
+  await page.getByTestId('row-earlier-toggle').click();
+  const inPanel = page.getByTestId('details-earlier').getByTestId('earlier-step');
+  await expect(inPanel.filter({ hasText: '900 × 2 100 mm' })).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/earlier-panel.png' });
+  await inPanel.filter({ hasText: '900 × 2 100 mm' }).click();
+  await expect.poll(() => widthOf(page, door)).toBe(900);
 });
