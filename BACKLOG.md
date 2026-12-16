@@ -14,11 +14,10 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: pendant-drop-and-shades-2026-12-16
-status: doing
+status: todo
 priority: P2
 tags: [planerare, pelare-visuell, 3d, belysning]
 created: 2026-12-16
-owner: Återställa väggöppningar i planritning [7a0cf1]
 ---
 ## Pendelns längd dras i 3D, och fler vanliga kåpor
 Carl 16 dec: "dra ned längden/höjden på en takpendel lampa i 3d läge precis som jag ändrar mått på ett objekt ... köksbordslampor
@@ -28,6 +27,10 @@ om 50 (Cmd fritt), raden säger "1 350 mm från taket · 800 över golvet", ett 
 kåpor under Modell: Trekant, Klocka, Tallrik, Rör, Linjär (lång list på två vajrar, blir 1 200 × 120 när den väljs). Pendeln går att
 vrida (för Linjär). Typer, aldrig namngiven design. Unit pendantDrop 4/4, skärmbild sedd.
 **Kvar:** samma grepp i väggvyn; copywriter på kåpornas namn; blind granskning ("häng lampan 70 cm över matbordet") i nattkön.
+
+### Läge 2026-12-16
+16 dec natt: byggt och committat lokalt (bfebf0d4). Grepp under kåpan i 3D (PendantGrip3D, pendantDrop.ts), fem nya kåpor. Kvar: samma grepp i väggvyn, copywriter på kåpnamnen, nattkön + blind granskning + Carls prov.
+
 
 ---
 id: things-take-room-by-part-2026-12-16
@@ -77,15 +80,12 @@ skrivbord och soffbord där det är rimligt.
 
 ---
 id: sofa-ends-and-corner-2026-12-16
-status: doing
+status: todo
 priority: P1
 tags: [planerare, pelare-smart, möbler]
 created: 2026-12-16
-owner: Återställa väggöppningar i planritning [7a0cf1]
-claimed: 2026-12-16 22:37
 ---
 ## Hörnsoffa och schäslong: varje ände på soffan väljs för sig
-Rör: objectLibrary/definitions/furniture.ts, grammar/furnitureRules.ts, grammar/types.ts, details/ObjectFormRow.tsx, i18n en/sv
 
 Steg 3 av 3, efter things-take-room-by-part (vinkeln ska vara tom på riktigt). Carl 16 dec: "jag skulle behöva hörnsoffa som objekt,
 även med divan alternativ, åt båda hållen ... man väljer hörnsoffa, men kan modifiera den fritt ... i efterhand efter placering, göra
@@ -106,6 +106,10 @@ Kort Hörnsoffa, raden Ändar (Vänster · Höger: Armstöd · Schäslong · Hö
 väggvy och 3D (`sofaRules.ts`). Kvar: dra och skriv delens längd och bredd för sig (nu bara förvalda mått, sparas som
 `metadata.sofa.leftMM/rightMM/bodyMM`); soffbordet i vinkeln kräver things-take-room-by-part (parkerad, Carl avgör); copywriter
 på "Ändar" och hjälptexten; blind granskning i nattkön.
+
+### Läge 2026-12-16
+16 dec natt: byggt och committat lokalt (d8019808, 11ab4dcd). Hörnsoffa-kort, Ändar (Rak · Schäslong · Hörn per sida + Armstöd Båda/Vänster/Höger/Inga + Vänd/F), en layout i sofaRules.ts för plan, väggvy, 3D. Kvar: dra och skriv delens längd/bredd för sig (metadata.sofa.leftMM/rightMM/bodyMM finns men inga grepp), soffbord i vinkeln kräver things-take-room-by-part (parkerad), copywriter på Ändar, nattkön + Carls prov.
+
 ---
 id: thing-jumps-along-its-wall-2026-12-16
 status: todo
