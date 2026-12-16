@@ -7018,7 +7018,8 @@
       "spotlight": "Spot",
       "spotTrack": "Spotskena",
       "pendant": "Pendel",
-      "panel": "Elcentral"
+      "panel": "Elcentral",
+      "surfaceSpot": "Utanpåliggande spot"
     },
     "kitchen": {
       "baseCabinet": "Underskåp",
@@ -7087,7 +7088,8 @@
       "ottoman": "Fotpall",
       "daybed": "Divan",
       "tv": "TV",
-      "artwork": "Tavla"
+      "artwork": "Tavla",
+      "barStool": "Barstol"
     },
     "custom": {
       "box": "Skiva",
@@ -7127,6 +7129,18 @@
       "stairSpiral": "Spiraltrappa",
       "chimney": "Murstock",
       "loweredCeiling": "Sänkt tak"
+    },
+    "families": {
+      "spotlight": "Spotlight",
+      "chair": "Stol"
+    },
+    "models": {
+      "recessed": "Infälld",
+      "surface": "Utanpåliggande",
+      "directional": "Riktbar",
+      "track": "Skena",
+      "chair": "Stol",
+      "barStool": "Barstol"
     }
   },
   "intake": {
@@ -10843,6 +10857,13 @@
       "legs": "Fyra ben",
       "twin": "Två pelare",
       "pedestal": "En pelare"
+    },
+    "model": "Modell",
+    "undoModel": "Byt modell",
+    "chairBackLabel": "Rygg",
+    "chairBack": {
+      "with": "Med",
+      "none": "Utan"
     }
   },
   "wallDetails": {

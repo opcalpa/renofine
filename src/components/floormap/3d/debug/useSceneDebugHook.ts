@@ -8,7 +8,7 @@ import { useThree } from '@react-three/fiber';
 import type { FloorMapShape } from '../../types';
 import { storeReaders } from '../../editor/debug/storeReaders';
 import type { Phase } from '../../editor/phase';
-import { furnitureSolids } from '../../objectLibrary/grammar/furnitureRules';
+import { furnitureSolids, withChairBack } from '../../objectLibrary/grammar/furnitureRules';
 import { isStairSpec, stairLayout, stairRail, stairSolids } from '../../objectLibrary/grammar/stairRules';
 import { gripPoints, turnPoint } from '../utils/objectGrips';
 import { look3d } from '../utils/phase3d';
@@ -125,7 +125,7 @@ useEffect(() => {
       if (!o) return null;
       const th = (-o.rotationDeg * Math.PI) / 180;
       // A figure (sofa, table) is open in places: aim at its biggest block's front, never at air.
-      const blocks = o.spec && !(o.plinthMM ?? 0) && !(o.legsMM ?? 0) ? furnitureSolids(o.spec, { w: o.width, d: o.depth, h: o.height }, o.grammarCtx?.round, o.grammarCtx?.sofa, o.grammarCtx?.tableBase) : null;
+      const blocks = o.spec && !(o.plinthMM ?? 0) && !(o.legsMM ?? 0) ? furnitureSolids(withChairBack(o.spec, o.grammarCtx ?? {}), { w: o.width, d: o.depth, h: o.height }, o.grammarCtx?.round, o.grammarCtx?.sofa, o.grammarCtx?.tableBase) : null;
       const big = blocks?.reduce((a, b) => (b.w * b.d * b.h > a.w * a.d * a.h ? b : a));
       const r = big ? big.y + big.d - o.depth / 2 + 5 : o.depth / 2 + 5;
       const side = big ? big.x + big.w / 2 - o.width / 2 : 0;

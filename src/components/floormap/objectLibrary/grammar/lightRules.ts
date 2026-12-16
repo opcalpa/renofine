@@ -48,6 +48,9 @@ export function lightPlan(spec: LightSpec, { w, d }: GrammarDims, ctx: GrammarCo
     case 'downlight':
       // The trim ring and the lens inside it.
       return [ring(cx, cy, r), ring(cx, cy, r * 0.6)];
+    case 'surface':
+      // Utanpåliggande: the body's edge doubled (a rim, not a trim) and a wide lens.
+      return [ring(cx, cy, r), ring(cx, cy, r * 0.85), ring(cx, cy, r * 0.8)];
     case 'spot': {
       // One spot, or a puck: the round plate and a ring for each head in it.
       const { heads, headR } = puckHeads(spotHeads(ctx.spots));
@@ -120,6 +123,9 @@ export function lightElevation(spec: LightSpec, { w, d: h }: GrammarDims, ctx: G
         { t: 'rect', x: w * 0.15, y: 0, w: w * 0.7, h: h - trim, line: 'hidden' },
       ];
     }
+    case 'surface':
+      // Utanpåliggande: the whole body hangs under the ceiling, rounded at the bottom edge.
+      return [{ t: 'rect', x: 0, y: 0, w, h, r: Math.min(8, h / 3), line: 'outline', fill: 'paper' }];
     case 'spot': {
       const n = spotHeads(ctx.spots);
       if (n > 1) {

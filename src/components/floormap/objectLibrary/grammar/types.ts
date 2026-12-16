@@ -90,7 +90,11 @@ export type GrammarSpec =
    */
   | { kind: 'sofa'; seats?: number; ends?: SofaShape }
   | { kind: 'table' }
-  | { kind: 'chair' }
+  /**
+   * A chair: `seatMM` the seat's height when not the usual (a bar stool 750); `back: false` a stool without a back
+   * (`metadata.chairBack` 'none', read through `withChairBack`).
+   */
+  | { kind: 'chair'; seatMM?: number; back?: boolean }
   /** A rug on the floor: a hairline with an inner border, under everything else that stands in the room. */
   | { kind: 'rug' }
   /** A bench to sit on: a seat on two ends (Sittbänk). */
@@ -133,7 +137,8 @@ export type GrammarSpec =
 
 /** The fittings the library draws: Jossi's ceiling sheet (downlights, spots on a track) plus pendant and wall lamp. */
 /** `strip`: a light bar on the wall, over or on a mirror (spegellampa). */
-export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'spot' | 'track' | 'wall' | 'strip';
+/** `surface`: Utanpåliggande, a low round body flat under the ceiling (a puck), where nothing can be recessed. */
+export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'surface' | 'spot' | 'track' | 'wall' | 'strip';
 
 /**
  * The shade of a ceiling lamp or a pendant (Carl 30 nov: "olika typiska modeller ... och för pendlar"), set on the

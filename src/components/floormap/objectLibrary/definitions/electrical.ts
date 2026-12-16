@@ -821,6 +821,21 @@ export const DOWNLIGHT: UnifiedObjectDefinition = {
   tags: ['el', 'belysning', 'downlight', 'infälld', 'spotlight', 'lampa', 'armatur'],
 };
 
+/** Utanpåliggande (Carl 16 dec: "Puck"): a low round body on the ceiling where a downlight cannot be recessed. */
+export const SURFACE_SPOT: UnifiedObjectDefinition = {
+  id: 'surface_spot',
+  name: 'Utanpåliggande spot',
+  nameKey: 'objects.electrical.surfaceSpot',
+  category: 'electrical',
+  electrical: { symbol: 'downlight' },
+  grammar: { kind: 'light', form: 'surface' },
+  dimensions: { width: 90, height: 40, depth: 90 },
+  floorPlanSymbol: lampFace(crossCircle),
+  elevationSymbol: lampFace('M14,30 h52 v14 h-52 z'),
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: false },
+  tags: ['el', 'belysning', 'utanpåliggande', 'puck', 'puckspot', 'spot', 'spotlight', 'downlight', 'lampa', 'armatur'],
+};
+
 export const SPOTLIGHT: UnifiedObjectDefinition = {
   id: 'spotlight',
   name: 'Spot',
@@ -921,6 +936,7 @@ export const ELECTRICAL_OBJECTS: UnifiedObjectDefinition[] = [
   WALL_LAMP,
   MIRROR_LIGHT,
   DOWNLIGHT,
+  SURFACE_SPOT,
   SPOTLIGHT,
   SPOT_TRACK,
   ELECTRICAL_PANEL,

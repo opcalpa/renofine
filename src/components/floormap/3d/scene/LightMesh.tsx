@@ -108,6 +108,16 @@ export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, 
         <cylinderGeometry args={[r * 0.6, r * 0.6, 1, 32]} />
       </Part>,
     );
+  } else if (form === 'surface') {
+    // Utanpåliggande: the whole low body under the ceiling, its lens the bottom face.
+    parts.push(
+      <Part key="body" position={[0, -h / 2, 0]} ink={ink}>
+        <cylinderGeometry args={[r, r, h, 32]} />
+      </Part>,
+      <Part key="lens" position={[0, -h - 0.5, 0]} glow ink={ink}>
+        <cylinderGeometry args={[r * 0.8, r * 0.8, 1, 32]} />
+      </Part>,
+    );
   } else if (form === 'spot' && spotHeads(object.grammarCtx?.spots) > 1) {
     // A puck: a round plate flat under the ceiling, its spots set in a ring under it.
     const plate = Math.min(30, h * 0.25);

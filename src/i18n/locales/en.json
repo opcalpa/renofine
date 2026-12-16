@@ -7018,7 +7018,8 @@
       "spotlight": "Spotlight",
       "spotTrack": "Spot Track",
       "pendant": "Pendant",
-      "panel": "Fuse box"
+      "panel": "Fuse box",
+      "surfaceSpot": "Surface-mounted spot"
     },
     "kitchen": {
       "baseCabinet": "Base Cabinet",
@@ -7087,7 +7088,8 @@
       "ottoman": "Footstool",
       "daybed": "Daybed",
       "tv": "TV",
-      "artwork": "Painting"
+      "artwork": "Painting",
+      "barStool": "Bar stool"
     },
     "custom": {
       "box": "Board",
@@ -7127,6 +7129,18 @@
       "stairSpiral": "Spiral stair",
       "chimney": "Chimney breast",
       "loweredCeiling": "Lowered ceiling"
+    },
+    "families": {
+      "spotlight": "Spotlight",
+      "chair": "Chair"
+    },
+    "models": {
+      "recessed": "Recessed",
+      "surface": "Surface-mounted",
+      "directional": "Adjustable",
+      "track": "Track",
+      "chair": "Chair",
+      "barStool": "Bar stool"
     }
   },
   "intake": {
@@ -10843,6 +10857,13 @@
       "legs": "Four legs",
       "twin": "Two pillars",
       "pedestal": "One pillar"
+    },
+    "model": "Model",
+    "undoModel": "Change model",
+    "chairBackLabel": "Back",
+    "chairBack": {
+      "with": "With",
+      "none": "Without"
     }
   },
   "wallDetails": {

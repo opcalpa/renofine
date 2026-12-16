@@ -29,7 +29,7 @@ import { isOverhead, UNDER_LIGHT_STRIP_MM } from '../../objectLibrary/grammar/ru
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
 import { fireplaceCornerOf, hearthOutline } from '../../objectLibrary/grammar/buildingRules';
 import type { HearthMaterial } from '../../objectLibrary/grammar/types';
-import { furnitureSolids } from '../../objectLibrary/grammar/furnitureRules';
+import { furnitureSolids, withChairBack } from '../../objectLibrary/grammar/furnitureRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 import { isBathSpec } from '../../objectLibrary/grammar/bathRules';
@@ -585,7 +585,7 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     );
   }
   // Loose furniture as its silhouette (Carl 30 nov: a sofa and a table read as boxes), from the plan's own counts.
-  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(object.spec, { w: width, d: depth, h: height }, object.grammarCtx?.round, object.grammarCtx?.sofa, object.grammarCtx?.tableBase) : null;
+  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(withChairBack(object.spec, object.grammarCtx ?? {}), { w: width, d: depth, h: height }, object.grammarCtx?.round, object.grammarCtx?.sofa, object.grammarCtx?.tableBase) : null;
   if (figure) {
     return (
       <group {...common} position={[centerX, bottom, centerY]}>

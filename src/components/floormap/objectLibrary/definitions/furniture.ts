@@ -87,6 +87,18 @@ export const CHAIR: UnifiedObjectDefinition = grammarObject({
   tags: ['stol', 'chair', 'möbel'],
 });
 
+/** Barstol (Carl 16 dec): a chair at the bar's height, a footrest under the seat. Rygg Med · Utan on the thing. */
+export const BAR_STOOL: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_bar_stool',
+  name: 'Barstol',
+  nameKey: 'objects.furniture.barStool',
+  category: 'furniture',
+  dimensions: { width: 420, height: 1050, depth: 420 },
+  grammar: { kind: 'chair', seatMM: 750 },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
+  tags: ['barstol', 'barpall', 'bar stool', 'stool', 'pall', 'köksö', 'bardisk', 'stol', 'möbel'],
+});
+
 export const COFFEE_TABLE: UnifiedObjectDefinition = grammarObject({
   id: 'furniture_coffee_table',
   name: 'Soffbord',
@@ -271,6 +283,7 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   BENCH,
   DINING_TABLE,
   CHAIR,
+  BAR_STOOL,
   COFFEE_TABLE,
   RUG,
   WARDROBE,

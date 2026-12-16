@@ -170,6 +170,7 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
     }
     case 'chair': {
       const back = Math.min(70, d * 0.16);
+      if (spec.back === false) return [sheet(w, d, { r: Math.min(30, w * 0.08) })];
       return [sheet(w, d, { r: Math.min(30, w * 0.08) }), seg(0, back, w, back)];
     }
     case 'bench': {
@@ -331,15 +332,17 @@ export function furnitureElevation(
       ];
     }
     case 'chair': {
-      const seatY = h * 0.52;
-      const seatH = Math.min(40, h * 0.05);
-      const leg = Math.min(30, w * 0.07);
-      return [
-        { t: 'rect', x: 0, y: seatY, w, h: seatH, line: 'outline', fill: 'paper' },
-        { t: 'rect', x: leg, y: 0, w: w - 2 * leg, h: seatY, r: 8, line: 'hair', fill: 'paper' },
-        { t: 'rect', x: leg, y: seatY + seatH, w: leg, h: h - seatY - seatH, line: 'hair' },
-        { t: 'rect', x: w - 2 * leg, y: seatY + seatH, w: leg, h: h - seatY - seatH, line: 'hair' },
-      ];
+      // Seen from the front; y down from the top. The same seat height and footrest as 3D (chairParts).
+      const { seatTop, seat, leg, foot } = chairParts(spec, w, h);
+      const seatY = h - seatTop;
+      const out: Prim[] = [{ t: 'rect', x: 0, y: seatY, w, h: seat, line: 'outline', fill: 'paper' }];
+      if (seatY > 0) out.push({ t: 'rect', x: leg, y: 0, w: w - 2 * leg, h: seatY, r: 8, line: 'hair', fill: 'paper' });
+      out.push(
+        { t: 'rect', x: leg, y: seatY + seat, w: leg, h: h - seatY - seat, line: 'hair' },
+        { t: 'rect', x: w - 2 * leg, y: seatY + seat, w: leg, h: h - seatY - seat, line: 'hair' },
+      );
+      if (foot) out.push(seg(leg, h - foot, w - leg, h - foot));
+      return out;
     }
     case 'wardrobe':
       return wardrobeElevation(wardrobeDoorsFor(w, spec.doors), w, h, handle, topCabinetMM);
@@ -391,6 +394,28 @@ const twinSizes = (w: number, h: number, top: number) => {
 };
 
 const block = (x: number, y: number, z: number, w: number, d: number, h: number): FurnitureSolid => ({ x, y, z, w, d, h });
+
+/** The usual chair seat, mm: a chair drawn at another height keeps its seat in proportion. */
+export const CHAIR_SEAT_MM = 450;
+/** A seat this high (a bar stool) has a footrest this far under it. */
+const FOOTREST_BELOW_SEAT_MM = 450;
+
+/**
+ * A chair's parts up the height: the seat's top (the whole height when it has no back), the seat's thickness, the leg,
+ * and the footrest's height from the floor (0 = none, only on a seat high enough to need one).
+ */
+function chairParts(spec: { seatMM?: number; back?: boolean }, w: number, h: number) {
+  const seatTop = spec.back === false ? h : Math.min(h, spec.seatMM ?? h * (CHAIR_SEAT_MM / 850));
+  const seat = Math.min(40, h * 0.05);
+  const leg = Math.min(30, w * 0.07);
+  const foot = seatTop >= 600 ? seatTop - FOOTREST_BELOW_SEAT_MM : 0;
+  return { seatTop, seat, leg, foot };
+}
+
+/** Chairs without a back (`metadata.chairBack` 'none', through the grammar context): the spec says so to every view. */
+export function withChairBack<S extends GrammarSpec>(spec: S, ctx: { noBack?: boolean }): S {
+  return spec.kind === 'chair' && ctx.noBack ? { ...spec, back: false } : spec;
+}
 
 /** Four legs inset from the corners, from the floor up to `top`. */
 const fourLegs = (w: number, d: number, leg: number, inset: number, top: number): FurnitureSolid[] =>
@@ -453,14 +478,15 @@ export function furnitureSolids(
     case 'rug':
       return [round ? { ...block(0, 0, 0, w, d, h), round: true } : block(0, 0, 0, w, d, h)];
     case 'chair': {
-      const seatTop = h * 0.52;
-      const seat = Math.min(40, h * 0.05);
-      const leg = Math.min(30, w * 0.07);
+      const { seatTop, seat, leg, foot } = chairParts(spec, w, h);
       const back = Math.min(40, d * 0.1);
+      const rail = Math.min(20, leg);
       return [
         block(0, 0, seatTop - seat, w, d, seat),
-        block(0, 0, seatTop, w, back, h - seatTop),
+        ...(seatTop < h ? [block(0, 0, seatTop, w, back, h - seatTop)] : []),
         ...fourLegs(w, d, leg, 0, seatTop - seat),
+        // A bar stool's footrest: a rail between the front legs and one between the back legs.
+        ...(foot ? [block(leg, 0, foot - rail, w - 2 * leg, rail, rail), block(leg, d - rail, foot - rail, w - 2 * leg, rail, rail)] : []),
       ];
     }
     case 'sofa': {

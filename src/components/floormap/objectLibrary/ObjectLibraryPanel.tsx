@@ -28,6 +28,7 @@ import { BUILDING_LIBRARY } from './definitions/building';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { CODE_FALLBACK, GrammarSvg, codeKey, elevationPrims, planPrims } from './grammar';
 import { searchCategories } from './librarySearch';
+import { isShelfCard, shelfName } from './modelFamilies';
 import { searchFormMetadata } from '../editor/objects/pillarForm';
 import { MissingObjectRequest } from './MissingObjectRequest';
 import { useEditorUiStore } from '../editor/state/uiStore';
@@ -203,8 +204,9 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
 
   // Filter objects based on search; a plan code (SK, TS) puts its object first.
   const filteredCategories = useMemo(() => {
+    // Browsing shows a family (Spotlight, Stol) as one card; a search finds each model by its own words.
     if (!searchQuery.trim()) {
-      return orderedCategories;
+      return orderedCategories.map((c) => ({ ...c, objects: c.objects.filter(isShelfCard) }));
     }
     return searchCategories(orderedCategories, searchQuery, (obj) => {
       const code = obj.grammar && 'code' in obj.grammar ? obj.grammar.code : undefined;
@@ -290,6 +292,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                 <div className="grid grid-cols-3 gap-2 mt-2 px-1">
                   {category.objects.map(obj => {
                     const isSelected = selectedObjectId === obj.id;
+                    const name = isSearching ? t(obj.nameKey, obj.name) : shelfName(obj, t);
                     return (
                       <button
                         key={obj.id}
@@ -312,7 +315,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                             ? "border-blue-500 bg-blue-50"
                             : "border-transparent hover:border-muted"
                         )}
-                        title={t(obj.nameKey, obj.name)}
+                        title={name}
                       >
                         {/* Symbol preview */}
                         <div className="w-10 h-10 mb-1">
@@ -324,7 +327,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                         </div>
                         {/* Name */}
                         <span className="text-[11px] text-center leading-tight line-clamp-2 w-full hyphens-auto [overflow-wrap:anywhere]">
-                          {t(obj.nameKey, obj.name)}
+                          {name}
                         </span>
                       </button>
                     );

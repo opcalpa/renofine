@@ -13,7 +13,7 @@ const lights = ELECTRICAL_OBJECTS.filter((d) => d.grammar?.kind === 'light');
 
 test('downlight, spot, track, pendant, ceiling, wall lamp and mirror light are all light fittings', () => {
   const ids = lights.map((d) => d.id).sort();
-  assert.deepEqual(ids, ['ceiling_lamp', 'downlight', 'mirror_light', 'pendant_lamp', 'spot_track', 'spotlight', 'wall_lamp']);
+  assert.deepEqual(ids, ['ceiling_lamp', 'downlight', 'mirror_light', 'pendant_lamp', 'spot_track', 'spotlight', 'surface_spot', 'wall_lamp']);
 });
 
 test('a downlight is Ø 70–90, not a 400 mm box', () => {

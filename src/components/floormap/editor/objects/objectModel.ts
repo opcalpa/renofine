@@ -240,6 +240,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     pendantMM: typeof shape.metadata?.pendantMM === 'number' && shape.metadata.pendantMM > 0 ? shape.metadata.pendantMM : undefined,
     board: boardContext(shape),
     round: shape.metadata?.form === 'round' || undefined,
+    noBack: shape.metadata?.chairBack === 'none' || undefined,
     tableBase: (TABLE_BASES as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : undefined,
     sofa: sofaFromMeta(shape.metadata?.sofa),
     pillarForm: (PILLAR_FORMS as readonly string[]).includes(shape.metadata?.form as string) ? (shape.metadata!.form as PillarForm) : undefined,

@@ -8,6 +8,7 @@ import type { FloorMapShape } from '../../types';
 import { ELECTRICAL_OBJECTS, FURNITURE_OBJECTS, KITCHEN_OBJECTS, PLUMBING_OBJECTS, type UnifiedObjectDefinition } from '../../objectLibrary';
 import { getObjectDef } from './objectModel';
 import { objectSize } from './objectSize';
+import { CHAIR_SEAT_MM } from '../../objectLibrary/grammar/furnitureRules';
 
 /**
  * Electrical objects change within their own family: a socket becomes a double
@@ -17,7 +18,7 @@ import { objectSize } from './objectSize';
 const ELECTRICAL_FAMILIES: string[][] = [
   ['single_outlet', 'double_outlet', 'usb_outlet', 'data_outlet', 'tv_outlet'],
   ['light_switch', 'dimmer_switch'],
-  ['ceiling_lamp', 'pendant_lamp', 'wall_lamp', 'downlight', 'spotlight', 'spot_track'],
+  ['ceiling_lamp', 'pendant_lamp', 'wall_lamp', 'downlight', 'surface_spot', 'spotlight', 'spot_track'],
 ];
 
 /** The types an object may become, grouped as the picker shows them. Empty = no type row. */
@@ -46,7 +47,9 @@ export function retypeChoices(shape: FloorMapShape): { group: 'kitchen' | 'plumb
 export function retypeUpdates(shape: FloorMapShape, next: UnifiedObjectDefinition, name?: string): Partial<FloorMapShape> | null {
   const size = objectSize(shape);
   if (!size || shape.metadata?.unifiedObjectId === next.id) return null;
-  const height = next.dimensions.height;
+  // A chair without a back stays without one as a bar stool, as high as the new seat; anything else drops the choice.
+  const backless = shape.metadata?.chairBack === 'none' && next.grammar?.kind === 'chair';
+  const height = backless && next.grammar?.kind === 'chair' ? next.grammar.seatMM ?? CHAIR_SEAT_MM : next.dimensions.height;
   const bottom = next.wallBehavior.defaultElevationMM;
   const metadata: Record<string, unknown> = {
     ...shape.metadata,
@@ -61,6 +64,7 @@ export function retypeUpdates(shape: FloorMapShape, next: UnifiedObjectDefinitio
     delete metadata.customWidthMM;
     delete metadata.customDepthMM;
   }
+  if (!backless) delete metadata.chairBack;
   // A drawn outline (an L-shaped bench) belongs to the old object, not to a cabinet.
   delete metadata.footprint;
   delete metadata.cornerRadiiMM;

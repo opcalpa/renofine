@@ -12,7 +12,7 @@ import { bathElevation, bathOverheadPlan, bathPlan, isBathSpec } from './bathRul
 import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
 import { buildingElevation, buildingPlan, isBuildingSpec, withShapeForm } from './buildingRules';
 import { isStairSpec, stairElevation, stairPlan } from './stairRules';
-import { furnitureElevation, furniturePlan, type TableBase } from './furnitureRules';
+import { furnitureElevation, furniturePlan, withChairBack, type TableBase } from './furnitureRules';
 import { coldElevation, hingeIsChoice, isColdSpec, microwaveElevation, swingPrims, DEFAULT_HINGE, FULL_HEIGHT_FROM } from './applianceRules';
 import { lightElevation, lightPlan } from './lightRules';
 import { hoodStripPrims, platePrims, stoveElevation, stovePlan, HOOD_STRIP_MM } from './cookingRules';
@@ -73,6 +73,8 @@ export interface GrammarContext {
   board?: { mount: BoardMount; holes: BoardHole[] };
   /** Form Rund (`metadata.form`): a table drawn as a circle or an oval inside its size. */
   round?: boolean;
+  /** A chair or bar stool without a back (`metadata.chairBack` 'none'). */
+  noBack?: boolean;
   /** A table's Ben (`metadata.tableBase`): Fyra ben when unset, Två pelare or En pelare. */
   tableBase?: TableBase;
   /** A sofa's ends (`metadata.sofa`), over the card's own. */
@@ -223,7 +225,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
       if (isBuildingSpec(spec)) return buildingPlan(withShapeForm(spec, ctx), { w, d }, ctx.hearth, ctx.wallBehindMM);
       if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
-      return furniturePlan(spec, { w, d }, ctx.round, ctx.sofa);
+      return furniturePlan(withChairBack(spec, ctx), { w, d }, ctx.round, ctx.sofa);
   }
 }
 
@@ -559,6 +561,6 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       if (isBuildingSpec(spec)) return buildingElevation(withShapeForm(spec, ctx), { w, d: h }, ctx.hearth, ctx.fireplace);
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
-      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif, ctx.topCabinetMM, ctx.sofa, ctx.tableBase);
+      return furnitureElevation(withChairBack(spec, ctx), { w, d: h }, ctx.handle, ctx.round, ctx.motif, ctx.topCabinetMM, ctx.sofa, ctx.tableBase);
   }
 }
