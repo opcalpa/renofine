@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ChevronRight, History } from 'lucide-react';
+import { ChevronRight, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape } from '../../types';
@@ -72,7 +72,7 @@ export function EarlierMenuRow({ selected, className, onDone }: { selected: Floo
   return (
     <div data-testid="earlier" onMouseLeave={clear}>
       <button className={className} data-testid="earlier-open" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <History className="h-4 w-4" />
+        <Undo2 className="h-4 w-4" />
         {t('floormap.earlier.row', 'Tidigare')}
         <ChevronRight className={`ml-auto h-3.5 w-3.5 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
       </button>
