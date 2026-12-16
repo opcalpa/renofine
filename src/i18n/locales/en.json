@@ -10704,8 +10704,17 @@
     "sofaLeft": "Left",
     "sofaRight": "Right",
     "sofaFlip": "Flip",
-    "sofaEnd": {"straight": "Straight", "chaise": "Chaise", "corner": "Corner"},
-    "sofaArms": {"both": "Both", "left": "Left", "right": "Right", "none": "None"},
+    "sofaEnd": {
+      "straight": "Straight",
+      "chaise": "Chaise",
+      "corner": "Corner"
+    },
+    "sofaArms": {
+      "both": "Both",
+      "left": "Left",
+      "right": "Right",
+      "none": "None"
+    },
     "sofaArmsLabel": "Armrests",
     "sofaArmsShort": "armrests",
     "formHint": "Round makes a circle, Square-cornered a square or rectangle. Drag a side for an oval.",
@@ -10828,7 +10837,13 @@
       "quarter": "Quarter-round",
       "square": "Square"
     },
-    "pillarFormHint": "Half-round stands flat side to the wall, quarter-round in a corner. The diameter stays when you change it."
+    "pillarFormHint": "Half-round stands flat side to the wall, quarter-round in a corner. The diameter stays when you change it.",
+    "tableBaseLabel": "Legs",
+    "tableBase": {
+      "legs": "Four legs",
+      "twin": "Two pillars",
+      "pedestal": "One pillar"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

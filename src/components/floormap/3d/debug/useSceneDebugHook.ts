@@ -125,7 +125,7 @@ useEffect(() => {
       if (!o) return null;
       const th = (-o.rotationDeg * Math.PI) / 180;
       // A figure (sofa, table) is open in places: aim at its biggest block's front, never at air.
-      const blocks = o.spec && !(o.plinthMM ?? 0) && !(o.legsMM ?? 0) ? furnitureSolids(o.spec, { w: o.width, d: o.depth, h: o.height }, o.grammarCtx?.round, o.grammarCtx?.sofa) : null;
+      const blocks = o.spec && !(o.plinthMM ?? 0) && !(o.legsMM ?? 0) ? furnitureSolids(o.spec, { w: o.width, d: o.depth, h: o.height }, o.grammarCtx?.round, o.grammarCtx?.sofa, o.grammarCtx?.tableBase) : null;
       const big = blocks?.reduce((a, b) => (b.w * b.d * b.h > a.w * a.d * a.h ? b : a));
       const r = big ? big.y + big.d - o.depth / 2 + 5 : o.depth / 2 + 5;
       const side = big ? big.x + big.w / 2 - o.width / 2 : 0;

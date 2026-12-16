@@ -206,7 +206,8 @@ export function furnitureElevation(
   round = false,
   motif: ArtMotif = 'abstract',
   topCabinetMM = 0,
-  sofa?: SofaShape
+  sofa?: SofaShape,
+  base: TableBase = 'legs'
 ): Prim[] {
   switch (spec.kind) {
     case 'bed': {
@@ -248,9 +249,19 @@ export function furnitureElevation(
       const top = Math.min(40, h * 0.06);
       const leg = Math.min(60, w * 0.05);
       const inset = Math.min(60, w * 0.05);
-      if (round && pedestalFor(w, w)) {
-        const post = Math.min(90, w * 0.12);
-        const foot = Math.min(w * 0.55, 480);
+      if (base === 'twin') {
+        // Two pillars seen from the long side: each a post on a low foot, in from the ends.
+        const { post, plate, at } = twinSizes(w, h, top);
+        return [
+          sheet(w, top),
+          ...at.flatMap((x) => [
+            { t: 'rect' as const, x: x - post / 2, y: top, w: post, h: h - top - plate, line: 'outline' as const, fill: 'paper' as const },
+            { t: 'rect' as const, x: x - post, y: h - plate, w: post * 2, h: plate, line: 'outline' as const, fill: 'paper' as const },
+          ]),
+        ];
+      }
+      if (base === 'pedestal') {
+        const { post, foot } = pedestalSizes(w, w);
         const plate = Math.min(30, h * 0.05);
         return [
           sheet(w, top),
@@ -357,8 +368,27 @@ export interface FurnitureSolid {
   round?: boolean;
 }
 
-/** A round table under this size (both sides) stands on a pedestal, not four legs. */
-export const pedestalFor = (w: number, d: number) => Math.max(w, d) < 900;
+/**
+ * A table's Ben (`metadata.tableBase`, Carl 16 dec, card table-legs-choice): Fyra ben, the default whatever the size or
+ * form; Två pelare, a post in from each short end on a low foot across the table (the corners free at a bench); En
+ * pelare, one post in the middle on a round foot. Never chosen by the size: the most common table is the default.
+ */
+export const TABLE_BASES = ['legs', 'twin', 'pedestal'] as const;
+export type TableBase = (typeof TABLE_BASES)[number];
+
+/** A pedestal's post and foot across, mm, from the smaller side of the top. */
+const pedestalSizes = (w: number, d: number) => {
+  const side = Math.min(w, d);
+  return { post: Math.min(90, side * 0.12), foot: Math.min(side * 0.55, 480) };
+};
+
+/** Two pillars along the length: the post, the foot's height and where the posts stand (centres, mm from the left). */
+const twinSizes = (w: number, h: number, top: number) => {
+  const post = Math.min(80, w * 0.06);
+  const plate = Math.min(40, (h - top) * 0.06);
+  const inset = Math.max(post * 2, w * 0.2);
+  return { post, plate, at: [inset, w - inset] };
+};
 
 const block = (x: number, y: number, z: number, w: number, d: number, h: number): FurnitureSolid => ({ x, y, z, w, d, h });
 
@@ -377,30 +407,48 @@ const fourLegs = (w: number, d: number, leg: number, inset: number, top: number)
  * three cushions in 3D. Everything stays inside w × d × h, so selection and handles keep working on the outer box.
  * Null for what has no figure yet: it stays a box.
  */
-export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: number; h: number }, round = false, sofa?: SofaShape): FurnitureSolid[] | null {
+export function furnitureSolids(
+  spec: GrammarSpec,
+  { w, d, h }: { w: number; d: number; h: number },
+  round = false,
+  sofa?: SofaShape,
+  base: TableBase = 'legs',
+): FurnitureSolid[] | null {
   switch (spec.kind) {
     case 'table': {
       const top = Math.min(40, h * 0.06);
       const leg = Math.min(60, w * 0.05, d * 0.1);
       const inset = Math.min(60, w * 0.05, d * 0.08);
+      const board = round ? { ...block(0, 0, h - top, w, d, top), round: true } : block(0, 0, h - top, w, d, top);
+      if (base === 'twin') {
+        // Två pelare: a post in from each end, each on a low foot across most of the depth.
+        const { post, plate, at } = twinSizes(w, h, top);
+        const foot = d * 0.7;
+        return [
+          board,
+          ...at.flatMap((x) => [
+            block(x - post / 2, (d - post) / 2, plate, post, post, h - top - plate),
+            block(x - post, (d - foot) / 2, 0, post * 2, foot, plate),
+          ]),
+        ];
+      }
+      if (base === 'pedestal') {
+        // En pelare: one post in the middle on a round foot, under a round top or a square one.
+        const { post, foot } = pedestalSizes(w, d);
+        const plate = Math.min(30, h * 0.05);
+        return [
+          board,
+          { ...block((w - post) / 2, (d - post) / 2, plate, post, post, h - top - plate), round: true },
+          { ...block((w - foot) / 2, (d - foot) / 2, 0, foot, foot, plate), round: true },
+        ];
+      }
       if (round) {
-        const disc = { ...block(0, 0, h - top, w, d, top), round: true };
-        if (pedestalFor(w, d)) {
-          // A small round table stands on one post and a round foot.
-          const post = Math.min(90, Math.min(w, d) * 0.12);
-          const foot = Math.min(Math.min(w, d) * 0.55, 480);
-          const plate = Math.min(30, h * 0.05);
-          return [
-            disc,
-            { ...block((w - post) / 2, (d - post) / 2, plate, post, post, h - top - plate), round: true },
-            { ...block((w - foot) / 2, (d - foot) / 2, 0, foot, foot, plate), round: true },
-          ];
-        }
+        const disc = board;
         // Four legs under the round top: on its diagonals, inside the rim.
         const at = (side: number, sign: number) => side / 2 + (sign * 0.7 * side) / (2 * Math.SQRT2) - leg / 2;
         return [disc, ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => block(at(w, sx), at(d, sy), 0, leg, leg, h - top))];
       }
-      return [block(0, 0, h - top, w, d, top), ...fourLegs(w, d, leg, inset, h - top)];
+      return [board, ...fourLegs(w, d, leg, inset, h - top)];
     }
     case 'rug':
       return [round ? { ...block(0, 0, 0, w, d, h), round: true } : block(0, 0, 0, w, d, h)];

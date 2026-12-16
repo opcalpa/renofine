@@ -10704,8 +10704,17 @@
     "sofaLeft": "Vänster",
     "sofaRight": "Höger",
     "sofaFlip": "Vänd",
-    "sofaEnd": {"straight": "Rak", "chaise": "Schäslong", "corner": "Hörn"},
-    "sofaArms": {"both": "Båda", "left": "Vänster", "right": "Höger", "none": "Inga"},
+    "sofaEnd": {
+      "straight": "Rak",
+      "chaise": "Schäslong",
+      "corner": "Hörn"
+    },
+    "sofaArms": {
+      "both": "Båda",
+      "left": "Vänster",
+      "right": "Höger",
+      "none": "Inga"
+    },
     "sofaArmsLabel": "Armstöd",
     "sofaArmsShort": "armstöd",
     "formHint": "Rund ger en cirkel och Kantig en kvadrat eller rektangel. Dra i en sida för en oval.",
@@ -10828,7 +10837,13 @@
       "quarter": "Kvartsrund",
       "square": "Kantig"
     },
-    "pillarFormHint": "Halvrund står med den platta sidan mot väggen, kvartsrund i ett hörn. Diametern står kvar när du byter."
+    "pillarFormHint": "Halvrund står med den platta sidan mot väggen, kvartsrund i ett hörn. Diametern står kvar när du byter.",
+    "tableBaseLabel": "Ben",
+    "tableBase": {
+      "legs": "Fyra ben",
+      "twin": "Två pelare",
+      "pedestal": "En pelare"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

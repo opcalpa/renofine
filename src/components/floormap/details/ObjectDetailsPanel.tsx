@@ -38,7 +38,7 @@ import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow, usePanelStandalone } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
-import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow, SofaEndsRow } from './ObjectFormRow';
+import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow, SofaEndsRow, TableBaseRow } from './ObjectFormRow';
 import { ROD_MATERIALS } from '../editor/objects/rodForm';
 import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow, HoodMountRow } from './ApplianceRows';
@@ -834,6 +834,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <PhaseRow shapes={[shape]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <ObjectFormRow shape={shape} disabled={disabled} open={openId === 'object-form'} onToggle={toggle} />
+        <TableBaseRow shape={shape} disabled={disabled} open={openId === 'table-base'} onToggle={toggle} />
         <SofaEndsRow shape={shape} disabled={disabled} open={openId === 'sofa-ends'} onToggle={toggle} />
         <ObjectMotifRow shape={shape} disabled={disabled} open={openId === 'object-motif'} onToggle={toggle} />
         <ObjectLampShadeRow shape={shape} disabled={disabled} open={openId === 'object-lamp-shade'} onToggle={toggle} />

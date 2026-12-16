@@ -12,6 +12,7 @@ import { Choice, Row } from './panelParts';
 import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, SOFA_ENDS, type ArtMotif, type LampShade, type PillarForm, type SofaEnd, type SofaShape } from '../objectLibrary/grammar/types';
 import { SOFA_ARMS, armsOf, flippedEnds, isEndedSofa, sofaEndsOf, sofaEndsUpdates, withArms, withEnd, type SofaArms } from '../editor/objects/sofaEnds';
 import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
+import { TABLE_BASES, type TableBase } from '../objectLibrary/grammar/furnitureRules';
 import { ROD_FORMS, ROD_SIZES, isRod, rodFormOf, rodFormUpdates, rodLine, rodSectionLabel, rodSizeUpdates, type RodForm } from '../editor/objects/rodForm';
 
 type Form = 'square' | 'round';
@@ -35,6 +36,29 @@ export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: Floo
         onPick={(f) => execute('shape.update', { id: shape.id, updates: f === 'round' ? roundFormUpdates(shape, useFloorMapStore.getState().shapes) : { metadata: { ...shape.metadata, form: undefined } } })}
         disabled={disabled}
         testPrefix="object-form"
+      />
+    </Row>
+  );
+}
+
+/**
+ * A table's Ben (Carl 16 dec): Fyra ben, the default, Två pelare or En pelare. Every table, round or square;
+ * the plan is the top seen from above and does not change. One pick is one undo step.
+ */
+export function TableBaseRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
+  const { t } = useTranslation();
+  if (getObjectDef(shape)?.grammar?.kind !== 'table') return null;
+  const base: TableBase = (TABLE_BASES as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : 'legs';
+  const label = (b: TableBase) => t(`objectDetails.tableBase.${b}`, { legs: 'Fyra ben', twin: 'Två pelare', pedestal: 'En pelare' }[b]);
+  return (
+    <Row id="table-base" label={t('objectDetails.tableBaseLabel', 'Ben')} value={label(base)} open={open} onToggle={onToggle}>
+      <Choice
+        label={t('objectDetails.tableBaseLabel', 'Ben')}
+        options={TABLE_BASES.map((b) => ({ value: b, label: label(b) }))}
+        value={base}
+        onPick={(b) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, tableBase: b === 'legs' ? undefined : b } } })}
+        disabled={disabled}
+        testPrefix="table-base"
       />
     </Row>
   );

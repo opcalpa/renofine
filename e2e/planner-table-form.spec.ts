@@ -129,3 +129,64 @@ test('Form: Rund gör matbordet runt i planen och i 3D, ett Ångra tar tillbaka 
   await expect.poll(() => formOf(page, table)).toBe(null);
   expect(errors).toEqual([]);
 });
+
+// Carl 16 dec: "vill iallafall ha kvar dom första varianterna med fyra vanliga ben, men att man kan välja sedan".
+test('Ben: ett runt soffbord har fyra ben tills man väljer En pelare, ett Ångra tar tillbaka det', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120, heightMM: 2500 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await expect(async () => {
+    if (await naming.isHidden()) return;
+    await naming.getByPlaceholder(/Vardagsrum/).fill('Vardagsrum', { timeout: 2000 });
+    await naming.getByRole('button', { name: 'Spara' }).click({ timeout: 2000 });
+    await expect(naming).toBeHidden({ timeout: 2000 });
+  }).toPass({ timeout: 30000 });
+  const table = await drop(page, 'furniture_coffee_table', 2500, 2000);
+  await page.keyboard.press('Escape');
+  const base = () => page.evaluate((id) => (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: { tableBase?: string } }[]).find((s) => s.id === id)?.metadata?.tableBase ?? null, table);
+  const at = await page.evaluate(({ wx, wy }) => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: r.left + wx * v.zoom + v.panX, y: r.top + wy * v.zoom + v.panY };
+  }, { wx: O + 2500 * U, wy: O + 2000 * U });
+  await expect(async () => {
+    await page.mouse.dblclick(at.x, at.y);
+    await expect(page.getByTestId('object-details-panel')).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 30000 });
+  const open = (row: string, chip: string) =>
+    expect(async () => {
+      if (!(await page.getByTestId(chip).isVisible())) await page.getByTestId(`row-${row}-toggle`).click();
+      await expect(page.getByTestId(chip)).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+  await open('object-form', 'object-form-round');
+  await page.getByTestId('object-form-round').click();
+  await expect(page.getByTestId('row-table-base-value')).toHaveText('Fyra ben');
+
+  await page.getByTestId('view-switch').click();
+  await page.getByTestId('view-3d').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0), { timeout: 40000 })
+    .toBe(1);
+  const c = O / U;
+  if (process.env.SHOTS) {
+    await look(page, [c + 3800, 1300, c + 3400], [c + 2500, 200, c + 2000]);
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${process.env.SHOTS}/ben-fyra.png` });
+  }
+  await open('table-base', 'table-base-pedestal');
+  await page.getByTestId('table-base-pedestal').click();
+  await expect.poll(base).toBe('pedestal');
+  if (process.env.SHOTS) {
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${process.env.SHOTS}/ben-pelarfot.png` });
+  }
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(base).toBe(null);
+  expect(errors).toEqual([]);
+});
