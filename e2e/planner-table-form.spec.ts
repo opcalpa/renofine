@@ -73,7 +73,11 @@ test('Form: Rund gör matbordet runt i planen och i 3D, ett Ångra tar tillbaka 
     await page.mouse.dblclick(at.x, at.y);
     await expect(page.getByTestId('object-details-panel')).toBeVisible({ timeout: 3000 });
   }).toPass({ timeout: 30000 });
-  await page.getByTestId('row-object-form-toggle').click();
+  // The row may open by itself as the panel opens: only toggle it when it is closed.
+  await expect(async () => {
+    if (!(await page.getByTestId('object-form-round').isVisible())) await page.getByTestId('row-object-form-toggle').click();
+    await expect(page.getByTestId('object-form-round')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   await page.getByTestId('object-form-round').click();
   await expect.poll(() => formOf(page, table)).toBe('round');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/form-plan.png` });
@@ -106,10 +110,21 @@ test('Form: Rund gör matbordet runt i planen och i 3D, ett Ångra tar tillbaka 
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/form-3d-kantig.png` });
   expect((await drawn())!.x).toBeLessThan(1500);
   expect((await drawn())!.z).toBeLessThan(1500);
+  // Carl 16 dec ("suddigt"): back to Rund in 3D the ink edges stayed the box's, scaled by the circle, far off screen.
+  await page.getByTestId('object-form-round').click();
+  await page.waitForTimeout(600);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/form-3d-rund-igen.png` });
+  expect((await drawn())!.x).toBeLessThan(1500);
+  expect((await drawn())!.z).toBeLessThan(1500);
+  await page.getByTestId('object-form-square').click();
+  await page.waitForTimeout(300);
   await page.getByTestId('view-switch').click();
   await page.getByTestId('view-plan').click();
-  await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(() => formOf(page, table)).toBe('round');
+  // Kantig, Rund and Kantig again in 3D: three Ångra back to the plan's Rund, one more to none.
+  for (const want of ['round', null, 'round']) {
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(() => formOf(page, table)).toBe(want);
+  }
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => formOf(page, table)).toBe(null);
   expect(errors).toEqual([]);

@@ -591,7 +591,8 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
       <group {...common} position={[centerX, bottom, centerY]}>
         {figure.map((b, i) => (
           <mesh
-            key={i}
+            // A new mesh when the form changes: the ink edges were still the box's, scaled by the circle (Carl 16 dec: "suddigt").
+            key={`${i}:${b.round ? 'round' : 'box'}`}
             position={[b.x + b.w / 2 - width / 2, b.z + b.h / 2, b.y + b.d / 2 - depth / 2]}
             // Never undefined: three keeps the last scale then, and a table turned square stood 1 km wide (Carl 16 dec).
             scale={b.round ? [b.w, b.h, b.d] : [1, 1, 1]}
