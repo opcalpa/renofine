@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: model-row-spots-barstool-2026-12-16
-status: todo
+status: doing
 priority: P2
 tags: [planerare, pelare-basal, objektbibliotek]
 created: 2026-12-16
@@ -31,9 +31,14 @@ grepp (antal) och kan därför bli kvar som eget kort; avgör i bygget.
 **Obs:** sökningen ska hitta "downlight", "puck", "barstol" och ställa ut rätt modell förvald. Ord via copywriter.
 **Measure:** unit per modell i plan/väggvy/3D; befintliga downlights och skenor läses som rätt modell (ingen migrering i DB).
 
+### Läge 2026-12-16 natt
+Byggt (7f531888): familjerna i `objectLibrary/modelFamilies.ts`, raden Modell med bilder, Utanpåliggande spot och Barstol som nya kort,
+Rygg Med · Utan. Varje modell är sitt eget kort, så inget i databasen behövde ändras. Unit 1717/0. Kvar: skärmbild, e2e och blind
+granskning i testkön; copywriter på "Utanpåliggande" och "Riktbar"; fler familjer (Bord? Lampor i taket?) när Carl ser hur det känns.
+
 ---
 id: details-type-model-browser-2026-12-16
-status: todo
+status: doing
 priority: P2
 tags: [planerare, pelare-basal, objektbibliotek, ui]
 created: 2026-12-16
@@ -46,6 +51,11 @@ specifikt objekts panel till höger där man kan byta typ och modell på objekt,
 `librarySearch.ts`), med en liten bild per sort; Modell visar bilder (som Fronten gör) i stället för ord. Högst åtta rader per nivå,
 resten under ›. Samma lista i plan, väggvy och 3D.
 **Measure:** blind granskning: "byt pallen mot en barstol med rygg" och "gör spotten till en skena" utan att hitta i biblioteket.
+
+### Läge 2026-12-16 natt
+Byggt (7f531888): Typ visar sorterna som bibliotekets kort (bild över namn, tre i rad, rullande ruta), en familj som ett kort; Modell
+visar bilder framifrån. Sökningen som förr. Kvar: skärmbild och blind granskning i testkön; om fler grupper behövs för möbler
+(sitta, ligga, bord, förvaring) när hyllan växer, avgör efter Carls prov.
 
 ---
 id: pendant-drop-and-shades-2026-12-16
