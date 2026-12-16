@@ -13,6 +13,27 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: decor-books-plants-builtin-2026-12-16
+status: doing
+priority: P2
+tags: [planerare, pelare-visuell, objektbibliotek]
+created: 2026-12-16
+---
+## Böcker på hyllorna, krukväxter, fler tavlor och platsbyggd bokhylla mot väggen
+Carl 16 dec: "På hyllplan och i bokhyllor, kan vi addera option från dess meny att placera ut böcker", "lite profil porträtt, lite
+natur och olika varianter av abstrakt konst, kanske svartvitt", "krukor med blommor i, växter ... inspireras av Ikeas storsäljare",
+"rita ut hyllsystem direkt mot en vägg ... Platsbyggda bokhyllor, med eller utan luckskåp undertill ... upp över dörrkarmar ...
+justera boxarnas storlek höjd/bredd".
+
+### Läge 2026-12-17 natt
+Byggt (3dce1bf3): "Fyll med böcker" (meny › Bygg och ordna) på bokhylla, platsbyggd bokhylla och hylla, varje rad Böcker en egen
+sak; Krukväxt med sex modeller (inga märken); Tavla med åtta motiv som bilder; Platsbyggd bokhylla med raden Fack (bredd, höjd) och
+Underskåp (Utan · Med luckor · Öppna), facken följer storleken. Unit 1727/0. Sett som bilder ur ritreglerna, inte i appen eller 3D.
+Kvar: (1) rita hyllsystemet med ett drag längs väggen i väggvy och 3D, i dag läggs kortet in och dras ut med handtagen; (2) över
+dörrkarm som en del av samma sak, i dag en bokhylla till ovanför; (3) dörrsömmar på underskåpen i 3D; (4) växterna ritas små i
+Modell-bilderna; (5) skärmbild i appen, e2e och blind granskning ("fyll bokhyllan med böcker", "ställ en monstera i hörnet").
+
+---
 id: model-row-spots-barstool-2026-12-16
 status: doing
 priority: P2
