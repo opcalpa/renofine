@@ -17,7 +17,8 @@ export function useHomeBand(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: ['home-band', projectId],
     enabled,
-    staleTime: 60_000,
+    // Read again each time Översikt shows: a drawing saved a moment ago must replace "Börja med bostaden" at once.
+    staleTime: 0,
     retry: 2,
     queryFn: async (): Promise<HomeBandData> => {
       const [previews, project] = await Promise.all([

@@ -5,6 +5,8 @@
  */
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { usePersistedPreference } from "@/hooks/usePersistedPreference";
 
@@ -16,15 +18,18 @@ export interface MoodboardSettings {
 
 export function useMoodboardSettings(projectId: string) {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const [ownBg] = usePersistedPreference("moodboard-bg", "#f5f0eb");
   const [ownGap] = usePersistedPreference("moodboard-gap", true);
   const [ownGapSize] = usePersistedPreference("moodboard-gap-size", 8);
   const key = ["moodboard-settings", projectId];
-  const { data } = useQuery({
+  const { data, isSuccess } = useQuery({
     queryKey: key,
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<Partial<MoodboardSettings>> => {
-      const { data: row } = await supabase.from("projects").select("moodboard_settings").eq("id", projectId).maybeSingle();
+      const { data: row, error } = await supabase.from("projects").select("moodboard_settings").eq("id", projectId).maybeSingle();
+      // A read that failed is not "no settings": saving on top of {} would wipe everyone's board.
+      if (error) throw error;
       return ((row?.moodboard_settings as Partial<MoodboardSettings> | null) ?? {});
     },
   });
@@ -36,14 +41,20 @@ export function useMoodboardSettings(projectId: string) {
 
   const set = useCallback(
     (change: Partial<MoodboardSettings>) => {
+      if (!isSuccess) {
+        toast.error(t("inspiration.moodboardNotRead", "Tavlans inställningar gick inte att läsa. Ladda om sidan och försök igen."));
+        return;
+      }
       const next = { ...(queryClient.getQueryData<Partial<MoodboardSettings>>(["moodboard-settings", projectId]) ?? {}), ...change };
       queryClient.setQueryData(["moodboard-settings", projectId], next);
       // Only the owner may change the project; for anyone else the change stays on this screen.
       void supabase.from("projects").update({ moodboard_settings: next }).eq("id", projectId).then(({ error }) => {
-        if (error) console.error("moodboard settings not saved", error);
+        if (!error) return;
+        console.error("moodboard settings not saved", error);
+        toast.error(t("inspiration.moodboardNotSaved", "Tavlans bakgrund sparades inte. Försök igen."));
       });
     },
-    [projectId, queryClient],
+    [projectId, queryClient, isSuccess, t],
   );
 
   return { settings, set, key };

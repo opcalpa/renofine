@@ -1407,10 +1407,23 @@ const ProjectDetail = () => {
   // Översikt's band (photos-kept-as-before-2026-12-15): the drawing, at a room, in 3D, or with Lägg in open.
   const handleOpenDrawing = (how: OpenDrawing) => {
     if (how.add) requestImport(how.add.link);
-    if (how.view === '3d') {
-      const shape = how.roomId ? useFloorMapStore.getState().shapes.find((s) => s.roomId === how.roomId && s.type === 'room') : undefined;
-      useEditorUiStore.getState().setFocusRoomId(shape?.id ?? null);
-      useFloorMapStore.getState().setViewMode('3d');
+    // The drawing opens from above unless 3D was asked for: a 3D left open earlier must not take "Öppna ritningen".
+    useFloorMapStore.getState().setViewMode(how.view === '3d' ? '3d' : 'floor');
+    if (how.view === '3d' && how.roomId) {
+      // Before the planner has opened, the room's shape is not loaded yet: wait for it (at most 15 s), then aim the camera.
+      const roomShape = () => useFloorMapStore.getState().shapes.find((s) => s.roomId === how.roomId && s.type === 'room');
+      const found = roomShape();
+      if (found) useEditorUiStore.getState().setFocusRoomId(found.id);
+      else {
+        const stop = useFloorMapStore.subscribe((st) => {
+          const shape = st.shapes.find((s) => s.roomId === how.roomId && s.type === 'room');
+          if (!shape) return;
+          stop();
+          clearTimeout(timer);
+          useEditorUiStore.getState().setFocusRoomId(shape.id);
+        });
+        const timer = setTimeout(stop, 15_000);
+      }
     }
     if (how.roomId && how.view !== '3d') return handleNavigateToRoomById(how.roomId);
     setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });

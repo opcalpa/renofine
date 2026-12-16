@@ -75,6 +75,11 @@ export function FolderDropZone({ onDropped, title, subtitle, disabled = false, c
 
   const handleDrop = useCallback(async (e: React.DragEvent) => {
     if (!enabled || !isFileDrag(e)) return;
+    // A drop an inner surface already took (the photo section, a file list) is not a folder for the whole project.
+    if (e.defaultPrevented) {
+      reset();
+      return;
+    }
     e.preventDefault();
     reset();
     setReading(true);

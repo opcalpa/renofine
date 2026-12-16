@@ -89,6 +89,7 @@ export function useInspirationActions(
         if (!profile) throw new Error("No profile");
 
         let uploaded = 0;
+        let failed = 0;
         for (const file of Array.from(files)) {
           if (!file.type.startsWith("image/")) continue;
           const uploadFile = await compressImage(file);
@@ -114,7 +115,7 @@ export function useInspirationActions(
             : selectedRoom !== "all" && selectedRoom !== "untagged"
               ? selectedRoom
               : null;
-          await supabase.from("photos").insert({
+          const { error: rowError } = await supabase.from("photos").insert({
             linked_to_type: roomId ? "room" : "project",
             linked_to_id: roomId ?? projectId,
             // Store the storage path; readers sign it on demand.
@@ -126,12 +127,19 @@ export function useInspirationActions(
             kind: to ? to.kind : isBA ? baPhase : "inspiration",
             source: "upload",
           });
+          if (rowError) {
+            console.error("photo row not saved", rowError);
+            await supabase.storage.from("project-files").remove([path]);
+            failed++;
+            continue;
+          }
           uploaded++;
         }
         if (uploaded > 0) {
           toast.success(t("inspiration.uploaded", { count: uploaded }));
           invalidate();
         }
+        if (failed > 0) toast.error(t("inspiration.notSaved", { count: failed, defaultValue_one: "En bild sparades inte. Försök igen.", defaultValue_other: "{{count}} bilder sparades inte. Försök igen." }));
       } catch {
         toast.error(t("common.error"));
       } finally {
@@ -174,7 +182,7 @@ export function useInspirationActions(
           });
         if (uploadError) throw uploadError;
 
-        await supabase.from("photos").insert({
+        const { error: rowError } = await supabase.from("photos").insert({
           linked_to_type: roomId ? "room" : "project",
           linked_to_id: roomId || projectId,
           // Store the storage path; readers sign it on demand.
@@ -183,6 +191,8 @@ export function useInspirationActions(
           kind: category,
           source: "upload",
         });
+        if (rowError) throw rowError;
+          
         invalidate();
         toast.success(t("inspiration.photoAdded", "Bild tillagd"));
       } catch {
@@ -245,7 +255,7 @@ export function useInspirationActions(
             toast.error(t("inspiration.pinFetchFailed"));
             return false;
           }
-          await supabase.from("photos").insert({
+          const { error: rowError } = await supabase.from("photos").insert({
             ...link,
             url: finalUrl,
             caption: pinData.title || null,
@@ -255,6 +265,8 @@ export function useInspirationActions(
             pinterest_pin_id: pinData.pinId,
             uploaded_by_user_id: profile.id,
           });
+          if (rowError) throw rowError;
+           
           toast.success(t("inspiration.pinImported"));
           invalidate();
           return true;
@@ -276,7 +288,7 @@ export function useInspirationActions(
         return false;
       }
 
-      await supabase.from("photos").insert({
+      const { error: rowError } = await supabase.from("photos").insert({
         ...link,
         url,
         kind,
@@ -284,6 +296,8 @@ export function useInspirationActions(
         source_url: url,
         uploaded_by_user_id: profile.id,
       });
+      if (rowError) throw rowError;
+        
       toast.success(t("inspiration.imported"));
       invalidate();
       return true;

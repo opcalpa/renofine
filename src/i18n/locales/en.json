@@ -8959,7 +8959,11 @@
     "source": "Source",
     "noPhasePhotos": "No photos in this phase yet",
     "collapse": "Collapse",
-    "dropOrPaste": "Drop pictures here, or click here and paste a picture or a Pinterest link (⌘V)"
+    "dropOrPaste": "Drop pictures here, or click here and paste a picture or a Pinterest link (⌘V)",
+    "notSaved_one": "A picture was not saved. Try again.",
+    "notSaved_other": "{{count}} pictures were not saved. Try again.",
+    "moodboardNotRead": "The board's settings could not be read. Reload the page and try again.",
+    "moodboardNotSaved": "The board's background was not saved. Try again."
   },
   "evidence": {
     "verified": "Verified",

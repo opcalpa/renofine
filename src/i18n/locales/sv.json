@@ -8959,7 +8959,11 @@
     "source": "Källa",
     "noPhasePhotos": "Inga bilder i den här fasen ännu",
     "collapse": "Fäll ihop",
-    "dropOrPaste": "Släpp bilder här, eller klicka här och klistra in en bild eller Pinterest-länk (⌘V)"
+    "dropOrPaste": "Släpp bilder här, eller klicka här och klistra in en bild eller Pinterest-länk (⌘V)",
+    "notSaved_one": "En bild sparades inte. Försök igen.",
+    "notSaved_other": "{{count}} bilder sparades inte. Försök igen.",
+    "moodboardNotRead": "Tavlans inställningar gick inte att läsa. Ladda om sidan och försök igen.",
+    "moodboardNotSaved": "Tavlans bakgrund sparades inte. Försök igen."
   },
   "evidence": {
     "verified": "Verifierad",

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react";
+import { useState, useRef, useCallback, useEffect, lazy, Suspense, useContext } from "react";
 import { usePersistedPreference } from "@/hooks/usePersistedPreference";
 import { useTranslation } from "react-i18next";
 import { CommentsSection } from "@/components/comments/CommentsSection";
@@ -50,6 +50,7 @@ import { toast } from "sonner";
 
 import type { InspirationSectionProps, PhotoFilter } from "./inspiration/types";
 import { useMoodboardSettings } from "./inspiration/hooks/useMoodboardSettings";
+import { PopupLayer } from "./inspiration/popupLayer";
 
 export function InspirationSection({ projectId, currency, isPlanning = false, filter, room, embedded = false }: InspirationSectionProps) {
   const { t } = useTranslation();
@@ -78,6 +79,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
   const collapsed = embedded ? false : ownCollapsed;
   // Background and spacing are the project's: everyone sees the same board.
   const { settings: moodboard, set: setMoodboard } = useMoodboardSettings(projectId);
+  const layer = useContext(PopupLayer);
   const moodboardBg = moodboard.bg;
   const moodboardGap = moodboard.gap;
   const moodboardGapSize = moodboard.gapSize;
@@ -247,7 +249,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                   <ChevronDown className="h-3 w-3" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-48 p-1" align="start">
+              <PopoverContent className={cn("w-48 p-1", layer.content)} align="start">
                 {(
                   [
                     { value: "all", label: t("common.all", "Alla"), count: filteredPhotos.length + beforePhotos.length + duringPhotos.length + afterPhotos.length },
@@ -308,7 +310,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                   <ChevronDown className="h-3 w-3 text-muted-foreground" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-44 p-1" align="end">
+              <PopoverContent className={cn("w-44 p-1", layer.content)} align="end">
                 <button type="button" className={cn("flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded", selectedRoom === "all" ? "bg-accent font-medium" : "hover:bg-accent")} onClick={() => setSelectedRoom("all")}>
                   {t("common.all")} ({allPhotos.length})
                 </button>
@@ -390,7 +392,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                   <Settings className="h-3.5 w-3.5" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-3 space-y-3" align="end">
+              <PopoverContent className={cn("w-auto p-3 space-y-3", layer.content)} align="end">
                 <div className="space-y-1.5">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">{t("inspiration.background", "Bakgrund")}</p>
                   <div className="grid grid-cols-4 gap-2">
@@ -479,7 +481,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                   <Plus className="h-3.5 w-3.5" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-48 p-1" align="end">
+              <PopoverContent className={cn("w-48 p-1", layer.content)} align="end">
                 <button
                   type="button"
                   className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent text-left"
@@ -604,7 +606,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                           <Link2 className="h-3 w-3 text-white" />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-48 p-1" align="start" side="top" onClick={(e) => e.stopPropagation()}>
+                      <PopoverContent className={cn("w-48 p-1", layer.content)} align="start" side="top" onClick={(e) => e.stopPropagation()}>
                         <p className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase">{t("inspiration.linkRoom")}</p>
                         {rooms.map((r) => (
                           <button
@@ -690,7 +692,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                     <span className="text-[10px]">{t("inspiration.addMore")}</span>
                   </button>
                 </PopoverTrigger>
-                <PopoverContent className="w-48 p-1" align="start" side="top">
+                <PopoverContent className={cn("w-48 p-1", layer.content)} align="start" side="top">
                   <label
                     htmlFor={`inspo-file-${projectId}`}
                     className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent text-left cursor-pointer"
@@ -731,7 +733,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
           <PopoverTrigger asChild>
             <span className="sr-only" />
           </PopoverTrigger>
-          <PopoverContent className="w-[min(500px,90vw)] p-3" side="top" align="start">
+          <PopoverContent className={cn("w-[min(500px,90vw)] p-3", layer.content)} side="top" align="start">
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); handleUrlImport(); }}>
               <input
                 type="url"
@@ -964,7 +966,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                                   <Link2 className="h-3 w-3 text-white" />
                                 </button>
                               </PopoverTrigger>
-                              <PopoverContent className="w-48 p-1" align="start" side="top">
+                              <PopoverContent className={cn("w-48 p-1", layer.content)} align="start" side="top">
                                 <p className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase">{t("inspiration.linkRoom")}</p>
                                 {rooms.map((r) => (
                                   <button
@@ -1115,7 +1117,8 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
         {/* Fullscreen moodboard dialog */}
         <Dialog open={fullscreenMoodboard} onOpenChange={setFullscreenMoodboard}>
           <DialogContent
-            className="p-0 border-0 rounded-none [&>button]:z-50 [&>button]:text-white [&>button]:bg-black/40 [&>button]:backdrop-blur-sm [&>button]:rounded-full [&>button]:h-10 [&>button]:w-10 [&>button]:top-4 [&>button]:right-4"
+            overlayClassName={layer.overlay}
+            className={cn("p-0 border-0 rounded-none [&>button]:z-50 [&>button]:text-white [&>button]:bg-black/40 [&>button]:backdrop-blur-sm [&>button]:rounded-full [&>button]:h-10 [&>button]:w-10 [&>button]:top-4 [&>button]:right-4", layer.content)}
             style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", maxWidth: "100vw", maxHeight: "100vh", transform: "none" }}
           >
             <DialogTitle className="sr-only">{t("inspiration.moodboard", "Moodboard")}</DialogTitle>
@@ -1258,7 +1261,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                               <Link2 className="h-3 w-3 text-white" />
                             </button>
                           </PopoverTrigger>
-                          <PopoverContent className="w-48 p-1" align="start" side="top" onClick={(e) => e.stopPropagation()}>
+                          <PopoverContent className={cn("w-48 p-1", layer.content)} align="start" side="top" onClick={(e) => e.stopPropagation()}>
                             <p className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase">{t("inspiration.linkRoom")}</p>
                             {rooms.map((r) => (
                               <button
@@ -1405,7 +1408,8 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
       {/* ===== Fullscreen Gallery Dialog ===== */}
       <Dialog open={galleryIndex !== null} onOpenChange={(open) => { if (!open) closeGallery(); }}>
         <DialogContent
-          className="!max-w-[min(1200px,94vw)] w-[94vw] sm:!max-h-[88vh] sm:h-[88vh] !max-h-[100dvh] !h-[100dvh] !p-0 gap-0 flex flex-col sm:flex-row overflow-hidden sm:!rounded-xl !rounded-none"
+          overlayClassName={layer.overlay}
+          className={cn("!max-w-[min(1200px,94vw)] w-[94vw] sm:!max-h-[88vh] sm:h-[88vh] !max-h-[100dvh] !h-[100dvh] !p-0 gap-0 flex flex-col sm:flex-row overflow-hidden sm:!rounded-xl !rounded-none", layer.content)}
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft") galleryPrev();
             if (e.key === "ArrowRight") galleryNext();
@@ -1518,7 +1522,7 @@ export function InspirationSection({ projectId, currency, isPlanning = false, fi
                             {galleryPhoto.roomName || <span className="text-muted-foreground italic">{t("inspiration.noRoom", "Ej kopplat")}</span>}
                           </button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-40 p-1" align="end" side="bottom">
+                        <PopoverContent className={cn("w-40 p-1", layer.content)} align="end" side="bottom">
                           {rooms.map((r) => (
                             <button
                               key={r.id}
