@@ -3356,7 +3356,8 @@
       "imageOnTopHint": "Lay the picture over walls and rooms, half see-through, so you see whether your drawing matches. You edit the walls through it.",
       "imageUnder": "Put under the plan",
       "imageUnderHint": "Put the picture under the plan again",
-      "landedClear": "Placed beside the other rooms, so no room lies on top of another."
+      "landedClear": "Placed beside the other rooms, so no room lies on top of another.",
+      "menu": "Everything you can do with the selection (same as right-click)"
     },
     "view2d": "2D",
     "viewSettings": "View",

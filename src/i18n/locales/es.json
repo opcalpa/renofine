@@ -1917,7 +1917,8 @@
       "imageOnTop": "Mostrar sobre el plano",
       "imageOnTopHint": "Poner la imagen semitransparente sobre paredes y habitaciones para comprobar tu dibujo. Editas las paredes a través de ella.",
       "imageUnder": "Poner bajo el plano",
-      "imageUnderHint": "Volver a poner la imagen bajo el plano"
+      "imageUnderHint": "Volver a poner la imagen bajo el plano",
+      "menu": "Todo lo que puedes hacer con la selección (igual que el clic derecho)"
     },
     "view2d": "2D",
     "viewSettings": "Vista",

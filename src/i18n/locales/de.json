@@ -1917,7 +1917,8 @@
       "imageOnTop": "Über dem Plan zeigen",
       "imageOnTopHint": "Das Bild halbtransparent über Wände und Räume legen, um zu prüfen, ob die Zeichnung stimmt. Die Wände bearbeitest du durch das Bild hindurch.",
       "imageUnder": "Unter den Plan legen",
-      "imageUnderHint": "Das Bild wieder unter den Plan legen"
+      "imageUnderHint": "Das Bild wieder unter den Plan legen",
+      "menu": "Alles, was du mit der Auswahl tun kannst (wie Rechtsklick)"
     },
     "view2d": "2D",
     "viewSettings": "Ansicht",
