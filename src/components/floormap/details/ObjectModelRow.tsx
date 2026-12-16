@@ -11,6 +11,8 @@ import { useFloorMapStore } from '../store';
 import { getUnifiedObjectById } from '../objectLibrary/catalog';
 import { familyOf, modelOf } from '../objectLibrary/modelFamilies';
 import { CHAIR_SEAT_MM } from '../objectLibrary/grammar/furnitureRules';
+import type { GrammarContext } from '../objectLibrary/grammar';
+import type { PlantKind } from '../objectLibrary/grammar/types';
 import { Choice, Row } from './panelParts';
 import { ObjectTiles } from './ObjectTiles';
 import { isDefaultName } from './ObjectTypeRow';
@@ -34,8 +36,7 @@ export function ObjectModelRow({ shape, disabled, open, onToggle }: RowProps) {
   const tiles = family.models.flatMap((m) => {
     const d = getUnifiedObjectById(m.defId);
     if (!d) return [];
-    const spots = m.preset && 'spots' in m.preset ? (m.preset.spots as number | undefined) : undefined;
-    return [{ id: m.id, def: d, label: t(m.labelKey, m.label), sizeMM: m.sizeMM, ctx: spots ? { spots } : undefined }];
+    return [{ id: m.id, def: d, label: t(m.labelKey, m.label), sizeMM: m.sizeMM, heightMM: m.heightMM, ctx: ctxOfPreset(m.preset) }];
   });
 
   const pick = (id: string) => {
@@ -49,7 +50,7 @@ export function ObjectModelRow({ shape, disabled, open, onToggle }: RowProps) {
       // The sort first (when it changes), then the model's own: its preset and its plan size.
       const retyped = next.id === def.id ? null : retypeUpdates(fresh, next, isDefaultName(fresh, t) ? t(next.nameKey, next.name) : undefined);
       const base = { ...fresh, ...retyped, metadata: { ...fresh.metadata, ...retyped?.metadata, ...model.preset } } as FloorMapShape;
-      const sized = model.sizeMM ? objectSizeUpdates(base, { width: model.sizeMM.width, depth: model.sizeMM.depth }, shapes) : null;
+      const sized = model.sizeMM ? objectSizeUpdates(base, { width: model.sizeMM.width, depth: model.sizeMM.depth, ...(model.heightMM ? { height: model.heightMM } : {}) }, shapes) : null;
       const leaving = current?.sizeMM && !model.sizeMM && next.id === def.id ? objectSizeUpdates(base, { width: def.dimensions.width, depth: def.dimensions.depth }, shapes) : null;
       const resized = sized ?? leaving;
       execute('shape.update', { id: shape.id, updates: { ...retyped, ...resized, metadata: { ...base.metadata, ...resized?.metadata } } });
@@ -69,6 +70,15 @@ export function ObjectModelRow({ shape, disabled, open, onToggle }: RowProps) {
       />
     </Row>
   );
+}
+
+/** What a model's preset changes in how it is drawn: a puck's spots, a plant's species. */
+function ctxOfPreset(preset?: Record<string, unknown>): Partial<GrammarContext> | undefined {
+  if (!preset) return undefined;
+  const ctx: Partial<GrammarContext> = {};
+  if (typeof preset.spots === 'number') ctx.spots = preset.spots;
+  if (typeof preset.plant === 'string') ctx.plant = preset.plant as PlantKind;
+  return Object.keys(ctx).length ? ctx : undefined;
 }
 
 type Back = 'with' | 'none';

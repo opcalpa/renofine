@@ -303,8 +303,8 @@ export function wallRowShift(rows: FloorMapShape[], shapes: FloorMapShape[]): nu
  * middle, rounded to 50 mm, standing where it stood. An oval is a circle dragged at one side.
  */
 /** A plan size as an object carries it before it is placed (a model's own size from the library's search). */
-export function sizeMetadata({ width, depth }: { width: number; depth: number }): Record<string, number> {
-  return { customWidthMM: width, customDepthMM: depth };
+export function sizeMetadata({ width, depth, height }: { width: number; depth: number; height?: number }): Record<string, number> {
+  return { customWidthMM: width, customDepthMM: depth, ...(height ? { elevationHeight: height } : {}) };
 }
 
 export function roundFormUpdates(shape: FloorMapShape, shapes: FloorMapShape[]): Partial<FloorMapShape> {

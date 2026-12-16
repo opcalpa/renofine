@@ -7097,7 +7097,10 @@
       "daybed": "Divan",
       "tv": "TV",
       "artwork": "Tavla",
-      "barStool": "Barstol"
+      "barStool": "Barstol",
+      "books": "Böcker",
+      "plant": "Krukväxt",
+      "builtinBookcase": "Platsbyggd bokhylla"
     },
     "custom": {
       "box": "Skiva",
@@ -7140,7 +7143,8 @@
     },
     "families": {
       "spotlight": "Spotlight",
-      "chair": "Stol"
+      "chair": "Stol",
+      "plant": "Krukväxt"
     },
     "models": {
       "recessed": "Infälld",
@@ -7149,7 +7153,15 @@
       "track": "Skena",
       "chair": "Stol",
       "barStool": "Barstol",
-      "puck": "Puck"
+      "puck": "Puck",
+      "plant": {
+        "monstera": "Monstera",
+        "ficus": "Fikus",
+        "snake": "Svärmors­tunga",
+        "palm": "Palm",
+        "zz": "Zamiokulkas",
+        "olive": "Olivträd"
+      }
     }
   },
   "intake": {
@@ -10873,6 +10885,26 @@
     "chairBack": {
       "with": "Med",
       "none": "Utan"
+    },
+    "motifs": {
+      "abstract": "Abstrakt",
+      "lines": "Linjer",
+      "arches": "Bågar",
+      "portrait": "Profil",
+      "botanical": "Natur",
+      "landscape": "Landskap",
+      "lineFace": "Ansikte, svartvit",
+      "mountainBw": "Berg, svartvit"
+    },
+    "builtinBoxes": "Fack",
+    "builtinBoxWidth": "Fackets bredd, mm",
+    "builtinBoxHeight": "Fackets höjd, mm",
+    "builtinBoxHint": "Fack så nära det här måttet som bokhyllans storlek tillåter. Dra i handtagen för att göra hela hyllan större.",
+    "builtinBaseLabel": "Underskåp",
+    "builtinBase": {
+      "none": "Utan",
+      "doors": "Med luckor",
+      "open": "Öppna"
     }
   },
   "wallDetails": {
@@ -13052,5 +13084,9 @@
     "title": "Moodboard",
     "description": "Projektets inspirationsbilder, samma som under Inspiration på Översikt. Välj ett rum för bara dess bilder.",
     "menuHint": "Projektets inspirationsbilder"
+  },
+  "objectMenu": {
+    "fillBooks": "Fyll med böcker",
+    "fillBooksTitle": "Ställer en rad böcker på varje hylla. Varje rad går att flytta eller ta bort för sig."
   }
 }

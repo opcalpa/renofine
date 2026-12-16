@@ -99,6 +99,45 @@ export const BAR_STOOL: UnifiedObjectDefinition = grammarObject({
   tags: ['barstol', 'barpall', 'bar stool', 'stool', 'pall', 'köksö', 'bardisk', 'stol', 'möbel'],
 });
 
+/** A row of books (Carl 16 dec): stands on a shelf, put there one by one or by "Fyll med böcker" on the shelf. */
+export const BOOKS: UnifiedObjectDefinition = grammarObject({
+  id: 'decor_books',
+  name: 'Böcker',
+  nameKey: 'objects.furniture.books',
+  category: 'furniture',
+  dimensions: { width: 600, height: 240, depth: 200 },
+  grammar: { kind: 'books' },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
+  tags: ['böcker', 'bok', 'books', 'bokrad', 'inredning', 'hylla'],
+});
+
+/** A plant in its pot (Carl 16 dec: "krukor med blommor i, växter"); the species is its Modell. */
+export const PLANT: UnifiedObjectDefinition = grammarObject({
+  id: 'decor_plant',
+  name: 'Krukväxt',
+  nameKey: 'objects.furniture.plant',
+  category: 'furniture',
+  dimensions: { width: 800, height: 1100, depth: 800 },
+  grammar: { kind: 'plant' },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
+  tags: ['växt', 'krukväxt', 'kruka', 'blomma', 'blommor', 'grön', 'plant', 'monstera', 'fikus', 'svärmorstunga', 'palm', 'zamiokulkas', 'olivträd', 'inredning'],
+});
+
+/**
+ * Platsbyggd bokhylla (Carl 16 dec): open boxes against the wall, over cupboards if one likes, wall to wall and over a door
+ * frame by putting another above it. The boxes follow the size; Fack and Underskåp are on the thing.
+ */
+export const BUILTIN_SHELF: UnifiedObjectDefinition = grammarObject({
+  id: 'builtin_bookcase',
+  name: 'Platsbyggd bokhylla',
+  nameKey: 'objects.furniture.builtinBookcase',
+  category: 'furniture',
+  dimensions: { width: 2400, height: 2400, depth: 350 },
+  grammar: { kind: 'builtin' },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  tags: ['platsbyggd', 'platsbyggd bokhylla', 'bokhylla', 'bokhyllevägg', 'hyllvägg', 'hyllsystem', 'fack', 'boxar', 'snickeri', 'built-in', 'bookcase'],
+});
+
 export const COFFEE_TABLE: UnifiedObjectDefinition = grammarObject({
   id: 'furniture_coffee_table',
   name: 'Soffbord',
@@ -292,6 +331,9 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   TV,
   ARTWORK,
   BOOKSHELF,
+  BUILTIN_SHELF,
+  BOOKS,
+  PLANT,
   CUPBOARD,
   LINEN_CUPBOARD,
   CLEANING_CUPBOARD,

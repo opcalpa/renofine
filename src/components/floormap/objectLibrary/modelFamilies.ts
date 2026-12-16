@@ -19,6 +19,8 @@ export interface ObjectModel {
   preset?: Record<string, unknown>;
   /** Its own plan size when picked, mm (a puck's plate is wider than one spot). */
   sizeMM?: { width: number; depth: number };
+  /** Its own height when picked, mm (a palm stands taller than a snake plant). */
+  heightMM?: number;
   /** For models sharing a definition: whether the thing's metadata is this model. */
   is?: (metadata: Record<string, unknown>) => boolean;
   /** Words that put out this model from the library's search ("puck"). */
@@ -56,6 +58,32 @@ export const MODEL_FAMILIES: ModelFamily[] = [
       // A track counts its spots from its length again: a puck's three are not the track's.
       { id: 'track', defId: 'spot_track', label: 'Skena', labelKey: 'objects.models.track', preset: { spots: undefined } },
     ],
+  },
+  {
+    // Carl 16 dec: "dom vanligast återkommande ... gröna växter, vi kan inspireras av Ikeas storsäljare". Species, no brand.
+    id: 'plant',
+    name: 'Krukväxt',
+    nameKey: 'objects.families.plant',
+    models: (
+      [
+        ['monstera', 'Monstera', 800, 1100, ['monstera', 'hålväxt']],
+        ['ficus', 'Fikus', 600, 1500, ['fikus', 'ficus', 'fiolfikus', 'gummiträd']],
+        ['snake', 'Svärmors\u00adtunga', 350, 700, ['svärmorstunga', 'sansevieria']],
+        ['palm', 'Palm', 900, 1600, ['palm', 'kentia', 'areka']],
+        ['zz', 'Zamiokulkas', 500, 700, ['zamiokulkas', 'zz']],
+        ['olive', 'Olivträd', 600, 1400, ['olivträd', 'oliv']],
+      ] as const
+    ).map(([kind, label, across, height, words]) => ({
+      id: `plant-${kind}`,
+      defId: 'decor_plant',
+      label,
+      labelKey: `objects.models.plant.${kind}`,
+      preset: { plant: kind },
+      sizeMM: { width: across, depth: across },
+      heightMM: height,
+      is: (m: Record<string, unknown>) => (m.plant ?? 'monstera') === kind,
+      words: [...words],
+    })),
   },
   {
     id: 'chair',

@@ -9,7 +9,7 @@ import { ALL_OBJECTS, getUnifiedObjectById } from '@/components/floormap/objectL
 import { MODEL_FAMILIES, familyOf, isShelfCard, modelOf, searchedModel, shelfName } from '@/components/floormap/objectLibrary/modelFamilies';
 import { FURNITURE_SHELVES, onShelves } from '@/components/floormap/objectLibrary/furnitureShelves';
 import { FURNITURE_OBJECTS } from '@/components/floormap/objectLibrary/definitions/furniture';
-import { furnitureElevation, furniturePlan, furnitureSolids, withChairBack } from '@/components/floormap/objectLibrary/grammar/furnitureRules';
+import { furnitureElevation, furniturePlan, furnitureSolids, furnitureSpecWith } from '@/components/floormap/objectLibrary/grammar/furnitureRules';
 import { lightPlan } from '@/components/floormap/objectLibrary/grammar/lightRules';
 import { retypeUpdates } from '@/components/floormap/editor/objects/objectRetype';
 import type { FloorMapShape } from '@/components/floormap/types';
@@ -54,7 +54,7 @@ test('every furniture card is on a shelf, and every shelf names real cards and a
 
 test('Rund on a stool and an ottoman: a circle in the plan, a disc in 3D on legs inside the rim', () => {
   assert.equal(furniturePlan({ kind: 'ottoman' }, { w: 500, d: 500 }, true)[0].t, 'ellipse');
-  assert.equal(furniturePlan(withChairBack({ kind: 'chair', seatMM: 750 } as const, { noBack: true }), { w: 400, d: 400 }, true)[0].t, 'ellipse');
+  assert.equal(furniturePlan(furnitureSpecWith({ kind: 'chair', seatMM: 750 } as const, { noBack: true }), { w: 400, d: 400 }, true)[0].t, 'ellipse');
   const stool = furnitureSolids({ kind: 'chair', seatMM: 750, back: false }, { w: 400, d: 400, h: 750 }, true)!;
   assert.ok(stool[0].round);
   for (const leg of stool.filter((b) => b.z === 0)) assert.ok(Math.hypot(leg.x + leg.w / 2 - 200, leg.y + leg.d / 2 - 200) < 200 - leg.w / 2);
@@ -78,7 +78,7 @@ test('a bar stool: the seat at 750, a footrest under it, the back above', () => 
 });
 
 test('Rygg Utan: no back in plan, wall view or 3D; the seat is the top', () => {
-  const spec = withChairBack({ kind: 'chair', seatMM: 750 } as const, { noBack: true });
+  const spec = furnitureSpecWith({ kind: 'chair', seatMM: 750 } as const, { noBack: true });
   assert.equal(furniturePlan(spec, { w: 420, d: 420 }).length, 1);
   const s = furnitureSolids(spec, { w: 420, d: 420, h: 750 })!;
   assert.equal(Math.max(...s.map((b) => b.z + b.h)), 750);

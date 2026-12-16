@@ -7097,7 +7097,10 @@
       "daybed": "Daybed",
       "tv": "TV",
       "artwork": "Painting",
-      "barStool": "Bar stool"
+      "barStool": "Bar stool",
+      "books": "Books",
+      "plant": "Potted plant",
+      "builtinBookcase": "Built-in bookcase"
     },
     "custom": {
       "box": "Board",
@@ -7140,7 +7143,8 @@
     },
     "families": {
       "spotlight": "Spotlight",
-      "chair": "Chair"
+      "chair": "Chair",
+      "plant": "Potted plant"
     },
     "models": {
       "recessed": "Recessed",
@@ -7149,7 +7153,15 @@
       "track": "Track",
       "chair": "Chair",
       "barStool": "Bar stool",
-      "puck": "Puck"
+      "puck": "Puck",
+      "plant": {
+        "monstera": "Monstera",
+        "ficus": "Ficus",
+        "snake": "Snake plant",
+        "palm": "Palm",
+        "zz": "ZZ plant",
+        "olive": "Olive tree"
+      }
     }
   },
   "intake": {
@@ -10873,6 +10885,26 @@
     "chairBack": {
       "with": "With",
       "none": "Without"
+    },
+    "motifs": {
+      "abstract": "Abstract",
+      "lines": "Lines",
+      "arches": "Arches",
+      "portrait": "Profile",
+      "botanical": "Botanical",
+      "landscape": "Landscape",
+      "lineFace": "Face, black and white",
+      "mountainBw": "Mountain, black and white"
+    },
+    "builtinBoxes": "Boxes",
+    "builtinBoxWidth": "Box width, mm",
+    "builtinBoxHeight": "Box height, mm",
+    "builtinBoxHint": "Boxes as close to this size as the bookcase allows. Drag the handles to make the whole bookcase bigger.",
+    "builtinBaseLabel": "Base cupboards",
+    "builtinBase": {
+      "none": "None",
+      "doors": "With doors",
+      "open": "Open"
     }
   },
   "wallDetails": {
@@ -13052,5 +13084,9 @@
     "title": "Moodboard",
     "description": "The project's inspiration pictures, the same as under Inspiration on Overview. Choose a room for only its pictures.",
     "menuHint": "The project's inspiration pictures"
+  },
+  "objectMenu": {
+    "fillBooks": "Fill with books",
+    "fillBooksTitle": "Puts a row of books on every shelf. Each row can be moved or removed on its own."
   }
 }

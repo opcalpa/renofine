@@ -40,6 +40,7 @@ import { Choice, Row, useOpenRow, usePanelStandalone } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
 import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow, SofaEndsRow, TableBaseRow } from './ObjectFormRow';
 import { ChairBackRow, ObjectModelRow } from './ObjectModelRow';
+import { BuiltinShelfRow } from './BuiltinShelfRow';
 import { ROD_MATERIALS } from '../editor/objects/rodForm';
 import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow, HoodMountRow } from './ApplianceRows';
@@ -840,6 +841,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <TableBaseRow shape={shape} disabled={disabled} open={openId === 'table-base'} onToggle={toggle} />
         <SofaEndsRow shape={shape} disabled={disabled} open={openId === 'sofa-ends'} onToggle={toggle} />
         <ObjectMotifRow shape={shape} disabled={disabled} open={openId === 'object-motif'} onToggle={toggle} />
+        <BuiltinShelfRow shape={shape} disabled={disabled} open={openId === 'builtin-shelf'} onToggle={toggle} />
         <ObjectLampShadeRow shape={shape} disabled={disabled} open={openId === 'object-lamp-shade'} onToggle={toggle} />
 
         {/* The conversation is the task's, not the object's (beslut-fable-2026-11-06): an object with a task opens its thread. */}

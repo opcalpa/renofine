@@ -42,14 +42,14 @@ export const FURNITURE_SHELVES: FurnitureShelf[] = [
     name: 'Förvara',
     nameKey: 'objectLibrary.shelves.storage',
     iconDefId: 'furniture_wardrobe',
-    ids: ['furniture_wardrobe', 'furniture_bookshelf', 'furniture_tv_bench', 'cupboard_tall', 'linen_cupboard', 'cleaning_cupboard', 'drying_cabinet'],
+    ids: ['furniture_wardrobe', 'furniture_bookshelf', 'builtin_bookcase', 'furniture_tv_bench', 'cupboard_tall', 'linen_cupboard', 'cleaning_cupboard', 'drying_cabinet'],
   },
   {
     id: 'decor',
     name: 'Inreda',
     nameKey: 'objectLibrary.shelves.decor',
     iconDefId: 'furniture_artwork',
-    ids: ['furniture_rug', 'furniture_artwork', 'furniture_tv'],
+    ids: ['decor_plant', 'furniture_artwork', 'decor_books', 'furniture_rug', 'furniture_tv'],
   },
 ];
 

@@ -29,7 +29,7 @@ import { isOverhead, UNDER_LIGHT_STRIP_MM } from '../../objectLibrary/grammar/ru
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
 import { fireplaceCornerOf, hearthOutline } from '../../objectLibrary/grammar/buildingRules';
 import type { HearthMaterial } from '../../objectLibrary/grammar/types';
-import { furnitureSolids, withChairBack } from '../../objectLibrary/grammar/furnitureRules';
+import { furnitureSolids, furnitureSpecWith } from '../../objectLibrary/grammar/furnitureRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 import { isBathSpec } from '../../objectLibrary/grammar/bathRules';
@@ -585,23 +585,29 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     );
   }
   // Loose furniture as its silhouette (Carl 30 nov: a sofa and a table read as boxes), from the plan's own counts.
-  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(withChairBack(object.spec, object.grammarCtx ?? {}), { w: width, d: depth, h: height }, object.grammarCtx?.round, object.grammarCtx?.sofa, object.grammarCtx?.tableBase) : null;
+  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(furnitureSpecWith(object.spec, object.grammarCtx ?? {}), { w: width, d: depth, h: height }, object.grammarCtx?.round, object.grammarCtx?.sofa, object.grammarCtx?.tableBase) : null;
   if (figure) {
     return (
       <group {...common} position={[centerX, bottom, centerY]}>
         {figure.map((b, i) => (
           <mesh
             // A new mesh when the form changes: the ink edges were still the box's, scaled by the circle (Carl 16 dec: "suddigt").
-            key={`${i}:${b.round ? 'round' : 'box'}`}
+            key={`${i}:${b.sphere ? 'sphere' : b.round ? 'round' : 'box'}`}
             position={[b.x + b.w / 2 - width / 2, b.z + b.h / 2, b.y + b.d / 2 - depth / 2]}
             // Never undefined: three keeps the last scale then, and a table turned square stood 1 km wide (Carl 16 dec).
-            scale={b.round ? [b.w, b.h, b.d] : [1, 1, 1]}
+            scale={b.round || b.sphere ? [b.w, b.h, b.d] : [1, 1, 1]}
             castShadow={look !== 'demolish'}
             receiveShadow
           >
-            {b.round ? <cylinderGeometry args={[0.5, 0.5, 1, 48]} /> : <boxGeometry args={[b.w, b.h, b.d]} />}
-            {face()}
-            <Edges threshold={20} color={ink} {...dash} />
+            {b.sphere ? <sphereGeometry args={[0.5, 24, 16]} /> : b.round ? <cylinderGeometry args={[0.5, 0.5, 1, 48]} /> : <boxGeometry args={[b.w, b.h, b.d]} />}
+            {/* A book's cover, a leaf, a pot: its own colour unless the object has been given one. */}
+            {b.color && !color ? (
+              <meshStandardMaterial color={b.color} roughness={0.85} metalness={0} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} {...ghost} />
+            ) : (
+              face()
+            )}
+            {/* Leaves are soft: no ink round a sphere, its facets would draw a net. */}
+            {!b.sphere && <Edges threshold={20} color={ink} {...dash} />}
           </mesh>
         ))}
         {isSelected && (

@@ -11,6 +11,7 @@
 
 import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
 import { TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
+import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type PlantKind } from '../../objectLibrary/grammar/types';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
@@ -245,13 +246,27 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     sofa: sofaFromMeta(shape.metadata?.sofa),
     pillarForm: (PILLAR_FORMS as readonly string[]).includes(shape.metadata?.form as string) ? (shape.metadata!.form as PillarForm) : undefined,
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
-    motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,
+    motif: (ART_MOTIFS as string[]).includes(shape.metadata?.motif as string) ? (shape.metadata!.motif as ArtMotif) : undefined,
+    plant: (PLANT_KINDS as string[]).includes(shape.metadata?.plant as string) ? (shape.metadata!.plant as PlantKind) : undefined,
+    builtin: builtinOf(shape.metadata?.builtin),
     underLight: shape.metadata?.underLight === true || undefined,
     topCabinetMM: topCabinetMM(shape) || undefined,
     hoodInCabinet: shape.metadata?.hoodMount === 'cabinet' || undefined,
     hearth: parseHearth(shape.metadata?.hearth),
     fireplace: parseFireplaceLook(shape.metadata?.fireplace),
   };
+}
+
+/** A built-in bookcase's choices as stored (`metadata.builtin`), only what is well formed. */
+function builtinOf(raw: unknown): BuiltinChoice | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const box = r.box as { w?: unknown; h?: unknown } | undefined;
+  const out: BuiltinChoice = {};
+  if (box && typeof box.w === 'number' && typeof box.h === 'number' && box.w >= 150 && box.h >= 150) out.box = { w: box.w, h: box.h };
+  if (typeof r.baseMM === 'number' && r.baseMM >= 0) out.baseMM = r.baseMM;
+  if (typeof r.baseDoors === 'boolean') out.baseDoors = r.baseDoors;
+  return out;
 }
 
 /** A board's holes and how it lies, when it has any (diy-object-is-a-board). */

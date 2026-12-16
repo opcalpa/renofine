@@ -12,7 +12,8 @@ import type { GrammarSpec } from '../../objectLibrary/grammar/types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
 
 /** Kinds whose wall-view drawing IS their front; the rest (a sofa, a sink) keep a plain box or have a form (wetRoomForms.ts, FireplaceMesh.tsx). */
-const FRONTED = new Set(['cabinet', 'appliance', 'stove', 'wardrobe', 'shelf', 'radiator', 'radiatorCover', 'flushPlate', 'tv', 'artwork']);
+// A bookcase is open boards in 3D (furnitureSolids), so books can stand in it.
+const FRONTED = new Set(['cabinet', 'appliance', 'stove', 'wardrobe', 'radiator', 'radiatorCover', 'flushPlate', 'tv', 'artwork']);
 const PX_PER_MM = 0.6;
 const MAX_PX = 1536;
 

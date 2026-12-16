@@ -199,7 +199,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   // A word that names a form ("halvpelare") goes with the card to where it is put out (domen 8 dec § 5).
   const rememberSearchForm = (defId: string) => {
     const model = searchedModel(defId, searchQuery);
-    const metadata = searchFormMetadata(defId, searchQuery) ?? (model ? { ...model.preset, ...(model.sizeMM ? sizeMetadata(model.sizeMM) : {}) } : null);
+    const metadata = searchFormMetadata(defId, searchQuery) ?? (model ? { ...model.preset, ...(model.sizeMM ? sizeMetadata({ ...model.sizeMM, height: model.heightMM }) : {}) } : null);
     useEditorUiStore.getState().setPlaceMetadata(metadata ? { defId, metadata } : null);
   };
   const expandedCategories = toggledCategories ?? new Set([orderedCategories[0].id]);

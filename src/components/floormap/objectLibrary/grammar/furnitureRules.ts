@@ -6,12 +6,13 @@
  */
 
 import { box, handlePrim, seg, sheet } from './prims';
-import type { ArtMotif, GrammarDims, GrammarSpec, HandleStyle, Prim, SofaShape } from './types';
+import type { ArtMotif, BuiltinChoice, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
+import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids } from './decorRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
 export type FurnitureSpec = Extract<
   GrammarSpec,
-  { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'rug' | 'wardrobe' | 'shelf' | 'bench' | 'ottoman' | 'daybed' | 'tv' | 'artwork' }
+  { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'rug' | 'wardrobe' | 'shelf' | 'bench' | 'ottoman' | 'daybed' | 'tv' | 'artwork' | 'books' | 'plant' | 'builtin' }
 >;
 
 /**
@@ -43,7 +44,66 @@ function motifPrims(motif: ArtMotif, x: number, y: number, w: number, h: number)
     fill,
   });
   const m = Math.min(w, h);
+  // A smooth open line through points given in the box's fractions (a one-line drawing).
+  const line = (pts: number[], _ink: `#${string}`, closed = false, fill?: `#${string}`): Prim => ({
+    t: 'poly',
+    pts: pts.map((v, i) => (i % 2 === 0 ? x + v * w : y + v * h)),
+    closed,
+    line: 'outline',
+    ...(fill ? { fill } : {}),
+  });
+  // A half disc (an arch) standing on (fx, fy) with this radius in the box's width, as many points as it needs.
+  const arch = (fx: number, fy: number, fr: number, fill: `#${string}`): Prim => {
+    const pts: number[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI + (i / 24) * Math.PI;
+      pts.push(x + (fx + Math.cos(a) * fr) * w, y + fy * h + Math.sin(a) * fr * w);
+    }
+    return { t: 'poly', pts, closed: true, line: 'hair', fill };
+  };
   switch (motif) {
+    case 'arches':
+      // Bågar: stacked arches in earth tones, the Scandinavian print every hallway has.
+      return [
+        r(0, 0, 1, 1, ART.ground),
+        arch(0.5, 0.86, 0.42, ART.terracotta),
+        arch(0.5, 0.86, 0.3, ART.ochre),
+        arch(0.5, 0.86, 0.18, ART.sage),
+        r(0, 0.86, 1, 0.14, ART.dusk),
+      ];
+    case 'portrait':
+      // Profil: a head turned left in one flat colour on a pale ground, a band of shoulder under it.
+      return [
+        r(0, 0, 1, 1, ART.sky),
+        poly([0.62, 0.95, 0.62, 0.78, 0.58, 0.7, 0.46, 0.66, 0.42, 0.6, 0.36, 0.56, 0.4, 0.52, 0.36, 0.46, 0.39, 0.4, 0.38, 0.33, 0.43, 0.22, 0.55, 0.16, 0.68, 0.2, 0.74, 0.32, 0.72, 0.48, 0.7, 0.6, 0.8, 0.72, 0.92, 0.8, 0.95, 0.95], ART.terracotta),
+        poly([0.55, 0.16, 0.68, 0.2, 0.74, 0.32, 0.73, 0.42, 0.64, 0.3, 0.52, 0.26, 0.45, 0.24, 0.48, 0.19], ART.night),
+      ];
+    case 'botanical':
+      // Natur: a single leafy branch on paper, the botanical print.
+      return [
+        r(0, 0, 1, 1, ART.ground),
+        line([0.5, 0.92, 0.5, 0.62, 0.48, 0.38, 0.52, 0.12], ART.moss),
+        ...[0.78, 0.62, 0.46, 0.3, 0.18].flatMap((fy, i) => {
+          const side = i % 2 ? 1 : -1;
+          const len = 0.26 - i * 0.03;
+          return [poly([0.5, fy, 0.5 + side * len * 0.5, fy - 0.07, 0.5 + side * len, fy - 0.02, 0.5 + side * len * 0.5, fy + 0.03], i % 2 ? ART.sage : ART.moss)];
+        }),
+      ];
+    case 'lineFace':
+      // Svartvit: one unbroken line drawing a face, black on white.
+      return [
+        r(0, 0, 1, 1, '#f6f4f0'),
+        line([0.3, 0.86, 0.34, 0.62, 0.3, 0.42, 0.36, 0.24, 0.52, 0.16, 0.66, 0.24, 0.7, 0.4, 0.64, 0.52, 0.58, 0.5, 0.62, 0.58, 0.56, 0.64, 0.6, 0.7, 0.54, 0.76, 0.6, 0.9], ART.night),
+        line([0.42, 0.4, 0.48, 0.38, 0.5, 0.48, 0.46, 0.56, 0.52, 0.58], ART.night),
+      ];
+    case 'mountainBw':
+      // Svartvit: a mountain photograph in greys, a pale sky over two ranges.
+      return [
+        r(0, 0, 1, 1, '#e4e4e2'),
+        poly([0, 0.7, 0.18, 0.46, 0.3, 0.54, 0.5, 0.28, 0.64, 0.42, 0.78, 0.34, 1, 0.58, 1, 1, 0, 1], '#8c8c8a'),
+        poly([0.42, 0.36, 0.5, 0.28, 0.56, 0.33, 0.52, 0.36, 0.47, 0.34], '#f4f4f2'),
+        poly([0, 0.82, 0.3, 0.66, 0.55, 0.78, 0.8, 0.64, 1, 0.74, 1, 1, 0, 1], '#3a3a3a'),
+      ];
     case 'lines':
       // Three bands of colour falling across the ground, and one dark line through them.
       return [
@@ -80,6 +140,12 @@ const armFor = (w: number) => Math.min(180, w * 0.12);
 export const seatsFor = (w: number, seats?: number) =>
   seats ?? Math.max(1, Math.round((w - 2 * armFor(w)) / 650));
 export const shelvesFor = (h: number, shelves?: number) => shelves ?? Math.max(1, Math.round(h / 380) - 1);
+/** A bookcase's shelves, mm up from its floor, top to bottom as the wall view draws them: where books stand. */
+export const shelfLevels = (w: number, h: number, shelves?: number): number[] => {
+  const side = Math.min(20, w * 0.04);
+  const n = shelvesFor(h, shelves);
+  return Array.from({ length: n }, (_, i) => h - (side + ((h - 2 * side) * (i + 1)) / (n + 1)));
+};
 const wardrobeDoorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math.ceil(w / 600 - 0.01));
 
 /** Below this an överskåp is not drawn: a 10 cm cupboard is a gap, not a door (the ceiling is too low). */
@@ -210,6 +276,13 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
     }
     case 'shelf':
       return [box(w, d), seg(0, d - Math.min(20, d * 0.08), w, d - Math.min(20, d * 0.08))];
+    case 'books':
+      return booksPlan(w, d);
+    case 'plant':
+      return plantPlan(spec.plant ?? 'monstera', w, d);
+    case 'builtin':
+      // Seen from above the height is unknown; the boxes' dividers stand at the same places at any height.
+      return builtinPlan(w, d, layoutOf(spec, w, 2400));
   }
 }
 
@@ -369,6 +442,12 @@ export function furnitureElevation(
       }
       return out;
     }
+    case 'books':
+      return booksElevation(w, h);
+    case 'plant':
+      return plantElevation(spec.plant ?? 'monstera', w, h);
+    case 'builtin':
+      return builtinElevation(w, h, layoutOf(spec, w, h));
   }
 }
 
@@ -382,6 +461,10 @@ export interface FurnitureSolid {
   h: number;
   /** Drawn as a cylinder (an oval one when w ≠ d) filling the block: a round top, a post, a foot. */
   round?: boolean;
+  /** Drawn as a sphere (an ellipsoid when the sides differ) filling the block: a plant's leaves. */
+  sphere?: boolean;
+  /** Its own colour, over the object's (a book's cover, a leaf, a pot). */
+  color?: `#${string}`;
 }
 
 /**
@@ -425,10 +508,22 @@ function chairParts(spec: { seatMM?: number; back?: boolean }, w: number, h: num
   return { seatTop, seat, leg, foot };
 }
 
-/** Chairs without a back (`metadata.chairBack` 'none', through the grammar context): the spec says so to every view. */
-export function withChairBack<S extends GrammarSpec>(spec: S, ctx: { noBack?: boolean }): S {
-  return spec.kind === 'chair' && ctx.noBack ? { ...spec, back: false } : spec;
+/**
+ * The thing's own choices into its spec, so every view draws the same: a chair without a back (`metadata.chairBack`), a
+ * plant's species (`metadata.plant`), a built-in bookcase's boxes and base (`metadata.builtin`).
+ */
+export function furnitureSpecWith<S extends GrammarSpec>(
+  spec: S,
+  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice },
+): S {
+  if (spec.kind === 'chair' && ctx.noBack) return { ...spec, back: false };
+  if (spec.kind === 'plant' && ctx.plant) return { ...spec, plant: ctx.plant };
+  if (spec.kind === 'builtin' && ctx.builtin) return { ...spec, ...ctx.builtin };
+  return spec;
 }
+
+const layoutOf = (spec: BuiltinChoice, w: number, h: number) =>
+  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true);
 
 /** Four legs under a round top, on its diagonals inside the rim, up to `top`: front left, front right, back left, back right. */
 const diagonalLegs = (w: number, d: number, leg: number, top: number): FurnitureSolid[] => {
@@ -594,6 +689,19 @@ export function furnitureSolids(
         ...fourLegs(w, d, Math.min(60, w * 0.05), Math.min(40, w * 0.03), leg),
       ];
     }
+    case 'shelf': {
+      // Open boards, the shelves at the wall view's heights (shelfLevels), so books stand in it.
+      const side = Math.min(20, w * 0.04);
+      const out: FurnitureSolid[] = [block(0, 0, 0, side, d, h), block(w - side, 0, 0, side, d, h), block(side, 0, h - side, w - 2 * side, d, side), block(side, 0, 0, w - 2 * side, d, side), block(side, 0, side, w - 2 * side, 8, h - 2 * side)];
+      for (const z of shelfLevels(w, h, spec.shelves)) out.push(block(side, 0, z - side / 2, w - 2 * side, d, side / 2 + 2));
+      return out;
+    }
+    case 'books':
+      return booksSolids(w, d, h);
+    case 'plant':
+      return plantSolids(spec.plant ?? 'monstera', w, d, h);
+    case 'builtin':
+      return builtinSolids(w, d, h, layoutOf(spec, w, h));
     default:
       return null;
   }

@@ -92,7 +92,7 @@ export type GrammarSpec =
   | { kind: 'table' }
   /**
    * A chair: `seatMM` the seat's height when not the usual (a bar stool 750); `back: false` a stool without a back
-   * (`metadata.chairBack` 'none', read through `withChairBack`).
+   * (`metadata.chairBack` 'none', read through `furnitureSpecWith`).
    */
   | { kind: 'chair'; seatMM?: number; back?: boolean }
   /** A rug on the floor: a hairline with an inner border, under everything else that stands in the room. */
@@ -107,6 +107,15 @@ export type GrammarSpec =
   | { kind: 'tv' }
   /** A painting on the wall, its motif set on the thing. */
   | { kind: 'artwork' }
+  /** A row of books standing on a shelf (Carl 16 dec): covers in a few muted colours, as many as fill the width. */
+  | { kind: 'books' }
+  /** A plant in its pot (Carl 16 dec): the species is on the thing (`metadata.plant`, Modell). */
+  | { kind: 'plant'; plant?: PlantKind }
+  /**
+   * A built-in bookcase against the wall (Platsbyggd bokhylla, Carl 16 dec): open boxes in a grid over an optional row
+   * of cupboards. Box size and the base are on the thing (`metadata.builtin`), the count follows the size.
+   */
+  | ({ kind: 'builtin' } & BuiltinChoice)
   /** Full-height doors, one code. `doors` omitted = one per ≤ 600 mm. */
   | { kind: 'wardrobe'; doors?: number }
   /** Open shelving. `shelves` omitted = one per ~380 mm of height. */
@@ -216,8 +225,20 @@ export type LineWeight = 'outline' | 'hair' | 'hidden' | 'swing';
 export type Fill = 'tone' | 'paper' | 'cut' | `#${string}`;
 
 /** A painting's motif (Tavla): set on the thing (`metadata.motif`), not a card of its own. */
-export type ArtMotif = 'abstract' | 'lines' | 'landscape';
-export const ART_MOTIFS: ArtMotif[] = ['abstract', 'lines', 'landscape'];
+export type ArtMotif = 'abstract' | 'lines' | 'landscape' | 'arches' | 'portrait' | 'botanical' | 'lineFace' | 'mountainBw';
+/** Abstrakt, Linjer, Bågar; Profil, Natur, Landskap; and two in black and white (Carl 16 dec: "kanske svartvitt"). */
+export const ART_MOTIFS: ArtMotif[] = ['abstract', 'lines', 'arches', 'portrait', 'botanical', 'landscape', 'lineFace', 'mountainBw'];
+
+/** A built-in bookcase's choices: the box it aims at (mm), the cupboards' height under it (0 = none), doors on them. */
+export interface BuiltinChoice {
+  box?: { w: number; h: number };
+  baseMM?: number;
+  baseDoors?: boolean;
+}
+
+/** The plants homes have most (Carl 16 dec: "dom vanligast återkommande ... gröna växter"): species, never a brand. */
+export type PlantKind = 'monstera' | 'ficus' | 'snake' | 'palm' | 'zz' | 'olive';
+export const PLANT_KINDS: PlantKind[] = ['monstera', 'ficus', 'snake', 'palm', 'zz', 'olive'];
 
 /** How a door is opened. Drawn only in the wall view — never in plan. */
 export type HandleStyle = 'bar' | 'knob' | 'none';

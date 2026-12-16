@@ -12,14 +12,14 @@ import { bathElevation, bathOverheadPlan, bathPlan, isBathSpec } from './bathRul
 import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
 import { buildingElevation, buildingPlan, isBuildingSpec, withShapeForm } from './buildingRules';
 import { isStairSpec, stairElevation, stairPlan } from './stairRules';
-import { furnitureElevation, furniturePlan, withChairBack, type TableBase } from './furnitureRules';
+import { furnitureElevation, furniturePlan, furnitureSpecWith, type TableBase } from './furnitureRules';
 import { coldElevation, hingeIsChoice, isColdSpec, microwaveElevation, swingPrims, DEFAULT_HINGE, FULL_HEIGHT_FROM } from './applianceRules';
 import { lightElevation, lightPlan } from './lightRules';
 import { hoodStripPrims, platePrims, stoveElevation, stovePlan, HOOD_STRIP_MM } from './cookingRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, Prim, SofaShape } from './types';
+import type { ArtMotif, BoxMaterial, BuiltinChoice, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, PlantKind, Prim, SofaShape } from './types';
 import { macroRows, presetRows, resolveRows, type FrontSort } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -75,6 +75,10 @@ export interface GrammarContext {
   round?: boolean;
   /** A chair or bar stool without a back (`metadata.chairBack` 'none'). */
   noBack?: boolean;
+  /** A plant's species (`metadata.plant`). */
+  plant?: PlantKind;
+  /** A built-in bookcase's box size and base (`metadata.builtin`). */
+  builtin?: BuiltinChoice;
   /** A table's Ben (`metadata.tableBase`): Fyra ben when unset, Två pelare or En pelare. */
   tableBase?: TableBase;
   /** A sofa's ends (`metadata.sofa`), over the card's own. */
@@ -225,7 +229,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
       if (isBuildingSpec(spec)) return buildingPlan(withShapeForm(spec, ctx), { w, d }, ctx.hearth, ctx.wallBehindMM);
       if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
-      return furniturePlan(withChairBack(spec, ctx), { w, d }, ctx.round, ctx.sofa);
+      return furniturePlan(furnitureSpecWith(spec, ctx), { w, d }, ctx.round, ctx.sofa);
   }
 }
 
@@ -561,6 +565,6 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       if (isBuildingSpec(spec)) return buildingElevation(withShapeForm(spec, ctx), { w, d: h }, ctx.hearth, ctx.fireplace);
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
-      return furnitureElevation(withChairBack(spec, ctx), { w, d: h }, ctx.handle, ctx.round, ctx.motif, ctx.topCabinetMM, ctx.sofa, ctx.tableBase);
+      return furnitureElevation(furnitureSpecWith(spec, ctx), { w, d: h }, ctx.handle, ctx.round, ctx.motif, ctx.topCabinetMM, ctx.sofa, ctx.tableBase);
   }
 }

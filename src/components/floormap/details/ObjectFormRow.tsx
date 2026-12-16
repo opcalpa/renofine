@@ -9,6 +9,7 @@ import { getObjectDef, objectDimensionsMM, objectHeightMM } from '../editor/obje
 import { objectSizeUpdates, roundFormUpdates } from '../editor/objects/objectSize';
 import { useFloorMapStore } from '../store';
 import { Choice, Row } from './panelParts';
+import { ObjectTiles } from './ObjectTiles';
 import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, SOFA_ENDS, type ArtMotif, type LampShade, type PillarForm, type SofaEnd, type SofaShape } from '../objectLibrary/grammar/types';
 import { SOFA_ARMS, armsOf, flippedEnds, isEndedSofa, sofaEndsOf, sofaEndsUpdates, withArms, withEnd, type SofaArms } from '../editor/objects/sofaEnds';
 import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
@@ -127,23 +128,37 @@ function RodFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape;
   );
 }
 
-/** "Motiv" for a painting (Carl 30 nov): abstract, lines or a landscape, set on the thing like Form. */
+/**
+ * "Motiv" for a painting (Carl 30 nov, more 16 dec: "profil porträtt, lite natur och olika varianter av abstrakt konst,
+ * kanske svartvitt"): the common kinds of art as pictures, set on the thing like Form.
+ */
+export const MOTIF_LABELS: Record<ArtMotif, string> = {
+  abstract: 'Abstrakt',
+  lines: 'Linjer',
+  arches: 'Bågar',
+  portrait: 'Profil',
+  botanical: 'Natur',
+  landscape: 'Landskap',
+  lineFace: 'Ansikte, svartvit',
+  mountainBw: 'Berg, svartvit',
+};
+
 export function ObjectMotifRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
-  if (getObjectDef(shape)?.grammar?.kind !== 'artwork') return null;
-  const motif: ArtMotif = shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : 'abstract';
-  const label = (m: ArtMotif) =>
-    m === 'lines' ? t('objectDetails.motifLines', 'Linjer') : m === 'landscape' ? t('objectDetails.motifLandscape', 'Landskap') : t('objectDetails.motifAbstract', 'Abstrakt');
+  const def = getObjectDef(shape);
+  if (!def || def.grammar?.kind !== 'artwork') return null;
+  const motif: ArtMotif = (ART_MOTIFS as string[]).includes(shape.metadata?.motif as string) ? (shape.metadata!.motif as ArtMotif) : 'abstract';
+  const label = (m: ArtMotif) => t(`objectDetails.motifs.${m}`, MOTIF_LABELS[m]);
   return (
     <Row id="object-motif" label={t('objectDetails.motif', 'Motiv')} value={label(motif)} open={open} onToggle={onToggle}>
-      <Choice
-        label={t('objectDetails.motif', 'Motiv')}
-        options={ART_MOTIFS.map((m) => ({ value: m, label: label(m) }))}
+      <ObjectTiles
+        tiles={ART_MOTIFS.map((m) => ({ id: m, def, label: label(m), ctx: { motif: m } }))}
         value={motif}
-        hint={t('objectDetails.motifHint', 'Syns på väggen och i 3D. Storleken ändrar du med handtagen.')}
+        view="elevation"
         onPick={(m) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, motif: m === 'abstract' ? undefined : m } } })}
         disabled={disabled}
         testPrefix="object-motif"
+        label={t('objectDetails.motif', 'Motiv')}
       />
     </Row>
   );

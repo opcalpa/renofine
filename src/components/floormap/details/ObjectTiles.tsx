@@ -18,6 +18,8 @@ export interface ObjectTile {
   ctx?: Partial<GrammarContext>;
   /** Its plan size when not the card's own, mm. */
   sizeMM?: { width: number; depth: number };
+  /** Its height when not the card's own, mm. */
+  heightMM?: number;
 }
 
 interface Props {
@@ -52,7 +54,7 @@ const groundOf = (def: UnifiedObjectDefinition, view: 'floorplan' | 'elevation')
 function sizeOf(tile: ObjectTile, view: 'floorplan' | 'elevation') {
   const width = tile.sizeMM?.width ?? tile.def.dimensions.width;
   const depth = tile.sizeMM?.depth ?? tile.def.dimensions.depth;
-  return { w: width, h: view === 'elevation' ? tile.def.dimensions.height : depth };
+  return { w: width, h: view === 'elevation' ? tile.heightMM ?? tile.def.dimensions.height : depth };
 }
 
 /** The ceiling or floor as a line across the card with a short hatch on the far side, as a section draws it. */
