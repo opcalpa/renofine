@@ -4272,6 +4272,20 @@
       "drawing": "Share the drawing",
       "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
     },
+    "original": {
+      "label": "In the original {{measure}}",
+      "openingMeasure": "{{width}} × {{height}} mm",
+      "wallMeasure": "{{length}} mm",
+      "rowOne": "As in the original ({{label}})",
+      "rowWall": "The wall as in the original, with doors and windows",
+      "rowMany": "As in the original ({{count}} parts)",
+      "hint": "The measures from the drawing you copied. Nothing else on the drawing changes.",
+      "undo": "As in the original",
+      "doneOne": "As in the original: {{label}}",
+      "doneWall": "The wall is as in the original",
+      "doneMany": "{{count}} parts as in the original",
+      "doneOpenings": "Openings back: {{added}}, removed: {{removed}}"
+    },
     "sketchCopy": {
       "make": "Make the copy a room of its own in the project",
       "hint": "The copy does not count in the project: no work, purchases or quantities are taken from it.",

@@ -3611,6 +3611,20 @@
       "drawing": "Dela ritning",
       "drawingHint": "En länk som visar ritningen, utan konto. Din ritning ändras bara om du säger ja."
     },
+    "original": {
+      "label": "I originalet {{measure}}",
+      "openingMeasure": "{{width}} × {{height}} mm",
+      "wallMeasure": "{{length}} mm",
+      "rowOne": "Som i originalet ({{label}})",
+      "rowWall": "Väggen som i originalet, med dörrar och fönster",
+      "rowMany": "Som i originalet ({{count}} delar)",
+      "hint": "Måtten från ritningen du kopierade. Inget annat på ritningen ändras.",
+      "undo": "Som i originalet",
+      "doneOne": "Som i originalet: {{label}}",
+      "doneWall": "Väggen är som i originalet",
+      "doneMany": "{{count}} delar som i originalet",
+      "doneOpenings": "Öppningar tillbaka: {{added}}, borttagna: {{removed}}"
+    },
     "sketchCopy": {
       "make": "Gör kopian till ett eget rum i projektet",
       "hint": "Kopian räknas inte i projektet: inga arbeten, inköp eller mängder hämtas härifrån.",

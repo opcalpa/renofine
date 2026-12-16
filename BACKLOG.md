@@ -239,6 +239,43 @@ ritat på den första. **Measure:** e2e: kopia av Plan 1 på en ny plan, Köket 
 **Plan B:** namnmatchningen stängs av på alla planer utom den första. Steg 0 i `docs/beslut-fable-2026-12-16-alternativ.md`.
 
 ---
+id: copy-shows-its-original-2026-12-16
+status: doing
+priority: P1
+tags: [planerare, pelare-visuell, alternativ]
+created: 2026-12-16
+---
+## En kopia visar sitt original: spöket och "Som i originalet"
+Rör: editor/originals/*, editor/core/sketchCopy.ts, clipboard.ts, selectionOps.ts, menu/menuSpec.ts, MenuRows.tsx, EditorCanvas.tsx, 3d/SceneContent.tsx
+
+Carl 16 dec: "hur kan jag från planritningen (och i 3d läge) återse vad originalmåtten var på ex. en väggöppning? utan att köra
+Ångra i massa steg där jag också gjort annat jag vill ha kvar". Beslut i samtalet: originalet är ritningen man kopierade (mastern),
+inte ett ögonblick appen gissar; i en ritning som inte är en kopia finns inget spöke, bara Ångra och versioner.
+**Byggt:** varje kopierad vägg och öppning minns sin del i originalet (`copiedFrom`, förut bara rum; en ensam dörr kopierad bredvid
+sig själv är en ny dörr). En markerad vägg eller öppning som skiljer sig visar originalet streckat med måttet ("I originalet
+900 × 2 100 mm") i plan och 3D. "Som i originalet" i menyn lägger tillbaka bara det markerade, ett Ångra-steg; för en vägg även
+dess dörrar och fönster (en borttagen kommer tillbaka, en ny tas bort). Kopian på en egen plan hämtar originalet från de andra planerna.
+**Goal:** Carl provar en bredare öppning i en kopia och går tillbaka utan att tappa möbleringen. **Measure:** unit
+`originalParts.test.ts` 6/6; e2e `planner-copy-original` 1/1 (en körning, ligger i testkön).
+**Kvar:** en vägg som raderats i kopian syns inte (inget att markera); möbler som står där väggen kommer tillbaka flyttas inte
+(placeringsregeln); "Som i originalet" på hela planen med filter för bara stommen.
+**Plan B:** ett reglage "Visa originalet" som lägger hela originalet streckat över kopian.
+
+---
+id: as-imported-version-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, import, versioner]
+created: 2026-12-16
+---
+## "Som importerad": importen sparar en version av sig själv
+Carl 16 dec frågade vilket mått som är originalet i en ritning som inte är en kopia. Importen är det enda tillfället då en yttre
+källa säger "så här ser det ut i dag", men delarna bär bara `importId`, inte det lästa. **Action:** en importerad ritning sparas
+automatiskt som version "Som importerad" (versionerna finns, `editor/versions/`), så molnen och en senare jämförelse har ett facit
+utan att någon kom ihåg att spara. **Goal:** efter en import finns alltid en väg tillbaka till det lästa. **Measure:** e2e: import,
+ändra en öppning, Versioner visar "Som importerad" och molnet runt öppningen. **Plan B:** spara det lästa på delen (`metadata.asRead`).
+
+---
 id: drawing-alternatives-2026-12-16
 status: todo
 priority: P1

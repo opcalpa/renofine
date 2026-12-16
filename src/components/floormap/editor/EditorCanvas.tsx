@@ -89,6 +89,7 @@ import { findNearestWall } from './geometry/openingGeometry';
 import { homeEvent } from './sync/plannerHomeEvents';
 import { useViewerGestures } from './viewerGestures';
 import { RevisionCloudsLayer } from './render/RevisionCloudsLayer';
+import { OriginalGhostLayer } from './originals/OriginalGhostLayer';
 import { VersionsPanel } from './versions/VersionsPanel';
 import { ChangesBanner } from './versions/ChangesBanner';
 import { useVersionsLoader } from './versions/useVersionsLoader';
@@ -906,6 +907,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
             dimensionReference={projectSettings.dimensionReference}
           />}
           <RevisionCloudsLayer zoom={viewState.zoom} />
+          <OriginalGhostLayer zoom={viewState.zoom} />
           <PhotoLookLayer shapes={shapes} zoom={viewState.zoom} />
           <OverlayLayer zoom={viewState.zoom} />
         </Layer>

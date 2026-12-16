@@ -36,6 +36,7 @@ export type MenuRowId =
   | 'splitWall'
   | 'splitObject'
   | 'roundCorner'
+  | 'asOriginal'
   | 'select'
   | 'wallView'
   | 'lookCloser'
@@ -83,6 +84,8 @@ const HIDE_PLAN = 'hides the thing on the sheet; the wall view and 3D show the r
 const mirror: MenuRowSpec = { id: 'mirror', group: 'change' };
 const hide: MenuRowSpec = { id: 'hide', group: 'copy', notIn: { elevation: HIDE_PLAN, '3d': HIDE_PLAN } };
 const arrange: MenuRowSpec = { id: 'arrange', group: 'change' };
+/** A wall or an opening in a copy, back to its original's measures (Carl 16 dec). Shown only when it differs. */
+const asOriginal: MenuRowSpec = { id: 'asOriginal', group: 'change' };
 
 const MENU: Record<MenuKind, MenuRowSpec[]> = {
   object: [
@@ -114,13 +117,14 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     order,
     remove,
   ],
-  opening: [details, { id: 'flip', group: 'change' }, { id: 'swap', group: 'change' }, select, phase, duplicate, copy, hide, remove],
+  opening: [details, asOriginal, { id: 'flip', group: 'change' }, { id: 'swap', group: 'change' }, select, phase, duplicate, copy, hide, remove],
   wall: [
     appearance,
     { id: 'insertDoor', group: 'place' },
     { id: 'insertWindow', group: 'place' },
     { id: 'mergeWalls', group: 'change' },
     details,
+    asOriginal,
     // What belongs to the room but shows on the wall (dom 9 dec D9): the room's own row, reached from the wall.
     { id: 'roomSkirting', group: 'change' },
     rotate,
@@ -169,7 +173,7 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     order,
     remove,
   ],
-  mixed: [arrange, rotate, select, phase, duplicate, copy, saveTemplate, order, remove],
+  mixed: [asOriginal, arrange, rotate, select, phase, duplicate, copy, saveTemplate, order, remove],
 };
 
 /**
@@ -223,6 +227,7 @@ const FOLD_BY_KIND: Partial<Record<MenuKind, Partial<Record<MenuRowId, MenuFold 
     lookCloser: 'more',
     phase: 'more',
     duplicate: 'more',
+    asOriginal: 'more',
   },
   opening: { duplicate: 'more' },
   // Rotera stands in the object's row; Rivs or Nytt on a thing is now and then (at most eight rows, dom 10 dec).

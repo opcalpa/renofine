@@ -307,6 +307,8 @@ export const selectionOps = {
             id: idMap.get(original.id)!,
             parentWallId: wallComes ? idMap.get(original.parentWallId!)! : original.parentWallId,
             ...(slot !== null ? { positionOnWall: slot } : {}),
+            // A door copied with its wall is the copy's door and remembers its original; a lone one beside itself is a new door.
+            ...(wallComes ? { metadata: { ...original.metadata, copiedFrom: original.metadata?.copiedFrom ?? original.id } } : {}),
           },
         });
         continue;

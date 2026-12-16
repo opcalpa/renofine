@@ -47,6 +47,7 @@ import { getWallGeometry } from './utils/geometryBuilder';
 import { faceRoomAt } from './wallFace';
 import { WallShift3D } from './scene/WallShift3D';
 import { WallFootLine } from './scene/WallFootLine';
+import { OriginalGhost3D } from '../editor/originals/OriginalGhost3D';
 import { fadedFloor, look3d } from './utils/phase3d';
 import { InstructionProjector, type Anchor3d } from '../editor/instructions/Instructions3D';
 import { instructionLabel, useInstructionsShown } from '../editor/instructions/InstructionCallouts';
@@ -349,6 +350,9 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
           onContextMenu={readOnly ? undefined : (x, y) => menuOnObject(obj.id, x, y)}
         />
       ))}
+
+      {/* A wall or opening in a copy that differs from its original: the original, dashed (Carl 16 dec). */}
+      {!isolated && <OriginalGhost3D />}
 
       <ObjectSelection3D objects={objects} bounds={bounds} overlay={overlay} readOnly={readOnly} placingId={placingId} mode={mode} onMenu={onMenu} />
 
