@@ -19,11 +19,11 @@ export function isEndedSofa(shape: FloorMapShape): boolean {
   return g?.kind === 'sofa' && g.seats !== 1;
 }
 
-/** The ends it has: its own, else the card's, else an arm at each end. */
+/** The ends it has: its own, else the card's, else straight with an armrest at each end. */
 export function sofaEndsOf(shape: FloorMapShape): SofaShape {
   const g = getObjectDef(shape)?.grammar;
   const card = g?.kind === 'sofa' ? g.ends : undefined;
-  return sofaFromMeta(shape.metadata?.sofa) ?? card ?? { left: 'arm', right: 'arm' };
+  return sofaFromMeta(shape.metadata?.sofa) ?? card ?? { left: 'straight', right: 'straight' };
 }
 
 /** The updates that give the sofa `next` ends, its back where it stands; null when nothing changes. */
@@ -51,12 +51,25 @@ export function withEnd(ends: SofaShape, side: 'left' | 'right', end: SofaEnd): 
   return { ...ends, [side]: end };
 }
 
-/** Vänd (F): the two ends change sides, each with its width. Null when they are the same. */
+/** Which ends have an armrest (Carl 16 dec: "bara hörn med ryggstöd"): both, one of them, or none. */
+export type SofaArms = 'both' | 'left' | 'right' | 'none';
+export const SOFA_ARMS: SofaArms[] = ['both', 'left', 'right', 'none'];
+export function armsOf(e: SofaShape): SofaArms {
+  const l = e.leftArm ?? true;
+  const r = e.rightArm ?? true;
+  return l && r ? 'both' : l ? 'left' : r ? 'right' : 'none';
+}
+export function withArms(e: SofaShape, arms: SofaArms): SofaShape {
+  return { ...e, leftArm: arms === 'both' || arms === 'left', rightArm: arms === 'both' || arms === 'right' };
+}
+
+/** Vänd (F): the two ends change sides, each with its width and armrest. Null when they are the same. */
 export function flippedEnds(shape: FloorMapShape): SofaShape | null {
   if (!isEndedSofa(shape)) return null;
   const e = sofaEndsOf(shape);
-  if (e.left === e.right && e.leftMM === e.rightMM) return null;
-  return { ...e, left: e.right, right: e.left, leftMM: e.rightMM, rightMM: e.leftMM };
+  const flipped = { ...e, left: e.right, right: e.left, leftMM: e.rightMM, rightMM: e.leftMM, leftArm: e.rightArm, rightArm: e.leftArm };
+  const same = e.left === e.right && e.leftMM === e.rightMM && (e.leftArm ?? true) === (e.rightArm ?? true);
+  return same ? null : flipped;
 }
 
 /** Vänd (F) as updates, for the plan's and 3D's key alike; null when there is nothing to turn. */

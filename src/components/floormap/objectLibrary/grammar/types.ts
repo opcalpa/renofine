@@ -257,14 +257,18 @@ export type PillarForm = (typeof PILLAR_FORMS)[number];
 
 /**
  * A sofa's two ends, chosen each for itself (sofa-ends-and-corner, Carl 16 dec: "göra ändar till schäslonger ... byta
- * vilken sida"): Armstöd, Schäslong (a long seat forward, its arm on the outside), Hörn (the back turns the corner and
- * goes on forward, an arm at its front) or Utan. Two ends forward make a U. Left and right as seen from the front.
+ * vilken sida"): Rak, Schäslong (a long seat forward) or Hörn (the back turns the corner and goes on forward), and on
+ * each end an armrest or none (Carl 16 dec: "bara hörn med ryggstöd"). Two ends forward make a U. Left and right as seen
+ * from the front. Older values: 'arm' = Rak with its armrest, 'none' = Rak without.
  */
-export const SOFA_ENDS = ['arm', 'chaise', 'corner', 'none'] as const;
+export const SOFA_ENDS = ['straight', 'chaise', 'corner'] as const;
 export type SofaEnd = (typeof SOFA_ENDS)[number];
 export interface SofaShape {
   left: SofaEnd;
   right: SofaEnd;
+  /** An armrest at that end: on the outside of a straight end or a chaise, across the front of a corner. Default: yes. */
+  leftArm?: boolean;
+  rightArm?: boolean;
   /** How wide a forward end is along the sofa, mm. Default: the body's depth for a corner, 900 for a chaise. */
   leftMM?: number;
   rightMM?: number;

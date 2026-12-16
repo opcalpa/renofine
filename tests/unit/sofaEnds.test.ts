@@ -17,20 +17,20 @@ const sofa = (def: string, meta: Record<string, unknown> = {}, rotation = 0) =>
 const outlineOf = (prims: ReturnType<typeof sofaPlan>) => (prims[0] as { pts: number[] }).pts;
 
 test('a corner on the right: the outline is an L, open in front of the straight part', () => {
-  const pts = outlineOf(sofaPlan(2700, 2300, { left: 'arm', right: 'corner' }));
+  const pts = outlineOf(sofaPlan(2700, 2300, { left: 'straight', right: 'corner' }));
   assert.deepEqual(pts, [0, 0, 2700, 0, 2700, 2300, 1800, 2300, 1800, 900, 0, 900]);
 });
 
 test('Vänd mirrors the form: the corner on the left is the right one turned over', () => {
-  const right = sofaSolids(2700, 2300, 850, { left: 'arm', right: 'corner' });
-  const left = sofaSolids(2700, 2300, 850, { left: 'corner', right: 'arm' });
+  const right = sofaSolids(2700, 2300, 850, { left: 'straight', right: 'corner' });
+  const left = sofaSolids(2700, 2300, 850, { left: 'corner', right: 'straight' });
   const key = (b: { x: number; y: number; z: number; w: number; d: number; h: number }) => [b.x, b.y, b.z, b.w, b.d, b.h].map((v) => Math.round(v)).join(',');
   const mirrored = right.map((b) => key({ ...b, x: 2700 - b.x - b.w })).sort();
   assert.deepEqual(left.map(key).sort(), mirrored);
 });
 
 test('every block stays inside the sofa box', () => {
-  for (const ends of [{ left: 'chaise', right: 'arm' }, { left: 'corner', right: 'corner' }, { left: 'none', right: 'chaise' }] as const) {
+  for (const ends of [{ left: 'chaise', right: 'straight' }, { left: 'corner', right: 'corner', leftArm: false, rightArm: false }, { left: 'straight', right: 'chaise', leftArm: false }] as const) {
     for (const b of sofaSolids(2700, 2300, 850, ends)) {
       assert.ok(b.x >= -0.01 && b.y >= -0.01 && b.x + b.w <= 2700.01 && b.y + b.d <= 2300.01 && b.w > 0 && b.d > 0, JSON.stringify({ ends, b }));
     }
@@ -38,14 +38,14 @@ test('every block stays inside the sofa box', () => {
 });
 
 test('a plain sofa draws as before: arms at both ends are no ends of their own', () => {
-  assert.deepEqual(furniturePlan({ kind: 'sofa' }, { w: 2100, d: 900 }, false, { left: 'arm', right: 'arm' }), furniturePlan({ kind: 'sofa' }, { w: 2100, d: 900 }));
+  assert.deepEqual(furniturePlan({ kind: 'sofa' }, { w: 2100, d: 900 }, false, { left: 'straight', right: 'straight' }), furniturePlan({ kind: 'sofa' }, { w: 2100, d: 900 }));
 });
 
 test('a three-seater with a Schäslong becomes a divansoffa, deeper toward the room with its back where it stood', () => {
   for (const rot of [0, 90]) {
     const s = sofa('furniture_sofa_3', {}, rot);
     const backBefore = objectPlacement(s).center;
-    const u = sofaEndsUpdates(s, { left: 'chaise', right: 'arm' }, [s])!;
+    const u = sofaEndsUpdates(s, { left: 'chaise', right: 'straight' }, [s])!;
     const next = { ...s, ...u, metadata: { ...s.metadata, ...u.metadata } } as FloorMapShape;
     assert.equal(objectSize(next)!.depth, 1600);
     const c = objectPlacement(next).center;
@@ -63,7 +63,23 @@ test('Vänd (F) puts the corner on the other end; a plain sofa has nothing to tu
   const s = sofa('furniture_sofa_corner');
   const u = flipSofaUpdates(s, [s])!;
   const next = { ...s, ...u, metadata: { ...s.metadata, ...u.metadata } } as FloorMapShape;
-  assert.deepEqual([sofaEndsOf(next).left, sofaEndsOf(next).right], ['corner', 'arm']);
+  assert.deepEqual([sofaEndsOf(next).left, sofaEndsOf(next).right], ['corner', 'straight']);
   assert.equal(objectSize(next)!.depth, 2300);
   assert.equal(flipSofaUpdates(sofa('furniture_sofa_3'), []), null);
+});
+
+test('a corner without armrests (Carl 16 dec: "bara hörn med ryggstöd"): no armrest block, the back runs to the front edge', () => {
+  const with_ = sofaSolids(2700, 2300, 850, { left: 'straight', right: 'corner' });
+  const without = sofaSolids(2700, 2300, 850, { left: 'straight', right: 'corner', leftArm: false, rightArm: false });
+  const armTop = Math.round(850 * 0.72);
+  const arms = (bs: typeof with_) => bs.filter((b) => Math.round(b.z + b.h) === armTop).length;
+  assert.equal(arms(with_), 2);
+  assert.equal(arms(without), 0);
+  const cornerBack = without.find((b) => Math.round(b.x + b.w) === 2700 && Math.round(b.z + b.h) === 850 && b.d > 1000)!;
+  assert.equal(Math.round(cornerBack.y + cornerBack.d), 2300);
+});
+
+test('an older stored end still reads: arm = straight with its armrest, none = straight without', async () => {
+  const { sofaFromMeta } = await import('@/components/floormap/objectLibrary/grammar/sofaRules');
+  assert.deepEqual(sofaFromMeta({ left: 'none', right: 'arm' }), { left: 'straight', right: 'straight', leftArm: false, rightArm: true, leftMM: undefined, rightMM: undefined, bodyMM: undefined });
 });
