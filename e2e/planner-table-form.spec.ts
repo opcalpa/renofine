@@ -149,6 +149,7 @@ test('Ben: ett runt soffbord har fyra ben tills man väljer En pelare, ett Ångr
   }).toPass({ timeout: 30000 });
   const table = await drop(page, 'furniture_coffee_table', 2500, 2000);
   await page.keyboard.press('Escape');
+  // The plan's debug handle: it is gone while 3D is shown, so the shape is read back in the plan.
   const base = () => page.evaluate((id) => (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: { tableBase?: string } }[]).find((s) => s.id === id)?.metadata?.tableBase ?? null, table);
   const at = await page.evaluate(({ wx, wy }) => {
     const v = window.__rfEditorDebug!.getView();
@@ -181,11 +182,14 @@ test('Ben: ett runt soffbord har fyra ben tills man väljer En pelare, ett Ångr
   }
   await open('table-base', 'table-base-pedestal');
   await page.getByTestId('table-base-pedestal').click();
-  await expect.poll(base).toBe('pedestal');
+  await expect(page.getByTestId('row-table-base-value')).toHaveText('En pelare');
   if (process.env.SHOTS) {
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${process.env.SHOTS}/ben-pelarfot.png` });
   }
+  await page.getByTestId('view-switch').click();
+  await page.getByTestId('view-plan').click();
+  await expect.poll(base).toBe('pedestal');
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(base).toBe(null);
   expect(errors).toEqual([]);
