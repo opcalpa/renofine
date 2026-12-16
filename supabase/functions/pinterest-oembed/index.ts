@@ -29,7 +29,8 @@ async function pinAddress(raw: string): Promise<string | null> {
   let url = raw;
   for (let hop = 0; hop < 4; hop++) {
     const u = new URL(url);
-    const id = u.pathname.match(/^\/pin\/([0-9A-Za-z_-]+)/)?.[1];
+    // The whole segment: a pin's slug can carry encoded letters (k%C3%B6k--123), and a part of it is another pin.
+    const id = u.pathname.match(/^\/pin\/([^/?#]+)/)?.[1];
     if (id && /(^|\.)pinterest\./i.test(u.hostname)) return `https://www.pinterest.com/pin/${id}/`;
     if (!/(^|\.)pin\.it$/i.test(u.hostname) && hop === 0) return null;
     const res = await fetch(url, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 (compatible; Renofine/1.0)" } });
