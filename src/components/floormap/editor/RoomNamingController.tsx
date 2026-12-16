@@ -114,7 +114,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       .getState()
       .shapes.filter((s) => s.type === 'room' && s.roomId)
       .map((s) => s.roomId!) as string[];
-    fetchUnplacedRooms(currentProjectId, placedRoomIds).then(setProjectRooms);
+    fetchUnplacedRooms(currentProjectId, placedRoomIds, useFloorMapStore.getState().currentPlanId).then(setProjectRooms);
   }, [namingShape?.id, currentProjectId]);
 
   // Debounced rooms-row sync for linked rooms after wall edits.
@@ -162,7 +162,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
         const now = useFloorMapStore.getState().shapes;
         const rooms = roomsWithoutRow(now, currentPlanId);
         const placed = now.filter((s) => s.type === 'room' && s.roomId).map((s) => s.roomId!);
-        const taken = matchRoomsByName(rooms, await fetchUnplacedRooms(currentProjectId, placed));
+        const taken = matchRoomsByName(rooms, await fetchUnplacedRooms(currentProjectId, placed, currentPlanId));
         const linked = new Map<string, string>();
         const made = new Set<string>();
         for (const room of rooms) {

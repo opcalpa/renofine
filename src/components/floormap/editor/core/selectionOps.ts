@@ -31,6 +31,7 @@ import { withRoomWalls } from '../geometry/roomWalls';
 import { asNew } from '../phase';
 import { settleTurn } from '../objects/settleMove';
 import { isPhasingOn } from '../phaseState';
+import { asSketchCopy } from './sketchCopy';
 
 /** Structural shapes are never folded into a free-form group. */
 const NON_GROUPABLE = new Set<FloorMapShape['type']>(['wall', 'room', 'opening', 'image']);
@@ -315,8 +316,8 @@ export const selectionOps = {
         id: idMap.get(original.id)!,
         ...mapShapePoints(original, (p) => ({ x: p.x + offset.x, y: p.y + offset.y })),
       };
-      // A copied room shape must not point at the original's rooms row.
-      delete copy.roomId;
+      // A copy draws, it never touches the project: no link to the original's rooms row, and none of its own yet.
+      asSketchCopy(copy, original);
       remapHost(copy, idMap);
       // One wall-hosted object, copied with Cmd+D or Duplicera: the copy is
       // the next unit in the row, edge to edge on the same wall.

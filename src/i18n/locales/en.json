@@ -3353,7 +3353,8 @@
       "imageOnTop": "Show on top of the plan",
       "imageOnTopHint": "Lay the picture over walls and rooms, half see-through, so you see whether your drawing matches. You edit the walls through it.",
       "imageUnder": "Put under the plan",
-      "imageUnderHint": "Put the picture under the plan again"
+      "imageUnderHint": "Put the picture under the plan again",
+      "landedClear": "Placed beside the other rooms, so no room lies on top of another."
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -4270,6 +4271,19 @@
       "task": "Share a task",
       "drawing": "Share the drawing",
       "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
+    },
+    "sketchCopy": {
+      "make": "Make the copy a room of its own in the project",
+      "hint": "The copy does not count in the project: no work, purchases or quantities are taken from it.",
+      "made": "{{name}} is now a room of its own in the project",
+      "theRoom": "The room"
+    },
+    "planCopy": {
+      "button": "Make a copy of the drawing (does not count in the project)",
+      "name": "{{name}} – copy",
+      "done": "\"{{name}}\" is made and open",
+      "doneHint": "The copy does not count in the project: rooms, work, purchases and budget are untouched. A room in the copy becomes a room of its own when you choose it in the room's menu.",
+      "failed": "The copy was made but the drawing could not be saved in it"
     }
   },
   "canvas": {

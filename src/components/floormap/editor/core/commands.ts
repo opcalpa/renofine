@@ -80,6 +80,8 @@ export interface ShapeMoveParams {
   ids: string[];
   dx: number;
   dy: number;
+  /** Walls outside `ids` joined when the drag began; only these stretch. Empty: the selection moves alone. */
+  joined?: string[];
 }
 
 export interface JunctionMoveParams {
@@ -353,7 +355,7 @@ export const commands = {
     params = { ...params, dx, dy };
     const patches: Patch[] = [];
     // Moved walls drag the ends of the walls they meet, so corners stay shut.
-    const walls = stretchMove(shapes, wallsDragged(shapes, params.ids), dx, dy);
+    const walls = stretchMove(shapes, wallsDragged(shapes, params.ids), dx, dy, params.joined ? new Set(params.joined) : undefined);
     for (const shape of shapes) {
       const stretched = walls.get(shape.id);
       if (stretched) {

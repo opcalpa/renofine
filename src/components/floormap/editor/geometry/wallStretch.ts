@@ -108,13 +108,16 @@ export function stretchMove(
   shapes: FloorMapShape[],
   ids: Set<string>,
   dx: number,
-  dy: number
+  dy: number,
+  /** Walls outside `ids` that may stretch: those joined when the drag began. A wall met on the way is never taken along. */
+  joined?: ReadonlySet<string>
 ): Map<string, LineCoordinates> {
   const out = new Map<string, LineCoordinates>();
   const moved = new Set<string>();
   const shift = (id: string, c: LineCoordinates, end: End) => {
     const key = `${id}:${end}`;
     if (moved.has(key)) return;
+    if (joined && !ids.has(id) && !joined.has(id)) return;
     moved.add(key);
     const cur = out.get(id) ?? { ...c };
     if (end === 'start') out.set(id, { ...cur, x1: cur.x1 + dx, y1: cur.y1 + dy });
@@ -146,6 +149,7 @@ export function stretchMove(
     for (const stem of teeStemsOn(shapes, endPoint(c, 'start'), endPoint(c, 'end'), ids)) {
       const key = `${stem.id}:${stem.end}`;
       if (moved.has(key)) continue;
+      if (joined && !joined.has(stem.id)) continue;
       moved.add(key);
       const cur = out.get(stem.id) ?? { ...lineOf(byId.get(stem.id)!)! };
       if (stem.end === 'start') out.set(stem.id, { ...cur, x1: cur.x1 + nx * across, y1: cur.y1 + ny * across });
@@ -254,6 +258,23 @@ export function straightContinuations(shapes: FloorMapShape[], wallId: string): 
  * The walls a drag moves: a single wall joined to others slides across itself with its straight
  * continuations, so every room along that line stays square; anything else moves as selected.
  */
+/**
+ * The walls outside a selection that are joined to it now: an end on one of its ends, or a T on one of its walls.
+ * Read when a drag begins, so the drag takes along what was joined and nothing it passes over on the way (Carl
+ * 16 dec: a copy dragged across the plan took the original's walls with it).
+ */
+export function joinedWalls(shapes: FloorMapShape[], ids: Set<string>): Set<string> {
+  const out = new Set<string>();
+  for (const s of shapes) {
+    if (!ids.has(s.id)) continue;
+    const c = lineOf(s);
+    if (!c) continue;
+    for (const end of ['start', 'end'] as const) for (const o of wallEndsAt(shapes, endPoint(c, end), ids)) out.add(o.id);
+    for (const stem of teeStemsOn(shapes, endPoint(c, 'start'), endPoint(c, 'end'), ids)) out.add(stem.id);
+  }
+  return out;
+}
+
 export function wallsDragged(shapes: FloorMapShape[], ids: string[]): Set<string> {
   const wall = normalLockedWall(shapes, ids);
   return wall ? new Set([...ids, ...straightContinuations(shapes, wall.id)]) : new Set(ids);

@@ -27,6 +27,7 @@ import { withRoomWalls } from '../geometry/roomWalls';
 import { asNew } from '../phase';
 import { pasteSpot } from '../objects/pasteSpot';
 import { isPhasingOn } from '../phaseState';
+import { asSketchCopy } from './sketchCopy';
 
 let clipboard: FloorMapShape[] = [];
 /** The clipboard came from Klipp ut: a paste is the move's second half, and goes where the pointer is (dom 11 dec). */
@@ -130,7 +131,7 @@ export function pasteClipboard(at?: { x: number; y: number } | null): string[] {
       planId,
       ...mapShapePoints(original, (p) => ({ x: p.x + dx, y: p.y + dy })),
     };
-    delete copy.roomId;
+    asSketchCopy(copy, original);
     remapHost(copy, idMap);
     if (isUnifiedObjectShape(copy)) {
       copy.metadata = {

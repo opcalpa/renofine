@@ -232,17 +232,31 @@ export interface ProjectRoomOption {
   color?: string;
 }
 
-/** Rooms in the project that aren't yet placed on any plan (for link-first naming). */
+/**
+ * Rooms in the project that aren't yet placed on any plan (for link-first naming). `placedRoomIds` are the open
+ * plan's; a room drawn on another plan counts as placed too, so a second plan never takes it by its name and
+ * writes its own measures over it (Carl 16 dec, kort second-plan-takes-over-project-rooms).
+ */
 export async function fetchUnplacedRooms(
   projectId: string,
-  placedRoomIds: string[]
+  placedRoomIds: string[],
+  openPlanId?: string | null
 ): Promise<ProjectRoomOption[]> {
-  const { data, error } = await supabase
-    .from('rooms')
-    .select('id, name, color')
-    .eq('project_id', projectId);
+  let drawn = supabase
+    .from('floor_map_shapes')
+    .select('room_id')
+    .eq('project_id', projectId)
+    .eq('shape_type', 'room')
+    .not('room_id', 'is', null);
+  if (openPlanId) drawn = drawn.or(`plan_id.is.null,plan_id.neq.${openPlanId}`);
+  const [{ data, error }, other] = await Promise.all([
+    supabase.from('rooms').select('id, name, color').eq('project_id', projectId),
+    drawn,
+  ]);
   if (error || !data) return [];
-  const placed = new Set(placedRoomIds);
+  // Unknown whether another plan has it: offer nothing rather than a room that may be drawn elsewhere.
+  if (other.error) return [];
+  const placed = new Set([...placedRoomIds, ...(other.data ?? []).map((r) => r.room_id as string)]);
   return (data as ProjectRoomOption[]).filter((r) => !placed.has(r.id));
 }
 

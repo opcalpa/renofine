@@ -9,6 +9,8 @@ import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { deleteWithUndo } from '../core/deleteWithUndo';
 import { beginGesture, endGesture } from '../core/executor';
+import { joinedWalls, wallsDragged } from '../geometry/wallStretch';
+import { clearOfOtherRooms } from '../geometry/dropClear';
 import { dragHearthFront } from '../objects/hearthGrip';
 import { snap } from '../snapping/SnapEngine';
 import { ObjectSize, gripLimits, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
@@ -62,7 +64,13 @@ type DragMode =
   | { kind: 'marquee'; start: Point }
   /** `copy`: Option/Alt was held at the press; the first move duplicates and drags the copies. */
   /** `wallFrom`: a joined wall moves only across itself; where its middle stood, for the hint (F209). */
-  | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point; unit?: { lead: string; grab: Point } }
+  | {
+      kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point; unit?: { lead: string; grab: Point };
+      /** Walls outside the selection joined to it when the drag began: only these stretch along. */
+      joined: string[];
+      /** A drawing dragged whole (a copy, or rooms joined to nothing): it lands clear of other rooms. */
+      whole?: true;
+    }
   | { kind: 'junction'; at: Point; wallIds: string[]; grab?: Point }
   /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
@@ -386,8 +394,15 @@ export class SelectTool extends BaseTool {
       const unit = ids.includes(hit.id) && isStandingUnit(picked)
         ? { lead: hit.id, grab: { x: objectPlacement(hit).center.x - e.world.x, y: objectPlacement(hit).center.y - e.world.y } }
         : undefined;
-      this.drag = { kind: 'move', start: e.world, last: e.world, ids, ...copy, ...(wallFrom ? { wallFrom } : {}), ...(unit ? { unit } : {}) };
-      beginGesture('copy' in copy ? 'Kopiera' : 'Flytta');
+      // A copy is a drawing of its own: it takes along no wall it lies on, and what it passes on the way is not its own.
+      const now = useFloorMapStore.getState().shapes;
+      const joined = 'copy' in copy ? [] : [...joinedWalls(now, wallsDragged(now, ids))];
+      const whole = picked.some((s) => s.type === 'room') && joined.length === 0;
+      this.drag = {
+        kind: 'move', start: e.world, last: e.world, ids, joined, ...copy, ...(whole ? { whole: true as const } : {}),
+        ...(wallFrom ? { wallFrom } : {}), ...(unit ? { unit } : {}),
+      };
+      beginGesture('copy' in copy ? 'Kopiera' : 'Flytta', { settleRooms: whole || 'copy' in copy });
       return;
     }
 
@@ -517,7 +532,7 @@ export class SelectTool extends BaseTool {
       const dx = result.point.x - this.drag.last.x;
       const dy = result.point.y - this.drag.last.y;
       if (dx === 0 && dy === 0) return;
-      this.moveSelection(this.drag.ids, dx, dy);
+      this.moveSelection(this.drag.ids, dx, dy, this.drag.joined);
       this.drag = { ...this.drag, last: result.point };
       this.updateOpeningGuides(this.drag.ids);
       if (this.drag.wallFrom) showWallDragHint(useFloorMapStore.getState().shapes, this.drag.ids, this.drag.wallFrom, e.world);
@@ -906,6 +921,7 @@ export class SelectTool extends BaseTool {
         const fit = dropped ? boardFitUpdates(dropped, now, EDGE_SNAP_PX / zoom) : null;
         if (fit && dropped) execute('shape.update', { id: dropped.id, updates: fit });
       }
+      if (this.drag.kind === 'move' && this.drag.whole) this.landClear(this.drag);
       endGesture();
       ui.setSnapFeedback([], []);
       ui.setDraft([], null, null);
@@ -971,8 +987,17 @@ export class SelectTool extends BaseTool {
   // v1 moves the selection rigidly; walls connected to unselected walls keep
   // their own endpoints. Junction-aware topology editing arrives with the
   // room phase.
-  private moveSelection(ids: string[], dx: number, dy: number): void {
-    execute('shape.move', { ids, dx, dy });
+  private moveSelection(ids: string[], dx: number, dy: number, joined?: string[]): void {
+    execute('shape.move', { ids, dx, dy, ...(joined ? { joined } : {}) });
+  }
+
+  /** A whole drawing let go over other rooms goes on until it lies clear of them, and the row says so. */
+  private landClear(drag: { ids: string[]; start: Point; last: Point }): void {
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const shift = clearOfOtherRooms(shapes, drag.ids, currentPlanId, { x: drag.last.x - drag.start.x, y: drag.last.y - drag.start.y });
+    if (!shift) return;
+    execute('shape.move', { ids: drag.ids, dx: shift.x, dy: shift.y, joined: [] });
+    toast(i18n.t('floormap.selection.landedClear', 'Lagd bredvid de andra rummen, så att inget rum hamnar ovanpå ett annat.'));
   }
 
   onDoubleClick(e: ToolPointerEvent): void {

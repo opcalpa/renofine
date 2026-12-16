@@ -2692,7 +2692,8 @@
       "imageOnTop": "Visa ovanpå planen",
       "imageOnTopHint": "Lägg bilden ovanpå väggar och rum, halvgenomskinlig, så du ser om din ritning stämmer. Du rättar väggarna genom den.",
       "imageUnder": "Lägg under planen",
-      "imageUnderHint": "Lägg bilden under planen igen"
+      "imageUnderHint": "Lägg bilden under planen igen",
+      "landedClear": "Lagd bredvid de andra rummen, så att inget rum hamnar ovanpå ett annat."
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -3609,6 +3610,19 @@
       "task": "Dela uppgift",
       "drawing": "Dela ritning",
       "drawingHint": "En länk som visar ritningen, utan konto. Din ritning ändras bara om du säger ja."
+    },
+    "sketchCopy": {
+      "make": "Gör kopian till ett eget rum i projektet",
+      "hint": "Kopian räknas inte i projektet: inga arbeten, inköp eller mängder hämtas härifrån.",
+      "made": "{{name}} är nu ett eget rum i projektet",
+      "theRoom": "Rummet"
+    },
+    "planCopy": {
+      "button": "Skapa en kopia av ritningen (räknas inte i projektet)",
+      "name": "{{name}} – kopia",
+      "done": "\"{{name}}\" är skapad och öppen",
+      "doneHint": "Kopian räknas inte i projektet: rum, arbeten, inköp och budget är orörda. Ett rum i kopian blir ett eget rum när du väljer det i rummets meny.",
+      "failed": "Kopian skapades men ritningen kunde inte sparas i den"
     }
   },
   "canvas": {

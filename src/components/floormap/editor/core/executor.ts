@@ -46,7 +46,7 @@ interface ExecutorState {
   undoStack: HistoryEntry[];
   redoStack: HistoryEntry[];
   /** Non-null while inside a transaction: patches accumulate here. */
-  pending: { label: string; patches: Patch[]; effects?: HistoryEffect[] } | null;
+  pending: { label: string; patches: Patch[]; effects?: HistoryEffect[]; settleRooms?: boolean } | null;
   /** The entry the latest commit created — and only that commit. */
   fresh: HistoryEntry | null;
 }
@@ -175,13 +175,15 @@ function commitPatches(label: string, patches: Patch[]): Patch[] {
           setShapes(applyPatches(getShapes(), rebasePatches));
           all = [...all, ...rebasePatches];
         }
-        const roomPatches = buildRoomReconcilePatches(getShapes());
+        // A drawing dragged whole settles its rooms where it is let go: on the way its walls cross other rooms, and
+        // each step split and merged them (Carl 16 dec: "Rum 1" to "Rum 21", and "radera rummet?" again and again).
+        const roomPatches = state.pending?.settleRooms ? [] : buildRoomReconcilePatches(getShapes());
         if (roomPatches.length > 0) {
           setShapes(applyPatches(getShapes(), roomPatches));
           all = [...all, ...roomPatches];
         }
         // Rooms no closed loop holds still follow the walls they lie against.
-        const followPatches = roomsStay ? [] : buildFreeRoomFollowPatches(patches, getShapes());
+        const followPatches = roomsStay || state.pending?.settleRooms ? [] : buildFreeRoomFollowPatches(patches, getShapes());
         if (followPatches.length > 0) {
           setShapes(applyPatches(getShapes(), followPatches));
           all = [...all, ...followPatches];
@@ -361,15 +363,32 @@ export function savepoint(): () => void {
  * selection bar): hiding the bar would unmount the slider mid-drag, its
  * pointerup would never come, and the bar would stay hidden.
  */
-export function beginGesture(label: string, { hideOverlays = true }: { hideOverlays?: boolean } = {}): void {
+export function beginGesture(
+  label: string,
+  { hideOverlays = true, settleRooms = false }: { hideOverlays?: boolean; settleRooms?: boolean } = {}
+): void {
   if (state.pending) return; // nested — outer gesture/transaction wins
-  state.pending = { label, patches: [] };
+  state.pending = { label, patches: [], ...(settleRooms ? { settleRooms } : {}) };
   if (hideOverlays) useEditorUiStore.getState().setGestureActive(true);
 }
 
 export function endGesture(): void {
   useEditorUiStore.getState().setGestureActive(false);
   if (!state.pending) return;
+  if (state.pending.settleRooms) {
+    // The rooms the walls make where the drawing was let go, in the same step: one Ångra takes it all back. Only
+    // the dragged drawing's own rooms: a room it never touched keeps its shape, as it was before the drag.
+    state.pending.settleRooms = false;
+    const idOf = (p: Patch) => (p.op === 'update' ? p.id : p.shape.id);
+    const dragged = new Set(state.pending.patches.map(idOf));
+    const own = (p: Patch) => p.op !== 'add' && dragged.has(idOf(p));
+    const rooms = buildRoomReconcilePatches(getShapes()).filter(own);
+    const merged = takeMergedRoomsWithRecord().filter((m) => dragged.has(m.shapeId));
+    if (rooms.length) commit(state.pending.label, rooms);
+    if (merged.length) {
+      useFloorMapStore.getState().setPendingRoomShapeDeletion({ shapeIds: merged.map((m) => m.shapeId), rooms: merged, via: 'v2' });
+    }
+  }
   const { label, patches, effects } = state.pending;
   state.pending = null;
   if (patches.length > 0) pushEntry({ label, patches, effects });

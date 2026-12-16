@@ -20,6 +20,7 @@ import {
   Combine,
   Copy,
   CopyPlus,
+  Plus,
   CornerUpRight,
   DoorOpen,
   Eye,
@@ -48,6 +49,8 @@ import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { execute } from '../core/commands';
+import { isSketchCopy, ownRoomUpdates } from '../core/sketchCopy';
+import { toast } from 'sonner';
 import { transaction } from '../core/executor';
 import { copySelection } from '../core/clipboard';
 import { deleteWithUndo } from '../core/deleteWithUndo';
@@ -636,6 +639,21 @@ export function MenuRows(ctx: MenuContext) {
         >
           <Eye className="h-4 w-4" />
           {t('floormap.wallMenu.lookCloser', 'Titta närmare (flytta vyn hit)')}
+        </button>
+      ),
+    roomOwn: () =>
+      singleRoom && isSketchCopy(singleRoom) && (
+        <button
+          className={MENU_ITEM_CLASS}
+          data-testid="context-room-own"
+          title={t('floormap.sketchCopy.hint', 'Kopian räknas inte i projektet: inga arbeten, inköp eller mängder hämtas härifrån.')}
+          onClick={run(() => {
+            execute('shape.update', { id: singleRoom.id, updates: ownRoomUpdates(singleRoom) });
+            toast.success(t('floormap.sketchCopy.made', '{{name}} är nu ett eget rum i projektet', { name: singleRoom.name || t('floormap.sketchCopy.theRoom', 'Rummet') }));
+          })}
+        >
+          <Plus className="h-4 w-4" />
+          {t('floormap.sketchCopy.make', 'Gör kopian till ett eget rum i projektet')}
         </button>
       ),
     roomViews: () =>

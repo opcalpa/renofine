@@ -22,6 +22,8 @@ export function roomsWithoutRow(shapes: FloorMapShape[], planId: string | null):
       !s.roomId &&
       !s.metadata?.needsNaming &&
       !s.metadata?.detached &&
+      // A copy draws, it never touches the project: it gets a row when it is made a room of its own (sketchCopy.ts).
+      !s.metadata?.copiedFrom &&
       (!planId || !s.planId || s.planId === planId) &&
       !!s.name?.trim() &&
       (s.area ?? 0) >= ROOM_ROW_MIN_M2

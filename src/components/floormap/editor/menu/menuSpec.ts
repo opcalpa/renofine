@@ -40,6 +40,7 @@ export type MenuRowId =
   | 'wallView'
   | 'lookCloser'
   | 'roomViews'
+  | 'roomOwn'
   | 'roomPapers'
   | 'phase'
   | 'duplicate'
@@ -154,6 +155,7 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     remove,
   ],
   room: [
+    { id: 'roomOwn', group: 'change' },
     { id: 'mergeRooms', group: 'change' },
     rotate,
     { id: 'roundCorner', group: 'change' },

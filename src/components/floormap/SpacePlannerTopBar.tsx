@@ -1,6 +1,6 @@
 import { useSetLanguage } from '@/hooks/useSetLanguage';
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Layers, Sparkles, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Sparkles, Trash2, Pencil, Copy, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -44,7 +44,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
+import { createPlanInDB, deletePlanFromDB, loadShapesForPlan, saveShapesForPlan, updatePlanInDB } from "./utils/plans";
+import { copyPlanShapes } from "./editor/core/planCopy";
+import { writesToProject } from "./editor/sync/projectWrites";
 import { useVersionsStore } from "./editor/versions/versionsStore";
 import { ViewMenu } from "./editor/ViewMenu";
 import { InstructionsToggle } from "./editor/instructions/InstructionsToggle";
@@ -177,6 +179,42 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         defaultValue: `"${plan.name}" är nu din egen plan i det här projektet`,
       }),
     });
+  };
+
+  /** "Skapa en kopia": the whole drawing on a new plan, opened at once. It draws and never touches the project (planCopy.ts). */
+  const [copyingPlanId, setCopyingPlanId] = useState<string | null>(null);
+  const handleCopyPlan = async (plan: FloorMapPlan) => {
+    if (copyingPlanId) return;
+    if (isPlannerHome() || !writesToProject()) {
+      explainNeedsAccount();
+      return;
+    }
+    setCopyingPlanId(plan.id);
+    try {
+      const store = useFloorMapStore.getState();
+      // The open plan as it stands, edits not yet saved included.
+      const source = plan.id === store.currentPlanId ? store.shapes.filter((s) => !s.planId || s.planId === plan.id) : await loadShapesForPlan(plan.id);
+      // A second copy is "kopia 2", never a second plan with the same name.
+      const first = t('floormap.planCopy.name', { name: plan.name, defaultValue: `${plan.name} – kopia` });
+      const taken = new Set(useFloorMapStore.getState().plans.map((p) => p.name));
+      let name = first;
+      for (let n = 2; taken.has(name); n++) name = `${first} ${n}`;
+      const created = await createPlanInDB(projectId, name, { quiet: true, viewSettings: plan.viewSettings });
+      if (!created) return;
+      const saved = await saveShapesForPlan(created.id, copyPlanShapes(source, created.id));
+      addPlan(created);
+      setCurrentPlanId(created.id);
+      if (!saved) {
+        toast({ title: t('floormap.planCopy.failed', 'Kopian skapades men ritningen kunde inte sparas i den'), variant: "destructive" });
+        return;
+      }
+      toast({
+        title: t('floormap.planCopy.done', { name, defaultValue: `"${name}" är skapad och öppen` }),
+        description: t('floormap.planCopy.doneHint', 'Kopian räknas inte i projektet: rum, arbeten, inköp och budget är orörda. Ett rum i kopian blir ett eget rum när du väljer det i rummets meny.'),
+      });
+    } finally {
+      setCopyingPlanId(null);
+    }
   };
 
   const handleDeletePlan = async (planId: string) => {
@@ -481,6 +519,21 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
                           }}
                         >
                           <Pencil className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          data-testid="plan-copy"
+                          disabled={copyingPlanId !== null}
+                          title={t('floormap.planCopy.button', 'Skapa en kopia av ritningen (räknas inte i projektet)')}
+                          aria-label={t('floormap.planCopy.button', 'Skapa en kopia av ritningen (räknas inte i projektet)')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleCopyPlan(plan);
+                          }}
+                        >
+                          <Copy className="h-4 w-4 text-muted-foreground" />
                         </Button>
                         <Button
                           variant="ghost"

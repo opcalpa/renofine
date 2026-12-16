@@ -1,6 +1,15 @@
 # Alternativ: flera versioner av samma hem (Fable 5.2, 16 dec 2026)
 
-Status: förslag, väntar på Carls ja. Inget är byggt.
+Status: regeln beslutad 16 dec (Carl: "jag vill bara att det ska vara enkelt att dra en kopia ... utan att detta stör data i
+projektet i övrigt"), alternativen (ramen, Använd det här) är förslag.
+
+**Beslut, Carl 16 dec: en kopia ritar, den rör aldrig projektet.** Cmd+C/Cmd+V, Cmd+D och Option-dra, på samma yta eller en
+annan ritning i projektet. Kopian får inga rum i projektet, tar inget rum via namnet och flyttar inga arbeten, inköp, budget eller
+mängder. Ett kopierat rum blir ett eget rum först med "Gör kopian till ett eget rum i projektet" i dess meny.
+**Byggt 16 dec:** `editor/core/sketchCopy.ts` (kopian minns `copiedFrom`, får ingen rad), `joinedWalls` (en drag tar bara med
+väggar som satt ihop när den började), `beginGesture({ settleRooms })` (en hel ritning som dras räknar om sina rum vid släpp, bara
+sina egna), `dropClear.ts` (släppt ovanpå andra rum går den vidare tills den ligger fritt), `fetchUnplacedRooms` (ett rum ritat på
+en annan plan räknas som placerat). Lagar: `tests/unit/sketchCopy.test.ts`, e2e `planner-copy-whole-home.spec.ts`.
 
 - **Action:** en ritning kan ha alternativ, bredvid på samma yta eller på en egen plan. Ett av dem gäller.
 - **Goal:** Carl kan rita ett nytt kök bredvid originalet utan att rumslista, mängder, foton eller arbetskort ändras, och byta
@@ -72,7 +81,7 @@ post för varje utställd sak. Båda måste fråga om formen gäller innan de sk
   annan våning", och då får rummen egna rader.
 - **Samma yta:** markera allt, kopiera, klistra in. Innehåller kopian alla rum på planen blir den ett alternativ. Runt den ritas en
   hårfin ram med namnet "Alternativ B". Det man ritar i ramen hör till alternativet.
-- **Ett enda kopierat rum** blir ett nytt rum, som i dag (så ritar folk sovrum två). Raden säger "Nytt rum · Gör till alternativ".
+- **Ett kopierat rum** är en skiss tills man säger annat (beslut 16 dec): menyn säger "Gör kopian till ett eget rum i projektet".
 - **I ramen och överst på en alternativ plan:** "Alternativ B · räknas inte i projektet · Använd det här".
 - **Använd det här** säger före bytet vad som händer: "Rumslistan, mängderna och arbetskorten räknar på Alternativ B. Det som
   gällde blir Alternativ A och ligger kvar." Går att ångra. Inget raderas.
@@ -96,6 +105,6 @@ Steg 1 före 2, trots att Carl frågade om ytan först: regeln är samma, och ra
 
 ## Beslut för Carl
 1. Regeln: ett rum, en form som gäller, resten alternativ.
-2. En kopia av hela hemmet blir alternativ av sig själv; ett enda kopierat rum blir ett nytt rum.
+2. ~~En kopia av hela hemmet blir alternativ av sig själv; ett enda kopierat rum blir ett nytt rum.~~ Beslutat 16 dec: varje kopia är en skiss, inget rum i projektet förrän "Gör till eget rum".
 3. Byter man gäller hela alternativet i steg 1 och 2. Bara köket kommer i steg 3.
 4. Det som är köpt eller lovat ligger alltid kvar vid ett byte, och sägs före bytet om det inte finns i det nya.
