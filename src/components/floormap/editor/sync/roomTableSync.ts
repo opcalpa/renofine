@@ -248,7 +248,8 @@ export async function fetchUnplacedRooms(
     .eq('project_id', projectId)
     .eq('shape_type', 'room')
     .not('room_id', 'is', null);
-  if (openPlanId) drawn = drawn.or(`plan_id.is.null,plan_id.neq.${openPlanId}`);
+  // A room shape without a plan is drawn nowhere: no plan loads it (the demo's seed has such rows), so it places nothing.
+  if (openPlanId) drawn = drawn.neq('plan_id', openPlanId);
   const [{ data, error }, other] = await Promise.all([
     supabase.from('rooms').select('id, name, color').eq('project_id', projectId),
     drawn,
