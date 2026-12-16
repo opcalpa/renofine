@@ -3623,8 +3623,8 @@
       "ago_other": "{{count}} steg sedan",
       "along_one": "{{count}} vägg som satt ihop med den följde med",
       "along_other": "{{count}} väggar som satt ihop med den följde med",
-      "count_one": "{{count}} läge",
-      "count_other": "{{count}} lägen",
+      "buttonTitle_one": "Tidigare: sätt tillbaka bara den här ({{count}} läge)",
+      "buttonTitle_other": "Tidigare: sätt tillbaka bara den här ({{count}} lägen)",
       "scope": "Ändringar sedan ritningen öppnades. Bara det markerade ändras."
     },
     "original": {

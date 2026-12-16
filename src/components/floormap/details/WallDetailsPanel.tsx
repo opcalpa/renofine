@@ -11,7 +11,7 @@
 import { hasShapedTop, heightText, wallTopOf } from '../editor/geometry/wallTop';
 import { useEffect, useRef, useState } from 'react';
 import { BelongsToRow } from './BelongsToRow';
-import { EarlierRow } from './EarlierRow';
+import { EarlierButton } from './EarlierButton';
 import { useTranslation } from 'react-i18next';
 import { Eye, X } from 'lucide-react';
 import { useFloorMapStore } from '../store';
@@ -203,6 +203,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             {subtitle && !readoutNamesRooms && ` · ${subtitle}`}
           </p>
         </div>
+        {!disabled && <EarlierButton shape={wall} />}
         <button
           type="button"
           onClick={close}
@@ -492,7 +493,6 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             placeholder={t('objectDetails.instructionPlaceholderWall', 'Till den som bygger, t.ex. "Rivs först när elen är flyttad"')}
           />
           <PhaseRow shapes={[wall]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
-          <EarlierRow shape={wall} open={openId === 'earlier'} onToggle={toggle} />
         </RowGroup>
       </div>
 

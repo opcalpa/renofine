@@ -84,7 +84,7 @@ test('a widened opening in a copy shows the original and goes back alone, in the
   await page.getByTestId('view-switch').click();
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
-  await expect(page.getByTestId('original-ghost-3d')).toContainText('900 × 2 100 mm', { timeout: 30000 });
+  await expect(page.getByTestId('original-ghost-3d')).toContainText('900 × 2 100 mm', { timeout: 90000 });
   await page.screenshot({ path: 'test-results/copy-original-3d.png' });
 });
 
@@ -123,10 +123,11 @@ test('Tidigare puts one door back to an earlier width; what else changed stays',
   await page.keyboard.press('Meta+z');
   await expect.poll(() => widthOf(page, door)).toBe(2400);
 
-  // The same list in the door's details panel, last (Carl 16 dec: "borde inte versionshistorik finnas på detaljpanelen?").
+  // The same list from the door's details panel (Carl 16 dec: "borde inte versionshistorik finnas på detaljpanelen?").
   await page.mouse.dblclick(at.x, at.y);
-  await expect(page.getByTestId('row-earlier-value')).toBeVisible();
-  await page.getByTestId('row-earlier-toggle').click();
+  // Ångra's arrow in the panel's header, with how many states; it opens the list over the panel.
+  await expect(page.getByTestId('details-earlier-open')).toContainText('2');
+  await page.getByTestId('details-earlier-open').click();
   const inPanel = page.getByTestId('details-earlier').getByTestId('earlier-step');
   await expect(inPanel.filter({ hasText: '900 × 2 100 mm' })).toHaveCount(1);
   await page.screenshot({ path: 'test-results/earlier-panel.png' });

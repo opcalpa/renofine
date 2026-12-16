@@ -68,7 +68,7 @@ import { BoardRows } from './BoardRows';
 import { isBoardId } from '../objectLibrary/boards';
 import { PuckSpotsRow, SpotsRow } from './SpotsRow';
 import { BelongsToRow } from './BelongsToRow';
-import { EarlierRow } from './EarlierRow';
+import { EarlierButton } from './EarlierButton';
 import { InstructionRow } from './InstructionRow';
 import { ProductLinkRow, PurchaseRow, type LinkedRoomItem } from './PurchaseRows';
 import { PhoneSheetHandle } from './PhoneSheetHandle';
@@ -621,6 +621,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             {onWall && ` · ${t('objectDetails.onWall', 'mot vägg')}`}
           </p>
         </div>
+        {!disabled && <EarlierButton shape={shape} />}
         <button
           type="button"
           onClick={close}
@@ -855,7 +856,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             <span className="text-gray-400">›</span>
           </button>
         )}
-        <EarlierRow shape={shape} open={openId === 'earlier'} onToggle={toggle} />
         </div>
       </div>
 

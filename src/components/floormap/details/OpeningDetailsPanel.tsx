@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { BelongsToRow } from './BelongsToRow';
-import { EarlierRow } from './EarlierRow';
+import { EarlierButton } from './EarlierButton';
 import { useTranslation } from 'react-i18next';
 import { AppWindow, DoorOpen, SquareDashed, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -164,6 +164,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             {between.length > 0 && ` · ${between.join(' / ')}`}
           </p>
         </div>
+        {!disabled && <EarlierButton shape={opening} />}
         <button
           type="button"
           onClick={close}
@@ -383,7 +384,6 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             ))}
           </div>
         </Row>
-        <EarlierRow shape={opening} open={openId === 'earlier'} onToggle={toggle} />
         </div>
       </div>
 

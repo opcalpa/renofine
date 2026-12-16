@@ -4284,8 +4284,8 @@
       "ago_other": "{{count}} steps ago",
       "along_one": "{{count}} wall joined to it came along",
       "along_other": "{{count}} walls joined to it came along",
-      "count_one": "{{count}} state",
-      "count_other": "{{count}} states",
+      "buttonTitle_one": "Earlier: put back only this ({{count}} state)",
+      "buttonTitle_other": "Earlier: put back only this ({{count}} states)",
       "scope": "Changes since the drawing was opened. Only what is selected changes."
     },
     "original": {
