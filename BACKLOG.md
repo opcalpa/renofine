@@ -13,6 +13,45 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: second-plan-takes-over-project-rooms-2026-12-16
+status: todo
+priority: P1
+tags: [planerare, pelare-basal, rum, bugg]
+created: 2026-12-16
+---
+## En ny plan tar över projektets rum och skriver över deras mått
+
+Läst i koden 16 dec, ej provat. `RoomNamingController` skickar bara den öppna planens rum till `fetchUnplacedRooms`. Ett "Kök" på
+Plan 1 räknas därför som oplacerat när Plan 2 är öppen, och en kopia eller import där tar det via namnet (`matchRoomsByName`).
+Därefter skriver två ritningar samma rum (`updateRoomRow`), den som ändrades sist vinner. Tas rummet bort på Plan 2 töms det riktiga
+rummets ritade mått (`clearDrawnRoomRow`).
+**Motbevisförsök:** storen håller bara den öppna planens former (EditorCanvas ~323), och frågan mot `rooms` filtrerar inte på plan.
+Höll. Börja ändå med ett rött test.
+**Action:** räkna rum som placerade om de är ritade på NÅGON plan i projektet. **Goal:** en andra plan ändrar aldrig ett rum som är
+ritat på den första. **Measure:** e2e: kopia av Plan 1 på en ny plan, Köket på Plan 1 har samma mått före och efter.
+**Plan B:** namnmatchningen stängs av på alla planer utom den första. Steg 0 i `docs/beslut-fable-2026-12-16-alternativ.md`.
+
+---
+id: drawing-alternatives-2026-12-16
+status: todo
+priority: P1
+tags: [planerare, pelare-smart, rum, design]
+created: 2026-12-16
+---
+## Alternativ: flera versioner av samma hem, bredvid på ytan eller på egen plan
+
+Carl 16 dec: vill kopiera hela Gotlandsgatan, lägga kopian bredvid "som en stor generös miro board" och rita ett nytt kök. Inte ett
+nytt projekt. Båda sätten ska gå: samma yta och egen plan. Plus "Duplicera" i planlistan, som Google Docs.
+**Förslag (Fable, väntar på Carls ja):** `docs/beslut-fable-2026-12-16-alternativ.md`. Ett rum i projektet har högst en ritad form som
+gäller; övriga är alternativ som läser rummet men aldrig skriver till det. "Använd det här" byter vilket som gäller.
+**Steg:** 0 kortet second-plan-takes-over-project-rooms · 1 Skapa en kopia + regeln + bytet · 2 ramen på samma yta · 3 jämför och
+"Ta över bara köket".
+**Goal:** nytt kök ritat bredvid originalet utan att rumslista, mängder eller arbetskort ändras.
+**Measure:** lika många rum i projektet före och efter; Carl byter fram och tillbaka på Gotlandsgatan.
+**Plan B:** används bara ett av sätten efter en månad göms det andra.
+**Nästa (arbetshästen):** Carls ja på de tre besluten, artboard på "Renofine – förslag", sedan steg 0 och 1.
+
+---
 id: navigation-per-role-and-overview-2026-12-15
 status: todo
 priority: P1
