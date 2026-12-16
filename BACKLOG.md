@@ -13,6 +13,31 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: alt-drag-copy-moves-the-original-walls-2026-12-16
+status: todo
+priority: P1
+tags: [planerare, pelare-basal, rum, bugg]
+created: 2026-12-16
+---
+## Alt-dra på hela planen flyttar originalets väggar och tappar kopians rum
+
+Carl 16 dec på Gotlandsgatan: markerade allt, höll Option och drog. Appen frågade flera gånger om ett rum skulle raderas, ritningen
+blev kaos och Ångra tog inte tillbaka den. Ritningen är återställd ur en äldre avskrift; skadan sparad i
+`~/PA/Documents/Projekt/Renofine/Backup/2026-12-16-gotlandsgatan/`.
+**Återskapat** (Playwright mot demot, och mot demot med Gotlandsgatans former inmatade): Cmd+A, Option-dra i en vägg 12 steg, släpp.
+Alla originalväggar flyttas med (13 av 13, 21 av 21), originalets rum följer dem, lösa möbler ligger kvar, och kopian får inga
+egna rum (109 former i stället för 114).
+**Orsak, trolig:** `SelectTool.copyOnFirstMove` lägger kopian exakt ovanpå originalet (`offset 0,0`). Väggarnas hörn sammanfaller då,
+och flytten drar med väggar som sitter ihop med de flyttade. Rummen räknas om ur väggar som ligger dubbelt.
+**Ej återskapat:** frågerutan om att radera rum, de ~20 skräprummen ("Rum 1" till "Rum 21") och att Ångra inte räckte. I provet tog
+ett Ångra per drag tillbaka allt. Sök vidare med drag utan Option efteråt, Delete, och sparat projekt i stället för demo.
+**Action:** kopian dras som en egen grupp: hörn mot originalet räknas inte som ihopsatta, och rummen räknas om först vid släpp.
+**Goal:** originalet rör sig aldrig vid en kopia, för att Carl ska våga skissa bredvid. **Measure:** e2e: efter Option-dra på hela
+planen har alla originalväggar och rum samma läge och m², kopian har lika många rum, ett Ångra ger startläget.
+**Plan B:** kopian visas som en kontur medan man drar och skapas först vid släpp.
+Behövs före steg 2 i `docs/beslut-fable-2026-12-16-alternativ.md`.
+
+---
 id: second-plan-takes-over-project-rooms-2026-12-16
 status: todo
 priority: P1

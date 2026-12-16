@@ -46,6 +46,26 @@ alternativ). Skäl:
 Det sista är det svåra. Därför minns varje kopierad del vad den kopierades från (`copiedFrom`). Det ger både bytet och, senare,
 jämförelsen: `planDiff` finns redan och parar delar på id.
 
+## Inköp, arbeten, saker och kulörer (Carls följdfråga 16 dec)
+Läst i databasen: inköp, arbeten, offertrader, fakturarader och besiktningar pekar på **rummet i projektet**, aldrig på ritningen. De
+påverkas alltså inte av att man ritar alternativ. Två saker sitter däremot på ritningen och behöver en regel:
+
+| Sak | Medan man skissar | När man trycker "Använd det här" |
+|---|---|---|
+| **Inköp och beställningar** | Rörs inte. Alternativet skapar inga | Ligger kvar, alltid. Är något köpt som inte finns i det nya köket sägs det före bytet: "Häll, beställd 3 dec, finns inte i Alternativ B" |
+| **Arbeten** | Rörs inte | Ligger kvar. Arbeten som räknar på ritningen får nya mängder, och ändringen visas ("Målning 24 → 31 m²") |
+| **Skickade offerter och fakturor** | Rörs inte | Ändras aldrig. Skiljer mängden sägs det |
+| **En sak på ritningen med en post i rummets lista** (spis med produkt, inköp eller arbete) | Kopian är bara en ritad sak, utan egen post | Posten flyttar till kopians spis via `copiedFrom`. Finns den inte längre blir posten kvar som "inte på ritningen" |
+| **Kulör, golv, kakel** | Ligger bara på alternativets former. Rummets sida visar det som gäller | Skrivs till rummet. Byts kulören på rummets sida ändras bara det som gäller |
+
+**En regel bakom alla rader:** det man har köpt, lovat eller jobbat på försvinner aldrig för att en ritning byts. Bytet visar först en
+kort lista: följer med, ändras, finns inte i det nya.
+
+**Fälla för bygget:** `utils/roomFinish.ts` skriver kulören till både formen och rummet i samma steg, och `objectRoomMirror` skapar en
+post för varje utställd sak. Båda måste fråga om formen gäller innan de skriver. Utan det målar ett alternativ om det riktiga rummet.
+
+**Vad ett alternativ skulle kosta** får visas på alternativet (firmans egna priser, hemägaren ser mängder), men skapar inget inköp.
+
 ## Så ser det ut
 - **Planlistan:** ⋯ på raden med Byt namn · Skapa en kopia · Ta bort. Kopian heter "Plan 1 – alternativ B" och öppnas direkt.
   Förvalet är alternativ, eftersom det är ofarligt: det skriver inget. Vill man rita en annan våning trycker man "Det här är en
@@ -60,6 +80,7 @@ jämförelsen: `planDiff` finns redan och parar delar på id.
 
 ## Ordning
 0. **Laga krocken:** en ny plan tar aldrig över ett rum som är ritat på en annan plan. Fristående, litet, först.
+   Samtidigt: Alt-dra på hela planen flyttar originalets väggar (kort alt-drag-copy-moves-the-original-walls, återskapat 16 dec).
 1. **Skapa en kopia i planlistan** + regeln om en form som gäller + Använd det här.
 2. **Bredvid på samma yta:** ramen, och att nya delar i ramen hör dit.
 3. **Jämför och plocka:** vad som skiljer (skåp, m², kakel) och "Ta över bara köket" när väggarna är lika.
@@ -77,3 +98,4 @@ Steg 1 före 2, trots att Carl frågade om ytan först: regeln är samma, och ra
 1. Regeln: ett rum, en form som gäller, resten alternativ.
 2. En kopia av hela hemmet blir alternativ av sig själv; ett enda kopierat rum blir ett nytt rum.
 3. Byter man gäller hela alternativet i steg 1 och 2. Bara köket kommer i steg 3.
+4. Det som är köpt eller lovat ligger alltid kvar vid ett byte, och sägs före bytet om det inte finns i det nya.
