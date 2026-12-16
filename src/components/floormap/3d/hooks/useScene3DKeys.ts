@@ -19,6 +19,7 @@ import { isUnifiedObjectShape, objectPlacement } from '../../editor/objects/obje
 import { keepClear } from '../../editor/objects/objectClearance';
 import { applySettledUnit, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
 import type { OpeningKind } from '../utils/openingGhost';
+import { flipSofaUpdates } from '../../editor/objects/sofaEnds';
 
 interface Held {
   placingId: string | null;
@@ -140,6 +141,13 @@ export function useScene3DKeys({
         if (letter === 'f' && one?.type === 'opening' && !one.locked) {
           e.preventDefault();
           execute('opening.flip', { id: one.id });
+          return;
+        }
+        // F turns a sofa's ends the other way (sofa-ends-and-corner): the chaise to the other side.
+        const sofaFlip = letter === 'f' && one && !one.locked ? flipSofaUpdates(one, store.shapes) : null;
+        if (sofaFlip && one) {
+          e.preventDefault();
+          execute('shape.update', { id: one.id, updates: sofaFlip });
           return;
         }
         if (letter === 't') {

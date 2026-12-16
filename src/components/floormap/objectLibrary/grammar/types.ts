@@ -84,8 +84,11 @@ export type GrammarSpec =
   // Furniture — loose, so drawn on paper (no tone): the plan reads what is built in.
   /** `pillows` omitted = two from 1 200 mm of width. */
   | { kind: 'bed'; pillows?: number }
-  /** `seats` omitted = one per ~650 mm between the arms. An armchair is one seat. */
-  | { kind: 'sofa'; seats?: number }
+  /**
+   * `seats` omitted = one per ~650 mm between the arms. An armchair is one seat. `ends`: the card's own ends (Hörnsoffa);
+   * the thing's own (`metadata.sofa`) win over them.
+   */
+  | { kind: 'sofa'; seats?: number; ends?: SofaShape }
   | { kind: 'table' }
   | { kind: 'chair' }
   /** A rug on the floor: a hairline with an inner border, under everything else that stands in the room. */
@@ -251,3 +254,20 @@ export type Prim =
 /** A pillar's cross-section (domen 8 dec § 5): Rund, Halvrund mot väggen, Kvartsrund i hörnet, Kantig. */
 export const PILLAR_FORMS = ['round', 'half', 'quarter', 'square'] as const;
 export type PillarForm = (typeof PILLAR_FORMS)[number];
+
+/**
+ * A sofa's two ends, chosen each for itself (sofa-ends-and-corner, Carl 16 dec: "göra ändar till schäslonger ... byta
+ * vilken sida"): Armstöd, Schäslong (a long seat forward, its arm on the outside), Hörn (the back turns the corner and
+ * goes on forward, an arm at its front) or Utan. Two ends forward make a U. Left and right as seen from the front.
+ */
+export const SOFA_ENDS = ['arm', 'chaise', 'corner', 'none'] as const;
+export type SofaEnd = (typeof SOFA_ENDS)[number];
+export interface SofaShape {
+  left: SofaEnd;
+  right: SofaEnd;
+  /** How wide a forward end is along the sofa, mm. Default: the body's depth for a corner, 900 for a chaise. */
+  leftMM?: number;
+  rightMM?: number;
+  /** How deep the straight part is from the back, mm; a forward end goes on to the full depth. Default 900. */
+  bodyMM?: number;
+}

@@ -9,6 +9,7 @@
  * sync pass re-derives it from wallRelative whenever the host wall moves.
  */
 
+import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
@@ -238,6 +239,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     pendantMM: typeof shape.metadata?.pendantMM === 'number' && shape.metadata.pendantMM > 0 ? shape.metadata.pendantMM : undefined,
     board: boardContext(shape),
     round: shape.metadata?.form === 'round' || undefined,
+    sofa: sofaFromMeta(shape.metadata?.sofa),
     pillarForm: (PILLAR_FORMS as readonly string[]).includes(shape.metadata?.form as string) ? (shape.metadata!.form as PillarForm) : undefined,
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
     motif: shape.metadata?.motif === 'lines' || shape.metadata?.motif === 'landscape' ? shape.metadata.motif : undefined,

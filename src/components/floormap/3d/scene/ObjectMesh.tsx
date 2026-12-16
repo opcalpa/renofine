@@ -585,7 +585,7 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     );
   }
   // Loose furniture as its silhouette (Carl 30 nov: a sofa and a table read as boxes), from the plan's own counts.
-  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(object.spec, { w: width, d: depth, h: height }, object.grammarCtx?.round) : null;
+  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(object.spec, { w: width, d: depth, h: height }, object.grammarCtx?.round, object.grammarCtx?.sofa) : null;
   if (figure) {
     return (
       <group {...common} position={[centerX, bottom, centerY]}>

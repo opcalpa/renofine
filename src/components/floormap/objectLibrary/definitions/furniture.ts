@@ -184,6 +184,22 @@ export const SOFA_2SEAT: UnifiedObjectDefinition = grammarObject({
   tags: ['soffa', '2-sits', 'tvåsits', 'sofa', 'loveseat', 'vardagsrum', 'möbel'],
 });
 
+/**
+ * Hörnsoffa (sofa-ends-and-corner, Carl 16 dec): set out ready, an arm on the left and the corner on the right. Each end
+ * is chosen on the thing (Armstöd · Schäslong · Hörn · Utan), so a three-seater with a Schäslong is a divansoffa and two
+ * ends forward a U: no card of their own. Default sizes judged, not measured.
+ */
+export const SOFA_CORNER: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_sofa_corner',
+  name: 'Hörnsoffa',
+  nameKey: 'objects.furniture.sofaCorner',
+  category: 'furniture',
+  dimensions: { width: 2700, height: 850, depth: 2300 },
+  grammar: { kind: 'sofa', ends: { left: 'arm', right: 'corner' } },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  tags: ['hörnsoffa', 'soffa', 'divansoffa', 'divan soffa', 'schäslong', 'schäslongsoffa', 'l-soffa', 'u-soffa', 'corner sofa', 'chaise', 'sofa', 'vardagsrum', 'möbel'],
+});
+
 /** Carl 30 nov: "sittbänk, fotpall (med plymå), divan, TV, tv-bänk, tavla". */
 export const BENCH: UnifiedObjectDefinition = grammarObject({
   id: 'furniture_bench',
@@ -246,6 +262,7 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   // What a home is furnished with first, so the shelf opens on things one recognises; the coded cupboards last.
   SOFA_3SEAT,
   SOFA_2SEAT,
+  SOFA_CORNER,
   BED_DOUBLE,
   BED_SINGLE,
   DAYBED,

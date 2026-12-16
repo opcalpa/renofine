@@ -19,7 +19,7 @@ import { hoodStripPrims, platePrims, stoveElevation, stovePlan, HOOD_STRIP_MM } 
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, Prim } from './types';
+import type { ArtMotif, BoxMaterial, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, Prim, SofaShape } from './types';
 import { macroRows, presetRows, resolveRows, type FrontSort } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -73,6 +73,8 @@ export interface GrammarContext {
   board?: { mount: BoardMount; holes: BoardHole[] };
   /** Form Rund (`metadata.form`): a table drawn as a circle or an oval inside its size. */
   round?: boolean;
+  /** A sofa's ends (`metadata.sofa`), over the card's own. */
+  sofa?: SofaShape;
   /** A pillar's form (`metadata.form`): Rund, Halvrund, Kvartsrund, Kantig. */
   pillarForm?: PillarForm;
   /** A painting's motif (`metadata.motif`). */
@@ -219,7 +221,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
       if (isBuildingSpec(spec)) return buildingPlan(withShapeForm(spec, ctx), { w, d }, ctx.hearth, ctx.wallBehindMM);
       if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
-      return furniturePlan(spec, { w, d }, ctx.round);
+      return furniturePlan(spec, { w, d }, ctx.round, ctx.sofa);
   }
 }
 
@@ -555,6 +557,6 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       if (isBuildingSpec(spec)) return buildingElevation(withShapeForm(spec, ctx), { w, d: h }, ctx.hearth, ctx.fireplace);
       if (isStairSpec(spec)) return stairElevation({ w, d: h });
-      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif, ctx.topCabinetMM);
+      return furnitureElevation(spec, { w, d: h }, ctx.handle, ctx.round, ctx.motif, ctx.topCabinetMM, ctx.sofa);
   }
 }

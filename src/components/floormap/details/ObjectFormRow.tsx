@@ -9,7 +9,8 @@ import { getObjectDef, objectDimensionsMM, objectHeightMM } from '../editor/obje
 import { roundFormUpdates } from '../editor/objects/objectSize';
 import { useFloorMapStore } from '../store';
 import { Choice, Row } from './panelParts';
-import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, type ArtMotif, type LampShade, type PillarForm } from '../objectLibrary/grammar/types';
+import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, SOFA_ENDS, type ArtMotif, type LampShade, type PillarForm, type SofaEnd, type SofaShape } from '../objectLibrary/grammar/types';
+import { flippedEnds, isEndedSofa, sofaEndsOf, sofaEndsUpdates, withEnd } from '../editor/objects/sofaEnds';
 import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
 import { ROD_FORMS, ROD_SIZES, isRod, rodFormOf, rodFormUpdates, rodLine, rodSectionLabel, rodSizeUpdates, type RodForm } from '../editor/objects/rodForm';
 
@@ -142,6 +143,53 @@ export function ObjectLampShadeRow({ shape, disabled, open, onToggle }: { shape:
         disabled={disabled}
         testPrefix="object-lamp-shade"
       />
+    </Row>
+  );
+}
+
+/**
+ * A sofa's ends (sofa-ends-and-corner, Carl 16 dec): Vänster and Höger, each Armstöd · Schäslong · Hörn · Utan, and Vänd
+ * to put them the other way. Seen from the front, as the wall view draws it. One pick is one undo step.
+ */
+export function SofaEndsRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
+  const { t } = useTranslation();
+  if (!isEndedSofa(shape)) return null;
+  const ends = sofaEndsOf(shape);
+  const label = (e: SofaEnd) => t(`objectDetails.sofaEnd.${e}`, { arm: 'Armstöd', chaise: 'Schäslong', corner: 'Hörn', none: 'Utan' }[e]);
+  const apply = (next: SofaShape) => {
+    const updates = sofaEndsUpdates(shape, next, useFloorMapStore.getState().shapes);
+    if (updates) execute('shape.update', { id: shape.id, updates });
+  };
+  const flipped = flippedEnds(shape);
+  return (
+    <Row
+      id="sofa-ends"
+      label={t('objectDetails.sofaEnds', 'Ändar')}
+      value={`${label(ends.left)} · ${label(ends.right)}`}
+      open={open}
+      onToggle={onToggle}
+      hint={t('objectDetails.sofaEndsHint', 'Vänster och höger sett framifrån. Schäslong eller Hörn gör soffan djupare framåt; ryggen står kvar.')}
+    >
+      {(['left', 'right'] as const).map((side) => (
+        <Choice
+          key={side}
+          label={side === 'left' ? t('objectDetails.sofaLeft', 'Vänster') : t('objectDetails.sofaRight', 'Höger')}
+          options={SOFA_ENDS.map((e) => ({ value: e, label: label(e) }))}
+          value={ends[side]}
+          onPick={(e) => apply(withEnd(ends, side, e))}
+          disabled={disabled}
+          testPrefix={`sofa-end-${side}`}
+        />
+      ))}
+      <button
+        type="button"
+        disabled={disabled || !flipped}
+        onClick={() => flipped && apply(flipped)}
+        data-testid="sofa-ends-flip"
+        className="mt-3 h-7 rounded-full border border-gray-200 px-2.5 text-xs text-gray-700 hover:border-gray-400 hover:bg-gray-50 disabled:opacity-40"
+      >
+        {t('objectDetails.sofaFlip', 'Vänd')} <span className="text-gray-400">F</span>
+      </button>
     </Row>
   );
 }

@@ -6,7 +6,8 @@
  */
 
 import { box, handlePrim, seg, sheet } from './prims';
-import type { ArtMotif, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
+import type { ArtMotif, GrammarDims, GrammarSpec, HandleStyle, Prim, SofaShape } from './types';
+import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
 export type FurnitureSpec = Extract<
   GrammarSpec,
@@ -121,7 +122,7 @@ const dividers = (n: number, x0: number, x1: number, y0: number, y1: number): Pr
     return seg(x, y0, x, y1);
   });
 
-export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round = false): Prim[] {
+export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round = false, sofa?: SofaShape): Prim[] {
   switch (spec.kind) {
     case 'bed': {
       const n = pillowsFor(w, spec.pillows);
@@ -139,6 +140,8 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
       return out;
     }
     case 'sofa': {
+      const ends = sofaShapeOf(spec.ends, sofa);
+      if (ends) return sofaPlan(w, d, ends);
       const arm = armFor(w);
       const back = Math.min(220, d * 0.25);
       const n = seatsFor(w, spec.seats);
@@ -202,7 +205,8 @@ export function furnitureElevation(
   handle?: HandleStyle,
   round = false,
   motif: ArtMotif = 'abstract',
-  topCabinetMM = 0
+  topCabinetMM = 0,
+  sofa?: SofaShape
 ): Prim[] {
   switch (spec.kind) {
     case 'bed': {
@@ -217,6 +221,8 @@ export function furnitureElevation(
       ];
     }
     case 'sofa': {
+      const ends = sofaShapeOf(spec.ends, sofa);
+      if (ends) return sofaElevation(w, h, ends);
       const arm = armFor(w);
       const leg = Math.min(70, h * 0.09);
       const armTop = h * 0.32;
@@ -371,7 +377,7 @@ const fourLegs = (w: number, d: number, leg: number, inset: number, top: number)
  * three cushions in 3D. Everything stays inside w × d × h, so selection and handles keep working on the outer box.
  * Null for what has no figure yet: it stays a box.
  */
-export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: number; h: number }, round = false): FurnitureSolid[] | null {
+export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: number; h: number }, round = false, sofa?: SofaShape): FurnitureSolid[] | null {
   switch (spec.kind) {
     case 'table': {
       const top = Math.min(40, h * 0.06);
@@ -410,6 +416,8 @@ export function furnitureSolids(spec: GrammarSpec, { w, d, h }: { w: number; d: 
       ];
     }
     case 'sofa': {
+      const ends = sofaShapeOf(spec.ends, sofa);
+      if (ends) return sofaSolids(w, d, h, ends);
       const arm = armFor(w);
       const back = Math.min(220, d * 0.25);
       const leg = Math.min(70, h * 0.09);

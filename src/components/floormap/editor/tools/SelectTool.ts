@@ -3,6 +3,7 @@
  * space, drag to move selection (junction-aware for walls), Delete to remove.
  */
 
+import { flipSofaUpdates } from '../objects/sofaEnds';
 import { LineCoordinates } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
@@ -1130,6 +1131,12 @@ export class SelectTool extends BaseTool {
       const shape = store.shapes.find((s) => s.id === store.selectedShapeIds[0]);
       if (shape?.type === 'opening') {
         execute('opening.flip', { id: shape.id });
+        return true;
+      }
+      // A sofa's ends change sides (sofa-ends-and-corner): the chaise to the other side.
+      const sofaFlip = shape && !shape.locked ? flipSofaUpdates(shape, store.shapes) : null;
+      if (sofaFlip && shape) {
+        execute('shape.update', { id: shape.id, updates: sofaFlip });
         return true;
       }
     }
