@@ -87,7 +87,10 @@ export type OriginalChange = 'width' | 'height' | 'sill' | 'kind' | 'place' | 'l
 export interface OriginalGhost {
   /** The part in the copy. */
   id: string;
-  kind: 'wall' | 'opening';
+  /** 'object' only for an earlier state shown by "Tidigare": its footprint. */
+  kind: 'wall' | 'opening' | 'object';
+  /** Said instead of the original's measure (an earlier state: "Tidigare 900 × 2 100 mm"). */
+  label?: string;
   /** The original's outline where it would stand in the copy (world units). */
   outline: Point[];
   /** For a wall: the original's openings, drawn in its outline, with their heights for 3D. */

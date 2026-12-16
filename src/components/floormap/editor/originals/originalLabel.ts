@@ -14,4 +14,4 @@ export function originalMeasure(t: TFunction, ghost: OriginalGhost): string {
 
 /** The ghost's label on the sheet. */
 export const originalLabel = (t: TFunction, ghost: OriginalGhost): string =>
-  t('floormap.original.label', 'I originalet {{measure}}', { measure: originalMeasure(t, ghost) });
+  ghost.label ?? t('floormap.original.label', 'I originalet {{measure}}', { measure: originalMeasure(t, ghost) });

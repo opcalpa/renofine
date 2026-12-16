@@ -87,7 +87,7 @@ import { planWalls } from '../../3d/utils/openingFace';
 import { useLookCloser } from '../../3d/controls/lookCloser';
 import { hideSelection, isHideable } from '../layers';
 import { straightRun } from '../geometry/wallRun';
-import { OriginalMenuRow } from '../originals/OriginalMenuRow';
+import { EarlierMenuRow } from '../earlier/EarlierMenuRow';
 import { foldOf, menuKindOf, menuOf, type MenuFold, type MenuGroup, type MenuRowId, type MenuView } from './menuSpec';
 import { editTogether, openDetailsFor } from '../../details/openDetails';
 
@@ -509,7 +509,7 @@ export function MenuRows(ctx: MenuContext) {
     shelfBetween: () => <ShelfBetweenButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     tidyUp: () => <TidyUpButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     fillToWall: () => <FillToWallButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
-    asOriginal: () => <OriginalMenuRow className={MENU_ITEM_CLASS} onDone={onClose} />,
+    earlier: () => <EarlierMenuRow selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     splitObject: () => <SplitObjectRow selected={selected} at={ctx.worldAt ?? null} className={MENU_ITEM_CLASS} onDone={onClose} />,
     showOnly: () =>
       offer &&

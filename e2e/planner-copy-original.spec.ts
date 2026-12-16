@@ -1,7 +1,8 @@
 /**
- * The original behind a copy (Carl 16 dec): an opening widened in a copied drawing shows its original as a dashed
- * ghost with its measure, in the plan and in 3D, and "Som i originalet" in its menu puts it back alone.
- * Unit laws: tests/unit/originalParts.test.ts.
+ * The original behind a copy, and "Tidigare" on what is selected (Carl 16 dec). An opening widened in a copied drawing
+ * shows its original as a dashed ghost with its measure, in the plan and in 3D, and "Som i originalet" under Tidigare
+ * puts it back alone. A door changed among other changes goes back to an earlier width, alone.
+ * Unit laws: tests/unit/originalParts.test.ts, tests/unit/earlier.test.ts.
  */
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
@@ -9,7 +10,7 @@ import { openDemoPlanner } from './lib/demoPlanner';
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
 test.describe.configure({ timeout: 240_000 });
 
-type Shape = { id: string; type: string; parentWallId?: string; positionOnWall?: number; metadata?: Record<string, unknown>; coordinates: { x1: number; y1: number; x2: number; y2: number } };
+type Shape = { id: string; type: string; thicknessMM?: number; parentWallId?: string; positionOnWall?: number; metadata?: Record<string, unknown>; coordinates: { x1: number; y1: number; x2: number; y2: number } };
 const shapes = (page: Page) => page.evaluate(() => window.__rfEditorDebug!.getShapes() as unknown as Shape[]);
 
 /** A home of two rooms with a 900 door between them, copied beside itself; the copy's door widened to 2 400. */
@@ -65,6 +66,8 @@ test('a widened opening in a copy shows the original and goes back alone, in the
 
   const at = await openingOnScreen(page, copyDoor);
   await page.mouse.click(at.x, at.y, { button: 'right' });
+  // A short list under Tidigare stands open: the door's earlier width, and last the original.
+  await expect(page.getByTestId('earlier-open')).toHaveAttribute('aria-expanded', 'true');
   const row = page.getByTestId('original-back');
   await expect(row).toBeVisible();
   await expect(row).toContainText('900');
@@ -83,4 +86,40 @@ test('a widened opening in a copy shows the original and goes back alone, in the
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await expect(page.getByTestId('original-ghost-3d')).toContainText('900 × 2 100 mm', { timeout: 30000 });
   await page.screenshot({ path: 'test-results/copy-original-3d.png' });
+});
+
+test('Tidigare puts one door back to an earlier width; what else changed stays', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const { door, wall } = await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    const v = d.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    const ppm = (d.getScale() as { pixelsPerMm: number }).pixelsPerMm;
+    const c = { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+    const mm = (x: number, y: number) => ({ x: c.x + x * ppm, y: c.y + y * ppm });
+    d.execute('wall.draw', { points: [mm(-3000, -2000), mm(3000, -2000), mm(3000, 2000), mm(-3000, 2000), mm(-3000, -2000)] });
+    const all = () => d.getShapes() as unknown as Shape[];
+    const top = all().find((s) => s.type === 'wall' && Math.abs(s.coordinates.y1 - s.coordinates.y2) < 1 && s.coordinates.y1 < c.y)!;
+    const right = all().find((s) => s.type === 'wall' && Math.abs(s.coordinates.x1 - s.coordinates.x2) < 1 && s.coordinates.x1 > c.x)!;
+    const door = d.execute('opening.add', { wallId: top.id, kind: 'door', t: 0.5, widthMM: 900 }) as { id: string };
+    d.execute('opening.setWidth', { id: door.id, widthMM: 1200 });
+    d.execute('shape.update', { id: right.id, updates: { thicknessMM: 250 } });
+    d.execute('opening.setWidth', { id: door.id, widthMM: 2400 });
+    d.select([door.id]);
+    return { door: door.id, wall: right.id };
+  });
+  const at = await openingOnScreen(page, door);
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await expect(page.getByTestId('earlier-open')).toHaveAttribute('aria-expanded', 'true');
+  const steps = page.getByTestId('earlier-step');
+  await expect(steps).toHaveCount(2);
+  await expect(steps.nth(0)).toContainText('1 200 × 2 100 mm');
+  await expect(steps.nth(1)).toContainText('900 × 2 100 mm');
+  await steps.nth(1).hover();
+  await page.screenshot({ path: 'test-results/earlier-plan.png' });
+  await steps.nth(1).click();
+  await expect.poll(() => widthOf(page, door)).toBe(900);
+  expect((await shapes(page)).find((s) => s.id === wall)!).toMatchObject({ thicknessMM: 250 });
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => widthOf(page, door)).toBe(2400);
 });

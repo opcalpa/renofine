@@ -539,6 +539,11 @@ export function settleLoadedRooms(): boolean {
   return true;
 }
 
+/** The steps Ångra can take back, oldest first: read by "Tidigare" on what is selected (earlier/earlier.ts). */
+export function historyEntries(): readonly HistoryEntry[] {
+  return state.undoStack;
+}
+
 /** Reset history — called when a different plan's shapes are loaded. */
 export function resetHistory() {
   state.undoStack = [];

@@ -4272,6 +4272,20 @@
       "drawing": "Share the drawing",
       "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
     },
+    "earlier": {
+      "row": "Earlier",
+      "undo": "Earlier",
+      "label": "Earlier {{what}}",
+      "done": "Back to: {{what}}",
+      "otherwise": "As before \"{{step}}\"",
+      "many": "Before \"{{step}}\" ({{count}} of the selected)",
+      "objectMeasure": "{{width}} × {{depth}} mm",
+      "ago_one": "{{count}} step ago",
+      "ago_other": "{{count}} steps ago",
+      "along_one": "{{count}} wall joined to it came along",
+      "along_other": "{{count}} walls joined to it came along",
+      "scope": "Changes since the drawing was opened. Only what is selected changes."
+    },
     "original": {
       "label": "In the original {{measure}}",
       "openingMeasure": "{{width}} × {{height}} mm",

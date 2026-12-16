@@ -8,6 +8,7 @@ import { worldToMm } from '../core/units';
 import type { Point } from '../geometry/openingGeometry';
 import { DEFAULT_WALL_HEIGHT_MM } from '../../3d/utils/sceneModel';
 import { useOriginalGhosts } from './useOriginals';
+import { useEarlierPreview } from '../earlier/earlierPreview';
 import { originalLabel } from './originalLabel';
 import type { OriginalGhost } from './originalParts';
 
@@ -24,6 +25,8 @@ const bothFaces = (q: Point[], bottom: number, top: number): V3[][] => [upright(
 
 function lines(g: OriginalGhost): { points: V3[]; dashed: boolean }[] {
   const q = g.outline;
+  // A thing's earlier place: its footprint on the floor.
+  if (g.kind === 'object') return [{ points: [...q, q[0]].map((p) => at(p, 1)), dashed: true }];
   if (g.kind === 'opening') {
     const sill = g.original.sillMM ?? 0;
     return bothFaces(q, sill, sill + g.original.heightMM).map((points) => ({ points, dashed: true }));
@@ -41,12 +44,14 @@ function lines(g: OriginalGhost): { points: V3[]; dashed: boolean }[] {
 
 export function OriginalGhost3D() {
   const { t } = useTranslation();
-  const ghosts = useOriginalGhosts();
+  const originals = useOriginalGhosts();
+  const earlier = useEarlierPreview((s) => s.ghosts);
+  const ghosts = earlier.length ? earlier : originals;
   if (!ghosts.length) return null;
   return (
     <group name="original-ghosts">
       {ghosts.map((g) => {
-        const top = g.kind === 'opening' ? (g.original.sillMM ?? 0) + g.original.heightMM : g.original.heightMM || DEFAULT_WALL_HEIGHT_MM;
+        const top = g.kind === 'opening' ? (g.original.sillMM ?? 0) + g.original.heightMM : g.kind === 'object' ? 0 : g.original.heightMM || DEFAULT_WALL_HEIGHT_MM;
         const mid = g.outline.reduce((a, p) => ({ x: a.x + p.x / g.outline.length, y: a.y + p.y / g.outline.length }), { x: 0, y: 0 });
         return (
           <group key={g.id}>

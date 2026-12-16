@@ -36,7 +36,7 @@ export type MenuRowId =
   | 'splitWall'
   | 'splitObject'
   | 'roundCorner'
-  | 'asOriginal'
+  | 'earlier'
   | 'select'
   | 'wallView'
   | 'lookCloser'
@@ -84,13 +84,17 @@ const HIDE_PLAN = 'hides the thing on the sheet; the wall view and 3D show the r
 const mirror: MenuRowSpec = { id: 'mirror', group: 'change' };
 const hide: MenuRowSpec = { id: 'hide', group: 'copy', notIn: { elevation: HIDE_PLAN, '3d': HIDE_PLAN } };
 const arrange: MenuRowSpec = { id: 'arrange', group: 'change' };
-/** A wall or an opening in a copy, back to its original's measures (Carl 16 dec). Shown only when it differs. */
-const asOriginal: MenuRowSpec = { id: 'asOriginal', group: 'change' };
+/**
+ * The selected parts' earlier states from the steps Ångra holds, and last the original of a copy, back to one alone (Carl
+ * 16 dec). Shown when there are some.
+ */
+const earlier: MenuRowSpec = { id: 'earlier', group: 'change' };
 
 const MENU: Record<MenuKind, MenuRowSpec[]> = {
   object: [
     appearance,
     details,
+    earlier,
     rotate,
     { id: 'swap', group: 'change' },
     { id: 'fillToWall', group: 'change' },
@@ -117,14 +121,14 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     order,
     remove,
   ],
-  opening: [details, asOriginal, { id: 'flip', group: 'change' }, { id: 'swap', group: 'change' }, select, phase, duplicate, copy, hide, remove],
+  opening: [details, earlier, { id: 'flip', group: 'change' }, { id: 'swap', group: 'change' }, select, phase, duplicate, copy, hide, remove],
   wall: [
     appearance,
     { id: 'insertDoor', group: 'place' },
     { id: 'insertWindow', group: 'place' },
     { id: 'mergeWalls', group: 'change' },
     details,
-    asOriginal,
+    earlier,
     // What belongs to the room but shows on the wall (dom 9 dec D9): the room's own row, reached from the wall.
     { id: 'roomSkirting', group: 'change' },
     rotate,
@@ -160,6 +164,7 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
   ],
   room: [
     { id: 'roomOwn', group: 'change' },
+    earlier,
     { id: 'mergeRooms', group: 'change' },
     rotate,
     { id: 'roundCorner', group: 'change' },
@@ -173,7 +178,7 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     order,
     remove,
   ],
-  mixed: [asOriginal, arrange, rotate, select, phase, duplicate, copy, saveTemplate, order, remove],
+  mixed: [earlier, arrange, rotate, select, phase, duplicate, copy, saveTemplate, order, remove],
 };
 
 /**
@@ -211,6 +216,7 @@ const FOLD_DEFAULT: Partial<Record<MenuRowId, MenuFold>> = {
   hide: 'more',
   order: 'more',
   rescale: 'more',
+  earlier: 'more',
 };
 const FOLD_BY_KIND: Partial<Record<MenuKind, Partial<Record<MenuRowId, MenuFold | null>>>> = {
   // A wall's first level (at most eight, dom 10 dec): Utseende, Detaljer, Dela väggen här, Markera ›, Ta bort and the three
@@ -227,9 +233,9 @@ const FOLD_BY_KIND: Partial<Record<MenuKind, Partial<Record<MenuRowId, MenuFold 
     lookCloser: 'more',
     phase: 'more',
     duplicate: 'more',
-    asOriginal: 'more',
   },
-  opening: { duplicate: 'more' },
+  // Tidigare stands at the first level for a door or window (Carl 16 dec).
+  opening: { duplicate: 'more', earlier: null },
   // Rotera stands in the object's row; Rivs or Nytt on a thing is now and then (at most eight rows, dom 10 dec).
   object: { rotate: 'more', phase: 'more' },
 };

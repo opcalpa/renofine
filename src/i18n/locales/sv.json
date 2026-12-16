@@ -3611,6 +3611,20 @@
       "drawing": "Dela ritning",
       "drawingHint": "En länk som visar ritningen, utan konto. Din ritning ändras bara om du säger ja."
     },
+    "earlier": {
+      "row": "Tidigare",
+      "undo": "Tidigare",
+      "label": "Tidigare {{what}}",
+      "done": "Tillbaka till: {{what}}",
+      "otherwise": "Som före \"{{step}}\"",
+      "many": "Före \"{{step}}\" ({{count}} av de markerade)",
+      "objectMeasure": "{{width}} × {{depth}} mm",
+      "ago_one": "{{count}} steg sedan",
+      "ago_other": "{{count}} steg sedan",
+      "along_one": "{{count}} vägg som satt ihop med den följde med",
+      "along_other": "{{count}} väggar som satt ihop med den följde med",
+      "scope": "Ändringar sedan ritningen öppnades. Bara det markerade ändras."
+    },
     "original": {
       "label": "I originalet {{measure}}",
       "openingMeasure": "{{width}} × {{height}} mm",

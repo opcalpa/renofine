@@ -267,6 +267,55 @@ ritat på den första. **Measure:** e2e: kopia av Plan 1 på en ny plan, Köket 
 **Plan B:** namnmatchningen stängs av på alla planer utom den första. Steg 0 i `docs/beslut-fable-2026-12-16-alternativ.md`.
 
 ---
+id: earlier-for-selected-2026-12-16
+status: doing
+priority: P1
+tags: [planerare, pelare-basal, ångra]
+created: 2026-12-16
+---
+## Tidigare: backa bara det markerade
+Rör: editor/earlier/*, editor/core/executor.ts (historyEntries), menu/menuSpec.ts, MenuRows.tsx, editor/originals/*
+
+Carl 16 dec: "ifall man markerar ett särskilt objekt, efter massa ändringar på olika objekt, ska jag kunna backa version av just
+det objektet ... eller de markerade tillsammans enbart?" Steg 1 av 3 (sedan earlier-includes-versions, copy-takes-original-corrections).
+**Byggt:** "Tidigare ›" i menyn för det markerade läser Ångra-historiken för de markerade delarna: deras tidigare mått, senaste
+först ("900 × 2 100 mm · 3 steg sedan"). Pekaren på ett läge visar det streckat i plan och 3D; ett klick sätter tillbaka bara de
+markerade, som ett nytt steg med Ångra. En vägg tar med väggarna som flyttades med den, så hörnen håller; dörrar, fönster och rum
+följer som vid varje väggändring. "Som i originalet" ligger nu sist i samma lista (en rad i stället för två). Första nivån för
+dörr och fönster; under Mer för vägg, sak, rum och blandat (högst åtta rader per nivå).
+**Gräns:** bara ändringar sedan ritningen öppnades (Ångras 100 steg). **Measure:** unit `earlier.test.ts` 4/4; e2e
+`planner-copy-original` 2/2 (en körning, ligger i testkön). **Plan B:** bara en sak åt gången, utan medföljande väggar.
+
+---
+id: earlier-includes-versions-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, versioner]
+created: 2026-12-16
+---
+## Tidigare visar också sparade versioner och originalet
+Steg 2 av 3. Ångra-historiken töms när planen laddas om, så "Tidigare" är tom i morgon. **Action:** listan får de sparade
+versionerna som fasta punkter (rev A, "Som importerad", "Vid kopian"), med det markerades mått i var och en; en version är en
+ögonblicksbild per tillfälle, aldrig en per ändring. **Goal:** Carl backar en dörr till förra veckans mått utan att röra resten.
+**Measure:** e2e: spara version, ladda om, ändra dörren, Tidigare visar versionens bredd och sätter tillbaka bara dörren.
+**Plan B:** versionerna under en egen rubrik i Versionspanelen, "Bara det markerade".
+
+---
+id: copy-takes-original-corrections-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, pelare-smart, alternativ]
+created: 2026-12-16
+---
+## Ta in originalets rättelser i kopian
+Steg 3 av 3. Carl 16 dec: efter en import rättar man ofta nästan allt i originalet; en kopia gjord före det har de gamla måtten.
+Kopian vet i dag inte om en skillnad är din ändring i kopian eller en rättelse i originalet. **Action:** spara originalets läge
+som version "Vid kopian" när kopian görs; kopian får raden "Originalet har rättats sedan kopian: 38 delar · Ta in rättelserna".
+Ändrat bara i originalet tas in, ändrat bara i kopian ligger kvar, ändrat i båda blir en fråga per del i "Se över ritningen".
+**Goal:** rätta en gång, alla kopior följer. **Measure:** unit: tre-vägs-fallen; e2e: rätta 3 dörrar i originalet, ändra en av
+dem i kopian, 2 tas in och 1 frågas. **Plan B:** bara "Som i originalet" per del (finns), ingen klump.
+
+---
 id: copy-shows-its-original-2026-12-16
 status: doing
 priority: P1
@@ -281,7 +330,7 @@ Carl 16 dec: "hur kan jag från planritningen (och i 3d läge) återse vad origi
 inte ett ögonblick appen gissar; i en ritning som inte är en kopia finns inget spöke, bara Ångra och versioner.
 **Byggt:** varje kopierad vägg och öppning minns sin del i originalet (`copiedFrom`, förut bara rum; en ensam dörr kopierad bredvid
 sig själv är en ny dörr). En markerad vägg eller öppning som skiljer sig visar originalet streckat med måttet ("I originalet
-900 × 2 100 mm") i plan och 3D. "Som i originalet" i menyn lägger tillbaka bara det markerade, ett Ångra-steg; för en vägg även
+900 × 2 100 mm") i plan och 3D. "Som i originalet" (sist under Tidigare) lägger tillbaka bara det markerade, ett Ångra-steg; för en vägg även
 dess dörrar och fönster (en borttagen kommer tillbaka, en ny tas bort). Kopian på en egen plan hämtar originalet från de andra planerna.
 **Goal:** Carl provar en bredare öppning i en kopia och går tillbaka utan att tappa möbleringen. **Measure:** unit
 `originalParts.test.ts` 6/6; e2e `planner-copy-original` 1/1 (en körning, ligger i testkön).
