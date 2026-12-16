@@ -13,45 +13,95 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
-id: tips-in-one-place-2026-12-16
+id: things-take-room-by-part-2026-12-16
 status: todo
-priority: P2
-tags: [oversikt, ux, renaida]
+priority: P1
+tags: [planerare, pelare-basal, placering, möbler]
 created: 2026-12-16
 ---
-## Tipsen på ett ställe: raden "Bra att göra" längst ned på Översikt
+## En sak tar plats bara där den har delar: bänken in under bordet
 
-Carl 15 dec: "jag får påminnelser och tips under Cover bilden, längst ned på sidan, kanske via Renaida också, och en notiscenter
-bredvid profilen. borde vi migrera dessa till 1 ställe kanske?" Beslut 16 dec ("ja tack"): en plats per sort. Väntar på dig överst,
-det som hänt i klockan, tipsen i en rad längst ned.
-
-**Action:** Renaidas lista "Jag såg X saker att förbättra" och siffrorna på hennes knappar bort. Det som saknas (arbeten, datum, budget)
-sägs bara av `useProjectReminders`, inte också av `contextualTips`. Varje tips har en knapp som leder någonstans. Överskriden budget
-står i budgetrutan och går inte att kryssa bort.
-**Goal:** samma råd kommer aldrig tillbaka efter krysset, och en varning göms aldrig bland tips.
-**Measure:** `tests/unit/nextSteps.test.ts`, `e2e/overview-next-step.spec.ts`.
+Steg 1 av 3 (sedan table-legs-choice, sofa-ends-and-corner). Carl 16 dec: "när vi ritar in ett matbord och har ont om utrymme så
+vill man väl dra soffan lite över kanten på en köksbänk man sitter på? litet överlapp".
+**I dag (läst i koden):** `clearBoxOf` ger en låda per sak, från underkant till topp. Ett matbord är alltså massivt ned till golvet och
+en sittbänk tar stopp vid kanten; bara Cmd kommer förbi.
+**Action:** en sak beskriver sina delar som lådor (skivan och benen; sits, rygg och armstöd), ur samma grammatik som 3D-formen, och
+krocken räknas del mot del. Ett armstöd högre än skivan tar då stopp av sig självt. En beskrivning per sort, inget `if` på sort i
+regelns fil. Saker utan delar förblir en låda.
+**Goal:** Carl drar en sittbänk in under matbordet utan tangent, i plan och 3D, tills den når ett ben.
+**Measure:** lagar i `tests/unit/placementLaws.test.ts`: bänk under skivan går, bänk mot ben stannar, hög rygg mot skivan stannar, stol
+in under bordet går; e2e drar bänken i plan och 3D. Bänken under skivan ska synas i planen (streckad), titta på skärmbild.
+**Att avgöra i bygget:** om ett lagom överlapp (cirka 100 mm) ska vara ett snäppläge. Aldrig tvingat.
+**Plan B:** bara bord får delar, allt annat förblir lådor.
 
 ### Läge 2026-12-16
-Byggt och committat lokalt, inte pushat. Carl 16 dec: inga fler tester förrän alla sessioner byggt klart, sedan ett gemensamt testsvep. Körda före stoppet: nextSteps.test.ts 2 av 2, e2e/overview-next-step 2 av 4 (ett råd i taget, överskriden budget). De två andra (Bjud in kund, Se alternativ) föll: hemägartestet stoppades av rutan Fler i hushållet, firmatestet troligen av att raden bytte text medan sidan laddade. Båda åtgärdade i koden (raden visas först när projektet är läst) men INTE omkörda. Hela enhetssviten och typkontrollen av den sista ändringen är inte körda. Typkontrollen var röd på två fel i floormap/editor från en annan sessions pågående arbete. Kvar: testsvepet, Carls prov (provlistan). Nycklarna helpBot.tipsFound, nextSteps.addTasks/setDeadline/setBudget/builderAddTasks och reminders.sectionTitle/dismissAll används inte längre i språkfilerna.
+Parkerat 16 dec kväll (Carl: lägg åt sidan, hörnsoffan först). Byggt på lokala grenen parkerad/things-take-room-by-part (ej i main): delar ur furnitureSolids som bråkdelar på ClearBox, krock del mot del, lagar L9–L13 i placementLaws, planen ritar bänken streckad under skivan (drawnUnder.ts), e2e planner-bench-under-table skrivet men aldrig kört. Unit 1700/0. Carl avgör om det behövs: med Cmd/Option går det redan fritt.
+
 
 ---
-id: rot-details-asked-where-needed-2026-12-16
+id: table-legs-choice-2026-12-16
 status: todo
 priority: P2
-tags: [oversikt, rot, offert, faktura]
+tags: [planerare, pelare-visuell, möbler]
 created: 2026-12-16
 ---
-## Uppgifterna för ROT frågas efter vid offerten och fakturan, inte som ett tips på Översikt
+## Matbordets ben: fyra ben, två pelare med fot, en pelare
+Rör: objectLibrary/grammar/furnitureRules.ts, grammar/types.ts, details/ObjectFormRow.tsx
 
-Carl 16 dec: ja till att samla tipsen; den här delen blev ett eget kort eftersom den ändrar offert- och fakturaflödet.
-**Nuläge (läst i koden):** personnummer och fastighetsbeteckning för ROT är påminnelser i raden "Bra att göra"
-(`rot_personnummer`, `rot_property` i `src/hooks/useProjectReminders.ts`). Personnumrets rad har ingen knapp och går att kryssa bort
-för gott, fast uppgiften krävs för avdraget.
-**Action:** när en offert eller faktura har ROT och en uppgift saknas, be om den där, hos den som har den. Ta sedan bort de två
-påminnelserna. Börja med att se vad `RotIdentifiersBlock` och `RotDetailsDialog` redan frågar efter.
-**Goal:** ingen ROT-faktura skapas utan att någon vet vad som saknas, för att avdraget inte ska nekas.
-**Measure:** e2e: ett dokument med ROT och utan beteckning säger vad som saknas, och raden på Översikt nämner inte ROT.
-**Plan B:** behåll raden, men ge personnumret en knapp till ROT-uppgifterna.
+Steg 2 av 3, efter things-take-room-by-part. Carl 16 dec: har själv ett rektangulärt bord på två balanserade rör rakt ned med var sin
+stabil fot ("Parkbords"-ben), så att hörnen är fria vid sittbänken.
+**I dag:** inget val. Rektangulärt bord får fyra ben högst 60 mm in från kanten; runt under 900 mm får pelare av sig självt.
+**Action:** en rad "Ben" på bordet, under Form: Fyra ben (med mått för indraget) · Två pelare (rör + låg fot, ett mått in från kortsidan) ·
+En pelare. Val på saken, inga nya kort i biblioteket. Benen är delar i steg 1, så platsen under bordet följer valet. Gäller matbord,
+skrivbord och soffbord där det är rimligt.
+**Goal:** Carl får sitt eget bord rätt, med bänken inskjuten vid hörnet.
+**Measure:** unit: var benen står per val och mått; e2e: byt till Två pelare, bänken går förbi hörnet. Skärmbild i 3D och väggvy.
+**Plan B:** bara Fyra ben och Två pelare.
+
+---
+id: sofa-ends-and-corner-2026-12-16
+status: doing
+priority: P1
+tags: [planerare, pelare-smart, möbler]
+created: 2026-12-16
+owner: Återställa väggöppningar i planritning [7a0cf1]
+claimed: 2026-12-16 22:37
+---
+## Hörnsoffa och schäslong: varje ände på soffan väljs för sig
+Rör: objectLibrary/definitions/furniture.ts, grammar/furnitureRules.ts, grammar/types.ts, details/ObjectFormRow.tsx, i18n en/sv
+
+Steg 3 av 3, efter things-take-room-by-part (vinkeln ska vara tom på riktigt). Carl 16 dec: "jag skulle behöva hörnsoffa som objekt,
+även med divan alternativ, åt båda hållen ... man väljer hörnsoffa, men kan modifiera den fritt ... i efterhand efter placering, göra
+ändar till schäslonger/divaner, byta vilken sida som är det eller ej".
+**Action:** ett nytt kort "Hörnsoffa" (sökord: divansoffa, schäslong, L-soffa, U-soffa), ställs ut färdig. På alla soffor har vänster och
+höger ände var sitt val: Armstöd · Schäslong · Hörn · Utan. En 3-sits blir divansoffa av Schäslong på ena änden; två utgående ändar är
+en U-soffa, inget eget kort. Vänd (F) speglar. Delens längd och bredd dras och skrivs för sig. Förvalda mått, rimlighetsbedömda och
+inte mätta: divansoffa 2 700 × 1 600, hörnsoffa 2 700 × 2 300 mm.
+**Goal:** Carl byter den hopsatta soffan i Kök A (Gotlandsgatan) mot en riktig och vänder den åt andra hållet.
+**Measure:** unit: form och delar per ände, spegling; lag: soffbordet får stå i vinkeln; e2e: ställ ut, byt ände, Vänd, dra
+schäslongen, lika i plan, väggvy och 3D.
+**Obs:** biblioteket har redan "Divan" (dagbädd), så änden heter Schäslong. Håll formuleringen med copywriter.
+**Plan B:** Armstöd och Schäslong först, Hörn sedan.
+
+---
+id: thing-jumps-along-its-wall-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, placering, bugg]
+created: 2026-12-16
+---
+## En sak vid en vägg hoppar när väggen ändras: två sparade lägen som säger olika
+Rör: editor/core/executor.ts (väggsynken), wallRelative
+
+Sett i Gotlandsgatans original: bokhyllan i kapprummet stod rätt enligt `metadata.placementY` (3007) men dess
+`wallRelative.distanceFromWallStart` (3 838 mm) gav 885 mm längre in, och 16 dec 16:10 skrevs placeringen om efter väggen så att
+hyllan hamnade mitt i öppningen. Avståndet är exakt detsamma i kopiorna Kök A och B, där placeringen ännu är den rätta, så de kan hoppa
+likadant. Öppningen mot vardagsrummet gled 637 mm i samma vägg (`positionOnWall` är en andel av längden).
+**Inte återskapat.** Trolig orsak: väggens början flyttades när väggen blev längre och avståndet räknades inte om; vad som satte
+igång omräkningen 16:10 är okänt. Börja med att försöka motbevisa: förläng en vägg i början med en hylla och en öppning i, i appen.
+**Goal:** en vägg som blir längre eller delas flyttar inget som står vid den. **Measure:** lag i unit för sak och öppning, båda ändar.
+**Obs:** Carl 16 dec: "strunt i den" om själva hyllan. Rör inte hans ritning.
+**Plan B:** en kontroll vid laddning som låter placeringen vinna när de två säger olika.
 
 ---
 id: blind-photos-review-side-findings-2026-12-16
@@ -167,6 +217,48 @@ Pinterest?), vad tar längst tid, skulle de skicka en länk från Renofine? En I
 **Measure:** fem samtal loggade, juristens svar i kortet.
 
 ---
+id: tips-in-one-place-2026-12-16
+status: todo
+priority: P2
+tags: [oversikt, ux, renaida]
+created: 2026-12-16
+---
+## Tipsen på ett ställe: raden "Bra att göra" längst ned på Översikt
+
+Carl 15 dec: "jag får påminnelser och tips under Cover bilden, längst ned på sidan, kanske via Renaida också, och en notiscenter
+bredvid profilen. borde vi migrera dessa till 1 ställe kanske?" Beslut 16 dec ("ja tack"): en plats per sort. Väntar på dig överst,
+det som hänt i klockan, tipsen i en rad längst ned.
+
+**Action:** Renaidas lista "Jag såg X saker att förbättra" och siffrorna på hennes knappar bort. Det som saknas (arbeten, datum, budget)
+sägs bara av `useProjectReminders`, inte också av `contextualTips`. Varje tips har en knapp som leder någonstans. Överskriden budget
+står i budgetrutan och går inte att kryssa bort.
+**Goal:** samma råd kommer aldrig tillbaka efter krysset, och en varning göms aldrig bland tips.
+**Measure:** `tests/unit/nextSteps.test.ts`, `e2e/overview-next-step.spec.ts`.
+
+### Läge 2026-12-16
+Byggt och committat lokalt, inte pushat. Carl 16 dec: inga fler tester förrän alla sessioner byggt klart, sedan ett gemensamt testsvep. Körda före stoppet: nextSteps.test.ts 2 av 2, e2e/overview-next-step 2 av 4 (ett råd i taget, överskriden budget). De två andra (Bjud in kund, Se alternativ) föll: hemägartestet stoppades av rutan Fler i hushållet, firmatestet troligen av att raden bytte text medan sidan laddade. Båda åtgärdade i koden (raden visas först när projektet är läst) men INTE omkörda. Hela enhetssviten och typkontrollen av den sista ändringen är inte körda. Typkontrollen var röd på två fel i floormap/editor från en annan sessions pågående arbete. Kvar: testsvepet, Carls prov (provlistan). Nycklarna helpBot.tipsFound, nextSteps.addTasks/setDeadline/setBudget/builderAddTasks och reminders.sectionTitle/dismissAll används inte längre i språkfilerna.
+
+
+---
+id: rot-details-asked-where-needed-2026-12-16
+status: todo
+priority: P2
+tags: [oversikt, rot, offert, faktura]
+created: 2026-12-16
+---
+## Uppgifterna för ROT frågas efter vid offerten och fakturan, inte som ett tips på Översikt
+
+Carl 16 dec: ja till att samla tipsen; den här delen blev ett eget kort eftersom den ändrar offert- och fakturaflödet.
+**Nuläge (läst i koden):** personnummer och fastighetsbeteckning för ROT är påminnelser i raden "Bra att göra"
+(`rot_personnummer`, `rot_property` i `src/hooks/useProjectReminders.ts`). Personnumrets rad har ingen knapp och går att kryssa bort
+för gott, fast uppgiften krävs för avdraget.
+**Action:** när en offert eller faktura har ROT och en uppgift saknas, be om den där, hos den som har den. Ta sedan bort de två
+påminnelserna. Börja med att se vad `RotIdentifiersBlock` och `RotDetailsDialog` redan frågar efter.
+**Goal:** ingen ROT-faktura skapas utan att någon vet vad som saknas, för att avdraget inte ska nekas.
+**Measure:** e2e: ett dokument med ROT och utan beteckning säger vad som saknas, och raden på Översikt nämner inte ROT.
+**Plan B:** behåll raden, men ge personnumret en knapp till ROT-uppgifterna.
+
+---
 id: test-queue-2026-12-16
 status: todo
 priority: P1
@@ -242,6 +334,10 @@ planen har alla originalväggar och rum samma läge och m², kopian har lika må
 **Plan B:** kopian visas som en kontur medan man drar och skapas först vid släpp.
 Behövs före steg 2 i `docs/beslut-fable-2026-12-16-alternativ.md`.
 
+### Läge 2026-12-16
+Byggt i 01adf749, ej pushat. Kvar: Carls prov (fem punkter i sessionens svar), TESTKO.md § 2, golden, push.
+
+
 ---
 id: second-plan-takes-over-project-rooms-2026-12-16
 status: todo
@@ -266,15 +362,18 @@ Höll. Börja ändå med ett rött test.
 ritat på den första. **Measure:** e2e: kopia av Plan 1 på en ny plan, Köket på Plan 1 har samma mått före och efter.
 **Plan B:** namnmatchningen stängs av på alla planer utom den första. Steg 0 i `docs/beslut-fable-2026-12-16-alternativ.md`.
 
+### Läge 2026-12-16
+Byggt i 01adf749 med Skapa en kopia i planlistan, ej pushat. Kvar: Carls prov, TESTKO.md § 2, push.
+
+
 ---
 id: earlier-for-selected-2026-12-16
-status: doing
+status: todo
 priority: P1
 tags: [planerare, pelare-basal, ångra]
 created: 2026-12-16
 ---
 ## Tidigare: backa bara det markerade
-Rör: editor/earlier/*, editor/core/executor.ts (historyEntries), menu/menuSpec.ts, MenuRows.tsx, editor/originals/*
 
 Carl 16 dec: "ifall man markerar ett särskilt objekt, efter massa ändringar på olika objekt, ska jag kunna backa version av just
 det objektet ... eller de markerade tillsammans enbart?" Steg 1 av 3 (sedan earlier-includes-versions, copy-takes-original-corrections).
@@ -285,6 +384,10 @@ följer som vid varje väggändring. "Som i originalet" ligger nu sist i samma l
 dörr och fönster; under Mer för vägg, sak, rum och blandat (högst åtta rader per nivå).
 **Gräns:** bara ändringar sedan ritningen öppnades (Ångras 100 steg). **Measure:** unit `earlier.test.ts` 4/4; e2e
 `planner-copy-original` 2/2 (en körning, ligger i testkön). **Plan B:** bara en sak åt gången, utan medföljande väggar.
+
+### Läge 2026-12-16
+Byggt och committat lokalt (1d698ee0): ett klick på ett läge tittar och strecken ligger kvar (Esc, zoom, 3D), "Sätt tillbaka" är egen knapp, Esc i planens meny behåller markeringen. Unit 1695/0, planner-copy-original 2/2, 24/24 i åtta menyspecar. Blind granskning: titta och sätta tillbaka gick utan hjälp, inget ändrades av att titta. Kvar att laga, ur granskningen (bilder och setup.mjs i Design/Granskning/2026-12-16-blind-tidigare/): (1) klick utanför menyn avmarkerar dörren och släcker strecken fast texten lovar att de ligger kvar; första klicket utanför bör bara stänga menyn. (2) menyn täcker halva dörren man jämför. (3) ↶ i Detaljer öppnade ingen lista vid snabbt första klick, 3 av 3 under hög last, orsak okänd. (4) efter Sätt tillbaka tänds strecken för det läge man lämnade; gissning: pekaren vilar kvar på listan. (5) "3 steg sedan" och "↶ 2" lästes fel (steg av vad, ångra två steg). Inte provat: Sätt tillbaka från panelen och i 3D, väggvyn, Tidigare för vägg och möbel.
+
 
 ---
 id: earlier-includes-versions-2026-12-16
@@ -372,6 +475,33 @@ gäller; övriga är alternativ som läser rummet men aldrig skriver till det. "
 **Measure:** lika många rum i projektet före och efter; Carl byter fram och tillbaka på Gotlandsgatan.
 **Plan B:** används bara ett av sätten efter en månad göms det andra.
 **Nästa (arbetshästen):** Carls ja på de tre besluten, artboard på "Renofine – förslag", sedan steg 0 och 1.
+
+---
+id: sketch-on-existing-home-2026-12-16
+status: todo
+priority: P1
+tags: [planerare, pelare-smart, import, väntar-carl]
+created: 2026-12-16
+---
+## En skiss ovanpå mäklarens ritning blir en kopia av hemmet med ändringarna i
+Rör: editor/pictureImport.ts, editor/PlanRevisionChoice.tsx, editor/planRevision.ts, editor/core/planCopy.ts, supabase/functions/read-plan-names
+
+Carl 16 dec: två skärmbilder av Gotlandsgatans plan med nytt kök ritat för hand. "en användare hade kunnat drag n droppa en sådan skiss
+... för att få ritningen tolkad som kopia eller ändrat original? borde ju fungera tycker jag".
+**Evidence, provat 16 dec** i en kopia av planen (släpp på ritytan, gröna knappen hela vägen; kopian borttagen efteråt):
+- Skiss 1: 3 rum och väggarna lästes och lades bredvid hemmet, ≈ 40 m² gissat. Köket blev 11,4 m² mot 9,1. Av det ritade kom kyl/frys
+  (849 × 786) och en diskho som blev dusch. DM, spis, bord, stolar, soffa, matta och fönsterbänk kom inte med.
+- Skiss 2: "Jag kunde inte läsa planen på bilden."
+- Frågan "Är det en ny version av …?" ställdes inte, fast den finns för ritningar.
+- Skissen gav projektet tre nya rum: ett andra KAPPRUM, KÖK och VARDAGSRUM.
+- Facit: planerna "Kök A" och "Kök B" på projekt 10502785, byggda för hand efter samma två bilder.
+**Action, i ordning:** 1 känn igen hemmet (rumsnamn + väggarnas form mot planen som finns; skalan kommer då ur planen, inte ur en gissning)
+och fråga "Det här ser ut som Gotlandsgatan. Skapa en kopia med ändringarna · Ändra den här · Lägg bredvid", förvalt kopia. 2 läs bara
+skillnaden: det som är ritat för hand och det som är borta. 3 det osäkra blir frågor, en i taget (Carls skisser behövde fyra).
+**Goal:** en skiss på telefonen blir en ritning man kan gå runt i, utan att projektets rum ändras.
+**Measure:** de två bilderna släpps: rätt hem känns igen 2 av 2, projektet har lika många rum efteråt, minst 8 av 10 ritade saker rätt mot facit.
+**Plan B:** bara steg 1: skissen läggs i rätt skala och läge som lager ovanpå en ny kopia, och man ritar själv.
+Hänger ihop med `drawing-alternatives-2026-12-16` och `diy-sketch-vision`.
 
 ---
 id: navigation-per-role-and-overview-2026-12-15
@@ -693,6 +823,10 @@ Storlek, beskärning, rund form och ordning behålls. Väntar: kulörer ur ritni
   driftsatt 15 dec. Ej provat med en riktig pin.it, väntar på en länk från Carl.
 - e2e `overview-home-band.spec.ts` 2/2 (lägger en bild på köket som inspiration, öppnar Alla bilder och Moodboard), unit 1629/0.
   Kvar: Carls prov (provlistan), blind granskning, steg 3 (rummets foto bredvid 3D).
+
+### Läge 2026-12-16
+Pushat t.o.m. 91974933. Kvar: Carls provlista, blind granskning, steg 3 (rummets foto bredvid 3D: delvis byggt av annan session i bb113e7f).
+
 
 ---
 id: request-access-project-link-2026-12-14
