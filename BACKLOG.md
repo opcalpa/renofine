@@ -13,6 +13,91 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: room-photos-on-canvas-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, foton, pelare-visuell]
+created: 2026-12-16
+---
+## Rummets bilder i rummets panel, och ett bildfönster ovanpå ritytan
+
+Carl 16 dec: "jag vill kunna få fram riktiga foton ute på canvas ytan för att göra snabba jämförelser och uppskattningar om det
+jag ritar, utan att behöva öppna nytt fönster" ... "så att jag kan titta på köksbild och redigera ritningen samtidigt". Hans väg in:
+ett klick på golvet öppnar redan rummets panel, i plan och i 3D, så bilderna hör hemma längst ner där. Beslut 16 dec ("kör"): hans
+väg i stället för en egen Foton-knapp i toppraden.
+**Nuläge (läst i koden):** rummets panel har bara raden Foton fyller rummet (`RoomFloorPanel.tsx:402`, `RoomPhotosSection`), inga
+bilder. Översikt har rummens bilder per sort (`HomeBand.tsx`, Före/Under/Efter/Inspiration) och `PhotoZoom`.
+**Action:**
+1. Sektionen "Bilder" sist i rummets panel: 4–6 miniatyrer, "Alla 23", flikar Före · Under · Efter · Inspiration (bara de som har bilder).
+   Samma data som Översikt, ingen ny fråga mot databasen.
+2. Ett klick på en miniatyr öppnar ett bildfönster ovanpå ritytan: skuret efter fotot (stående foto = stående fönster, ingen fyllnad),
+   hårfin kant och ingen skugga. Drag i bilden flyttar fönstret, hörnet ändrar storlek med låst format. Pilar vänster/höger vid hover;
+   piltangenterna bläddrar bara när pekaren är över bilden (annars knuffar de det markerade som förr). Scroll/nyp zoomar inuti,
+   dubbelklick växlar hel bild / 100 %. Stängs med ×, aldrig med Esc (Esc tillhör ritverktygen). Läge och storlek kommer ihåg.
+3. Ett annat rum markerat medan fönstret är öppet: fönstret ligger kvar med sin bild, panelen visar det nya rummets miniatyrer, ett
+   klick byter bild. Ett fönster i taget tills Carl saknar två.
+4. Mobilen: miniatyren öppnar `PhotoZoom` i helskärm (mobilen granskar).
+5. Senare, eget kort om det bär: "Taget härifrån", en nål på planen där fotot togs, och "Gå dit" i 3D ställer kameran nära fotots vinkel.
+Före bygget: ui-proffs + copywriter på flödet (rubriken, "Alla 23", tomt läge), blind granskning före klart.
+**Goal:** köksbilden och ritningen syns samtidigt, och ritningen går att redigera medan bilden är öppen.
+**Measure:** e2e i plan och i 3D: klick på golvet → Bilder → miniatyr → fönstret syns, en vägg går att dra medan det är öppet, pil-
+tangent med pekaren utanför fönstret knuffar det markerade. Blind granskare med önskan "titta på köksfotot medan du ritar köket".
+**Plan B:** om panelen blir för lång: sektionen fälld till en rad "Bilder · 23" som fäller ut.
+
+---
+id: furniture-styles-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, bibliotek, 3d, pelare-visuell, gtm]
+created: 2026-12-16
+---
+## Stil på möblerna: en stol ska kunna kännas gustaviansk eller Bauhaus
+
+Carl 16 dec: "Jag vill göra Ritverktyget till ett älskvärt verktyg för stylister också" ... "absolut designen så att en stol kan
+kännas gustaviansk eller Bauhaus? lika så soffbord, soffa, matbordsstol". Tanken: stylister som älskar verktyget drar in hemägare och
+firmor (en delad stylingplan visar Renofine för en kund som ofta ska renovera).
+**Juridiken styr formen:** formgivna möbler är skyddad brukskonst i EU och Sverige i 70 år efter formgivarens död (Jacobsen 2041,
+Wegner 2077, Henningsen 2037, Malmsten 2042, Breuer 2051, Mies 2039), och "så lik att man känner igen den" är intrångstestet. Vi gör
+stilar och epoker, aldrig en viss möbel eller ett namn ("skalstol 50-tal", aldrig modellnamnet). Fria att efterbilda: Thonet nr 14,
+Windsor, Chesterfield, gustavianskt, Shaker, frisvängaren som princip. Stämmer med reglerna "aldrig märke" och "realism genom
+grammatiken". Kort IP-jurist-koll före marknadsföring (eget kort, Carls).
+**Nuläge (kontaktark 16 dec, `Design/Granskning/2026-12-16-stil-kontaktark/`):** 22 lösa möbler, plan, väggvy och 3D. Rent och
+konsekvent men anonymt: allt är lådor med hårlinje i samma vita, raka kanter överallt, ben är fyrkantsprofiler i hörnen utan sarg,
+soffornas kuddar är plana block. Ingen möbel har en stil att byta från. Saknas helt: golv- och bordslampa, sängbord, sideboard/byrå,
+växt, gardin, spegel utanför badet, kuddar och pläd. 3D-ramen missade Tavla och TV (hängda över golvet), inte ett fel i appen.
+**Varför det inte går i dag:** grammatiken bygger med lådor och utdragna konturer. Stil sitter i det de inte kan: svarvade och
+kannelerade ben, böjt rör, avsmalnande ben, rundade kuddar, ryggens form.
+**Action, i ordning:**
+1. Fyra byggstenar i grammatiken: svarvad profil (rotationskropp), böjt rör (finns för räcken, `TubeGeometry` i `ObjectMesh.tsx`),
+   avsmalnande ben och rundade kuddar/kanter, rygg som egen del (medaljong · spjälor · skal · ram). Material och kulör per del
+   (trä, målat, krom, läder, linne): utan dem syns ingen stil.
+2. Prov: Gustavianskt och Bauhaus på stol, soffbord och soffa, som värden på samma grammatik (ingen egen modell per stil).
+   Blind granskare gissar stilen ur bilderna. Planen visar stil bara i konturen (rundad/rak, ben synliga), arkitektens ritspråk.
+3. Om provet håller: raden "Stil" under Typ och Form, sex stilar (plus funkis, 50-tal, japandi, modern lantlig) och "Byt stil på
+   rummet" som gör om rummets möbler med ett klick (Ångra).
+4. De saknade sakerna ovan, i samma stilar.
+5. Senare, efter stylistsamtalen: en delbar stylingplan (3D, moodboard, plan, lista) med "Gjord i Renofine".
+**Goal:** en förstagångsanvändare ser vilken stil ett rum har utan att läsa något.
+**Measure:** blind gissning rätt på minst 5 av 6 bilder i steg 2; kontaktarket före och efter bredvid varandra.
+**Plan B:** om byggstenarna blir för tunga i 3D: stilen bara i material, kulör och benform först (steg 1 utan svarvat).
+
+---
+id: stylist-talks-and-ip-check-2026-12-16
+status: todo
+priority: P2
+tags: [gtm, stylister, carl]
+created: 2026-12-16
+owner: Carl
+---
+## Carl: fem samtal med stylister och en timme med en IP-jurist
+
+Hör till `furniture-styles-2026-12-16`. Stylisterna är en ny målgrupp och ett tillväxtspår, så samtal före kod gäller här.
+**Action:** fem hemstylister eller inredare: vad lämnar de till kunden eller mäklaren i dag, i vilket verktyg (Canva, PowerPoint,
+Pinterest?), vad tar längst tid, skulle de skicka en länk från Renofine? En IP-jurist: håller "stil och epok, aldrig en viss möbel"?
+**Goal:** veta om delningen eller biblioteket ska komma först, och att stilarna går att visa utåt.
+**Measure:** fem samtal loggade, juristens svar i kortet.
+
+---
 id: test-queue-2026-12-16
 status: todo
 priority: P1
