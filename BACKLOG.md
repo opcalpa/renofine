@@ -374,7 +374,7 @@ Kvar, det viktigaste först:
 
 ---
 id: placement-rules-counted-2026-12-16
-status: doing
+status: todo
 priority: P1
 tags: [planner, import, pelare-smart]
 created: 2026-12-16
@@ -405,6 +405,10 @@ inredningen hängdes på väggar som importens egen städning just tagit bort (`
 - "Klart. Allt från ritningen ligger på planen" stämmer inte när saker saknas, och säger inget om det som finns att se över.
 - Frågan säger "Hällen", raden vid saken säger "Spis".
 - Vid för många läsningar (429) syntes ingen förklaring, bara startknapparna igen. Pröva mot koden först.
+
+### Läge 2026-12-16
+Byggt: diskhoregeln (90a6d2d6) och ärlig sluttext. Kvar: importtesterna i .claude/TESTKO.md, Carls prov, push. Köksö, kyl och vägg ligger på picture-import-missing-things-2026-12-16.
+
 
 ---
 id: planner-review-night-2026-12-16
