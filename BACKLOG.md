@@ -35,6 +35,10 @@ grepp (antal) och kan därför bli kvar som eget kort; avgör i bygget.
 Byggt (7f531888): familjerna i `objectLibrary/modelFamilies.ts`, raden Modell med bilder, Utanpåliggande spot och Barstol som nya kort,
 Rygg Med · Utan. Varje modell är sitt eget kort, så inget i databasen behövde ändras. Unit 1717/0. Kvar: skärmbild, e2e och blind
 granskning i testkön; copywriter på "Utanpåliggande" och "Riktbar"; fler familjer (Bord? Lampor i taket?) när Carl ser hur det känns.
+Samma natt (f7a59609, Carl: "Spotlights har Puckar också"): Puck som femte modell (Spot med tre spottar), Form Rund på fotpall,
+stol och barstol, möblerna på hyllor med bild (Sitta, Sova, Bord, Förvara, Inreda), modellbilderna omgjorda (tak/golv med
+skraffering, gemensam skala). Kvar att göra snyggare: punkens huvuden är fyrkantiga i väggvyn; de tre borden ser lika ut uppifrån
+under Typ (överväg framifrån för bord och stolar, eller små 3D-bilder ur samma delar som 3D-vyn).
 
 ---
 id: details-type-model-browser-2026-12-16
