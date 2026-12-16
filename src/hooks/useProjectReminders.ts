@@ -2,7 +2,8 @@
  * useProjectReminders — Computes "grundfunktions" reminders for a project.
  *
  * These are core app actions most users should complete to get full value.
- * Used by both the Overview reminder section and Renaida's greeting.
+ * Shown in one place: the "Bra att göra" row at the foot of the Overview. An overspent budget is a warning,
+ * not advice: the budget tile says it and it cannot be closed.
  */
 
 import { useMemo, useState, useEffect } from "react";
@@ -22,7 +23,6 @@ interface ProjectReminderContext {
   taskCount: number;
   completionPct: number;
   hasBudget: boolean;
-  budgetPct: number;
   hasStartDate: boolean;
   hasFinishDate: boolean;
   hasTeam: boolean;
@@ -134,18 +134,6 @@ function computeReminders(
     });
   }
 
-  // Budget over 100%
-  if (ctx.hasBudget && ctx.budgetPct > 100) {
-    reminders.push({
-      id: "budget_over",
-      titleKey: "reminders.budgetOver.title",
-      bodyKey: "reminders.budgetOver.body",
-      severity: "warning",
-      actionTarget: "budget",
-      actionKey: "reminders.budgetOver.action",
-    });
-  }
-
   return reminders;
 }
 
@@ -173,14 +161,13 @@ export function useProjectReminders(ctx: ProjectReminderContext | null) {
   const [dismissed, setDismissed] = useState<Set<string>>(() => loadDismissed(projectId));
   // Null = the read failed: the reminders that need the number stay silent instead of claiming zero.
   const [counts, setCounts] = useState<{ projectId: string; rooms: number | null; unlinked: number | null } | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
 
   // Reload dismissed when project changes
   useEffect(() => {
     if (projectId) setDismissed(loadDismissed(projectId));
   }, [projectId]);
 
-  // Fetch room count and unlinked task count — refetches on refreshKey
+  // Fetch room count and unlinked task count
   useEffect(() => {
     if (!ctx) return;
     let cancelled = false;
@@ -213,10 +200,11 @@ export function useProjectReminders(ctx: ProjectReminderContext | null) {
     return () => {
       cancelled = true;
     };
-  }, [ctx?.projectId, ctx?.taskCount, refreshKey]);
+  }, [ctx?.projectId, ctx?.taskCount]);
 
+  // Nothing is said before the counts are read, so a slow load never says "no rooms".
+  const ready = !!ctx && counts?.projectId === ctx.projectId;
   const allReminders = useMemo(() => {
-    // Nothing is said before the counts are read, so a slow load never says "no rooms".
     if (!ctx || counts?.projectId !== ctx.projectId) return [];
     return computeReminders(ctx, counts.rooms, counts.unlinked);
   }, [ctx, counts]);
@@ -235,17 +223,5 @@ export function useProjectReminders(ctx: ProjectReminderContext | null) {
     });
   };
 
-  const dismissAll = () => {
-    setDismissed(prev => {
-      const next = new Set(prev);
-      for (const r of allReminders) next.add(r.id);
-      saveDismissed(projectId, next);
-      return next;
-    });
-  };
-
-  /** Call after actions that might resolve reminders (e.g. linking tasks to rooms) */
-  const refresh = () => setRefreshKey(k => k + 1);
-
-  return { reminders, dismissReminder, dismissAll, refresh, totalCount: allReminders.length };
+  return { reminders, dismissReminder, ready };
 }

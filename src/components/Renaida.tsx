@@ -1,6 +1,6 @@
 import { timeOfDay } from "@/lib/timeOfDay";
 import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
-import { Send, X, Lightbulb, BookOpen, Wrench, FileText, ArrowLeft, Mic, Sparkles, ChevronDown, MessageCircle, Square, Loader2, Paperclip, Camera, Clock, StickyNote, ListChecks, ShoppingCart, MoreHorizontal, Map as MapIcon } from "lucide-react";
+import { Send, X, Lightbulb, BookOpen, Wrench, FileText, ArrowLeft, Mic, Sparkles, MessageCircle, Square, Loader2, Paperclip, Camera, Clock, StickyNote, ListChecks, ShoppingCart, MoreHorizontal, Map as MapIcon } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useVoiceRecorder, isRecorderSupported } from "@/hooks/useVoiceRecorder";
@@ -183,16 +183,14 @@ function renderBold(text: string, keyPrefix: string): ReactNode[] {
  * MessageContent — Renders message text with:
  * - Clickable [text](navigate:target) links (tab targets via OverviewTab)
  * - Clickable [text](open:/path) links (router paths — e.g. receipt bullets)
- * - Dismiss buttons [x](dismiss:reminderId)
  * - **bold** inline formatting
  */
-function MessageContent({ content, onNavigate, onDismiss }: {
+function MessageContent({ content, onNavigate }: {
   content: string;
   onNavigate: (action: string) => void;
-  onDismiss?: (id: string) => void;
 }) {
-  // Parse [text](navigate:target), [text](open:path) and [x](dismiss:id) patterns
-  const parts = content.split(/(\[[^\]]*\]\((?:navigate|open|dismiss):[^)]+\))/g);
+  // Parse [text](navigate:target) and [text](open:path) patterns
+  const parts = content.split(/(\[[^\]]*\]\((?:navigate|open):[^)]+\))/g);
 
   return (
     <>
@@ -207,21 +205,7 @@ function MessageContent({ content, onNavigate, onDismiss }: {
               >
                 {navMatch[1]}
               </button>
-              {/* Extract dismiss ID from the reminder id embedded after navigate */}
             </span>
-          );
-        }
-        const dismissMatch = part.match(/^\[\]\(dismiss:([^)]+)\)$/);
-        if (dismissMatch && onDismiss) {
-          return (
-            <button
-              key={i}
-              className="inline-flex items-center justify-center h-4 w-4 rounded text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted transition-colors ml-1"
-              onClick={() => onDismiss(dismissMatch[1])}
-              title="Dismiss"
-            >
-              <span className="text-[10px] leading-none">✕</span>
-            </button>
           );
         }
         return <span key={i}>{renderBold(part, String(i))}</span>;
@@ -240,16 +224,8 @@ function getPageContext(): "projects" | "project" | "auth" | "other" {
   return "other";
 }
 
-// Value ranking for reminders: core project-completeness first, niche ROT config last.
-const REMINDER_PRIORITY: Record<string, number> = {
-  no_tasks: 1, no_rooms: 2, unlinked_tasks: 3, no_budget: 4, budget_over: 4,
-  no_deadline: 5, no_start_date: 7, rot_property: 8, rot_personnummer: 9,
-};
-
 export function Renaida() {
   const { t, i18n } = useTranslation();
-  const reminderCount = useRenaidaStore((s) => s.reminderCount);
-  const renaidaReminders = useRenaidaStore((s) => s.reminders);
   const renaidaProjectName = useRenaidaStore((s) => s.projectName);
   const autonomy = useRenaidaStore((s) => s.autonomy);
   // Panel open-state lives in the store so external surfaces (mobile nav slot,
@@ -278,7 +254,6 @@ export function Renaida() {
   const [applying, setApplying] = useState(false);
   const [renaidaFlash, setRenaidaFlash] = useState<RenaidaState | null>(null);
   const [renaidaAsleep, setRenaidaAsleep] = useState(false);
-  const [remindersExpanded, setRemindersExpanded] = useState(false);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
@@ -500,7 +475,7 @@ export function Renaida() {
     const hello = t(`helpBot.timeGreeting.${timeKey}`, {
       defaultValue: timeKey === "night" ? "God natt" : timeKey === "morning" ? "God morgon" : timeKey === "afternoon" ? "Hej" : "God kväll",
     });
-    // One warm line, name included. Reminders + actions live below as chips (progressive disclosure).
+    // One warm line, name included. Actions live below as chips (progressive disclosure).
     return {
       content: `${hello}${nameGreeting}! 👋 ${t("helpBot.intro", "Jag är Renaida, din personliga renoveringskompis.")}`,
     };
@@ -565,16 +540,6 @@ export function Renaida() {
       inputRef.current?.focus();
     }
   }, [open, messages.length, buildGreeting, t, isMobile, setMessages]);
-
-  // Update greeting when reminders change (if user hasn't sent any messages yet)
-  useEffect(() => {
-    if (open && messages.length === 1 && messages[0].role === "assistant") {
-      const greeting = buildGreeting();
-      if (greeting.content !== messages[0].content) {
-        setMessages([{ role: "assistant", content: greeting.content, actions: greeting.actions }]);
-      }
-    }
-  }, [renaidaReminders.length]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -1484,11 +1449,6 @@ export function Renaida() {
     }
   }, [startFeedbackMode, t, buildGreeting, setAutonomyChoice, navigate, handlePhotoPurpose, handleFloorPlanDecision]);
 
-  const handleDismissReminder = useCallback((reminderId: string) => {
-    // Dispatch event to OverviewTab to dismiss the reminder
-    window.dispatchEvent(new CustomEvent("renaida-dismiss-reminder", { detail: reminderId }));
-  }, []);
-
   const handleQuickPrompt = useCallback((prompt: QuickPrompt) => {
     if (prompt.action) {
       handleInlineAction(prompt.action);
@@ -1560,10 +1520,6 @@ export function Renaida() {
   // While the project loads, and over the drawing, there is no header: there her bubble stays.
   const headerHasHer = useRenaidaStore((s) => s.headerButton);
   const voiceBusy = recorder.state !== "idle";
-  const onProjectPage = getPageContext() === "project";
-  const rankedReminders = [...renaidaReminders].sort(
-    (a, b) => (REMINDER_PRIORITY[a.id] ?? 6) - (REMINDER_PRIORITY[b.id] ?? 6),
-  );
 
   const placeholderText = feedbackMode === "bug"
     ? t("helpBot.bugPlaceholder")
@@ -1588,11 +1544,6 @@ export function Renaida() {
           aria-label={t("helpBot.title", "Renaida")}
         >
           <RenaidaAvatar state={renaidaState} size={50} />
-          {reminderCount > 0 && (
-            <span className="absolute -top-1 -right-1 h-5 min-w-5 px-1 rounded-full bg-orange-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">
-              {reminderCount}
-            </span>
-          )}
         </button>
       )}
 
@@ -1718,7 +1669,7 @@ export function Renaida() {
                         : "bg-muted"
                     }`}
                   >
-                    <MessageContent content={msg.content} onNavigate={handleInlineAction} onDismiss={handleDismissReminder} />
+                    <MessageContent content={msg.content} onNavigate={handleInlineAction} />
                   </div>
                   {msg.role === "user" && (
                     userAvatar
@@ -1759,7 +1710,7 @@ export function Renaida() {
               </div>
             ))}
 
-            {/* Entry: voice hero + grouped chips + value-ranked reminders */}
+            {/* Entry: voice hero + grouped chips */}
             {showQuickPrompts && (
               <div className="space-y-2.5 pt-1">
                 {purposeStep && recorder.state === "idle" ? (
@@ -1861,47 +1812,6 @@ export function Renaida() {
                     {t("helpBot.giveFeedback", "Ge feedback")}
                   </button>
                 </div>
-
-                {/* Reminders — value-ranked, collapsed by default */}
-                {onProjectPage && rankedReminders.length > 0 && (
-                  <div className="rounded-lg border bg-background/60">
-                    <button
-                      onClick={() => setRemindersExpanded((v) => !v)}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span className="flex-1 text-left">
-                        {t("helpBot.tipsFound", { count: rankedReminders.length, defaultValue: "Jag såg {{count}} saker att förbättra" })}
-                      </span>
-                      <ChevronDown className={`h-4 w-4 transition-transform ${remindersExpanded ? "rotate-180" : ""}`} />
-                    </button>
-                    {remindersExpanded && (
-                      <ul className="space-y-1.5 px-3 pb-2.5">
-                        {rankedReminders.map((r) => (
-                          <li key={r.id} className="flex items-center gap-2 text-xs">
-                            {r.actionTarget ? (
-                              <button
-                                onClick={() => handleInlineAction(`navigate:${r.actionTarget}`)}
-                                className="flex-1 text-left text-primary hover:underline"
-                              >
-                                {t(r.titleKey)}
-                              </button>
-                            ) : (
-                              <span className="flex-1 text-muted-foreground">{t(r.titleKey)}</span>
-                            )}
-                            <button
-                              onClick={() => handleDismissReminder(r.id)}
-                              className="shrink-0 text-muted-foreground/50 transition-colors hover:text-muted-foreground"
-                              aria-label={t("helpBot.agent.dismiss", "Dismiss")}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
               </div>
             )}
 

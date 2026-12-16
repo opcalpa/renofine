@@ -49,7 +49,7 @@ export interface ContextualTip {
   linkKey?: string;          // i18n key for "Read more" link text
   linkUrl?: string;          // external URL or internal route
   actionKey?: string;        // i18n key for action button text
-  actionTarget?: string;     // navigation target: "tasks", "budget", "settings", "team", "chat"
+  actionTarget?: string;     // navigation target, see handleTipAction in OverviewTab
   icon?: "rocket" | "target" | "users" | "calendar" | "piggybank" | "zap"; // optional icon override
 }
 
@@ -277,44 +277,12 @@ export const CONTEXTUAL_TIPS: ContextualTip[] = [
   },
 
   // ====================================================================
-  // NEXT STEP TIPS — contextual onboarding based on project state
+  // NEXT STEP TIPS — contextual onboarding based on project state.
+  // What is MISSING (no tasks, no date, no budget) is said by useProjectReminders,
+  // never here too: the same advice came back after it was closed.
   // ====================================================================
 
   // -- Homeowner: Planning phase --
-  {
-    id: "next_add_tasks",
-    triggers: [
-      { type: "projectStatus", value: "planning" },
-      { type: "taskCount", value: "0" },
-    ],
-    matchAll: true,
-    role: "homeowner",
-    titleKey: "nextSteps.addTasks.title",
-    bodyKey: "nextSteps.addTasks.body",
-    category: "nextStep",
-    priority: 9,
-    dismissible: true,
-    actionKey: "nextSteps.addTasks.action",
-    actionTarget: "tasks",
-    icon: "rocket",
-  },
-  {
-    id: "next_set_deadline",
-    triggers: [
-      { type: "hasDeadline", value: "false" },
-      { type: "taskCount", value: ">0" },
-    ],
-    matchAll: true,
-    role: "all",
-    titleKey: "nextSteps.setDeadline.title",
-    bodyKey: "nextSteps.setDeadline.body",
-    category: "nextStep",
-    priority: 7,
-    dismissible: true,
-    actionKey: "nextSteps.setDeadline.action",
-    actionTarget: "settings",
-    icon: "calendar",
-  },
   {
     id: "next_invite_builder",
     triggers: [
@@ -331,23 +299,7 @@ export const CONTEXTUAL_TIPS: ContextualTip[] = [
     dismissible: true,
     icon: "users",
     actionKey: "nextSteps.inviteBuilder.action",
-  },
-  {
-    id: "next_set_budget",
-    triggers: [
-      { type: "hasBudget", value: "false" },
-      { type: "projectStatus", value: "active" },
-    ],
-    matchAll: true,
-    role: "all",
-    titleKey: "nextSteps.setBudget.title",
-    bodyKey: "nextSteps.setBudget.body",
-    category: "nextStep",
-    priority: 7,
-    dismissible: true,
-    actionKey: "nextSteps.setBudget.action",
-    actionTarget: "budget",
-    icon: "piggybank",
+    actionTarget: "planning",
   },
 
   // -- Homeowner: Active phase --
@@ -372,23 +324,6 @@ export const CONTEXTUAL_TIPS: ContextualTip[] = [
 
   // -- Builder: Planning phase --
   {
-    id: "next_builder_add_tasks",
-    triggers: [
-      { type: "projectStatus", value: "planning" },
-      { type: "taskCount", value: "0" },
-    ],
-    matchAll: true,
-    role: "contractor",
-    titleKey: "nextSteps.builderAddTasks.title",
-    bodyKey: "nextSteps.builderAddTasks.body",
-    category: "nextStep",
-    priority: 9,
-    dismissible: true,
-    actionKey: "nextSteps.builderAddTasks.action",
-    actionTarget: "tasks",
-    icon: "rocket",
-  },
-  {
     id: "next_invite_customer",
     triggers: [
       { type: "projectStatus", value: "planning" },
@@ -402,6 +337,8 @@ export const CONTEXTUAL_TIPS: ContextualTip[] = [
     category: "nextStep",
     priority: 8,
     dismissible: true,
+    actionKey: "inviteCustomerPlanning.button",
+    actionTarget: "inviteCustomer",
     icon: "users",
   },
 

@@ -73,6 +73,11 @@ export function PulseTiles({
   // A homeowner with an accepted quote: invoiced to pay against the quote, both inkl. moms.
   const customerView = !isBuilder && budgetStats.customerQuoteTotal > 0;
 
+  // The customer's tile counts what is invoiced against the quote; everyone else's counts the spend.
+  const overBudget = customerView
+    ? budgetStats.customerInvoicedToPay > budgetStats.customerQuoteTotal
+    : budgetStats.percentage > 100;
+
   return (
     <>
       <Tile
@@ -214,13 +219,19 @@ export function PulseTiles({
               value={Math.min(budgetStats.percentage, 100)}
               className={`mt-1 h-1.5 ${getBudgetBarColor(budgetStats.percentage)}`}
             />
-            {budgetStats.isWarning && (
+            {budgetStats.isWarning && !overBudget && (
               <span className="mt-1 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
                 <AlertTriangle className="h-3 w-3 shrink-0 text-amber-500" />
                 {t("overview.pulseCards.budgetAt", { percentage: Math.round(budgetStats.percentage) })}
               </span>
             )}
           </>
+        )}
+        {!loading && overBudget && (
+          <span className="mt-1 flex items-center gap-1 text-xs text-red-600 dark:text-red-400" data-testid="pulse-budget-over">
+            <AlertTriangle className="h-3 w-3 shrink-0 text-red-500" />
+            {t("reminders.budgetOver.title", "Budget exceeded")}
+          </span>
         )}
       </Tile>
     </>

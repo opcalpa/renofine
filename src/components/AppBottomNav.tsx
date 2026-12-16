@@ -13,7 +13,6 @@ export function AppBottomNav({ onProfileClick }: AppBottomNavProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const reminderCount = useRenaidaStore((s) => s.reminderCount);
 
   const tabs = [
     { path: "/start", icon: Home, label: t("nav.start", "Start") },
@@ -35,11 +34,6 @@ export function AppBottomNav({ onProfileClick }: AppBottomNavProps) {
     >
       <span className="relative -mt-5 flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary/25 bg-white shadow-md">
         <RenaidaAvatar state="idle" size={40} />
-        {reminderCount > 0 && (
-          <span className="absolute -top-1 -right-1 h-4 min-w-4 px-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
-            {reminderCount}
-          </span>
-        )}
       </span>
       <span className="text-[10px] font-medium text-primary">Renaida</span>
     </button>

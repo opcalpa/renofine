@@ -2118,6 +2118,7 @@ const ProjectDetail = () => {
                   setActiveSubTab('feed');
                 }}
                 onNavigateToMessages={() => navigateToTab('chat')}
+                onNavigateToPlanning={() => navigateToTab('planning')}
                 onNavigateToBudget={() => {
                   setActiveTab('budget');
                   setActiveSubTab(null);

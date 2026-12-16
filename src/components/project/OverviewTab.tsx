@@ -3,7 +3,6 @@ import { Fragment, useRef, useState, useEffect, useCallback, useMemo } from "rea
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useProjectReminders } from "@/hooks/useProjectReminders";
-import { useRenaidaStore } from "@/stores/renaidaStore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FileText } from "lucide-react";
@@ -70,6 +69,7 @@ interface OverviewTabProps {
   onNavigateToTasks?: (taskId?: string) => void;
   onNavigateToFeed?: () => void;
   onNavigateToMessages?: () => void;
+  onNavigateToPlanning?: () => void;
   onNavigateToBudget?: () => void;
   onNavigateToFiles?: () => void;
   onNavigateToRoom?: (roomId: string) => void;
@@ -92,6 +92,7 @@ const OverviewTab = ({
   onNavigateToTasks,
   onNavigateToFeed,
   onNavigateToMessages,
+  onNavigateToPlanning,
   onNavigateToBudget,
   onNavigateToFiles,
   onNavigateToRoom,
@@ -258,6 +259,9 @@ const OverviewTab = ({
     else onNavigateToPurchases?.(id);
   };
 
+  // The same budget as the budget tile shows, so the row below never asks for one that is already set.
+  const hasBudget = (budgetStats?.total ?? 0) > 0;
+
   // ----- Contextual tips -----
   const tipContext: TipContext = {
     projectStatus: projectStatus || undefined,
@@ -266,7 +270,7 @@ const OverviewTab = ({
     showTaxDeduction,
     taskCount: taskStats?.total ?? 0,
     completionPct: taskStats?.percentage ?? 0,
-    hasBudget: (project.contract_value ?? 0) > 0,
+    hasBudget,
     hasDeadline: !!project.finish_goal_date,
     hasTeam: hasClient,
     hasPendingQuoteRequest: pendingQuotes.length > 0,
@@ -279,8 +283,7 @@ const OverviewTab = ({
     projectId: project.id,
     taskCount: taskStats?.total ?? 0,
     completionPct: taskStats?.percentage ?? 0,
-    hasBudget: (project.contract_value ?? 0) > 0,
-    budgetPct: budgetStats?.percentage ?? 0,
+    hasBudget,
     hasStartDate: !!project.start_date,
     hasFinishDate: !!project.finish_goal_date,
     hasTeam: hasClient,
@@ -289,48 +292,38 @@ const OverviewTab = ({
     propertyDesignation: project.property_designation,
     rotPersonnummer,
     showTaxDeduction,
-  }), [isGuest, overviewLoaded, project, taskStats, budgetStats, hasClient, isPlanning, isHomeowner, rotPersonnummer, showTaxDeduction]);
+  }), [isGuest, overviewLoaded, project, taskStats, hasBudget, hasClient, isPlanning, isHomeowner, rotPersonnummer, showTaxDeduction]);
 
-  const { reminders, dismissReminder } = useProjectReminders(reminderCtx);
-
-  // Sync reminders to Renaida store. Project identity is owned by ProjectDetail
-  // (survives tab switches — Radix unmounts this tab's content); we only own reminders.
-  useEffect(() => {
-    useRenaidaStore.getState().setReminders(reminders);
-    return () => useRenaidaStore.getState().setReminders([]);
-  }, [reminders]);
+  const { reminders, dismissReminder, ready: adviceIsRead } = useProjectReminders(reminderCtx);
 
   const handleTipAction = useCallback((target: string) => {
     switch (target) {
       case "tasks": onNavigateToTasks?.(); break;
       case "budget": onNavigateToBudget?.(); break;
-      case "chat": onNavigateToFeed?.(); break;
+      case "chat": onNavigateToMessages?.(); break;
+      case "planning": onNavigateToPlanning?.(); break;
+      case "inviteCustomer": setInviteCustomerOpen(true); break;
       case "settings": setSettingsOpen(true); break;
       case "floormap": onNavigateToRoom?.(""); break;
     }
-  }, [onNavigateToTasks, onNavigateToBudget, onNavigateToFeed, onNavigateToRoom]);
+  }, [onNavigateToTasks, onNavigateToBudget, onNavigateToMessages, onNavigateToPlanning, onNavigateToRoom]);
 
-  // Listen for Renaida navigation and dismiss events
+  // Listen for Renaida navigation events
   useEffect(() => {
     const navHandler = (e: Event) => {
       handleTipAction((e as CustomEvent).detail);
-    };
-    const dismissHandler = (e: Event) => {
-      dismissReminder((e as CustomEvent).detail);
     };
     // Renaida applied/undid changes → refetch overview cards (they aren't React Query).
     const dataChangedHandler = () => {
       refetch();
     };
     window.addEventListener("renaida-navigate", navHandler);
-    window.addEventListener("renaida-dismiss-reminder", dismissHandler);
     window.addEventListener("renaida-data-changed", dataChangedHandler);
     return () => {
       window.removeEventListener("renaida-navigate", navHandler);
-      window.removeEventListener("renaida-dismiss-reminder", dismissHandler);
       window.removeEventListener("renaida-data-changed", dataChangedHandler);
     };
-  }, [handleTipAction, dismissReminder, refetch]);
+  }, [handleTipAction, refetch]);
 
   // Guests get planning tools only; returned after every hook so the hooks run in the same order each render.
   // ----- Guest: show planning tools (localStorage-backed) -----
@@ -554,23 +547,23 @@ const OverviewTab = ({
         rank: { default: 10 },
         absentReason: !isProjectOwner
           ? "Only the project's owner is pointed to what to do next."
-          : reminders.length + tips.length === 0
-            ? "Nothing is missing."
-            : null,
+          : !adviceIsRead
+            ? "The project is still being read: a tip shown now would change under the pointer."
+            : reminders.length + tips.length === 0
+              ? "Nothing is missing."
+              : null,
         render: () => {
           const reminder = reminders[0];
-          if (reminder) {
-            return (
-              <NudgeRow
-                text={t(reminder.bodyKey)}
-                action={reminder.actionKey ? t(reminder.actionKey) : undefined}
-                onAction={reminder.actionTarget ? () => handleTipAction(reminder.actionTarget!) : undefined}
-                onDismiss={() => dismissReminder(reminder.id)}
-              />
-            );
-          }
-          const tip = tips[0];
-          return <NudgeRow text={t(tip.bodyKey)} onDismiss={() => dismiss(tip.id)} />;
+          const step = reminder ?? tips[0];
+          const { actionKey, actionTarget } = step;
+          return (
+            <NudgeRow
+              text={t(step.bodyKey)}
+              action={actionKey ? t(actionKey) : undefined}
+              onAction={actionTarget ? () => handleTipAction(actionTarget) : undefined}
+              onDismiss={() => (reminder ? dismissReminder(reminder.id) : dismiss(step.id))}
+            />
+          );
         },
       },
     ],

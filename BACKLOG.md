@@ -13,6 +13,47 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: tips-in-one-place-2026-12-16
+status: todo
+priority: P2
+tags: [oversikt, ux, renaida]
+created: 2026-12-16
+---
+## Tipsen på ett ställe: raden "Bra att göra" längst ned på Översikt
+
+Carl 15 dec: "jag får påminnelser och tips under Cover bilden, längst ned på sidan, kanske via Renaida också, och en notiscenter
+bredvid profilen. borde vi migrera dessa till 1 ställe kanske?" Beslut 16 dec ("ja tack"): en plats per sort. Väntar på dig överst,
+det som hänt i klockan, tipsen i en rad längst ned.
+
+**Action:** Renaidas lista "Jag såg X saker att förbättra" och siffrorna på hennes knappar bort. Det som saknas (arbeten, datum, budget)
+sägs bara av `useProjectReminders`, inte också av `contextualTips`. Varje tips har en knapp som leder någonstans. Överskriden budget
+står i budgetrutan och går inte att kryssa bort.
+**Goal:** samma råd kommer aldrig tillbaka efter krysset, och en varning göms aldrig bland tips.
+**Measure:** `tests/unit/nextSteps.test.ts`, `e2e/overview-next-step.spec.ts`.
+
+### Läge 2026-12-16
+Byggt och committat lokalt, inte pushat. Carl 16 dec: inga fler tester förrän alla sessioner byggt klart, sedan ett gemensamt testsvep. Körda före stoppet: nextSteps.test.ts 2 av 2, e2e/overview-next-step 2 av 4 (ett råd i taget, överskriden budget). De två andra (Bjud in kund, Se alternativ) föll: hemägartestet stoppades av rutan Fler i hushållet, firmatestet troligen av att raden bytte text medan sidan laddade. Båda åtgärdade i koden (raden visas först när projektet är läst) men INTE omkörda. Hela enhetssviten och typkontrollen av den sista ändringen är inte körda. Typkontrollen var röd på två fel i floormap/editor från en annan sessions pågående arbete. Kvar: testsvepet, Carls prov (provlistan). Nycklarna helpBot.tipsFound, nextSteps.addTasks/setDeadline/setBudget/builderAddTasks och reminders.sectionTitle/dismissAll används inte längre i språkfilerna.
+
+---
+id: rot-details-asked-where-needed-2026-12-16
+status: todo
+priority: P2
+tags: [oversikt, rot, offert, faktura]
+created: 2026-12-16
+---
+## Uppgifterna för ROT frågas efter vid offerten och fakturan, inte som ett tips på Översikt
+
+Carl 16 dec: ja till att samla tipsen; den här delen blev ett eget kort eftersom den ändrar offert- och fakturaflödet.
+**Nuläge (läst i koden):** personnummer och fastighetsbeteckning för ROT är påminnelser i raden "Bra att göra"
+(`rot_personnummer`, `rot_property` i `src/hooks/useProjectReminders.ts`). Personnumrets rad har ingen knapp och går att kryssa bort
+för gott, fast uppgiften krävs för avdraget.
+**Action:** när en offert eller faktura har ROT och en uppgift saknas, be om den där, hos den som har den. Ta sedan bort de två
+påminnelserna. Börja med att se vad `RotIdentifiersBlock` och `RotDetailsDialog` redan frågar efter.
+**Goal:** ingen ROT-faktura skapas utan att någon vet vad som saknas, för att avdraget inte ska nekas.
+**Measure:** e2e: ett dokument med ROT och utan beteckning säger vad som saknas, och raden på Översikt nämner inte ROT.
+**Plan B:** behåll raden, men ge personnumret en knapp till ROT-uppgifterna.
+
+---
 id: room-photos-on-canvas-2026-12-16
 status: todo
 priority: P2
