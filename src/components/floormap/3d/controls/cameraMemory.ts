@@ -46,6 +46,13 @@ export function planOnScreenMM(plan: ViewState, pixelsPerMm: number, width = win
 
 type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
 
+/**
+ * Another drawing opened under the camera: it stays where it stands when what it looks at is part of that drawing too,
+ * so two versions of a kitchen are compared from the same spot (Carl 16 dec). Otherwise the new drawing is framed.
+ */
+export const looksAt = (at: { x: number; z: number }, box: Box): boolean =>
+  at.x >= box.minX && at.x <= box.maxX && at.z >= box.minZ && at.z <= box.maxZ;
+
 /** The plan's box cut to what was on screen; null when the screen showed it all (or none of it). */
 export function onScreenPart(bounds: Box, screen: Box): Box | null {
   const box = {

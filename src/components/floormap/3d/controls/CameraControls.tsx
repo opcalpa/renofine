@@ -17,6 +17,7 @@ import { dragSign } from '../hooks/useInvertDrag';
 import { sceneGesture } from '../scene/clickSlop';
 import { orbitPivot } from '../utils/orbitPivot';
 import { useLookCloser } from './lookCloser';
+import { looksAt } from './cameraMemory';
 
 // 3/4 view: 42° from vertical, seen from the plan's bottom edge and a
 // little from the left, so the plan keeps its 2D orientation (x right).
@@ -43,6 +44,8 @@ interface CameraControlsProps {
   bounds: SceneBounds | null;
   /** Framing happens once per key: change it (plan switch, reset) to re-fit. */
   fitKey: string;
+  /** The drawing shown: switching it keeps the camera where it stands (`looksAt`). */
+  planId: string | null;
   minDistance?: number;
   maxDistance?: number;
   minPolarAngle?: number;
@@ -59,6 +62,7 @@ interface CameraControlsProps {
 export function CameraControls({
   bounds,
   fitKey,
+  planId,
   minDistance = 1000,
   maxDistance = 50000,
   minPolarAngle = 0.1,
@@ -74,6 +78,8 @@ export function CameraControls({
   boundsRef.current = bounds;
   const maxDistanceRef = useRef(maxDistance);
   const fittedKeyRef = useRef<string | null>(null);
+  /** The drawing and camera last framed. */
+  const framedRef = useRef<{ planId: string | null; camera: string } | null>(null);
 
   // Floor plane for raycasting (Y = 0)
   const floorPlane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
@@ -91,6 +97,9 @@ export function CameraControls({
       return;
     }
     fittedKeyRef.current = key;
+    const before = framedRef.current;
+    framedRef.current = { planId, camera: camera.uuid };
+    if (before && before.camera === camera.uuid && before.planId !== planId && looksAt(controls.target, bounds)) return;
 
     const center = new THREE.Vector3(
       (bounds.minX + bounds.maxX) / 2,
@@ -120,7 +129,7 @@ export function CameraControls({
     controls.target.copy(center);
     controls.update();
     targetRef?.current.copy(center);
-  }, [bounds, fitKey, camera, minDistance, maxDistance, targetRef, view]);
+  }, [bounds, fitKey, planId, camera, minDistance, maxDistance, targetRef, view]);
 
   // Zoom by a factor toward the floor point under the cursor.
   const zoomAt = useCallback((factor: number) => {

@@ -112,6 +112,12 @@ import { useArrangeShortcuts } from './editor/ArrangeMenu';
 import { ObjectMenu3D } from './3d/ObjectMenu3D';
 import { isBoundary } from './utils/wallKind';
 
+/** Which way a wall faces, and a point on it: how the same wall is found in another room or drawing. */
+export interface WallFacing {
+  direction: string;
+  at: { x: number; y: number };
+}
+
 interface RoomElevationViewProps {
   room: FloorMapShape;
   onClose: () => void;
@@ -119,7 +125,9 @@ interface RoomElevationViewProps {
   /** Optional: Start at a specific wall by ID (when opened from wall selection) */
   initialWallId?: string;
   /** Walked in from another room's mini plan: start on the wall facing this way, nearest `at`. */
-  initialFacing?: { direction: string; at: { x: number; y: number } };
+  initialFacing?: WallFacing;
+  /** Kept at the wall being looked at, so another drawing opened under the view starts on the same one. */
+  facingRef?: React.MutableRefObject<WallFacing | null>;
   /** Guests on the demo: the details panel explains comments need an account. */
   isDemo?: boolean;
   /** The phone and read-only shares look at the wall; they never build it (Carl 2026-10-20). */
@@ -715,6 +723,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   projectId,
   initialWallId,
   initialFacing,
+  facingRef,
   isDemo,
   viewOnly = false,
   embedded = false,
@@ -1009,6 +1018,14 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         .filter((n) => n.points.length >= 3),
     [shapes, room?.id, room?.planId]
   );
+
+  // Not while another drawing is on its way in: the walls of this room are gone from the store then.
+  const lookedAt = room?.planId === currentPlanId ? segmentData[currentSegmentIndex]?.edge : undefined;
+  useEffect(() => {
+    if (!facingRef || !lookedAt) return;
+    const { direction, start, end } = lookedAt;
+    facingRef.current = { direction, at: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 } };
+  }, [facingRef, lookedAt]);
 
   // Set initial segment based on initialWallId
   useEffect(() => {

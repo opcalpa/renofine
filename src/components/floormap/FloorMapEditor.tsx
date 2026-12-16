@@ -16,7 +16,7 @@ import { WorktopDetailsPanel } from "./details/WorktopDetailsPanel";
 import { PanelReadOnlyProvider, PanelStandaloneProvider } from "./details/panelParts";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { supabase } from "@/integrations/supabase/client";
-import { RoomElevationView } from "./RoomElevationView";
+import { RoomElevationView, type WallFacing } from "./RoomElevationView";
 import { RoomShapeDeletionDialog } from "./RoomShapeDeletionDialog";
 import { RoomPickerDialog } from "./RoomPickerDialog";
 import { SpacePlannerTopBar } from "./SpacePlannerTopBar";
@@ -43,6 +43,8 @@ import { homeEvent, setPlannerHome } from './editor/sync/plannerHomeEvents';
 import { DrawingSheetDialog } from './editor/export/DrawingSheetDialog';
 import { SaveTemplateHost } from './editor/OwnTemplates';
 import { ViewAutosave } from './editor/sync/ViewAutosave';
+import { ViewPlanLoad } from './editor/sync/ViewPlanLoad';
+import { sameRoomOnPlan } from './elevation/sameRoom';
 import { FurnitureFocus } from './furniture/FurnitureFocus';
 import { GuestChangesBar } from './editor/proposals/GuestChangesBar';
 import { ProposalReview } from './editor/proposals/ProposalReview';
@@ -110,7 +112,9 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   // Room-based elevation view state
   const [elevationRoom, setElevationRoom] = useState<FloorMapShape | null>(null);
   const [elevationWallId, setElevationWallId] = useState<string | null>(null);
-  const [elevationFacing, setElevationFacing] = useState<{ direction: string; at: { x: number; y: number } } | null>(null);
+  const [elevationFacing, setElevationFacing] = useState<WallFacing | null>(null);
+  /** The wall the open wall view stands at. */
+  const facingRef = useRef<WallFacing | null>(null);
   const [roomPickerOpen, setRoomPickerOpen] = useState(false);
 
   // v2: "Visa väggvy" on a selected wall requests elevation for its room+wall.
@@ -153,6 +157,17 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       setRoomPickerOpen(true);
     }
   }, [viewMode, elevationRoom, selectedShapeIds, shapes]);
+
+  // Another drawing opened under the wall view: the same room and wall there, or the room list when it has none.
+  const loadedPlanId = useFloorMapStore((s) => s.loadedPlanId);
+  useEffect(() => {
+    if (viewMode !== 'elevation' || !elevationRoom?.planId || !currentPlanId) return;
+    if (loadedPlanId !== currentPlanId || elevationRoom.planId === currentPlanId) return;
+    setElevationWallId(null);
+    setElevationFacing(facingRef.current);
+    elevationRequestInFlightRef.current = false;
+    setElevationRoom(sameRoomOnPlan(elevationRoom, useFloorMapStore.getState().shapes, currentPlanId));
+  }, [viewMode, elevationRoom, currentPlanId, loadedPlanId]);
 
   // Clear elevation room when leaving elevation mode
   useEffect(() => {
@@ -378,6 +393,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           <main className="flex-1 overflow-hidden relative">
             {/* The wall view saves like the plan: by itself, no Spara button (Carl 4 nov). */}
             <ViewAutosave enabled={!viewOnly && !isDemo && !guestDraws} />
+            <ViewPlanLoad isReadOnly={viewOnly} isDemo={isDemo} proposes={guestDraws} loadDirtyRef={guestLoadDirtyRef} />
             {/* Single room-centric elevation view. When no room is chosen yet the
                 RoomPickerDialog overlays this area; cancelling it returns to floor. */}
             {elevationRoom && (
@@ -386,6 +402,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
                 key={elevationRoom.id}
                 room={elevationRoom}
                 initialFacing={elevationFacing ?? undefined}
+                facingRef={facingRef}
                 projectId={projectId}
                 initialWallId={elevationWallId ?? undefined}
                 isDemo={isDemo}
@@ -403,6 +420,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         {viewMode === '3d' && (
           <main className="flex-1 overflow-hidden relative">
             <ViewAutosave enabled={!viewOnly && !isDemo && !guestDraws} />
+            <ViewPlanLoad isReadOnly={viewOnly} isDemo={isDemo} proposes={guestDraws} loadDirtyRef={guestLoadDirtyRef} />
             <Suspense fallback={
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-b from-sky-100 to-sky-50">
                 <div className="text-center">

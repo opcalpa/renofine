@@ -2,7 +2,7 @@
  * The 3D scene inside the canvas: what is drawn, and what a click, a drag or a grip on it does.
  * The shell around it (tools in hand, menus, toolbars) is ThreeDFloorPlan.tsx.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
@@ -184,6 +184,10 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
     [resolvedOpenings],
   );
   const { focusRoom, focusWall, walkRoom, framed, keptView, wallView, walkStart, targetRef, cut } = useSceneCamera({ planId, fitRequest, mode, isolated, walls, rooms, objects, windows: windowMiddles, bounds, corners, focusRoomId, walkRoomId, focusWallId });
+  // Another drawing opened while walking has no such room: you stay where you stand instead of being moved.
+  const walkKey = useRef('walk');
+  if (walkRoom) walkKey.current = walkRoom.id;
+  else if (!walkRoomId) walkKey.current = 'walk';
   usePointerFloor();
   useBoxSelect3D(!readOnly && mode === 'orbit' && !placingId && !placingOpening && !drawingWall && !measuring, objects, walls);
   useSceneDebugHook({ walls, rooms, resolvedOpenings, objects, worktops, cut, wallRenderData, focusWallId, phasing, phases, isolated, targetRef });
@@ -213,13 +217,14 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
       />
       {mode === 'walk' ? (
         <>
-          <WalkControls key={walkRoom?.id ?? 'walk'} start={walkStart} />
+          <WalkControls key={walkKey.current} start={walkStart} />
           <WalkRing />
         </>
       ) : (
         <CameraControls
           bounds={framed}
           fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}:${wallView ? focusWall?.id : ''}`}
+          planId={planId}
           targetRef={targetRef}
           view={wallView ?? (focusRoom ? null : keptView)}
           wheelScrollsPage={wheelScrollsPage}

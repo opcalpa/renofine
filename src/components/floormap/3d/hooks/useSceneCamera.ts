@@ -40,10 +40,12 @@ export function useSceneCamera({ planId, fitRequest, mode, isolated, walls, room
   // Opening 3D (cameraMemory): where it stood last, else what the plan showed. Read once; "Återställ vy" frames it all.
   const opening = useMemo(() => {
     const st = useFloorMapStore.getState();
-    return { selected: st.selectedShapeIds, plan: st.viewState, ppm: st.scaleSettings.pixelsPerMm || 0.1, fit: fitRequest, isolated: !!isolated };
+    return { planId, selected: st.selectedShapeIds, plan: st.viewState, ppm: st.scaleSettings.pixelsPerMm || 0.1, fit: fitRequest, isolated: !!isolated };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- what the plan showed when 3D opened
   }, []);
-  const fromOpening = !opening.isolated && fitRequest === opening.fit;
+  // Another drawing opened since: what the plan showed then says nothing about it.
+  const samePlan = !opening.planId || opening.planId === planId;
+  const fromOpening = samePlan && !opening.isolated && fitRequest === opening.fit;
   const keptView = useMemo(
     () => (fromOpening ? keptCamera(planId, opening.selected, opening.plan) : null),
     [fromOpening, planId, opening],

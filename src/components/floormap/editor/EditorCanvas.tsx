@@ -20,18 +20,12 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { storeReaders } from './debug/storeReaders';
-import { FloorMapShape } from '../types';
 import { supabase } from '@/integrations/supabase/client';
-import { loadShapesForPlan } from '../utils/plans';
-import {
-  enrichShapesWithRoomData,
-  enrichStoreShapesWithRoomData,
-} from '../utils/roomSurfaceSync';
+import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
 import { BoardLayer } from './render/BoardLayer';
 import { useBoardSheet } from './render/useBoardSheet';
 import { EmptyPlanInvite } from './EmptyPlanInvite';
 import { ClearPlanDialog } from './ClearPlanDialog';
-import { calculateFitToContent, fitPadding } from '../canvas/utils/fitToContent';
 import { EditorHud } from './EditorHud';
 import { HoverRow } from './HoverRow';
 import { FloatingSelectionToolbar } from './FloatingSelectionToolbar';
@@ -41,7 +35,6 @@ import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { LegendDock } from './LegendDock';
 import { InstructionCallouts } from './instructions/InstructionCallouts';
-import { instructionsOf, MAX_FREE, SIZES } from './instructions/callouts';
 import { holdScratch } from './sync/projectWrites';
 import { PlanTakeoffDialog } from './PlanTakeoffDialog';
 import { WallLengthEditor } from './WallLengthEditor';
@@ -69,9 +62,8 @@ import { ImportPreviewLayer } from './render/ImportPreviewLayer';
 import { OverlayLayer } from './render/OverlayLayer';
 import { ResizeTransformer } from './render/ResizeTransformer';
 import { ToolController } from './tools/ToolController';
-import { resetHistory, canUndo, canRedo, undo, redo, settleLoadedRooms } from './core/executor';
+import { canUndo, canRedo, undo, redo } from './core/executor';
 import { execute } from './core/commands';
-import { migrateShapes } from './migration/migrateShapes';
 import { computeObjectPlacement, placeObjectWithLinkage } from './objects/placeObject';
 import { placeRoomOnPlan } from './placeRoomFromList';
 import { useEditorUiStore } from './state/uiStore';
@@ -80,11 +72,10 @@ import { readDroppedItems } from '@/lib/dropTree';
 import { openAdded } from '../import/addedFiles';
 import { sayingSoWhenMany } from '../import/sayingSoWhenMany';
 import { useAutosave } from './sync/useAutosave';
-import { openGuestView } from './proposals/useGuestEdits';
 import { startObjectRoomMirror } from './sync/objectRoomMirror';
-import { clearDemoDraft, isOwnSheet, readDemoDraft, setDemoBaseline, startOwnSheetOver, takeCarriedFromStage, writeDemoDraft } from './sync/demoDraft';
-import { drawDraftRooms, type DraftRoomLoop } from './sync/draftRooms';
-import { formatWorldAsMm, mmToWorld } from './core/units';
+import { writeDemoDraft } from './sync/demoDraft';
+import { usePlanLoad } from './sync/usePlanLoad';
+import { mmToWorld } from './core/units';
 import { findNearestWall } from './geometry/openingGeometry';
 import { homeEvent } from './sync/plannerHomeEvents';
 import { useViewerGestures } from './viewerGestures';
@@ -145,7 +136,7 @@ interface EditorCanvasProps {
 export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instructions, scratch, proposes, guestLoadDirtyRef }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
   useVersionsLoader({ isDemo, isReadOnly });
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   useKeepSelectionBesidePanel(containerRef);
   useKeepSelectionAboveSheet(containerRef);
@@ -240,157 +231,12 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
     isReadOnly,
   });
 
-  const isDemoRef = useRef(isDemo);
-  isDemoRef.current = isDemo;
   // The demo's drawing is kept in this browser, except in the landing page's scene.
   const keepsDraft = !!isDemo && !scratch;
   // A scratch canvas changes only this page: no helper writes to the project's tables while it is up.
   // The guest's hold lives in FloorMapEditor, for every view.
   useEffect(() => (scratch ? holdScratch() : undefined), [scratch]);
-  const proposesRef = useRef(proposes);
-  proposesRef.current = proposes;
-  const keepsDraftRef = useRef(keepsDraft);
-  keepsDraftRef.current = keepsDraft;
-  const announceDraft = useCallback(
-    (savedAt: string, original: FloorMapShape[]) => {
-      // She just carried it here from the landing page's scene: nothing to tell her (blind review 4 nov).
-      if (takeCarriedFromStage()) return;
-      const when = new Date(savedAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' });
-      toast.info(t('floormap.draftRestored', 'Din ritning från {{when}} finns kvar.', { when }), {
-        // Long enough to find "Börja om" after a reload, guide and all.
-        duration: 15000,
-        // Throwing the drawing away is never the green button, and never one click (3a's blind review).
-        cancel: {
-          label: t('floormap.draftStartOver', 'Börja om'),
-          onClick: () => {
-            toast.warning(t('floormap.draftStartOverAsk', 'Börja om?'), {
-              description: t('floormap.draftStartOverLoses', 'Det du ritat försvinner.'),
-              duration: 15000,
-              action: { label: t('floormap.draftKeep', 'Behåll ritningen'), onClick: () => undefined },
-              cancel: {
-                label: t('floormap.draftStartOverYes', 'Ja, börja om'),
-                onClick: () => {
-                  // Her own sheet starts over empty; only the example goes back to the example.
-                  const own = isOwnSheet();
-                  if (own) startOwnSheetOver();
-                  else clearDemoDraft();
-                  useFloorMapStore.getState().setShapes(own ? [] : original);
-                  resetHistory();
-                },
-              },
-            });
-          },
-        },
-      });
-    },
-    [t, i18n.language]
-  );
-  const announceDraftRef = useRef(announceDraft);
-  announceDraftRef.current = announceDraft;
-  const announceGuideRooms = useCallback(
-    (rooms: DraftRoomLoop[]) => {
-      const list = rooms
-        .map((r) =>
-          t('floormap.guideRoomSize', '{{name}} ({{w}} × {{d}} invändigt)', {
-            name: r.name,
-            w: formatWorldAsMm(mmToWorld(r.widthMm)),
-            d: formatWorldAsMm(mmToWorld(r.depthMm)),
-          })
-        )
-        .join(', ');
-      // A phone looks, a computer draws: the phone's line does not promise a drag it cannot do (ux-rond 13 nov).
-      const phone = window.matchMedia('(max-width: 767px)').matches;
-      toast.info(phone
-        ? t('floormap.guideRoomsDrawnPhone', 'Här är {{rooms}}, med måtten du skrev. Nyp för att zooma. Rita och ändra gör du på en dator.', { rooms: list })
-        : t('floormap.guideRoomsDrawn', 'Här är {{rooms}}, med måtten du skrev. Dra i en vägg för att ändra dem.', { rooms: list }), {
-        duration: 12000,
-      });
-    },
-    [t]
-  );
-  const announceGuideRoomsRef = useRef(announceGuideRooms);
-  announceGuideRoomsRef.current = announceGuideRooms;
-
-  // Load shapes for the current plan, then zoom to fit its content so
-  // freshly imported plans (AI import lands on a new plan) are visible
-  // immediately instead of sitting off-screen.
-  useEffect(() => {
-    if (!currentPlanId) return;
-    // Back from the wall view or 3D, the canvas remounts on a plan the store
-    // already holds — and holds newer than the database (autosave lags, the
-    // demo never saves). Reloading would bring deleted shapes back and wipe
-    // the undo history.
-    const held = useFloorMapStore.getState();
-    if (held.loadedPlanId === currentPlanId && held.shapes.every((s) => !s.planId || s.planId === currentPlanId)) return;
-    let cancelled = false;
-    (async () => {
-      const fromDatabase = await enrichShapesWithRoomData(
-        migrateShapes(await loadShapesForPlan(currentPlanId))
-      );
-      if (cancelled) return;
-      if (proposesRef.current) {
-        await openGuestView(currentPlanId, fromDatabase);
-        if (cancelled) return;
-        loadDirtyRef.current = useEditorUiStore.getState().dirtyCounter;
-        useFloorMapStore.getState().setLoadedPlanId(currentPlanId);
-        const el = containerRef.current;
-        const planShapes = useFloorMapStore.getState().shapes.filter((s) => s.planId === currentPlanId || !s.planId);
-        const fitted = el && planShapes.length > 0 ? calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, fitPadding()) : null;
-        if (fitted) useFloorMapStore.getState().setViewState(fitted);
-        return;
-      }
-      // The demo's visitor gets back what they drew here last time.
-      const draft = keepsDraftRef.current ? readDemoDraft(currentPlanId) : null;
-      const loaded = draft ? draft.shapes : fromDatabase;
-
-      // The user may have drawn while the plan was still loading (plan id
-      // resolves asynchronously on first open). Never wipe those edits —
-      // merge them on top of the loaded shapes and adopt them into the plan.
-      const store = useFloorMapStore.getState();
-      const loadedIds = new Set(loaded.map((s) => s.id));
-      // Only shapes that belong to no plan yet or to THIS plan; the previous
-      // plan's shapes still in the store are not edits made here.
-      const localUnsaved = canUndo()
-        ? store.shapes
-            .filter((s) => !loadedIds.has(s.id) && (!s.planId || s.planId === currentPlanId))
-            .map((s) => (s.planId ? s : { ...s, planId: currentPlanId }))
-        : [];
-      store.setShapes([...loaded, ...localUnsaved]);
-      if (localUnsaved.length === 0) resetHistory();
-      // Rooms measured to the old wall centrelines move to the inner faces once.
-      if (settleLoadedRooms() && !isReadOnly) useEditorUiStore.getState().markDirty(false);
-      // Changes the load itself made are not the guest's.
-      loadDirtyRef.current = useEditorUiStore.getState().dirtyCounter;
-      // Settled, so the load's own corrections don't count as the visitor's.
-      if (isDemoRef.current) {
-        const settled = useFloorMapStore.getState().shapes.filter((s) => loadedIds.has(s.id));
-        setDemoBaseline(draft?.baseline ?? (draft ? fromDatabase : settled));
-      }
-      store.setLoadedPlanId(currentPlanId);
-      // The rooms she described in the guide, drawn for her on her own sheet (F205).
-      const fromGuide = draft?.rooms?.length ? drawDraftRooms(draft.rooms) : [];
-      if (fromGuide.length > 0) announceGuideRoomsRef.current(fromGuide);
-      else if (draft && draft.shapes.length > 0) announceDraftRef.current(draft.savedAt, fromDatabase);
-
-      const el = containerRef.current;
-      const planShapes = useFloorMapStore.getState().shapes.filter((s) => s.planId === currentPlanId || !s.planId);
-      if (el && planShapes.length > 0 && localUnsaved.length === 0) {
-        // A phone is for looking at the plan: it fills the narrow width instead of 70 % of it.
-        // With the notes in a bare canvas's margin (the landing page's scene), the plan leaves them room: free notes
-        // sit on both sides of a centred plan, a numbered list (past MAX_FREE notes) stands to the right of it.
-        // No list below InstructionCallouts' own width limit: there the plan keeps the whole canvas.
-        const listed = bare && instructions && el.clientWidth >= 2 * SIZES.boxW + 200
-          && instructionsOf(planShapes, currentPlanId).length > MAX_FREE;
-        const fitted = listed
-          ? calculateFitToContent(planShapes, el.clientWidth - SIZES.boxW - 32, el.clientHeight, 0.85)
-          : calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, bare && instructions ? 0.5 : fitPadding());
-        if (fitted) useFloorMapStore.getState().setViewState(fitted);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [currentPlanId]);
+  usePlanLoad({ containerRef, loadDirtyRef, isReadOnly, isDemo, keepsDraft, proposes, bare, instructions });
 
   // Room details changed (name/colour/finishes) — re-merge onto the shapes
   // in place without reloading geometry (never clobbers unsaved edits).
