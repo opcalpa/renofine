@@ -83,6 +83,12 @@ schäslongen, lika i plan, väggvy och 3D.
 **Obs:** biblioteket har redan "Divan" (dagbädd), så änden heter Schäslong. Håll formuleringen med copywriter.
 **Plan B:** Armstöd och Schäslong först, Hörn sedan.
 
+
+### Läge 16 dec kväll: byggt, committat lokalt (`d8019808`), väntar på nattkön och Carls prov
+Kort Hörnsoffa, raden Ändar (Vänster · Höger: Armstöd · Schäslong · Hörn · Utan, och Vänd), F i plan och 3D, en layout för plan,
+väggvy och 3D (`sofaRules.ts`). Kvar: dra och skriv delens längd och bredd för sig (nu bara förvalda mått, sparas som
+`metadata.sofa.leftMM/rightMM/bodyMM`); soffbordet i vinkeln kräver things-take-room-by-part (parkerad, Carl avgör); copywriter
+på "Ändar" och hjälptexten; blind granskning i nattkön.
 ---
 id: thing-jumps-along-its-wall-2026-12-16
 status: todo
