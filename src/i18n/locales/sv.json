@@ -3050,7 +3050,7 @@
       "hideOne": "Dölj på planen"
     },
     "importQuestions": {
-      "done": "Klart. Svaren ligger på rummen och sakerna på planen.",
+      "done": "Klart. Det jag kände igen ligger på planen. Saknas något ritar du det själv.",
       "reshape": "Formen är fel",
       "notARoom": "Det här är inget rum",
       "notARoomHint": "Ytan tas bort från planen, t.ex. en uteplats eller ett trapphål. Ångra tar tillbaka den.",
@@ -3239,7 +3239,7 @@
       "roomsDone": "Ja",
       "roomsRescale": "Nej: fel skala",
       "roomsRemove": "Ta bort allt",
-      "doneAll": "Klart. Allt från ritningen ligger på planen.",
+      "doneAll": "Klart. Det jag kände igen ligger på planen. Jämför med ritningen: saknas något ritar du det själv.",
       "title": "{{rooms}} rum från {{name}} ligger på planen",
       "walls": "väggar där ritningen har streck, med dörrar och fönster",
       "details": "delar av inredning och el",

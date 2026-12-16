@@ -57,6 +57,9 @@ const KEYS: Record<FixtureKind, string> = {
   object: 'object',
 };
 
+/** A kind as the import names it, for a thing whose kind is already known. */
+export const fixtureClass = (kind: FixtureKind): FixtureClass => as(kind);
+
 const as = (kind: FixtureKind, objectId?: string): FixtureClass => ({
   kind,
   labelKey: `floormap.fixtures.${KEYS[kind]}`,

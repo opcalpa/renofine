@@ -32,6 +32,7 @@ Furusundsgatans två toaletter.
 | 5 | Det finns ingen dörr bakom mitten av en skåprad | 17 av 17 hem | Raden står kvar, "Se över ritningen" föreslår Ta bort dörren först | `fixtureRules.ts`, `objectInDoorwayFindings.ts` |
 | 6 | Ingenting står med ryggen i en dörr | 17 av 17 hem | Flyttas till den fria väggen bredvid, annars en fråga (14 dec) | `fixtureWall.ts` |
 | 8 | En dörr är minst 50 cm bred | gäller alltid | En smalare "dörr" är felläst och flyttar ingenting | `fixtureWall.ts` |
+| 9 | En diskho är högst 1,3 gånger så bred som bänken är djup; är den minst dubbelt så lång som djup är det bänken som lästs | 9 av 9 blad | Blir en bänk med en vanlig diskho där hon är ritad (ho01, ho09, ho12 rättade, inget rätt blev fel) | `sinkInCounter.ts` |
 | 7 | Fläkten sitter över hällen, ugnen under, överskåpen över raden | 2 av 2 hem | Läggs in när fotona sett dem (14 dec). Räknad på för få hem | `placeByRelation.ts` |
 
 Effekt på importen: 103 saker på 14 blad, rätt vägg bakom ryggen **70 före, 99 efter**. Ingen som var rätt blev fel.
@@ -44,7 +45,6 @@ Arkitektritningen (Furusundsgatan) användes inte när reglerna skrevs: 1 av 30 
 | Diskmaskinen står bredvid diskhon | 10 av 10 | Importen får sällan veta var den står; nyttig när fotona ser en diskmaskin som ritningen saknar |
 | Kyl och frys har ryggen mot en vägg | 16 av 17 | Täcks av regel 2 |
 | Tvättmaskin och torktumlare står intill varandra | 8 av 8 | Samma som diskmaskinen |
-| En diskho är högst 120 cm bred, annars är det bänken som lästs | oräknad | Blind granskning 16 dec: hela bänken i ho01 blev en dubbelho på 2 172 mm |
 | Badkarets långsida mot en vägg | 6 av 6 | Stämmer redan i importen |
 
 ## Föll

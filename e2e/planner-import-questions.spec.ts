@@ -65,7 +65,7 @@ test('importen frågar om rummet utan namn och rutan den inte känner igen, en i
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-fixture.png` });
   await page.getByTestId('import-question-choice-plumbing_shower').click();
   await expect(panel).toBeHidden();
-  await expect(page.getByText('Klart. Svaren ligger på rummen')).toBeVisible();
+  await expect(page.getByText('Klart. Det jag kände igen ligger på planen')).toBeVisible();
   const shower = (await shapes(page)).find((s) => s.metadata?.unifiedObjectId === 'plumbing_shower');
   expect(shower, 'the box became a shower').toBeTruthy();
 });

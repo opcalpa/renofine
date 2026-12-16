@@ -68,6 +68,10 @@ test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med de
   await page.getByTestId('legend-dock-toggle').click();
   await expect(page.getByTestId('plan-areas-guessed')).toBeVisible();
   await expect(page.getByTestId('plan-areas-floor')).toContainText('≈');
+  // Everything kept, it says what it knows, never that all of the drawing came in (ho01 16 dec: a wall and the fridge did not).
+  await page.getByTestId('import-stage-rooms-keep').click();
+  await expect(page.getByText('Det jag kände igen ligger på planen')).toBeVisible({ timeout: 15000 });
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/picture-done.png` });
 });
 
 test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', async ({ page }) => {

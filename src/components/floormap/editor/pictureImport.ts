@@ -24,6 +24,7 @@ import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
 import { fixturesInRooms, type InkBandProbe } from '@/lib/vectorPlan/rooms';
 import { classifyFixtures, isFixtureCode, looseCodeFixtures, readTwice } from '@/lib/vectorPlan/fixtures';
+import { sinksInCounters } from '@/lib/vectorPlan/sinkInCounter';
 import { solidFixtures } from '@/lib/vectorPlan/fixtureShapes';
 import { HOB_BLACK, solidBlocks } from '@/lib/rasterPlan/solidBlocks';
 import { otsu, toGray } from '@/lib/rasterPlan/lines';
@@ -95,11 +96,11 @@ interface Sorting {
  * or on a balcony stay out. `words`, where asked, say what a box is and stay with it (`readAs`) at any later size.
  */
 function sortThings({ all, names, codesMm, furnished }: Sorting, words: (string | null)[] = []): Fixture[] {
-  const kinds = classifyFixtures(all, names, codesMm, words);
-  const twice = readTwice(all, kinds);
-  return all
-    .map((f, i) => (words[i] ? { ...f, readAs: kinds[i] } : f))
-    .filter((f, i) => kinds[i].kind !== 'object' && furnished[i] && !twice.has(i));
+  const { fixtures, kinds, from } = sinksInCounters(all, classifyFixtures(all, names, codesMm, words));
+  const twice = readTwice(fixtures, kinds);
+  return fixtures
+    .map((f, i) => (words[from[i]] ? { ...f, readAs: kinds[i] } : f))
+    .filter((f, i) => kinds[i].kind !== 'object' && furnished[from[i]] && !twice.has(i));
 }
 
 interface Decoded {
@@ -242,6 +243,7 @@ export function atArea(found: PictureCandidate, m2: number, roomName: (n: number
         rooms: r.rooms.map((room) => ({ ...room, points: room.points.map(pt), areaMm2: room.areaMm2 * f * f })),
         fixtures: r.fixtures.map((fx, i) => ({
           ...pt(fx),
+          ...(fx.bowl ? { bowl: pt(fx.bowl) } : {}),
           w: fx.w * f,
           h: fx.h * f,
           ...(fx.part ? { part: { ...fx.part, across: fx.part.across * f, along: fx.part.along * f } } : {}),

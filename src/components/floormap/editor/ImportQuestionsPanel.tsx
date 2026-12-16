@@ -130,7 +130,7 @@ export function ImportQuestionsPanel() {
   const next = () => {
     if (index + 1 < questions.length) return setIndex(index + 1);
     // The last one answered: say it ended, rather than the panel just vanishing (blind reviews 19 okt).
-    toast.success(t('floormap.importQuestions.done', 'Klart. Svaren ligger på rummen och sakerna på planen.'));
+    toast.success(t('floormap.importQuestions.done', 'Klart. Det jag kände igen ligger på planen. Saknas något ritar du det själv.'));
     importOver();
     // Read again: the tidying just righted the small things, so only what is a question is left to show.
     const { shapes, currentPlanId } = useFloorMapStore.getState();

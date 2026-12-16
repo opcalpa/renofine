@@ -153,12 +153,40 @@ export function pictureFixtures(drawn: Uint8Array, labels: Int32Array, W: number
         if (Math.min(qw, qh) < MIN_SIDE_MM) continue;
         const f = box({ ...q, room: p.room }, pockets.filter((d) => inside(d, q)), true);
         const along = Math.max(alongX ? qw : qh, UNIT_MM);
-        out.push({ ...f, ...(alongX ? { y: ((p.y0 + p.y1 + 1) / 2) * k, w: along, h } : { x: ((p.x0 + p.x1 + 1) / 2) * k, w, h: along }), drains: Math.max(1, f.drains) });
+        out.push({ ...f, ...(alongX ? { y: ((p.y0 + p.y1 + 1) / 2) * k, w: along, h } : { x: ((p.x0 + p.x1 + 1) / 2) * k, w, h: along }), drains: Math.max(1, f.drains), bowl: { x: f.x, y: f.y } });
       }
     }
-    out.push(box(p, within, within.some((q) => q.size * k * k >= DRAIN_MM2) || marked(p)));
+    const bowl = bowlOf(p, within);
+    out.push({ ...box(p, within, within.some((q) => q.size * k * k >= DRAIN_MM2) || marked(p)), ...(bowl ? { bowl: { x: bowl.x * k, y: bowl.y * k } } : {}) });
   }
   return [...out, ...hearths(pockets, labels, W, H, k)];
+}
+
+/** A bowl's pocket is at least this share of the counter's depth on its short side; a letter's hole is less. */
+const BOWL_SHARE = 0.2;
+/** Pockets closer than this share of the depth are one sink: its rim, its two bowls, what the tap cuts off. */
+const BOWL_GAP_SHARE = 0.15;
+
+/** The middle of the largest bowl drawn in a long outline, in px; null for a short one or one with nothing in it. */
+function bowlOf(p: Pocket, within: Pocket[]): { x: number; y: number } | null {
+  const w = p.x1 - p.x0 + 1, h = p.y1 - p.y0 + 1, depth = Math.min(w, h);
+  if (Math.max(w, h) < 2 * depth) return null;
+  const groups: { x0: number; y0: number; x1: number; y1: number; size: number }[] = [];
+  for (const q of within) {
+    const qw = q.x1 - q.x0 + 1, qh = q.y1 - q.y0 + 1;
+    if (Math.min(qw, qh) < BOWL_SHARE * depth || Math.max(qw, qh) > 1.5 * depth) continue;
+    let g = { x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1, size: q.size };
+    const gap = BOWL_GAP_SHARE * depth;
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const o = groups[i];
+      if (o.x0 - g.x1 > gap || g.x0 - o.x1 > gap || o.y0 - g.y1 > gap || g.y0 - o.y1 > gap) continue;
+      g = { x0: Math.min(g.x0, o.x0), y0: Math.min(g.y0, o.y0), x1: Math.max(g.x1, o.x1), y1: Math.max(g.y1, o.y1), size: g.size + o.size };
+      groups.splice(i, 1);
+    }
+    groups.push(g);
+  }
+  const best = groups.sort((a, b) => b.size - a.size)[0];
+  return best ? { x: (best.x0 + best.x1 + 1) / 2, y: (best.y0 + best.y1 + 1) / 2 } : null;
 }
 
 /** A fireplace's frame is at least this big on its short side, and at most this long, mm. */

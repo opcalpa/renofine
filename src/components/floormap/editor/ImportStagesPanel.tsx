@@ -243,7 +243,7 @@ export function ImportStagesPanel() {
             <p className="text-sm text-muted-foreground">
               {skipped
                 ? t('floormap.importStages.done', 'Klart. Det du hoppade över kan du rita själv ovanpå ritningen.')
-                : t('floormap.importStages.doneAll', 'Klart. Allt från ritningen ligger på planen.')}
+                : t('floormap.importStages.doneAll', 'Klart. Det jag kände igen ligger på planen. Jämför med ritningen: saknas något ritar du det själv.')}
             </p>
             <Button size="sm" onClick={close}>
               {t('common.close', 'Stäng')}

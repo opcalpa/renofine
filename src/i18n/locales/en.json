@@ -3711,7 +3711,7 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
-      "done": "Done. The answers are on the rooms and things on the plan.",
+      "done": "Done. What I recognised is on the plan. Anything missing you draw yourself.",
       "reshape": "The shape is wrong",
       "notARoom": "This is not a room",
       "notARoomHint": "The area is removed from the plan, e.g. a patio or a stair opening. Undo brings it back.",
@@ -3900,7 +3900,7 @@
       "roomsDone": "Yes",
       "roomsRescale": "No: wrong scale",
       "roomsRemove": "Remove everything",
-      "doneAll": "Done. Everything from the drawing is on the plan.",
+      "doneAll": "Done. What I recognised is on the plan. Compare it with the drawing: anything missing you draw yourself.",
       "title": "{{rooms}} rooms from {{name}} are on the plan",
       "walls": "walls where the drawing has lines, with doors and windows",
       "details": "pieces of furnishing and electrical",

@@ -37,6 +37,7 @@ import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { hostWall } from '../src/lib/vectorPlan/fixtureWall.ts';
 import { hostFixtures } from '../src/lib/vectorPlan/fixtureRules.ts';
 import { classifyFixtures, isFixtureCode, looseCodeFixtures, readTwice } from '../src/lib/vectorPlan/fixtures.ts';
+import { sinksInCounters } from '../src/lib/vectorPlan/sinkInCounter.ts';
 import { solidFixtures } from '../src/lib/vectorPlan/fixtureShapes.ts';
 import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways } from '../src/lib/rasterPlan/snapOpenings.ts';
@@ -461,12 +462,12 @@ for (const file of files) {
     // and every box is sorted with the codes it stands under (beslut 12 dec importens steg § 1).
     const codesMm = texts.filter((t) => isFixtureCode(t.text)).map((t) => ({ text: t.text, x: t.x * k, y: t.y * k }));
     const found = [...pictureFixtures(drawnLines(gray, otsu(gray)), picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length)), ...stoves];
-    const all = [...found, ...looseCodeFixtures(codesMm, found, planRoomsMm)];
+    const boxes = [...found, ...looseCodeFixtures(codesMm, found, planRoomsMm)];
     // --things: what each box IS from a cut-out (beslut 12 dec importens steg (A)), the app's prompt. The answers are
     // kept in evals/corpus/things-asked.json by the box's centre in px, so the same box answers the same at every
     // scale and a picture is paid for once (needs --env-file=.env.local the first time).
-    const words = args.includes('--things') ? await thingWords(base, img, all.map((f, i) => (askable(f) ? { x: f.x / k, y: f.y / k, w: f.w / k, h: f.h / k } : null))) : [];
-    const allClasses = classifyFixtures(all, planNames, codesMm, words);
+    const words = args.includes('--things') ? await thingWords(base, img, boxes.map((f, i) => (askable(f) ? { x: f.x / k, y: f.y / k, w: f.w / k, h: f.h / k } : null))) : [];
+    const { fixtures: all, kinds: allClasses } = sinksInCounters(boxes, classifyFixtures(boxes, planNames, codesMm, words));
     // Every box the geometry found in a furnished room, whatever the rules made of it: the candidates a reading of
     // what it IS would get (beslut 12 dec § 2 (A)).
     console.log(`CANDIDATES|${base}|${all.map((f, i) => `${allClasses[i].kind}@${Math.round(f.x / k)},${Math.round(f.y / k)}`).join(';')}`);
