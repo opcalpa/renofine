@@ -18,7 +18,8 @@ import { faceRoomAt } from '../3d/wallFace';
 const CLASS =
   'flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900';
 
-export function SelectionDetailsButton({ selected }: { selected: FloorMapShape[] }) {
+/** `iconOnly`: the panel icon alone, its name on hover (a wall's row, Carl 16 dec). */
+export function SelectionDetailsButton({ selected, iconOnly = false }: { selected: FloorMapShape[]; iconOnly?: boolean }) {
   const { t } = useTranslation();
   const objectId = useEditorUiStore((s) => s.objectDetailsId);
   const wallId = useEditorUiStore((s) => s.wallDetailsId);
@@ -76,9 +77,15 @@ export function SelectionDetailsButton({ selected }: { selected: FloorMapShape[]
         </button>
       )}
       {target && (
-        <button className={CLASS} onClick={target.open} title={target.title} data-testid={target.testId}>
+        <button
+          className={CLASS}
+          onClick={target.open}
+          title={iconOnly ? `${target.label}: ${target.title}` : target.title}
+          aria-label={iconOnly ? target.label : undefined}
+          data-testid={target.testId}
+        >
           <PanelRight className="h-4 w-4" />
-          {target.label}
+          {!iconOnly && target.label}
         </button>
       )}
     </>

@@ -399,11 +399,15 @@ export const FloatingSelectionToolbar = () => {
       {kind === 'wall' && (
         <>
           {singleWall && <WallLengthButton wall={selected[0]} room={wallRoom} />}
-          <WallTypeSelect walls={selected} inRow />
-          {!(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
+          {/* One line (Carl 16 dec): the wall type is ▾ in the thickness field, since a type is a thickness. */}
+          {singleWall && wallDetailsId === selected[0].id ? (
+            <WallTypeSelect walls={selected} inRow />
+          ) : (
+            <WallPropsInput walls={selected} typeMenu={<WallTypeSelect walls={selected} inRow chevron />} />
+          )}
           {phased && <PhaseToggles shapes={selected} />}
           {selected.length === 2 && <MergeWallsAction walls={selected} />}
-          <SelectionDetailsButton selected={selected} />
+          <SelectionDetailsButton selected={selected} iconOnly />
           {wallViewBtn}
         </>
       )}

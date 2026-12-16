@@ -515,7 +515,7 @@ const WALL_THICKNESS_PRESETS = [
  * selected wall as one undo step, so you can e.g. select all exterior walls
  * and set them to 300 mm at once. Shows blank when the walls disagree.
  */
-export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
+export const WallPropsInput = ({ walls, typeMenu }: { walls: FloorMapShape[]; typeMenu?: React.ReactNode }) => {
   const { t } = useTranslation();
   const ids = walls.map((w) => w.id);
 
@@ -594,6 +594,7 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
         />
         <span className="text-gray-400">mm</span>
       </label>
+      {typeMenu}
       <span className="text-gray-300">·</span>
       <label
         className="flex items-center gap-1"
@@ -621,8 +622,12 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
  * Väggtyp behind the selection row's ⋯ (avskalningen 31 okt): the thickness presets and Skiljevägg
  * fold out as rows in the ⋯ list, not as a second menu over it.
  */
-/** `inRow`: a value in the selection row ("Innervägg ▾") that opens the list below it (fakta i raden, verb i menyn, 10 dec). */
-export const WallTypeSelect = ({ walls, inRow = false }: { walls: FloorMapShape[]; inRow?: boolean }) => {
+/**
+ * `inRow`: a value in the selection row ("Innervägg ▾") that opens the list below it (fakta i raden, verb i menyn, 10 dec).
+ * `chevron`: only ▾, right after the thickness field, since a wall type is a thickness (Carl 16 dec: "170 mm ▾" and
+ * "Tjocklek 170" set the same thing twice). The type's name is the button's title; Skiljevägg still shows, it is no thickness.
+ */
+export const WallTypeSelect = ({ walls, inRow = false, chevron = false }: { walls: FloorMapShape[]; inRow?: boolean; chevron?: boolean }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // A wall along several rooms asks first which stretch (beslut 1 nov § 2), as Rivs and Nytt do.
@@ -695,19 +700,35 @@ export const WallTypeSelect = ({ walls, inRow = false }: { walls: FloorMapShape[
         </div>
   );
   const currentLabel = allPartitions ? t('floormap.selection.partitionShort', 'Skiljevägg') : current ? t(current.labelKey, current.fallback) : null;
+  const typeTitle = currentLabel
+    ? t('floormap.selection.wallTypeIs', 'Väggtyp: {{type}}. Välj en annan', { type: currentLabel })
+    : t('floormap.selection.wallTypeChoose', 'Välj väggtyp (Yttervägg, Innervägg, Lättvägg, Skiljevägg)');
   if (inRow) {
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button
-            className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
-            data-testid="wall-preset"
-            aria-expanded={open}
-            title={t('floormap.selection.wallType', 'Väggtyp')}
-          >
-            <span data-testid="wall-type-current">{currentLabel ?? (thickness !== null ? `${thickness} mm` : t('floormap.selection.wallType', 'Väggtyp'))}</span>
-            <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
-          </button>
+          {chevron ? (
+            <button
+              className="-ml-0.5 flex h-7 items-center gap-1 rounded-md px-1 text-xs text-gray-700 transition-colors hover:bg-gray-100"
+              data-testid="wall-preset"
+              aria-expanded={open}
+              aria-label={typeTitle}
+              title={typeTitle}
+            >
+              {allPartitions && <span data-testid="wall-type-current">{currentLabel}</span>}
+              <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+            </button>
+          ) : (
+            <button
+              className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+              data-testid="wall-preset"
+              aria-expanded={open}
+              title={t('floormap.selection.wallType', 'Väggtyp')}
+            >
+              <span data-testid="wall-type-current">{currentLabel ?? (thickness !== null ? `${thickness} mm` : t('floormap.selection.wallType', 'Väggtyp'))}</span>
+              <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+            </button>
+          )}
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64 p-1" onOpenAutoFocus={(e) => e.preventDefault()}>
           {list}

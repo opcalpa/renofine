@@ -16,7 +16,9 @@ async function selectLongWall(page: Page) {
   for (const id of ids) {
     await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), id);
     const r = page.getByTestId('selection-wall-rooms');
-    if ((await r.count()) && /Kök/.test(await r.innerText()) && /Hall/.test(await r.innerText()) && /Vardagsrum/.test(await r.innerText())) return id;
+    // "· 3 rum" in the row, the names on hover (Carl 16 dec).
+    const names = (await r.count()) ? ((await r.getAttribute('title')) ?? '') : '';
+    if (/Kök/.test(names) && /Hall/.test(names) && /Vardagsrum/.test(names)) return id;
   }
   throw new Error('no wall along Vardagsrum, Hall and Kök');
 }

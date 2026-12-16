@@ -8,6 +8,9 @@
  * A wall between two rooms is read from the room the bar works in (`room`, the
  * one "Visa väggvy" opens): its side first, the other side named after its
  * room. "Längd 3 000 / 3 200" left the reader guessing which was which (våg 4).
+ *
+ * A wall past several rooms says "· 3 rum" and names them on hover (Carl 16 dec: the full list made the row two
+ * lines wide).
  */
 
 import { useTranslation } from 'react-i18next';
@@ -42,8 +45,13 @@ export function WallLengthButton({ wall, room }: { wall: FloorMapShape; room?: F
     >
       {t('wallLengthButton.label', 'Längd')} <span className="text-gray-900">{wallLengthText(readout, t)}</span>
       {along.length > 1 && (
-        <span className="text-gray-500" data-testid="selection-wall-rooms">
-          · {t('wallLengthButton.along', 'går mot {{rooms}}', { rooms: listNames(along, t('common.and', 'och')) })}
+        // "· 3 rum", the names on hover: the warning stays, the list no longer widens the row (Carl 16 dec).
+        <span
+          className="text-gray-500"
+          data-testid="selection-wall-rooms"
+          title={t('wallLengthButton.along', 'går mot {{rooms}}', { rooms: listNames(along, t('common.and', 'och')) })}
+        >
+          · {t('wallLengthButton.roomCount', '{{count}} rum', { count: along.length })}
         </span>
       )}
     </button>
