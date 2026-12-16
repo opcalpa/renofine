@@ -13,6 +13,41 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: model-row-spots-barstool-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, objektbibliotek]
+created: 2026-12-16
+---
+## Modell på saken: spotlights (Skena · Infälld · Utanpåliggande · Riktbar) och barstol (med och utan rygg)
+Carl 16 dec: "Ska Spotlights kanske vara en produktgrupp/Typ och sedan kan man välja Modell som kan vara Skena, Downlight, Puck ... osv?"
+och "lika så stolar kan Barstol vara en modell, med och utan rygg".
+**I dag (läst i koden):** `electrical.ts` har tre separata kort: downlight (infälld), `spotlight` (riktbar), `spot_track` (skena). Pendeln
+har redan raden Modell (kåporna, pendant-drop-and-shades). Barstol saknas i biblioteket.
+**Förslag:** ett kort "Spotlight" med raden Modell: Infälld (downlight) · Utanpåliggande (puck, branschord "utanpåliggande spot") ·
+Riktbar · Skena. Skena behåller sitt antal spotar. Stol får Modell: Stol · Barstol, och Barstol får Rygg: Med · Utan (sitthöjd 650/750).
+Följer regeln "Sorten bor i biblioteket, formen på saken": ett eget kort bara när greppen eller kaplistans rad ändras. Skenan har eget
+grepp (antal) och kan därför bli kvar som eget kort; avgör i bygget.
+**Obs:** sökningen ska hitta "downlight", "puck", "barstol" och ställa ut rätt modell förvald. Ord via copywriter.
+**Measure:** unit per modell i plan/väggvy/3D; befintliga downlights och skenor läses som rätt modell (ingen migrering i DB).
+
+---
+id: details-type-model-browser-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, objektbibliotek, ui]
+created: 2026-12-16
+---
+## Typ och Modell i Detaljer går att bläddra och söka i
+Carl 16 dec: "i takt med att vi bygger ut objektsbiblioteket mycket så kanske vi behöver en smartare browsing UI i objektspanelen ...
+specifikt objekts panel till höger där man kan byta typ och modell på objekt, så att den är mer browser och search friendly".
+**I dag:** `ObjectTypeRow` och Modell-raderna är chip-listor; ju fler sorter och modeller, desto längre rad utan sök.
+**Förslag (ui-proffs + copywriter före ritning):** raden Typ öppnar en sökbar lista grupperad som biblioteket (samma sökning,
+`librarySearch.ts`), med en liten bild per sort; Modell visar bilder (som Fronten gör) i stället för ord. Högst åtta rader per nivå,
+resten under ›. Samma lista i plan, väggvy och 3D.
+**Measure:** blind granskning: "byt pallen mot en barstol med rygg" och "gör spotten till en skena" utan att hitta i biblioteket.
+
+---
 id: pendant-drop-and-shades-2026-12-16
 status: todo
 priority: P2
@@ -60,10 +95,11 @@ Parkerat 16 dec kväll (Carl: lägg åt sidan, hörnsoffan först). Byggt på lo
 
 ---
 id: table-legs-choice-2026-12-16
-status: todo
+status: doing
 priority: P2
 tags: [planerare, pelare-visuell, möbler]
 created: 2026-12-16
+updated: 2026-12-16
 ---
 ## Matbordets ben: fyra ben, två pelare med fot, en pelare
 Rör: objectLibrary/grammar/furnitureRules.ts, grammar/types.ts, details/ObjectFormRow.tsx
@@ -77,6 +113,12 @@ skrivbord och soffbord där det är rimligt.
 **Goal:** Carl får sitt eget bord rätt, med bänken inskjuten vid hörnet.
 **Measure:** unit: var benen står per val och mått; e2e: byt till Två pelare, bänken går förbi hörnet. Skärmbild i 3D och väggvy.
 **Plan B:** bara Fyra ben och Två pelare.
+
+### Läge 2026-12-16 natt
+Byggt (d5430cbb), före steg 1: raden Ben under Form, Fyra ben · Två pelare · En pelare, på alla bord, i väggvy och 3D. Ett litet runt bord får
+inte längre pelare av sig självt (Carl: "vanligaste standard måste vara default"). Kvar: indragets mått på Fyra ben; när steg 1
+(things-take-room-by-part) tas in ska benen vara delarna, så att ett bord på en pelare går längre in över bänk, stolar och soffa än ett med
+hörnben (Carl 16 dec: "kanske senare regel detta"). e2e i testkön, skärmbild ej sedd.
 
 ---
 id: sofa-ends-and-corner-2026-12-16
