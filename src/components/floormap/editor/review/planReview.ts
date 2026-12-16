@@ -71,6 +71,7 @@ import { plinthIsChoice } from '../../objectLibrary/grammar/rules';
 import { onFloor } from '../../elevation/elevationImport';
 import { wallFitFindings } from './wallFitFindings';
 import { openingAboveWallFindings } from './openingAboveWallFindings';
+import { counterFindings } from './counterFindings';
 import { objectInDoorwayFindings } from './objectInDoorwayFindings';
 import { entranceFindings } from './entranceFindings';
 import { cutAway, roomOverlaps } from '../../utils/roomOverlaps';
@@ -83,7 +84,7 @@ import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'wallFit' | 'photos' | 'openingAboveWall' | 'entrance' | 'objectInDoorway';
+export type FindingKind = 'thick' | 'corner' | 'overlap' | 'double' | 'inline' | 'joint' | 'gap' | 'slant' | 'stub' | 'underlay' | 'plinth' | 'lifted' | 'wallFit' | 'photos' | 'openingAboveWall' | 'entrance' | 'objectInDoorway' | 'noCounter';
 
 type FindingText = { key: string; fallback: string; vars?: Record<string, string | number> };
 
@@ -104,6 +105,8 @@ export interface Finding {
     mergeInline?: boolean;
     /** Every slanted wall turned onto the plan's square, until none is left (slantedWalls). */
     straighten?: boolean;
+    /** Shapes Rätta puts in, made when it is pressed (a base unit under a hob). */
+    add?: (shapes: FloorMapShape[]) => FloorMapShape[];
     /** Shapes Rätta takes away (a stub left by the import). */
     remove?: string[];
   };
@@ -826,6 +829,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...wallFitFindings(shapes, planId),
     ...openingAboveWallFindings(shapes, planId),
     ...objectInDoorwayFindings(shapes, planId),
+    ...counterFindings(shapes, planId),
     ...entranceFindings(shapes, planId),
     ...photosFindings(shapes, planId),
   ].filter(

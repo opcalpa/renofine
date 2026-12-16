@@ -35,6 +35,7 @@ import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { hostWall } from '../src/lib/vectorPlan/fixtureWall.ts';
+import { hostFixtures } from '../src/lib/vectorPlan/fixtureRules.ts';
 import { classifyFixtures, isFixtureCode, looseCodeFixtures, readTwice } from '../src/lib/vectorPlan/fixtures.ts';
 import { solidFixtures } from '../src/lib/vectorPlan/fixtureShapes.ts';
 import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
@@ -58,6 +59,7 @@ const facit = fs.existsSync(facitPath) ? JSON.parse(fs.readFileSync(facitPath, '
 
 /** A box the model is asked about: drawn in the thin pen, not a building part or a black hob block. */
 const askable = (f) => f.picture && !f.part && !f.solid;
+const backs = JSON.parse(fs.readFileSync(new URL('./corpus/backs-facit.json', import.meta.url), 'utf8'));
 const thingsPath = new URL('./corpus/things-asked.json', import.meta.url);
 const thingsBook = fs.existsSync(thingsPath) ? JSON.parse(fs.readFileSync(thingsPath, 'utf8')) : {};
 /** The model's word per box (null where not asked), from the book, asking for the boxes it lacks. */
@@ -498,6 +500,23 @@ for (const file of files) {
       const changed = (before?.wallIndex ?? -1) !== (h?.wallIndex ?? -1);
       console.log(`HOST|${base}|${classes[i].kind}@${Math.round(f.x / k)},${Math.round(f.y / k)}|${h ? `vägg ${h.wallIndex} ${Math.round(h.rotationDeg)}°` : 'fri'}${blocked ? '|I EN DÖRR' : ''}${changed ? `|FLYTTAD från vägg ${before?.wallIndex ?? 'fri'}` : ''}`);
     });
+    // --backs: which side each thing has its back to, against the eye (corpus/backs-facit.json): right, free, wrong.
+    if (args.includes('--backs')) {
+      const want = backs[base] ?? {};
+      const side = (f, h) => {
+        if (!h) return '-';
+        const w = walls[h.wallIndex], L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+        const s = Math.sign(h.perpendicularOffset + h.depth / 2), nx = (-(w.y2 - w.y1) / L) * s, ny = ((w.x2 - w.x1) / L) * s;
+        return Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'W' : 'E') : ny > 0 ? 'N' : 'S';
+      };
+      const now = hostFixtures(fx, classes.map((c) => c.kind), walls, openings);
+      fx.forEach((f, i) => {
+        const key = Object.keys(want).find((p) => { const [x, y] = p.split(',').map(Number); return Math.hypot(x - f.x / k, y - f.y / k) <= 4; });
+        if (!key) return;
+        const judge = (h) => { const s = side(f, h); return s === '-' ? 'fri' : want[key].includes(s) ? 'rätt' : `FEL ${s}`; };
+        console.log(`BACK|${base}|${classes[i].kind}@${key}|${want[key]}|${judge(hostWall(f, walls, openings))}|${judge(now[i])}`);
+      });
+    }
     // Every box, the dropped ones too (marked ✗): what the reader saw and why it left it out.
     if (args.includes('--dump')) all.forEach((f, i) => console.log(`  ${fx.includes(f) ? ' ' : '✗'} ${allClasses[i].kind.padEnd(13)} ${planNames[f.room] ?? '?'} vid ${Math.round(f.x / k)},${Math.round(f.y / k)} px, ${Math.round(f.w)}×${Math.round(f.h)} mm${f.againstWall ? ' mot vägg' : ''}${f.inner ? ' inre' : ''}${f.drains ? ` brunn ${f.drains}` : ''}${f.rounded ? ' rundad' : ''}`));
   }

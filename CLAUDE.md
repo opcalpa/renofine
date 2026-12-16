@@ -128,6 +128,9 @@ Import och foton
 - **Import bygger bara det man kan rita själv.** Varje importerad del går att markera, flytta och ta bort för sig;
   inga specialväggar eller specialrum. En zon är en golvyta som skiljer sig och skapas bara när vi vet varför.
 - **Importen bevisas genom efterarbetet.** Tester av efterarbetet börjar alltid i en importerad ritning.
+- **En placeringsregel räknas innan den byggs.°** Hur saker står i ett hem bor i `docs/placeringsregler.md`: nästan alltid
+  sant = importen gör det själv, 8 till 9 av 10 = en fråga i "Se över ritningen", annars ingen regel. Den rör aldrig det
+  någon ställt. Det självklara faller ofta (diskho under fönster: 2 av 16 kök).
 - **Fotona säger vad, ritningen säger var.°** Ett foto ger ytor, material och vilka saker som finns, aldrig läge:
   lösa möbler blir rummets lista att ställa ut. En kontroll av en tolkning ska komma ur en annan källa än läsningen.
 - **Det fotona såg hamnar någonstans.** I ritningen när platsen följer av något den redan har (fläkt över häll,

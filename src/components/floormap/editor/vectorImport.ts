@@ -18,7 +18,7 @@
  */
 
 import { v4 as uuidv4 } from 'uuid';
-import { FloorMapShape } from '../types';
+import { FloorMapShape, type LineCoordinates } from '../types';
 import { useFloorMapStore } from '../store';
 import { calculateFitToContent } from '../canvas/utils/fitToContent';
 import { commit, transaction } from './core/executor';
@@ -34,7 +34,7 @@ import { plannerSwing } from '@/lib/vectorPlan/doorSwing';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { buildObjectShape } from './objects/objectModel';
 import { onWall } from './importOnWall';
-import { hostWall } from '@/lib/vectorPlan/fixtureWall';
+import { hostFixtures } from '@/lib/vectorPlan/fixtureRules';
 import type { PlanOpening, PlanWall } from '@/lib/vectorPlan/planWalls';
 import type { FoundInImport } from './importFindings';
 import { landFloorLayer, type FloorFacts, type RoomFloor } from '@/lib/vectorPlan/floorLayer';
@@ -45,7 +45,7 @@ import type { PageLines } from '@/lib/vectorPlan/segments';
 import type { ElKind, ElReading } from '@/lib/vectorPlan/symbols';
 import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
 import i18n from '@/i18n/config';
-import { RAILING_HEIGHT_MM } from '../utils/wallKind';
+import { RAILING_HEIGHT_MM, isBoundary } from '../utils/wallKind';
 import { freeRoomNumbers } from '../utils/roomName';
 import { CLOSE_GAP_MM, roomGap } from './geometry/roomGaps';
 import { tidyImport } from './importSelfCheck';
@@ -365,8 +365,7 @@ function planVectorImport(opts: VectorImportOptions) {
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
   const skip = new Set(opts.skipFixtureKinds ?? []);
   /** Furnishings hang on the walls they stand against — only when those walls were kept. */
-  const details = (onWalls: boolean) => {
-    const hosts = onWalls ? { planWalls: plan.walls, planOpenings: plan.openings, walls } : { planWalls: [] as PlanWall[], planOpenings: [] as PlanOpening[], walls: [] as FloorMapShape[] };
+  const details = (hosts: { planWalls: PlanWall[]; planOpenings: PlanOpening[]; walls: FloorMapShape[] }) => {
     const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: hosts.planWalls, planOpenings: hosts.planOpenings, walls: hosts.walls, skip });
     const el = electricalShapes(electrical, {
       toPlan: (p) => ({ x: p.x * mmPerUnit, y: p.y * mmPerUnit }),
@@ -385,7 +384,29 @@ function planVectorImport(opts: VectorImportOptions) {
     return all;
   };
   const adds = (shapes: FloorMapShape[]) => shapes.map((shape) => ({ op: 'add' as const, shape }));
-  const wallsKept = () => useFloorMapStore.getState().shapes.some((s) => s.id === walls[0]?.id);
+  /**
+   * The import's walls as they stand on the plan now, in the drawing's mm. Laying them in makes a wall read twice one
+   * (tidyImport): hung on the walls as read, a whole kitchen row pointed at a wall that was gone (blind review 16 dec).
+   */
+  const standing = () => {
+    const shapes = useFloorMapStore.getState().shapes;
+    const kept = shapes.filter((s) => s.type === 'wall' && s.metadata?.importId === importId && !isBoundary(s));
+    const at = new Map(kept.map((s, i) => [s.id, i]));
+    const mm = (world: number, d: number) => (world - d) / mmToWorld(1);
+    return {
+      walls: kept,
+      planWalls: kept.map((s): PlanWall => {
+        const c = s.coordinates as LineCoordinates;
+        return { x1: mm(c.x1, dx), y1: mm(c.y1, dy), x2: mm(c.x2, dx), y2: mm(c.y2, dy), thicknessMm: s.thicknessMM ?? 100 };
+      }),
+      planOpenings: shapes.flatMap((s): PlanOpening[] => {
+        const wallIndex = s.type === 'opening' && s.parentWallId ? at.get(s.parentWallId) : undefined;
+        const kind = s.openingKind;
+        if (wallIndex === undefined || !kind || kind === 'niche') return [];
+        return [{ wallIndex, t: s.positionOnWall ?? 0.5, widthMm: Number(s.metadata?.widthMM ?? 900), kind }];
+      }),
+    };
+  };
 
   let doors = 0, passages = 0, windows = 0;
   const before = new Set(useFloorMapStore.getState().shapes.map((s) => s.id));
@@ -439,7 +460,7 @@ function planVectorImport(opts: VectorImportOptions) {
     // The stages panel lies over the bottom of the canvas: frame the plan above it.
     fitViewTo([...layer, ...rooms, ...walls], STAGES_PANEL_PX);
   };
-  const detailShapes = details(true);
+  const detailShapes = details({ planWalls: plan.walls, planOpenings: plan.openings, walls });
   const detailCount = detailShapes.length;
   const detailIds = detailShapes.map((s) => s.metadata?.unifiedObjectId).filter((id): id is string => typeof id === 'string');
   const stages: ImportStage[] = [
@@ -453,18 +474,21 @@ function planVectorImport(opts: VectorImportOptions) {
           finishWalls();
         }),
     },
-    { id: 'details', count: detailCount, objectIds: detailIds, apply: () => transaction(opts.undoLabel, () => commit(opts.undoLabel, adds(details(wallsKept())))) },
+    { id: 'details', count: detailCount, objectIds: detailIds, apply: () => transaction(opts.undoLabel, () => commit(opts.undoLabel, adds(details(standing())))) },
   ];
 
   const sweep = (): VectorImportCounts => {
-    const objects = details(true);
+    let objects = 0;
     // Rooms first in ONE commit: reconciliation then runs once, on the finished wall graph.
     transaction(opts.undoLabel, () => {
-      commit(opts.undoLabel, adds([...layer, ...rooms, ...walls, ...objects]));
+      commit(opts.undoLabel, adds([...layer, ...rooms, ...walls]));
       finishWalls();
+      const shapes = details(standing());
+      objects = shapes.length;
+      commit(opts.undoLabel, adds(shapes));
     });
     fitViewTo([...layer, ...rooms, ...walls]);
-    return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length, movedBeside };
+    return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects, movedBeside };
   };
 
   // The rooms that get a floor out of the sheet, said in the rooms stage so the floor is confirmed with them.
@@ -545,6 +569,8 @@ function fixtureShapes(
   },
 ): FloorMapShape[] {
   const classes = classifyFixtures(fixtures, roomNames, texts);
+  // How that sort of thing stands (docs/placeringsregler.md), not only what its box says.
+  const hosts = hostFixtures(fixtures, classes.map((c) => c.kind), at.planWalls, at.planOpenings);
   let z = Math.max(0, ...at.store.shapes.filter((s) => s.type !== 'room').map((s) => s.zIndex ?? 0), 99);
   return fixtures.flatMap((f, i) => {
     if (at.skip.has(classes[i].kind)) return [];
@@ -553,7 +579,7 @@ function fixtureShapes(
     // The library's width runs along the object's own x axis: lay it along the
     // long side — except a wall-hung toilet's, which runs out from the wall.
     // A building part read from its own drawing (a stair) comes at its own size and turn, on no wall.
-    const host = f.part ? null : hostWall(f, at.planWalls, at.planOpenings);
+    const host = hosts[i];
     const across = !host && f.rounded;
     const width = f.part?.across ?? host?.width ?? (across ? Math.min(f.w, f.h) : Math.max(f.w, f.h));
     const depth = f.part?.along ?? host?.depth ?? (across ? Math.max(f.w, f.h) : Math.min(f.w, f.h));

@@ -53,6 +53,63 @@ export const isOvenShape = (s: FloorMapShape) => {
   return g?.kind === 'appliance' && g.front === 'oven';
 };
 
+/** A base unit on the floor behind `span` of the thing's wall, as high and deep as `like` (the row's) and on its plinth. */
+function newBaseUnit(thing: FloorMapShape, span: { from: number; to: number; depth: number }, like: Unit | undefined, shapes: FloorMapShape[]) {
+  const r = thing.wallRelative!;
+  const lib = getUnifiedObjectById('base_cabinet')!;
+  const height = like?.height || lib.dimensions.height;
+  const depth = like?.depth || lib.dimensions.depth;
+  const width = span.to - span.from;
+  // The back at the wall: on the wall's − side the stored offset is the front edge.
+  const minus = r.perpendicularOffset + span.depth / 2 < 0;
+  const back = minus ? r.perpendicularOffset + span.depth : r.perpendicularOffset;
+  const cabRel: WallRel = { ...r, distanceFromWallStart: span.from, width, depth, height, elevationBottom: 0, perpendicularOffset: minus ? back - depth : back };
+  const wall = shapes.find((s) => s.id === r.wallId && s.type === 'wall');
+  const at = wall ? worldFromWallRelative(cabRel, wall) : null;
+  if (!wall || !at) return null;
+  let cabinet = buildObjectShape(lib, at.center, at.rotation, thing.planId, cabRel, Math.max(0, (thing.zIndex ?? 1) - 1));
+  if (thing.roomId) cabinet.roomId = thing.roomId;
+  const plinth = like?.shape.metadata?.plinthMM;
+  if (typeof plinth === 'number') cabinet.metadata = { ...cabinet.metadata, plinthMM: plinth };
+  const sized = objectSizeUpdates(cabinet, { width, depth, height, bottom: 0 }, [...shapes, cabinet], { along: 'start' });
+  if (sized) cabinet = { ...cabinet, ...sized, metadata: { ...cabinet.metadata, ...sized.metadata } };
+  return { cabinet, minus, back, height, depth };
+}
+
+const sameFace = (thing: FloorMapShape, shapes: FloorMapShape[]): Unit[] => {
+  const r = thing.wallRelative!;
+  return shapes
+    .filter((s) => s.id !== thing.id && s.type !== 'opening' && s.wallRelative?.wallId === r.wallId && plusSide(s.wallRelative) === plusSide(r) && isUnifiedObjectShape(s))
+    .map(unitOf)
+    .filter((u): u is Unit => !!u);
+};
+
+/** A unit this near the thing's side is its neighbour in the counter: the new unit closes up to it. */
+const CLOSE_UP_MM = 150;
+/** A hob or a sink is set into a unit at least this wide. */
+const MIN_UNIT_MM = 400;
+
+/**
+ * The base unit a hob or a sink on the wall lacks: what is set in a counter has a unit under it
+ * (docs/placeringsregler.md, rule 4). As wide as the thing, out to its neighbours when they stand close. Null when
+ * something already stands there, or when the thing is on no wall.
+ */
+export function baseUnitUnder(thing: FloorMapShape, shapes: FloorMapShape[]): FloorMapShape | null {
+  const me = unitOf(thing);
+  if (!me || thing.metadata?.host) return null;
+  const onFloor = sameFace(thing, shapes).filter((u) => u.bottom < COUNTER_FROM_MM && u.height >= 300);
+  const shared = (u: Unit) => Math.min(u.to, me.to) - Math.max(u.from, me.from);
+  if (onFloor.some((u) => shared(u) > 0.3 * (me.to - me.from))) return null;
+  const mid = (me.from + me.to) / 2, half = Math.max(me.to - me.from, MIN_UNIT_MM) / 2;
+  const left = onFloor.filter((u) => u.to <= mid).sort((a, b) => b.to - a.to)[0];
+  const right = onFloor.filter((u) => u.from >= mid).sort((a, b) => a.from - b.from)[0];
+  const from = left && left.to > mid - half - CLOSE_UP_MM ? left.to : mid - half;
+  const to = right && right.from < mid + half + CLOSE_UP_MM ? right.from : mid + half;
+  const bases = onFloor.filter(isBaseUnit);
+  const off = (u: Unit) => Math.max(0, u.from - to, from - u.to);
+  return newBaseUnit(thing, { from, to, depth: me.depth }, bases.sort((a, b) => off(a) - off(b))[0], shapes)?.cabinet ?? null;
+}
+
 /** The base unit an oven at `oven` on the wall should sit in, and the oven's place in it; null when it stays as put. */
 export function ovenRowUnit(oven: FloorMapShape, shapes: FloorMapShape[]): { cabinet: FloorMapShape; ovenRel: WallRel; ovenBottom: number } | null {
   const r = oven.wallRelative;
@@ -61,10 +118,7 @@ export function ovenRowUnit(oven: FloorMapShape, shapes: FloorMapShape[]): { cab
   // Over the worktop (a wall oven at eye height) it is not in the row.
   if (me.bottom + me.height > 1000) return null;
   if (fitIntoHousing(oven.metadata?.unifiedObjectId as string, { ...r, height: me.height, elevationBottom: me.bottom }, shapes, oven.id)) return null;
-  const onWall = shapes
-    .filter((s) => s.id !== oven.id && s.type !== 'opening' && s.wallRelative?.wallId === r.wallId && plusSide(s.wallRelative) === plusSide(r) && isUnifiedObjectShape(s))
-    .map(unitOf)
-    .filter((u): u is Unit => !!u);
+  const onWall = sameFace(oven, shapes);
   const overlaps = (u: Unit) => Math.min(u.to, me.to) - Math.max(u.from, me.from) > 1;
   // Something standing in the place (a stove, a dishwasher, a unit narrower than the oven): it is not ours to change.
   if (onWall.some((u) => overlaps(u) && u.bottom < COUNTER_FROM_MM)) return null;
@@ -74,23 +128,10 @@ export function ovenRowUnit(oven: FloorMapShape, shapes: FloorMapShape[]): { cab
   const underHob = onWall.some((u) => overlaps(u) && u.bottom >= COUNTER_FROM_MM && u.bottom <= 1000 && getObjectDef(u.shape)?.grammar?.kind === 'hob');
   if (!beside.length && !underHob) return null;
 
-  const lib = getUnifiedObjectById('base_cabinet')!;
   const like = beside[0] ?? [...bases].sort((a, b) => gap(a) - gap(b))[0];
-  const height = like?.height || lib.dimensions.height;
-  const depth = like?.depth || lib.dimensions.depth;
-  // The back at the wall: on the wall's − side the stored offset is the front edge.
-  const minus = r.perpendicularOffset + me.depth / 2 < 0;
-  const back = minus ? r.perpendicularOffset + me.depth : r.perpendicularOffset;
-  const cabRel: WallRel = { ...r, distanceFromWallStart: me.from, width: me.to - me.from, depth, height, elevationBottom: 0, perpendicularOffset: minus ? back - depth : back };
-  const wall = shapes.find((s) => s.id === r.wallId && s.type === 'wall');
-  const at = wall ? worldFromWallRelative(cabRel, wall) : null;
-  if (!wall || !at) return null;
-  let cabinet = buildObjectShape(lib, at.center, at.rotation, oven.planId, cabRel, Math.max(0, (oven.zIndex ?? 1) - 1));
-  if (oven.roomId) cabinet.roomId = oven.roomId;
-  const plinth = like?.shape.metadata?.plinthMM;
-  if (typeof plinth === 'number') cabinet.metadata = { ...cabinet.metadata, plinthMM: plinth };
-  const sized = objectSizeUpdates(cabinet, { width: me.to - me.from, depth, height, bottom: 0 }, [...shapes, cabinet], { along: 'start' });
-  if (sized) cabinet = { ...cabinet, ...sized, metadata: { ...cabinet.metadata, ...sized.metadata } };
+  const made = newBaseUnit(oven, me, like, shapes);
+  if (!made) return null;
+  const { cabinet, minus, back, height, depth } = made;
   // The oven at the unit's top, its front flush with the unit's.
   const ovenBottom = Math.max(0, height - me.height);
   const ovenRel: WallRel = { ...r, elevationBottom: ovenBottom, perpendicularOffset: minus ? back - depth : back + depth - me.depth };

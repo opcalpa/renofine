@@ -194,7 +194,12 @@ export function fixFinding(f: Finding & { done?: { key: string; fallback: string
     toast.success(withEffect(t('planReview.fixedMerge', 'Väggarna är en vägg nu'), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
     return;
   }
-  if (f.kind === 'gap') transaction(f.fix.label, () => fillGaps(f, planOfFix));
+  const { add } = f.fix;
+  if (add) {
+    const shapes = add(useFloorMapStore.getState().shapes);
+    transaction(f.fix.label, () => shapes.forEach((shape) => execute('shape.add', { shape })));
+    if (!shapes.length) return;
+  } else if (f.kind === 'gap') transaction(f.fix.label, () => fillGaps(f, planOfFix));
   else execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
   if (f.kind === 'overlap' && f.roomId) {
     const cut = f.fix.changes.some((c) => c.updates.coordinates);

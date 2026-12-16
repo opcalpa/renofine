@@ -27,6 +27,7 @@ import { joinRuns, nameRooms } from '../src/lib/vectorPlan/labels.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { toPlanWalls, unjoinedEnds } from '../src/lib/vectorPlan/planWalls.ts';
 import { hostWall } from '../src/lib/vectorPlan/fixtureWall.ts';
+import { hostFixtures } from '../src/lib/vectorPlan/fixtureRules.ts';
 import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
 import { doorsAsDrawn } from './lib/doorCheck.mjs';
 
@@ -227,6 +228,17 @@ const UNNAMED = '\u0000';
 const appNames = nameRooms(result.rooms, labels, mmPerPt, (n) => `${UNNAMED}${n}`).map((n) => (n.startsWith(UNNAMED) ? undefined : n));
 const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerPt, y: l.y * mmPerPt }));
 const classes = classifyFixtures(result.fixtures, appNames, texts);
+// --backs: where the placement rules (fixtureRules.ts) give another wall than the box alone does, for the eye.
+if (args.includes('--backs')) {
+  const now = hostFixtures(result.fixtures, classes.map((c) => c.kind), plan.walls, plan.openings);
+  const side = (h) => {
+    if (!h) return 'fri';
+    const w = plan.walls[h.wallIndex], L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1), s = Math.sign(h.perpendicularOffset + h.depth / 2);
+    const nx = (-(w.y2 - w.y1) / L) * s, ny = ((w.x2 - w.x1) / L) * s;
+    return Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'W' : 'E') : ny > 0 ? 'N' : 'S';
+  };
+  result.fixtures.forEach((f, i) => console.log(`BACK|${classes[i].kind}|${appNames[f.room] ?? '?'}|${Math.round(f.x / mmPerPt)},${Math.round(f.y / mmPerPt)} pt|${Math.round(f.w)}×${Math.round(f.h)}|${side(hostWall(f, plan.walls, plan.openings))}|${side(now[i])}`));
+}
 const furn = result.fixtures.map((f, i) => {
   const c = { x: f.x + dx, y: f.y + dy };
   const facitRoom = facitRooms.find((r) => inside(c, r.points));

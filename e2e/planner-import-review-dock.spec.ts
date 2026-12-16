@@ -113,13 +113,14 @@ test('a folder: the questions stand in one panel at the left, the wall in questi
   await expect(next.getByTestId('import-dock-sheet')).toContainText('Vy 2 av 2');
   await next.getByTestId('elevation-sheet-open').click();
 
-  // View 2 draws its wall 2 000 long, the plan 1 800: the length question, both said, and how to check on site.
+  // View 1 made the kitchen 3 500 deep, and the wall it stands on went along (6d2cce87), so the hall's 1 800 is 2 300 now.
+  // View 2 draws that wall 2 000 long: the length question, both said, and how to check on site.
   const question = wallDock.getByTestId('elevation-length-question');
   await expect(question).toBeVisible({ timeout: 30000 });
-  await expect(wallDock.getByTestId('import-dock-title')).toContainText('Väggvyn säger 2 000, planen 1 800');
+  await expect(wallDock.getByTestId('import-dock-title')).toContainText('Väggvyn säger 2 000, planen 2 300');
   const check = wallDock.getByTestId('elevation-length-check');
   await expect(check).toContainText('mät väggen från hörn till hörn vid golvet');
-  await expect(check).toContainText('skiljer 200 mm');
+  await expect(check).toContainText('skiljer 300 mm');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/D2-e2e-krock.png` });
   await wallDock.getByTestId('elevation-length-measured').click();

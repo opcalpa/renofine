@@ -125,6 +125,9 @@ test.describe('Läs väggar ur PDF', () => {
     // Each stands with its back to a wall, so it hangs on that wall: the wall
     // view shows it (Carl 2026-10-09: the kitchen units were missing there).
     for (const o of objects) expect(o.wallRelative?.wallId, `${o.name} hosted by a wall`).toBeTruthy();
+    // A wall that stands: the import makes a wall read twice one, and a kitchen row hung on the one that went (16 dec).
+    const standing = await page.evaluate(() => window.__rfEditorDebug.getShapes().filter((s) => s.type === 'wall').map((s) => s.id));
+    for (const o of objects) expect(standing, `${o.name}'s wall is on the plan`).toContain(o.wallRelative!.wallId);
     const tub = objects.find((o) => o.name === 'Badkar')!;
     await page.evaluate((id) => window.__rfEditorDebug.select([id]), tub.wallRelative!.wallId);
     // The plan canvas (and its debug handle) unmounts behind the wall view.

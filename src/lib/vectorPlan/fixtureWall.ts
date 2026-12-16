@@ -58,17 +58,37 @@ export function hostWall(f: Fixture, walls: PlanWall[], openings: PlanOpening[] 
   return moved.host ?? nearest;
 }
 
+/** Where the back's direction is known a box read a little too deep (a black hob, its frame with it) is still that wall's. */
+const KNOWN_OVERLAP_MM = 150;
+
+/** Which way the side with the back runs: along x or along y. */
+export type Back = 'x' | 'y';
+
+/**
+ * The nearest wall behind a fixture whose back is known to run along one of `backs` (fixtureRules.ts), clear of every
+ * doorway; null when none is within reach. `flush` sets its back on the wall's face.
+ */
+export function againstWallOn(f: Fixture, walls: PlanWall[], openings: PlanOpening[], backs: Back[], maxGap = MAX_GAP_MM, flush = false): FixtureOnWall | null {
+  const ok: Ok = (w, i, h) => !inDoorway(h, w, openings.filter((o) => o.wallIndex === i));
+  return backs
+    .map((b) => hostAlong(f, walls, b === 'x' ? { x: 1, y: 0 } : { x: 0, y: 1 }, b === 'x' ? f.w : f.h, b === 'x' ? f.h : f.w, { ok, maxGap, maxOverlap: KNOWN_OVERLAP_MM, flush }))
+    .sort((a, b) => a.gap - b.gap)[0].host;
+}
+
 /** Out of a doorway a fixture may move this far to the nearest free wall (Gotlandsgatan's wc: 243 mm). */
 const MOVE_GAP_MM = 400;
 
 type Ok = (w: PlanWall, i: number, h: FixtureOnWall) => boolean;
+
+/** Nobody walks through less: a "door" this narrow is a misreading (Treor: 338 mm, right behind the toilet). */
+const MIN_DOORWAY_MM = 500;
 
 /** A door, a sliding door or a passage on the wall overlaps the fixture's span along it. A window does not count. */
 function inDoorway(h: FixtureOnWall, w: PlanWall, openings: PlanOpening[]): boolean {
   const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
   const from = h.distanceFromWallStart, to = from + h.width;
   return openings.some((o) => {
-    if (o.kind === 'window') return false;
+    if (o.kind === 'window' || o.widthMm < MIN_DOORWAY_MM) return false;
     const c = o.t * L;
     return Math.min(to, c + o.widthMm / 2) - Math.max(from, c - o.widthMm / 2) > 0;
   });
@@ -80,7 +100,7 @@ function hostAlong(
   axis: { x: number; y: number },
   width: number,
   depth: number,
-  { ok = () => true, maxGap = MAX_GAP_MM, flush = false }: { ok?: Ok; maxGap?: number; flush?: boolean } = {},
+  { ok = () => true, maxGap = MAX_GAP_MM, maxOverlap = MAX_OVERLAP_MM, flush = false }: { ok?: Ok; maxGap?: number; maxOverlap?: number; flush?: boolean } = {},
 ): { host: FixtureOnWall | null; gap: number } {
   let best: FixtureOnWall | null = null;
   let bestGap = Infinity;
@@ -92,7 +112,7 @@ function hostAlong(
     const along = (f.x - w.x1) * ux + (f.y - w.y1) * uy;
     const perp = (f.x - w.x1) * -uy + (f.y - w.y1) * ux;
     const gap = Math.abs(perp) - depth / 2 - w.thicknessMm / 2;
-    if (gap > maxGap || gap < -MAX_OVERLAP_MM) return;
+    if (gap > maxGap || gap < -maxOverlap) return;
     const overlap = Math.min(along + width / 2, L) - Math.max(along - width / 2, 0);
     if (overlap < width / 2) return;
     if (Math.abs(gap) >= bestGap) return;
@@ -100,7 +120,7 @@ function hostAlong(
       wallIndex,
       distanceFromWallStart: along - width / 2,
       // Moved to the wall: its back on the face, on the side it stood.
-      perpendicularOffset: flush ? (perp >= 0 ? w.thicknessMm / 2 : -w.thicknessMm / 2 - depth) : perp - depth / 2,
+      perpendicularOffset: flush || gap < -MAX_OVERLAP_MM || gap > MAX_GAP_MM ? (perp >= 0 ? w.thicknessMm / 2 : -w.thicknessMm / 2 - depth) : perp - depth / 2,
       width,
       depth,
       rotationDeg: (Math.atan2(uy, ux) * 180) / Math.PI,

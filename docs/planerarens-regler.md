@@ -35,6 +35,12 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   ett band per rum. Underlag: BACKLOG `planner-refine-after-import-2026-10-27`.
 - **Importen bevisas genom efterarbetet (Carl 2026-10-27).** En import är värd något först när det den lämnar går att
   göra färdigt snabbare än att rita själv. Tester av efterarbetet börjar alltid i en importerad ritning, aldrig på tomt blad.
+- **En placeringsregel räknas innan den byggs.° (Carl 2026-12-16: "regler som vi kan anta är korrekta i 8-9 fall av 10").**
+  Hur saker står i ett hem bor i `docs/placeringsregler.md`, en rad per regel med hur ofta den stämde på riktiga ritningar
+  (minst åtta hem). Stämmer den nästan alltid och saken redan är läst gör importen det själv, i importens eget Ångra-steg.
+  Stämmer den i 8 till 9 fall av 10, eller måste något läggas till, blir det en fråga i "Se över ritningen" med det troliga
+  svaret först. Annars är det ingen regel: den skrivs under "Föll". Skäl: "diskhon står under fönstret" låter självklart
+  och stämde i 2 av 16 kök; "elementet under fönstret" föll i det andra hemmet. En regel rör aldrig det någon ställt.
 - **Mobilen granskar, datorn ritar (Carl 2026-10-20).** På telefon är planeraren till för att granska ritningen,
   se detaljer och få instruktioner visuellt (mått, vad som ska sitta var, status), aldrig för att bygga ritningar.
   Inga ritverktyg på mobil; bygg inte touch-ritande. Underlag: `docs/beslut-granskning-2026-10-20.md` § 3.

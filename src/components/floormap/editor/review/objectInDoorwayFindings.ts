@@ -20,8 +20,25 @@ const MIN_DEPTH_MM = 200;
 /** Less overlap than this is a drawing tolerance, not a thing in the doorway. */
 const SLACK_MM = 30;
 
+/** Closer than this two things on a wall stand side by side. */
+const BESIDE_MM = 120;
+
+/** Something on the floor stands close on both sides of it, on the same face of the wall. */
+function standsInRow(o: FloorMapShape, from: number, to: number, shapes: FloorMapShape[]): boolean {
+  const rel = o.wallRelative!;
+  const face = (r: NonNullable<FloorMapShape['wallRelative']>) => r.perpendicularOffset + (r.depth ?? 0) / 2 >= 0;
+  const spans = shapes.flatMap((s) => {
+    const r = s.wallRelative;
+    if (!r || s.id === o.id || s.type === 'opening' || r.wallId !== rel.wallId || face(r) !== face(rel)) return [];
+    const size = objectSize(s);
+    return size && size.bottom <= ON_FLOOR_MM && (size.depth ?? 0) >= MIN_DEPTH_MM ? [[r.distanceFromWallStart, r.distanceFromWallStart + size.width]] : [];
+  });
+  return spans.some(([, end]) => Math.abs(end - from) <= BESIDE_MM) && spans.some(([start]) => Math.abs(start - to) <= BESIDE_MM);
+}
+
 export function objectInDoorwayFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
   const out: Finding[] = [];
+  const doorsBehindRows = new Set<string>();
   const walls = new Map(shapes.filter((s) => s.type === 'wall').map((w) => [w.id, w]));
   for (const o of shapes) {
     const rel = o.wallRelative;
@@ -41,6 +58,11 @@ export function objectInDoorwayFindings(shapes: FloorMapShape[], planId: string 
       return Math.min(to, mid + half) - Math.max(from, mid - half) > SLACK_MM;
     });
     if (!door) continue;
+    // In the middle of a row (docs/placeringsregler.md, rule 5) it is the door that was misread: asked once, that answer first.
+    const inRow = standsInRow(o, from, to, shapes);
+    if (inRow && doorsBehindRows.has(door.id)) continue;
+    if (inRow) doorsBehindRows.add(door.id);
+    const inOrder = <T>(choices: T[]): T[] => (inRow ? [...choices].reverse() : choices);
     const thing = o.name || 'Saken';
     const passage = door.openingKind === 'passage';
     const vars = { thing, thingLower: thing.charAt(0).toLowerCase() + thing.slice(1) };
@@ -51,10 +73,10 @@ export function objectInDoorwayFindings(shapes: FloorMapShape[], planId: string 
       text: passage
         ? { key: 'planReview.objectInPassage', fallback: '{{thing}} står i öppningen', vars }
         : { key: 'planReview.objectInDoorway', fallback: '{{thing}} står i dörren', vars },
-      choices: [
+      choices: inOrder([
         // A free spot on a wall of the same room comes first: most often the thing was right and its wall wrong.
         ...(() => {
-          const spot = spotOutOfDoorway(o, shapes);
+          const spot = inRow ? null : spotOutOfDoorway(o, shapes);
           return spot
             ? [{
                 text: { key: 'planReview.objectInDoorwayMove', fallback: 'Flytta till väggen bredvid' },
@@ -75,7 +97,7 @@ export function objectInDoorwayFindings(shapes: FloorMapShape[], planId: string 
           done: { key: 'planReview.objectInDoorwayRemoveDoorDone', fallback: 'Borttagen, {{thing}} står kvar', vars },
           fix: { label: passage ? 'Ta bort öppningen' : 'Ta bort dörren', changes: [], remove: [door.id] },
         },
-      ],
+      ]),
     });
   }
   return out;

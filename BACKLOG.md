@@ -127,6 +127,40 @@ Kvar, det viktigaste först:
 - Oklara ord: "Bilden ligger under planen", "Sätt skalan", "väggar där ritningen har streck".
 
 ---
+id: placement-rules-counted-2026-12-16
+status: doing
+priority: P1
+tags: [planner, import, pelare-smart]
+created: 2026-12-16
+updated: 2026-12-16
+---
+## En regelbok för hur saker står i ett hem, räknad på riktiga ritningar
+
+Carl 16 dec: "kan vi ackumulera några slags universella regler som hjälper se till att inte diskho hamnar på galna ställen,
+alltså regler som vi kan anta är korrekta i 8-9 fall av 10?" och "okej kör".
+
+**Byggt 16 dec:** `docs/placeringsregler.md` är boken (regel, hur ofta den stämde på 17 hem, vad appen gör, var den bor; även
+det som föll). `src/lib/vectorPlan/fixtureRules.ts` följer den i importen: toalettens kortsida mot väggen, en rad skåp har
+ryggen mot väggen raden går längs, hällen och diskhon följer bänken, en "dörr" bakom en skåprad flyttar inte raden.
+"Se över ritningen" frågar om en häll eller diskho utan skåp under sig, och föreslår Ta bort dörren först bakom en rad.
+
+**Measure:** `run-picture-import.mjs --backs` mot `evals/corpus/backs-facit.json`: 103 saker på 14 blad, rätt vägg bakom
+ryggen 70 före, 99 efter, ingen som var rätt blev fel.
+
+**Kvar (väntar på Carls val):**
+- Rättningar som förslag: räkna vad folk flyttar efter en import (sort och relation, aldrig text), när fler importerar.
+- Diskmaskin bredvid diskhon (10 av 10): lägg in den där när fotona sett en som ritningen saknar.
+- De fyra som återstår: en sak bredvid ett skåp som inte lästes alls (ho09) och tre hörn (ho02, ho04, ho10).
+
+**Blind granskning 16 dec (Treor, ho01):** diskraden felvänd, WC fri och frågan om hällen borta i Treor, lagat samma dag:
+inredningen hängdes på väggar som importens egen städning just tagit bort (`standing()` i vectorImport.ts). Kvar, sett i appen:
+- ho01: diskhon 2 172 mm bred (hela bänken läst som ho), kylen saknas (frysen dragen över båda), köksön saknas.
+- ho01: väggen mellan två sovrum och den långa garderoben saknas; en garderob står i en dörr som inte finns. Ingen fråga nämner det.
+- "Klart. Allt från ritningen ligger på planen" stämmer inte när saker saknas, och säger inget om det som finns att se över.
+- Frågan säger "Hällen", raden vid saken säger "Spis".
+- Vid för många läsningar (429) syntes ingen förklaring, bara startknapparna igen. Pröva mot koden först.
+
+---
 id: planner-review-night-2026-12-16
 status: todo
 priority: P2
