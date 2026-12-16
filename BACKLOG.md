@@ -337,6 +337,7 @@ dess dörrar och fönster (en borttagen kommer tillbaka, en ny tas bort). Kopian
 **Kvar:** en vägg som raderats i kopian syns inte (inget att markera); möbler som står där väggen kommer tillbaka flyttas inte
 (placeringsregeln); "Som i originalet" på hela planen med filter för bara stommen.
 **Plan B:** ett reglage "Visa originalet" som lägger hela originalet streckat över kopian.
+**Läge 16 dec kväll:** byggt och committat lokalt (755008d6, ej pushat), e2e 2/2. Väntar på Carls prov och testkön § 4 (de tre andra kopierings-specarna, golden).
 
 ---
 id: as-imported-version-2026-12-16
