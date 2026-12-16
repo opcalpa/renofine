@@ -107,14 +107,18 @@ export function PickStep({ result, roomNames, chosen, onChosen, onZoom, onRead }
     );
   };
 
+  // Nothing was left out: say so, never "the sharpest".
+  const everything = !byRoom && result.chosen.length === photos.length;
   const seconds = Math.max(5, Math.round((chosen.size * SECONDS_PER_PHOTO) / 5) * 5);
   return (
     <div className="flex min-h-full flex-col" data-testid="photo-pick">
-      <h2 className="text-xl font-medium">{t('photos.pick.title', 'Vi valde {{n}} av {{count}} bilder', { n: result.chosen.length, count: photos.length })}</h2>
+      <h2 className="text-xl font-medium">{everything ? t('photos.pick.titleAll', '{{count}} bilder', { count: photos.length }) : t('photos.pick.title', 'Vi valde {{n}} av {{count}} bilder', { n: result.chosen.length, count: photos.length })}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {byRoom
           ? t('photos.pick.why', 'De som visar mest av varje rum. Resten läses inte och sparas inte.')
-          : t('photos.pick.whyNoRooms', 'Bilderna gick inte att sortera rum för rum just nu, så det blev de skarpaste.')}
+          : everything
+            ? t('photos.pick.whyAll', 'Bilderna gick inte att sortera rum för rum just nu. Ta bort dem som inte visar ett rum, så går det fortare.')
+            : t('photos.pick.whyNoRooms', 'Bilderna gick inte att sortera rum för rum just nu, så det blev de skarpaste.')}
       </p>
       <div className="mt-5 flex flex-col gap-5">
         {groups.map((g) => section(g.name, g.name, g.all))}

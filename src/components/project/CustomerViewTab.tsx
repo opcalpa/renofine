@@ -104,7 +104,7 @@ export default function CustomerViewTab({
       />
 
       {/* What waits for the customer comes before everything that only informs */}
-      <WaitingForYou projectId={projectId} currency={currency || "SEK"} />
+      <WaitingForYou projectId={projectId} currency={currency || "SEK"} preview={preview} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <ProgressCard

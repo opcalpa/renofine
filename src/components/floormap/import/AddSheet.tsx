@@ -16,6 +16,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useDrawingHandoff } from '../editor/state/drawingHandoff';
 import { PhotoZoom } from '../photos/PhotoZoom';
 import { sortAdded, type AddedFile, type AddedKind } from './sortAdded';
+import { SaveDrawingDialog } from '@/components/demo/SaveDrawingDialog';
 import { READ_ALL_UP_TO } from '../photos/pick/pickPhotos';
 import { openAdded, pickedFiles } from './addedFiles';
 
@@ -209,6 +210,8 @@ function LaterPhotos() {
   const { t } = useTranslation();
   const later = useAddStore((s) => s.laterPhotos);
   const laterFor = useAddStore((s) => s.laterPhotosFor);
+  const needsAccount = useAddStore((s) => s.laterNeedsAccount);
+  const [saving, setSaving] = useState(false);
   const here = projectOfPath(useLocation().pathname);
   // Photos that came for another home are dropped, not offered here.
   useEffect(() => {
@@ -239,10 +242,12 @@ function LaterPhotos() {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="text-[15px] font-medium">
-            {t('addSheet.laterPhotos', { count: later.length, defaultValue_one: 'Ritningen är inne. 1 foto väntar', defaultValue_other: 'Ritningen är inne. {{count}} foton väntar' })}
+            {needsAccount ? t('addSheet.photosAccountTitle', { count: later.length, defaultValue_one: 'Spara ritningen, så läser vi fotot', defaultValue_other: 'Spara ritningen, så läser vi dina {{count}} foton' }) : t('addSheet.laterPhotos', { count: later.length, defaultValue_one: 'Ritningen är inne. 1 foto väntar', defaultValue_other: 'Ritningen är inne. {{count}} foton väntar' })}
           </span>
           <span className="text-sm text-muted-foreground">
-            {later.length > READ_ALL_UP_TO
+            {needsAccount
+              ? t('addSheet.photosAccount', 'Fotona läses när du har ett konto. Det räcker med din e-post, och fotona följer med.')
+              : later.length > READ_ALL_UP_TO
               ? t('addSheet.laterPhotosBest', 'De bästa av varje rum väljs ut och blir golv, färg och möbler. Du ser vilka innan de läses.')
               : t('addSheet.laterPhotosRooms', 'De blir golv, färg och möbler, rum för rum.')}
           </span>
@@ -254,15 +259,18 @@ function LaterPhotos() {
         </Button>
         <Button
           onClick={() => {
+            if (needsAccount) return setSaving(true);
             const files = useAddStore.getState().laterPhotos;
             useAddStore.getState().dropLaterPhotos();
             useAddStore.getState().openPhotos(files);
           }}
           data-testid="later-photos-read"
         >
-          {t('addSheet.laterPhotosRead', 'Fyll rummen')}
+          {needsAccount ? t('demo.banner.saveDrawing', 'Spara min ritning') : t('addSheet.laterPhotosRead', 'Fyll rummen')}
         </Button>
       </div>
+      {/* Saved: the photos are offered on the drawing's own project, whatever its address. */}
+      <SaveDrawingDialog open={saving} onOpenChange={setSaving} onSaved={() => useAddStore.setState({ laterPhotosFor: null, laterNeedsAccount: false })} />
     </div>
   );
 }

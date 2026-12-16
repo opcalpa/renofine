@@ -31,7 +31,7 @@ function getBestStatus(quotes: QuoteSummary[]): ProjectBucket | null {
 }
 
 /** Price + moms − ROT. A draft may still carry 0 in total_after_rot, which means not computed yet. */
-const customerPays = (q: QuoteSummary) => documentToPay({ ...q, total_after_rot: q.total_after_rot || null });
+const customerPays = (q: QuoteSummary) => documentToPay(q);
 
 function getRepresentativeAmounts(quotes: QuoteSummary[], bucket: ProjectBucket): { totalAmount: number; totalAfterRot: number } {
   if (bucket === "accepted") {

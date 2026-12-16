@@ -112,7 +112,19 @@ Mätt på två hem: 50 av 51 säkra rum rätt, cirka 50 öre i stället för cir
 **Kvar:**
 - Driftsätt `pick-room-photos` (Carls ja): `npm run deploy:fn -- pick-room-photos`. Utan den läses de 40 skarpaste.
 - På datorn kör fotoflödet och ritningen varsin autospar samtidigt. Prova att de inte skriver över varandra.
-- `RoomPhotosFlow.tsx` är 1140 rader, över gränsen på 1000. Dela.
+- `RoomPhotosFlow.tsx` är 1155 rader, över gränsen på 1000. Dela.
+- Prova med ett riktigt nytt konto: gästen sparar ritningen med sin e-post och fotona erbjuds i det nya projektet.
+  Kortet, dialogen och att fotona ligger kvar är testat, men inget konto har skapats.
+
+**Blind granskning 16 dec (34 Gotlandsfoton, som gäst).** Lagat: läsningen stod tyst på 21 av 34, för en gäst får inte
+läsa foton; nu väntar fotona vid ritningen med "Spara min ritning". "Vi valde 34 av 34" säger det som är sant.
+Kvar, det viktigaste först:
+- Fotona nämns inte under planstegen (cirka 80 s): man tror att de försvunnit.
+- Laddar man om mitt i är väggfrågan och fotona borta.
+- Den tomma ritytan säger bara "ritning", inte att en mapp eller foton går.
+- "Ändra" på fotona visar inte vilka foton det är. Esc stänger allt utan fråga.
+- Samma plan gav tre dörrar två gånger och två den tredje; ytterdörren i kapprummet saknades.
+- Oklara ord: "Bilden ligger under planen", "Sätt skalan", "väggar där ritningen har streck".
 
 ---
 id: planner-review-night-2026-12-16

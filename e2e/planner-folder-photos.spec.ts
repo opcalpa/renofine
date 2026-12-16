@@ -48,13 +48,14 @@ async function homeFolder(page: Page, count: number): Promise<string> {
 
 interface Asked { batches: number[]; folders: (string | undefined)[]; read: number }
 
-async function answers(page: Page, opts: { pickFails?: boolean } = {}): Promise<Asked> {
+async function answers(page: Page, opts: { pickFails?: boolean; noAccount?: boolean } = {}): Promise<Asked> {
   const asked: Asked = { batches: [], folders: [], read: 0 };
   const saved = process.env.RF_HOME_PICKS ? (JSON.parse(fs.readFileSync(process.env.RF_HOME_PICKS, 'utf8')) as { picks: { n: number; room: string; shows: string }[] }).picks : null;
   await page.route('**/functions/v1/pick-room-photos', async (route) => {
     const body = route.request().postDataJSON() as { rooms: { name: string }[]; photos: { folder?: string; name: string }[] };
     asked.batches.push(body.photos.length);
     asked.folders.push(body.photos[0].folder);
+    if (opts.noAccount) return route.fulfill({ status: 401, json: { error: 'sign in first' } });
     if (opts.pickFails) return route.fulfill({ status: 500, json: { error: 'nej' } });
     await new Promise((r) => setTimeout(r, 300));
     const names = body.rooms.map((r) => r.name);
@@ -123,6 +124,29 @@ test('en mapp med ritning och foton: ingen fråga, de bästa per rum väljs, bar
   await expect(page.getByText('Kunde inte spara planritningen')).toHaveCount(0);
   await read.click();
   await expect.poll(() => asked.read, { timeout: 60_000 }).toBeGreaterThanOrEqual(n + 1);
+});
+
+test('utan konto: fotona väntar vid ritningen med vägen till ett, och läsningen låtsas aldrig gå', async ({ page }) => {
+  test.setTimeout(180_000);
+  const asked = await answers(page, { noAccount: true });
+  await openDemoPlanner(page);
+  const home = await homeFolder(page, 14);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-folder-file').setInputFiles(home);
+  await expect(page.getByTestId('add-sheet')).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('add-sheet').locator('button.bg-primary').click();
+
+  const card = page.getByTestId('later-photos');
+  await expect(card).toContainText('Spara ritningen, så läser vi dina 14 foton', { timeout: 60_000 });
+  await expect(page.getByTestId('room-photos-flow')).toHaveCount(0);
+  expect(asked.read).toBe(0);
+  await shot(page, '8-utan-konto');
+  await card.locator('button.bg-primary').click();
+  await expect(page.getByTestId('save-drawing-email')).toBeVisible();
+  await shot(page, '9-spara');
+  // Changed her mind: the photos are still there.
+  await page.keyboard.press('Escape');
+  await expect(card).toBeVisible();
 });
 
 test('samma mapp som zip; går bilderna inte att sortera rum för rum läses de skarpaste, aldrig allt', async ({ page }) => {

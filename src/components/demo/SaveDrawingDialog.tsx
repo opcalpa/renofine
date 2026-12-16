@@ -25,6 +25,8 @@ import { analytics, AnalyticsEvents } from "@/lib/analytics";
 interface SaveDrawingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The drawing is in her own project, just before she is taken there. */
+  onSaved?: () => void;
 }
 
 /**
@@ -33,7 +35,7 @@ interface SaveDrawingDialogProps {
  * dialog says so: it creates an account (F201). An address that already has
  * one gets a sign-in link, and the drawing waits in this browser (F202).
  */
-export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps) {
+export function SaveDrawingDialog({ open, onOpenChange, onSaved }: SaveDrawingDialogProps) {
   const { t } = useTranslation();
   // Read when the dialog opens: the prices typed under Artiklar in this browser.
   const prices = open ? demoPriceCount() : 0;
@@ -81,6 +83,7 @@ export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps
         ? t("demoSave.savedEmailed", "Sparad i ditt nya konto. Vi har mejlat länken dit till {{email}}.", { email: address })
         : t("demoSave.saved", "Sparad i ditt konto.")
     );
+    onSaved?.();
     navigate(`/projects/${result.projectId}?tab=spaceplanner&subtab=floorplan`);
   };
 

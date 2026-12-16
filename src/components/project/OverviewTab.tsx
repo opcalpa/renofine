@@ -1,5 +1,5 @@
 import { HomeBand, type OpenDrawing } from "./overview/HomeBand";
-import { Fragment, useState, useEffect, useCallback, useMemo } from "react";
+import { Fragment, useRef, useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useProjectReminders } from "@/hooks/useProjectReminders";
@@ -239,12 +239,18 @@ const OverviewTab = ({
       : null;
   const answersField = !isGuest && fieldReason === null;
   const field = useFieldInbox(project.id, answersField);
-  const pendingOrders = purchasesTabEnabled && canEdit ? orderStats.pendingCount : 0;
+  // A purchase answered in the field's card is gone there at once, while the count is from when the page was read:
+  // without this the answered one came back as "1 inköp att godkänna".
+  const fieldPurchases = field.cards.flatMap((c) => c.parts).filter((p) => p.kind === "purchase").length;
+  const counted = useRef({ stats: orderStats, most: 0 });
+  if (counted.current.stats !== orderStats) counted.current = { stats: orderStats, most: 0 };
+  counted.current.most = Math.max(counted.current.most, fieldPurchases);
+  const pendingOrders = purchasesTabEnabled && canEdit ? Math.max(0, orderStats.pendingCount - (counted.current.most - fieldPurchases)) : 0;
   const { data: homeBand } = useHomeBand(project.id, !isGuest && !!onOpenDrawing);
   const hasDrawing = (homeBand?.plan?.rooms.length ?? 0) + (homeBand?.plan?.walls.length ?? 0) > 0;
   const unpaidInvoices = isHomeowner ? [...customerInvoices, ...supplierInvoices] : supplierInvoices;
   // Nothing moves once it is on the page: the card and the drawing beside it wait for each other.
-  const waitingIsRead = field.ready && !approvalsLoading && !customerInvoicesLoading && !supplierInvoicesLoading && !overviewLoading;
+  const waitingIsRead = field.ready && !approvalsLoading && !customerInvoicesLoading && !supplierInvoicesLoading && (overviewLoaded || !overviewLoading);
   const somethingWaits =
     waitingEntries({ cards: field.cards, approvals, invoices: unpaidInvoices, pendingOrders }).length > 0;
   const openUnpaidInvoice = (id: string) => {

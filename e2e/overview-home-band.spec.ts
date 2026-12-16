@@ -54,7 +54,10 @@ test('the band shows the drawing and the rooms’ Före photos, and opens the dr
     // On a phone: the drawing, a strip of photos, one button.
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByTestId('home-band-open')).toBeVisible();
-    await page.getByTestId('home-band').screenshot({ path: 'test-results/home-band-phone.png' });
+    // On a phone the band moves down the page, so the one found first may be on its way out.
+    await expect(async () => {
+      await page.getByTestId('home-band').screenshot({ path: 'test-results/home-band-phone.png', timeout: 3000 });
+    }).toPass({ timeout: 15_000 });
     await page.setViewportSize({ width: 1280, height: 720 });
 
     // Inspiration for Kök: + puts a picture on the kitchen as inspiration, and Alla bilder opens the moodboard.

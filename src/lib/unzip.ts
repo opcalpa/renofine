@@ -68,11 +68,12 @@ export async function unzip(zip: File): Promise<{ files: DroppedFile[]; failed: 
     const name = path.split('/').pop() ?? '';
     // Folders, hidden files and the twin macOS writes for every file.
     if (!name || name.startsWith('.') || path.startsWith('__MACOSX/')) continue;
-    total += bytes;
-    if (flags & 1 || (method !== 0 && method !== 8) || bytes > MAX_FILE_BYTES || total > MAX_TOTAL_BYTES || files.length >= MAX_FILES) {
+    if (flags & 1 || (method !== 0 && method !== 8) || bytes > MAX_FILE_BYTES || total + bytes > MAX_TOTAL_BYTES || files.length >= MAX_FILES) {
       failed++;
       continue;
     }
+    // Only what is opened counts: two films skipped for their size used to close the door on every photo after them.
+    total += bytes;
     try {
       const local = new DataView(await zip.slice(header, header + 30).arrayBuffer());
       const from = header + 30 + local.getUint16(26, true) + local.getUint16(28, true);

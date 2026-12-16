@@ -18,7 +18,8 @@ export function documentWithVat(d: DocumentAmounts): number {
 }
 
 export function documentToPay(d: DocumentAmounts): number {
-  return d.total_after_rot ?? documentWithVat(d) - (d.total_rot_deduction || 0);
+  // 0 is the column's default, not a sum: a draft not yet worked out was shown as 0 kr.
+  return d.total_after_rot || documentWithVat(d) - (d.total_rot_deduction || 0);
 }
 
 /**

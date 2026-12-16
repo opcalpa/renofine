@@ -5,6 +5,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import type { PlanRoomForPhotos } from '../../../../../supabase/functions/_shared/roomPhotos';
+import { AccountNeeded, refusedForAccount } from '../accountNeeded';
 import { PICK_BATCH, type PhotoPick, type PhotoShows } from '../../../../../supabase/functions/_shared/photoPick';
 import { folderOf } from '../../import/addedFiles';
 import { choosePhotos, lookDistance } from './choosePhotos';
@@ -59,6 +60,8 @@ export const evenly = (idx: number[], most: number): number[] =>
   idx.length <= most ? idx : Array.from({ length: most }, (_, k) => idx[Math.floor((k * idx.length) / most)]);
 
 const signature = (files: File[]) => files.map((f) => `${f.name}|${f.size}|${f.lastModified}`).join('\n');
+/** How many of the photos that got no answer are read anyway. */
+const UNSEEN_MOST = 10;
 /** The last look, kept while the page is open: closed too early and opened again is not a second look. */
 let last: { key: string; result: PickResult } | null = null;
 
@@ -95,18 +98,19 @@ export async function pickPhotos(
 
   const batches: number[][] = [];
   for (let i = 0; i < asked.length; i += PICK_BATCH) batches.push(asked.slice(i, i + PICK_BATCH));
-  const answers = await Promise.all(
-    batches.map(async (batch) => {
+  const look = async (batch: number[], again = false): Promise<PhotoPick[] | null> => {
       const { data, error } = await supabase.functions.invoke<{ picks?: PhotoPick[] }>('pick-room-photos', {
         body: { rooms, photos: batch.map((i) => ({ image: photos[i].small!.split(',')[1], folder: folderOf(files[i]), name: files[i].name })) },
       });
       if (error || data?.picks?.length !== batch.length) {
+        if (await refusedForAccount(error)) throw new AccountNeeded();
+        if (!again) return look(batch, true);
         console.error('Sorting the photos by room failed:', error);
         return null;
       }
       return data.picks;
-    }),
-  );
+  };
+  const answers = await Promise.all(batches.map((batch) => look(batch)));
 
   const sharpest = Math.max(1, ...asked.map((i) => measured[i]!.sharpness));
   const byRoom = answers.some(Boolean);
@@ -124,8 +128,11 @@ export async function pickPhotos(
   const chosen = byRoom
     ? choosePhotos(asked.map((i) => ({ room: photos[i].room, shows: photos[i].shows, sharp: sharp(i), look: measured[i]!.look })), only ? [only] : rooms.map((r) => r.name), only ? 6 : undefined).chosen.map((k) => asked[k])
     : [...asked].sort((a, b) => measured[b]!.sharpness - measured[a]!.sharpness).slice(0, WITHOUT_ROOMS).sort((a, b) => a - b);
-  const result = { photos, chosen, byRoom };
-  // A look that failed is tried again next time.
-  if (byRoom) last = { key, result };
+  // Photos no answer came for are not facades: the sharpest of them are read too, or a whole kitchen could go missing.
+  const unseen = byRoom ? batches.flatMap((batch, b) => (answers[b] ? [] : batch)) : [];
+  chosen.push(...[...unseen].sort((a, b) => measured[b]!.sharpness - measured[a]!.sharpness).slice(0, UNSEEN_MOST));
+  const result = { photos, chosen: chosen.sort((a, b) => a - b), byRoom };
+  // A look that failed, whole or in part, is tried again next time.
+  if (answers.every(Boolean)) last = { key, result };
   return result;
 }

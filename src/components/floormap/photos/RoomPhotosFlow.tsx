@@ -33,8 +33,10 @@ import analytics, { AnalyticsEvents } from '@/lib/analytics';
 import { PhotoZoom } from './PhotoZoom';
 import { corrections, itemsSeenIn, photoSeen, proposeRoom, rowsToApply, seenColors, type PhotoQuestion, type PhotoRow, type RoomProposal, type SeenConnection } from './photoProposal';
 import { readRoomPhotos } from './readRoomPhoto';
+import { AccountNeeded } from './accountNeeded';
 import { READ_ALL_UP_TO, pickPhotos, type PickResult } from './pick/pickPhotos';
 import { PickStep, PickingStep } from './pick/PickStep';
+import { useQueryClient } from '@tanstack/react-query';
 import { keepRoomPhotos, keepsPhotos } from './keepRoomPhotos';
 import { furnishFromPhotos } from './furnishRoom';
 import type { RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
@@ -91,6 +93,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
   // The demo saves nothing: without this its guest was told the plan could not be saved (found 16 dec).
   const autosave = useAutosave({ enabled: writesToProject(), onFailure: () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')) });
   const save = () => (writesToProject() ? autosave() : Promise.resolve(true));
+  const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<Step>('camera');
   const [files, setFiles] = useState<File[]>([]);
@@ -210,6 +213,13 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
       gone.current = true;
     };
   }, []);
+  // No account: the photos wait beside the plan, with the way to one (the waiting card in Lägg in).
+  const waitForAccount = (list: File[]) => (e: unknown) => {
+    if (!(e instanceof AccountNeeded)) throw e;
+    onClose();
+    useAddStore.getState().waitForAccount(list);
+    return null;
+  };
   const pickThenRead = async (list: File[]) => {
     const rooms = planRoomsForPhotos();
     // Read already and left half-way (Fortsätt där du var): the choice is made.
@@ -217,8 +227,8 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     if (list.length <= READ_ALL_UP_TO || !rooms.length || list.every((f) => left.has(f))) return read(list);
     setPlanRooms(rooms);
     setStep('picking');
-    const result = await pickPhotos(list, planRoomsForPrompt(rooms), (done, of) => setLooked({ done, of }), roomSoft ? undefined : presetRoomProp);
-    if (gone.current) return;
+    const result = await pickPhotos(list, planRoomsForPrompt(rooms), (done, of) => setLooked({ done, of }), roomSoft ? undefined : presetRoomProp).catch(waitForAccount(list));
+    if (!result || gone.current) return;
     setPicked(result);
     setChosen(new Set(result.chosen));
     setStep('pick');
@@ -243,13 +253,15 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     forgetReadSoFar();
     setPlanRooms(rooms);
     const names = rooms.map((r) => r.name!.trim());
-    const { pairs, failed, unopenable, limited } = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount, ({ file, answer }) =>
+    const reading = await readRoomPhotos(list, planRoomsForPrompt(rooms), setReadCount, ({ file, answer }) =>
       {
         const src = URL.createObjectURL(file);
         readUrls.current.push(src);
         setReadSoFar((rs) => [{ src, seen: photoSeen(answer, names) }, ...rs]);
       },
-    );
+    ).catch(waitForAccount(list));
+    if (!reading) return;
+    const { pairs, failed, unopenable, limited } = reading;
     if (!pairs.length) {
       toast.error(
         unopenable === failed
@@ -327,6 +339,8 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
     const roomPhotos = files;
     setKeptCount(keepsPhotos() ? roomPhotos.length : 0);
     void save().then(() => keepRoomPhotos(room, roomPhotos)).then((failed) => {
+      // Översikt's band shows them at once, not a minute later.
+      void queryClient.invalidateQueries({ queryKey: ['inspiration', useFloorMapStore.getState().currentProjectId] });
       if (failed) toast.error(t('photos.keepFailed', { count: failed, defaultValue_one: '1 foto kunde inte sparas i rummet. Lägg in det igen från rummets panel.', defaultValue_other: '{{count}} foton kunde inte sparas i rummet. Lägg in dem igen från rummets panel.' }));
     });
     const fresh = useFloorMapStore.getState().shapes.find((s) => s.id === room.id) ?? room;
@@ -643,7 +657,9 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
               }}
             />
             <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto bg-background px-4 pb-5 pt-4">
-              <p className="mb-2 text-center text-xs text-muted-foreground">{t('photos.privacy', 'Fotona läses av en AI och sparas inte. Inget ritas förrän du bekräftat.')}</p>
+              <p className="mb-2 text-center text-xs text-muted-foreground">{keepsPhotos()
+                  ? t('photos.privacyKept', 'En AI läser fotona, och de sparas på rummet. Inget ritas förrän du bekräftat.')
+                  : t('photos.privacy', 'Fotona läses av en AI och sparas inte. Inget ritas förrän du bekräftat.')}</p>
               <Button className="h-12 w-full" disabled={!files.length} onClick={() => void read()} data-testid="room-photos-read">
                 {readFailed
                   ? t('photos.retry', 'Försök igen ({{count}} foton)', { count: files.length })

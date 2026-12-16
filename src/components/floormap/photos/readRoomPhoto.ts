@@ -8,8 +8,17 @@ import { heicToJpeg, isHeicFile } from '@/lib/heic';
 import type { PlanRoomForPhotos, RoomPhotoAnswer } from '../../../../supabase/functions/_shared/roomPhotos';
 import { rememberReading, rememberedReading } from './photoSession';
 import { inPlanNames } from './photoProposal';
+import { AccountNeeded, refusedForAccount } from './accountNeeded';
 
 const LONG_SIDE = 1568;
+/** A photo takes some ten seconds; one that has said nothing for this long is left out, so the count never stands still. */
+const GIVE_UP_MS = 90_000;
+
+const withinTime = <T,>(work: Promise<T>): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error('no answer in time')), GIVE_UP_MS)));
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+};
 
 async function toJpegBase64(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
@@ -29,7 +38,7 @@ export async function readRoomPhoto(file: File, rooms: PlanRoomForPhotos[]): Pro
   return inPlanNames(data.answer as RoomPhotoAnswer, rooms.map((r) => r.name));
 }
 
-/** Every photo read, four at a time; a photo that fails is left out, not the room. */
+/** Every photo read, four at a time; a photo that fails is left out, not the room. Throws AccountNeeded for a visitor. */
 export async function readRoomPhotos(
   files: File[],
   rooms: PlanRoomForPhotos[],
@@ -61,13 +70,21 @@ export async function readRoomPhotos(
         }
         try {
           // An iPhone saves HEIC, which Chrome cannot draw: made a JPEG first, and that JPEG is what the steps show.
-          const f = isHeicFile(original) ? await heicToJpeg(original) : original;
-          const answer = await readRoomPhoto(f, rooms);
+          const { f, answer } = await withinTime(
+            (async () => {
+              const f = isHeicFile(original) ? await heicToJpeg(original) : original;
+              return { f, answer: await readRoomPhoto(f, rooms) };
+            })(),
+          );
           answers.push(answer);
           pairs.push({ file: f, answer });
           onRead?.({ file: f, answer });
           rememberReading(original, f, answer);
         } catch (e) {
+          if (await refusedForAccount(e)) {
+            queue.length = 0;
+            throw new AccountNeeded();
+          }
           console.error('Reading a room photo failed:', e);
           failed++;
           // The picture itself could not be opened (a format the browser cannot draw): waiting will not help.

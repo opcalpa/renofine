@@ -29,6 +29,9 @@ interface AddState {
   laterPhotos: File[];
   /** The project (route) the waiting photos came for: never offered in another home (kodgranskning 13 dec). */
   laterPhotosFor: string | null;
+  /** They wait for an account, not for the drawing: the visitor saves the drawing first, and they follow to its project. */
+  laterNeedsAccount: boolean;
+  waitForAccount: (files: File[]) => void;
   dropLaterPhotos: () => void;
   /** What the listing's text said (Ur annonsen): kept until the drawing is in and the owner has answered. Not set by anything yet. */
   listing: ListingFacts | null;
@@ -53,7 +56,9 @@ export const useAddStore = create<AddState>((set, get) => ({
   laterDrawings: [],
   laterPhotos: [],
   laterPhotosFor: null,
-  dropLaterPhotos: () => set({ laterPhotos: [], laterPhotosFor: null }),
+  laterNeedsAccount: false,
+  waitForAccount: (files) => set({ laterPhotos: files, laterPhotosFor: projectOfPath(window.location.pathname), laterNeedsAccount: true }),
+  dropLaterPhotos: () => set({ laterPhotos: [], laterPhotosFor: null, laterNeedsAccount: false }),
   listing: null,
   setListing: (listing) => set({ listing }),
   dropListing: () => set({ listing: null }),
@@ -76,7 +81,7 @@ export const useAddStore = create<AddState>((set, get) => ({
     const { shapes, currentPlanId } = useFloorMapStore.getState();
     const hasRooms = shapes.some((s) => s.type === 'room' && !s.metadata?.detached && (!currentPlanId || !s.planId || s.planId === currentPlanId));
     if (photos.length && drawings.length && !hasRooms && !room) {
-      set({ laterPhotos: photos, laterPhotosFor: projectOfPath(window.location.pathname) });
+      set({ laterPhotos: photos, laterPhotosFor: projectOfPath(window.location.pathname), laterNeedsAccount: false });
       handDrawings(drawings, at);
     } else if (photos.length) set({ photos: { files: photos, room, roomSoft }, laterDrawings: drawings });
     else handDrawings(drawings, at);

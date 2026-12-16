@@ -104,7 +104,7 @@ export function ListingLinkRow({ onRead }: { onRead: (read: ListingRead) => void
             ? progress
               ? t('addSheet.linkFetching', 'Hämtar bilderna · {{done}} av {{of}}', progress)
               : t('addSheet.linkOpening', 'Öppnar sidan …')
-            : t('addSheet.linkHint', 'Planritningen och bilderna hämtas från sidan. Fotona sparas inte.')}
+            : t('addSheet.linkHint', 'Planritningen och bilderna hämtas från sidan. Du väljer vad som läggs in.')}
       </p>
     </form>
   );
