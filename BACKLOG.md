@@ -13,6 +13,23 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: pendant-drop-and-shades-2026-12-16
+status: doing
+priority: P2
+tags: [planerare, pelare-visuell, 3d, belysning]
+created: 2026-12-16
+owner: Återställa väggöppningar i planritning [7a0cf1]
+---
+## Pendelns längd dras i 3D, och fler vanliga kåpor
+Carl 16 dec: "dra ned längden/höjden på en takpendel lampa i 3d läge precis som jag ändrar mått på ett objekt ... köksbordslampor
+hänger ofta ned 1-2 meter från taket" och "3kantiga kåpor a la typiska restaurangpendlar, eller större varianter".
+**Byggt 16 dec kväll:** ett grepp under kåpan på en markerad pendel (och taklampa som inte är plafond) i 3D; dra upp eller ner, steg
+om 50 (Cmd fritt), raden säger "1 350 mm från taket · 800 över golvet", ett drag = ett Ångra. Aldrig närmare golvet än 300. Fem nya
+kåpor under Modell: Trekant, Klocka, Tallrik, Rör, Linjär (lång list på två vajrar, blir 1 200 × 120 när den väljs). Pendeln går att
+vrida (för Linjär). Typer, aldrig namngiven design. Unit pendantDrop 4/4, skärmbild sedd.
+**Kvar:** samma grepp i väggvyn; copywriter på kåpornas namn; blind granskning ("häng lampan 70 cm över matbordet") i nattkön.
+
+---
 id: things-take-room-by-part-2026-12-16
 status: todo
 priority: P1

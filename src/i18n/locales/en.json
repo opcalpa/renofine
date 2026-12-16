@@ -4032,6 +4032,9 @@
     "3dPlaceCancel": "Cancel (Esc)",
     "3dBuilding": "Building the 3D view…",
     "3dGrip": {
+      "pendant": "Drag up or down: how far the lamp hangs from the ceiling. Cmd + drag = no steps.",
+      "pendantReadout": "{{drop}} mm from the ceiling · {{floor}} above the floor",
+      "pendantGesture": "Pendant length",
       "toCeiling": "to the ceiling",
       "someMoved": "{{moved}} of {{of}} changed",
       "aboveFloor": "above the floor",
@@ -10783,13 +10786,18 @@
     "motifLandscape": "Landscape",
     "motifHint": "Shows on the wall and in 3D. Change its size with the handles.",
     "lampModel": "Model",
-    "lampModelHint": "Plafond sits close to the ceiling; the others hang on their cord. Change the size with the handles.",
+    "lampModelHint": "Flush sits close to the ceiling; the others hang on their cord. Linear becomes a long bar over the table. Change the size with the handles, the length in 3D with the grip under the shade.",
     "lampShade": {
       "plafond": "Flush",
       "globe": "Globe",
       "dome": "Dome",
       "drum": "Drum",
-      "cone": "Cone"
+      "cone": "Cone",
+      "triangle": "Triangle",
+      "bell": "Bell",
+      "saucer": "Saucer",
+      "tube": "Tube",
+      "linear": "Linear"
     },
     "gapBelowLine": "below {{mm}} mm",
     "gapAboveLine": "above {{mm}} mm",

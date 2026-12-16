@@ -139,8 +139,13 @@ export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'spot' | 'track' |
  * The shade of a ceiling lamp or a pendant (Carl 30 nov: "olika typiska modeller ... och för pendlar"), set on the
  * lamp (`metadata.lampShade`): a cone, an opal globe, a dome, a fabric drum, or a plafond flat under the ceiling.
  */
-export type LampShade = 'cone' | 'globe' | 'dome' | 'drum' | 'plafond';
-export const LAMP_SHADES: LampShade[] = ['plafond', 'globe', 'dome', 'drum', 'cone'];
+export type LampShade = 'cone' | 'globe' | 'dome' | 'drum' | 'plafond' | 'triangle' | 'bell' | 'saucer' | 'tube' | 'linear';
+/**
+ * Carl 16 dec ("3kantiga kåpor a la typiska restaurangpendlar ... ett par väldigt vanligt återkommande"): Trekant (a
+ * pointed cone, a triangle seen from the side), Klocka (a deep enamel bell), Tallrik (a wide flat disc), Rör (a narrow
+ * cylinder) and Linjär (a long bar over the table). Types, never a named design.
+ */
+export const LAMP_SHADES: LampShade[] = ['plafond', 'globe', 'dome', 'drum', 'cone', 'triangle', 'bell', 'saucer', 'tube', 'linear'];
 
 /**
  * Golvskydd: the non-combustible floor in front of a fireplace (Carl 2026-12-07), set on the fireplace

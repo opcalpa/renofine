@@ -3371,6 +3371,9 @@
     "3dPlaceCancel": "Avbryt (Esc)",
     "3dBuilding": "Bygger 3D-vyn…",
     "3dGrip": {
+      "pendant": "Dra upp eller ner: hur långt lampan hänger från taket. Cmd + dra = utan steg.",
+      "pendantReadout": "{{drop}} mm från taket · {{floor}} över golvet",
+      "pendantGesture": "Pendellängd",
       "toCeiling": "till taket",
       "someMoved": "{{moved}} av {{of}} ändrade",
       "aboveFloor": "över golvet",
@@ -10783,13 +10786,18 @@
     "motifLandscape": "Landskap",
     "motifHint": "Syns på väggen och i 3D. Storleken ändrar du med handtagen.",
     "lampModel": "Modell",
-    "lampModelHint": "Plafond sitter tätt mot taket; de andra hänger i sin sladd. Storleken ändrar du med handtagen.",
+    "lampModelHint": "Plafond sitter tätt mot taket; de andra hänger i sin sladd. Linjär blir en lång list över bordet. Storleken ändrar du med handtagen, längden i 3D med greppet under kåpan.",
     "lampShade": {
       "plafond": "Plafond",
       "globe": "Glob",
       "dome": "Kupol",
       "drum": "Trumma",
-      "cone": "Kon"
+      "cone": "Kon",
+      "triangle": "Trekant",
+      "bell": "Klocka",
+      "saucer": "Tallrik",
+      "tube": "Rör",
+      "linear": "Linjär"
     },
     "gapBelowLine": "under {{mm}} mm",
     "gapAboveLine": "över {{mm}} mm",

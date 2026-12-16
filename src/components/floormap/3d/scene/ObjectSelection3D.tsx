@@ -13,6 +13,8 @@ import { shownObjectName } from '../../editor/objects/objectName';
 import { DEFAULT_WALL_HEIGHT_MM } from '../utils/sceneModel';
 import type { SceneObject } from '../utils/sceneObjects';
 import { ObjectGrips3D } from './ObjectGrips3D';
+import { PendantGrip3D } from './PendantGrip3D';
+import { hangsOnCord } from '../utils/pendantDrop';
 import { SelectionRow3D } from './SelectionRow3D';
 import { ShelfGaps3D } from './ShelfGaps3D';
 import { PairGap3D } from './PairGap3D';
@@ -73,6 +75,10 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
         <SelectionRow3D id={single.id} canRotate={!!getObjectDef(singleShape)?.wallBehavior.canRotate} onMenu={onMenu} />
       ) : undefined}
     />
+  )}
+  {/* A pendant: a grip under its shade sets how far it hangs (Carl 16 dec). */}
+  {single && singleShape && !readOnly && !placingId && !singleShape.locked && hangsOnCord(single) && (
+    <PendantGrip3D key={`pendant-${single.id}`} object={single} ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM} portal={overlay} />
   )}
   {/* A shelf in its compartment: the openings over and under it, face to face (Carl 1 dec). */}
   {single && singleShape && !readOnly && !placingId && (

@@ -54,7 +54,8 @@ export function lightPlan(spec: LightSpec, { w, d }: GrammarDims, ctx: GrammarCo
       return [ring(cx, cy, r), ...heads.map((p) => ring(cx + p.x * r, cy + p.y * r, r * headR))];
     }
     case 'pendant':
-      // The shade, and the canopy the cord hangs from.
+      // A long bar over the table is its own outline; any other shade is round. The canopy the cord hangs from.
+      if (ctx.lampShade === 'linear') return [{ t: 'rect', x: 0, y: 0, w, h: d, r: Math.min(d / 2, 10), line: 'hair' }, ring(cx, cy, Math.min(r * 0.4, 20))];
       return [ring(cx, cy, r), ring(cx, cy, Math.min(r * 0.2, 40))];
     case 'ceiling':
       return [ring(cx, cy, r), ring(cx, cy, r * 0.7)];
@@ -88,6 +89,15 @@ function domeOutline(cx: number, top: number, r: number, h: number): number[] {
     pts.push(cx + r * Math.cos(a), top + h - h * Math.sin(a));
   }
   return pts;
+}
+
+/** A bell's half-width at `f` of the way down (0 the neck, 1 the rim), as a share of its full width: a round shoulder, then a flared rim. */
+export const bellHalf = (f: number) => 0.5 * (0.12 + 0.68 * Math.pow(Math.sin((f * Math.PI) / 2), 0.6) + 0.2 * f ** 4);
+
+/** A bell seen from the side, as points: down its left side and up its right. */
+function bellOutline(cx: number, top: number, w: number, h: number): number[] {
+  const steps = Array.from({ length: 13 }, (_, i) => i / 12);
+  return [...steps.flatMap((f) => [cx - w * bellHalf(f), top + h * f]), ...[...steps].reverse().flatMap((f) => [cx + w * bellHalf(f), top + h * f])];
 }
 
 /** Under a shade: a trapezoid, narrow at the top. */
@@ -173,7 +183,15 @@ export function lightElevation(spec: LightSpec, { w, d: h }: GrammarDims, ctx: G
             ? { t: 'poly', pts: domeOutline(cx, top, w / 2, body), closed: true, line: 'outline', fill: 'paper' }
             : look === 'drum'
               ? { t: 'rect', x: 0, y: top + body * 0.15, w, h: body * 0.7, line: 'outline', fill: 'paper' }
-              : shade(cx, top, w * 0.4, w, body);
+              : look === 'triangle'
+                ? shade(cx, top, Math.min(30, w * 0.08), w, body)
+                : look === 'bell'
+                  ? { t: 'poly', pts: bellOutline(cx, top, w, body), closed: true, line: 'outline', fill: 'paper' }
+                  : look === 'saucer'
+                    ? shade(cx, top + body * 0.6, w * 0.3, w, body * 0.4)
+                    : look === 'tube' || look === 'linear'
+                      ? { t: 'rect', x: look === 'tube' ? cx - Math.min(w, 140) / 2 : 0, y: top, w: look === 'tube' ? Math.min(w, 140) : w, h: body, r: 4, line: 'outline', fill: 'paper' }
+                      : shade(cx, top, w * 0.4, w, body);
       return [
         { t: 'rect', x: cx - Math.min(w * 0.3, 60), y: 0, w: Math.min(w * 0.6, 120), h: canopy, line: 'outline', fill: 'paper' },
         seg(cx, canopy, cx, top, 'hair'),

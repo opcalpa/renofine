@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { getObjectDef, objectDimensionsMM, objectHeightMM } from '../editor/objects/objectModel';
-import { roundFormUpdates } from '../editor/objects/objectSize';
+import { objectSizeUpdates, roundFormUpdates } from '../editor/objects/objectSize';
 import { useFloorMapStore } from '../store';
 import { Choice, Row } from './panelParts';
 import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, SOFA_ENDS, type ArtMotif, type LampShade, type PillarForm, type SofaEnd, type SofaShape } from '../objectLibrary/grammar/types';
@@ -131,15 +131,16 @@ export function ObjectLampShadeRow({ shape, disabled, open, onToggle }: { shape:
   const spec = getObjectDef(shape)?.grammar;
   if (spec?.kind !== 'light' || (spec.form !== 'pendant' && spec.form !== 'ceiling')) return null;
   const shade: LampShade = (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : 'cone';
-  const label = (s: LampShade) => t(`objectDetails.lampShade.${s}`, { plafond: 'Plafond', globe: 'Glob', dome: 'Kupol', drum: 'Trumma', cone: 'Kon' }[s]);
+  const label = (s: LampShade) =>
+    t(`objectDetails.lampShade.${s}`, { plafond: 'Plafond', globe: 'Glob', dome: 'Kupol', drum: 'Trumma', cone: 'Kon', triangle: 'Trekant', bell: 'Klocka', saucer: 'Tallrik', tube: 'Rör', linear: 'Linjär' }[s]);
   return (
     <Row id="object-lamp-shade" label={t('objectDetails.lampModel', 'Modell')} value={label(shade)} open={open} onToggle={onToggle}>
       <Choice
         label={t('objectDetails.lampModel', 'Modell')}
         options={LAMP_SHADES.map((s) => ({ value: s, label: label(s) }))}
         value={shade}
-        hint={t('objectDetails.lampModelHint', 'Plafond sitter tätt mot taket; de andra hänger i sin sladd. Storleken ändrar du med handtagen.')}
-        onPick={(s) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, lampShade: s === 'cone' ? undefined : s } } })}
+        hint={t('objectDetails.lampModelHint', 'Plafond sitter tätt mot taket; de andra hänger i sin sladd. Linjär blir en lång list över bordet. Storleken ändrar du med handtagen, längden i 3D med greppet under kåpan.')}
+        onPick={(s) => execute('shape.update', { id: shape.id, updates: lampShadeUpdates(shape, s, useFloorMapStore.getState().shapes) })}
         disabled={disabled}
         testPrefix="object-lamp-shade"
       />
@@ -202,4 +203,14 @@ export function SofaEndsRow({ shape, disabled, open, onToggle }: { shape: FloorM
       </button>
     </Row>
   );
+}
+
+/** A shade picked: a long bar (Linjär) gets a bar's size over the table, and leaving it gives the pendant's round 350 back. */
+function lampShadeUpdates(shape: FloorMapShape, s: LampShade, shapes: FloorMapShape[]): Partial<FloorMapShape> {
+  const metadata = { ...shape.metadata, lampShade: s === 'cone' ? undefined : s };
+  const was = shape.metadata?.lampShade === 'linear';
+  const size = s === 'linear' && !was ? { width: 1200, depth: 120 } : was && s !== 'linear' ? { width: 350, depth: 350 } : null;
+  if (!size) return { metadata };
+  const sized = objectSizeUpdates({ ...shape, metadata }, size, shapes);
+  return sized ? { ...sized, metadata: { ...metadata, ...sized.metadata } } : { metadata };
 }

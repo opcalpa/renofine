@@ -9,11 +9,11 @@
  */
 
 import type { ReactNode } from 'react';
-import { DoubleSide } from 'three';
+import { DoubleSide, Vector2 } from 'three';
 import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
-import { puckHeads, spotHeads, spotsOnTrack } from '../../objectLibrary/grammar/lightRules';
+import { bellHalf, puckHeads, spotHeads, spotsOnTrack } from '../../objectLibrary/grammar/lightRules';
 import type { LightForm } from '../../objectLibrary/grammar/types';
 
 const SELECTED_INK = '#2563eb';
@@ -41,6 +41,14 @@ function Part({ children, position, glow, ink }: { children: ReactNode; position
       <Edges threshold={20} color={ink} />
     </mesh>
   );
+}
+
+/** A bell's side as the lathe turns it, from the rim (`h` down) up to the neck at the cord, so its faces look out. */
+function bellProfile(r: number, h: number): Vector2[] {
+  return Array.from({ length: 13 }, (_, i) => {
+    const f = 1 - i / 12;
+    return new Vector2(2 * r * bellHalf(f), -h * f);
+  });
 }
 
 export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, common }: Props) {
@@ -163,10 +171,13 @@ export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, 
       <Part key="canopy" position={[0, -canopy / 2, 0]} ink={ink}>
         <cylinderGeometry args={[Math.min(60, r * 0.4), Math.min(60, r * 0.4), canopy, 24]} />
       </Part>,
-      <mesh key="cord" position={[0, -canopy - (cord - canopy) / 2, 0]}>
-        <cylinderGeometry args={[2, 2, Math.max(1, cord - canopy), 6]} />
-        <meshStandardMaterial color={ink} />
-      </mesh>,
+      // A long bar hangs on two wires near its ends; every other shade on one cord.
+      ...(look === 'linear' ? [-w * 0.35, w * 0.35] : [0]).map((x) => (
+        <mesh key={`cord-${x}`} position={[x, -canopy - (cord - canopy) / 2, 0]}>
+          <cylinderGeometry args={[look === 'linear' ? 1 : 2, look === 'linear' ? 1 : 2, Math.max(1, cord - canopy), 6]} />
+          <meshStandardMaterial color={ink} />
+        </mesh>
+      )),
       look === 'globe' ? (
         <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
           <sphereGeometry args={[Math.min(r, shadeH / 2), 32, 20]} />
@@ -178,6 +189,26 @@ export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, 
       ) : look === 'drum' ? (
         <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
           <cylinderGeometry args={[r, r, shadeH * 0.7, 40]} />
+        </Part>
+      ) : look === 'triangle' ? (
+        <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
+          <cylinderGeometry args={[Math.min(15, r * 0.08), r, shadeH, 40]} />
+        </Part>
+      ) : look === 'bell' ? (
+        <Part key="shade" position={[0, -cord, 0]} glow ink={ink}>
+          <latheGeometry args={[bellProfile(r, shadeH), 40]} />
+        </Part>
+      ) : look === 'saucer' ? (
+        <Part key="shade" position={[0, -cord - shadeH + (shadeH * 0.4) / 2, 0]} glow ink={ink}>
+          <cylinderGeometry args={[r * 0.3, r, shadeH * 0.4, 48]} />
+        </Part>
+      ) : look === 'tube' ? (
+        <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
+          <cylinderGeometry args={[Math.min(r, 70), Math.min(r, 70), shadeH, 32]} />
+        </Part>
+      ) : look === 'linear' ? (
+        <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
+          <boxGeometry args={[w, shadeH, d]} />
         </Part>
       ) : (
         <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>

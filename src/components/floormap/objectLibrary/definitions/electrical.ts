@@ -875,7 +875,7 @@ export const PENDANT_LAMP: UnifiedObjectDefinition = {
   dimensions: { width: 350, height: 250, depth: 350 },
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M36,4 h8 v4 h-8 z M40,8 v30 M28,38 h24 l12,30 h-48 z'),
-  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: false },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: true },
   tags: ['el', 'belysning', 'pendel', 'pendellampa', 'taklampa', 'lampa', 'pendant', 'armatur'],
 };
 
