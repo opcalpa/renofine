@@ -13,6 +13,51 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: test-queue-2026-12-16
+status: todo
+priority: P1
+tags: [planerare, pelare-basal, test]
+created: 2026-12-16
+---
+## Testkön: kör alla sessioners tester på en gång, när inget annat byggs
+
+Carl 16 dec: spara testerna och låt en agent köra dem när de parallella byggena är klara. Listan, ordningen och villkoren
+står i `.claude/TESTKO.md`; varje session skriver sin egen sektion. Viktigast först: runt bord till kantigt i 3D
+(rättat, aldrig sett grönt i webbläsare) och bordet i öppningen.
+
+---
+id: planner-walkthrough-3d-first-2026-12-16
+status: todo
+priority: P1
+tags: [planerare, pelare-basal, 3d, test, väntar-carl]
+created: 2026-12-16
+---
+## Genomlysning av ritverktyget, med 3D först (förslag, väntar på Carl)
+
+Carl 16 dec: "behöver vi genomlysa och verifiera allt i ritverktyget!?" och "jag kör mest 3d vy". Förslag i tre steg:
+1. Ett svep som ändrar varje sak i biblioteket i 3D och jämför med vyn öppnad på nytt
+   (`e2e/planner-3d-drawn-size.spec.ts`, skrivet, visar än så länge 0 saker i 3D: ta reda på varför).
+2. Samma svep för dra, vrid, kopiera, ångra och byt sort.
+3. En blind vandring i 3D: möblera ett kök och vardagsrum från start till mål.
+
+---
+id: picture-import-missing-things-2026-12-16
+status: todo
+priority: P2
+tags: [planerare, pelare-smart, import, väntar-carl]
+created: 2026-12-16
+---
+## Bildimporten: varför köksö, kyl och väggar saknas (utrett, väntar på Carls val)
+
+Utrett 16 dec, inget byggt:
+- Köksön i ho01 hittas som ruta, men AI:n svarar "annat" och då slängs den. Enda köksön i materialet.
+- Kyl och frys bredvid varandra läses som en låda på 1 385 mm och blir "frys".
+- Väggen vid en lång garderob: rummets gräns dras vid garderobens framsida, så väggen hamnar inne i rummet bredvid.
+- I sju kök hittas spisen i 5 av 7, diskhon i 5 av 6, kyl och frys i 6 av 8.
+Förslag: dela en bred kyl/frys i två (räknebart, utan AI-kostnad) och fråga om en okänd ruta i ett kök i stället för att
+slänga den. Väggen vid garderoben är störst och tas sist.
+
+---
 id: alt-drag-copy-moves-the-original-walls-2026-12-16
 status: todo
 priority: P1
