@@ -397,6 +397,7 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     else if (el.style.cursor === 'grab') el.style.cursor = '';
   }, [isSelected, onPointerDown]);
   const common = {
+    userData: { objectId: object.id },
     rotation: [0, (-rotationDeg * Math.PI) / 180, 0] as [number, number, number],
     onPointerDown,
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
@@ -592,7 +593,8 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
           <mesh
             key={i}
             position={[b.x + b.w / 2 - width / 2, b.z + b.h / 2, b.y + b.d / 2 - depth / 2]}
-            scale={b.round ? [b.w, b.h, b.d] : undefined}
+            // Never undefined: three keeps the last scale then, and a table turned square stood 1 km wide (Carl 16 dec).
+            scale={b.round ? [b.w, b.h, b.d] : [1, 1, 1]}
             castShadow={look !== 'demolish'}
             receiveShadow
           >

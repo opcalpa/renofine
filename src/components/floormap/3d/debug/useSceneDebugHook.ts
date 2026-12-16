@@ -35,6 +35,7 @@ export function useSceneDebugHook({ walls, rooms, resolvedOpenings, objects, wor
   const camera = useThree((st) => st.camera);
   const size = useThree((st) => st.size);
   const controls = useThree((st) => st.controls);
+  const scene = useThree((st) => st.scene);
 useEffect(() => {
   if (!import.meta.env.DEV) return;
   const w = window as unknown as { __rf3dScene?: unknown };
@@ -88,6 +89,15 @@ useEffect(() => {
       const o = objects.find((x) => x.id === id);
       return o ? { width: Math.round(o.width), depth: Math.round(o.depth), height: Math.round(o.height), bottom: Math.round(o.bottom), x: Math.round(o.centerX), z: Math.round(o.centerY), ceiling: o.ceilingMM === undefined ? null : Math.round(o.ceilingMM) } : null;
     },
+    /** The space an object's meshes really fill on the screen, mm, scale and all: `sizeOf` is only what was asked for. */
+    drawnOf: (id: string) => {
+      const box = new THREE.Box3();
+      scene.updateMatrixWorld(true);
+      scene.traverse((node) => { if (node.userData.objectId === id) box.expandByObject(node); });
+      if (box.isEmpty()) return null;
+      const s = box.getSize(new THREE.Vector3());
+      return { x: Math.round(s.x), y: Math.round(s.y), z: Math.round(s.z) };
+    },
     /** A stair as ObjectMesh builds it: its blocks, whether one is the landing, and its rail's points. */
     stairOf: (id: string) => {
       const o = objects.find((x) => x.id === id);
@@ -125,5 +135,5 @@ useEffect(() => {
     },
   };
   return () => { delete w.__rf3dScene; };
-}, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId, phasing, phases, isolated, targetRef, controls]);
+}, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId, phasing, phases, isolated, targetRef, controls, scene]);
 }
