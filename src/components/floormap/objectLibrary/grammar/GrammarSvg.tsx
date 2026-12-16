@@ -10,21 +10,26 @@ import { CODE_FALLBACK, OBJECT_STYLE, codeKey, lineDashed, lineInk } from './obj
 import { fillColor, primPath } from './toSymbol';
 import type { Prim } from './types';
 
-export const GrammarSvg: React.FC<{ prims: Prim[]; w: number; h: number; className?: string }> = ({
-  prims,
-  w,
-  h,
-  className,
-}) => {
+export const GrammarSvg: React.FC<{
+  prims: Prim[];
+  w: number;
+  h: number;
+  className?: string;
+  /** A frame of its own (a model drawn at its row's scale, with room for the ceiling or floor it meets). */
+  viewBox?: string;
+  /** Drawn under the thing: the ceiling or floor line it hangs from or stands on. */
+  children?: React.ReactNode;
+}> = ({ prims, w, h, className, viewBox, children }) => {
   const { t } = useTranslation();
   const pad = Math.max(w, h) * 0.04;
   return (
     <svg
-      viewBox={`${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`}
+      viewBox={viewBox ?? `${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`}
       className={className}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden
     >
+      {children}
       {prims.map((p, i) => {
         // Thumbnails stay line drawings: a material's look needs the real size to read.
         if (p.t === 'pattern' || p.t === 'note') return null;

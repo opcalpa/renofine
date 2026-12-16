@@ -17,7 +17,7 @@ import { ROD_FORMS, ROD_SIZES, isRod, rodFormOf, rodFormUpdates, rodLine, rodSec
 
 type Form = 'square' | 'round';
 
-export const hasForm = (shape: FloorMapShape) => ['table', 'rug', 'pillar', 'rod'].includes(getObjectDef(shape)?.grammar?.kind ?? '');
+export const hasForm = (shape: FloorMapShape) => ['table', 'rug', 'pillar', 'rod', 'ottoman', 'chair'].includes(getObjectDef(shape)?.grammar?.kind ?? '');
 
 export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();

@@ -7000,7 +7000,15 @@
     "searchAll": "What do you want to draw?",
     "searchTry": "Try:",
     "searchAllHint": "Finds tools, doors and windows, things to place and shapes. Click = do it.",
-    "searchAllNone": "Nothing is called that. Type what the thing is for, like \"heating\" or \"storage\"."
+    "searchAllNone": "Nothing is called that. Type what the thing is for, like \"heating\" or \"storage\".",
+    "shelves": {
+      "sit": "Seating",
+      "sleep": "Sleeping",
+      "tables": "Tables",
+      "storage": "Storage",
+      "decor": "Decor",
+      "other": "Other"
+    }
   },
   "objects": {
     "electrical": {
@@ -7140,7 +7148,8 @@
       "directional": "Adjustable",
       "track": "Track",
       "chair": "Chair",
-      "barStool": "Bar stool"
+      "barStool": "Bar stool",
+      "puck": "Puck"
     }
   },
   "intake": {

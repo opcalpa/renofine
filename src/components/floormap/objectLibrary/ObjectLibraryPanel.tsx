@@ -28,7 +28,10 @@ import { BUILDING_LIBRARY } from './definitions/building';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { CODE_FALLBACK, GrammarSvg, codeKey, elevationPrims, planPrims } from './grammar';
 import { searchCategories } from './librarySearch';
-import { isShelfCard, shelfName } from './modelFamilies';
+import { isShelfCard, searchedModel, shelfName } from './modelFamilies';
+import { sizeMetadata } from '../editor/objects/objectSize';
+import { onShelves } from './furnitureShelves';
+import { getUnifiedObjectById } from './catalog';
 import { searchFormMetadata } from '../editor/objects/pillarForm';
 import { MissingObjectRequest } from './MissingObjectRequest';
 import { useEditorUiStore } from '../editor/state/uiStore';
@@ -195,7 +198,8 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   const isSearching = searchQuery.trim().length > 0;
   // A word that names a form ("halvpelare") goes with the card to where it is put out (domen 8 dec § 5).
   const rememberSearchForm = (defId: string) => {
-    const metadata = searchFormMetadata(defId, searchQuery);
+    const model = searchedModel(defId, searchQuery);
+    const metadata = searchFormMetadata(defId, searchQuery) ?? (model ? { ...model.preset, ...(model.sizeMM ? sizeMetadata(model.sizeMM) : {}) } : null);
     useEditorUiStore.getState().setPlaceMetadata(metadata ? { defId, metadata } : null);
   };
   const expandedCategories = toggledCategories ?? new Set([orderedCategories[0].id]);
@@ -225,6 +229,49 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
       }
       return next;
     });
+  };
+
+  const renderTile = (obj: UnifiedObjectDefinition) => {
+    const isSelected = selectedObjectId === obj.id;
+    const name = isSearching ? t(obj.nameKey, obj.name) : shelfName(obj, t);
+    return (
+      <button
+        key={obj.id}
+        onClick={() => {
+          rememberSearchForm(obj.id);
+          onSelectObject(obj);
+        }}
+        draggable
+        onDragStart={(e) => {
+          rememberSearchForm(obj.id);
+          // v2 canvas accepts drops of this type (click-to-place still works)
+          e.dataTransfer.setData('application/x-renofine-object', obj.id);
+          e.dataTransfer.effectAllowed = 'copy';
+          useEditorUiStore.getState().setPaletteDragging(true);
+        }}
+        onDragEnd={() => useEditorUiStore.getState().setPaletteDragging(false)}
+        className={cn(
+          "flex min-w-0 flex-col items-center px-0.5 py-2 rounded-lg border-2 transition-all hover:bg-muted/50",
+          isSelected
+            ? "border-blue-500 bg-blue-50"
+            : "border-transparent hover:border-muted"
+        )}
+        title={name}
+      >
+        {/* Symbol preview */}
+        <div className="w-10 h-10 mb-1">
+          <ObjectPreview
+            definition={obj}
+            viewMode={viewMode}
+            isSelected={isSelected}
+          />
+        </div>
+        {/* Name */}
+        <span className="text-[11px] text-center leading-tight line-clamp-2 w-full hyphens-auto [overflow-wrap:anywhere]">
+          {name}
+        </span>
+      </button>
+    );
   };
 
   return (
@@ -288,52 +335,28 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
               </button>
 
               {/* Objects grid */}
-              {isExpanded(category.id) && (
-                <div className="grid grid-cols-3 gap-2 mt-2 px-1">
-                  {category.objects.map(obj => {
-                    const isSelected = selectedObjectId === obj.id;
-                    const name = isSearching ? t(obj.nameKey, obj.name) : shelfName(obj, t);
-                    return (
-                      <button
-                        key={obj.id}
-                        onClick={() => {
-                          rememberSearchForm(obj.id);
-                          onSelectObject(obj);
-                        }}
-                        draggable
-                        onDragStart={(e) => {
-                          rememberSearchForm(obj.id);
-                          // v2 canvas accepts drops of this type (click-to-place still works)
-                          e.dataTransfer.setData('application/x-renofine-object', obj.id);
-                          e.dataTransfer.effectAllowed = 'copy';
-                          useEditorUiStore.getState().setPaletteDragging(true);
-                        }}
-                        onDragEnd={() => useEditorUiStore.getState().setPaletteDragging(false)}
-                        className={cn(
-                          "flex min-w-0 flex-col items-center px-0.5 py-2 rounded-lg border-2 transition-all hover:bg-muted/50",
-                          isSelected
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-transparent hover:border-muted"
+              {isExpanded(category.id) && (category.id === 'furniture' && !isSearching ? (
+                // Möbler on shelves one knows by a picture (Sitta, Sova, Bord, Förvara, Inreda).
+                <div className="mt-1 space-y-2 px-1">
+                  {onShelves(category.objects).map(({ shelf, defs }) => (
+                    <div key={shelf.id} data-testid={`library-shelf-${shelf.id}`}>
+                      <p className="flex items-center gap-1.5 px-1 pt-1 text-[11px] font-medium text-muted-foreground">
+                        {shelf.iconDefId && getUnifiedObjectById(shelf.iconDefId) && (
+                          <span className="h-5 w-7 shrink-0">
+                            <ObjectPreview definition={getUnifiedObjectById(shelf.iconDefId)!} viewMode="elevation" isSelected={false} />
+                          </span>
                         )}
-                        title={name}
-                      >
-                        {/* Symbol preview */}
-                        <div className="w-10 h-10 mb-1">
-                          <ObjectPreview
-                            definition={obj}
-                            viewMode={viewMode}
-                            isSelected={isSelected}
-                          />
-                        </div>
-                        {/* Name */}
-                        <span className="text-[11px] text-center leading-tight line-clamp-2 w-full hyphens-auto [overflow-wrap:anywhere]">
-                          {name}
-                        </span>
-                      </button>
-                    );
-                  })}
+                        {t(shelf.nameKey, shelf.name)}
+                      </p>
+                      <div className="grid grid-cols-3 gap-2 mt-1">{defs.map(renderTile)}</div>
+                    </div>
+                  ))}
                 </div>
-              )}
+              ) : (
+                <div className="grid grid-cols-3 gap-2 mt-2 px-1">
+                  {category.objects.map(renderTile)}
+                </div>
+              ))}
             </div>
           ))}
 

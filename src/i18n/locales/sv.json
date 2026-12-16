@@ -7000,7 +7000,15 @@
     "searchAll": "Vad vill du rita?",
     "searchTry": "Prova:",
     "searchAllHint": "Hittar verktyg, dörrar och fönster, saker att ställa ut och former. Klicka = gör det.",
-    "searchAllNone": "Inget heter så. Skriv vad saken är till för, till exempel \"värme\" eller \"förvaring\"."
+    "searchAllNone": "Inget heter så. Skriv vad saken är till för, till exempel \"värme\" eller \"förvaring\".",
+    "shelves": {
+      "sit": "Sitta",
+      "sleep": "Sova",
+      "tables": "Bord",
+      "storage": "Förvara",
+      "decor": "Inreda",
+      "other": "Övrigt"
+    }
   },
   "objects": {
     "electrical": {
@@ -7136,11 +7144,12 @@
     },
     "models": {
       "recessed": "Infälld",
-      "surface": "Utanpåliggande",
+      "surface": "Utanpå­liggande",
       "directional": "Riktbar",
       "track": "Skena",
       "chair": "Stol",
-      "barStool": "Barstol"
+      "barStool": "Barstol",
+      "puck": "Puck"
     }
   },
   "intake": {

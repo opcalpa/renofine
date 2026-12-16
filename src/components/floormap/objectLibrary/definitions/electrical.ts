@@ -821,7 +821,7 @@ export const DOWNLIGHT: UnifiedObjectDefinition = {
   tags: ['el', 'belysning', 'downlight', 'infälld', 'spotlight', 'lampa', 'armatur'],
 };
 
-/** Utanpåliggande (Carl 16 dec: "Puck"): a low round body on the ceiling where a downlight cannot be recessed. */
+/** Utanpåliggande: a low round body on the ceiling where a downlight cannot be recessed. */
 export const SURFACE_SPOT: UnifiedObjectDefinition = {
   id: 'surface_spot',
   name: 'Utanpåliggande spot',
@@ -833,7 +833,7 @@ export const SURFACE_SPOT: UnifiedObjectDefinition = {
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M14,30 h52 v14 h-52 z'),
   wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: false },
-  tags: ['el', 'belysning', 'utanpåliggande', 'puck', 'puckspot', 'spot', 'spotlight', 'downlight', 'lampa', 'armatur'],
+  tags: ['el', 'belysning', 'utanpåliggande', 'utanpåliggande spot', 'spot', 'spotlight', 'downlight', 'lampa', 'armatur'],
 };
 
 export const SPOTLIGHT: UnifiedObjectDefinition = {
@@ -847,7 +847,7 @@ export const SPOTLIGHT: UnifiedObjectDefinition = {
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M30,8 h20 v6 h-20 z M40,14 v10 M30,24 h20 l6,24 h-32 z'),
   wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: true },
-  tags: ['el', 'belysning', 'spot', 'spotlight', 'riktbar', 'lampa', 'armatur'],
+  tags: ['el', 'belysning', 'spot', 'spotlight', 'riktbar', 'puck', 'puckar', 'puckspot', 'lampa', 'armatur'],
 };
 
 export const SPOT_TRACK: UnifiedObjectDefinition = {

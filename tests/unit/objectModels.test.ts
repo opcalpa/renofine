@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { ALL_OBJECTS, getUnifiedObjectById } from '@/components/floormap/objectLibrary/catalog';
-import { MODEL_FAMILIES, familyOf, isShelfCard, shelfName } from '@/components/floormap/objectLibrary/modelFamilies';
+import { MODEL_FAMILIES, familyOf, isShelfCard, modelOf, searchedModel, shelfName } from '@/components/floormap/objectLibrary/modelFamilies';
+import { FURNITURE_SHELVES, onShelves } from '@/components/floormap/objectLibrary/furnitureShelves';
+import { FURNITURE_OBJECTS } from '@/components/floormap/objectLibrary/definitions/furniture';
 import { furnitureElevation, furniturePlan, furnitureSolids, withChairBack } from '@/components/floormap/objectLibrary/grammar/furnitureRules';
 import { lightPlan } from '@/components/floormap/objectLibrary/grammar/lightRules';
 import { retypeUpdates } from '@/components/floormap/editor/objects/objectRetype';
@@ -18,15 +20,45 @@ const thing = (def: string, meta: Record<string, unknown> = {}) =>
   ({ id: 's', type: 'freehand', coordinates: { points: [] }, metadata: { isUnifiedObject: true, unifiedObjectId: def, placementX: 200, placementY: 200, ...meta } }) as unknown as FloorMapShape;
 const name = (_k: string, fallback: string) => fallback;
 
-test('every model is a card in the library, and each card is in at most one family', () => {
-  const seen = new Set<string>();
+test('every model is a card in the library, each model id once, and a card in at most one family', () => {
+  const ids = new Set<string>();
+  const familyOfCard = new Map<string, string>();
   for (const f of MODEL_FAMILIES) {
     for (const m of f.models) {
       assert.ok(getUnifiedObjectById(m.defId), m.defId);
-      assert.ok(!seen.has(m.defId), m.defId);
-      seen.add(m.defId);
+      assert.ok(!ids.has(m.id), m.id);
+      ids.add(m.id);
+      assert.ok((familyOfCard.get(m.defId) ?? f.id) === f.id, m.defId);
+      familyOfCard.set(m.defId, f.id);
     }
   }
+});
+
+test('Puck is the Spot with three spots: told apart from Riktbar by its metadata, and found by "puck"', () => {
+  assert.equal(modelOf('spotlight', {})?.id, 'directional');
+  assert.equal(modelOf('spotlight', { spots: 3 })?.id, 'puck');
+  assert.equal(searchedModel('spotlight', 'puck')?.id, 'puck');
+  assert.equal(searchedModel('spotlight', 'p'), null);
+  assert.equal(searchedModel('spotlight', 'spot'), null);
+});
+
+test('every furniture card is on a shelf, and every shelf names real cards and a real icon', () => {
+  const shelved = onShelves(FURNITURE_OBJECTS);
+  assert.equal(shelved.reduce((n, s) => n + s.defs.length, 0), FURNITURE_OBJECTS.length);
+  assert.ok(!shelved.some((s) => s.shelf.id === 'other'), 'a furniture card is not on a named shelf');
+  for (const s of FURNITURE_SHELVES) {
+    assert.ok(getUnifiedObjectById(s.iconDefId), s.iconDefId);
+    for (const id of s.ids) assert.ok(getUnifiedObjectById(id), id);
+  }
+});
+
+test('Rund on a stool and an ottoman: a circle in the plan, a disc in 3D on legs inside the rim', () => {
+  assert.equal(furniturePlan({ kind: 'ottoman' }, { w: 500, d: 500 }, true)[0].t, 'ellipse');
+  assert.equal(furniturePlan(withChairBack({ kind: 'chair', seatMM: 750 } as const, { noBack: true }), { w: 400, d: 400 }, true)[0].t, 'ellipse');
+  const stool = furnitureSolids({ kind: 'chair', seatMM: 750, back: false }, { w: 400, d: 400, h: 750 }, true)!;
+  assert.ok(stool[0].round);
+  for (const leg of stool.filter((b) => b.z === 0)) assert.ok(Math.hypot(leg.x + leg.w / 2 - 200, leg.y + leg.d / 2 - 200) < 200 - leg.w / 2);
+  assert.ok(furnitureSolids({ kind: 'ottoman' }, { w: 500, d: 500, h: 420 }, true)!.slice(0, 2).every((b) => b.round));
 });
 
 test('browsing shows a family as its first model under the family name; the others only by search', () => {

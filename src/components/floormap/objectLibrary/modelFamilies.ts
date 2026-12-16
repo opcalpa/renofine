@@ -10,9 +10,19 @@
 import type { UnifiedObjectDefinition } from './types';
 
 export interface ObjectModel {
+  /** Unique across all families: two models may share a definition (Riktbar and Puck are both the Spot). */
+  id: string;
   defId: string;
   label: string;
   labelKey: string;
+  /** What picking it writes on the thing besides the sort (a puck's three spots); `undefined` values clear a key. */
+  preset?: Record<string, unknown>;
+  /** Its own plan size when picked, mm (a puck's plate is wider than one spot). */
+  sizeMM?: { width: number; depth: number };
+  /** For models sharing a definition: whether the thing's metadata is this model. */
+  is?: (metadata: Record<string, unknown>) => boolean;
+  /** Words that put out this model from the library's search ("puck"). */
+  words?: string[];
 }
 
 export interface ModelFamily {
@@ -29,10 +39,22 @@ export const MODEL_FAMILIES: ModelFamily[] = [
     name: 'Spotlight',
     nameKey: 'objects.families.spotlight',
     models: [
-      { defId: 'downlight', label: 'Infälld', labelKey: 'objects.models.recessed' },
-      { defId: 'surface_spot', label: 'Utanpåliggande', labelKey: 'objects.models.surface' },
-      { defId: 'spotlight', label: 'Riktbar', labelKey: 'objects.models.directional' },
-      { defId: 'spot_track', label: 'Skena', labelKey: 'objects.models.track' },
+      { id: 'recessed', defId: 'downlight', label: 'Infälld', labelKey: 'objects.models.recessed', preset: { spots: undefined } },
+      { id: 'surface', defId: 'surface_spot', label: 'Utanpåliggande', labelKey: 'objects.models.surface', preset: { spots: undefined } },
+      { id: 'directional', defId: 'spotlight', label: 'Riktbar', labelKey: 'objects.models.directional', preset: { spots: undefined }, is: (m) => !isPuck(m) },
+      // Carl 16 dec: "rund puck där det ofta sitter 3st vridbara spottar". The Spot with more than one head is drawn as one.
+      {
+        id: 'puck',
+        defId: 'spotlight',
+        label: 'Puck',
+        labelKey: 'objects.models.puck',
+        preset: { spots: 3 },
+        sizeMM: { width: 240, depth: 240 },
+        is: (m) => isPuck(m),
+        words: ['puck', 'puckar', 'puckspot', 'trippelspot'],
+      },
+      // A track counts its spots from its length again: a puck's three are not the track's.
+      { id: 'track', defId: 'spot_track', label: 'Skena', labelKey: 'objects.models.track', preset: { spots: undefined } },
     ],
   },
   {
@@ -40,11 +62,15 @@ export const MODEL_FAMILIES: ModelFamily[] = [
     name: 'Stol',
     nameKey: 'objects.families.chair',
     models: [
-      { defId: 'furniture_chair', label: 'Stol', labelKey: 'objects.models.chair' },
-      { defId: 'furniture_bar_stool', label: 'Barstol', labelKey: 'objects.models.barStool' },
+      { id: 'chair', defId: 'furniture_chair', label: 'Stol', labelKey: 'objects.models.chair' },
+      { id: 'barStool', defId: 'furniture_bar_stool', label: 'Barstol', labelKey: 'objects.models.barStool' },
     ],
   },
 ];
+
+function isPuck(metadata: Record<string, unknown>): boolean {
+  return typeof metadata.spots === 'number' && metadata.spots > 1;
+}
 
 const BY_DEF = new Map(MODEL_FAMILIES.flatMap((f) => f.models.map((m) => [m.defId, f] as const)));
 
@@ -55,6 +81,19 @@ export const shelfDefId = (defId: string): string => familyOf(defId)?.models[0].
 
 /** Whether the definition is a card when browsing (a family's other models are found by searching). */
 export const isShelfCard = (def: UnifiedObjectDefinition): boolean => shelfDefId(def.id) === def.id;
+
+/** The model a thing is: its definition, and for a shared one what its metadata says. */
+export function modelOf(defId: string | null | undefined, metadata: Record<string, unknown> = {}): ObjectModel | null {
+  const family = familyOf(defId);
+  return family?.models.find((m) => m.defId === defId && (!m.is || m.is(metadata))) ?? null;
+}
+
+/** The model a library search names by its own word ("puck"), put out with the card; three letters at least. */
+export function searchedModel(defId: string, query: string): ObjectModel | null {
+  const q = query.trim().toLowerCase();
+  if (q.length < 3) return null;
+  return familyOf(defId)?.models.find((m) => m.defId === defId && m.words?.some((w) => w.startsWith(q) || q.startsWith(w))) ?? null;
+}
 
 /** A shelf card's name: the family's for its first model, else the definition's own. */
 export function shelfName(def: UnifiedObjectDefinition, t: (key: string, fallback: string) => string): string {

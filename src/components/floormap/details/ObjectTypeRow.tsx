@@ -20,6 +20,9 @@ import { retypeChoices, retypeUpdates } from '../editor/objects/objectRetype';
 import { searchScore } from '../objectLibrary/librarySearch';
 import { Row } from './panelParts';
 import { ObjectTiles } from './ObjectTiles';
+import { onShelves } from '../objectLibrary/furnitureShelves';
+import { getUnifiedObjectById } from '../objectLibrary/catalog';
+import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isShelfCard, shelfDefId, shelfName } from '../objectLibrary/modelFamilies';
 import type { UnifiedObjectDefinition } from '../objectLibrary/types';
 
@@ -33,7 +36,7 @@ interface Props {
 }
 
 /** A name nobody chose: empty, the type's own, or what the import called it. */
-function isDefaultName(shape: FloorMapShape, t: TFunction): boolean {
+export function isDefaultName(shape: FloorMapShape, t: TFunction): boolean {
   const name = shape.name?.trim();
   if (!name) return true;
   const def = getObjectDef(shape);
@@ -108,14 +111,28 @@ export function ObjectTypeRow({ shapes, disabled, open, onToggle }: Props) {
         {shown.map((g) => (
           <div key={g.group}>
             {shown.length > 1 && <p className="mb-1 text-[11px] text-gray-500">{t(`objectLibrary.categories.${g.group}`, g.group)}</p>}
-            <ObjectTiles
-              tiles={g.defs.map((d) => ({ def: d, label: q ? t(d.nameKey, d.name) : shelfName(d, t) }))}
-              value={q ? current : shelf}
-              onPick={pick}
-              disabled={disabled}
-              testPrefix="object-type"
-              label={t('objectDetails.type', 'Typ')}
-            />
+            {(g.group === 'furniture' && !q ? onShelves(g.defs) : [{ shelf: null, defs: g.defs }]).map(({ shelf: section, defs: inSection }) => (
+              <div key={section?.id ?? 'all'} className={section ? 'mb-2' : undefined}>
+                {section && (
+                  <p className="mb-1 flex items-center gap-1.5 text-[11px] text-gray-500">
+                    {section.iconDefId && getUnifiedObjectById(section.iconDefId) && (
+                      <span className="h-5 w-7 shrink-0">
+                        <ObjectPreview definition={getUnifiedObjectById(section.iconDefId)!} viewMode="elevation" isSelected={false} />
+                      </span>
+                    )}
+                    {t(section.nameKey, section.name)}
+                  </p>
+                )}
+                <ObjectTiles
+                  tiles={inSection.map((d) => ({ id: d.id, def: d, label: q ? t(d.nameKey, d.name) : shelfName(d, t) }))}
+                  value={q ? current : shelf}
+                  onPick={pick}
+                  disabled={disabled}
+                  testPrefix="object-type"
+                  label={t('objectDetails.type', 'Typ')}
+                />
+              </div>
+            ))}
           </div>
         ))}
       </div>

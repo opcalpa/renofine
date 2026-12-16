@@ -1,5 +1,5 @@
 /**
- * Modell and Rygg (Carl 16 dec): a family's models as pictures (Spotlight: Infälld · Utanpåliggande · Riktbar · Skena;
+ * Modell and Rygg (Carl 16 dec): a family's models as pictures (Spotlight: Infälld · Utanpåliggande · Riktbar · Puck · Skena;
  * Stol: Stol · Barstol), and whether a chair or bar stool has a back. One pick is one undo step; size and place stay.
  */
 import { useTranslation } from 'react-i18next';
@@ -9,11 +9,13 @@ import { getObjectDef } from '../editor/objects/objectModel';
 import { objectSizeUpdates } from '../editor/objects/objectSize';
 import { useFloorMapStore } from '../store';
 import { getUnifiedObjectById } from '../objectLibrary/catalog';
-import { familyOf } from '../objectLibrary/modelFamilies';
+import { familyOf, modelOf } from '../objectLibrary/modelFamilies';
 import { CHAIR_SEAT_MM } from '../objectLibrary/grammar/furnitureRules';
 import { Choice, Row } from './panelParts';
 import { ObjectTiles } from './ObjectTiles';
-import { retypeShapes } from './ObjectTypeRow';
+import { isDefaultName } from './ObjectTypeRow';
+import { transaction } from '../editor/core/executor';
+import { retypeUpdates } from '../editor/objects/objectRetype';
 
 interface RowProps {
   shape: FloorMapShape;
@@ -27,21 +29,40 @@ export function ObjectModelRow({ shape, disabled, open, onToggle }: RowProps) {
   const def = getObjectDef(shape);
   const family = familyOf(def?.id);
   if (!def || !family) return null;
-  const models = family.models.flatMap((m) => {
+  const metadata = (shape.metadata ?? {}) as Record<string, unknown>;
+  const current = modelOf(def.id, metadata);
+  const tiles = family.models.flatMap((m) => {
     const d = getUnifiedObjectById(m.defId);
-    return d ? [{ def: d, label: t(m.labelKey, m.label) }] : [];
+    if (!d) return [];
+    const spots = m.preset && 'spots' in m.preset ? (m.preset.spots as number | undefined) : undefined;
+    return [{ id: m.id, def: d, label: t(m.labelKey, m.label), sizeMM: m.sizeMM, ctx: spots ? { spots } : undefined }];
   });
-  const current = models.find((m) => m.def.id === def.id);
+
+  const pick = (id: string) => {
+    const model = family.models.find((m) => m.id === id);
+    const next = model && getUnifiedObjectById(model.defId);
+    if (!model || !next) return;
+    transaction(t('objectDetails.undoModel', 'Byt modell'), () => {
+      const shapes = useFloorMapStore.getState().shapes;
+      const fresh = shapes.find((x) => x.id === shape.id);
+      if (!fresh) return;
+      // The sort first (when it changes), then the model's own: its preset and its plan size.
+      const retyped = next.id === def.id ? null : retypeUpdates(fresh, next, isDefaultName(fresh, t) ? t(next.nameKey, next.name) : undefined);
+      const base = { ...fresh, ...retyped, metadata: { ...fresh.metadata, ...retyped?.metadata, ...model.preset } } as FloorMapShape;
+      const sized = model.sizeMM ? objectSizeUpdates(base, { width: model.sizeMM.width, depth: model.sizeMM.depth }, shapes) : null;
+      const leaving = current?.sizeMM && !model.sizeMM && next.id === def.id ? objectSizeUpdates(base, { width: def.dimensions.width, depth: def.dimensions.depth }, shapes) : null;
+      const resized = sized ?? leaving;
+      execute('shape.update', { id: shape.id, updates: { ...retyped, ...resized, metadata: { ...base.metadata, ...resized?.metadata } } });
+    });
+  };
+
   return (
-    <Row id="object-model" label={t('objectDetails.model', 'Modell')} value={current?.label ?? t(def.nameKey, def.name)} open={open} onToggle={onToggle}>
+    <Row id="object-model" label={t('objectDetails.model', 'Modell')} value={current ? t(current.labelKey, current.label) : t(def.nameKey, def.name)} open={open} onToggle={onToggle}>
       <ObjectTiles
-        tiles={models}
-        value={def.id}
+        tiles={tiles}
+        value={current?.id ?? null}
         view="elevation"
-        onPick={(id) => {
-          const next = getUnifiedObjectById(id);
-          if (next) retypeShapes([shape], next, t, t('objectDetails.undoModel', 'Byt modell'));
-        }}
+        onPick={pick}
         disabled={disabled}
         testPrefix="object-model"
         label={t('objectDetails.model', 'Modell')}

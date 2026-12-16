@@ -170,6 +170,13 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
     }
     case 'chair': {
       const back = Math.min(70, d * 0.16);
+      if (round) {
+        // Rund sits: a circle or an oval; the back is the chord across its rear.
+        const seatOutline: Prim = { t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2, ry: d / 2, line: 'outline', fill: 'paper' };
+        if (spec.back === false) return [seatOutline];
+        const half = (w / 2) * Math.sqrt(Math.max(0, 1 - ((back - d / 2) / (d / 2)) ** 2));
+        return [seatOutline, seg(w / 2 - half, back, w / 2 + half, back)];
+      }
       if (spec.back === false) return [sheet(w, d, { r: Math.min(30, w * 0.08) })];
       return [sheet(w, d, { r: Math.min(30, w * 0.08) }), seg(0, back, w, back)];
     }
@@ -179,6 +186,12 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
     }
     case 'ottoman': {
       const b = Math.min(40, Math.min(w, d) * 0.08);
+      if (round) {
+        return [
+          { t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2, ry: d / 2, line: 'outline', fill: 'paper' },
+          { t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2 - b, ry: d / 2 - b, line: 'hair' },
+        ];
+      }
       return [sheet(w, d, { r: Math.min(40, Math.min(w, d) * 0.1) }), { t: 'rect', x: b, y: b, w: w - 2 * b, h: d - 2 * b, r: Math.min(60, Math.min(w, d) * 0.15), line: 'hair' }];
     }
     case 'daybed': {
@@ -417,6 +430,12 @@ export function withChairBack<S extends GrammarSpec>(spec: S, ctx: { noBack?: bo
   return spec.kind === 'chair' && ctx.noBack ? { ...spec, back: false } : spec;
 }
 
+/** Four legs under a round top, on its diagonals inside the rim, up to `top`: front left, front right, back left, back right. */
+const diagonalLegs = (w: number, d: number, leg: number, top: number): FurnitureSolid[] => {
+  const at = (side: number, sign: number) => side / 2 + (sign * 0.7 * side) / (2 * Math.SQRT2) - leg / 2;
+  return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => block(at(w, sx), at(d, sy), 0, leg, leg, top));
+};
+
 /** Four legs inset from the corners, from the floor up to `top`. */
 const fourLegs = (w: number, d: number, leg: number, inset: number, top: number): FurnitureSolid[] =>
   [
@@ -470,8 +489,7 @@ export function furnitureSolids(
       if (round) {
         const disc = board;
         // Four legs under the round top: on its diagonals, inside the rim.
-        const at = (side: number, sign: number) => side / 2 + (sign * 0.7 * side) / (2 * Math.SQRT2) - leg / 2;
-        return [disc, ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => block(at(w, sx), at(d, sy), 0, leg, leg, h - top))];
+        return [disc, ...diagonalLegs(w, d, leg, h - top)];
       }
       return [board, ...fourLegs(w, d, leg, inset, h - top)];
     }
@@ -481,6 +499,18 @@ export function furnitureSolids(
       const { seatTop, seat, leg, foot } = chairParts(spec, w, h);
       const back = Math.min(40, d * 0.1);
       const rail = Math.min(20, leg);
+      if (round) {
+        // Rund sits: a disc on legs on the diagonals inside the rim; a bar stool's footrest runs between them.
+        const legs = diagonalLegs(w, d, leg, seatTop - seat);
+        const [fl, fr, bl] = legs;
+        const span = fr.x + leg - fl.x;
+        return [
+          { ...block(0, 0, seatTop - seat, w, d, seat), round: true },
+          ...(seatTop < h ? [block(w * 0.2, d * 0.02, seatTop, w * 0.6, back, h - seatTop)] : []),
+          ...legs,
+          ...(foot ? [block(fl.x, fl.y, foot - rail, span, rail, rail), block(bl.x, bl.y + leg - rail, foot - rail, span, rail, rail)] : []),
+        ];
+      }
       return [
         block(0, 0, seatTop - seat, w, d, seat),
         ...(seatTop < h ? [block(0, 0, seatTop, w, back, h - seatTop)] : []),
@@ -518,6 +548,13 @@ export function furnitureSolids(
     case 'ottoman': {
       const leg = Math.min(60, h * 0.15);
       const cushionAt = h * 0.7;
+      if (round) {
+        return [
+          { ...block(0, 0, leg, w, d, cushionAt - leg), round: true },
+          { ...block(10, 10, cushionAt, w - 20, d - 20, h - cushionAt), round: true },
+          ...diagonalLegs(w, d, 30, leg),
+        ];
+      }
       return [
         block(0, 0, leg, w, d, cushionAt - leg),
         block(10, 10, cushionAt, w - 20, d - 20, h - cushionAt),
