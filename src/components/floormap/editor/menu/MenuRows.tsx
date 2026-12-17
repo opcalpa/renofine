@@ -697,17 +697,20 @@ export function MenuRows(ctx: MenuContext) {
             <Footprints className="h-4 w-4" />
             {t('contextMenu.roomWalk', 'Gå: stå i rummet och titta dig omkring')}
           </button>
-          <button
-            className={MENU_ITEM_CLASS}
-            data-testid="context-room-focus"
-            onClick={run(() => (roomFocus?.roomId === singleRoom.id ? showWholeHome() : showOnlyRoom(singleRoom.id)))}
-          >
-            <Focus className="h-4 w-4" />
-            {roomFocus?.roomId === singleRoom.id
-              ? t('floormap.roomFocus.exit', 'Visa hela bostaden')
-              : t('floormap.roomFocus.menu', 'Bara rummet: dölj resten av bostaden')}
-          </button>
         </>
+      ),
+    roomFocus: () =>
+      singleRoom && (
+        <button
+          className={MENU_ITEM_CLASS}
+          data-testid="context-room-focus"
+          onClick={run(() => (roomFocus?.roomId === singleRoom.id ? showWholeHome() : showOnlyRoom(singleRoom.id)))}
+        >
+          <Focus className="h-4 w-4" />
+          {roomFocus?.roomId === singleRoom.id
+            ? t('floormap.roomFocus.exit', 'Visa hela bostaden')
+            : t('floormap.roomFocus.menu', 'Bara rummet: dölj resten av bostaden')}
+        </button>
       ),
     roomPapers: () =>
       singleRoom && (

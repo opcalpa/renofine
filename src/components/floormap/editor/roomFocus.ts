@@ -10,7 +10,6 @@ import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { wallsAroundRoom } from './sync/roomDrawnMetrics';
-import { wallsOfRooms } from './geometry/roomWalls';
 import { isUnifiedObjectShape, objectPlacement } from './objects/objectModel';
 import { boundsCenter, shapeBounds } from './geometry/bounds';
 import { roomAt } from '../utils/floorZones';
@@ -24,9 +23,12 @@ const centerOf = (s: FloorMapShape) => {
   return b ? boundsCenter(b) : null;
 };
 
-/** The walls a room shows: every wall it lies against, shared or not. */
+/**
+ * The walls a room shows: every wall that faces it, shared or not. A wall that only touches one of its corners (the
+ * next room's stub) is not one of them (blind review 17 dec: it floated beside the kitchen in 3D).
+ */
 export function focusWallIds(room: FloorMapShape, shapes: FloorMapShape[]): Set<string> {
-  return new Set([...wallsAroundRoom(room, shapes), ...wallsOfRooms([room], shapes)].map((w) => w.id));
+  return new Set(wallsAroundRoom(room, shapes).map((w) => w.id));
 }
 
 /**
@@ -92,7 +94,8 @@ export function showOnlyRoom(roomId: string): void {
   const shown = new Set(viewShapes(store.shapes).map((s) => s.id));
   store.setSelectedShapeIds(store.selectedShapeIds.filter((id) => shown.has(id)));
   if (store.viewMode === '3d') ui.setFocusRoomId(roomId);
-  else if (store.viewMode === 'floor') frameBesideDock(boxOf([roomId, ...focusWallIds(room, store.shapes)]), 0.75);
+  // The room's floor, not its walls: a long wall shared with the hall would pull the room off centre.
+  else if (store.viewMode === 'floor') frameBesideDock(boxOf([roomId]), 0.7);
 }
 
 export function showWholeHome(): void {

@@ -42,6 +42,7 @@ export type MenuRowId =
   | 'wallView'
   | 'lookCloser'
   | 'roomViews'
+  | 'roomFocus'
   | 'roomOwn'
   | 'roomPapers'
   | 'phase'
@@ -173,6 +174,7 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     rotate,
     { id: 'roundCorner', group: 'change' },
     { id: 'roomViews', group: 'look' },
+    { id: 'roomFocus', group: 'look' },
     { id: 'roomPapers', group: 'look' },
     phase,
     duplicate,
@@ -243,6 +245,8 @@ const FOLD_BY_KIND: Partial<Record<MenuKind, Partial<Record<MenuRowId, MenuFold 
   opening: { duplicate: 'more', earlier: null },
   // Rotera stands in the object's row; Rivs or Nytt on a thing is now and then (at most eight rows, dom 10 dec).
   object: { rotate: 'more', phase: 'more' },
+  // Visa bara rummet is also the eye on the room's row and Visa ▾: in the menu it waits under Mer.
+  room: { roomFocus: 'more' },
 };
 
 /** The fold a row lies in for this sort of thing, or null when it stands at the first level. */
