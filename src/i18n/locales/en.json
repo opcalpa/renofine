@@ -10942,7 +10942,10 @@
     "builtinCorner": "Corner",
     "builtinCornerOpen": "Open",
     "builtinCornerBlind": "Closed",
-    "builtinCornerHint": "Open: one big box in the corner, reached from both sides. Closed: each bookcase whole, the corner behind shut, good with doors."
+    "cornerSquare": "Square",
+    "cornerDiag": "Angled",
+    "cornerDeskHint": "Angled: the top is filled across the inside corner with a 45° edge, where you sit.",
+    "cornerHint": "Open: one big box in the corner. Closed: each bookcase whole, good with doors. Angled: a corner part with a 45° front; it takes more room."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

@@ -41,6 +41,7 @@ import { ObjectTypeRow } from './ObjectTypeRow';
 import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow, SofaEndsRow, TableBaseRow } from './ObjectFormRow';
 import { ChairBackRow, ObjectModelRow } from './ObjectModelRow';
 import { BuiltinShelfRow } from './BuiltinShelfRow';
+import { CornerRow } from './CornerRow';
 import { ShelfBooksRow } from './ShelfBooksRow';
 import { ROD_MATERIALS } from '../editor/objects/rodForm';
 import { PhaseRow } from './PhaseRow';
@@ -843,6 +844,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <SofaEndsRow shape={shape} disabled={disabled} open={openId === 'sofa-ends'} onToggle={toggle} />
         <ObjectMotifRow shape={shape} disabled={disabled} open={openId === 'object-motif'} onToggle={toggle} />
         <BuiltinShelfRow shape={shape} disabled={disabled} open={openId === 'builtin-shelf'} onToggle={toggle} />
+        <CornerRow shape={shape} disabled={disabled} open={openId === 'corner-look'} onToggle={toggle} />
         <ShelfBooksRow shape={shape} disabled={disabled} open={openId === 'object-books'} onToggle={toggle} />
         <ObjectLampShadeRow shape={shape} disabled={disabled} open={openId === 'object-lamp-shade'} onToggle={toggle} />
 

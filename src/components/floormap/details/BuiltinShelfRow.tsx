@@ -108,32 +108,6 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
         disabled={disabled}
         testPrefix="builtin-margin"
       />
-      {choice.corner && (
-        <Choice
-          label={t('objectDetails.builtinCorner', 'Hörnet')}
-          options={[
-            { value: 'open', label: t('objectDetails.builtinCornerOpen', 'Öppet') },
-            { value: 'blind', label: t('objectDetails.builtinCornerBlind', 'Dolt') },
-          ]}
-          value={choice.corner.blind ? 'blind' : 'open'}
-          hint={t('objectDetails.builtinCornerHint', 'Öppet: ett stort fack i hörnet som nås från båda håll. Dolt: varje hylla hel, hörnet bakom stängt, bra med luckor.')}
-          onPick={(v) => {
-            // Both pieces round the corner: the ones in its group marked for a corner.
-            const peers = shape.groupId ? shapes.filter((s) => s.groupId === shape.groupId) : [shape];
-            beginGesture(t('objectDetails.builtinCorner', 'Hörnet'));
-            for (const s of peers) {
-              const c = objectGrammarContext(s).builtin?.corner;
-              if (!c) continue;
-              const corner = { ...c, ...(v === 'blind' ? { blind: true } : {}) };
-              if (v !== 'blind') delete corner.blind;
-              execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, builtin: { ...(objectGrammarContext(s).builtin ?? {}), corner } } } });
-            }
-            endGesture();
-          }}
-          disabled={disabled}
-          testPrefix="builtin-corner"
-        />
-      )}
       {doorOnWall && (
         <Choice
           label={t('objectDetails.builtinOverDoor', 'Över dörren')}

@@ -9,7 +9,7 @@ import { BOARD_MM } from '../../objectLibrary/grammar/builtinRules';
 import { layoutOf } from '../../objectLibrary/grammar/furnitureRules';
 import { getObjectDef } from './objectModel';
 import { objectSize } from './objectSize';
-import { builtinChoiceOf, MIN_BOX_MM } from './builtinParts';
+import { builtinChoiceOf, MIN_BOX_MM, storedBuiltinOf } from './builtinParts';
 
 const T = BOARD_MM;
 /** How near a shelf the click must be to take its line, mm from the board's middle. */
@@ -72,7 +72,7 @@ export const shelfTop = (line: number) => line + T;
 
 /** The metadata for these lines on the bookcase. */
 export function withLines(shape: FloorMapShape, lines: number[] | undefined): Record<string, unknown> {
-  const choice = { ...builtinChoiceOf(shape) };
+  const choice = { ...storedBuiltinOf(shape) };
   if (lines) choice.lines = lines;
   else delete choice.lines;
   return { ...shape.metadata, builtin: choice };

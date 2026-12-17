@@ -89,7 +89,7 @@ export type GrammarSpec =
    * the thing's own (`metadata.sofa`) win over them.
    */
   | { kind: 'sofa'; seats?: number; ends?: SofaShape }
-  | { kind: 'table' }
+  | { kind: 'table'; corner?: CornerJoin }
   /**
    * A chair: `seatMM` the seat's height when not the usual (a bar stool 750); `back: false` a stool without a back
    * (`metadata.chairBack` 'none', read through `furnitureSpecWith`).
@@ -252,20 +252,22 @@ export interface BuiltinChoice {
    * justera dom mot resten"): each a board's underside, mm up. Omitted: even, from the box height.
    */
   lines?: number[];
-  /**
-   * Round a corner (builtinCorner.ts, Carl 17 dec: "utan ytterkantsbitar så det blir dubbelstort hyllfack"): `into`, this
-   * piece goes into the corner at `side`, its last box reaching past the corner square `mm` deep with no divider in it;
-   * `onto`, this piece stands at the first one's front, with no side at `side`: the two make one L-shaped box. `blind`:
-   * Dolt hörn, each piece whole.
-   */
-  corner?: BuiltinCorner;
+  /** How it meets the piece round the corner (`metadata.corner`, CornerJoin). */
+  corner?: CornerJoin;
 }
 
-export interface BuiltinCorner {
+/**
+ * Two pieces round a corner (builtinCorner.ts, `metadata.corner`, Carl 17 dec): `into`, this one goes into the corner
+ * at `side`; `onto`, it stands along the next wall at the first one's front. `mm`: the other one's depth. `wallEnd`: the
+ * end on its wall at the corner. `look`: Öppet (one L-shaped box, the default), Dolt (each whole), Snett (a corner part
+ * with a 45° front: the bookcase's own box, a desk's top filled across the inside corner).
+ */
+export interface CornerJoin {
   side: 'left' | 'right';
   role: 'into' | 'onto';
   mm: number;
-  blind?: boolean;
+  wallEnd: 'start' | 'end';
+  look?: 'blind' | 'diag';
 }
 
 /** A column of its own: its clear inside, mm from the bookcase's left end, and its shelves' tops if moved, mm up. */

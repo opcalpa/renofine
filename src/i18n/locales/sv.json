@@ -10942,7 +10942,10 @@
     "builtinCorner": "Hörnet",
     "builtinCornerOpen": "Öppet",
     "builtinCornerBlind": "Dolt",
-    "builtinCornerHint": "Öppet: ett stort fack i hörnet som nås från båda håll. Dolt: varje hylla hel, hörnet bakom stängt, bra med luckor."
+    "cornerSquare": "Rakt",
+    "cornerDiag": "Snett",
+    "cornerDeskHint": "Snett: skivan fylls ut i innerhörnet med en kant i 45°, där man sitter.",
+    "cornerHint": "Öppet: ett stort fack i hörnet. Dolt: varje hylla hel, bra med luckor. Snett: en hörndel med front i 45°, den tar mer plats."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

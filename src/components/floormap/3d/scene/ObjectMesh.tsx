@@ -590,6 +590,13 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     return (
       <group {...common} position={[centerX, bottom, centerY]}>
         {figure.map((b, i) => (
+          b.poly ? (
+            <mesh key={`${i}:poly`} position={[0, b.z + b.h, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow={look !== 'demolish'} receiveShadow>
+              <PolyGeometry points={b.poly} height={b.h} dx={-width / 2} dy={-depth / 2} />
+              {face()}
+              <Edges threshold={20} color={ink} {...dash} />
+            </mesh>
+          ) : (
           <mesh
             // A new mesh when the form changes: the ink edges were still the box's, scaled by the circle (Carl 16 dec: "suddigt").
             key={`${i}:${b.sphere ? 'sphere' : b.round ? 'round' : 'box'}`}
@@ -609,6 +616,7 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
             {/* Leaves are soft: no ink round a sphere, its facets would draw a net. */}
             {!b.sphere && <Edges threshold={20} color={ink} {...dash} />}
           </mesh>
+          )
         ))}
         {isSelected && (
           <group position={[0, height / 2, 0]}>
@@ -695,4 +703,17 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
       {isSelected && <SelectionOutline width={width} height={height} depth={depth} />}
     </mesh>
   );
+}
+
+/**
+ * A board seen from above as a polygon (a Snett corner's 45° part), extruded `height` down from where the mesh stands:
+ * laid in the xz plane by the mesh's quarter turn about x, so the plan's y is the scene's z.
+ */
+function PolyGeometry({ points, height, dx, dy }: { points: [number, number][]; height: number; dx: number; dy: number }) {
+  const geometry = useMemo(() => {
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x + dx, y + dy)));
+    return new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+  }, [points, height, dx, dy]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <primitive object={geometry} attach="geometry" />;
 }

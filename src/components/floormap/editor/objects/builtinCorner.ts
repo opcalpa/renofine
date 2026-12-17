@@ -12,11 +12,12 @@ import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { worldPerMm } from '../core/units';
 import { execute } from '../core/commands';
-import { getObjectDef, objectPlacement, wallHalfThicknessMM, worldFromWallRelative } from './objectModel';
+import { cornerJoinOf, getObjectDef, objectPlacement, wallHalfThicknessMM, worldFromWallRelative } from './objectModel';
+import { CORNER_CUT_MM } from '../../objectLibrary/grammar/builtinRules';
 import { objectSize, objectSizeUpdates } from './objectSize';
 import { wallGapAround } from './objectSnap';
 import { sofaEndsOf, withEnd } from './sofaEnds';
-import { builtinChoiceOf } from './builtinParts';
+import type { CornerJoin } from '../../objectLibrary/grammar/types';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -117,7 +118,10 @@ export function aroundCorner(
   const side2 = -dir * (u.x * n2.x + u.y * n2.y) > 0 ? 1 : -1;
   const half2 = wallHalfThicknessMM(next);
   const atP = ((P.x - l2.x1) * u2.x + (P.y - l2.y1) * u2.y) / k;
-  const first = atP + s2 * depth;
+  // Snett: the second piece stands a cut further along, the corner part between (CornerRow).
+  const join = cornerJoinOf(shape.metadata?.corner);
+  const cut = join?.role === 'into' && join.look === 'diag' && getObjectDef(shape)?.grammar?.kind === 'builtin' ? CORNER_CUT_MM : 0;
+  const first = atP + s2 * (depth + cut);
   let length = Math.max(out - depth, past);
   if (!free) length = Math.round(length / 10) * 10;
   const probe: WallRel = {
@@ -247,17 +251,22 @@ function meetInCorner(id: string, pieceId: string, ends: { first: 'start' | 'end
   const shapes = useShapes();
   const a = shapes.find((s) => s.id === id);
   const b = shapes.find((s) => s.id === pieceId);
-  if (!a || !b || getObjectDef(a)?.grammar?.kind !== 'builtin') return;
-  const mm = Math.round(objectSize(b)?.depth ?? 0);
-  if (!mm) return;
-  const blind = builtinChoiceOf(a).corner?.blind;
-  const mark = (s: FloorMapShape, role: 'into' | 'onto', end: 'start' | 'end') => {
-    const corner = { side: sofaSideAt(s, end, shapes), role, mm, ...(blind ? { blind } : {}) };
-    execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, builtin: { ...builtinChoiceOf(s), corner } } } });
+  if (!a || !b || !joinsInCorner(a)) return;
+  const mark = (s: FloorMapShape, other: FloorMapShape, role: 'into' | 'onto', wallEnd: 'start' | 'end') => {
+    const mm = Math.round(objectSize(other)?.depth ?? 0);
+    if (!mm) return;
+    const corner: CornerJoin = { side: sofaSideAt(s, wallEnd, shapes), role, mm, wallEnd };
+    execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, corner } } });
   };
-  mark(a, 'into', ends.first);
-  mark(b, 'onto', ends.piece);
+  mark(a, b, 'into', ends.first);
+  mark(b, a, 'onto', ends.piece);
 }
+
+/** The sorts whose pieces meet in the corner with a look of their own (Öppet · Dolt · Snett): a bookcase, a desk. */
+export const joinsInCorner = (shape: FloorMapShape): boolean => {
+  const kind = getObjectDef(shape)?.grammar?.kind;
+  return kind === 'builtin' || kind === 'table';
+};
 
 /** Let go round the corner: two pieces are one thing, named as the first. A sofa is already one. */
 export function joinAroundCorner(id: string, drag: CornerDrag): void {

@@ -12,7 +12,7 @@ import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { beginGesture, endGesture } from '../editor/core/executor';
 import { useEditorUiStore } from '../editor/state/uiStore';
-import { builtinChoiceOf, builtinPartAt, movedEdge } from '../editor/objects/builtinParts';
+import { builtinPartAt, movedEdge, storedBuiltinOf } from '../editor/objects/builtinParts';
 
 type Edge = 'left' | 'right' | 'bottom' | 'top';
 const GRIP = '#22c55e';
@@ -74,7 +74,7 @@ export function ElevationBuiltinPart({ shape, box, scale }: Props) {
       const mm = free ? raw : Math.round(raw / STEP_MM) * STEP_MM;
       const cols = movedEdge(current, now, edge, mm);
       if (!cols) return;
-      execute('shape.update', { id: shape.id, updates: { metadata: { ...current.metadata, builtin: { ...builtinChoiceOf(current), cols } } } });
+      execute('shape.update', { id: shape.id, updates: { metadata: { ...current.metadata, builtin: { ...storedBuiltinOf(current), cols } } } });
       // The box followed: keep the mark in it, and say its size.
       const c = now.cell;
       const nx0 = edge === 'left' ? Math.max(now.reach.left![0], Math.min(now.reach.left![1], mm)) : c.x;

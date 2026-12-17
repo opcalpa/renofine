@@ -6,8 +6,8 @@
  */
 
 import { box, handlePrim, seg, sheet } from './prims';
-import type { ArtMotif, BuiltinChoice, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
-import { cornerOf } from './builtinRules';
+import type { ArtMotif, BuiltinChoice, CornerJoin, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
+import { CORNER_CUT_MM, cornerOf } from './builtinRules';
 import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids, shelfBooksElevation, shelfBooksSolids, type ShelfRow } from './decorRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
@@ -271,10 +271,12 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
         ...dividers(n, arm, w - arm, back, d),
       ];
     }
-    case 'table':
+    case 'table': {
       // Rund: the same hairline, a circle or an oval in the size (lika mått = cirkel).
       if (round) return [{ t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2, ry: d / 2, line: 'outline', fill: 'paper' }];
-      return [sheet(w, d, { r: Math.min(10, w * 0.02) })];
+      const fill = deskCornerFill(spec.corner, w, d);
+      return [sheet(w, d, { r: Math.min(10, w * 0.02) }), ...(fill ? [{ t: 'poly' as const, pts: fill.flat(), closed: true, line: 'outline' as const, fill: 'paper' as const }] : [])];
+    }
     case 'rug': {
       // An outline with its border a hand inside it; a round rug is an ellipse in an ellipse.
       const b = Math.min(80, Math.min(w, d) * 0.08);
@@ -520,6 +522,8 @@ export interface FurnitureSolid {
   color?: `#${string}`;
   /** Keeps its colour when the object is painted: a book in a painted bookcase. */
   ownColor?: boolean;
+  /** Its outline seen from above, when not square (a Snett corner's 45° part): x and y as the block's, z and h its height. */
+  poly?: [number, number][];
 }
 
 /**
@@ -568,14 +572,30 @@ function chairParts(spec: { seatMM?: number; back?: boolean }, w: number, h: num
  * The thing's own choices into its spec, so every view draws the same: a chair without a back (`metadata.chairBack`), a
  * plant's species (`metadata.plant`), a built-in bookcase's boxes and base (`metadata.builtin`).
  */
+/**
+ * Snett hörn on a desk (Carl 17 dec): its top filled across the inside corner with a 45° edge, where one sits. On the
+ * first desk, in front of it beside the second: x y from its back left, as its plan and solids.
+ */
+export function deskCornerFill(c: CornerJoin | undefined, w: number, d: number): [number, number][] | null {
+  if (!c || c.look !== 'diag' || c.role !== 'into') return null;
+  const x = c.side === 'right' ? w - c.mm : c.mm;
+  const k = c.side === 'right' ? -1 : 1;
+  return [
+    [x + k * CORNER_CUT_MM, d],
+    [x, d],
+    [x, d + CORNER_CUT_MM],
+  ];
+}
+
 export function furnitureSpecWith<S extends GrammarSpec>(
   spec: S,
-  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean; bookSeed?: number },
+  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean; bookSeed?: number; corner?: CornerJoin },
 ): S {
   const seed = ctx.bookSeed !== undefined ? { seed: ctx.bookSeed } : {};
   if (spec.kind === 'books') return { ...spec, ...seed };
   if (spec.kind === 'shelf' && ctx.books) return { ...spec, books: true, ...seed };
-  if (spec.kind === 'builtin' && (ctx.builtin || ctx.books)) return { ...spec, ...ctx.builtin, ...(ctx.books ? { books: true } : {}), ...seed };
+  if (spec.kind === 'builtin' && (ctx.builtin || ctx.books || ctx.corner)) return { ...spec, ...ctx.builtin, ...(ctx.books ? { books: true } : {}), ...(ctx.corner ? { corner: ctx.corner } : {}), ...seed };
+  if (spec.kind === 'table' && ctx.corner) return { ...spec, corner: ctx.corner };
   if (spec.kind === 'chair' && ctx.noBack) return { ...spec, back: false };
   if (spec.kind === 'plant' && ctx.plant) return { ...spec, plant: ctx.plant };
   return spec;
@@ -583,7 +603,7 @@ export function furnitureSpecWith<S extends GrammarSpec>(
 
 export const layoutOf = (spec: BuiltinChoice, w: number, h: number) => {
   const corner = cornerOf(spec, w);
-  return { ...builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, corner.holes, corner.cols, spec.lines), openSide: corner.openSide };
+  return { ...builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, corner.holes, corner.cols, spec.lines), openSide: corner.openSide, diag: corner.diag };
 };
 
 /** Four legs under a round top, on its diagonals inside the rim, up to `top`: front left, front right, back left, back right. */
@@ -614,6 +634,13 @@ export function furnitureSolids(
   sofa?: SofaShape,
   base: TableBase = 'legs',
 ): FurnitureSolid[] | null {
+  const fill = spec.kind === 'table' ? deskCornerFill(spec.corner, w, d) : null;
+  if (fill) {
+    const own = furnitureSolids({ kind: 'table' }, { w, d, h }, round, sofa, base) ?? [];
+    const top = Math.min(40, h * 0.06);
+    const xs = fill.map((p) => p[0]);
+    return [...own, { x: Math.min(...xs), y: d, z: h - top, w: CORNER_CUT_MM, d: CORNER_CUT_MM, h: top, poly: fill }];
+  }
   switch (spec.kind) {
     case 'table': {
       const top = Math.min(40, h * 0.06);

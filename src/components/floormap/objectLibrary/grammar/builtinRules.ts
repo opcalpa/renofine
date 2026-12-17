@@ -55,18 +55,31 @@ export interface BuiltinLayout {
   linesTo: number;
   /** The end with no side board: there it opens into the piece round the corner (BuiltinChoice.corner, role onto). */
   openSide?: 'left' | 'right';
+  /** Snett hörn: its box at the corner end has a 45° front reaching `reach` along the next wall (role into). */
+  diag?: { side: 'left' | 'right'; depth: number; reach: number };
 }
+
+/** How far a Snett corner's 45° front goes in from the square corner, mm, each way (Carl 17 dec: "ok om det tar extra yta"). */
+export const CORNER_CUT_MM = 400;
 
 /**
  * The corner's part in a piece (Carl 17 dec, öppet hörn): the piece going into the corner gets a column of its own there,
  * its front board in line with the other piece's front; the other piece has no side at the corner, so the two boxes
  * are one L. Dolt hörn: each piece whole, as before.
  */
-export function cornerOf(spec: BuiltinChoice, w: number): { cols: BuiltinColumn[]; holes: BuiltinHole[]; openSide?: 'left' | 'right' } {
+export function cornerOf(spec: BuiltinChoice, w: number): { cols: BuiltinColumn[]; holes: BuiltinHole[]; openSide?: 'left' | 'right'; diag?: BuiltinLayout['diag'] } {
   const own = spec.cols ?? [];
   const holes = spec.holes ?? [];
   const c = spec.corner;
-  if (!c || c.blind || !(c.mm > 2 * T + 60) || c.mm > w - 2 * T) return { cols: own, holes };
+  if (!c || c.look === 'blind' || !(c.mm > 2 * T + 60) || c.mm > w - 2 * T) return { cols: own, holes };
+  if (c.look === 'diag') {
+    // Snett: the second piece stands whole a cut further along; this one's box at the corner is the corner part.
+    const S = c.mm + CORNER_CUT_MM;
+    if (c.role === 'onto' || S > w - 2 * T - SLIVER_MM) return { cols: own, holes };
+    const col = c.side === 'left' ? { x0: T, x1: S - T } : { x0: w - S + T, x1: w - T };
+    const clear = own.filter((o) => !(o.x1 > col.x0 - T && o.x0 < col.x1 + T));
+    return { cols: [...clear, col], holes, diag: { side: c.side, depth: c.mm, reach: S } };
+  }
   if (c.role === 'onto') {
     // An opening that starts in the corner's reach (a desk round the corner) goes on into it: no sliver of boxes there.
     const reach = c.mm + SLIVER_MM;
@@ -257,6 +270,13 @@ export function cellAt(layout: BuiltinLayout, x: number, z: number): { cell: Cel
 
 export function builtinPlan(w: number, d: number, layout: BuiltinLayout): Prim[] {
   const out: Prim[] = [box(w, d)];
+  const g = layout.diag;
+  if (g) {
+    // Snett hörn: the corner part out to its 45° front, and its divider.
+    const mx = (x: number) => (g.side === 'left' ? x : w - x);
+    out.push({ t: 'poly', pts: [mx(g.reach), d, mx(g.depth), g.reach, mx(0), g.reach, mx(0), d], line: 'outline', fill: 'tone' });
+    out.push(seg(mx(g.reach - T / 2), 0, mx(g.reach - T / 2), d));
+  }
   for (const b of layout.bands.slice(1)) out.push(seg(b.x - T / 2, 0, b.x - T / 2, d));
   return out;
 }
@@ -292,13 +312,45 @@ export function builtinElevation(w: number, h: number, layout: BuiltinLayout): P
 
 /** The boards: two sides, the top, the back, the bands' boards and dividers; the base a closed body. Books go in the boxes. */
 export function builtinSolids(w: number, d: number, h: number, layout: BuiltinLayout): FurnitureSolid[] {
-  const solids = closedSolids(w, d, h, layout);
+  const solids = withDiag(closedSolids(w, d, h, layout), w, d, h, layout);
   if (!layout.openSide) return solids;
   // Open at the corner: no side there, and what met it (top, back, shelves, base) runs on to the end.
   const left = layout.openSide === 'left';
   return solids
     .filter((s) => !(Math.abs(s.w - T) < 0.5 && Math.abs(s.x - (left ? 0 : w - T)) < 0.5 && s.h >= h - 1))
     .map((s) => (left && Math.abs(s.x - T) < 0.5 ? { ...s, x: 0, w: s.w + T } : !left && Math.abs(s.x + s.w - (w - T)) < 0.5 ? { ...s, w: s.w + T } : s));
+}
+
+/**
+ * Snett hörn: every board across the corner box, front to back (the shelves, the top, the base), goes on past the
+ * front to the 45° line, and the side at the corner runs back along the next wall to meet the second piece.
+ */
+function withDiag(solids: FurnitureSolid[], w: number, d: number, h: number, layout: BuiltinLayout): FurnitureSolid[] {
+  const g = layout.diag;
+  if (!g) return solids;
+  const S = g.reach;
+  const left = g.side === 'left';
+  const [a, b] = left ? [T, S - T] : [w - S + T, w - T];
+  const mx = (x: number) => (left ? x : w - x);
+  const quad: [number, number][] = [
+    [mx(S), d],
+    [mx(T), d],
+    [mx(T), S],
+    [mx(g.depth), S],
+  ];
+  const xs = quad.map((p) => p[0]);
+  const out: FurnitureSolid[] = [];
+  for (const s of solids) {
+    const side = Math.abs(s.w - T) < 0.5 && Math.abs(s.x - (left ? 0 : w - T)) < 0.5 && s.h >= h - 1;
+    if (side) {
+      out.push({ ...s, d: S });
+      continue;
+    }
+    out.push(s);
+    const across = s.x <= a + 0.5 && s.x + s.w >= b - 0.5 && Math.abs(s.y + s.d - d) < 0.5 && s.d > T + 1;
+    if (across && !s.color) out.push({ x: Math.min(...xs), y: d, z: s.z, w: Math.max(...xs) - Math.min(...xs), d: S - d, h: s.h, poly: quad });
+  }
+  return out;
 }
 
 function closedSolids(w: number, d: number, h: number, layout: BuiltinLayout): FurnitureSolid[] {

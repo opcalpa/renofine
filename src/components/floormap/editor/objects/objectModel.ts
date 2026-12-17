@@ -11,7 +11,7 @@
 
 import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
 import { TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
-import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinHole, type PlantKind } from '../../objectLibrary/grammar/types';
+import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinHole, type CornerJoin, type PlantKind } from '../../objectLibrary/grammar/types';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
@@ -259,6 +259,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     motif: (ART_MOTIFS as string[]).includes(shape.metadata?.motif as string) ? (shape.metadata!.motif as ArtMotif) : undefined,
     plant: (PLANT_KINDS as string[]).includes(shape.metadata?.plant as string) ? (shape.metadata!.plant as PlantKind) : undefined,
     builtin: builtinOf(shape.metadata?.builtin),
+    corner: cornerJoinOf(shape.metadata?.corner),
     books: shape.metadata?.books === true || undefined,
     bookSeed: bookSeedOf(shape),
     underLight: shape.metadata?.underLight === true || undefined,
@@ -267,6 +268,15 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     hearth: parseHearth(shape.metadata?.hearth),
     fireplace: parseFireplaceLook(shape.metadata?.fireplace),
   };
+}
+
+/** How it meets the piece round a corner, as stored (`metadata.corner`), only when well formed. */
+export function cornerJoinOf(raw: unknown): CornerJoin | undefined {
+  const c = raw as Record<string, unknown> | undefined;
+  if (!c || typeof c !== 'object') return undefined;
+  if ((c.side !== 'left' && c.side !== 'right') || (c.role !== 'into' && c.role !== 'onto') || (c.wallEnd !== 'start' && c.wallEnd !== 'end')) return undefined;
+  if (typeof c.mm !== 'number' || !Number.isFinite(c.mm)) return undefined;
+  return { side: c.side, role: c.role, mm: c.mm, wallEnd: c.wallEnd, ...(c.look === 'blind' || c.look === 'diag' ? { look: c.look } : {}) };
 }
 
 /** A built-in bookcase's choices as stored (`metadata.builtin`), only what is well formed. */
@@ -296,10 +306,6 @@ function builtinOf(raw: unknown): BuiltinChoice | undefined {
       return [{ x0: o.x0, x1: o.x1, ...(shelves.length ? { shelves } : {}) }];
     });
     if (cols.length) out.cols = cols;
-  }
-  const corner = r.corner as Record<string, unknown> | undefined;
-  if (corner && (corner.side === 'left' || corner.side === 'right') && (corner.role === 'into' || corner.role === 'onto') && typeof corner.mm === 'number' && Number.isFinite(corner.mm)) {
-    out.corner = { side: corner.side, role: corner.role, mm: corner.mm, ...(corner.blind === true ? { blind: true } : {}) };
   }
   if (Array.isArray(r.lines)) {
     const lines = r.lines.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));

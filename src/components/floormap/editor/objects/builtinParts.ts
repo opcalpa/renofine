@@ -24,7 +24,14 @@ export interface BuiltinPart {
   reach: { left: [number, number] | null; right: [number, number] | null; bottom: [number, number] | null; top: [number, number] | null };
 }
 
-export const builtinChoiceOf = (shape: FloorMapShape): BuiltinChoice => objectGrammarContext(shape).builtin ?? {};
+/** Its choices as stored (`metadata.builtin`), to write back: without the corner, which is `metadata.corner`. */
+export const storedBuiltinOf = (shape: FloorMapShape): BuiltinChoice => objectGrammarContext(shape).builtin ?? {};
+
+/** Its choices with how it meets the piece round a corner: what it is laid from in every view. */
+export const builtinChoiceOf = (shape: FloorMapShape): BuiltinChoice => {
+  const ctx = objectGrammarContext(shape);
+  return { ...(ctx.builtin ?? {}), ...(ctx.corner ? { corner: ctx.corner } : {}) };
+};
 
 /** The box at a point of a built-in bookcase and how far its edges go; null when it is none or the point is in no box. */
 export function builtinPartAt(shape: FloorMapShape, x: number, z: number): BuiltinPart | null {
