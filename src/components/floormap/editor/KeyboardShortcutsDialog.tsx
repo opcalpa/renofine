@@ -71,7 +71,7 @@ export function KeyboardShortcutsDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent size="md" className="max-h-[85vh] overflow-y-auto md:max-h-[calc(100vh-14rem)]" data-testid="shortcuts-dialog">
+      <DialogContent size="md" className="max-h-[85dvh] overflow-y-auto md:max-h-[calc(100vh-14rem)]" data-testid="shortcuts-dialog">
         <DialogHeader>
           <DialogTitle>{t('floormap.shortcuts.title', 'Kortkommandon')}</DialogTitle>
           <DialogDescription>{t('floormap.shortcuts.hint', 'Tryck ? på planen för att visa dem igen.')}</DialogDescription>

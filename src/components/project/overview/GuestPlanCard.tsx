@@ -105,7 +105,7 @@ export function GuestPlanCard({ projectId, rooms, tasks }: Props) {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent size="2xl" className="max-h-[90vh] overflow-y-auto">
+        <DialogContent size="2xl" className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('renovationPlan.title', 'Din renoveringsplan')}</DialogTitle>
           </DialogHeader>

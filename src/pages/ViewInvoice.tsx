@@ -791,7 +791,7 @@ export default function ViewInvoice() {
                 )}
               </button>
               {chatOpen && (
-                <div className="max-h-[40vh] overflow-y-auto border-t pt-3 pb-2">
+                <div className="max-h-[40dvh] overflow-y-auto border-t pt-3 pb-2">
                   <CommentsSection
                     entityId={invoiceId}
                     entityType="invoice"

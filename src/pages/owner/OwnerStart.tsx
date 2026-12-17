@@ -230,7 +230,7 @@ export default function OwnerStart() {
 
       {/* Guided setup dialog */}
       <Dialog open={showGuidedSetup} onOpenChange={setShowGuidedSetup}>
-        <DialogContent className="md:max-w-4xl max-h-[90vh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
+        <DialogContent className="md:max-w-4xl max-h-[90dvh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
           <DialogHeader>
             <DialogTitle>{t("guidedSetup.title")}</DialogTitle>
             <DialogDescription>{t("guidedSetup.titleDesc")}</DialogDescription>

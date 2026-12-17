@@ -251,7 +251,7 @@ export function WorkerActivityPanel({ projectId, workerToken, workerName, assign
 
       {previewOpen && workerToken && (
         <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-          <DialogContent size="4xl" className="max-h-[90vh] overflow-y-auto">
+          <DialogContent size="4xl" className="max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{t("workerActivity.seeWhatTheySee", "Se vad {{name}} ser", { name: workerName })}</DialogTitle>
             </DialogHeader>

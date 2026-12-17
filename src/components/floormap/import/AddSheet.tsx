@@ -98,7 +98,7 @@ export function AddSheet() {
 
   return (
     <Dialog open onOpenChange={(o) => !o && close()}>
-      <DialogContent size="lg" className="max-h-[85vh] overflow-y-auto" data-testid="add-sheet">
+      <DialogContent size="lg" className="max-h-[85dvh] overflow-y-auto" data-testid="add-sheet">
         <DialogHeader>
           <DialogTitle className="font-display text-3xl font-light tracking-tight">{t('addSheet.title', 'Lägg in')}</DialogTitle>
         </DialogHeader>

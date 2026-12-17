@@ -1519,7 +1519,7 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
 
       {/* Edit Dialog */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="max-w-3xl lg:max-w-5xl max-h-[90vh] flex flex-col">
+        <DialogContent className="max-w-3xl lg:max-w-5xl max-h-[90dvh] flex flex-col">
           <DialogHeader className="sr-only">
             <DialogTitle>{t('purchases.editOrder')}</DialogTitle>
           </DialogHeader>

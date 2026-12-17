@@ -128,7 +128,7 @@ export function EditPropertyDialog({ open, onOpenChange, property, onSaved }: Pr
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* The bostadsrätt branch adds four fields — on a short viewport the
           footer would otherwise sit below the fold with no way to reach it. */}
-      <DialogContent size="lg" className="max-h-[90vh] overflow-y-auto">
+      <DialogContent size="lg" className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('addresses.edit.title', 'Redigera adress')}</DialogTitle>
           <DialogDescription>

@@ -230,7 +230,7 @@ export function MaterialFileAttachment({
 
       {/* File preview dialog */}
       <Dialog open={!!previewFile} onOpenChange={(open) => { if (!open) closePreview(); }}>
-        <DialogContent className="max-w-4xl max-h-[90vh] p-0">
+        <DialogContent className="max-w-4xl max-h-[90dvh] p-0">
           <DialogTitle className="sr-only">{previewFile?.file_name}</DialogTitle>
           <div className="flex flex-col h-full">
             {/* Header */}
@@ -258,14 +258,14 @@ export function MaterialFileAttachment({
                   <img
                     src={previewUrl}
                     alt={previewFile?.file_name}
-                    className="max-w-full max-h-[70vh] object-contain rounded"
+                    className="max-w-full max-h-[70dvh] object-contain rounded"
                   />
                 </div>
               )}
               {previewType === "pdf" && previewUrl && (
                 <iframe
                   src={previewUrl}
-                  className="w-full h-[75vh] border-0"
+                  className="w-full h-[75dvh] border-0"
                   title={previewFile?.file_name}
                 />
               )}

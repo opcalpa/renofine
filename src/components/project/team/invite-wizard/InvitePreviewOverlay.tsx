@@ -67,7 +67,7 @@ export function InvitePreviewOverlay({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[85vh] overflow-hidden flex flex-col">
+      <DialogContent className="max-w-lg max-h-[85dvh] overflow-hidden flex flex-col">
         <DialogHeader className="shrink-0">
           <DialogTitle>
             {t("inviteWizard.preview.title", "Förhandsgranska som denna person")}

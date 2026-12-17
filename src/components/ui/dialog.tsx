@@ -55,7 +55,7 @@ const DIALOG_SIZE: Record<DialogSize, string> = {
 };
 
 /**
- * A caller's plain `max-w-4xl` (or `sm:max-w-md`, `max-h-[90vh]`) means "this
+ * A caller's plain `max-w-4xl` (or `sm:max-w-md`, `max-h-[90dvh]`) means "this
  * wide": carry it to `md:` too, so it replaces the base's `md:max-w-lg` /
  * `md:max-h-[85vh]` instead of losing to them on desktop. Dozens of dialogs
  * were written that way and all rendered 512 px wide.
@@ -82,7 +82,7 @@ const DialogContent = React.forwardRef<
       ref={ref}
       aria-describedby={undefined}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 grid w-full max-h-[92vh] overflow-y-auto rounded-t-2xl border border-border/60 bg-card p-4 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom md:inset-auto md:left-[50%] md:top-[50%] md:translate-x-[-50%] md:translate-y-[-50%] md:max-w-lg md:max-h-[85vh] md:rounded-[14px] md:p-6 md:data-[state=closed]:zoom-out-95 md:data-[state=open]:zoom-in-95 md:data-[state=closed]:slide-out-to-left-1/2 md:data-[state=closed]:slide-out-to-top-[48%] md:data-[state=open]:slide-in-from-left-1/2 md:data-[state=open]:slide-in-from-top-[48%]",
+        "fixed inset-x-0 bottom-0 z-50 grid w-full max-h-[92dvh] overflow-y-auto rounded-t-2xl border border-border/60 bg-card p-4 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom md:inset-auto md:left-[50%] md:top-[50%] md:translate-x-[-50%] md:translate-y-[-50%] md:max-w-lg md:max-h-[85vh] md:rounded-[14px] md:p-6 md:data-[state=closed]:zoom-out-95 md:data-[state=open]:zoom-in-95 md:data-[state=closed]:slide-out-to-left-1/2 md:data-[state=closed]:slide-out-to-top-[48%] md:data-[state=open]:slide-in-from-left-1/2 md:data-[state=open]:slide-in-from-top-[48%]",
         // `size` wins over the base md:max-w-lg (twMerge dedupes same modifier);
         // placed before className so a caller can still override if truly needed.
         size && DIALOG_SIZE[size],

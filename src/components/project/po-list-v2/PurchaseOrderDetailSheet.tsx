@@ -1071,7 +1071,7 @@ export function PurchaseOrderDetailSheet(props: PurchaseOrderDetailSheetProps) {
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerPortal>
         <DrawerOverlay />
-        <DrawerContent className="rf-paper flex h-[92vh] flex-col p-0">
+        <DrawerContent className="rf-paper flex h-[92dvh] flex-col p-0">
           <VisuallyHidden>
             <DrawerTitle>{titleText}</DrawerTitle>
             <DrawerDescription>

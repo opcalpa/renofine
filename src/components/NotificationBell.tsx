@@ -136,7 +136,7 @@ export function NotificationBell() {
       {open && (
         <div
           ref={panelRef}
-          className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-14 sm:top-full sm:mt-2 w-auto sm:w-96 max-h-[70vh] sm:max-h-[32rem] overflow-hidden rounded-xl border border-border/60 bg-card shadow-lg z-50 flex flex-col"
+          className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-14 sm:top-full sm:mt-2 w-auto sm:w-96 max-h-[70dvh] sm:max-h-[32rem] overflow-hidden rounded-xl border border-border/60 bg-card shadow-lg z-50 flex flex-col"
         >
           {/* Header */}
           <div className="px-4 pt-4 pb-3 border-b border-border/60">

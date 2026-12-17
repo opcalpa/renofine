@@ -213,7 +213,7 @@ export function RelatedPurchaseOrdersSection({ roomId, projectId }: RelatedPurch
 
       {/* Create Purchase Order Dialog */}
       <Dialog open={poDialogOpen} onOpenChange={setPoDialogOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('rooms.createPOForRoom', 'Create Purchase Order')}</DialogTitle>
             <DialogDescription>

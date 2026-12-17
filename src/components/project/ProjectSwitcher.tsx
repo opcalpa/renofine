@@ -47,7 +47,7 @@ export function ProjectSwitcher({ projectId, projectName, enabled, className }: 
           <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64 max-h-[70vh] overflow-y-auto bg-popover z-[100]">
+      <DropdownMenuContent align="start" className="w-64 max-h-[70dvh] overflow-y-auto bg-popover z-[100]">
         <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
           {t("nav.myProjects")}
         </DropdownMenuLabel>

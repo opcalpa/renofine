@@ -58,7 +58,7 @@ export function ClientViewPanel({ projectId, clientName }: ClientViewPanelProps)
 
       {previewOpen && (
         <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-          <DialogContent size="6xl" className="max-h-[90vh] overflow-y-auto">
+          <DialogContent size="6xl" className="max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
             </DialogHeader>

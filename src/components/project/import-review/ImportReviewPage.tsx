@@ -907,7 +907,7 @@ export function ImportReviewPage({
       onTab={setActiveTab}
       toolbar={toolbar}
       footer={footer}
-      className={isMobile ? 'min-h-[60vh]' : 'h-[calc(100vh-19rem)]'}
+      className={isMobile ? 'min-h-[60dvh]' : 'h-[calc(100vh-19rem)]'}
     >
       {activeTab === 'purchases' && (
         <PurchaseList
@@ -1040,7 +1040,7 @@ export function ImportReviewPage({
       {/* One dialog on every screen: a bottom sheet on a phone, a card on a
           desktop. The fixed 47/53 panel spent half the page on one image. */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent size="4xl" className="max-h-[92vh] overflow-y-auto">
+        <DialogContent size="4xl" className="max-h-[92dvh] overflow-y-auto">
           <DialogHeader className="text-left">
             <DialogTitle className="text-base">
               {selectedRow?.vendor ?? selectedFile?.name ?? t('importReview.preview.title', 'Dokumentet')}

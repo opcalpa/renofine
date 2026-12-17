@@ -1109,7 +1109,7 @@ const Projects = () => {
 
       {/* Guided Setup Wizard */}
       <Dialog open={showGuidedSetup} onOpenChange={setShowGuidedSetup}>
-        <DialogContent className="md:max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="md:max-w-4xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {wizardShowingPlan ? t("renovationPlan.title", "Din renoveringsplan") : t("guidedSetup.title")}

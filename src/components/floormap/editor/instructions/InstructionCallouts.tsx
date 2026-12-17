@@ -151,7 +151,7 @@ export function CalloutSheet({ layout, size, listX, selected, onSelect, onOpen }
       </svg>
       {numbered ? (
         <ol
-          className="pointer-events-auto absolute max-h-[60vh] overflow-y-auto border bg-white px-3 py-2 text-xs leading-[15px] text-[color:var(--rf-ink)]"
+          className="pointer-events-auto absolute max-h-[60dvh] overflow-y-auto border bg-white px-3 py-2 text-xs leading-[15px] text-[color:var(--rf-ink)]"
           style={{ left: listX, top: EDGE_PX, width: SIZES.boxW, borderColor: INK }}
           data-testid="instruction-list"
         >

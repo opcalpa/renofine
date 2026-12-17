@@ -134,7 +134,7 @@ export function FolderImportDialog({
           </div>
         ) : (
           // mb-6: the sticky footer's negative margin would otherwise hide the last row under the buttons.
-          <ol className="mb-6 max-h-[45vh] min-w-0 divide-y overflow-y-auto overflow-x-hidden border-y text-sm" data-testid="folder-import-list">
+          <ol className="mb-6 max-h-[45dvh] min-w-0 divide-y overflow-y-auto overflow-x-hidden border-y text-sm" data-testid="folder-import-list">
             {reading.sheets.map((s) => {
               const step = s.goesIn ? inGoing.indexOf(s) + 1 : null;
               return (

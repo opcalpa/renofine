@@ -679,7 +679,7 @@ const BudgetDashboard = ({ projectId, totalBudget, spentAmount, currency }: Budg
 
       {/* Payments Detail Dialog */}
       <Dialog open={paymentsDialogOpen} onOpenChange={setPaymentsDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[80dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('budgetDashboard.budgetExpenses')}</DialogTitle>
             <DialogDescription>
@@ -796,7 +796,7 @@ const BudgetDashboard = ({ projectId, totalBudget, spentAmount, currency }: Budg
 
       {/* Ongoing Costs Detail Dialog */}
       <Dialog open={ongoingCostsDialogOpen} onOpenChange={setOngoingCostsDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[80dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('budgetDashboard.extrasTitle')}</DialogTitle>
             <DialogDescription>

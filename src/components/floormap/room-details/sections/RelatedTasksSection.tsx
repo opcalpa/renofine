@@ -353,7 +353,7 @@ export function RelatedTasksSection({ roomId, projectId }: RelatedTasksSectionPr
 
       {/* Create Task Dialog */}
       <Dialog open={taskDialogOpen} onOpenChange={setTaskDialogOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t("rooms.createTaskForRoom", "Create Task")}</DialogTitle>
             <DialogDescription>

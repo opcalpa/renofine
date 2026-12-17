@@ -510,10 +510,10 @@ export function AIProjectImportModal({ open, onOpenChange, onProjectCreated }: A
       <DialogContent
         className={`flex flex-col overflow-hidden transition-all ${
           step === 'review' && previewOpen
-            ? '!max-w-[95vw] !w-[95vw] !h-[92vh] max-h-[92vh]'
+            ? '!max-w-[95vw] !w-[95vw] !h-[92vh] max-h-[92dvh]'
             : step === 'review'
-              ? '!max-w-3xl !w-full !h-[92vh] max-h-[92vh]'
-              : 'max-w-lg max-h-[80vh]'
+              ? '!max-w-3xl !w-full !h-[92vh] max-h-[92dvh]'
+              : 'max-w-lg max-h-[80dvh]'
         }`}
         onPointerDownOutside={(e) => { if (isBusy) e.preventDefault(); }}
         onEscapeKeyDown={(e) => { if (isBusy) e.preventDefault(); }}

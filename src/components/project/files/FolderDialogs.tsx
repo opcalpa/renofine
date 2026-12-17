@@ -70,7 +70,7 @@ export function MoveToFolderDialog({ subject, folders, current, excludeTree, onC
 
   return (
     <Dialog open={!!subject} onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("files.folders.moveTitle", "Flytta till mapp")}</DialogTitle>
           <DialogDescription className="truncate">{subject}</DialogDescription>

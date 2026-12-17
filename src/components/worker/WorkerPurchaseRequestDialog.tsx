@@ -164,7 +164,7 @@ export function WorkerPurchaseRequestDialog({
           {triggerLabel}
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="max-h-[90vh]">
+      <DrawerContent className="max-h-[90dvh]">
         <div className="mx-auto w-full max-w-lg">
           <DrawerHeader>
             <DrawerTitle>

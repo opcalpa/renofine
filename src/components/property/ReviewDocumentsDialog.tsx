@@ -96,7 +96,7 @@ export function ReviewDocumentsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="2xl" className="max-h-[90vh] overflow-y-auto">
+      <DialogContent size="2xl" className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {t('addresses.documents.review.title', 'Stämmer det här?')}

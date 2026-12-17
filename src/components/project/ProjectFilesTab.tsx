@@ -1442,7 +1442,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         open={!!selectedFileForComments} 
         onOpenChange={() => setSelectedFileForComments(null)}
       >
-        <DialogContent className="w-full md:max-w-3xl max-h-[90vh] overflow-y-auto z-[100]">
+        <DialogContent className="w-full md:max-w-3xl max-h-[90dvh] overflow-y-auto z-[100]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MessageSquare className="h-5 w-5" />
@@ -1452,7 +1452,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
               {t('files.commentsDescription')}
             </DialogDescription>
           </DialogHeader>
-          <div className="overflow-y-auto max-h-[60vh]">
+          <div className="overflow-y-auto max-h-[60dvh]">
             {selectedFileForComments && (
               <CommentsSection
                 projectId={projectId}

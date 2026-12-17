@@ -172,7 +172,7 @@ export function FilePreviewPopover({
 
       {/* Full preview dialog */}
       <Dialog open={!!previewFile} onOpenChange={(o) => { if (!o) setPreviewFile(null); }}>
-        <DialogContent className="!max-w-[90vw] !w-[90vw] !h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
+        <DialogContent className="!max-w-[90vw] !w-[90vw] !h-[90vh] max-h-[90dvh] p-0 gap-0 overflow-hidden flex flex-col">
           <VisuallyHidden><DialogTitle>File preview</DialogTitle></VisuallyHidden>
           {previewFile && (
             <>

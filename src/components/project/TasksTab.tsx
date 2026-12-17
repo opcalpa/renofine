@@ -932,8 +932,8 @@ const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', t
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-0 max-h-[70vh] overflow-y-auto" align="start">
-        <div className="max-h-[70vh] overflow-y-auto">
+      <PopoverContent className="w-72 p-0 max-h-[70dvh] overflow-y-auto" align="start">
+        <div className="max-h-[70dvh] overflow-y-auto">
           {/* Status */}
           <div className="px-3 pt-3 pb-1">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('tasks.status')}</p>
@@ -1244,7 +1244,7 @@ const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', t
           {/* Add Task dialog (trigger lives in top toolbar) */}
           {canEditTasks && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
+          <DialogContent className="max-w-2xl max-h-[90dvh] flex flex-col">
             <DialogHeader className="flex-shrink-0">
               <DialogTitle>{t('tasks.addNewTask')}</DialogTitle>
               <DialogDescription>
@@ -1417,7 +1417,7 @@ const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', t
               })()}
               <div className="space-y-2">
                 <Label>{t('tasks.costCentersOptional')}</Label>
-                <div className="border rounded-lg p-3 max-h-[60vh] overflow-y-auto space-y-2">
+                <div className="border rounded-lg p-3 max-h-[60dvh] overflow-y-auto space-y-2">
                   {DEFAULT_COST_CENTERS.map((cc) => {
                     const Icon = cc.icon;
                     const isSelected = newTaskCostCenters.includes(cc.id);
@@ -1746,7 +1746,7 @@ const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', t
       </div>
       {/* Create Purchase Order Dialog */}
       <Dialog open={poDialogOpen} onOpenChange={setPoDialogOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('taskPanel.createPOForTask')}</DialogTitle>
             <DialogDescription>

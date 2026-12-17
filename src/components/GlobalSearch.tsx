@@ -303,7 +303,7 @@ export function GlobalSearch() {
           </div>
 
           {/* Results */}
-          <div className="max-h-[50vh] overflow-y-auto">
+          <div className="max-h-[50dvh] overflow-y-auto">
             {query.length >= 2 && !loading && results.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-8">
                 {t("globalSearch.noResults", "No results found")}

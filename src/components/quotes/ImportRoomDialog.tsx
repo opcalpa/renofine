@@ -54,7 +54,7 @@ export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedR
             {t("quotes.selectRoom")}
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-1.5 max-h-[60vh] overflow-y-auto">
+        <div className="space-y-1.5 max-h-[60dvh] overflow-y-auto">
           {rooms.length === 0 && (
             <p className="text-sm text-muted-foreground text-center py-4">{t("rooms.noRooms")}</p>
           )}

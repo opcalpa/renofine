@@ -23,7 +23,9 @@ const Index = () => {
     if (guestState) return;
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
+      // Someone who only opened a shared drawing (/r/…) holds an anonymous session: that is not an account, and the
+      // landing page stays the landing page (Carl 17 dec: sent into the welcome questions without choosing anything).
+      if (session && !session.user.is_anonymous) {
         navigate("/start");
       }
     });

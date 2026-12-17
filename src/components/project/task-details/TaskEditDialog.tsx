@@ -142,7 +142,7 @@ function TaskEditWrapper({ variant, open, onOpenChange, title, onTitleChange, su
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl lg:max-w-5xl max-h-[90vh] h-[90vh] flex flex-col p-0 overflow-hidden">
+      <DialogContent className="max-w-3xl lg:max-w-5xl max-h-[90dvh] h-[90dvh] flex flex-col p-0 overflow-hidden">
         <DialogHeader className="flex-shrink-0 px-6 pt-5 pb-3 border-b bg-gradient-to-b from-background to-muted/20">
           {header || <DialogTitle className="truncate">{t("tasks.editTask")}</DialogTitle>}
           {subtitle}

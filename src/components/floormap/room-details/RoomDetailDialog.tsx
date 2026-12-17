@@ -267,7 +267,7 @@ export function RoomDetailDialog({
         <Drawer open={open} onOpenChange={onOpenChange}>
           <DrawerPortal>
             <DrawerOverlay />
-            <DrawerContent className="h-[92vh] p-0">
+            <DrawerContent className="h-[92dvh] p-0">
               <VisuallyHidden>
                 <DrawerTitle>{t("rooms.loadingRoomData", "Loading room data")}</DrawerTitle>
                 <DrawerDescription>{t("rooms.waitingForRoomData", "Waiting")}</DrawerDescription>
@@ -286,7 +286,7 @@ export function RoomDetailDialog({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerPortal>
           <DrawerOverlay />
-          <DrawerContent className="flex h-[92vh] flex-col p-0">
+          <DrawerContent className="flex h-[92dvh] flex-col p-0">
             <VisuallyHidden>
               <DrawerTitle>
                 {isNewRoom ? t("floormap.createRoom") : t("floormap.roomDetails", "Rumsdetaljer")}
@@ -346,7 +346,7 @@ export function RoomDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl lg:max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
+      <DialogContent className="max-w-2xl lg:max-w-5xl max-h-[90dvh] overflow-hidden flex flex-col">
         {isNewRoom ? (
           <DialogHeader className="flex-shrink-0">
             <div className="flex items-center gap-2">

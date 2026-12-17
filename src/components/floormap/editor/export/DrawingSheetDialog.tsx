@@ -197,7 +197,7 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      <DialogContent size="7xl" className="flex h-[92vh] max-h-[92vh] flex-col gap-3 overflow-hidden md:mt-6 md:h-[calc(100vh-11rem)] md:max-h-[calc(100vh-11rem)]" data-testid="drawing-sheet-dialog">
+      <DialogContent size="7xl" className="flex h-[92dvh] max-h-[92dvh] flex-col gap-3 overflow-hidden md:mt-6 md:h-[calc(100vh-11rem)] md:max-h-[calc(100vh-11rem)]" data-testid="drawing-sheet-dialog">
         <DialogHeader>
           <DialogTitle>{t('drawingSheet.title', 'Ritning i skala, att skriva ut eller skicka')}</DialogTitle>
           <DialogDescription>
@@ -277,7 +277,7 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
           {page && !page.empty ? (
             <div className={`flex h-full gap-3 ${page.pages.length > 1 ? 'flex-col overflow-y-auto md:flex-row md:overflow-hidden' : ''}`}>
               {page.pages.map((p, i) => (
-                <SheetSvg key={i} page={p} testid={i === 0 ? 'drawing-sheet-svg' : `drawing-sheet-svg-page-${i + 1}`} className={`block w-full min-w-0 flex-1 ${page.pages.length > 1 ? 'min-h-[40vh] md:min-h-0' : ''} h-full`} />
+                <SheetSvg key={i} page={p} testid={i === 0 ? 'drawing-sheet-svg' : `drawing-sheet-svg-page-${i + 1}`} className={`block w-full min-w-0 flex-1 ${page.pages.length > 1 ? 'min-h-[40dvh] md:min-h-0' : ''} h-full`} />
               ))}
             </div>
           ) : (

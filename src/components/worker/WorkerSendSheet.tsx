@@ -203,7 +203,7 @@ export function WorkerSendSheet({ token, tasks, canCreatePurchases, thread, prev
   return (
     <>
       <Drawer open={mode !== null} onOpenChange={(o) => !o && close()}>
-        <DrawerContent className="max-h-[92vh]" data-testid={isAsk ? "worker-ask-sheet" : "worker-report-sheet"}>
+        <DrawerContent className="max-h-[92dvh]" data-testid={isAsk ? "worker-ask-sheet" : "worker-report-sheet"}>
           <div className="mx-auto flex w-full max-w-lg flex-col gap-4 overflow-y-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
             <div>
               <DrawerTitle className="rf-display text-2xl font-normal">

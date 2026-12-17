@@ -373,7 +373,7 @@ export default function ContractorStart() {
 
       {/* Voice-first guided setup */}
       <Dialog open={showVoiceSetup} onOpenChange={setShowVoiceSetup}>
-        <DialogContent className="md:max-w-4xl max-h-[90vh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
+        <DialogContent className="md:max-w-4xl max-h-[90dvh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
           <DialogHeader>
             <DialogTitle>{t("guidedSetup.title", "Berätta om din renovering")}</DialogTitle>
             <DialogDescription>{t("guidedSetup.titleDesc", "Vi skapar ditt projekt med rum och arbeten baserat på dina svar")}</DialogDescription>

@@ -173,7 +173,7 @@ export function BatchTolkSummaryTable({
   };
 
   return (
-    <div className="rounded-lg border bg-card overflow-auto max-h-[55vh]">
+    <div className="rounded-lg border bg-card overflow-auto max-h-[55dvh]">
       <table className="w-full text-xs">
         <thead>
           <tr className="bg-muted border-b">

@@ -1017,7 +1017,7 @@ export function RoomPhotosFlow({ onClose: leave, presetRoom: presetRoomProp, roo
           <div className="fixed inset-0 z-[101] bg-black/30" onClick={() => setSheet(null)} aria-hidden="true" />
           {/* Inside the card on a desktop (its transform makes it the sheet's frame): the title stays on top, the
               buttons at the bottom, only the choices scroll (Carl 11 dec: the title was cut off above the card). */}
-          <div className="fixed inset-x-0 bottom-0 z-[102] flex max-h-[75vh] flex-col rounded-t-2xl bg-background md:absolute md:max-h-[85%]" data-testid="room-photos-sheet">
+          <div className="fixed inset-x-0 bottom-0 z-[102] flex max-h-[75dvh] flex-col rounded-t-2xl bg-background md:absolute md:max-h-[85%]" data-testid="room-photos-sheet">
             <div className="shrink-0 px-4 pb-3 pt-4">
               <h3 className="text-base font-medium" data-testid="room-photos-sheet-title">
                 {sheet.type === 'add' ? t('photos.whatsMissing', 'Vad saknas?') : sheet.type === 'room' ? t('photos.whichRoom', 'Vilket rum är det här?') : sheetRow ? sheetTitle(sheetRow) : t('photos.insteadTitle', 'Vad är det i stället?')}

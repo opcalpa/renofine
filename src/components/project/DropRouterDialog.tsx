@@ -173,7 +173,7 @@ export function DropRouterDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="lg" className="max-h-[85vh] overflow-y-auto">
+      <DialogContent size="lg" className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FolderInput className="h-5 w-5 text-primary" />
@@ -259,7 +259,7 @@ export function DropRouterDialog({
                 />
               </div>
             )}
-            <div className="grid max-h-[45vh] gap-2 overflow-y-auto">
+            <div className="grid max-h-[45dvh] gap-2 overflow-y-auto">
               {picking === 'project'
                 ? shownProjects.map((p) => (
                     <Button

@@ -74,7 +74,7 @@ export function PasteClientsDialog({ open, onOpenChange, ownerId, companyId, onI
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="2xl" className="max-h-[90vh] overflow-y-auto">
+      <DialogContent size="2xl" className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("clients.pasteTitle", "Klistra in kunder")}</DialogTitle>
           <DialogDescription>

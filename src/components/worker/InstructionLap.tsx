@@ -179,7 +179,7 @@ export function InstructionLap({ laps, roomName, sort, index, onSort, onIndex, o
       <Dialog open={big && !!current} onOpenChange={setBig}>
         <DialogContent size="4xl" className="gap-3 p-3 md:p-4">
           <DialogTitle className="text-base font-medium">{`${room} › ${thing}`}</DialogTitle>
-          {current && <div className="h-[60vh] bg-white">{renderPicture?.(current.p, true)}</div>}
+          {current && <div className="h-[60dvh] bg-white">{renderPicture?.(current.p, true)}</div>}
           {current && (current.p.kind === "room" || current.p.kind === "home") && onWholePlan && (
             <button
               type="button"

@@ -184,7 +184,7 @@ export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent size="md" className="max-h-[85vh] overflow-y-auto md:max-h-[calc(100vh-14rem)]" data-testid="plan-takeoff-dialog">
+      <DialogContent size="md" className="max-h-[85dvh] overflow-y-auto md:max-h-[calc(100vh-14rem)]" data-testid="plan-takeoff-dialog">
         <DialogHeader>
           <DialogTitle>{t('planTakeoff.title', 'Mängder för hela planen')}</DialogTitle>
           <DialogDescription>

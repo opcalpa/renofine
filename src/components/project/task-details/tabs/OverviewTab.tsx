@@ -318,7 +318,7 @@ export function OverviewTab({
                       : <span className="text-muted-foreground">{t("common.none", "Ingen")}</span>}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-56 p-2 max-h-[60vh] overflow-y-auto" align="start" style={{ overflowY: "auto" }}>
+                <PopoverContent className="w-56 p-2 max-h-[60dvh] overflow-y-auto" align="start" style={{ overflowY: "auto" }}>
                   {DEFAULT_COST_CENTERS.map((cc) => {
                     const Icon = cc.icon;
                     const isSelected = (task.cost_centers || []).includes(cc.id);

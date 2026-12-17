@@ -226,7 +226,7 @@ function ImageViewer({
         </Button>
       </div>
       <div
-        className={`relative flex max-h-[60vh] min-h-[240px] items-center justify-center overflow-hidden p-2 ${
+        className={`relative flex max-h-[60dvh] min-h-[240px] items-center justify-center overflow-hidden p-2 ${
           cropping ? 'cursor-crosshair' : pannable ? (dragRef.current ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
         onPointerDown={cropping ? cropStart : onPointerDown}
@@ -289,9 +289,9 @@ function ImageViewer({
       )}
 
       <Dialog open={fullscreen} onOpenChange={setFullscreen}>
-        <DialogContent size="6xl" className="max-h-[95vh] overflow-hidden p-2">
-          <div className="flex max-h-[88vh] items-center justify-center overflow-auto">
-            <img src={src} alt={alt} className="max-h-[86vh] max-w-full object-contain"
+        <DialogContent size="6xl" className="max-h-[95dvh] overflow-hidden p-2">
+          <div className="flex max-h-[88dvh] items-center justify-center overflow-auto">
+            <img src={src} alt={alt} className="max-h-[86dvh] max-w-full object-contain"
               style={{ transform: `rotate(${turn}deg)` }} />
           </div>
         </DialogContent>
@@ -387,7 +387,7 @@ export function ImportPreview({
           <iframe
             src={`${attachmentUrl}#navpanes=0&scrollbar=1&view=FitH`}
             title={name}
-            className="h-[60vh] w-full border-0"
+            className="h-[60dvh] w-full border-0"
           />
         </div>
       );
@@ -445,7 +445,7 @@ export function ImportPreview({
         <iframe
           src={`${url}#navpanes=0&scrollbar=1&view=FitH`}
           title={file.name}
-          className="h-[60vh] w-full border-0"
+          className="h-[60dvh] w-full border-0"
         />
       </div>
     );

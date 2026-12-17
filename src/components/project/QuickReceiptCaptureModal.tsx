@@ -800,7 +800,7 @@ export function QuickReceiptCaptureModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col !inset-auto !bottom-0 !left-0 !right-0 !rounded-t-2xl !rounded-b-none md:!inset-auto md:!left-[50%] md:!top-[50%] md:!translate-x-[-50%] md:!translate-y-[-50%] md:!rounded-lg">
+      <DialogContent className="sm:max-w-lg max-h-[90dvh] flex flex-col !inset-auto !bottom-0 !left-0 !right-0 !rounded-t-2xl !rounded-b-none md:!inset-auto md:!left-[50%] md:!top-[50%] md:!translate-x-[-50%] md:!translate-y-[-50%] md:!rounded-lg">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle>
             {flowStep === "choose"

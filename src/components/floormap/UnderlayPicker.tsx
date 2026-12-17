@@ -281,7 +281,7 @@ export const UnderlayPicker = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size={examples && !showStored ? '2xl' : '3xl'}
-        className={cn('max-h-[85vh] overflow-y-auto', examples && 'gap-5 md:p-8', dragging && 'ring-2 ring-primary/40')}
+        className={cn('max-h-[85dvh] overflow-y-auto', examples && 'gap-5 md:p-8', dragging && 'ring-2 ring-primary/40')}
         data-testid="underlay-picker"
         {...(onUploadMany && onUploadLocal
           ? {
@@ -428,7 +428,7 @@ export const UnderlayPicker = ({
 
         {preview ? (
           <div className="space-y-3" data-testid="underlay-preview">
-            <div className="flex h-[60vh] items-center justify-center rounded-lg border bg-white">
+            <div className="flex h-[60dvh] items-center justify-center rounded-lg border bg-white">
               {preview.url ? (
                 <img src={preview.url} alt={shownName(preview.file.name)} className="max-h-full max-w-full object-contain" />
               ) : preview.url === '' ? (

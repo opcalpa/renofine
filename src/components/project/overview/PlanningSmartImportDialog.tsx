@@ -657,7 +657,7 @@ export function PlanningSmartImportDialog({
       }}
     >
       <DialogContent
-        className="!max-w-6xl w-[calc(100%-2rem)] max-h-[90vh] flex flex-col overflow-hidden"
+        className="!max-w-6xl w-[calc(100%-2rem)] max-h-[90dvh] flex flex-col overflow-hidden"
         onPointerDownOutside={(e) => { if (isBusy) e.preventDefault(); }}
         onEscapeKeyDown={(e) => { if (isBusy) e.preventDefault(); }}
       >

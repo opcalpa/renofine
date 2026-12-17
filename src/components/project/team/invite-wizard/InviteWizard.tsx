@@ -162,8 +162,8 @@ export function InviteWizard({
       <DialogContent
         className={
           wideLayout
-            ? "w-[95vw] md:!max-w-[90vw] lg:!max-w-6xl max-h-[90vh] overflow-hidden flex flex-col"
-            : "max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+            ? "w-[95vw] md:!max-w-[90vw] lg:!max-w-6xl max-h-[90dvh] overflow-hidden flex flex-col"
+            : "max-w-2xl max-h-[90dvh] overflow-hidden flex flex-col"
         }
       >
         <DialogHeader className="shrink-0">

@@ -23,7 +23,7 @@ export function PhotoZoom({ srcs, index, captions, onIndex, onClose }: { srcs: s
         <DialogTitle className="text-sm font-medium">{t('photos.zoom.of', 'Foto {{n}} av {{count}}', { n: index + 1, count: srcs.length })}</DialogTitle>
         <DialogDescription className={captions?.[index] ? 'text-sm' : 'sr-only'}>{captions?.[index] ?? t('photos.zoom.hint', 'Pilarna bläddrar till nästa foto')}</DialogDescription>
         <div className="relative flex items-center justify-center">
-          <img src={srcs[index]} alt="" className="max-h-[75vh] max-w-full rounded-md object-contain" />
+          <img src={srcs[index]} alt="" className="max-h-[75dvh] max-w-full rounded-md object-contain" />
           {srcs.length > 1 && (
             <>
               <button type="button" onClick={() => step(-1)} aria-label={t('photos.zoom.prev', 'Föregående foto')} className="absolute left-1 rounded-full bg-background/80 p-2 hover:bg-background">

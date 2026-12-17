@@ -54,7 +54,7 @@ export function HomePapersFoundDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="lg" className="max-h-[85vh] overflow-y-auto" data-sentry-block>
+      <DialogContent size="lg" className="max-h-[85dvh] overflow-y-auto" data-sentry-block>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <House className="h-5 w-5 text-primary" />
