@@ -13,6 +13,57 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: hall-library-2026-12-17
+status: doing
+priority: P2
+tags: [planerare, pelare-basal, möbler, bibliotek, blind-granskning]
+created: 2026-12-17
+---
+## Hallen i biblioteket: få kort, många modeller
+Carl 17 dec: "bra hallmöbler, skohylla med hängrör för galgar ... hatthylla ovanpå, sittbänk med skohylla under ...
+kroklister", "så få objekt som möjligt ... en spegel som man kan ändra modell på", "Soffa och så får man ändra den till 2
+eller 3 sits", "vi har inga nattduksbord heller", "ja tack".
+**Byggt:** hyllan Hall bland möblerna. Klädhängare (Hatthylla i rörstål · Kroklist · Klädställ), Skohylla (Öppen · Skoskåp
+med fällfack), Byrå och Sängbord (lösa skåp med lådor, ritade på papper, `loose` på cabinet). Raden Under: bänken Tom ·
+Skohylla · Lådor, hatthyllan Galgstång · Krokar · Inget (`metadata.under`). Soffa (3-sits · 2-sits · Hörnsoffa) och Spegel
+(Vägg · Helfigur · Med belysning) blev familjer; Spegeln står både under Badrum och bland möblerna, och sökningen visar ett
+kort på två hyllor en gång. Regler i `grammar/hallRules.ts` för plan, väggvy och 3D; lagar i `tests/unit/hallObjects.test.ts`.
+**Kvar:** se hatthyllan, skohyllan och bänken med skohylla i 3D i appen (bara plan och väggvy sedda, på kontaktarket); e2e i
+testkön; blind granskning ("du vill inreda hallen med hatthylla och en bänk med skor under").
+**Goal:** Carl inreder en hall ur biblioteket utan att söka. **Measure:** blind granskning hittar hyllan Hall och raden Under.
+**Plan B:** om hatthyllans väggvy läses som ett bord, rita konsolerna som snedstag i stället för raka rör.
+
+---
+id: hall-finish-row-2026-12-17
+status: todo
+priority: P3
+tags: [planerare, pelare-visuell, möbler, bibliotek]
+created: 2026-12-17
+---
+## Utförande på hallens saker: Rörstål · Trä · Lackad
+Carl 17 dec: "extra stort fan av funkis stil, bauhaus men vi ska ju möjliggöra för olika stilar också framöver, själva
+objekten i sig är viktigast". I dag är hatthyllan, kroklisten och skohyllans plan rör (funkis) och syns i 3D i sakens färg.
+**Action:** raden Utförande på Klädhängare och Skohylla: Rörstål (krom i 3D), Trä (ribbor, ek eller bok), Lackad (skiva i
+kulören). Samma ritning i plan och väggvy, bara materialet ändras; aldrig ett eget kort per stil.
+**Goal:** en funkishall och en lantlig hall av samma tre kort. **Measure:** lag att Utförande aldrig ändrar måtten eller antalet delar.
+
+---
+id: hall-next-2026-12-17
+status: todo
+priority: P3
+tags: [planerare, pelare-basal, möbler, bibliotek]
+created: 2026-12-17
+---
+## Hallen, nästa steg: grund garderob, paraplyställ, hallnisch
+Ur researchen 17 dec (Bygghemma, Bauhaus, IKEA: krokar, skoförvaring, bänk, smal byrå, spegel). Inte byggt i första varvet:
+- Garderob: djupet Grund (35–40 cm, utdragbar stång framåt) som rad, för smala hallar.
+- Paraplyställ: eget kort bara om ingen självklar släkting finns (Carl: "så få objekt som möjligt").
+- Hallnischen som färdig samling (högskåp + bänk med skohylla + kroklist + hatthylla) i biblioteket, vald av användaren
+  och byggd med "Gör till en möbel"; inget föreslår den av sig självt.
+- Kontroll i "Se över ritningen" för förvaring av ytterkläder i hallen kräver SS 91 42 21 (ej läst, bakom SIS betalvägg).
+**Goal:** Carl säger vilken av dem som ska först.
+
+---
 id: desk-legs-by-hand-2026-12-17
 status: todo
 priority: P3

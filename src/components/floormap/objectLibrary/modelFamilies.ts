@@ -85,6 +85,49 @@ export const MODEL_FAMILIES: ModelFamily[] = [
       words: [...words],
     })),
   },
+  // Carl 17 dec: "så få objekt som möjligt ... Soffa och så får man ändra den till 2 eller 3 sits". Each model brings
+  // its own size, since a corner sofa or a hat shelf is not the footprint of the model it was before.
+  {
+    id: 'sofa',
+    name: 'Soffa',
+    nameKey: 'objects.families.sofa',
+    models: [
+      { id: 'sofa3', defId: 'furniture_sofa_3', label: '3-sits', labelKey: 'objects.models.sofa3', preset: { sofa: undefined }, sizeMM: { width: 2100, depth: 900 }, heightMM: 850 },
+      { id: 'sofa2', defId: 'furniture_sofa_2', label: '2-sits', labelKey: 'objects.models.sofa2', preset: { sofa: undefined }, sizeMM: { width: 1600, depth: 900 }, heightMM: 850 },
+      { id: 'sofaCorner', defId: 'furniture_sofa_corner', label: 'Hörnsoffa', labelKey: 'objects.models.sofaCorner', sizeMM: { width: 2700, depth: 2300 }, heightMM: 850 },
+    ],
+  },
+  {
+    // Carl 17 dec: "hatthylla ... kroklister". Where coats hang: on the wall low, on the wall high, or on the floor.
+    id: 'coatRack',
+    name: 'Klädhängare',
+    nameKey: 'objects.families.coatRack',
+    models: [
+      { id: 'hatShelf', defId: 'furniture_hat_shelf', label: 'Hatthylla', labelKey: 'objects.models.hatShelf', sizeMM: { width: 900, depth: 320 }, heightMM: 300 },
+      { id: 'hookRail', defId: 'furniture_hook_rail', label: 'Kroklist', labelKey: 'objects.models.hookRail', preset: { under: undefined }, sizeMM: { width: 800, depth: 80 }, heightMM: 120 },
+      { id: 'coatStand', defId: 'furniture_coat_stand', label: 'Klädställ', labelKey: 'objects.models.coatStand', preset: { under: undefined }, sizeMM: { width: 450, depth: 450 }, heightMM: 1750 },
+    ],
+  },
+  {
+    id: 'shoeRack',
+    name: 'Skohylla',
+    nameKey: 'objects.families.shoeRack',
+    models: [
+      { id: 'shoeOpen', defId: 'furniture_shoe_rack', label: 'Öppen', labelKey: 'objects.models.shoeOpen', sizeMM: { width: 800, depth: 320 }, heightMM: 500 },
+      { id: 'shoeCabinet', defId: 'furniture_shoe_cabinet', label: 'Skoskåp', labelKey: 'objects.models.shoeCabinet', sizeMM: { width: 600, depth: 240 }, heightMM: 1100 },
+    ],
+  },
+  {
+    // Carl 17 dec: "hellre en spegel som man kan ändra modell på ... Helkropp".
+    id: 'mirror',
+    name: 'Spegel',
+    nameKey: 'objects.families.mirror',
+    models: [
+      { id: 'mirrorWall', defId: 'plumbing_mirror', label: 'Vägg', labelKey: 'objects.models.mirrorWall', sizeMM: { width: 600, depth: 30 }, heightMM: 800 },
+      { id: 'mirrorFull', defId: 'plumbing_mirror_full', label: 'Helfigur', labelKey: 'objects.models.mirrorFull', sizeMM: { width: 500, depth: 30 }, heightMM: 1600 },
+      { id: 'mirrorLit', defId: 'plumbing_mirror_lit', label: 'Med belysning', labelKey: 'objects.models.mirrorLit', sizeMM: { width: 800, depth: 40 }, heightMM: 700 },
+    ],
+  },
   {
     id: 'chair',
     name: 'Stol',

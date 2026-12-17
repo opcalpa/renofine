@@ -2,7 +2,8 @@
  * Möbler in shelves one recognises by a picture (Carl 16 dec: "möble browsing kanske dom borde sorteras i ikon
  * indikativa kategorier"). Each shelf's icon is our own hairline drawing of one of its things seen from the front, so the
  * icons speak the plan's language. A furniture card not listed here lands on Övrigt: a new card is never lost.
- * Read by the library and by Typ in Detaljer.
+ * A card may stand on two shelves (Sittbänk under Sitta and Hall). A family's other models are listed with their
+ * first so they have a shelf when searched; browsing shows the family once. Read by the library and by Typ in Detaljer.
  */
 import type { UnifiedObjectDefinition } from './types';
 
@@ -28,7 +29,7 @@ export const FURNITURE_SHELVES: FurnitureShelf[] = [
     name: 'Sova',
     nameKey: 'objectLibrary.shelves.sleep',
     iconDefId: 'furniture_bed_double',
-    ids: ['furniture_bed_double', 'furniture_bed_single', 'furniture_daybed'],
+    ids: ['furniture_bed_double', 'furniture_bed_single', 'furniture_daybed', 'furniture_bedside_table'],
   },
   {
     id: 'tables',
@@ -42,14 +43,22 @@ export const FURNITURE_SHELVES: FurnitureShelf[] = [
     name: 'Förvara',
     nameKey: 'objectLibrary.shelves.storage',
     iconDefId: 'furniture_wardrobe',
-    ids: ['furniture_wardrobe', 'furniture_bookshelf', 'builtin_bookcase', 'furniture_tv_bench', 'cupboard_tall', 'linen_cupboard', 'cleaning_cupboard', 'drying_cabinet'],
+    ids: ['furniture_wardrobe', 'furniture_dresser', 'furniture_bookshelf', 'builtin_bookcase', 'furniture_tv_bench', 'cupboard_tall', 'linen_cupboard', 'cleaning_cupboard', 'drying_cabinet'],
+  },
+  {
+    // Carl 17 dec: what a hall is furnished with. The bench, the mirror and the dresser are on their own shelves too.
+    id: 'hall',
+    name: 'Hall',
+    nameKey: 'objectLibrary.shelves.hall',
+    iconDefId: 'furniture_hat_shelf',
+    ids: ['furniture_hat_shelf', 'furniture_hook_rail', 'furniture_coat_stand', 'furniture_shoe_rack', 'furniture_shoe_cabinet', 'furniture_bench', 'plumbing_mirror', 'furniture_dresser'],
   },
   {
     id: 'decor',
     name: 'Inreda',
     nameKey: 'objectLibrary.shelves.decor',
     iconDefId: 'furniture_artwork',
-    ids: ['decor_plant', 'furniture_artwork', 'decor_books', 'furniture_rug', 'furniture_tv'],
+    ids: ['decor_plant', 'furniture_artwork', 'plumbing_mirror', 'plumbing_mirror_full', 'plumbing_mirror_lit', 'decor_books', 'furniture_rug', 'furniture_tv'],
   },
 ];
 

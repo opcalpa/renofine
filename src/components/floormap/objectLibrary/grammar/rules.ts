@@ -19,8 +19,8 @@ import { lightElevation, lightPlan } from './lightRules';
 import { hoodStripPrims, platePrims, stoveElevation, stovePlan, HOOD_STRIP_MM } from './cookingRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
-import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, BuiltinChoice, CornerJoin, DeskCorner, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, PlantKind, Prim, SofaShape } from './types';
+import { box, handlePrim, seg, sheet } from './prims';
+import type { ArtMotif, BenchUnder, HatShelfUnder, BoxMaterial, BuiltinChoice, CornerJoin, DeskCorner, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, PlantKind, Prim, SofaShape } from './types';
 import { macroRows, presetRows, resolveRows, type FrontSort } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -100,6 +100,8 @@ export interface GrammarContext {
   pillarForm?: PillarForm;
   /** A painting's motif (`metadata.motif`). */
   motif?: ArtMotif;
+  /** What is under a bench's seat or a hat shelf (`metadata.under`), checked against the thing's own list. */
+  under?: BenchUnder | HatShelfUnder;
   /** A ceiling lamp's or pendant's shade (`metadata.lampShade`); a cone when unset. */
   lampShade?: LampShade;
   /** An extractor built into the wall cabinets (`metadata.hoodMount` 'cabinet'): a cabinet front with a fan strip. */
@@ -202,6 +204,8 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
   switch (spec.kind) {
     case 'cabinet': {
       const n = doorsFor(w, spec.doors);
+      // A loose chest of drawers is a piece of furniture on paper: one top seen from above, no doors to divide it.
+      if (spec.loose) return [sheet(w, d)];
       const out: Prim[] = [box(w, d)];
       for (let i = 1; i < n; i++) out.push(seg((w * i) / n, 0, (w * i) / n, d));
       // One code per cabinet, as a broker's plan writes it (a two-door ST read "ST ST", Gotlandsgatan 13 dec).
@@ -467,6 +471,8 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       else out.push(...rowFronts(w, frontH, frontRowsOf(spec, { w, d: h }, ctx, frontH), ctx, doors));
       if (plinth) out.push(...plinthPrims(w, h, ctx));
       if (spec.code && !ctx.cutouts?.length) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
+      // A loose chest of drawers is on paper, its fronts too, like the other loose furniture.
+      if (spec.loose) return out.map((p) => ('fill' in p && p.fill === 'tone' ? { ...p, fill: 'paper' as const } : p));
       // Light under a wall cabinet: the lit strip just under its bottom, set in from the sides.
       if (ctx.underLight && isOverhead(ctx)) {
         out.push({ t: 'rect', x: w * 0.04, y: h, w: w * 0.92, h: UNDER_LIGHT_STRIP_MM, line: 'hair', fill: 'paper' });

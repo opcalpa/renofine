@@ -12,7 +12,7 @@
 import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
 import { DESK_BASES, TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
 import { SHELF_FIXINGS, type RailSpan, type ShelfFixing } from '../../objectLibrary/grammar/fixingRules';
-import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinHole, type CornerJoin, type DeskCorner, type PlantKind } from '../../objectLibrary/grammar/types';
+import { ART_MOTIFS, BENCH_UNDERS, HAT_SHELF_UNDERS, PLANT_KINDS, type ArtMotif, type BenchUnder, type HatShelfUnder, type BuiltinChoice, type BuiltinHole, type CornerJoin, type DeskCorner, type PlantKind } from '../../objectLibrary/grammar/types';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
@@ -260,6 +260,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     pillarForm: (PILLAR_FORMS as readonly string[]).includes(shape.metadata?.form as string) ? (shape.metadata!.form as PillarForm) : undefined,
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
     motif: (ART_MOTIFS as string[]).includes(shape.metadata?.motif as string) ? (shape.metadata!.motif as ArtMotif) : undefined,
+    under: ([...BENCH_UNDERS, ...HAT_SHELF_UNDERS] as string[]).includes(shape.metadata?.under as string) ? (shape.metadata!.under as BenchUnder | HatShelfUnder) : undefined,
     plant: (PLANT_KINDS as string[]).includes(shape.metadata?.plant as string) ? (shape.metadata!.plant as PlantKind) : undefined,
     builtin: builtinOf(shape.metadata?.builtin),
     corner: cornerJoinOf(shape.metadata?.corner),

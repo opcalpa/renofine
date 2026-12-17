@@ -157,7 +157,19 @@ export const MIRROR: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 600, height: 800, depth: 30 },
   grammar: { kind: 'mirror' },
   mount: { wall: 1100 },
-  tags: ['spegel', 'mirror', 'badrum'],
+  tags: ['spegel', 'väggspegel', 'mirror', 'badrum', 'hall'],
+});
+
+/** A full-length mirror on the wall (Helfigur, Carl 17 dec): from just above the floor to above one's head. */
+export const FULL_MIRROR: UnifiedObjectDefinition = grammarObject({
+  id: 'plumbing_mirror_full',
+  name: 'Helfigursspegel',
+  nameKey: 'objects.plumbing.mirrorFull',
+  category: 'plumbing',
+  dimensions: { width: 500, height: 1600, depth: 30 },
+  grammar: { kind: 'mirror' },
+  mount: { wall: 250 },
+  tags: ['spegel', 'helfigur', 'helfigursspegel', 'helkropp', 'hallspegel', 'golvspegel', 'full length mirror', 'mirror', 'hall', 'sovrum'],
 });
 
 export const LIT_MIRROR: UnifiedObjectDefinition = grammarObject({
@@ -227,6 +239,7 @@ export const PLUMBING_OBJECTS: UnifiedObjectDefinition[] = [
   BUILT_IN_BATHTUB,
   TOWEL_RAIL,
   MIRROR,
+  FULL_MIRROR,
   LIT_MIRROR,
   WASHING_MACHINE,
   FLOOR_DRAIN,

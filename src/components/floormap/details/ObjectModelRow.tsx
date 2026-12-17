@@ -12,7 +12,7 @@ import { getUnifiedObjectById } from '../objectLibrary/catalog';
 import { familyOf, modelOf } from '../objectLibrary/modelFamilies';
 import { CHAIR_SEAT_MM } from '../objectLibrary/grammar/furnitureRules';
 import type { GrammarContext } from '../objectLibrary/grammar';
-import type { PlantKind } from '../objectLibrary/grammar/types';
+import { BENCH_UNDERS, HAT_SHELF_UNDERS, type PlantKind } from '../objectLibrary/grammar/types';
 import { Choice, Row } from './panelParts';
 import { ObjectTiles } from './ObjectTiles';
 import { isDefaultName } from './ObjectTypeRow';
@@ -106,6 +106,36 @@ export function ChairBackRow({ shape, disabled, open, onToggle }: RowProps) {
         onPick={pick}
         disabled={disabled}
         testPrefix="chair-back"
+      />
+    </Row>
+  );
+}
+
+/**
+ * Under (Carl 17 dec: "sittbänk med skohylla under", "hängrör för galgar"): what is under a bench's seat (Tom · Skohylla ·
+ * Lådor) or under a hat shelf (Galgstång · Krokar · Inget). The size stays; one pick is one undo step.
+ */
+export function ObjectUnderRow({ shape, disabled, open, onToggle }: RowProps) {
+  const { t } = useTranslation();
+  const spec = getObjectDef(shape)?.grammar;
+  const options: readonly string[] | null =
+    spec?.kind === 'bench' ? BENCH_UNDERS : spec?.kind === 'coatRack' && spec.form === 'hatShelf' ? HAT_SHELF_UNDERS : null;
+  if (!options) return null;
+  const fallback = options[0];
+  const own = shape.metadata?.under as string | undefined;
+  const value = own && options.includes(own) ? own : fallback;
+  // A bench with nothing under it is Tom, a hat shelf with nothing under it Inget.
+  const key = (u: string) => (u === 'none' && spec?.kind === 'bench' ? 'empty' : u);
+  const label = (u: string) => t(`objectDetails.under.${key(u)}`, { empty: 'Tom', none: 'Inget', shoes: 'Skohylla', drawers: 'Lådor', rail: 'Galgstång', hooks: 'Krokar' }[key(u)] ?? u);
+  return (
+    <Row id="object-under" label={t('objectDetails.underLabel', 'Under')} value={label(value)} open={open} onToggle={onToggle}>
+      <Choice
+        label={t('objectDetails.underLabel', 'Under')}
+        options={options.map((u) => ({ value: u, label: label(u) }))}
+        value={value}
+        onPick={(u) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, under: u === fallback ? undefined : u } } })}
+        disabled={disabled}
+        testPrefix="object-under"
       />
     </Row>
   );

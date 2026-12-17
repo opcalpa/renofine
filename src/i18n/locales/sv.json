@@ -7053,7 +7053,8 @@
       "tables": "Bord",
       "storage": "Förvara",
       "decor": "Inreda",
-      "other": "Övrigt"
+      "other": "Övrigt",
+      "hall": "Hall"
     }
   },
   "objects": {
@@ -7111,7 +7112,8 @@
       "basinInset": "Nedsänkt tvättställ",
       "vanity": "Kommod med tvättställ",
       "vanityDouble": "Dubbel kommod med två tvättställ",
-      "saunaBench": "Bastulave"
+      "saunaBench": "Bastulave",
+      "mirrorFull": "Helfigursspegel"
     },
     "hvac": {
       "radiator": "Element",
@@ -7148,7 +7150,14 @@
       "plant": "Krukväxt",
       "builtinBookcase": "Platsbyggd bokhylla",
       "sofa4": "4-sits soffa",
-      "sofa5": "5-sits soffa"
+      "sofa5": "5-sits soffa",
+      "hookRail": "Kroklist",
+      "hatShelf": "Hatthylla",
+      "coatStand": "Klädställ",
+      "shoeRack": "Skohylla",
+      "shoeCabinet": "Skoskåp",
+      "dresser": "Byrå",
+      "bedsideTable": "Sängbord"
     },
     "custom": {
       "box": "Skiva",
@@ -7192,7 +7201,11 @@
     "families": {
       "spotlight": "Spotlight",
       "chair": "Stol",
-      "plant": "Krukväxt"
+      "plant": "Krukväxt",
+      "sofa": "Soffa",
+      "coatRack": "Klädhängare",
+      "shoeRack": "Skohylla",
+      "mirror": "Spegel"
     },
     "models": {
       "recessed": "Infälld",
@@ -7209,7 +7222,18 @@
         "palm": "Palm",
         "zz": "Zamiokulkas",
         "olive": "Olivträd"
-      }
+      },
+      "sofa3": "3-sits",
+      "sofa2": "2-sits",
+      "sofaCorner": "Hörnsoffa",
+      "hatShelf": "Hatthylla",
+      "hookRail": "Kroklist",
+      "coatStand": "Klädställ",
+      "shoeOpen": "Öppen",
+      "shoeCabinet": "Skoskåp",
+      "mirrorWall": "Vägg",
+      "mirrorFull": "Helfigur",
+      "mirrorLit": "Med belysning"
     }
   },
   "intake": {
@@ -11016,7 +11040,16 @@
       "rail": "Skena"
     },
     "fixingLabel": "Fäste",
-    "fixingHint": "Skena: hyllan står 15 mm ut från väggen, hyllor över varandra delar skenorna."
+    "fixingHint": "Skena: hyllan står 15 mm ut från väggen, hyllor över varandra delar skenorna.",
+    "underLabel": "Under",
+    "under": {
+      "empty": "Tom",
+      "none": "Inget",
+      "shoes": "Skohylla",
+      "drawers": "Lådor",
+      "rail": "Galgstång",
+      "hooks": "Krokar"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

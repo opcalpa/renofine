@@ -41,5 +41,14 @@ export function searchCategories<C extends { objects: UnifiedObjectDefinition[] 
     })
     .filter((c) => c.best > 0)
     .sort((a, b) => b.best - a.best || a.order - b.order)
-    .map((c) => c.category);
+    .map((c) => c.category)
+    .reduce<{ out: C[]; seen: Set<string> }>(
+      // A card shown on two shelves (Spegel under Badrum and among the furniture) is found once, on the first.
+      ({ out, seen }, category) => {
+        const objects = category.objects.filter((o) => !seen.has(o.id));
+        objects.forEach((o) => seen.add(o.id));
+        return { out: objects.length ? [...out, { ...category, objects }] : out, seen };
+      },
+      { out: [], seen: new Set() },
+    ).out;
 }

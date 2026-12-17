@@ -39,7 +39,7 @@ import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow, usePanelVisitor } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
 import { ObjectFormRow, ObjectLampShadeRow, ObjectMotifRow, SofaEndsRow, TableBaseRow } from './ObjectFormRow';
-import { ChairBackRow, ObjectModelRow } from './ObjectModelRow';
+import { ChairBackRow, ObjectModelRow, ObjectUnderRow } from './ObjectModelRow';
 import { BuiltinShelfRow } from './BuiltinShelfRow';
 import { CornerRow } from './CornerRow';
 import { FixingRow } from './FixingRow';
@@ -840,6 +840,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <ObjectModelRow shape={shape} disabled={disabled} open={openId === 'object-model'} onToggle={toggle} />
         <ChairBackRow shape={shape} disabled={disabled} open={openId === 'chair-back'} onToggle={toggle} />
+        <ObjectUnderRow shape={shape} disabled={disabled} open={openId === 'object-under'} onToggle={toggle} />
         <ObjectFormRow shape={shape} disabled={disabled} open={openId === 'object-form'} onToggle={toggle} />
         <TableBaseRow shape={shape} disabled={disabled} open={openId === 'table-base'} onToggle={toggle} />
         <FixingRow shape={shape} disabled={disabled} open={openId === 'shelf-fixing'} onToggle={toggle} />

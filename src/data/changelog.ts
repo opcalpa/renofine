@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 export const DEMO_PROJECT_PATH = "/projects/demo";
 
 export const changelog: ChangelogEntry[] = [
+  // ── 2026-12-17 ──
+  {
+    date: "2026-12-17",
+    title: "Hallen i biblioteket: hatthylla, kroklist, skohylla, byrå och sängbord",
+    description: "Möblerna har en ny hylla, Hall. Klädhängare är ett kort med tre modeller: Hatthylla i rörstål med galgstång under, Kroklist och Klädställ. Skohylla finns som öppen med lutande plan eller som Skoskåp med fällfack. Sittbänken och hatthyllan har raden Under: bänken kan få skohylla eller lådor, hatthyllan galgstång, krokar eller inget. Byrå och Sängbord är lösa möbler med lådor. Soffa och Spegel är nu ett kort var, och 2-sits, Hörnsoffa, Helfigur och Med belysning väljs under Modell. Spegeln syns både under Badrum och bland möblerna.",
+    tags: ["Canvas", "3D", "Nyhet"],
+  },
   // ── 2026-12-01 ──
   {
     date: "2026-12-01",

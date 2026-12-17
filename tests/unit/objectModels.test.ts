@@ -44,7 +44,9 @@ test('Puck is the Spot with three spots: told apart from Riktbar by its metadata
 
 test('every furniture card is on a shelf, and every shelf names real cards and a real icon', () => {
   const shelved = onShelves(FURNITURE_OBJECTS);
-  assert.equal(shelved.reduce((n, s) => n + s.defs.length, 0), FURNITURE_OBJECTS.length);
+  // Every card on a named shelf; one may stand on two (Sittbänk under Sitta and Hall).
+  const onAShelf = new Set(shelved.flatMap((s) => s.defs.map((d) => d.id)));
+  for (const def of FURNITURE_OBJECTS) assert.ok(onAShelf.has(def.id), def.id);
   assert.ok(!shelved.some((s) => s.shelf.id === 'other'), 'a furniture card is not on a named shelf');
   for (const s of FURNITURE_SHELVES) {
     assert.ok(getUnifiedObjectById(s.iconDefId), s.iconDefId);

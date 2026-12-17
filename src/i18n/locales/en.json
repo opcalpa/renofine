@@ -7053,7 +7053,8 @@
       "tables": "Tables",
       "storage": "Storage",
       "decor": "Decor",
-      "other": "Other"
+      "other": "Other",
+      "hall": "Hall"
     }
   },
   "objects": {
@@ -7111,7 +7112,8 @@
       "basinInset": "Inset basin",
       "vanity": "Vanity with basin",
       "vanityDouble": "Double vanity with two basins",
-      "saunaBench": "Sauna bench"
+      "saunaBench": "Sauna bench",
+      "mirrorFull": "Full-length mirror"
     },
     "hvac": {
       "radiator": "Radiator",
@@ -7148,7 +7150,14 @@
       "plant": "Potted plant",
       "builtinBookcase": "Built-in bookcase",
       "sofa4": "4-seat sofa",
-      "sofa5": "5-seat sofa"
+      "sofa5": "5-seat sofa",
+      "hookRail": "Hook rail",
+      "hatShelf": "Hat shelf",
+      "coatStand": "Coat stand",
+      "shoeRack": "Shoe rack",
+      "shoeCabinet": "Shoe cabinet",
+      "dresser": "Chest of drawers",
+      "bedsideTable": "Bedside table"
     },
     "custom": {
       "box": "Board",
@@ -7192,7 +7201,11 @@
     "families": {
       "spotlight": "Spotlight",
       "chair": "Chair",
-      "plant": "Potted plant"
+      "plant": "Potted plant",
+      "sofa": "Sofa",
+      "coatRack": "Coat rack",
+      "shoeRack": "Shoe rack",
+      "mirror": "Mirror"
     },
     "models": {
       "recessed": "Recessed",
@@ -7209,7 +7222,18 @@
         "palm": "Palm",
         "zz": "ZZ plant",
         "olive": "Olive tree"
-      }
+      },
+      "sofa3": "3-seater",
+      "sofa2": "2-seater",
+      "sofaCorner": "Corner sofa",
+      "hatShelf": "Hat shelf",
+      "hookRail": "Hook rail",
+      "coatStand": "Coat stand",
+      "shoeOpen": "Open",
+      "shoeCabinet": "Shoe cabinet",
+      "mirrorWall": "Wall",
+      "mirrorFull": "Full length",
+      "mirrorLit": "With light"
     }
   },
   "intake": {
@@ -11016,7 +11040,16 @@
       "rail": "Rails"
     },
     "fixingLabel": "Fixing",
-    "fixingHint": "Rails: the shelf stands 15 mm off the wall; shelves above each other share the rails."
+    "fixingHint": "Rails: the shelf stands 15 mm off the wall; shelves above each other share the rails.",
+    "underLabel": "Under",
+    "under": {
+      "empty": "Empty",
+      "none": "Nothing",
+      "shoes": "Shoe shelf",
+      "drawers": "Drawers",
+      "rail": "Hanger rail",
+      "hooks": "Hooks"
+    }
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

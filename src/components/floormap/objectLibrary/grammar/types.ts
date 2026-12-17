@@ -33,8 +33,11 @@ export type ObjectCode =
   | 'dryingCabinet';
 
 export type GrammarSpec =
-  /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */
-  | { kind: 'cabinet'; doors?: number; plinth?: boolean; code?: ObjectCode; front?: CabinetFront }
+  /**
+   * Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. `loose`: a piece of furniture that is moved,
+   * not built in (Byrå, Sängbord), so drawn on paper like the other loose furniture.
+   */
+  | { kind: 'cabinet'; doors?: number; plinth?: boolean; code?: ObjectCode; front?: CabinetFront; loose?: boolean }
   /** Appliance shown by its code; `front` decides how the face is drawn. */
   | { kind: 'appliance'; code: ObjectCode; front: 'panel' | 'oven' | 'tall' | 'drum' | 'microwave' }
   | { kind: 'hob' }
@@ -97,8 +100,15 @@ export type GrammarSpec =
   | { kind: 'chair'; seatMM?: number; back?: boolean }
   /** A rug on the floor: a hairline with an inner border, under everything else that stands in the room. */
   | { kind: 'rug' }
-  /** A bench to sit on: a seat on two ends (Sittbänk). */
-  | { kind: 'bench' }
+  /** A bench to sit on: a seat on two ends (Sittbänk); what is under its seat is on the thing (`metadata.under`). */
+  | { kind: 'bench'; under?: BenchUnder }
+  /**
+   * Where coats hang in a hall (Klädhängare, Carl 17 dec): a rail of hooks on the wall, a hat shelf on the wall with a
+   * rail or hooks under it (`metadata.under`), or a stand on the floor. hallRules.ts.
+   */
+  | { kind: 'coatRack'; form: CoatRackForm; under?: HatShelfUnder }
+  /** Shoes (Skohylla, Carl 17 dec): open sloping levels, or a shallow cabinet with tilt-out flaps. hallRules.ts. */
+  | { kind: 'shoeRack'; cabinet?: boolean }
   /** A footstool with its cushion (Fotpall med plymå). */
   | { kind: 'ottoman' }
   /** A divan: a mattress on a frame, back cushions along the wall, no arms. */
@@ -298,6 +308,15 @@ export interface BuiltinHole {
   z0: number;
   z1: number;
 }
+
+/** Klädhängare's models: Kroklist, Hatthylla, Klädställ. */
+export type CoatRackForm = 'hooks' | 'hatShelf' | 'stand';
+/** What hangs under a hat shelf (`metadata.under`): a rail for hangers, hooks, or nothing. A rail unless set. */
+export const HAT_SHELF_UNDERS = ['rail', 'hooks', 'none'] as const;
+export type HatShelfUnder = (typeof HAT_SHELF_UNDERS)[number];
+/** What is under a bench's seat (`metadata.under`): nothing, a shoe shelf, or drawers. Nothing unless set. */
+export const BENCH_UNDERS = ['none', 'shoes', 'drawers'] as const;
+export type BenchUnder = (typeof BENCH_UNDERS)[number];
 
 /** The plants homes have most (Carl 16 dec: "dom vanligast återkommande ... gröna växter"): species, never a brand. */
 export type PlantKind = 'monstera' | 'ficus' | 'snake' | 'palm' | 'zz' | 'olive';

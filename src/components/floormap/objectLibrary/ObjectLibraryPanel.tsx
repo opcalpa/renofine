@@ -77,7 +77,8 @@ const CATEGORIES: Array<{
     id: 'furniture',
     nameKey: 'objectLibrary.categories.furniture',
     icon: <Sofa className="h-4 w-4" />,
-    objects: FURNITURE_OBJECTS,
+    // The mirror is a bathroom's and a hall's: on both shelves, one card (Carl 17 dec).
+    objects: [...FURNITURE_OBJECTS, ...PLUMBING_OBJECTS.filter((o) => o.grammar?.kind === 'mirror')],
   },
   {
     id: 'custom',

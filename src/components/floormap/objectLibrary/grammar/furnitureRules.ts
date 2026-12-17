@@ -6,16 +6,18 @@
  */
 
 import { box, handlePrim, seg, sheet } from './prims';
-import type { ArtMotif, BuiltinChoice, CornerJoin, DeskCorner, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
+import { BENCH_UNDERS, HAT_SHELF_UNDERS } from './types';
+import type { ArtMotif, BenchUnder, HatShelfUnder, BuiltinChoice, CornerJoin, DeskCorner, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
 import { CORNER_CUT_MM, cornerOf } from './builtinRules';
 import { deskFits, deskPlan, deskSolids } from './deskRules';
 import { deskBrackets, deskBracketElevation } from './fixingRules';
 import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids, shelfBooksElevation, shelfBooksSolids, type ShelfRow } from './decorRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
+import { hallElevation, hallPlan, hallSolids, isHallSpec } from './hallRules';
 
 export type FurnitureSpec = Extract<
   GrammarSpec,
-  { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'rug' | 'wardrobe' | 'shelf' | 'bench' | 'ottoman' | 'daybed' | 'tv' | 'artwork' | 'books' | 'plant' | 'builtin' }
+  { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'rug' | 'wardrobe' | 'shelf' | 'bench' | 'ottoman' | 'daybed' | 'tv' | 'artwork' | 'books' | 'plant' | 'builtin' | 'coatRack' | 'shoeRack' }
 >;
 
 /**
@@ -243,6 +245,7 @@ const dividers = (n: number, x0: number, x1: number, y0: number, y1: number): Pr
   });
 
 export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round = false, sofa?: SofaShape): Prim[] {
+  if (isHallSpec(spec)) return hallPlan(spec, { w, d });
   switch (spec.kind) {
     case 'bed': {
       const n = pillowsFor(w, spec.pillows);
@@ -303,10 +306,6 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
       if (spec.back === false) return [sheet(w, d, { r: Math.min(30, w * 0.08) })];
       return [sheet(w, d, { r: Math.min(30, w * 0.08) }), seg(0, back, w, back)];
     }
-    case 'bench': {
-      // A seat of three slats from above.
-      return [sheet(w, d, { r: Math.min(10, d * 0.04) }), seg(0, d / 3, w, d / 3), seg(0, (2 * d) / 3, w, (2 * d) / 3)];
-    }
     case 'ottoman': {
       const b = Math.min(40, Math.min(w, d) * 0.08);
       if (round) {
@@ -353,6 +352,7 @@ export function furnitureElevation(
   sofa?: SofaShape,
   base: TableBase = 'legs'
 ): Prim[] {
+  if (isHallSpec(spec)) return hallElevation(spec, { w, d: h });
   switch (spec.kind) {
     case 'bed': {
       // Seen from the foot: frame, mattress line, legs.
@@ -433,15 +433,6 @@ export function furnitureElevation(
     }
     case 'rug':
       return [sheet(w, h)];
-    case 'bench': {
-      const seat = Math.min(40, h * 0.1);
-      const end = Math.min(40, w * 0.05);
-      return [
-        sheet(w, seat),
-        { t: 'rect', x: end, y: seat, w: end, h: h - seat, line: 'outline', fill: 'paper' },
-        { t: 'rect', x: w - 2 * end, y: seat, w: end, h: h - seat, line: 'outline', fill: 'paper' },
-      ];
-    }
     case 'ottoman': {
       const leg = Math.min(60, h * 0.15);
       const cushion = h * 0.3;
@@ -611,8 +602,10 @@ export function deskCornerFill(c: CornerJoin | undefined, w: number, d: number):
 
 export function furnitureSpecWith<S extends GrammarSpec>(
   spec: S,
-  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean; bookSeed?: number; corner?: CornerJoin; deskCorner?: DeskCorner },
+  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean; bookSeed?: number; corner?: CornerJoin; deskCorner?: DeskCorner; under?: BenchUnder | HatShelfUnder },
 ): S {
+  if (spec.kind === 'bench' && ctx.under && (BENCH_UNDERS as readonly string[]).includes(ctx.under)) return { ...spec, under: ctx.under as BenchUnder };
+  if (spec.kind === 'coatRack' && ctx.under && (HAT_SHELF_UNDERS as readonly string[]).includes(ctx.under)) return { ...spec, under: ctx.under as HatShelfUnder };
   const seed = ctx.bookSeed !== undefined ? { seed: ctx.bookSeed } : {};
   if (spec.kind === 'books') return { ...spec, ...seed };
   if (spec.kind === 'shelf' && ctx.books) return { ...spec, books: true, ...seed };
@@ -656,6 +649,7 @@ export function furnitureSolids(
   sofa?: SofaShape,
   base: TableBase = 'legs',
 ): FurnitureSolid[] | null {
+  if (isHallSpec(spec)) return hallSolids(spec, { w, d, h });
   if (spec.kind === 'table' && !round && deskFits(spec.l, w, d)) return deskSolids(spec.l, w, d, h, base);
   const fill = spec.kind === 'table' ? deskCornerFill(spec.corner, w, d) : null;
   if (fill) {
@@ -751,11 +745,6 @@ export function furnitureSolids(
         ...Array.from({ length: n }, (_, i) => block(arm + i * (cw + gap), back, base, cw, d - back, seatTop - base)),
         ...fourLegs(w, d, Math.min(40, arm * 0.4), Math.min(30, arm * 0.2), leg),
       ];
-    }
-    case 'bench': {
-      const seat = Math.min(40, h * 0.1);
-      const end = Math.min(40, w * 0.05);
-      return [block(0, 0, h - seat, w, d, seat), block(end, 0, 0, end, d, h - seat), block(w - 2 * end, 0, 0, end, d, h - seat)];
     }
     case 'ottoman': {
       const leg = Math.min(60, h * 0.15);

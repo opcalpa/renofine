@@ -8,6 +8,7 @@
 
 import { UnifiedObjectDefinition } from '../types';
 import { grammarObject } from '../grammar/grammarObject';
+import { HALL_OBJECTS } from './hall';
 
 export const BED_DOUBLE: UnifiedObjectDefinition = grammarObject({
   id: 'furniture_bed_double',
@@ -331,6 +332,7 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   TV_BENCH,
   TV,
   ARTWORK,
+  ...HALL_OBJECTS,
   BOOKSHELF,
   BUILTIN_SHELF,
   BOOKS,
