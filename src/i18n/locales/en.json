@@ -3358,7 +3358,8 @@
       "imageUnderHint": "Put the picture under the plan again",
       "landedClear": "Placed beside the other rooms, so no room lies on top of another.",
       "menu": "Everything you can do with the selection (same as right-click)",
-      "roomViews": "Show the room: wall view, 3D or walk around"
+      "roomViews": "Show the room: wall view, 3D or walk around",
+      "shuffleBooks": "Shuffle the book colours"
     },
     "view2d": "2D",
     "viewSettings": "View",

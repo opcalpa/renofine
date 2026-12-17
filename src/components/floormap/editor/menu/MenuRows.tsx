@@ -64,6 +64,7 @@ import { AppearanceMenu } from '../objects/AppearanceMenu';
 import { BoardStandButton } from '../objects/BoardStandButton';
 import { ShelfBetweenButton } from '../objects/ShelfBetweenButton';
 import { TidyUpButton } from '../objects/TidyUpButton';
+import { ShuffleBooksButton } from '../objects/ShuffleBooksButton';
 import { FillToWallButton } from '../objects/FillToWallButton';
 import { SplitObjectRow } from '../objects/SplitObjectRow';
 import { GroupButton } from '../objects/GroupButton';
@@ -508,6 +509,7 @@ export function MenuRows(ctx: MenuContext) {
     boardStand: () => <BoardStandButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     shelfBetween: () => <ShelfBetweenButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     tidyUp: () => <TidyUpButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
+    shuffleBooks: () => <ShuffleBooksButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     fillToWall: () => <FillToWallButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     earlier: () => <EarlierMenuRow selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     splitObject: () => <SplitObjectRow selected={selected} at={ctx.worldAt ?? null} className={MENU_ITEM_CLASS} onDone={onClose} />,

@@ -222,6 +222,9 @@ export function rectCornersMM(shape: FloorMapShape): Point[] | null {
 /** How the grammar draws this instance: where it hangs, its handles, its material. */
 /** A number of the thing's own for its books' covers: two shelves, or a row of books and its copy, never look the same. */
 function bookSeedOf(shape: FloorMapShape): number {
+  // Blanda färgerna gave it a mix of its own.
+  const own = shape.metadata?.bookSeed;
+  if (typeof own === 'number' && Number.isFinite(own)) return own >>> 0;
   let h = 2166136261;
   for (let i = 0; i < shape.id.length; i++) h = Math.imul(h ^ shape.id.charCodeAt(i), 16777619);
   return h >>> 0;

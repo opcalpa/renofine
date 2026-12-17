@@ -29,6 +29,7 @@ export type MenuRowId =
   | 'boardStand'
   | 'shelfBetween'
   | 'tidyUp'
+  | 'shuffleBooks'
   | 'fillToWall'
   | 'showOnly'
   | 'group'
@@ -104,6 +105,8 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     { id: 'shelfBetween', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     // A shelf's books (Carl 16 dec): in every view, the books show on the wall and in 3D and as a sheet in the plan.
     { id: 'tidyUp', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
+    // Books' covers, a new mix for all marked (Carl 17 dec); the row's shuffle icon too.
+    { id: 'shuffleBooks', group: 'change' },
     {
       id: 'showOnly',
       group: 'change',
@@ -206,6 +209,7 @@ const FOLD_DEFAULT: Partial<Record<MenuRowId, MenuFold>> = {
   boardStand: 'build',
   shelfBetween: 'build',
   tidyUp: 'build',
+  shuffleBooks: 'build',
   showOnly: 'build',
   group: 'build',
   arrange: 'build',

@@ -63,6 +63,7 @@ import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { RoomTakeoffAction } from './RoomTakeoffAction';
 import { RoomViewAction } from './RoomViewAction';
+import { ShuffleBooksButton } from './objects/ShuffleBooksButton';
 import { RoomPhotosAction } from '../photos/RoomPhotosAction';
 import { RoomSheetAction } from './RoomSheetAction';
 import { WallLengthButton } from './WallLengthButton';
@@ -451,6 +452,7 @@ export const FloatingSelectionToolbar = () => {
           {alignMenu}
         </>
       )}
+      {kind !== 'room' && <ShuffleBooksButton selected={selected} className={BUTTON_CLASS} iconOnly />}
       {divider}
       {deleteBtn}
       {kind === 'room' ? (
