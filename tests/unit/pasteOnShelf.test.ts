@@ -74,3 +74,15 @@ test('books pasted onto a marked bookcase: on its lowest empty shelf, under the 
   assert.ok(b.bottom > a.bottom + 100, `the next shelf: ${b.bottom}`);
   assert.ok(b.width <= 800 && b.height! <= 400);
 });
+
+test('a second Cmd+V with the first copy marked pastes beside, never onto the books (code review 17 dec)', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: K }, currentPlanId: 'plan', shapes: [wall] });
+  resetHistory();
+  const books = place('decor_books', 2000, 1500);
+  useFloorMapStore.getState().setSelectedShapeIds([books]);
+  copySelection();
+  const [first] = pasteClipboard();
+  assert.deepEqual(useFloorMapStore.getState().selectedShapeIds, [first]);
+  const [second] = pasteClipboard();
+  assert.ok(size(second).bottom < 10, `on the floor, not on the first copy: ${size(second).bottom}`);
+});

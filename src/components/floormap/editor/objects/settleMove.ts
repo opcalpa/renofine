@@ -196,7 +196,9 @@ function settleHere(i: MoveIntent): Settled {
   if (snapped && !inOpenWall(shape, snapped.wallRelative, shapes) && (shape.wallRelative?.wallId || sameTurn(rotation, snapped.rotation))) {
     let { wallRelative, center, rotation: turned } = snapped;
     // 2. The neighbour along the wall.
-    const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, shapes, reach.alongMm);
+    // Where it is going (this wall), so a built-in bookcase there that opens round it is no neighbour (code review 17 dec).
+    const going = { ...shape, wallRelative };
+    const start = free ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, shapes, reach.alongMm, going);
     const wall = shapes.find((s) => s.id === wallRelative.wallId);
     if (start !== wallRelative.distanceFromWallStart && wall) {
       wallRelative = { ...wallRelative, distanceFromWallStart: start };
@@ -214,9 +216,9 @@ function settleHere(i: MoveIntent): Settled {
     // 3b. Never in a door or an opening at its own height (Carl 10 dec): past the opening's middle it is on the far side,
     // unless a unit stands there (kodgranskning 13 dec: it jumped the door into its neighbour); then the near side, and
     // when neither side is free it stays where it stood.
-    const taken = free ? () => false : unitAt(shape, wallRelative, shapes, skip);
+    const taken = free ? () => false : unitAt(going, wallRelative, shapes, skip);
     // A built-in bookcase goes over a door: it opens there (builtinAround.ts, Carl 17 dec).
-    const clear = free || adapts(shape) ? null : clearOfOpenings(wallRelative, shapes, taken);
+    const clear = free ? null : clearOfOpenings(wallRelative, shapes, taken, adapts(shape));
     const stays = clear === 'stay' && shape.wallRelative?.wallId === wallRelative.wallId;
     if (stays) wallRelative = { ...wallRelative, distanceFromWallStart: shape.wallRelative!.distanceFromWallStart };
     if (stays && wall) {
@@ -313,7 +315,10 @@ function alongWallStop(shape: FloorMapShape, next: WallRel, shapes: FloorMapShap
  * A thing on a wall moved out of the doors, windows and openings in that wall that it would cover at its own height: to
  * the side of the opening its middle is on, so a drag across one jumps it. Null when it covers none.
  */
-export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[], taken: (start: number) => boolean = () => false): WallRel | 'stay' | null {
+/** An opening with its sill lower than this is walked through: a door, an opening to the floor (wallRowObstacles). */
+const WALK_THROUGH_SILL_MM = 50;
+
+export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[], taken: (start: number) => boolean = () => false, overDoors = false): WallRel | 'stay' | null {
   const wall = shapes.find((s) => s.id === next.wallId);
   const c = wall?.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
   if (typeof c?.x1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y1 !== 'number' || typeof c.y2 !== 'number') return null;
@@ -324,6 +329,8 @@ export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[], taken: (
     .filter((s) => s.type === 'opening' && s.parentWallId === next.wallId)
     .filter((o) => {
       const { heightMM, sillMM } = openingHeights(o);
+      // A built-in bookcase goes over a door (it opens there, builtinAround.ts), never over a window (code review 17 dec).
+      if (overDoors && sillMM < WALK_THROUGH_SILL_MM) return false;
       return Math.min(top, sillMM + heightMM) - Math.max(bottom, sillMM) > 1;
     })
     .map((o) => {

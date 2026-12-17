@@ -268,9 +268,12 @@ export function useObjectDrag(readOnly: boolean) {
           if (moved && Math.hypot(moved.x, moved.y) > 0.01) hand = moved;
           lastTarget = target;
           const r = raycaster.ray;
-          const surface = followsSurfaces && !free ? surfaceUnderRay([r.origin.x, r.origin.y, r.origin.z], [r.direction.x, r.direction.y, r.direction.z], current, sceneShapes(useFloorMapStore.getState().shapes)) : null;
+          const hit = followsSurfaces && !free ? surfaceUnderRay([r.origin.x, r.origin.y, r.origin.z], [r.direction.x, r.direction.y, r.direction.z], current, sceneShapes(useFloorMapStore.getState().shapes)) : null;
+          // Up on something (a shelf, a table): set down there, held where it was grabbed. On the floor the plain move,
+          // so another room's floor still takes it there (code review 17 dec).
+          const surface = hit && hit.top > 0 ? hit : null;
           attached = surface
-            ? moveStanding(current, surface.at, attached, free, false, unitIds, hand, false, undefined, startRoom, surface.top)
+            ? moveStanding(current, { x: surface.at.x + offset.x, y: surface.at.y + offset.y }, attached, free, false, unitIds, hand, false, undefined, startRoom, surface.top)
             : moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand, false, handOnFloor(), startRoom);
         }
         // A hung lead (a row of wall cabinets), or a selection with hung members: the rest moves along with the

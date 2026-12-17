@@ -103,8 +103,15 @@ export const adapts = (shape: FloorMapShape | undefined): boolean => !!shape && 
 export const opensFor = (shape: FloorMapShape): boolean =>
   isUnifiedObjectShape(shape) && !adapts(shape) && !!getObjectDef(shape)?.wallBehavior.attachesToWall && !(shape.wallRelative && flatOnWall(shape, shape.wallRelative));
 
-/** A built-in bookcase and what it opens round pass into each other: neither stops, snaps or pushes the other. */
-export const opensRound = (a: FloorMapShape | undefined, b: FloorMapShape): boolean => !!a && ((adapts(a) && opensFor(b)) || (adapts(b) && opensFor(a)));
+/** A built-in bookcase and what it opens round, on its wall, pass into each other: neither stops, snaps or pushes the other. */
+export const opensRound = (a: FloorMapShape | undefined, b: FloorMapShape): boolean => {
+  if (!a || !((adapts(a) && opensFor(b)) || (adapts(b) && opensFor(a)))) return false;
+  // Only against the same wall, on the same side: there it opens round the other (builtinAround.ts). A sofa along
+  // another wall, or out in the room, still meets it (code review 17 dec).
+  const ra = a.wallRelative;
+  const rb = b.wallRelative;
+  return !!ra && !!rb && ra.wallId === rb.wallId && (ra.perpendicularOffset >= 0) === (rb.perpendicularOffset >= 0);
+};
 
 export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapShape[], placing?: FloorMapShape): WallRel[] {
   const band = (r: WallRel) => {
@@ -117,8 +124,8 @@ export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapSha
   const side = (r: WallRel) => (r.perpendicularOffset ?? 0) >= 0;
   // Something flat on the wall (an outlet, a switch, a picture) and something standing before it pass each other:
   // a desk goes over the outlet (Carl 27 nov, Louisas skrivbord flipped past a double outlet). Two of a kind still meet.
-  // A thing not in the plan yet (dropped from the library) is told by what is being placed.
-  const self = shapes.find((s) => s.id === selfId) ?? placing;
+  // What is placed or moved where it is going (a thing not in the plan yet, or one coming onto this wall).
+  const self = placing ?? shapes.find((s) => s.id === selfId);
   const selfFlat = flatOnWall(self, rel);
   const units = shapes
     .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening' && !opensRound(self, s))

@@ -59,6 +59,7 @@ import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { chainLabelPlaces, objectChains } from './elevation/objectChains';
 import { placingShape, snapAlongWall, wallNeighbours } from './editor/objects/objectSnap';
+import { fittedToWall } from './editor/objects/wallFit';
 import { keepInView, settleBottom } from './elevation/placeInView';
 import { ElevationObjectRow } from './elevation/ElevationObjectRow';
 import { ChainToggle } from './elevation/ChainToggle';
@@ -1928,7 +1929,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       };
 
       if (room?.roomId) newShape.roomId = room.roomId;
-      addShape(newShape);
+      addShape(fittedToWall(newShape, shapesNow, selectedUnifiedObject.wallBehavior.fillsWall));
 
       // E3 mirroring: a wall-view placement in a linked room becomes that
       // room's list entry (visible in Rumsdetaljer, the task card and the

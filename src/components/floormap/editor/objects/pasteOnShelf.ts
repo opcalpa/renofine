@@ -9,7 +9,8 @@ import { execute } from '../core/commands';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { CARRIES_FROM_MM, clearBoxOf, overOnPlan, type ClearBox } from './objectClearance';
-import { isUnifiedObjectShape, objectPlacement } from './objectModel';
+import { getObjectDef, isUnifiedObjectShape, objectPlacement } from './objectModel';
+import { holdsBooks } from './shelfBooks';
 import { objectSize, objectSizeUpdates } from './objectSize';
 import { openPartBoxes } from './openParts';
 import { applySettled, settleMove } from './settleMove';
@@ -33,7 +34,14 @@ export interface ShelfSpot {
 
 /** Whether these copies are things to set on a shelf: things, all small. */
 export const shelfThings = (clip: FloorMapShape[]): boolean =>
-  clip.length > 0 && clip.every((s) => isUnifiedObjectShape(s) && (objectSize(s)?.height ?? Infinity) < SETS_DOWN_BELOW_MM);
+  clip.length > 0 &&
+  clip.every((s) => isUnifiedObjectShape(s) && !getObjectDef(s)?.wallBehavior.attachesToWall && (objectSize(s)?.height ?? Infinity) < SETS_DOWN_BELOW_MM);
+
+/**
+ * What a paste can go onto: something made to carry things, a bookcase, a built-in bookcase, a wall shelf, a table. Not
+ * a row of books (the copy marked after the last paste), not a cabinet (code review 17 dec).
+ */
+export const carriesPaste = (s: FloorMapShape): boolean => holdsBooks(s) || getObjectDef(s)?.grammar?.kind === 'table';
 
 /** The shelf of `target` a paste goes onto: its empty flat surface, lowest first; null when it carries nothing. */
 export function shelfSpot(target: FloorMapShape, shapes: FloorMapShape[], skip: ReadonlySet<string> = new Set()): ShelfSpot | null {
@@ -91,7 +99,7 @@ export function setOnShelf(ids: string[], target: FloorMapShape, spot: ShelfSpot
 export function pasteShelfFor(clip: FloorMapShape[], shapes: FloorMapShape[], selectedIds: string[]): { target: FloorMapShape; spot: ShelfSpot } | null {
   if (selectedIds.length !== 1 || !shelfThings(clip)) return null;
   const target = shapes.find((s) => s.id === selectedIds[0]);
-  if (!target || !isUnifiedObjectShape(target) || clip.some((c) => c.id === target.id)) return null;
+  if (!target || !isUnifiedObjectShape(target) || !carriesPaste(target) || clip.some((c) => c.id === target.id)) return null;
   // Its own copies, still on the shelf, do not make it full: the paste is more of the same.
   const spot = shelfSpot(target, shapes);
   return spot ? { target, spot } : null;

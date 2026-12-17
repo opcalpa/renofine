@@ -77,3 +77,12 @@ test('the placement rule lets a bookcase and what it opens round pass into each 
   assert.ok(clearanceOthersWithIds(onWall('c', 'furniture_desk', 4800, 600, 400, 700), all).some((o) => o.id === 'd'), 'another thing still meets the desk');
   assert.ok(!wallNeighbours('b', bookcase.wallRelative!, all).some((r) => r === desk.wallRelative || r === tv.wallRelative));
 });
+
+test('a sofa along another wall, or out in the room, still meets the bookcase (code review 17 dec)', () => {
+  const other = { ...wall, id: 'w2', coordinates: { x1: 0, y1: 3000 * K, x2: 6000 * K, y2: 3000 * K } } as unknown as FloorMapShape;
+  const across = { ...desk, id: 'x', wallRelative: { ...desk.wallRelative!, wallId: 'w2' } } as FloorMapShape;
+  const loose = { ...desk, id: 'l', wallRelative: undefined } as unknown as FloorMapShape;
+  const all = [wall, other, bookcase, across, loose];
+  assert.ok(clearanceOthersWithIds(across, all).some((o) => o.id === 'b'), 'another wall');
+  assert.ok(clearanceOthersWithIds(loose, all).some((o) => o.id === 'b'), 'out in the room');
+});
