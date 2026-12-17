@@ -71,7 +71,7 @@ export function SelectionMenu({ selected }: { selected: FloorMapShape[] }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button className={BUTTON_CLASS} title={t('floormap.selection.menu', 'Allt du kan göra med det markerade (samma som högerklick)')} data-testid="selection-more">
+        <button className={BUTTON_CLASS} title={t('floormap.selection.menu', 'Allt du kan göra med det markerade (samma som högerklick)')} aria-label={t('floormap.selection.menu', 'Allt du kan göra med det markerade (samma som högerklick)')} data-testid="selection-more">
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </PopoverTrigger>
