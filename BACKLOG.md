@@ -13,6 +13,29 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: desk-legs-by-hand-2026-12-17
+status: todo
+priority: P3
+tags: [planerare, pelare-basal, möbler, blind-granskning]
+created: 2026-12-17
+---
+## Ett bords ben dras, tas bort och läggs till ett och ett
+Carl 17 dec: "finns ju olika syften för hörnbord såklart, arbetsbord eller bara avställning etc. ... bra om vi har default
+alternativ men att man kanske kan detaljstyra benen i efterhand också". Förvalen är byggda: raden Ben har Konsoler och två ben
+(ett ben vid var ände av framkanten, knäutrymmet fritt), och Tvärs över hörnet mot en vägg börjar där.
+**I dag (läst i koden):** benen räknas fram ur raden Ben (`deskRules.ts`, `furnitureRules.ts`); ingen del inuti en möbel går
+att markera, och inget sparar var ett ben står.
+**Action:** andra klicket på ett markerat bord markerar benet under pekaren (regeln Hover visar, klick väljer). Benet dras under
+skivan och raden visar avståndet till kanten; Delete tar bort det; bordets meny får Lägg till ben, där pekaren står. Ett flyttat
+ben gör raden Ben till "Egna"; att välja en uppsättning igen ställer om alla. Benen sparas relativt ett hörn eller en kant av
+skivan, så de följer med när storleken ändras. På ett skrivbord säger raden "Står där man sitter" om ett ben hamnar i
+knäutrymmet, och flyttar det aldrig själv. Plan, väggvy och 3D läser samma lista.
+**Goal:** Carl flyttar ett ben på ett hörnbord i 3D och i planen, tar bort ett och lägger till ett, med Ångra för varje steg.
+**Measure:** lagar i `tests/unit/` (ben under skivan, följer storleken, Egna i raden); e2e drar ett ben i plan och 3D. Flödet
+genom ui-proffs och copywriter innan det ritas, blind granskning före klart.
+**Plan B:** bara ta bort och lägga tillbaka ben, utan att dra dem.
+
+---
 id: books-on-shelf-by-hand-2026-12-17
 status: todo
 priority: P2

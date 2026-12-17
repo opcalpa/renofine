@@ -245,6 +245,7 @@ test('Form on a desk: Hörn and Snett hörn from a straight desk, Kantig back to
   pick('across');
   const across = desk().metadata!.deskCorner as { side: 'left' | 'right'; bodyMM: number; look?: 'across' };
   assert.equal(across.look, 'across');
+  assert.equal(desk().metadata?.tableBase, 'bracketsTwo', 'on its wall: on both walls, a leg at each end of the front');
   const outline = deskOutline(across, 2000, 1400);
   assert.equal(outline.length, 5, 'Tvärs över hörnet: one straight front across the corner');
   assert.ok(outline.some(([x, y]) => (x === 0 || x === 2000) && y === 600) && outline.some(([x, y]) => y === 1400 && x !== 0 && x !== 2000), 'from the body front to the return front');
@@ -252,6 +253,9 @@ test('Form on a desk: Hörn and Snett hörn from a straight desk, Kantig back to
   pick('square');
   assert.equal(deskFormOf(desk()), 'square');
   assert.equal(objectSize(desk())!.depth, 600, 'its body again');
+  execute('shape.update', { id, updates: { metadata: { ...desk().metadata, tableBase: 'pedestal' } } });
+  pick('across');
+  assert.equal(desk().metadata?.tableBase, 'pedestal', 'a Ben someone chose stays');
 });
 
 test('Snett: the bookcase gets a corner part with a 45° front, the second piece gives it room; the desk its top filled across the corner (Carl 17 dec)', async () => {

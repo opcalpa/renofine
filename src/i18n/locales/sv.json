@@ -10922,12 +10922,15 @@
     },
     "pillarFormHint": "Halvrund står med den platta sidan mot väggen, kvartsrund i ett hörn. Diametern står kvar när du byter.",
     "tableBaseLabel": "Ben",
+    "tableBaseDeskHint": "Två ben står vid framkantens ändar, så stolen och knäna får plats. Ett ben står mitt fram: bäst på ett bord ingen sitter vid.",
     "tableBase": {
       "legs": "Fyra ben",
       "twin": "Två pelare",
       "pedestal": "En pelare",
       "builtIn": "Inbyggt i hyllan",
       "brackets": "Konsoler",
+      "bracketsTwo": "Konsoler och två ben",
+      "legsCorners": "Ben i hörnen",
       "bracketsLeg": "Konsoler och ett ben"
     },
     "model": "Modell",

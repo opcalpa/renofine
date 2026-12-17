@@ -39,11 +39,18 @@ export function deskSolids(l: DeskCorner, w: number, d: number, h: number, base:
   const leg = Math.min(60, l.bodyMM * 0.1);
   const inset = Math.min(60, l.bodyMM * 0.08);
   const arm = Math.min(l.bodyMM, w - MIN_PART_MM);
-  if (base === 'brackets' || base === 'bracketsLeg') {
-    // On both walls: along the back, and along the side wall under the return; a leg at the inside corner if asked.
+  const post = (x: number, y: number): FurnitureSolid => ({ x: l.side === 'right' ? x : w - x - leg, y, z: 0, w: leg, d: leg, h: h - top });
+  if (base === 'brackets' || base === 'bracketsTwo' || base === 'bracketsLeg') {
+    // On both walls: along the back, and along the side wall under the return.
     const brackets = deskBrackets(w, l.bodyMM, h - top, { at: l.side, from: l.bodyMM, to: d, arm });
-    const x = l.side === 'right' ? w - arm - leg : arm;
-    return [board, ...brackets, ...(base === 'bracketsLeg' ? [{ x, y: l.bodyMM - leg, z: 0, w: leg, d: leg, h: h - top }] : [])];
+    // Två ben: one at each end of the front, beside where one sits, never in front of the knees.
+    if (base === 'bracketsTwo') return [board, ...brackets, post(inset, l.bodyMM - inset - leg), post(w - arm + inset, d - inset - leg)];
+    if (base === 'brackets') return [board, ...brackets];
+    // Ett ben: in the L's inside corner; across the corner, in the middle of the straight front, in from its edge.
+    if (l.look !== 'across') return [board, ...brackets, post(w - arm - leg, l.bodyMM - leg)];
+    const [fx, fy] = [w - arm, d - l.bodyMM];
+    const k = (inset + leg / 2) / Math.hypot(fx, fy);
+    return [board, ...brackets, post(fx / 2 + fy * k - leg / 2, l.bodyMM + fy / 2 - fx * k - leg / 2)];
   }
   const at: [number, number][] = [
     [inset, inset],
@@ -52,5 +59,5 @@ export function deskSolids(l: DeskCorner, w: number, d: number, h: number, base:
     [w - inset - leg, d - inset - leg],
     [w - arm + inset, d - inset - leg],
   ];
-  return [board, ...at.map(([x, y]) => ({ x: l.side === 'right' ? x : w - x - leg, y, z: 0, w: leg, d: leg, h: h - top }))];
+  return [board, ...at.map(([x, y]) => post(x, y))];
 }

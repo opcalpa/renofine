@@ -83,8 +83,12 @@ export function TableBaseRow({ shape, disabled, open, onToggle }: { shape: Floor
   // A desk on a wall can hang on brackets instead (Fäste, Carl 17 dec).
   const bases: TableBase[] = isCornerDesk(shape) && shape.wallRelative?.wallId ? [...TABLE_BASES, ...DESK_BASES] : [...TABLE_BASES];
   const base: TableBase = (bases as string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : 'legs';
+  // A corner desk stands on a leg under each outer corner of its top, five of them: not Fyra ben.
+  const corner = deskFormOf(shape) !== 'square' && deskFormOf(shape) !== 'round';
   const label = (b: TableBase) =>
-    t(`objectDetails.tableBase.${b}`, { legs: 'Fyra ben', twin: 'Två pelare', pedestal: 'En pelare', brackets: 'Konsoler', bracketsLeg: 'Konsoler och ett ben', builtIn: 'Inbyggt i hyllan' }[b]);
+    b === 'legs' && corner
+      ? t('objectDetails.tableBase.legsCorners', 'Ben i hörnen')
+      : t(`objectDetails.tableBase.${b}`, { legs: 'Fyra ben', twin: 'Två pelare', pedestal: 'En pelare', brackets: 'Konsoler', bracketsTwo: 'Konsoler och två ben', bracketsLeg: 'Konsoler och ett ben', builtIn: 'Inbyggt i hyllan' }[b]);
   // In a built-in bookcase it is the bookcase's board (builtinAround.ts): the row says so and how to get the legs back.
   if (shape.metadata?.inBuiltin)
     return (
@@ -98,6 +102,7 @@ export function TableBaseRow({ shape, disabled, open, onToggle }: { shape: Floor
         label={t('objectDetails.tableBaseLabel', 'Ben')}
         options={bases.map((b) => ({ value: b, label: label(b) }))}
         value={base}
+        hint={bases.includes('bracketsTwo') ? t('objectDetails.tableBaseDeskHint', 'Två ben står vid framkantens ändar, så stolen och knäna får plats. Ett ben står mitt fram: bäst på ett bord ingen sitter vid.') : undefined}
         onPick={(b) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, tableBase: b === 'legs' ? undefined : b } } })}
         disabled={disabled}
         testPrefix="table-base"

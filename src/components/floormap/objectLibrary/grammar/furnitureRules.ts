@@ -394,11 +394,15 @@ export function furnitureElevation(
       const leg = Math.min(60, w * 0.05);
       const inset = Math.min(60, w * 0.05);
       if (base === 'builtIn') return [sheet(w, top)];
-      if (base === 'brackets' || base === 'bracketsLeg') {
+      if (onBrackets(base)) {
+        // The legs where the solids stand them, so the wall view and 3D show the same desk, its corner form too. The
+        // view has no depth; across the width a leg does not depend on it, given one deep enough for the corner form.
+        const deep = (spec.kind === 'table' && spec.l ? spec.l.bodyMM : 0) + 1000;
+        const legs = (furnitureSolids(spec, { w, d: deep, h }, round, undefined, base) ?? []).filter((b) => b.z === 0);
         return [
           sheet(w, top),
           ...deskBracketElevation(w, top),
-          ...(base === 'bracketsLeg' ? [{ t: 'rect' as const, x: (w - leg) / 2, y: top, w: leg, h: h - top, line: 'outline' as const, fill: 'paper' as const }] : []),
+          ...legs.map((b) => ({ t: 'rect' as const, x: b.x, y: top, w: b.w, h: h - top, line: 'outline' as const, fill: 'paper' as const })),
         ];
       }
       if (base === 'twin') {
@@ -543,8 +547,14 @@ export interface FurnitureSolid {
  */
 export const TABLE_BASES = ['legs', 'twin', 'pedestal'] as const;
 /** `builtIn`: a desk in a built-in bookcase, its board between the bookcase's boards, no legs (builtinAround.ts). */
-/** A desk's own (Fäste, Carl 17 dec): Konsoler under its back, or Konsoler och ett ben at the front (fixingRules.ts). */
-export const DESK_BASES = ['brackets', 'bracketsLeg'] as const;
+/**
+ * A desk's own (Fäste, Carl 17 dec, fixingRules.ts): Konsoler under its back; Konsoler och två ben, a leg at each end
+ * of the front so the place for the chair and the knees stays free; Konsoler och ett ben, one leg in the middle of the
+ * front, for a top nobody sits at.
+ */
+export const DESK_BASES = ['brackets', 'bracketsTwo', 'bracketsLeg'] as const;
+/** Whether the desk hangs on brackets (along its back, and the side wall under a corner desk's return). */
+export const onBrackets = (base: TableBase): boolean => (DESK_BASES as readonly string[]).includes(base);
 export type TableBase = (typeof TABLE_BASES)[number] | (typeof DESK_BASES)[number] | 'builtIn';
 
 /** A pedestal's post and foot across, mm, from the smaller side of the top. */
@@ -661,8 +671,10 @@ export function furnitureSolids(
       const inset = Math.min(60, w * 0.05, d * 0.08);
       const board = round ? { ...block(0, 0, h - top, w, d, top), round: true } : block(0, 0, h - top, w, d, top);
       if (base === 'builtIn') return [board];
-      if (base === 'brackets' || base === 'bracketsLeg') {
-        return [board, ...deskBrackets(w, d, h - top), ...(base === 'bracketsLeg' ? [block((w - leg) / 2, d - inset - leg, 0, leg, leg, h - top)] : [])];
+      if (onBrackets(base)) {
+        const front = d - inset - leg;
+        const legs = base === 'bracketsTwo' ? [block(inset, front, 0, leg, leg, h - top), block(w - inset - leg, front, 0, leg, leg, h - top)] : base === 'bracketsLeg' ? [block((w - leg) / 2, front, 0, leg, leg, h - top)] : [];
+        return [board, ...deskBrackets(w, d, h - top), ...legs];
       }
       if (base === 'twin') {
         // Två pelare: a post in from each end, each on a low foot across most of the depth.

@@ -10922,12 +10922,15 @@
     },
     "pillarFormHint": "Half-round stands flat side to the wall, quarter-round in a corner. The diameter stays when you change it.",
     "tableBaseLabel": "Legs",
+    "tableBaseDeskHint": "Two legs stand at the ends of the front, so the chair and your knees fit. One leg stands in the middle of the front: best on a top nobody sits at.",
     "tableBase": {
       "legs": "Four legs",
       "twin": "Two pillars",
       "pedestal": "One pillar",
       "builtIn": "Built into the bookcase",
       "brackets": "Brackets",
+      "bracketsTwo": "Brackets and two legs",
+      "legsCorners": "Legs at the corners",
       "bracketsLeg": "Brackets and one leg"
     },
     "model": "Model",

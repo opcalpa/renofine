@@ -2,6 +2,7 @@
  * Form on a desk (Carl 17 dec: "skapa ett hörn skrivbord av ett vanligt skrivbord ... i egenskaper"): Kantig · Rund ·
  * Hörn · Snett hörn. Hörn makes it one corner desk, its return on the side nearest a corner of its wall (the right one
  * out in the room), reaching forward; back to Kantig or Rund it is as deep as its body again. One pick, one Ångra.
+ * Tvärs över hörnet on a wall starts on Konsoler och två ben, unless its Ben was chosen.
  */
 import type { FloorMapShape } from '../../types';
 import type { DeskCorner } from '../../objectLibrary/grammar/types';
@@ -49,6 +50,9 @@ export function deskFormUpdates(shape: FloorMapShape, form: DeskForm, shapes: Fl
   }
   const side = had?.side ?? (shape.wallRelative?.wallId ? sofaSideAt(shape, nearEnd(shape, shapes), shapes) : 'right');
   const l: DeskCorner = { side, bodyMM: body, ...(form === 'diag' || form === 'across' ? { look: form } : {}) };
+  // Tvärs on a wall hangs on both walls with a leg at each end of the front, the chair's place free (Carl 17 dec);
+  // never over another Ben someone chose.
+  if (form === 'across' && shape.wallRelative?.wallId && !metadata.tableBase) metadata.tableBase = 'bracketsTwo';
   const next = { ...shape, metadata: { ...metadata, form: undefined, deskCorner: l } } as FloorMapShape;
   const depth = had ? size.depth : body + DESK_RETURN_MM;
   const sized = objectSizeUpdates(next, { depth }, shapes);
