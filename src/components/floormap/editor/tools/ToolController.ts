@@ -34,7 +34,7 @@ import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 import { askBeforeDeletingAll, selectAllIds } from '../clearPlan';
 
 /** True if the Konva node (or an ancestor) is a resize Transformer / its anchor. */
-function isTransformerNode(node: Konva.Node | null | undefined): boolean {
+export function isTransformerNode(node: Konva.Node | null | undefined): boolean {
   let n: Konva.Node | null | undefined = node;
   while (n) {
     if (n.getClassName?.() === 'Transformer') return true;

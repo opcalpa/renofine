@@ -61,7 +61,8 @@ import { OpeningsLayer } from './render/OpeningsLayer';
 import { ImportPreviewLayer } from './render/ImportPreviewLayer';
 import { OverlayLayer } from './render/OverlayLayer';
 import { ResizeTransformer } from './render/ResizeTransformer';
-import { ToolController } from './tools/ToolController';
+import { ToolController, isTransformerNode } from './tools/ToolController';
+import { createTouchNavigation } from './touchNavigation';
 import { canUndo, canRedo, undo, redo } from './core/executor';
 import { execute } from './core/commands';
 import { computeObjectPlacement, placeObjectWithLinkage } from './objects/placeObject';
@@ -521,6 +522,29 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
   }, [bare]);
 
   const viewerHandlers = useViewerGestures(stageRef, MIN_ZOOM, MAX_ZOOM);
+  // Two fingers move the view while drawing (a tablet); one finger, a pencil or a mouse reach the tool.
+  const touchNav = useMemo(
+    () =>
+      createTouchNavigation<KonvaEventObject<PointerEvent>>({
+        down: (e) => stageRef.current && controller.onPointerDown(e, stageRef.current),
+        move: (e) => stageRef.current && controller.onPointerMove(e, stageRef.current),
+        up: (e) => stageRef.current && controller.onPointerUp(e, stageRef.current),
+        pointAt: (e) => stageRef.current?.setPointersPositions(e.evt),
+        local: (e) => {
+          const rect = stageRef.current?.container().getBoundingClientRect();
+          return { x: e.evt.clientX - (rect?.left ?? 0), y: e.evt.clientY - (rect?.top ?? 0) };
+        },
+        immediate: (e) => isTransformerNode(e.target) || !!e.target?.name()?.startsWith('dim:'),
+        getView: () => useFloorMapStore.getState().viewState,
+        setView: (view) => useFloorMapStore.getState().setViewState(view),
+        minZoom: MIN_ZOOM,
+        maxZoom: MAX_ZOOM,
+        schedule: (fn, ms) => window.setTimeout(fn, ms),
+        unschedule: (handle) => window.clearTimeout(handle as number),
+      }),
+    [controller],
+  );
+  useEffect(() => () => touchNav.dispose(), [touchNav]);
   const pointerHandlers = isReadOnly
     ? {
         onPointerDown: viewerHandlers.onPointerDown,
@@ -529,12 +553,10 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
         onPointerCancel: viewerHandlers.onPointerUp,
       }
     : {
-        onPointerDown: (e: KonvaEventObject<PointerEvent>) =>
-          stageRef.current && controller.onPointerDown(e, stageRef.current),
-        onPointerMove: (e: KonvaEventObject<PointerEvent>) =>
-          stageRef.current && controller.onPointerMove(e, stageRef.current),
-        onPointerUp: (e: KonvaEventObject<PointerEvent>) =>
-          stageRef.current && controller.onPointerUp(e, stageRef.current),
+        onPointerDown: touchNav.onPointerDown,
+        onPointerMove: touchNav.onPointerMove,
+        onPointerUp: touchNav.onPointerUp,
+        onPointerCancel: touchNav.onPointerCancel,
         onPointerLeave: () => controller.onPointerLeave(),
         onDblClick: (e: KonvaEventObject<MouseEvent>) =>
           stageRef.current && controller.onDoubleClick(e, stageRef.current),
