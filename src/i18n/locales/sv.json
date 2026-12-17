@@ -11151,7 +11151,7 @@
     "notChosen": "inte valt",
     "withBorder": "fris",
     "materialTone": "materialets ton",
-    "stateRow": "Vad händer",
+    "stateRow": "Åtgärd",
     "notGiven": "inte angivet",
     "floorGroup": "Golvet",
     "roomGroup": "Rummet",
@@ -11167,7 +11167,7 @@
       "staggered": "Förskjuten",
       "diagonal": "Diagonal"
     },
-    "stateTitle": "Vad händer med golvet",
+    "stateTitle": "Åtgärd för golvet",
     "state": {
       "keep": "Befintligt, behålls",
       "keepHint": "Rörs inte",
@@ -12199,6 +12199,7 @@
     "onLabelMany": "Golvlist i rummen"
   },
   "ceilingDetails": {
+    "notChosenShort": "ingen färg vald",
     "group": "Taket",
     "paint": "Takfärg",
     "white": "inte vald (ritas vit)",
@@ -12542,6 +12543,11 @@
     "saved": "{{name}} står kvar i rummet med dina ändringar"
   },
   "photos": {
+    "toDrawTitle": "Att rita in",
+    "toSetOutTitle": "Att ställa ut där de står",
+    "toDrawCount": "{{count}} att rita in",
+    "toSetOutCount": "{{count}} att ställa ut",
+    "groupTitle": "Från fotona",
     "action": {
       "button": "Foton",
       "title": "Lägger rummets foto bredvid ritningen"

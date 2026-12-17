@@ -161,8 +161,10 @@ function LayoutControls({ value, disabled, onLayout }: { value: FloorSpecValue; 
   );
 }
 
-export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onState, onHeating, onLayout, onPaint, heatingLabel, openId, onToggle }: FloorSpecSectionsProps) {
-  const { t } = useTranslation();
+type T = ReturnType<typeof useTranslation>['t'];
+
+/** What the rows say about a floor, worked out once: the rows and the closed Golvet read the same words. */
+function floorFacts(value: FloorSpecValue, t: T) {
   const choice = FLOOR_FINISH_CHOICES.find((c) => c.value === value.material);
   const pattern = (value.pattern as FloorPatternId) ?? null;
   const floorBox = value.material ? swatchBackground(value.tint, pattern, value.material, value.layout) : null;
@@ -188,6 +190,20 @@ export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onSta
         .join(' · ')
     : '';
   const stateOption = FLOOR_STATES.find((s) => s.value === value.state);
+  return { choice, pattern, floorBox, piece, laidInPieces, layingName, layingValue, stateOption };
+}
+
+/** The closed Golvet in a few words: the floor, how it is laid, what is done to it ("Ek · Rak stav · Nytt golv"). */
+export function floorSummary(value: FloorSpecValue, t: T): { swatch: string | null; text: string } {
+  const { choice, floorBox, layingName, stateOption } = floorFacts(value, t);
+  if (!choice || !value.material) return { swatch: null, text: t('floorDetails.notChosen', 'inte valt') };
+  const text = [t(choice.labelKey, choice.fallback), layingName, stateOption ? t(stateOption.labelKey, stateOption.fallback) : null].filter(Boolean).join(' · ');
+  return { swatch: floorBox, text };
+}
+
+export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onState, onHeating, onLayout, onPaint, heatingLabel, openId, onToggle }: FloorSpecSectionsProps) {
+  const { t } = useTranslation();
+  const { choice, pattern, floorBox, piece, laidInPieces, layingValue, stateOption } = floorFacts(value, t);
   const row = (id: string) => ({ id: `floor-${id}`, open: openId === `floor-${id}`, onToggle });
   return (
     <>
@@ -277,7 +293,7 @@ export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onSta
       <div data-testid="room-floor-state">
         <Row
           {...row('state')}
-          label={t('floorDetails.stateRow', 'Vad händer')}
+          label={t('floorDetails.stateRow', 'Åtgärd')}
           value={stateOption ? t(stateOption.labelKey, stateOption.fallback) : t('floorDetails.notGiven', 'inte angivet')}
           unset={!stateOption}
         >

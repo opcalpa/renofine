@@ -55,6 +55,12 @@ export default defineConfig({
   reporter: 'html',
   use: {
     baseURL: BASE_URL,
+    // The room panel's groups (Från fotona, Golvet, Taket, Rummet) fold and start closed (Carl 17 dec). The specs that
+    // test a row inside them start with them open; e2e/planner-room-groups-fold.spec.ts tests the closed start.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: new URL(BASE_URL).origin, localStorage: [{ name: 'rf-room-groups', value: '["photos","floor","ceiling","room"]' }] }],
+    },
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

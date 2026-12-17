@@ -11151,7 +11151,7 @@
     "notChosen": "not chosen",
     "withBorder": "frieze",
     "materialTone": "the material's tone",
-    "stateRow": "What happens",
+    "stateRow": "Work",
     "notGiven": "not given",
     "floorGroup": "The floor",
     "roomGroup": "The room",
@@ -11167,7 +11167,7 @@
       "staggered": "Staggered",
       "diagonal": "Diagonal"
     },
-    "stateTitle": "What happens to the floor",
+    "stateTitle": "Work on the floor",
     "state": {
       "keep": "Existing, kept",
       "keepHint": "Left untouched",
@@ -12199,6 +12199,7 @@
     "onLabelMany": "Skirting in the rooms"
   },
   "ceilingDetails": {
+    "notChosenShort": "no colour chosen",
     "group": "The ceiling",
     "paint": "Ceiling colour",
     "white": "not chosen (drawn white)",
@@ -12542,6 +12543,11 @@
     "saved": "{{name}} stays in the room with your changes"
   },
   "photos": {
+    "toDrawTitle": "To draw in",
+    "toSetOutTitle": "To set out where they stand",
+    "toDrawCount": "{{count}} to draw in",
+    "toSetOutCount": "{{count}} to set out",
+    "groupTitle": "From the photos",
     "action": {
       "button": "Photos",
       "title": "Lays the room's photo beside the drawing"

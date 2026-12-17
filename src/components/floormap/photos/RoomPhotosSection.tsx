@@ -7,6 +7,7 @@ import type { FloorMapShape } from '../types';
 import { furnishFromPhotos, unfurnish } from './furnishRoom';
 import { toast } from 'sonner';
 import { placeByRelation, spotsByRelation } from './placeByRelation';
+import { RowGroup } from '../details/panelParts';
 import { fixturesToDraw, objectsInRoom, photoReminders, setPhotoReminders, strikePhotoFixture, strikePhotoThing, thingsToSetOut } from './applyPhotoProposal';
 
 const RoomPhotosFlow = lazy(() => import('./RoomPhotosFlow').then((m) => ({ default: m.RoomPhotosFlow })));
@@ -32,8 +33,43 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
     return def ? t(def.nameKey, def.name) : id;
   };
   const what = (k: string) => (k === 'glass_partition' ? t('photos.glass', 'glasparti') : t('photos.balconyDoor', 'balkongdörr'));
+  // What waits on you here: each thing to set out, to draw in, or to tick off once drawn (Carl 17 dec: a count on
+  // the closed group, like a notification). The furniture already set out as a suggestion is there, it does not wait.
+  const waiting = toSetOut.length + fixtures.length + reminders.length;
+  const fill = name && (
+    <button
+      type="button"
+      className="flex items-center gap-2 text-left text-primary hover:underline"
+      title={t('photos.fillThisRoom', 'Fyll rummet med foton: golv, väggar, tak och möbler')}
+      onClick={() => setOpen(true)}
+      data-testid="room-photos-desktop-open"
+    >
+      <Camera className="h-3.5 w-3.5 shrink-0" />
+      {t('photos.fillThisRoomShort', 'Fyll rummet med foton')}
+    </button>
+  );
+  const flow = open && name && (
+    <Suspense fallback={null}>
+      <RoomPhotosFlow onClose={() => setOpen(false)} presetRoom={name} />
+    </Suspense>
+  );
+  // Nothing from the photos yet: only the way to fill the room from them.
+  if (!waiting && !fromPhotos.length)
+    return (
+      <div className="flex flex-col gap-1 border-b px-4 py-2.5 text-xs" data-testid="room-photos-section">
+        {fill}
+        {flow}
+      </div>
+    );
+  const summary = [
+    toSetOut.length ? t('photos.toSetOutCount', '{{count}} att ställa ut', { count: toSetOut.length }) : null,
+    fixtures.length + reminders.length ? t('photos.toDrawCount', '{{count}} att rita in', { count: fixtures.length + reminders.length }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    <div className="flex flex-col gap-1 border-b px-4 py-2.5 text-xs" data-testid="room-photos-section">
+    <RowGroup title={t('photos.groupTitle', 'Från fotona')} testId="room-photos-group" fold={{ key: 'photos', count: waiting, summary }}>
+    <div className="flex flex-col gap-1 px-4 py-2.5 text-xs" data-testid="room-photos-section">
       {fromPhotos.length > 0 && (
         <div className="flex items-center gap-2 text-gray-700" data-testid="room-photos-furnishing">
           <MousePointer2 className="h-3.5 w-3.5 shrink-0" />
@@ -49,7 +85,7 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
       {toSetOut.length > 0 && (
         <div className="flex flex-col gap-1" data-testid="room-photos-things">
           <div className="flex items-center gap-2">
-            <span className="flex-1 text-gray-500">{t('photos.seenThings', 'Sågs i fotona, att ställa ut där de står:')}</span>
+            <span className="flex-1 text-gray-500">{t('photos.toSetOutTitle', 'Att ställa ut där de står')}</span>
             <button
               type="button"
               className="shrink-0 text-primary hover:underline"
@@ -84,7 +120,7 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
         // One heading, then one line per thing to draw, with a tick to clear it (Carl 30 nov: the sentence
         // beside a narrow "Ritat" column read badly).
         <div className="flex flex-col gap-1" data-testid="room-photos-reminders">
-          <span className="text-gray-500">{t('photos.remindersTitle', 'Att rita in, från fotona')}</span>
+          <span className="text-gray-500">{t('photos.toDrawTitle', 'Att rita in')}</span>
           {spots.length > 0 && (
             <button
               type="button"
@@ -139,23 +175,9 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
           })}
         </div>
       )}
-      {name && (
-        <button
-          type="button"
-          className="flex items-center gap-2 text-left text-primary hover:underline"
-          title={t('photos.fillThisRoom', 'Fyll rummet med foton: golv, väggar, tak och möbler')}
-          onClick={() => setOpen(true)}
-          data-testid="room-photos-desktop-open"
-        >
-          <Camera className="h-3.5 w-3.5 shrink-0" />
-          {t('photos.fillThisRoomShort', 'Fyll rummet med foton')}
-        </button>
-      )}
-      {open && name && (
-        <Suspense fallback={null}>
-          <RoomPhotosFlow onClose={() => setOpen(false)} presetRoom={name} />
-        </Suspense>
-      )}
+      {fill}
+      {flow}
     </div>
+    </RowGroup>
   );
 }

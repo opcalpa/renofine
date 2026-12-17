@@ -78,7 +78,22 @@ export function CeilingDetails({
   const [lineOffer, setLineOffer] = useState<SiblingOffer | null>(null);
 
   return (
-    <RowGroup title={t('ceilingDetails.group', 'Taket')} testId="ceiling-details">
+    <RowGroup
+      title={t('ceilingDetails.group', 'Taket')}
+      testId="ceiling-details"
+      fold={{
+        key: 'ceiling',
+        swatch: ceiling.color ?? null,
+        // The closed Taket: its colour and its height ("Vit · h 2 400").
+        summary: [
+          paintLabel(ceiling.paint) ?? (chip ? t(chip.labelKey, chip.fallback) : t('ceilingDetails.notChosenShort', 'ingen färg vald')),
+          heightMm ? `h ${heightMm.toLocaleString('sv-SE')}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        reveal: !!openId?.startsWith('ceiling-'),
+      }}
+    >
       <Row
         id="ceiling-paint"
         label={t('ceilingDetails.paint', 'Takfärg')}

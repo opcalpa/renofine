@@ -79,14 +79,93 @@ export function useOpenRow(resetKey: unknown, initial: string | null = null) {
   return { openId, toggle, setOpenId };
 }
 
-/** A heading over a few rows ("Mot Kök", "Golvet"); no frame of its own. */
-export const RowGroup = ({ title, children, testId }: { title: React.ReactNode; children: React.ReactNode; testId?: string }) => (
-  <section data-testid={testId}>
-    {/* Thin: the rows carry the panel, the heading only groups them (avskalningen 31 okt, kort 3). */}
-    <h4 className="px-4 pb-1 pt-3.5 text-[11px] text-gray-400">{title}</h4>
-    <div className="divide-y divide-gray-100">{children}</div>
-  </section>
-);
+/** Which folding groups are open, by key, the same in every room (Carl 17 dec). Closed until opened. */
+const GROUPS_OPEN_KEY = 'rf-room-groups';
+const readOpenGroups = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(GROUPS_OPEN_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+function useGroupOpen(key: string | undefined, reveal: boolean) {
+  const [open, setOpen] = useState(() => !key || readOpenGroups().includes(key));
+  const set = (next: boolean) => {
+    setOpen(next);
+    if (!key) return;
+    const rest = readOpenGroups().filter((k) => k !== key);
+    try {
+      localStorage.setItem(GROUPS_OPEN_KEY, JSON.stringify(next ? [...rest, key] : rest));
+    } catch {
+      // Private mode: it just is not remembered.
+    }
+  };
+  // A row asked for from elsewhere (the ceiling in 3D, the floor strip in the wall view) opens its group.
+  useEffect(() => {
+    if (reveal && key) setOpen(true);
+  }, [reveal, key]);
+  return [open, set] as const;
+}
+
+/**
+ * A folding group's head when closed: what is in it, in a few words and a swatch (Golvet ▦ Ek · Rak stav · Nytt
+ * golv), or a count of what waits on you (Från fotona 4). A count of facts would nag, so facts never get one.
+ */
+export interface GroupFold {
+  /** Remembers it open or closed, the same in every room. */
+  key: string;
+  summary?: React.ReactNode;
+  swatch?: string | null;
+  /** What waits on you in it: things to set out or draw. */
+  count?: number;
+  /** A row in it is asked for (or open): the group opens. */
+  reveal?: boolean;
+}
+
+/** A heading over a few rows ("Mot Kök", "Golvet"); no frame of its own. With `fold`, it folds to one line. */
+export const RowGroup = ({ title, children, testId, fold }: { title: React.ReactNode; children: React.ReactNode; testId?: string; fold?: GroupFold }) => {
+  const [open, setOpen] = useGroupOpen(fold?.key, !!fold?.reveal);
+  if (!fold)
+    return (
+      <section data-testid={testId}>
+        {/* Thin: the rows carry the panel, the heading only groups them (avskalningen 31 okt, kort 3). */}
+        <h4 className="px-4 pb-1 pt-3.5 text-[11px] text-gray-400">{title}</h4>
+        <div className="divide-y divide-gray-100">{children}</div>
+      </section>
+    );
+  return (
+    <section data-testid={testId} data-open={open || undefined} className="border-b border-gray-100">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        data-testid={`group-${fold.key}-toggle`}
+        className="flex h-[42px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50"
+      >
+        <span className={cn('shrink-0 text-[13px] font-medium text-gray-900', fold.summary && !fold.count && 'w-[60px]')}>{title}</span>
+        {!!fold.count && (
+          <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/10 px-1.5 text-[11px] font-medium text-primary" data-testid={`group-${fold.key}-count`}>
+            {fold.count}
+          </span>
+        )}
+        {!open && fold.summary && (
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-[13px] text-gray-600" data-testid={`group-${fold.key}-summary`}>
+            {fold.swatch !== undefined && (
+              <span
+                className={cn('h-[14px] w-[14px] shrink-0 rounded-sm', fold.swatch === null ? 'border border-dashed border-black/25' : 'border border-black/10')}
+                style={fold.swatch ? { background: fold.swatch } : undefined}
+              />
+            )}
+            <span className="min-w-0 truncate">{fold.summary}</span>
+          </span>
+        )}
+        <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', (open || !fold.summary) && 'ml-auto', open && 'rotate-90')} />
+      </button>
+      {open && <div className="divide-y divide-gray-100 border-t border-gray-100">{children}</div>}
+    </section>
+  );
+};
 
 /**
  * `swatch`: a CSS background for the colour or material it shows, `null` for

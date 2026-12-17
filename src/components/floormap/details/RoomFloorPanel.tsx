@@ -42,7 +42,7 @@ import { RoomJobsRow } from './RoomJobsRow';
 import { SkirtingRow } from './SkirtingRow';
 import { CeilingDetails } from './CeilingDetails';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
-import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
+import { FloorSpecSections, Swatch, floorSummary, type FloorSpecValue } from './FloorSpecSections';
 import type { FloorLayout } from '../canvas/utils/floorPattern';
 import { formatSqm } from '@/components/floormap/utils/units';
 import { displayRoomName } from '../utils/roomName';
@@ -58,6 +58,9 @@ interface RoomFloorPanelProps {
   /** Whose jobs Arbeten i rummet lists; the demo has jobs but no price list. Defaults to projectId. */
   jobsProjectId?: string | null;
 }
+
+/** The rows under Rummet: asked for from elsewhere, they open the group. */
+const ROOM_GROUP_ROWS = ['room-wall-paint', 'object-instruction', 'room-takeoff', 'room-jobs', 'room-type'];
 
 export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: RoomFloorPanelProps) {
   const { t } = useTranslation();
@@ -443,7 +446,17 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
           </RowGroup>
         ) : (
           <>
-            <RowGroup title={t('floorDetails.floorGroup', 'Golvet')}>
+            <RowGroup
+              title={t('floorDetails.floorGroup', 'Golvet')}
+              fold={{
+                key: 'floor',
+                ...(() => {
+                  const f = floorSummary(roomValue, t);
+                  return { swatch: f.swatch, summary: f.text };
+                })(),
+                reveal: (!!openId && (openId.startsWith('floor-') || openId === 'room-skirting')) || drawingZone,
+              }}
+            >
               <FloorSpecSections
                 value={roomValue}
                 disabled={disabled}
@@ -514,7 +527,16 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
 
             <CeilingDetails room={room} shapes={shapes} disabled={disabled} openId={openId} onToggle={toggle} />
 
-            <RowGroup title={t('floorDetails.roomGroup', 'Rummet')}>
+            <RowGroup
+              title={t('floorDetails.roomGroup', 'Rummet')}
+              fold={{
+                key: 'room',
+                swatch: room.wallSurfaceColor ?? null,
+                // The closed Rummet: its walls' colour; the room's name above already says what room it is.
+                summary: paintLabel(room.wallPaint) ?? wallChipName(room.wallSurfaceColor) ?? t('wallDetails.noPaint', 'ingen vald'),
+                reveal: ROOM_GROUP_ROWS.includes(openId ?? ''),
+              }}
+            >
               <Row
                 id="room-wall-paint"
                 label={t('floorDetails.wallColorRow', 'Väggfärg')}
