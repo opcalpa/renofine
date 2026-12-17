@@ -29,6 +29,8 @@ import { pasteSpot } from '../objects/pasteSpot';
 import { isPhasingOn } from '../phaseState';
 import { asSketchCopy } from './sketchCopy';
 import { pasteShelfFor, setOnShelf } from '../objects/pasteOnShelf';
+import { markedWall, pasteOntoWall, wallNear, type WallTarget } from '../objects/pasteOnWall';
+import { execute } from './commands';
 
 let clipboard: FloorMapShape[] = [];
 /** The clipboard came from Klipp ut: a paste is the move's second half, and goes where the pointer is (dom 11 dec). */
@@ -74,8 +76,21 @@ export function cutSelection(): number {
  * Paste. `at` is where the pointer is on the floor (world), when it is: things cut out go there, and copies go there
  * when it is another room than theirs (dom 11 dec); either way through the placement rule. Else as before.
  */
-export function pasteClipboard(at?: { x: number; y: number } | null): string[] {
+export function pasteClipboard(at?: { x: number; y: number } | null, onWall?: WallTarget | null): string[] {
   if (clipboard.length === 0) return [];
+  // Things off a wall onto the wall the pointer is at, or the one marked (Carl 17 dec): same height, turned with it.
+  const wall = wallTargetFor(at ?? null, onWall ?? null);
+  const spots = wall ? pasteOntoWall(clipboard, wall, getShapes()) : null;
+  if (spots) {
+    beginGesture('Klistra in');
+    const ids = pasteHere(null);
+    spots.forEach((spot, k) => {
+      if (ids[k]) execute('object.moveTo', { id: ids[k], center: spot.center, rotation: spot.rotation, wallRelative: spot.wallRelative });
+    });
+    endGesture();
+    useFloorMapStore.getState().setSelectedShapeIds(ids);
+    return ids;
+  }
   // A shelf marked: small things go onto it (Carl 17 dec), in the same Ångra step as the paste.
   const shelf = pasteShelfFor(clipboard, getShapes(), useFloorMapStore.getState().selectedShapeIds);
   if (shelf) {
@@ -87,6 +102,14 @@ export function pasteClipboard(at?: { x: number; y: number } | null): string[] {
     return ids;
   }
   return pasteHere(at);
+}
+
+/** The wall a paste goes onto: one marked alone, else the one the pointer is at (3D tells it; in plan within a hand). */
+function wallTargetFor(at: { x: number; y: number } | null, onWall: WallTarget | null): WallTarget | null {
+  const { selectedShapeIds, shapes, currentPlanId } = useFloorMapStore.getState();
+  const marked = selectedShapeIds.length === 1 ? shapes.find((s) => s.id === selectedShapeIds[0] && s.type === 'wall') : undefined;
+  if (marked) return onWall?.wallId === marked.id ? onWall : markedWall(marked.id, at, clipboard, shapes);
+  return onWall ?? (at ? wallNear(at, shapes, currentPlanId ?? null) : null);
 }
 
 function pasteHere(at?: { x: number; y: number } | null): string[] {
