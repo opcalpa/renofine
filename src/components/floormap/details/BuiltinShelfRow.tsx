@@ -43,6 +43,7 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
   const frame = choice.doorMarginMM ?? DOOR_MARGIN_MM;
   const around = holes.filter((n) => n.kind !== 'pass').length;
   const own = choice.cols?.length ?? 0;
+  const lines = !!choice.lines?.length;
   const over = overDoors(shape);
   const doorOnWall = over || !!wallRowObstacles(shape, shapes)?.walkThrough.length;
   const baseLabel = (b: Base) => t(`objectDetails.builtinBase.${b}`, { none: 'Utan', doors: 'Med luckor', open: 'Öppna' }[b]);
@@ -53,6 +54,7 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
     around ? t('objectDetails.builtinAround', { count: around, defaultValue: '{{count}} öppningar' }) : null,
     over ? t('objectDetails.builtinOverDoorShort', 'över dörren') : null,
     own ? t('objectDetails.builtinOwnShort', { count: own, defaultValue: '{{count}} med eget mått' }) : null,
+    lines ? t('objectDetails.builtinLinesShort', 'egna hyllplanshöjder') : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -71,7 +73,7 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
         label={t('objectDetails.builtinBoxHeight', 'Fackets höjd, mm')}
         options={BOX_HEIGHTS.map((h) => ({ value: String(h), label: String(h) }))}
         value={BOX_HEIGHTS.includes(box.h) ? String(box.h) : null}
-        onPick={(h) => write({ box: { ...box, h: Number(h) } })}
+        onPick={(h) => write({ box: { ...box, h: Number(h) }, lines: undefined })}
         disabled={disabled}
         testPrefix="builtin-box-height"
       />
@@ -89,10 +91,10 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
           { value: 'own', label: t('objectDetails.builtinOwnKeep', 'Eget där du ändrat') },
           { value: 'same', label: t('objectDetails.builtinOwnSame', 'Alla lika') },
         ]}
-        value={own ? 'own' : 'same'}
-        hint={t('objectDetails.builtinOwnHint', 'Klicka en gång till på ett fack i väggvyn och dra i dess kanter. Det facket behåller sitt mått, de andra delar på resten.')}
+        value={own || lines ? 'own' : 'same'}
+        hint={t('objectDetails.builtinOwnHint2', 'Klicka en gång till på hyllan i väggvyn: på ett hyllplan markerar du hela linjen (Shift för fler) och flyttar den med handtaget, i ett fack drar du i fackets kanter.')}
         onPick={(v) => {
-          if (v === 'same') write({ cols: undefined });
+          if (v === 'same') write({ cols: undefined, lines: undefined });
         }}
         disabled={disabled}
         testPrefix="builtin-own"

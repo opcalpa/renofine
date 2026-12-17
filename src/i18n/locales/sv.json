@@ -10935,7 +10935,10 @@
     "builtinOwnShort_one": "{{count}} med eget mått",
     "builtinOwnShort_other": "{{count}} med eget mått",
     "builtinBoxMove": "Ändra facket",
-    "tableBaseBuiltInHint": "Skrivbordet står i en platsbyggd bokhylla och är en skiva mellan dess sidor. Flytta ut det så får det benen tillbaka."
+    "tableBaseBuiltInHint": "Skrivbordet står i en platsbyggd bokhylla och är en skiva mellan dess sidor. Flytta ut det så får det benen tillbaka.",
+    "builtinLinesMove": "Flytta hyllplan",
+    "builtinLinesShort": "egna hyllplanshöjder",
+    "builtinOwnHint2": "Klicka en gång till på hyllan i väggvyn: på ett hyllplan markerar du hela linjen (Shift för fler) och flyttar den med handtaget, i ett fack drar du i fackets kanter."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",
@@ -12140,7 +12143,11 @@
     "width": "Bredd",
     "moduleTitle": "Gör den {{cm}} cm bred. Den står kvar mot hörnet eller grannen den står närmast.",
     "now": "nu {{cm}}",
-    "detailsTitle": "Alla mått, fronten, kulören och sockeln. Dubbelklick på skåpet öppnar samma."
+    "detailsTitle": "Alla mått, fronten, kulören och sockeln. Dubbelklick på skåpet öppnar samma.",
+    "shelfLine": "Hyllplan",
+    "shelfLines": "{{n}} hyllplan",
+    "shelfLineTitle": "Hyllplanets ovansida från golvet. Hela linjen flyttas, över alla fack.",
+    "shelfLinesEvenTitle": "Lägg alla hyllplan lika högt isär igen"
   },
   "elevationChain": {
     "label": "Måttkedja över skåpen",

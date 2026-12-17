@@ -297,6 +297,10 @@ function builtinOf(raw: unknown): BuiltinChoice | undefined {
     });
     if (cols.length) out.cols = cols;
   }
+  if (Array.isArray(r.lines)) {
+    const lines = r.lines.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    if (lines.length) out.lines = lines;
+  }
   return out;
 }
 

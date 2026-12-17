@@ -10935,7 +10935,10 @@
     "builtinOwnShort_one": "{{count}} with its own size",
     "builtinOwnShort_other": "{{count}} with their own size",
     "builtinBoxMove": "Change the box",
-    "tableBaseBuiltInHint": "The desk stands in a built-in bookcase and is a board between its sides. Move it out and it gets its legs back."
+    "tableBaseBuiltInHint": "The desk stands in a built-in bookcase and is a board between its sides. Move it out and it gets its legs back.",
+    "builtinLinesMove": "Move shelves",
+    "builtinLinesShort": "own shelf heights",
+    "builtinOwnHint2": "Click the bookcase once more in the wall view: on a shelf you mark its whole line (Shift for more) and move it with the grip; in a box you drag its edges."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",
@@ -12140,7 +12143,11 @@
     "width": "Width",
     "moduleTitle": "Make it {{cm}} cm wide. It stays against the corner or the neighbour it is nearest.",
     "now": "now {{cm}}",
-    "detailsTitle": "All measurements, the front, the colour and the plinth. Double-clicking the cabinet opens the same."
+    "detailsTitle": "All measurements, the front, the colour and the plinth. Double-clicking the cabinet opens the same.",
+    "shelfLine": "Shelf",
+    "shelfLines": "{{n}} shelves",
+    "shelfLineTitle": "The top of the shelf from the floor. The whole line moves, across every box.",
+    "shelfLinesEvenTitle": "Space all shelves evenly again"
   },
   "elevationChain": {
     "label": "Dimension chain over the cabinets",

@@ -131,6 +131,8 @@ interface EditorUiState {
   worktopDetailsIds: string[] | null;
   /** A box of a built-in bookcase gone into with a second click (wall view): the point in it, mm from its left end and floor. */
   builtinPart: { id: string; x: number; z: number } | null;
+  /** A built-in bookcase's shelf lines marked in the wall view (builtinLines.ts): their indexes, bottom to top. */
+  builtinLines: { id: string; picked: number[] } | null;
   /** Floor zone inside that room the panel is editing; null = the whole room. */
   roomPanelZoneId: string | null;
   /** When the room panel was last opened, and the row it opens with when asked from elsewhere (3D ceiling → "ceiling-paint"). */
@@ -234,6 +236,7 @@ interface EditorUiState {
   setMultiDetailsOpen: (open: boolean) => void;
   setWorktopDetailsIds: (ids: string[] | null) => void;
   setBuiltinPart: (part: { id: string; x: number; z: number } | null) => void;
+  setBuiltinLines: (lines: { id: string; picked: number[] } | null) => void;
   setGestureActive: (active: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
   /** The room and wall the wall view is showing, so the top bar's Plan · Vägg · 3D knows where you were. */
@@ -358,6 +361,7 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   multiDetailsOpen: false,
   worktopDetailsIds: null,
   builtinPart: null,
+  builtinLines: null,
   roomPanelZoneId: null,
   roomPanelRow: null,
   gestureActive: false,
@@ -448,7 +452,8 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
         ? { multiDetailsOpen: true, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, wallDetailsRoomId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null }
         : { multiDetailsOpen: false }
     ),
-  setBuiltinPart: (builtinPart) => set({ builtinPart }),
+  setBuiltinPart: (builtinPart) => set({ builtinPart, ...(builtinPart ? { builtinLines: null } : {}) }),
+  setBuiltinLines: (builtinLines) => set({ builtinLines, ...(builtinLines ? { builtinPart: null } : {}) }),
   setWorktopDetailsIds: (ids) =>
     set(
       ids?.length

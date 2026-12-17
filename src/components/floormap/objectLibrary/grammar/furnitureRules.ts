@@ -581,7 +581,7 @@ export function furnitureSpecWith<S extends GrammarSpec>(
 }
 
 export const layoutOf = (spec: BuiltinChoice, w: number, h: number) =>
-  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.holes ?? [], spec.cols ?? []);
+  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.holes ?? [], spec.cols ?? [], spec.lines);
 
 /** Four legs under a round top, on its diagonals inside the rim, up to `top`: front left, front right, back left, back right. */
 const diagonalLegs = (w: number, d: number, leg: number, top: number): FurnitureSolid[] => {

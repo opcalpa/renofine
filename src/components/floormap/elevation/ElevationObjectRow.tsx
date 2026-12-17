@@ -16,6 +16,7 @@ import { getObjectDef } from '../editor/objects/objectModel';
 import { objectSize, objectSizeUpdates } from '../editor/objects/objectSize';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { BuiltInHeightField } from './BuiltInHeightField';
+import { ShelfLineField } from './ShelfLineField';
 
 /** The widths a kitchen run is drawn in, mm. */
 export const ROW_MODULE_WIDTHS = [400, 600, 800] as const;
@@ -77,6 +78,7 @@ export function ElevationObjectRow({ shape, disabled, onDelete, onMenu }: { shap
         </>
       )}
       {!disabled && <BuiltInHeightField shape={shape} testId="elevation-builtin-height" />}
+      {!disabled && <ShelfLineField shape={shape} />}
       <button
         type="button"
         className="h-7 rounded-md px-2 text-xs text-gray-700 hover:bg-gray-100"

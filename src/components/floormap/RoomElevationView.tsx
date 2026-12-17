@@ -84,6 +84,8 @@ import { SaveStatus } from './editor/SaveStatus';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationBuiltinPart } from './elevation/ElevationBuiltinPart';
 import { builtinPartAt } from './editor/objects/builtinParts';
+import { lineNear } from './editor/objects/builtinLines';
+import { ElevationBuiltinLines } from './elevation/ElevationBuiltinLines';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
 import { ElevationEndPanels } from './elevation/ElevationEndPanels';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
@@ -925,6 +927,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   useEffect(() => {
     const part = useEditorUiStore.getState().builtinPart;
     if (part && (part.id !== selectedObjectId || elevSel.multiIds.length > 1)) useEditorUiStore.getState().setBuiltinPart(null);
+    const lines = useEditorUiStore.getState().builtinLines;
+    if (lines && (lines.id !== selectedObjectId || elevSel.multiIds.length > 1)) useEditorUiStore.getState().setBuiltinLines(null);
   }, [selectedObjectId, elevSel.multiIds.length]);
   // Another wall, or leaving the wall view, closes it too.
   useEffect(() => () => useEditorUiStore.getState().setWorktopDetailsIds(null), [currentSegmentIndex]);
@@ -947,6 +951,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
   const objectDetailsOpenId = useEditorUiStore((s) => s.objectDetailsId);
   const builtinPart = useEditorUiStore((s) => s.builtinPart);
+  const builtinLines = useEditorUiStore((s) => s.builtinLines);
   const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string; view?: { x0: number; floorY: number } } | null>(null);
   // A wall view sheet chosen on the plan opens here, on the wall it fits, already read.
   useEffect(() => {
@@ -3181,6 +3186,18 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         // Select the object (Shift: add or remove it); an open
                         // details panel follows to it.
                         e.cancelBubble = true;
+                        // Shift on a shelf while the bookcase's lines are marked: one line more or less (builtinLines.ts).
+                        const marking = useEditorUiStore.getState().builtinLines;
+                        if (e.evt.shiftKey && marking?.id === obj.id && selectedObjectId === obj.id) {
+                          const p = e.currentTarget.getRelativePointerPosition();
+                          const stored = useFloorMapStore.getState().shapes.find((s) => s.id === obj.id);
+                          const line = p && stored ? lineNear(stored, (pos.height - p.y) / visualization.effectiveScale) : null;
+                          if (line !== null) {
+                            const picked = marking.picked.includes(line) ? marking.picked.filter((i) => i !== line) : [...marking.picked, line];
+                            useEditorUiStore.getState().setBuiltinLines(picked.length ? { id: obj.id, picked } : null);
+                            return;
+                          }
+                        }
                         if ((e.evt.shiftKey || e.evt.metaKey) && obj.type !== 'text') {
                           elevSel.clickObject(obj.id, true);
                           return;
@@ -3193,8 +3210,18 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         const again = selectedObjectId === obj.id && elevSel.multiIds.length <= 1;
                         const local = e.currentTarget.getRelativePointerPosition();
                         const stored = useFloorMapStore.getState().shapes.find((s) => s.id === obj.id);
-                        const inBox = again && local && stored ? builtinPartAt(stored, local.x / visualization.effectiveScale, (pos.height - local.y) / visualization.effectiveScale) : null;
-                        ui.setBuiltinPart(inBox && local ? { id: obj.id, x: local.x / visualization.effectiveScale, z: (pos.height - local.y) / visualization.effectiveScale } : null);
+                        const at = local ? { x: local.x / visualization.effectiveScale, z: (pos.height - local.y) / visualization.effectiveScale } : null;
+                        // On a shelf: its line over the whole bookcase, Shift adds or takes away one (builtinLines.ts).
+                        const line = again && at && stored ? lineNear(stored, at.z) : null;
+                        if (line !== null) {
+                          const was = ui.builtinLines?.id === obj.id ? ui.builtinLines.picked : [];
+                          const picked = e.evt.shiftKey ? (was.includes(line) ? was.filter((i) => i !== line) : [...was, line]) : [line];
+                          ui.setBuiltinLines(picked.length ? { id: obj.id, picked } : null);
+                          return;
+                        }
+                        ui.setBuiltinLines(null);
+                        const inBox = again && at && stored ? builtinPartAt(stored, at.x, at.z) : null;
+                        ui.setBuiltinPart(inBox && at ? { id: obj.id, ...at } : null);
                         if (inBox) return;
                         elevSel.clickObject(obj.id, false);
                         if (useEditorUiStore.getState().objectDetailsId) {
@@ -3509,6 +3536,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   const direction =
                     viewAlongMm(currentSegment.edge, ahead.center, pixelsPerMm) >= viewAlongMm(currentSegment.edge, here.center, pixelsPerMm) ? 1 : -1;
                   const stored = shapes.find((s) => s.id === obj.id);
+                  if (builtinLines?.id === obj.id && stored && selectedObjectId === obj.id)
+                    return <ElevationBuiltinLines shape={stored} box={{ x: pos.x, y: pos.y, width: pos.width, height: pos.height }} scale={visualization.effectiveScale} />;
                   if (builtinPart?.id === obj.id && stored && selectedObjectId === obj.id)
                     return <ElevationBuiltinPart shape={stored} box={{ x: pos.x, y: pos.y, width: pos.width, height: pos.height }} scale={visualization.effectiveScale} />;
                   return (

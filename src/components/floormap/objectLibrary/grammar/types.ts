@@ -247,6 +247,11 @@ export interface BuiltinChoice {
    * where they are when the bookcase is laid again round a new opening; the rest share what is left.
    */
   cols?: BuiltinColumn[];
+  /**
+   * The shelf lines over the whole bookcase, moved by hand (Carl 17 dec: "markera flertalet eller enskilda skivor och
+   * justera dom mot resten"): each a board's underside, mm up. Omitted: even, from the box height.
+   */
+  lines?: number[];
 }
 
 /** A column of its own: its clear inside, mm from the bookcase's left end, and its shelves' tops if moved, mm up. */
