@@ -36,7 +36,7 @@ test('a bookcase with Böcker draws a row on every shelf and its floor, inside i
   assert.equal(rows.length, 5);
   for (const r of rows) {
     assert.ok(r.wide <= 800 - 2 * 20 && r.wide > 700, `width ${r.wide}`);
-    assert.ok(r.tall <= 240 && r.tall >= 120);
+    assert.ok(r.tall <= 320 && r.tall >= 120);
   }
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i].z - rows[i - 1].z >= 300, 'rows stand on different shelves');
   assert.deepEqual(shelfBookRows({ kind: 'shelf' }, 800, 2000), []);
@@ -48,6 +48,18 @@ test('a bookcase with Böcker draws a row on every shelf and its floor, inside i
   // The wall view draws them too, and two shelves never look copied.
   assert.ok(furnitureElevation(spec, { w: 800, d: 2000 }).length > furnitureElevation({ kind: 'shelf' }, { w: 800, d: 2000 }).length + 50);
   assert.notDeepEqual(booksAlong(760, 240, 200, 1).map((b) => b.color), booksAlong(760, 240, 200, 2).map((b) => b.color));
+});
+
+test('books fit the shelf they stand on: low books on a low shelf, tall in a tall one, a few in a narrow box', () => {
+  const low = shelfBookRows({ kind: 'shelf', shelves: 4, books: true }, 800, 700);
+  assert.equal(low.length, 5, 'every shelf of a low bookcase gets books');
+  for (const r of low) assert.ok(r.tall < 120 && r.tall >= 60, `tall ${r.tall}`);
+  const tall = shelfBookRows({ kind: 'shelf', shelves: 1, books: true }, 800, 1000);
+  for (const r of tall) assert.ok(r.tall > 240 && r.tall <= 320, `tall ${r.tall}`);
+  const narrow = shelfBookRows({ kind: 'shelf', books: true }, 120, 2000);
+  assert.ok(narrow.length > 0 && narrow.every((r) => r.wide < 120));
+  const few = booksAlong(narrow[0].wide, narrow[0].tall, 200);
+  assert.ok(few.length >= 2 && few.length <= 4, `${few.length} books`);
 });
 
 test('Böcker on a bookcase is a choice on it, one undo step each way', () => {

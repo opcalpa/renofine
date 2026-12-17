@@ -146,10 +146,16 @@ export const shelfLevels = (w: number, h: number, shelves?: number): number[] =>
   const n = shelvesFor(h, shelves);
   return Array.from({ length: n }, (_, i) => h - (side + ((h - 2 * side) * (i + 1)) / (n + 1)));
 };
-/** Books stand this high at most, mm, with air over them for a hand to take one. */
-const BOOK_MM = 240;
-const BOOK_AIR_MM = 30;
-const MIN_BOOK_ROW_MM = 120;
+/**
+ * How tall the books in a space `space` mm high are (Carl 17 dec: "justera sig i höjd för att få plats på ett hyllplan
+ * ... så bara inte en maxhöjd stoppar den"): the space less a little air for a hand, up to a large art book; a low shelf
+ * gets low books, never none. The count follows the width (booksAlong fills it).
+ */
+const BOOK_MAX_MM = 320;
+const booksTall = (space: number) => Math.min(BOOK_MAX_MM, space - Math.min(30, space * 0.15));
+/** Below this a row is a gap, not a shelf for books, mm. */
+const MIN_BOOK_TALL_MM = 60;
+const MIN_BOOK_ROW_MM = 40;
 const BOOK_DEPTH_MM = 200;
 
 /**
@@ -164,17 +170,17 @@ export function shelfBookRows(spec: GrammarSpec, w: number, h: number): ShelfRow
     const floors = [side, ...shelfLevels(w, h, spec.shelves).slice().reverse()];
     rows = floors.map((z, i) => {
       const ceiling = i + 1 < floors.length ? floors[i + 1] - side / 2 : h - side;
-      return { left: side, wide: w - 2 * side, z, tall: Math.min(BOOK_MM, ceiling - z - BOOK_AIR_MM) };
+      return { left: side, wide: w - 2 * side, z, tall: booksTall(ceiling - z) };
     });
   } else if (spec.kind === 'builtin' && spec.books) {
     const layout = layoutOf(spec, w, h);
     layout.rows.forEach((r, ri) =>
       layout.cols.forEach((c, ci) => {
-        if ((ri + ci * 2) % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: r.z, tall: Math.min(BOOK_MM, r.h - BOOK_AIR_MM) });
+        if ((ri + ci * 2) % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: r.z, tall: booksTall(r.h) });
       }),
     );
   }
-  return rows.filter((r) => r.wide >= MIN_BOOK_ROW_MM && r.tall >= MIN_BOOK_ROW_MM);
+  return rows.filter((r) => r.wide >= MIN_BOOK_ROW_MM && r.tall >= MIN_BOOK_TALL_MM);
 }
 
 /** How deep the books are in a bookcase `d` mm deep, and how far from its back they stand. */
