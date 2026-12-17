@@ -13086,8 +13086,13 @@
     "description": "Projektets inspirationsbilder, samma som under Inspiration på Översikt. Välj ett rum för bara dess bilder.",
     "menuHint": "Projektets inspirationsbilder"
   },
-  "objectMenu": {
-    "fillBooks": "Fyll med böcker",
-    "fillBooksTitle": "Ställer en rad böcker på varje hylla. Varje rad går att flytta eller ta bort för sig."
+  "objectMenu": {},
+  "shelfBooks": {
+    "row": "Böcker",
+    "yes": "Ja",
+    "no": "Nej",
+    "on": "Ja, på hyllorna",
+    "off": "Nej",
+    "hint": "Fyller hyllorna med böcker i blandade färger. Syns i väggvyn och i 3D."
   }
 }

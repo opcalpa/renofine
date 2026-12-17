@@ -601,7 +601,7 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
           >
             {b.sphere ? <sphereGeometry args={[0.5, 24, 16]} /> : b.round ? <cylinderGeometry args={[0.5, 0.5, 1, 48]} /> : <boxGeometry args={[b.w, b.h, b.d]} />}
             {/* A book's cover, a leaf, a pot: its own colour unless the object has been given one. */}
-            {b.color && !color ? (
+            {b.color && (!color || b.ownColor) ? (
               <meshStandardMaterial color={b.color} roughness={0.85} metalness={0} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} {...ghost} />
             ) : (
               face()

@@ -33,8 +33,8 @@ export interface Book {
  * The books along a row of this width, the same every time for the same size (a seeded walk, not Math.random): spines
  * 22–48 mm, heights 72–100 % of the row, now and then a thin gap where a book was taken out.
  */
-export function booksAlong(w: number, h: number, d: number): Book[] {
-  let seed = (Math.round(w) * 73856093) ^ (Math.round(h) * 19349663) ^ 0x5bd1e995;
+export function booksAlong(w: number, h: number, d: number, salt = 0): Book[] {
+  let seed = (Math.round(w) * 73856093) ^ (Math.round(h) * 19349663) ^ (salt * 83492791) ^ 0x5bd1e995;
   const next = () => {
     seed = (seed * 1103515245 + 12345) & 0x7fffffff;
     return seed / 0x7fffffff;
@@ -59,6 +59,24 @@ export const booksElevation = (w: number, h: number): Prim[] =>
   booksAlong(w, h, 1).map((b) => ({ t: 'rect', x: b.x, y: h - b.h, w: b.w, h: b.h, line: 'hair', fill: b.color }));
 
 export const booksSolids = (w: number, d: number, h: number): FurnitureSolid[] => booksAlong(w, h, d).map((b) => block(b.x, d - b.d, 0, b.w, b.d, b.h, b.color));
+
+/** A row of books inside a bookcase: `left` mm from its left side, `wide` mm long, standing on `z` mm, at most `tall` high. */
+export interface ShelfRow {
+  left: number;
+  wide: number;
+  z: number;
+  tall: number;
+}
+
+/** The bookcase's books from the front, over its boards; each row its own mix, so two shelves never look copied. */
+export const shelfBooksElevation = (rows: ShelfRow[], h: number): Prim[] =>
+  rows.flatMap((r, i) =>
+    booksAlong(r.wide, r.tall, 1, i + 1).map((b) => ({ t: 'rect', x: r.left + b.x, y: h - r.z - b.h, w: b.w, h: b.h, line: 'hair', fill: b.color }) as Prim),
+  );
+
+/** The bookcase's books in 3D, `back` mm from its back, spines in line `depth` mm out; they keep their covers when the bookcase is painted. */
+export const shelfBooksSolids = (rows: ShelfRow[], depth: number, back: number): FurnitureSolid[] =>
+  rows.flatMap((r, i) => booksAlong(r.wide, r.tall, depth, i + 1).map((b) => ({ ...block(r.left + b.x, back + depth - b.d, r.z, b.w, b.d, b.h, b.color), ownColor: true })));
 
 // ─── Plants ──────────────────────────────────────────────────────────────
 

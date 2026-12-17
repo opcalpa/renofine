@@ -28,7 +28,6 @@ export type MenuRowId =
   | 'swap'
   | 'boardStand'
   | 'shelfBetween'
-  | 'fillBooks'
   | 'tidyUp'
   | 'fillToWall'
   | 'showOnly'
@@ -104,7 +103,6 @@ const MENU: Record<MenuKind, MenuRowSpec[]> = {
     { id: 'boardStand', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     { id: 'shelfBetween', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     // A shelf's books (Carl 16 dec): in every view, the books show on the wall and in 3D and as a sheet in the plan.
-    { id: 'fillBooks', group: 'change' },
     { id: 'tidyUp', group: 'change', notIn: { plan: BUILD_IN_HEIGHT } },
     {
       id: 'showOnly',
@@ -207,7 +205,6 @@ export const FOLD_ORDER: MenuFold[] = ['insert', 'build', 'more'];
 const FOLD_DEFAULT: Partial<Record<MenuRowId, MenuFold>> = {
   boardStand: 'build',
   shelfBetween: 'build',
-  fillBooks: 'build',
   tidyUp: 'build',
   showOnly: 'build',
   group: 'build',

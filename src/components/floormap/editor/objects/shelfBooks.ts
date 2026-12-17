@@ -1,20 +1,22 @@
 /**
- * "Fyll med böcker" (Carl 16 dec: "placera ut böcker på / i hyllorna ... ifall det är ett hyllplan, lite tom marginal ut
- * på kanterna, och bokhylla med slutna kanter/boxar så kan böckerna täppa hela planen"): where rows of books go on a
- * shelf. Each row becomes its own thing (Böcker), so one can be moved or taken away without the others.
+ * Böcker on a shelf (Carl 16–17 dec: "placera ut böcker på / i hyllorna"; "automatiskt kunna populera hyllplan och
+ * bokhyllor ... i deras egenskaper? en toggle"): a fact about the shelf, Ja or Nej in its Detaljer.
+ *
+ * A bookcase or a built-in bookcase draws its books itself (`metadata.books`, grammar shelfBookRows), so they follow
+ * its size, its shelves and every move. A wall shelf is a board (diy-object-is-a-board) that draws nothing over its
+ * top: its books are a row of Böcker standing on it, marked as its own (`metadata.onShelf`) so Nej takes them away.
  */
 import type { FloorMapShape } from '../../types';
 import { worldPerMm } from '../core/units';
-import { getObjectDef, objectGrammarContext, objectPlacement } from './objectModel';
-import { objectSize } from './objectSize';
-import { furnitureSpecWith, shelfLevels } from '../../objectLibrary/grammar/furnitureRules';
-import { BUILTIN_BOX_DEFAULT, builtinLayout } from '../../objectLibrary/grammar/decorRules';
+import { execute } from '../core/commands';
+import { beginGesture, endGesture } from '../core/executor';
+import { getObjectDef, objectPlacement } from './objectModel';
+import { objectSize, sizeMetadata } from './objectSize';
 
 export const BOOKS_DEF_ID = 'decor_books';
+const BOARD_SHELF_ID = 'board_shelf';
 const BOOK_MM = 240;
 const BOOK_DEPTH_MM = 200;
-/** Air over the books, mm: a hand gets in to take one. */
-const AIR_MM = 30;
 const MIN_ROW_MM = 120;
 
 export interface BookRow {
@@ -26,74 +28,62 @@ export interface BookRow {
   bottom: number;
 }
 
-/** A row along the shelf: `left` mm from its own left end, `wide` mm long, standing at `z` mm over its bottom. */
-type Local = { left: number; wide: number; z: number; tall: number };
+const drawsOwnBooks = (shape: FloorMapShape) => {
+  const kind = getObjectDef(shape)?.grammar?.kind;
+  return kind === 'shelf' || kind === 'builtin';
+};
+const isWallShelf = (shape: FloorMapShape) => getObjectDef(shape)?.id === BOARD_SHELF_ID;
 
-function localRows(shape: FloorMapShape, w: number, h: number): Local[] | null {
-  const def = getObjectDef(shape);
-  if (!def?.grammar) return null;
-  const spec = furnitureSpecWith(def.grammar, objectGrammarContext(shape));
-  if (spec.kind === 'shelf') {
-    // A bookcase: books fill each shelf from side to side, between the boards.
-    const side = Math.min(20, w * 0.04);
-    const floors = [side, ...shelfLevels(w, h, spec.shelves).slice().reverse()];
-    return floors.map((z, i) => {
-      const ceiling = i + 1 < floors.length ? floors[i + 1] - side / 2 : h - side;
-      return { left: side, wide: w - 2 * side, z, tall: Math.min(BOOK_MM, ceiling - z - AIR_MM) };
-    });
-  }
-  if (spec.kind === 'builtin') {
-    // A built-in bookcase: each box filled wall to wall; every third left open, the way such walls are dressed.
-    const layout = builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true);
-    const rows: Local[] = [];
-    layout.rows.forEach((r, ri) =>
-      layout.cols.forEach((c, ci) => {
-        if ((ri + ci * 2) % 3 === 2) return;
-        rows.push({ left: c.x, wide: c.w, z: r.z, tall: Math.min(BOOK_MM, r.h - AIR_MM) });
-      }),
-    );
-    return rows;
-  }
-  if (def.id === 'board_shelf') {
-    // A wall shelf: books on top, with some board left free at each end.
-    const margin = Math.max(60, w * 0.12);
-    return [{ left: margin, wide: w - 2 * margin, z: h, tall: BOOK_MM }];
-  }
-  return null;
+/** Whether the shelf has the Böcker row: a bookcase, a built-in bookcase or a wall shelf. */
+export const holdsBooks = (shape: FloorMapShape) => drawsOwnBooks(shape) || isWallShelf(shape);
+
+/** Whether the shelf holds books now. */
+export function hasBooks(shape: FloorMapShape, shapes: FloorMapShape[]): boolean {
+  if (drawsOwnBooks(shape)) return shape.metadata?.books === true;
+  return shapes.some((s) => s.metadata?.onShelf === shape.id);
 }
 
-/** Whether "Fyll med böcker" is offered: a bookcase, a built-in bookcase or a wall shelf. */
-export const holdsBooks = (shape: FloorMapShape) => {
-  const def = getObjectDef(shape);
-  return def?.grammar?.kind === 'shelf' || def?.grammar?.kind === 'builtin' || def?.id === 'board_shelf';
-};
-
-/** The rows of books for this shelf in the plan's world units, as `object.place` wants them; empty when none fits. */
-export function bookRowsFor(shape: FloorMapShape): BookRow[] {
+/** A wall shelf's row of books, on top with some board free at each end, in the plan's world units; null when none fits. */
+export function wallShelfBooks(shape: FloorMapShape): BookRow | null {
   const size = objectSize(shape);
-  if (!size?.width || !size.depth || !size.height) return [];
+  if (!isWallShelf(shape) || !size?.width || !size.depth || !size.height) return null;
   const { width: w, depth: d, height: h } = size;
-  const rows = localRows(shape, w, h);
-  if (!rows) return [];
+  const margin = Math.max(60, w * 0.12);
+  const wide = w - 2 * margin;
+  const depth = Math.min(BOOK_DEPTH_MM, d - 20);
+  if (wide < MIN_ROW_MM || depth < 60) return null;
   const { center, rotation } = objectPlacement(shape);
   const rad = (rotation * Math.PI) / 180;
-  const along = { x: Math.cos(rad), y: Math.sin(rad) };
-  const front = { x: -Math.sin(rad), y: Math.cos(rad) };
   const k = worldPerMm();
-  const depth = Math.min(BOOK_DEPTH_MM, d - 20);
-  // Books stand at the back, against the wall or the bookcase's back board.
+  // Books stand at the back, against the wall.
   const back = -d / 2 + 10 + depth / 2;
-  return rows
-    .filter((r) => r.wide >= MIN_ROW_MM && r.tall >= MIN_ROW_MM && depth >= 60)
-    .map((r) => {
-      const a = r.left + r.wide / 2 - w / 2;
-      return {
-        center: { x: center.x + (along.x * a + front.x * back) * k, y: center.y + (along.y * a + front.y * back) * k },
-        rotation,
-        width: Math.round(r.wide),
-        depth: Math.round(depth),
-        height: Math.round(r.tall),
-        bottom: Math.round((size.bottom ?? 0) + r.z),
-      };
+  return {
+    center: { x: center.x - Math.sin(rad) * back * k, y: center.y + Math.cos(rad) * back * k },
+    rotation,
+    width: Math.round(wide),
+    depth: Math.round(depth),
+    height: BOOK_MM,
+    bottom: Math.round((size.bottom ?? 0) + h),
+  };
+}
+
+/** Böcker Ja or Nej, one undo step. */
+export function setBooks(shape: FloorMapShape, on: boolean, shapes: FloorMapShape[]): void {
+  if (drawsOwnBooks(shape)) {
+    execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, books: on || undefined } } });
+    return;
+  }
+  beginGesture(on ? 'Böcker på hyllan' : 'Ta bort böckerna');
+  const mine = shapes.filter((s) => s.metadata?.onShelf === shape.id).map((s) => s.id);
+  if (mine.length) execute('shape.delete', { ids: mine });
+  const row = on ? wallShelfBooks(shape) : null;
+  if (row) {
+    execute('object.place', {
+      definitionId: BOOKS_DEF_ID,
+      center: row.center,
+      rotation: row.rotation,
+      metadata: { ...sizeMetadata({ width: row.width, depth: row.depth, height: row.height }), elevationBottom: row.bottom, onShelf: shape.id },
     });
+  }
+  endGesture();
 }

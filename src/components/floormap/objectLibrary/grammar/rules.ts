@@ -79,6 +79,8 @@ export interface GrammarContext {
   plant?: PlantKind;
   /** A built-in bookcase's box size and base (`metadata.builtin`). */
   builtin?: BuiltinChoice;
+  /** A bookcase's Böcker (`metadata.books`): books on its shelves, part of the bookcase. */
+  books?: boolean;
   /** A table's Ben (`metadata.tableBase`): Fyra ben when unset, Två pelare or En pelare. */
   tableBase?: TableBase;
   /** A sofa's ends (`metadata.sofa`), over the card's own. */

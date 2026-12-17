@@ -62,7 +62,6 @@ import { retypeChoices, retypeUpdates } from '../objects/objectRetype';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from '../objects/swapForObject';
 import { AppearanceMenu } from '../objects/AppearanceMenu';
 import { BoardStandButton } from '../objects/BoardStandButton';
-import { FillWithBooksButton } from '../objects/FillWithBooksButton';
 import { ShelfBetweenButton } from '../objects/ShelfBetweenButton';
 import { TidyUpButton } from '../objects/TidyUpButton';
 import { FillToWallButton } from '../objects/FillToWallButton';
@@ -508,7 +507,6 @@ export function MenuRows(ctx: MenuContext) {
       ),
     boardStand: () => <BoardStandButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     shelfBetween: () => <ShelfBetweenButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
-    fillBooks: () => <FillWithBooksButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     tidyUp: () => <TidyUpButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     fillToWall: () => <FillToWallButton selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,
     earlier: () => <EarlierMenuRow selected={selected} className={MENU_ITEM_CLASS} onDone={onClose} />,

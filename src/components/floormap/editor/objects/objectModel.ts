@@ -249,6 +249,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     motif: (ART_MOTIFS as string[]).includes(shape.metadata?.motif as string) ? (shape.metadata!.motif as ArtMotif) : undefined,
     plant: (PLANT_KINDS as string[]).includes(shape.metadata?.plant as string) ? (shape.metadata!.plant as PlantKind) : undefined,
     builtin: builtinOf(shape.metadata?.builtin),
+    books: shape.metadata?.books === true || undefined,
     underLight: shape.metadata?.underLight === true || undefined,
     topCabinetMM: topCabinetMM(shape) || undefined,
     hoodInCabinet: shape.metadata?.hoodMount === 'cabinet' || undefined,

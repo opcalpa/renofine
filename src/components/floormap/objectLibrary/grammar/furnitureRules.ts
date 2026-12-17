@@ -7,7 +7,7 @@
 
 import { box, handlePrim, seg, sheet } from './prims';
 import type { ArtMotif, BuiltinChoice, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
-import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids } from './decorRules';
+import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids, shelfBooksElevation, shelfBooksSolids, type ShelfRow } from './decorRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
 export type FurnitureSpec = Extract<
@@ -146,6 +146,40 @@ export const shelfLevels = (w: number, h: number, shelves?: number): number[] =>
   const n = shelvesFor(h, shelves);
   return Array.from({ length: n }, (_, i) => h - (side + ((h - 2 * side) * (i + 1)) / (n + 1)));
 };
+/** Books stand this high at most, mm, with air over them for a hand to take one. */
+const BOOK_MM = 240;
+const BOOK_AIR_MM = 30;
+const MIN_BOOK_ROW_MM = 120;
+const BOOK_DEPTH_MM = 200;
+
+/**
+ * Where a filled bookcase's books stand (Böcker, Carl 16–17 dec: "bokhylla med slutna kanter/boxar så kan böckerna
+ * täppa hela planen"): a bookcase gets a row on its floor and on each shelf, side to side; a built-in bookcase fills its
+ * boxes and leaves every third open, the way such walls are dressed. Empty when the bookcase is not filled.
+ */
+export function shelfBookRows(spec: GrammarSpec, w: number, h: number): ShelfRow[] {
+  let rows: ShelfRow[] = [];
+  if (spec.kind === 'shelf' && spec.books) {
+    const side = Math.min(20, w * 0.04);
+    const floors = [side, ...shelfLevels(w, h, spec.shelves).slice().reverse()];
+    rows = floors.map((z, i) => {
+      const ceiling = i + 1 < floors.length ? floors[i + 1] - side / 2 : h - side;
+      return { left: side, wide: w - 2 * side, z, tall: Math.min(BOOK_MM, ceiling - z - BOOK_AIR_MM) };
+    });
+  } else if (spec.kind === 'builtin' && spec.books) {
+    const layout = layoutOf(spec, w, h);
+    layout.rows.forEach((r, ri) =>
+      layout.cols.forEach((c, ci) => {
+        if ((ri + ci * 2) % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: r.z, tall: Math.min(BOOK_MM, r.h - BOOK_AIR_MM) });
+      }),
+    );
+  }
+  return rows.filter((r) => r.wide >= MIN_BOOK_ROW_MM && r.tall >= MIN_BOOK_ROW_MM);
+}
+
+/** How deep the books are in a bookcase `d` mm deep, and how far from its back they stand. */
+const booksDepth = (d: number) => ({ depth: Math.min(BOOK_DEPTH_MM, d - 20), back: 10 });
+
 const wardrobeDoorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math.ceil(w / 600 - 0.01));
 
 /** Below this an överskåp is not drawn: a 10 cm cupboard is a gap, not a door (the ceiling is too low). */
@@ -440,14 +474,14 @@ export function furnitureElevation(
         const y = side + ((h - 2 * side) * i) / (n + 1);
         out.push(seg(side, y, w - side, y));
       }
-      return out;
+      return [...out, ...shelfBooksElevation(shelfBookRows(spec, w, h), h)];
     }
     case 'books':
       return booksElevation(w, h);
     case 'plant':
       return plantElevation(spec.plant ?? 'monstera', w, h);
     case 'builtin':
-      return builtinElevation(w, h, layoutOf(spec, w, h));
+      return [...builtinElevation(w, h, layoutOf(spec, w, h)), ...shelfBooksElevation(shelfBookRows(spec, w, h), h)];
   }
 }
 
@@ -465,6 +499,8 @@ export interface FurnitureSolid {
   sphere?: boolean;
   /** Its own colour, over the object's (a book's cover, a leaf, a pot). */
   color?: `#${string}`;
+  /** Keeps its colour when the object is painted: a book in a painted bookcase. */
+  ownColor?: boolean;
 }
 
 /**
@@ -514,11 +550,12 @@ function chairParts(spec: { seatMM?: number; back?: boolean }, w: number, h: num
  */
 export function furnitureSpecWith<S extends GrammarSpec>(
   spec: S,
-  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice },
+  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean },
 ): S {
+  if (spec.kind === 'shelf' && ctx.books) return { ...spec, books: true };
+  if (spec.kind === 'builtin' && (ctx.builtin || ctx.books)) return { ...spec, ...ctx.builtin, ...(ctx.books ? { books: true } : {}) };
   if (spec.kind === 'chair' && ctx.noBack) return { ...spec, back: false };
   if (spec.kind === 'plant' && ctx.plant) return { ...spec, plant: ctx.plant };
-  if (spec.kind === 'builtin' && ctx.builtin) return { ...spec, ...ctx.builtin };
   return spec;
 }
 
@@ -694,14 +731,17 @@ export function furnitureSolids(
       const side = Math.min(20, w * 0.04);
       const out: FurnitureSolid[] = [block(0, 0, 0, side, d, h), block(w - side, 0, 0, side, d, h), block(side, 0, h - side, w - 2 * side, d, side), block(side, 0, 0, w - 2 * side, d, side), block(side, 0, side, w - 2 * side, 8, h - 2 * side)];
       for (const z of shelfLevels(w, h, spec.shelves)) out.push(block(side, 0, z - side / 2, w - 2 * side, d, side / 2 + 2));
-      return out;
+      const { depth, back } = booksDepth(d);
+      return [...out, ...shelfBooksSolids(shelfBookRows(spec, w, h), depth, back)];
     }
     case 'books':
       return booksSolids(w, d, h);
     case 'plant':
       return plantSolids(spec.plant ?? 'monstera', w, d, h);
-    case 'builtin':
-      return builtinSolids(w, d, h, layoutOf(spec, w, h));
+    case 'builtin': {
+      const { depth, back } = booksDepth(d);
+      return [...builtinSolids(w, d, h, layoutOf(spec, w, h)), ...shelfBooksSolids(shelfBookRows(spec, w, h), depth, back)];
+    }
     default:
       return null;
   }

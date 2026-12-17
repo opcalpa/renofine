@@ -13086,8 +13086,13 @@
     "description": "The project's inspiration pictures, the same as under Inspiration on Overview. Choose a room for only its pictures.",
     "menuHint": "The project's inspiration pictures"
   },
-  "objectMenu": {
-    "fillBooks": "Fill with books",
-    "fillBooksTitle": "Puts a row of books on every shelf. Each row can be moved or removed on its own."
+  "objectMenu": {},
+  "shelfBooks": {
+    "row": "Books",
+    "yes": "Yes",
+    "no": "No",
+    "on": "Yes, on the shelves",
+    "off": "No",
+    "hint": "Fills the shelves with books in mixed colours. Shows in the wall view and in 3D."
   }
 }
