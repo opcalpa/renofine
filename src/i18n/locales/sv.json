@@ -7109,7 +7109,9 @@
       "barStool": "Barstol",
       "books": "Böcker",
       "plant": "Krukväxt",
-      "builtinBookcase": "Platsbyggd bokhylla"
+      "builtinBookcase": "Platsbyggd bokhylla",
+      "sofa4": "4-sits soffa",
+      "sofa5": "5-sits soffa"
     },
     "custom": {
       "box": "Skiva",

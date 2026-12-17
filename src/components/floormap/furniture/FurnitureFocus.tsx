@@ -89,7 +89,7 @@ function FocusBody({ groupId, readOnly, className }: { groupId: string; readOnly
   const roomName = useCallback(
     (id: string) => {
       const s = shapes.find((x) => x.id === id);
-      return s ? shownObjectName(s.name, getObjectDef(s), (k, f) => t(k, f)) : '';
+      return s ? shownObjectName(s.name, getObjectDef(s), (k, f) => t(k, f), s) : '';
     },
     [shapes, t]
   );

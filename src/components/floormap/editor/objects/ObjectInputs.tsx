@@ -56,7 +56,7 @@ const useMmField = (current: number | null, resetKey: string) => {
 const CustomNameAndSize = ({ shape, heightFollows }: { shape: FloorMapShape; heightFollows: boolean }) => {
   const { t } = useTranslation();
   const dims = objectDimensionsMM(shape);
-  const shown = shownObjectName(shape.name, getObjectDef(shape), t);
+  const shown = shownObjectName(shape.name, getObjectDef(shape), t, shape);
   const [name, setName] = useState(shown);
   const width = useMmField(dims?.width ?? null, shape.id);
   const depth = useMmField(dims?.depth ?? null, shape.id);

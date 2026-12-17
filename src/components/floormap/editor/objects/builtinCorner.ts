@@ -1,5 +1,5 @@
 /**
- * A built-in bookcase round a corner (Carl 17 dec: "ska platsbyggda kunna hantera hörn, så man kan dra vidare det runt
+ * A built-in bookcase, a shelf, a bench, a sofa round a corner (Carl 17 dec: "ska platsbyggda kunna hantera hörn, så man kan dra vidare det runt
  * hörnet"; chosen: drag the end past the corner, and one bookcase goes into the corner). The end grip pulled into the
  * corner takes this bookcase to the corner face; pulled on along the next wall, a second piece stands there, starting
  * at the first one's front, as a carpenter builds it: one piece per wall, the corner box behind the second piece dead.
@@ -12,9 +12,10 @@ import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { worldPerMm } from '../core/units';
 import { execute } from '../core/commands';
-import { getObjectDef, wallHalfThicknessMM, worldFromWallRelative } from './objectModel';
+import { getObjectDef, objectPlacement, wallHalfThicknessMM, worldFromWallRelative } from './objectModel';
 import { objectSize, objectSizeUpdates } from './objectSize';
-import { adapts, wallGapAround } from './objectSnap';
+import { wallGapAround } from './objectSnap';
+import { sofaEndsOf, withEnd } from './sofaEnds';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -60,7 +61,7 @@ export function aroundCorner(
   { held = false, free = false }: { held?: boolean; free?: boolean } = {}
 ): AroundCorner | null {
   const rel = shape.wallRelative;
-  if (!rel || !adapts(shape)) return null;
+  if (!rel || !roundsCornerOf(shape)) return null;
   const wall = shapes.find((s) => s.id === rel.wallId && s.type === 'wall');
   const line = lineOf(wall);
   if (!wall || !line) return null;
@@ -146,27 +147,42 @@ function pieceMetadata(shape: FloorMapShape): Record<string, unknown> {
   return meta;
 }
 
+/** How it goes round a corner, from its card: a second piece, its own corner form, or not at all. */
+export const roundsCornerOf = (shape: FloorMapShape): 'piece' | 'form' | null => getObjectDef(shape)?.wallBehavior.roundsCorner ?? null;
+
+/** One grip drag round a corner: the thing as it stood when the hand came into the corner, and the second piece. */
+export interface CornerDrag {
+  start: FloorMapShape;
+  pieceId: string | null;
+}
+
+export const startCorner = (shape: FloorMapShape): CornerDrag => ({ start: shape, pieceId: null });
+
 /**
- * Carries out one step of the grip round the corner, inside the grip's gesture: the first bookcase to the corner face,
- * the second piece made, moved or taken away. Returns the second piece's id (or null).
+ * Carries out one step of the grip round the corner, inside the grip's gesture: the thing to the corner face, and the
+ * second piece made, moved or taken away, or the sofa's corner form reaching along the next wall.
  */
-export function applyAroundCorner(id: string, end: 'start' | 'end', result: AroundCorner, pieceId: string | null): string | null {
+export function applyAroundCorner(id: string, end: 'start' | 'end', result: AroundCorner, drag: CornerDrag): CornerDrag {
+  if (roundsCornerOf(drag.start) === 'form') {
+    formStep(id, end, result, drag);
+    return drag;
+  }
   const shapes = useShapes();
   const shape = shapes.find((s) => s.id === id);
-  if (!shape) return pieceId;
+  if (!shape) return drag;
   const updates = objectSizeUpdates(shape, { width: result.width }, shapes, { along: end === 'end' ? 'start' : 'end' });
   if (updates) execute('shape.update', { id, updates });
   const piece = result.piece;
   if (!piece) {
-    if (pieceId) execute('shape.delete', { ids: [pieceId] });
-    return null;
+    if (drag.pieceId) execute('shape.delete', { ids: [drag.pieceId] });
+    return { ...drag, pieceId: null };
   }
-  let pid = pieceId;
+  let pid = drag.pieceId;
   if (!pid) {
     const defId = getObjectDef(shape)?.id;
-    if (!defId) return null;
+    if (!defId) return drag;
     pid = (execute('object.place', { definitionId: defId, center: piece.center, rotation: piece.rotation, wallRelative: piece.wallRelative, metadata: pieceMetadata(shape) }) as { id: string } | null)?.id ?? null;
-    if (!pid) return null;
+    if (!pid) return drag;
   } else {
     execute('object.moveTo', { id: pid, center: piece.center, rotation: piece.rotation, wallRelative: piece.wallRelative });
   }
@@ -176,11 +192,49 @@ export function applyAroundCorner(id: string, end: 'start' | 'end', result: Arou
   const size = first ? objectSize(first) : null;
   const sized = made ? objectSizeUpdates(made, { width: piece.width, ...(size ? { depth: size.depth, height: size.height, bottom: size.bottom } : {}) } as Parameters<typeof objectSizeUpdates>[1], now, { along: 'start' }) : null;
   if (sized && pid) execute('shape.update', { id: pid, updates: sized });
-  return pid;
+  return { ...drag, pieceId: pid };
 }
 
-/** Let go round the corner: the two pieces are one thing, named as the first. */
-export function joinAroundCorner(id: string, pieceId: string | null): void {
+/** The sofa's end at the wall's `end`: its local +x is its right seen from the front (sofaRules). */
+function sofaSideAt(shape: FloorMapShape, end: 'start' | 'end', shapes: FloorMapShape[]): 'left' | 'right' {
+  const wall = shapes.find((s) => s.id === shape.wallRelative?.wallId);
+  const l = lineOf(wall);
+  const r = (objectPlacement(shape).rotation * Math.PI) / 180;
+  const along = l ? (l.x2 - l.x1) * Math.cos(r) + (l.y2 - l.y1) * Math.sin(r) : 1;
+  return (along >= 0) === (end === 'end') ? 'right' : 'left';
+}
+
+/** A sofa round the corner: to the corner face, and along the next wall it takes a corner end reaching there. */
+function formStep(id: string, end: 'start' | 'end', result: AroundCorner, drag: CornerDrag): void {
+  const shapes = useShapes();
+  const shape = shapes.find((s) => s.id === id);
+  const was = objectSize(drag.start);
+  if (!shape || !was?.depth) return;
+  const ends = result.piece
+    ? { ...withEnd(sofaEndsOf(drag.start), sofaSideAt(drag.start, end, shapes), 'corner'), bodyMM: was.depth }
+    : drag.start.metadata?.sofa;
+  const depth = result.piece ? was.depth + result.piece.width : was.depth;
+  const withForm: FloorMapShape = { ...shape, metadata: { ...shape.metadata, sofa: ends } };
+  const updates = objectSizeUpdates(withForm, { width: result.width, depth }, shapes, { along: end === 'end' ? 'start' : 'end' });
+  execute('shape.update', { id, updates: updates ? { ...updates, metadata: { ...withForm.metadata, ...(updates.metadata ?? {}), sofa: ends } } : { metadata: withForm.metadata } });
+}
+
+/** The hand came back out of the corner: the second piece goes, a sofa is straight again. The grip's rule goes on. */
+export function leaveCorner(id: string, drag: CornerDrag): void {
+  if (drag.pieceId) execute('shape.delete', { ids: [drag.pieceId] });
+  if (roundsCornerOf(drag.start) !== 'form') return;
+  const shapes = useShapes();
+  const shape = shapes.find((s) => s.id === id);
+  const was = objectSize(drag.start);
+  if (!shape || !was?.depth) return;
+  const back: FloorMapShape = { ...shape, metadata: { ...shape.metadata, sofa: drag.start.metadata?.sofa } };
+  const updates = objectSizeUpdates(back, { depth: was.depth }, shapes);
+  execute('shape.update', { id, updates: { ...(updates ?? {}), metadata: { ...back.metadata, ...(updates?.metadata ?? {}), sofa: drag.start.metadata?.sofa } } });
+}
+
+/** Let go round the corner: two pieces are one thing, named as the first. A sofa is already one. */
+export function joinAroundCorner(id: string, drag: CornerDrag): void {
+  const pieceId = drag.pieceId;
   if (!pieceId) return;
   const shape = useShapes().find((s) => s.id === id);
   if (shape?.groupId) {

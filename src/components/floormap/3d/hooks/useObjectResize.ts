@@ -44,7 +44,7 @@ import {
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
 import { clearanceOthers, clearBoxOf, landBottom, LAND_SNAP_MM, stopVertical } from '../../editor/objects/objectClearance';
 import { stoppedAgainstLabel } from '../../editor/objects/settleMove';
-import { aroundCorner, aroundCornerNote, applyAroundCorner, joinAroundCorner } from '../../editor/objects/builtinCorner';
+import { aroundCorner, aroundCornerNote, applyAroundCorner, joinAroundCorner, leaveCorner, startCorner, type CornerDrag } from '../../editor/objects/builtinCorner';
 import i18n from '@/i18n/config';
 import { liesOnFloor } from '../../editor/objects/objectModel';
 import { alignedBottom, boardsBeside } from '../../editor/objects/boardSnap';
@@ -210,8 +210,8 @@ export function useObjectResize() {
       // Option/Alt on the lift arrow lifts a copy and leaves the original (a shelf more in the same compartment, Carl 1 dec).
       const copy = edge === 'bottom' && e.altKey && !lifted.length;
       let targetId = box.id;
-      // Round the corner: undefined = not round it; null = in the corner, no piece yet; else the piece's id.
-      let corner: string | null | undefined;
+      // Round the corner (builtinCorner.ts): undefined while the hand is not round it.
+      let corner: CornerDrag | undefined;
       sceneGesture.objectDragging = true;
 
       const onMove = (ev: PointerEvent) => {
@@ -256,18 +256,18 @@ export function useObjectResize() {
             if (updates) execute('shape.update', { id: other.id, updates });
           }
         } else {
-          // A built-in bookcase's end pulled into the corner and on along the next wall (Carl 17 dec).
+          // A built-in bookcase's, shelf's, bench's or sofa's end pulled into the corner and on along the next wall (Carl 17 dec).
           const rel = stored.wallRelative?.wallId ? stored.wallRelative : null;
           const dir = rel && (edge === 'left' || edge === 'right') ? wallDir(rel, shapes) : null;
           const end = dir && (edge === 'left' || edge === 'right') ? (gripMovesWallEnd(box.rotationDeg, edge, dir) ? 'end' : 'start') : null;
           const ppm = worldPerMm();
-          const round = end ? aroundCorner(current, end, { x: p.x * ppm, y: p.z * ppm }, shapes, { held: corner !== undefined, free }) : null;
+          const round = end ? aroundCorner(corner?.start ?? current, end, { x: p.x * ppm, y: p.z * ppm }, shapes, { held: corner !== undefined, free }) : null;
           if (round && end) {
-            corner = applyAroundCorner(targetId, end, round, corner ?? null);
+            corner = applyAroundCorner(targetId, end, round, corner ?? startCorner(current));
             readout(edge, round.width, aroundCornerNote(round, (k, f, o) => i18n.t(k, f, o) as string));
             return;
           }
-          if (corner) execute('shape.delete', { ids: [corner] });
+          if (corner) leaveCorner(targetId, corner);
           corner = undefined;
           const reach = reachOf(box, edge, { x: p.x, z: p.z }) + grabOffset;
           // The size is measured from the press-time box, the stored row is the current one.

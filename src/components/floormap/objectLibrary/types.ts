@@ -84,6 +84,11 @@ export interface WallBehavior {
   canRotate: boolean;
   /** Set on a wall it takes the free stretch there and the wall's height (a built-in bookcase, wallFit.ts). */
   fillsWall?: boolean;
+  /**
+   * Its end grip pulled into a corner and on along the next wall (builtinCorner.ts, Carl 17 dec): `piece`, a second
+   * one stands there from its front (a bookcase, a shelf, a bench); `form`, it takes its corner form (a sofa).
+   */
+  roundsCorner?: 'piece' | 'form';
 }
 
 /**

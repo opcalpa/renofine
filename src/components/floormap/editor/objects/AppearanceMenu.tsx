@@ -42,7 +42,7 @@ export function AppearanceMenu({ selected, onMore }: Props) {
   const copiedFrom = copied ? shapes.find((s) => s.id === copied.fromId) : null;
   const one = objects.length === 1 ? objects[0] : null;
   const alikes = one ? lookAlikes(one, shapes) : [];
-  const nameOf = (s: FloorMapShape) => shownObjectName(s.name, getObjectDef(s), t);
+  const nameOf = (s: FloorMapShape) => shownObjectName(s.name, getObjectDef(s), t, s);
   const lookLabel = t('lookCopy.undo', 'Utseende');
   const colour = common(objects.map((s) => objectColor(s)?.toLowerCase() ?? null));
 

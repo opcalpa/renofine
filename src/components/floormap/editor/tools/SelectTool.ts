@@ -31,7 +31,7 @@ import { shapeBounds } from '../geometry/bounds';
 import { wallSideOf } from '../geometry/wallSides';
 import { openingFaceGuides, planFaceOf, resizeOpeningFromEnd } from '../geometry/openingResize';
 import { OBJECT_CORNER_GAP_PX, dragObjectCorner } from '../objects/objectCornerGrip';
-import { aroundCorner, aroundCornerLabel, applyAroundCorner, joinAroundCorner } from '../objects/builtinCorner';
+import { aroundCorner, aroundCornerLabel, applyAroundCorner, joinAroundCorner, leaveCorner, startCorner, type CornerDrag } from '../objects/builtinCorner';
 import i18n from '@/i18n/config';
 import { toast } from 'sonner';
 import { releaseRoomShape } from '../roomShapeRelease';
@@ -98,7 +98,7 @@ type DragMode =
       /** Wall-hosted width handle: which end of the object (along its wall) moves. */
       wallEnd: 'start' | 'end' | null;
       /** A built-in bookcase pulled round the corner: the piece on the next wall (null while only in the corner). */
-      corner?: { pieceId: string | null };
+      corner?: CornerDrag;
     };
 
 export type ResizeEdge = 'left' | 'right' | 'front' | 'back' | 'front-right' | 'front-left' | 'back-right' | 'back-left';
@@ -827,21 +827,20 @@ export class SelectTool extends BaseTool {
   }
 
   /**
-   * A built-in bookcase's end pulled into the corner and on along the next wall (Carl 17 dec): this one to the corner,
+   * A built-in bookcase's, shelf's, bench's or sofa's end pulled into the corner and on along the next wall (Carl 17 dec): this one to the corner,
    * a second piece there. True when the corner took the step; false gives the grip its own rule back.
    */
   private roundCorner(e: ToolPointerEvent, shape: FloorMapShape, wallEnd: 'start' | 'end', free: boolean): boolean {
     if (this.drag.kind !== 'object-resize') return false;
     const ui = useEditorUiStore.getState();
     const held = this.drag.corner;
-    const round = aroundCorner(shape, wallEnd, e.world, useFloorMapStore.getState().shapes, { held: !!held, free });
+    const round = aroundCorner(held?.start ?? shape, wallEnd, e.world, useFloorMapStore.getState().shapes, { held: !!held, free });
     if (!round) {
-      if (held?.pieceId) execute('shape.delete', { ids: [held.pieceId] });
+      if (held) leaveCorner(shape.id, held);
       if (held) this.drag = { ...this.drag, corner: undefined };
       return false;
     }
-    const pieceId = applyAroundCorner(shape.id, wallEnd, round, held?.pieceId ?? null);
-    this.drag = { ...this.drag, corner: { pieceId } };
+    this.drag = { ...this.drag, corner: applyAroundCorner(shape.id, wallEnd, round, held ?? startCorner(shape)) };
     ui.setDraft([], e.world, aroundCornerLabel(round, (k, f, o) => i18n.t(k, f, o) as string));
     ui.setSnapFeedback([], []);
     return true;
@@ -949,7 +948,7 @@ export class SelectTool extends BaseTool {
         const fit = dropped ? boardFitUpdates(dropped, now, EDGE_SNAP_PX / zoom) : null;
         if (fit && dropped) execute('shape.update', { id: dropped.id, updates: fit });
       }
-      if (this.drag.kind === 'object-resize' && this.drag.corner) joinAroundCorner(this.drag.id, this.drag.corner.pieceId);
+      if (this.drag.kind === 'object-resize' && this.drag.corner) joinAroundCorner(this.drag.id, this.drag.corner);
       const moved = this.drag.kind === 'move' && (this.drag.last.x !== this.drag.start.x || this.drag.last.y !== this.drag.start.y);
       if (this.drag.kind === 'move' && this.drag.whole && moved) this.landClear(this.drag);
       endGesture();

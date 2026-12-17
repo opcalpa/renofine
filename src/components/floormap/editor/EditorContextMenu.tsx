@@ -196,7 +196,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
           <p className="truncate px-2 pb-0.5 pt-1 text-[11px] font-medium text-gray-500" data-testid="context-heading">
             {selected.length === 1
               ? singleObject
-                ? shownObjectName(selected[0].name, getObjectDef(selected[0]), t)
+                ? shownObjectName(selected[0].name, getObjectDef(selected[0]), t, selected[0])
                 : singleRoom
                   ? singleRoom.name || t('floorDetails.unnamed', 'Rum utan namn')
                   : singleWall

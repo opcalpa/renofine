@@ -35,11 +35,14 @@ type GrammarEntry = Omit<UnifiedObjectDefinition, 'floorPlanSymbol' | 'elevation
   wallBehavior?: WallBehavior;
   mount?: Mount;
   canFlip?: boolean;
+  /** WallBehavior.roundsCorner, with `mount`. */
+  roundsCorner?: WallBehavior['roundsCorner'];
 };
 
 export function grammarObject(entry: GrammarEntry): UnifiedObjectDefinition {
-  const { mount, canFlip, ...rest } = entry;
-  const wallBehavior = mount ? wallBehaviorOf(mount, canFlip ?? false) : entry.wallBehavior ?? wallBehaviorOf('loose', false);
+  const { mount, canFlip, roundsCorner, ...rest } = entry;
+  const base = mount ? wallBehaviorOf(mount, canFlip ?? false) : entry.wallBehavior ?? wallBehaviorOf('loose', false);
+  const wallBehavior = roundsCorner ? { ...base, roundsCorner } : base;
   const { width, depth, height } = entry.dimensions;
   const ctx = { bottomMM: wallBehavior.defaultElevationMM, heightMM: height };
   return {

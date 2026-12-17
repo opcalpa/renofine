@@ -286,7 +286,7 @@ export function objectPaintOffer({ shape, shapes, colourName, kindName, frontsNa
     .filter((s) => objectHex(s) !== hex || !samePaint(s.metadata?.paint as PaintSpec | undefined, paint))
     .map((s) => ({
       id: s.id,
-      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t, s),
       current: colourName(objectHex(s), s.metadata?.paint as PaintSpec | undefined),
       apply: () => {
         const finishColor = paintLabel(paint) ?? undefined;
@@ -335,7 +335,7 @@ export function objectHandleOffer({ shape, shapes, kindName, valueName, t }: Loo
     .filter((s) => handleOf(s) !== handle)
     .map((s) => ({
       id: s.id,
-      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t, s),
       current: valueName(handleOf(s)),
       apply: () => execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, handle } } }),
     }));
@@ -363,7 +363,7 @@ export function objectPlinthOffer({ shape, shapes, kindName, valueName, t }: Loo
     .filter((s) => plinthHeight(objectGrammarContext(s)) !== mm)
     .map((s) => ({
       id: s.id,
-      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t, s),
       current: valueName(String(plinthHeight(objectGrammarContext(s)))),
       apply: () => {
         for (const { id, updates } of plinthRowPatches([s.id], mm, useFloorMapStore.getState().shapes)) execute('shape.update', { id, updates });
@@ -416,7 +416,7 @@ export function objectMeasureOffer({ shape, shapes, measure, kindName, t, hungBe
     })
     .map((s) => ({
       id: s.id,
-      label: shownObjectName(s.name, getObjectDef(s) ?? def, t),
+      label: shownObjectName(s.name, getObjectDef(s) ?? def, t, s),
       current: mm(objectSize(s)![measure]!),
       apply: () => {
         const store = useFloorMapStore.getState();

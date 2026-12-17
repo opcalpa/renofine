@@ -215,7 +215,7 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
     const target = targets?.[side];
     if (!target || target.kind === 'corner') return t('objectDetails.gapTo.wall', 'väggen');
     if (target.kind === 'opening') return t('objectDetails.gapTo.opening', 'öppningen');
-    return shownObjectName(target.shape.name, getObjectDef(target.shape), t);
+    return shownObjectName(target.shape.name, getObjectDef(target.shape), t, target.shape);
   };
   const summary = said.length
     ? said
@@ -471,7 +471,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const isStair = !!def?.grammar && isStairSpec(def.grammar);
   const categoryLabel = def ? t(`objectLibrary.categories.${def.category}`, def.category) : t('objectDetails.object', 'Objekt');
   const fallbackName = def ? t(def.nameKey, def.name) : t('objectDetails.object', 'Objekt');
-  const shownName = shownObjectName(shape.name, def, t);
+  const shownName = shownObjectName(shape.name, def, t, shape);
   const onWall = !!shape.wallRelative?.wallId;
   const isModule = def?.category === 'kitchen' || /garderob|skåp|wardrobe|cabinet/i.test(`${shape.name} ${def?.name}`);
   const disabled = !!isReadOnly;
@@ -680,7 +680,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               {overlaps
                 .map((o) =>
                   t('objectDetails.runsInto', 'Går in i {{name}} {{mm}} mm', {
-                    name: shownObjectName(o.shape.name, getObjectDef(o.shape), t),
+                    name: shownObjectName(o.shape.name, getObjectDef(o.shape), t, o.shape),
                     mm: mmText(o.mm),
                   }),
                 )
@@ -794,7 +794,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           <PurchaseRow
             projectId={projectId}
             item={item}
-            name={shownObjectName(shape.name, def, t)}
+            name={shownObjectName(shape.name, def, t, shape)}
             productLink={shape.productLink ?? item.detail?.product_link ?? null}
             open={openId === 'object-purchase'}
             onToggle={toggle}

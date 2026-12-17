@@ -5,7 +5,7 @@
  */
 import type { FloorMapShape } from '../../types';
 import type { SofaEnd, SofaShape } from '../../objectLibrary/grammar/types';
-import { reachesForward, SOFA_BODY_MM, sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
+import { reachesForward, SOFA_BODY_MM, sofaFromMeta, sofaSeats } from '../../objectLibrary/grammar/sofaRules';
 import { getObjectDef, objectPlacement } from './objectModel';
 import { objectSize, objectSizeUpdates } from './objectSize';
 import { mmToWorld } from '../core/units';
@@ -76,4 +76,23 @@ export function flippedEnds(shape: FloorMapShape): SofaShape | null {
 export function flipSofaUpdates(shape: FloorMapShape, shapes: FloorMapShape[]): Partial<FloorMapShape> | null {
   const flipped = flippedEnds(shape);
   return flipped ? sofaEndsUpdates(shape, flipped, shapes) : null;
+}
+
+const SEAT_NAMES: Record<number, { key: string; fallback: string }> = {
+  2: { key: 'objects.furniture.sofa2', fallback: '2-sits soffa' },
+  3: { key: 'objects.furniture.sofa3', fallback: '3-sits soffa' },
+  4: { key: 'objects.furniture.sofa4', fallback: '4-sits soffa' },
+  5: { key: 'objects.furniture.sofa5', fallback: '5-sits soffa' },
+};
+
+/**
+ * A sofa's name follows its form (Carl 17 dec: "dra ut den så att den blir från 2 sits till 3 sits ... och drar man den
+ * mot ett hörn och fortsätter så blir det en hörnsoffa"): Hörnsoffa with a corner end, else its seats. Null: the card's.
+ */
+export function sofaFormName(shape: FloorMapShape): { key: string; fallback: string } | null {
+  if (!isEndedSofa(shape)) return null;
+  const ends = sofaEndsOf(shape);
+  if (ends.left === 'corner' || ends.right === 'corner') return { key: 'objects.furniture.sofaCorner', fallback: 'Hörnsoffa' };
+  const size = objectSize(shape);
+  return size?.depth ? SEAT_NAMES[sofaSeats(size.width, size.depth, ends)] ?? null : null;
 }

@@ -38,7 +38,7 @@ export const SOFA_3SEAT: UnifiedObjectDefinition = grammarObject({
   category: 'furniture',
   dimensions: { width: 2100, height: 850, depth: 900 },
   grammar: { kind: 'sofa' },
-  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, roundsCorner: 'form' },
   tags: ['soffa', 'sofa', 'vardagsrum', 'möbel'],
 });
 
@@ -134,7 +134,7 @@ export const BUILTIN_SHELF: UnifiedObjectDefinition = grammarObject({
   category: 'furniture',
   dimensions: { width: 2400, height: 2400, depth: 350 },
   grammar: { kind: 'builtin' },
-  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, fillsWall: true },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, fillsWall: true, roundsCorner: 'piece' },
   tags: ['platsbyggd', 'platsbyggd bokhylla', 'bokhylla', 'bokhyllevägg', 'hyllvägg', 'hyllsystem', 'fack', 'boxar', 'snickeri', 'built-in', 'bookcase'],
 });
 
@@ -231,7 +231,7 @@ export const SOFA_2SEAT: UnifiedObjectDefinition = grammarObject({
   category: 'furniture',
   dimensions: { width: 1600, height: 850, depth: 900 },
   grammar: { kind: 'sofa' },
-  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, roundsCorner: 'form' },
   tags: ['soffa', '2-sits', 'tvåsits', 'sofa', 'loveseat', 'vardagsrum', 'möbel'],
 });
 
@@ -247,7 +247,7 @@ export const SOFA_CORNER: UnifiedObjectDefinition = grammarObject({
   category: 'furniture',
   dimensions: { width: 2700, height: 850, depth: 2300 },
   grammar: { kind: 'sofa', ends: { left: 'straight', right: 'corner' } },
-  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, roundsCorner: 'form' },
   tags: ['hörnsoffa', 'soffa', 'divansoffa', 'divan soffa', 'schäslong', 'schäslongsoffa', 'l-soffa', 'u-soffa', 'corner sofa', 'chaise', 'sofa', 'vardagsrum', 'möbel'],
 });
 
@@ -259,7 +259,7 @@ export const BENCH: UnifiedObjectDefinition = grammarObject({
   category: 'furniture',
   dimensions: { width: 1200, height: 450, depth: 380 },
   grammar: { kind: 'bench' },
-  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 0, side: 'none', canFlip: false, canRotate: true },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, roundsCorner: 'piece' },
   tags: ['sittbänk', 'bänk', 'bench', 'hall', 'hallbänk', 'möbel'],
 });
 

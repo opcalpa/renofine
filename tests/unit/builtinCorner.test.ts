@@ -8,9 +8,10 @@ import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { beginGesture, endGesture, getShapes, resetHistory, undo } from '@/components/floormap/editor/core/executor';
 import { execute } from '@/components/floormap/editor/core/commands';
-import { aroundCorner, applyAroundCorner, joinAroundCorner } from '@/components/floormap/editor/objects/builtinCorner';
-import { objectPlacement } from '@/components/floormap/editor/objects/objectModel';
-import { objectSize } from '@/components/floormap/editor/objects/objectSize';
+import { aroundCorner, applyAroundCorner, joinAroundCorner, leaveCorner, startCorner, type CornerDrag } from '@/components/floormap/editor/objects/builtinCorner';
+import { getObjectDef, objectPlacement } from '@/components/floormap/editor/objects/objectModel';
+import { shownObjectName } from '@/components/floormap/editor/objects/objectName';
+import { objectSize, objectSizeUpdates } from '@/components/floormap/editor/objects/objectSize';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const memory = new Map<string, string>();
@@ -31,11 +32,26 @@ const wall = (id: string, x1: number, y1: number, x2: number, y2: number) =>
 const walls = [wall('w', 0, 0, 4000, 0), wall('w2', 4000, 0, 4000, 3000)];
 const at = (x: number, y: number) => ({ x: x * K, y: y * K });
 
-function setUp(): string {
+function setUp(definitionId = 'builtin_bookcase', depth = 350, height = 2380, bottom = 0): string {
   useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: K }, currentPlanId: 'plan', shapes: [...walls] });
   resetHistory();
-  const rel = { wallId: 'w', distanceFromWallStart: 1000, perpendicularOffset: 60, width: 2000, depth: 350, height: 2380, elevationBottom: 0 };
-  return execute('object.place', { definitionId: 'builtin_bookcase', center: at(2000, 235), rotation: 0, wallRelative: rel, metadata: { books: true } })!.id as string;
+  const rel = { wallId: 'w', distanceFromWallStart: 1000, perpendicularOffset: 60, width: 2000, depth, height, elevationBottom: bottom };
+  const id = execute('object.place', { definitionId, center: at(2000, 60 + depth / 2), rotation: 0, wallRelative: rel, metadata: { books: true } })!.id as string;
+  const placed = getShapes().find((s) => s.id === id)!;
+  const sized = objectSizeUpdates(placed, { width: 2000, depth, height, bottom }, getShapes(), { along: 'start' });
+  if (sized) execute('shape.update', { id, updates: sized });
+  return id;
+}
+
+/** The hand into the corner, then along the next wall to 1 500 out; let go. */
+function pull(id: string, to = at(3800, 1500)): CornerDrag {
+  let drag: CornerDrag | undefined;
+  for (const [hand, held] of [[at(4100, 200), false], [at(3800, 1000), true], [to, true]] as const) {
+    const r = aroundCorner(drag?.start ?? getShapes().find((s) => s.id === id)!, 'end', hand, getShapes(), { held })!;
+    drag = applyAroundCorner(id, 'end', r, drag ?? startCorner(getShapes().find((s) => s.id === id)!));
+  }
+  joinAroundCorner(id, drag!);
+  return drag!;
 }
 
 test('into the corner it goes to the corner face; along the next wall a piece stands there from its front', () => {
@@ -58,12 +74,8 @@ test('into the corner it goes to the corner face; along the next wall a piece st
 test('carried out: one thing with the same depth, height and books; one Ångra takes the drag back', () => {
   const id = setUp();
   beginGesture('Ändra storlek');
-  let piece: string | null = null;
-  for (const [hand, held] of [[at(4100, 200), false], [at(3800, 1000), true], [at(3800, 1500), true]] as const) {
-    const r = aroundCorner(getShapes().find((s) => s.id === id)!, 'end', hand, getShapes(), { held })!;
-    piece = applyAroundCorner(id, 'end', r, piece);
-  }
-  joinAroundCorner(id, piece);
+  const drag = pull(id);
+  const piece = drag.pieceId;
   endGesture();
   const a = getShapes().find((s) => s.id === id)!;
   const b = getShapes().find((s) => s.id === piece)!;
@@ -79,4 +91,65 @@ test('carried out: one thing with the same depth, height and books; one Ångra t
   undo();
   assert.ok(!getShapes().some((s) => s.id === piece), 'one Ångra takes the piece');
   assert.equal(objectSize(getShapes().find((s) => s.id === id)!)!.width, 2000);
+});
+
+test('a wall shelf and a bench go round the corner as two pieces, at their own height', () => {
+  for (const [def, depth, height, bottom] of [['board_shelf', 250, 18, 1200], ['furniture_bench', 380, 450, 0]] as const) {
+    const id = setUp(def, depth, height, bottom);
+    beginGesture('Ändra storlek');
+    const drag = pull(id);
+    endGesture();
+    const b = getShapes().find((s) => s.id === drag.pieceId);
+    assert.ok(b, `${def}: a second piece`);
+    assert.equal(b!.wallRelative?.wallId, 'w2');
+    assert.equal(objectSize(b!)!.bottom, bottom, `${def}: at its height`);
+    assert.equal(objectSize(b!)!.depth, depth);
+  }
+});
+
+test('a sofa round the corner becomes a corner sofa: one sofa, its corner end along the next wall', () => {
+  const id = setUp('furniture_sofa_3', 900, 850);
+  beginGesture('Ändra storlek');
+  const drag = pull(id);
+  endGesture();
+  assert.equal(drag.pieceId, null, 'no second sofa');
+  assert.equal(getShapes().filter((s) => s.metadata?.unifiedObjectId === 'furniture_sofa_3').length, 1);
+  const sofa = getShapes().find((s) => s.id === id)!;
+  assert.equal((sofa.metadata?.sofa as { right?: string })?.right, 'corner');
+  assert.equal(objectSize(sofa)!.width, 2940, 'to the corner face');
+  assert.equal(objectSize(sofa)!.depth, 900 + 1500 - 60 - 900, 'its corner end out to the hand');
+  assert.equal(sofa.wallRelative?.perpendicularOffset, 60, 'its back stays on the wall');
+});
+
+test('the hand back out of the corner: the piece goes, a sofa is straight again', () => {
+  const id = setUp('furniture_sofa_3', 900, 850);
+  beginGesture('Ändra storlek');
+  let drag = startCorner(getShapes().find((s) => s.id === id)!);
+  for (const hand of [at(4100, 200), at(3800, 1500)]) drag = applyAroundCorner(id, 'end', aroundCorner(drag.start, 'end', hand, getShapes(), { held: true })!, drag);
+  leaveCorner(id, drag);
+  endGesture();
+  const sofa = getShapes().find((s) => s.id === id)!;
+  assert.equal((sofa.metadata?.sofa as { right?: string } | undefined)?.right, undefined);
+  assert.equal(objectSize(sofa)!.depth, 900);
+});
+
+test('a sofa is named by its form: drawn out to three seats a 3-sits soffa, round the corner a Hörnsoffa', () => {
+  const id = setUp('furniture_sofa_2', 900, 850);
+  const t = (_k: string, f: string) => f;
+  const name = () => {
+    const s = getShapes().find((x) => x.id === id)!;
+    return shownObjectName(s.name, getObjectDef(s), t, s);
+  };
+  const resize = (width: number) => {
+    const s = getShapes().find((x) => x.id === id)!;
+    execute('shape.update', { id, updates: objectSizeUpdates(s, { width }, getShapes(), { along: 'start' })! });
+  };
+  resize(1500);
+  assert.equal(name(), '2-sits soffa');
+  resize(2200);
+  assert.equal(name(), '3-sits soffa');
+  beginGesture('Ändra storlek');
+  pull(id);
+  endGesture();
+  assert.equal(name(), 'Hörnsoffa');
 });

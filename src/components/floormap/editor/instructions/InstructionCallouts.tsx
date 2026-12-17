@@ -30,7 +30,7 @@ export function instructionLabel(s: FloorMapShape, t: TFunction): string {
   if (s.type === 'room') return s.name?.trim() || t('floormap.instructions.room', 'Rum');
   if (s.type === 'wall') return t('floormap.instructions.wall', 'Vägg');
   if (s.type === 'opening') return s.openingKind === 'window' ? t('floormap.instructions.window', 'Fönster') : t('floormap.instructions.door', 'Dörr');
-  return shownObjectName(s.name, getObjectDef(s), t);
+  return shownObjectName(s.name, getObjectDef(s), t, s);
 }
 
 export const useInstructionsShown = () =>

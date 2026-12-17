@@ -221,7 +221,7 @@ export function HoverInfoTooltip({ shape, mousePosition, unit, pixelsPerMm }: Ho
   // An object's own name ("Köksinredning") over its library type, so the
   // tooltip says what the details panel says.
   const isWallLike = ['wall', 'line', 'window', 'door', 'slidingDoor', 'room'].includes(dims.type);
-  const typeLabel = (!isWallLike && shownObjectName(shape.name, getObjectDef(shape), t)) || typeLabels[dims.type] || dims.type;
+  const typeLabel = (!isWallLike && shownObjectName(shape.name, getObjectDef(shape), t, shape)) || typeLabels[dims.type] || dims.type;
 
   return (
     <div

@@ -39,7 +39,7 @@ export function ObjectSelection3D({ objects, bounds, overlay, readOnly, placingI
   // What lies on the floor (a rug) has nothing to lift.
   const liftless = useMemo(() => new Set(shapes.filter((s) => selectedIds.includes(s.id) && liesOnFloor(s)).map((s) => s.id)), [shapes, selectedIds]);
   const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
-  const singleName = shownObjectName(singleShape?.name, singleDef, t);
+  const singleName = shownObjectName(singleShape?.name, singleDef, t, singleShape ?? undefined);
   const fireplace = !!singleShape && isStraightFireplace(singleShape);
   const gripWords = useMemo(
     () => ({

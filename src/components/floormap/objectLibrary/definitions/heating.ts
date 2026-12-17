@@ -62,6 +62,7 @@ export const SAUNA_BENCH: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 1800, height: 1000, depth: 1100 },
   grammar: { kind: 'saunaBench' },
   mount: 'floor',
+  roundsCorner: 'piece',
   tags: ['bastulave', 'lave', 'bastu', 'bastubänk', 'sauna bench', 'sauna'],
 });
 

@@ -70,6 +70,11 @@ function layout(w: number, d: number, s: SofaShape): Layout {
   return { w, d, body, armW, back, left, right, seatFrom, seatTo, seats: Math.max(1, Math.round((seatTo - seatFrom) / SEAT_MM)) };
 }
 
+/** How many seats the straight part has at this size: a cushion per ~650 mm (the sofa's name follows it). */
+export function sofaSeats(w: number, d: number, s: SofaShape | null): number {
+  return layout(w, d, s ?? { left: 'straight', right: 'straight' }).seats;
+}
+
 /** Where the back of the straight part starts, seen from the end: after the armrest, or after the corner's own back. */
 const backFrom = (l: Layout, e: End) => (e.kind === 'corner' ? l.back : e.arm ? l.armW : 0);
 /** Where a corner's seats end in front: at its armrest, or at the front edge. */

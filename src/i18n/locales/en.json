@@ -7109,7 +7109,9 @@
       "barStool": "Bar stool",
       "books": "Books",
       "plant": "Potted plant",
-      "builtinBookcase": "Built-in bookcase"
+      "builtinBookcase": "Built-in bookcase",
+      "sofa4": "4-seat sofa",
+      "sofa5": "5-seat sofa"
     },
     "custom": {
       "box": "Board",

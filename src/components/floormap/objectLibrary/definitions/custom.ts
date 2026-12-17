@@ -97,6 +97,7 @@ export const BOARD_SHELF: UnifiedObjectDefinition = grammarObject({
     side: 'interior',
     canFlip: false,
     canRotate: true,
+    roundsCorner: 'piece',
   },
   tags: ['hylla', 'skiva', 'vägghylla', 'platsbyggd', 'shelf', 'board', 'diy', 'plywood', 'mdf'],
   description: 'En skiva på väggen, på den höjd du väljer',
