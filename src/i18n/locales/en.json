@@ -10938,7 +10938,11 @@
     "tableBaseBuiltInHint": "The desk stands in a built-in bookcase and is a board between its sides. Move it out and it gets its legs back.",
     "builtinLinesMove": "Move shelves",
     "builtinLinesShort": "own shelf heights",
-    "builtinOwnHint2": "Click the bookcase once more in the wall view: on a shelf you mark its whole line (Shift for more) and move it with the grip; in a box you drag its edges."
+    "builtinOwnHint2": "Click the bookcase once more in the wall view: on a shelf you mark its whole line (Shift for more) and move it with the grip; in a box you drag its edges.",
+    "builtinCorner": "Corner",
+    "builtinCornerOpen": "Open",
+    "builtinCornerBlind": "Closed",
+    "builtinCornerHint": "Open: one big box in the corner, reached from both sides. Closed: each bookcase whole, the corner behind shut, good with doors."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

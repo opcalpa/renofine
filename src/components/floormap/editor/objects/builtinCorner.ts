@@ -16,6 +16,7 @@ import { getObjectDef, objectPlacement, wallHalfThicknessMM, worldFromWallRelati
 import { objectSize, objectSizeUpdates } from './objectSize';
 import { wallGapAround } from './objectSnap';
 import { sofaEndsOf, withEnd } from './sofaEnds';
+import { builtinChoiceOf } from './builtinParts';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -35,6 +36,8 @@ export interface CornerPiece {
   center: Point;
   rotation: number;
   width: number;
+  /** Its end at the corner, along the next wall. */
+  cornerEnd: 'start' | 'end';
 }
 
 export interface AroundCorner {
@@ -130,7 +133,7 @@ export function aroundCorner(
   const relB: WallRel = { ...probe, distanceFromWallStart: s2 > 0 ? first : first - length, width: length };
   const placed = worldFromWallRelative(relB, next);
   if (!placed) return { width, piece: null };
-  return { width, piece: { wallRelative: relB, center: placed.center, rotation: placed.rotation, width: length } };
+  return { width, piece: { wallRelative: relB, center: placed.center, rotation: placed.rotation, width: length, cornerEnd: s2 > 0 ? 'start' : 'end' } };
 }
 
 /** The second piece's own look: the first one's, without what belongs to its wall (its openings, its own columns). */
@@ -142,6 +145,8 @@ function pieceMetadata(shape: FloorMapShape): Record<string, unknown> {
     const own = { ...builtin };
     delete own.holes;
     delete own.cols;
+    delete own.corner;
+    delete own.lines;
     meta.builtin = own;
   }
   return meta;
@@ -154,6 +159,8 @@ export const roundsCornerOf = (shape: FloorMapShape): 'piece' | 'form' | null =>
 export interface CornerDrag {
   start: FloorMapShape;
   pieceId: string | null;
+  /** Which ends meet at the corner: the first one's, the second piece's. */
+  ends?: { first: 'start' | 'end'; piece: 'start' | 'end' };
 }
 
 export const startCorner = (shape: FloorMapShape): CornerDrag => ({ start: shape, pieceId: null });
@@ -192,10 +199,10 @@ export function applyAroundCorner(id: string, end: 'start' | 'end', result: Arou
   const size = first ? objectSize(first) : null;
   const sized = made ? objectSizeUpdates(made, { width: piece.width, ...(size ? { depth: size.depth, height: size.height, bottom: size.bottom } : {}) } as Parameters<typeof objectSizeUpdates>[1], now, { along: 'start' }) : null;
   if (sized && pid) execute('shape.update', { id: pid, updates: sized });
-  return { ...drag, pieceId: pid };
+  return { ...drag, pieceId: pid, ends: { first: end, piece: piece.cornerEnd } };
 }
 
-/** The sofa's end at the wall's `end`: its local +x is its right seen from the front (sofaRules). */
+/** A thing's end at the wall's `end`, seen from its front: its local +x is its right (sofaRules, builtinRules). */
 function sofaSideAt(shape: FloorMapShape, end: 'start' | 'end', shapes: FloorMapShape[]): 'left' | 'right' {
   const wall = shapes.find((s) => s.id === shape.wallRelative?.wallId);
   const l = lineOf(wall);
@@ -232,10 +239,31 @@ export function leaveCorner(id: string, drag: CornerDrag): void {
   execute('shape.update', { id, updates: { ...(updates ?? {}), metadata: { ...back.metadata, ...(updates?.metadata ?? {}), sofa: drag.start.metadata?.sofa } } });
 }
 
+/**
+ * Two built-in pieces meet in the corner open (Carl 17 dec: "utan ytterkantsbitar så det blir dubbelstort hyllfack"):
+ * the first a box at the corner as deep as the second, the second without its side there: one L-shaped box.
+ */
+function meetInCorner(id: string, pieceId: string, ends: { first: 'start' | 'end'; piece: 'start' | 'end' }): void {
+  const shapes = useShapes();
+  const a = shapes.find((s) => s.id === id);
+  const b = shapes.find((s) => s.id === pieceId);
+  if (!a || !b || getObjectDef(a)?.grammar?.kind !== 'builtin') return;
+  const mm = Math.round(objectSize(b)?.depth ?? 0);
+  if (!mm) return;
+  const blind = builtinChoiceOf(a).corner?.blind;
+  const mark = (s: FloorMapShape, role: 'into' | 'onto', end: 'start' | 'end') => {
+    const corner = { side: sofaSideAt(s, end, shapes), role, mm, ...(blind ? { blind } : {}) };
+    execute('shape.update', { id: s.id, updates: { metadata: { ...s.metadata, builtin: { ...builtinChoiceOf(s), corner } } } });
+  };
+  mark(a, 'into', ends.first);
+  mark(b, 'onto', ends.piece);
+}
+
 /** Let go round the corner: two pieces are one thing, named as the first. A sofa is already one. */
 export function joinAroundCorner(id: string, drag: CornerDrag): void {
   const pieceId = drag.pieceId;
   if (!pieceId) return;
+  if (drag.ends) meetInCorner(id, pieceId, drag.ends);
   const shape = useShapes().find((s) => s.id === id);
   if (shape?.groupId) {
     execute('shape.update', { id: pieceId, updates: { groupId: shape.groupId, isGroupLeader: false } });

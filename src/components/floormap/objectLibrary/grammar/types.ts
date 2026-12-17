@@ -252,6 +252,20 @@ export interface BuiltinChoice {
    * justera dom mot resten"): each a board's underside, mm up. Omitted: even, from the box height.
    */
   lines?: number[];
+  /**
+   * Round a corner (builtinCorner.ts, Carl 17 dec: "utan ytterkantsbitar så det blir dubbelstort hyllfack"): `into`, this
+   * piece goes into the corner at `side`, its last box reaching past the corner square `mm` deep with no divider in it;
+   * `onto`, this piece stands at the first one's front, with no side at `side`: the two make one L-shaped box. `blind`:
+   * Dolt hörn, each piece whole.
+   */
+  corner?: BuiltinCorner;
+}
+
+export interface BuiltinCorner {
+  side: 'left' | 'right';
+  role: 'into' | 'onto';
+  mm: number;
+  blind?: boolean;
 }
 
 /** A column of its own: its clear inside, mm from the bookcase's left end, and its shelves' tops if moved, mm up. */

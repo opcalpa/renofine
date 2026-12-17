@@ -153,3 +153,34 @@ test('a sofa is named by its form: drawn out to three seats a 3-sits soffa, roun
   endGesture();
   assert.equal(name(), 'Hörnsoffa');
 });
+
+test('round the corner the two pieces meet open: one box in the corner, no side between (Carl 17 dec)', async () => {
+  const { layoutOf } = await import('@/components/floormap/objectLibrary/grammar/furnitureRules');
+  const { builtinSolids } = await import('@/components/floormap/objectLibrary/grammar/builtinRules');
+  const { objectGrammarContext } = await import('@/components/floormap/editor/objects/objectModel');
+  const id = setUp();
+  beginGesture('Ändra storlek');
+  const drag = pull(id);
+  endGesture();
+  const a = getShapes().find((s) => s.id === id)!;
+  const b = getShapes().find((s) => s.id === drag.pieceId)!;
+  const ca = objectGrammarContext(a).builtin!;
+  const cb = objectGrammarContext(b).builtin!;
+  assert.deepEqual(ca.corner, { side: 'right', role: 'into', mm: 350 });
+  assert.equal(cb.corner?.role, 'onto');
+  assert.equal(cb.corner?.mm, 350);
+  // The first piece: a box at the corner end, its divider's front in line with the second piece's front.
+  const la = layoutOf(ca, 2940, 2380);
+  const last = la.bands.at(-1)!.columns.at(-1)!;
+  assert.equal(Math.round(last.x + last.w), 2940 - 18);
+  assert.equal(Math.round(last.x), 2940 - 350 + 18);
+  // The second piece: no side at the corner end, its top runs on to it.
+  const sb = builtinSolids(1090, 350, 2380, layoutOf(cb, 1090, 2380));
+  const sideAt = (x: number) => sb.some((s) => Math.abs(s.x - x) < 0.5 && Math.abs(s.w - 18) < 0.5 && s.h >= 2379);
+  const open = cb.corner!.side === 'left' ? 0 : 1090 - 18;
+  assert.ok(!sideAt(open), 'no side at the corner');
+  assert.ok(sideAt(cb.corner!.side === 'left' ? 1090 - 18 : 0), 'its far side stands');
+  // Dolt: each whole.
+  const blind = builtinSolids(1090, 350, 2380, layoutOf({ ...cb, corner: { ...cb.corner!, blind: true } }, 1090, 2380));
+  assert.ok(blind.some((s) => Math.abs(s.x - open) < 0.5 && Math.abs(s.w - 18) < 0.5 && s.h >= 2379));
+});

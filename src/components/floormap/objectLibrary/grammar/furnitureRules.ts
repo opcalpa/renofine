@@ -7,6 +7,7 @@
 
 import { box, handlePrim, seg, sheet } from './prims';
 import type { ArtMotif, BuiltinChoice, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
+import { cornerOf } from './builtinRules';
 import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids, shelfBooksElevation, shelfBooksSolids, type ShelfRow } from './decorRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
@@ -580,8 +581,10 @@ export function furnitureSpecWith<S extends GrammarSpec>(
   return spec;
 }
 
-export const layoutOf = (spec: BuiltinChoice, w: number, h: number) =>
-  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.holes ?? [], spec.cols ?? [], spec.lines);
+export const layoutOf = (spec: BuiltinChoice, w: number, h: number) => {
+  const corner = cornerOf(spec, w);
+  return { ...builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.holes ?? [], corner.cols, spec.lines), openSide: corner.openSide };
+};
 
 /** Four legs under a round top, on its diagonals inside the rim, up to `top`: front left, front right, back left, back right. */
 const diagonalLegs = (w: number, d: number, leg: number, top: number): FurnitureSolid[] => {

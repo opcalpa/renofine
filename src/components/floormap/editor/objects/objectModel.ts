@@ -297,6 +297,10 @@ function builtinOf(raw: unknown): BuiltinChoice | undefined {
     });
     if (cols.length) out.cols = cols;
   }
+  const corner = r.corner as Record<string, unknown> | undefined;
+  if (corner && (corner.side === 'left' || corner.side === 'right') && (corner.role === 'into' || corner.role === 'onto') && typeof corner.mm === 'number' && Number.isFinite(corner.mm)) {
+    out.corner = { side: corner.side, role: corner.role, mm: corner.mm, ...(corner.blind === true ? { blind: true } : {}) };
+  }
   if (Array.isArray(r.lines)) {
     const lines = r.lines.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
     if (lines.length) out.lines = lines;

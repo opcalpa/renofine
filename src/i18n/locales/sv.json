@@ -10938,7 +10938,11 @@
     "tableBaseBuiltInHint": "Skrivbordet står i en platsbyggd bokhylla och är en skiva mellan dess sidor. Flytta ut det så får det benen tillbaka.",
     "builtinLinesMove": "Flytta hyllplan",
     "builtinLinesShort": "egna hyllplanshöjder",
-    "builtinOwnHint2": "Klicka en gång till på hyllan i väggvyn: på ett hyllplan markerar du hela linjen (Shift för fler) och flyttar den med handtaget, i ett fack drar du i fackets kanter."
+    "builtinOwnHint2": "Klicka en gång till på hyllan i väggvyn: på ett hyllplan markerar du hela linjen (Shift för fler) och flyttar den med handtaget, i ett fack drar du i fackets kanter.",
+    "builtinCorner": "Hörnet",
+    "builtinCornerOpen": "Öppet",
+    "builtinCornerBlind": "Dolt",
+    "builtinCornerHint": "Öppet: ett stort fack i hörnet som nås från båda håll. Dolt: varje hylla hel, hörnet bakom stängt, bra med luckor."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

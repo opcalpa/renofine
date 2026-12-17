@@ -6,7 +6,7 @@
  */
 import { box, seg } from './prims';
 import type { FurnitureSolid } from './furnitureRules';
-import type { BuiltinColumn, BuiltinHole, HoleKind, Prim } from './types';
+import type { BuiltinChoice, BuiltinColumn, BuiltinHole, HoleKind, Prim } from './types';
 
 export const BOARD_MM = 18;
 export const BUILTIN_BOX_DEFAULT = { w: 400, h: 350 };
@@ -53,6 +53,23 @@ export interface BuiltinLayout {
   /** Where the lines live: over the base (or the floor) to under the top board, mm. */
   linesFrom: number;
   linesTo: number;
+  /** The end with no side board: there it opens into the piece round the corner (BuiltinChoice.corner, role onto). */
+  openSide?: 'left' | 'right';
+}
+
+/**
+ * The corner's part in a piece (Carl 17 dec, öppet hörn): the piece going into the corner gets a column of its own there,
+ * its front board in line with the other piece's front; the other piece has no side at the corner, so the two boxes
+ * are one L. Dolt hörn: each piece whole, as before.
+ */
+export function cornerOf(spec: BuiltinChoice, w: number): { cols: BuiltinColumn[]; openSide?: 'left' | 'right' } {
+  const own = spec.cols ?? [];
+  const c = spec.corner;
+  if (!c || c.blind || !(c.mm > 2 * T + 60) || c.mm > w - 2 * T) return { cols: own };
+  if (c.role === 'onto') return { cols: own, openSide: c.side };
+  const col = c.side === 'left' ? { x0: T, x1: c.mm - T } : { x0: w - c.mm + T, x1: w - T };
+  if (own.some((o) => o.x1 > col.x0 - T && o.x0 < col.x1 + T)) return { cols: own };
+  return { cols: [...own, col] };
 }
 
 const T = BOARD_MM;
@@ -269,6 +286,16 @@ export function builtinElevation(w: number, h: number, layout: BuiltinLayout): P
 
 /** The boards: two sides, the top, the back, the bands' boards and dividers; the base a closed body. Books go in the boxes. */
 export function builtinSolids(w: number, d: number, h: number, layout: BuiltinLayout): FurnitureSolid[] {
+  const solids = closedSolids(w, d, h, layout);
+  if (!layout.openSide) return solids;
+  // Open at the corner: no side there, and what met it (top, back, shelves, base) runs on to the end.
+  const left = layout.openSide === 'left';
+  return solids
+    .filter((s) => !(Math.abs(s.w - T) < 0.5 && Math.abs(s.x - (left ? 0 : w - T)) < 0.5 && s.h >= h - 1))
+    .map((s) => (left && Math.abs(s.x - T) < 0.5 ? { ...s, x: 0, w: s.w + T } : !left && Math.abs(s.x + s.w - (w - T)) < 0.5 ? { ...s, w: s.w + T } : s));
+}
+
+function closedSolids(w: number, d: number, h: number, layout: BuiltinLayout): FurnitureSolid[] {
   const block = (x: number, yy: number, z: number, bw: number, bd: number, bh: number): FurnitureSolid => ({ x, y: yy, z, w: bw, d: bd, h: bh });
   const out: FurnitureSolid[] = [block(0, 0, 0, T, d, h), block(w - T, 0, 0, T, d, h), block(T, 0, h - T, w - 2 * T, d, T)];
   // The back, open where a passage or a thing on the wall is: the wall shows there.
