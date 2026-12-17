@@ -12,12 +12,12 @@ import type { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { worldPerMm } from '../core/units';
 import { execute } from '../core/commands';
-import { cornerJoinOf, getObjectDef, objectPlacement, wallHalfThicknessMM, worldFromWallRelative } from './objectModel';
+import { cornerJoinOf, deskCornerOf, getObjectDef, objectPlacement, wallHalfThicknessMM, worldFromWallRelative } from './objectModel';
 import { CORNER_CUT_MM } from '../../objectLibrary/grammar/builtinRules';
 import { objectSize, objectSizeUpdates } from './objectSize';
 import { wallGapAround } from './objectSnap';
 import { sofaEndsOf, withEnd } from './sofaEnds';
-import type { CornerJoin } from '../../objectLibrary/grammar/types';
+import type { CornerJoin, DeskCorner } from '../../objectLibrary/grammar/types';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -76,8 +76,9 @@ export function aroundCorner(
   const n = { x: -u.y, y: u.x };
   const sz = objectSize(shape);
   if (!sz) return null;
-  const depth = sz.depth ?? 0;
-  const side = rel.perpendicularOffset + depth / 2 >= 0 ? 1 : -1;
+  // A corner desk already: its body's depth, the return is what the drag makes again.
+  const depth = deskCornerOf(shape.metadata?.deskCorner)?.bodyMM ?? sz.depth ?? 0;
+  const side = rel.perpendicularOffset >= 0 ? 1 : -1;
   const backPerp = side > 0 ? rel.perpendicularOffset : rel.perpendicularOffset + depth;
   // The corner: the end of the wall's face, and nothing standing between the bookcase and it.
   const walls = shapes.filter((s) => s.type === 'wall');
@@ -207,7 +208,7 @@ export function applyAroundCorner(id: string, end: 'start' | 'end', result: Arou
 }
 
 /** A thing's end at the wall's `end`, seen from its front: its local +x is its right (sofaRules, builtinRules). */
-function sofaSideAt(shape: FloorMapShape, end: 'start' | 'end', shapes: FloorMapShape[]): 'left' | 'right' {
+export function sofaSideAt(shape: FloorMapShape, end: 'start' | 'end', shapes: FloorMapShape[]): 'left' | 'right' {
   const wall = shapes.find((s) => s.id === shape.wallRelative?.wallId);
   const l = lineOf(wall);
   const r = (objectPlacement(shape).rotation * Math.PI) / 180;
@@ -215,8 +216,26 @@ function sofaSideAt(shape: FloorMapShape, end: 'start' | 'end', shapes: FloorMap
   return (along >= 0) === (end === 'end') ? 'right' : 'left';
 }
 
+/** The form's own field: a sofa's ends (`sofa`), a desk's L (`deskCorner`). */
+const formKey = (shape: FloorMapShape): 'sofa' | 'deskCorner' => (getObjectDef(shape)?.grammar?.kind === 'table' ? 'deskCorner' : 'sofa');
+
+/** A desk round the corner: one corner desk, its L's return on the corner's side, its body as deep as it was. */
+function deskStep(id: string, end: 'start' | 'end', result: AroundCorner, drag: CornerDrag): void {
+  const shapes = useShapes();
+  const shape = shapes.find((s) => s.id === id);
+  const had = deskCornerOf(drag.start.metadata?.deskCorner);
+  const body = had?.bodyMM ?? objectSize(drag.start)?.depth;
+  if (!shape || !body) return;
+  const l: DeskCorner | undefined = result.piece ? { side: sofaSideAt(drag.start, end, shapes), bodyMM: body, ...(had?.look ? { look: had.look } : {}) } : had;
+  const depth = result.piece ? body + result.piece.width : (objectSize(drag.start)?.depth ?? body);
+  const withForm: FloorMapShape = { ...shape, metadata: { ...shape.metadata, deskCorner: l } };
+  const updates = objectSizeUpdates(withForm, { width: result.width, depth }, shapes, { along: end === 'end' ? 'start' : 'end' });
+  execute('shape.update', { id, updates: updates ? { ...updates, metadata: { ...withForm.metadata, ...(updates.metadata ?? {}), deskCorner: l } } : { metadata: withForm.metadata } });
+}
+
 /** A sofa round the corner: to the corner face, and along the next wall it takes a corner end reaching there. */
 function formStep(id: string, end: 'start' | 'end', result: AroundCorner, drag: CornerDrag): void {
+  if (formKey(drag.start) === 'deskCorner') return deskStep(id, end, result, drag);
   const shapes = useShapes();
   const shape = shapes.find((s) => s.id === id);
   const was = objectSize(drag.start);
@@ -238,9 +257,10 @@ export function leaveCorner(id: string, drag: CornerDrag): void {
   const shape = shapes.find((s) => s.id === id);
   const was = objectSize(drag.start);
   if (!shape || !was?.depth) return;
-  const back: FloorMapShape = { ...shape, metadata: { ...shape.metadata, sofa: drag.start.metadata?.sofa } };
+  const key = formKey(drag.start);
+  const back: FloorMapShape = { ...shape, metadata: { ...shape.metadata, [key]: drag.start.metadata?.[key] } };
   const updates = objectSizeUpdates(back, { depth: was.depth }, shapes);
-  execute('shape.update', { id, updates: { ...(updates ?? {}), metadata: { ...back.metadata, ...(updates?.metadata ?? {}), sofa: drag.start.metadata?.sofa } } });
+  execute('shape.update', { id, updates: { ...(updates ?? {}), metadata: { ...back.metadata, ...(updates?.metadata ?? {}), [key]: drag.start.metadata?.[key] } } });
 }
 
 /**

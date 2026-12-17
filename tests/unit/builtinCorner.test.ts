@@ -187,22 +187,64 @@ test('round the corner the two pieces meet open: one box in the corner, no side 
   assert.ok(blind.some((s) => Math.abs(s.x - open) < 0.5 && Math.abs(s.w - 18) < 0.5 && s.h >= 2379));
 });
 
-test('a desk round the corner is an L of two desks; in a bookcase round the corner its opening goes on into the corner (Carl 17 dec)', async () => {
-  const { layoutOf } = await import('@/components/floormap/objectLibrary/grammar/furnitureRules');
+test('a desk round the corner becomes one corner desk, an L; a bookcase round the corner opens round its return (Carl 17 dec)', async () => {
+  const { layoutOf, furnitureSolids, furnitureSpecWith, furniturePlan } = await import('@/components/floormap/objectLibrary/grammar/furnitureRules');
+  const { objectGrammarContext } = await import('@/components/floormap/editor/objects/objectModel');
   const id = setUp('furniture_desk', 600, 740);
   beginGesture('Ändra storlek');
   const drag = pull(id);
   endGesture();
+  assert.equal(drag.pieceId, null, 'no second desk');
   const a = getShapes().find((s) => s.id === id)!;
-  const b = getShapes().find((s) => s.id === drag.pieceId)!;
+  assert.equal(getShapes().filter((s) => getObjectDef(s)?.id === 'furniture_desk').length, 1, 'one desk');
   assert.equal(objectSize(a)!.width, 2940, 'to the corner face');
-  assert.equal(b.wallRelative?.wallId, 'w2');
-  assert.equal(Math.round(b.wallRelative!.distanceFromWallStart), 660, "from the first desk's front");
-  assert.ok(a.groupId && a.groupId === b.groupId, 'one desk');
+  assert.deepEqual(a.metadata?.deskCorner, { side: 'right', bodyMM: 600 });
+  assert.ok(objectSize(a)!.depth! > 1200, `its return along the next wall: ${objectSize(a)!.depth}`);
+  const sz = objectSize(a)!;
+  const solids = furnitureSolids(furnitureSpecWith(getObjectDef(a)!.grammar!, objectGrammarContext(a)), { w: sz.width, d: sz.depth!, h: sz.height! })!;
+  const top = solids.find((p) => p.poly)!;
+  assert.deepEqual(top.poly, [[0, 0], [2940, 0], [2940, sz.depth!], [2340, sz.depth!], [2340, 600], [0, 600]], 'an L');
+  assert.equal(solids.length, 6, 'the top and five legs');
+  assert.equal(furniturePlan(furnitureSpecWith(getObjectDef(a)!.grammar!, objectGrammarContext(a)), { w: sz.width, d: sz.depth! })[0].t, 'poly');
   // The bookcase piece standing at the corner: a desk opening starting in its corner reach goes to its open end.
   const onto = { corner: { side: 'left' as const, role: 'onto' as const, mm: 350, wallEnd: 'start' as const }, holes: [{ kind: 'desk' as const, x0: 210, x1: 1430, z0: 0, z1: 1440 }] };
   const laid = layoutOf(onto, 1790, 2380);
   assert.ok(laid.holes[0].x <= 18, `no sliver of boxes in the corner: ${laid.holes[0].x}`);
+  // In a bookcase round the corner: both pieces open round the one desk.
+  const bc = setUp();
+  beginGesture('x');
+  const round = pull(bc, at(3800, 2600));
+  endGesture();
+  const rel = { wallId: 'w', distanceFromWallStart: 1500, perpendicularOffset: 60, width: 1200, depth: 600, height: 740, elevationBottom: 0 };
+  const d = execute('object.place', { definitionId: 'furniture_desk', center: at(2100, 360), rotation: 0, wallRelative: rel })!.id as string;
+  beginGesture('y');
+  pull(d);
+  endGesture();
+  const holesOf = (bid: string) => ((getShapes().find((s) => s.id === bid)!.metadata?.builtin as { holes?: { kind: string }[] })?.holes ?? []).filter((h) => h.kind === 'desk');
+  assert.equal(holesOf(bc).length, 1, 'the first piece opens round its body');
+  assert.equal(holesOf(round.pieceId!).length, 1, 'the second piece opens round its return');
+  assert.equal(getShapes().find((s) => s.id === d)!.metadata?.inBuiltin, true, 'no legs');
+});
+
+test('Form on a desk: Hörn and Snett hörn from a straight desk, Kantig back to its body (Carl 17 dec)', async () => {
+  const { deskFormUpdates, deskFormOf, DESK_RETURN_MM } = await import('@/components/floormap/editor/objects/deskForm');
+  const { deskOutline } = await import('@/components/floormap/objectLibrary/grammar/deskRules');
+  const { CORNER_CUT_MM } = await import('@/components/floormap/objectLibrary/grammar/builtinRules');
+  const id = setUp('furniture_desk', 600, 740);
+  const desk = () => getShapes().find((s) => s.id === id)!;
+  const pick = (f: 'square' | 'round' | 'corner' | 'diag') => execute('shape.update', { id, updates: deskFormUpdates(desk(), f, getShapes())! });
+  pick('corner');
+  assert.equal(deskFormOf(desk()), 'corner');
+  assert.equal(objectSize(desk())!.depth, 600 + DESK_RETURN_MM);
+  assert.equal(desk().wallRelative?.wallId, 'w', 'still on its wall');
+  pick('diag');
+  assert.equal(objectSize(desk())!.depth, 600 + DESK_RETURN_MM, 'the size stays');
+  const l = desk().metadata!.deskCorner as { side: 'left' | 'right'; bodyMM: number; look?: 'diag' };
+  assert.equal(deskOutline(l, 2000, 1400).length, 7, 'the inside corner cut');
+  assert.ok(deskOutline(l, 2000, 1400).some(([x, y]) => y === 600 + CORNER_CUT_MM || x === (l.side === 'right' ? 1400 - CORNER_CUT_MM : 600 + CORNER_CUT_MM)));
+  pick('square');
+  assert.equal(deskFormOf(desk()), 'square');
+  assert.equal(objectSize(desk())!.depth, 600, 'its body again');
 });
 
 test('Snett: the bookcase gets a corner part with a 45° front, the second piece gives it room; the desk its top filled across the corner (Carl 17 dec)', async () => {
@@ -234,13 +276,16 @@ test('Snett: the bookcase gets a corner part with a 45° front, the second piece
   assert.ok(!solidsOf(b).some((p) => p.poly), 'the second piece is whole');
   undo();
   assert.equal(objectSize(getShapes().find((s) => s.id === drag.pieceId)!)!.width, before, 'one Ångra');
-  // The desk: a triangle across the inside corner, on the first desk.
-  const desk = setUp('furniture_desk', 600, 740);
-  beginGesture('x');
-  pull(desk);
-  endGesture();
-  setCornerLook(getShapes().find((s) => s.id === desk)!, 'diag');
-  const fill = solidsOf(getShapes().find((s) => s.id === desk)!).filter((p) => p.poly);
-  assert.equal(fill.length, 1);
-  assert.deepEqual(fill[0].poly, [[2940 - 600 - CORNER_CUT_MM, 600], [2940 - 600, 600], [2940 - 600, 600 + CORNER_CUT_MM]]);
+});
+
+test('the row at the click offers Hörnskrivbord only for a desk with an end in a corner (Carl 17 dec)', async () => {
+  const { deskAtCorner, nextDeskForm } = await import('@/components/floormap/editor/objects/deskForm');
+  const id = setUp('furniture_desk', 600, 740);
+  const desk = () => getShapes().find((s) => s.id === id)!;
+  assert.equal(deskAtCorner(desk(), getShapes(), true), false, 'mid wall: nothing');
+  const sized = objectSizeUpdates(desk(), { width: 2940 }, getShapes(), { along: 'start' })!;
+  execute('shape.update', { id, updates: sized });
+  assert.equal(deskAtCorner(desk(), getShapes(), true), true, 'its end in the corner');
+  assert.equal(deskAtCorner(desk(), getShapes(), false), false, 'only a desk');
+  assert.deepEqual(['square', 'corner', 'diag'].map((f) => nextDeskForm(f as 'square')), ['corner', 'diag', 'square']);
 });

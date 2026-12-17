@@ -10953,7 +10953,27 @@
     "cornerSquare": "Rakt",
     "cornerDiag": "Snett",
     "cornerDeskHint": "Snett: skivan fylls ut i innerhörnet med en kant i 45°, där man sitter.",
-    "cornerHint": "Öppet: ett stort fack i hörnet. Dolt: varje hylla hel, bra med luckor. Snett: en hörndel med front i 45°, den tar mer plats."
+    "cornerHint": "Öppet: ett stort fack i hörnet. Dolt: varje hylla hel, bra med luckor. Snett: en hörndel med front i 45°, den tar mer plats.",
+    "deskForm": {
+      "square": "Kantig",
+      "round": "Rund",
+      "corner": "Hörn",
+      "diag": "Snett hörn"
+    },
+    "deskFormHint": "Hörn: ett L mot närmaste hörn. Snett hörn: innerhörnet i 45°.",
+    "cornerNext": {
+      "open": "Öppet hörn",
+      "blind": "Dolt hörn",
+      "diag": "Snett hörn"
+    },
+    "cornerNextTitle": "Hur hyllorna möts i hörnet. Samma val som Detaljer › Hörnet.",
+    "deskNext": {
+      "corner": "Hörnskrivbord",
+      "diag": "Snett hörn",
+      "square": "Rakt skrivbord",
+      "round": "Rund"
+    },
+    "deskNextTitle": "Gör skrivbordet till ett L i hörnet, snett eller rakt igen. Samma val som Detaljer › Form."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

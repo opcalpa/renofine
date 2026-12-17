@@ -6,8 +6,9 @@
  */
 
 import { box, handlePrim, seg, sheet } from './prims';
-import type { ArtMotif, BuiltinChoice, CornerJoin, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
+import type { ArtMotif, BuiltinChoice, CornerJoin, DeskCorner, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
 import { CORNER_CUT_MM, cornerOf } from './builtinRules';
+import { deskFits, deskPlan, deskSolids } from './deskRules';
 import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids, shelfBooksElevation, shelfBooksSolids, type ShelfRow } from './decorRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
@@ -274,6 +275,7 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims, round 
     case 'table': {
       // Rund: the same hairline, a circle or an oval in the size (lika mått = cirkel).
       if (round) return [{ t: 'ellipse', x: w / 2, y: d / 2, rx: w / 2, ry: d / 2, line: 'outline', fill: 'paper' }];
+      if (deskFits(spec.l, w, d)) return deskPlan(spec.l, w, d);
       const fill = deskCornerFill(spec.corner, w, d);
       return [sheet(w, d, { r: Math.min(10, w * 0.02) }), ...(fill ? [{ t: 'poly' as const, pts: fill.flat(), closed: true, line: 'outline' as const, fill: 'paper' as const }] : [])];
     }
@@ -589,13 +591,13 @@ export function deskCornerFill(c: CornerJoin | undefined, w: number, d: number):
 
 export function furnitureSpecWith<S extends GrammarSpec>(
   spec: S,
-  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean; bookSeed?: number; corner?: CornerJoin },
+  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean; bookSeed?: number; corner?: CornerJoin; deskCorner?: DeskCorner },
 ): S {
   const seed = ctx.bookSeed !== undefined ? { seed: ctx.bookSeed } : {};
   if (spec.kind === 'books') return { ...spec, ...seed };
   if (spec.kind === 'shelf' && ctx.books) return { ...spec, books: true, ...seed };
   if (spec.kind === 'builtin' && (ctx.builtin || ctx.books || ctx.corner)) return { ...spec, ...ctx.builtin, ...(ctx.books ? { books: true } : {}), ...(ctx.corner ? { corner: ctx.corner } : {}), ...seed };
-  if (spec.kind === 'table' && ctx.corner) return { ...spec, corner: ctx.corner };
+  if (spec.kind === 'table' && (ctx.corner || ctx.deskCorner)) return { ...spec, ...(ctx.corner ? { corner: ctx.corner } : {}), ...(ctx.deskCorner ? { l: ctx.deskCorner } : {}) };
   if (spec.kind === 'chair' && ctx.noBack) return { ...spec, back: false };
   if (spec.kind === 'plant' && ctx.plant) return { ...spec, plant: ctx.plant };
   return spec;
@@ -634,6 +636,7 @@ export function furnitureSolids(
   sofa?: SofaShape,
   base: TableBase = 'legs',
 ): FurnitureSolid[] | null {
+  if (spec.kind === 'table' && !round && deskFits(spec.l, w, d)) return deskSolids(spec.l, w, d, h, base !== 'builtIn');
   const fill = spec.kind === 'table' ? deskCornerFill(spec.corner, w, d) : null;
   if (fill) {
     const own = furnitureSolids({ kind: 'table' }, { w, d, h }, round, sofa, base) ?? [];

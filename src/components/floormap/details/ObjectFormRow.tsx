@@ -14,6 +14,7 @@ import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, SOFA_ENDS, type ArtMotif, type L
 import { SOFA_ARMS, armsOf, flippedEnds, isEndedSofa, sofaEndsOf, sofaEndsUpdates, withArms, withEnd, type SofaArms } from '../editor/objects/sofaEnds';
 import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
 import { TABLE_BASES, type TableBase } from '../objectLibrary/grammar/furnitureRules';
+import { DESK_FORMS, deskFormOf, deskFormUpdates, type DeskForm } from '../editor/objects/deskForm';
 import { ROD_FORMS, ROD_SIZES, isRod, rodFormOf, rodFormUpdates, rodLine, rodSectionLabel, rodSizeUpdates, type RodForm } from '../editor/objects/rodForm';
 
 type Form = 'square' | 'round';
@@ -25,6 +26,7 @@ export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: Floo
   if (!hasForm(shape)) return null;
   if (isPillar(shape)) return <PillarFormRow shape={shape} disabled={disabled} open={open} onToggle={onToggle} />;
   if (isRod(shape)) return <RodFormRow shape={shape} disabled={disabled} open={open} onToggle={onToggle} />;
+  if (isCornerDesk(shape)) return <DeskFormRow shape={shape} disabled={disabled} open={open} onToggle={onToggle} />;
   const form: Form = shape.metadata?.form === 'round' ? 'round' : 'square';
   const label = (f: Form) => (f === 'round' ? t('objectDetails.formRound', 'Rund') : t('objectDetails.formSquare', 'Kantig'));
   return (
@@ -37,6 +39,35 @@ export function ObjectFormRow({ shape, disabled, open, onToggle }: { shape: Floo
         onPick={(f) => execute('shape.update', { id: shape.id, updates: f === 'round' ? roundFormUpdates(shape, useFloorMapStore.getState().shapes) : { metadata: { ...shape.metadata, form: undefined } } })}
         disabled={disabled}
         testPrefix="object-form"
+      />
+    </Row>
+  );
+}
+
+/** A desk: it can be a corner desk too (Carl 17 dec, hörnskrivbord). */
+const isCornerDesk = (shape: FloorMapShape) => {
+  const def = getObjectDef(shape);
+  return def?.grammar?.kind === 'table' && def.wallBehavior.roundsCorner === 'form';
+};
+
+/** Form on a desk: Kantig · Rund · Hörn · Snett hörn (deskForm.ts). */
+export function DeskFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
+  const { t } = useTranslation();
+  const form = deskFormOf(shape);
+  const label = (f: DeskForm) => t(`objectDetails.deskForm.${f}`, { square: 'Kantig', round: 'Rund', corner: 'Hörn', diag: 'Snett hörn' }[f]);
+  return (
+    <Row id="object-form" label={t('objectDetails.form', 'Form')} value={label(form)} open={open} onToggle={onToggle}>
+      <Choice
+        label={t('objectDetails.form', 'Form')}
+        options={DESK_FORMS.map((f) => ({ value: f, label: label(f) }))}
+        value={form}
+        hint={t('objectDetails.deskFormHint', 'Hörn: ett L mot närmaste hörn. Snett hörn: innerhörnet i 45°.')}
+        onPick={(f) => {
+          const updates = deskFormUpdates(shape, f, useFloorMapStore.getState().shapes);
+          if (updates) execute('shape.update', { id: shape.id, updates });
+        }}
+        disabled={disabled}
+        testPrefix="desk-form"
       />
     </Row>
   );

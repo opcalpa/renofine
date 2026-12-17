@@ -11,7 +11,7 @@
 
 import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
 import { TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
-import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinHole, type CornerJoin, type PlantKind } from '../../objectLibrary/grammar/types';
+import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinHole, type CornerJoin, type DeskCorner, type PlantKind } from '../../objectLibrary/grammar/types';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
@@ -260,6 +260,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     plant: (PLANT_KINDS as string[]).includes(shape.metadata?.plant as string) ? (shape.metadata!.plant as PlantKind) : undefined,
     builtin: builtinOf(shape.metadata?.builtin),
     corner: cornerJoinOf(shape.metadata?.corner),
+    deskCorner: deskCornerOf(shape.metadata?.deskCorner),
     books: shape.metadata?.books === true || undefined,
     bookSeed: bookSeedOf(shape),
     underLight: shape.metadata?.underLight === true || undefined,
@@ -268,6 +269,13 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     hearth: parseHearth(shape.metadata?.hearth),
     fireplace: parseFireplaceLook(shape.metadata?.fireplace),
   };
+}
+
+/** A corner desk's L as stored (`metadata.deskCorner`), only when well formed. */
+export function deskCornerOf(raw: unknown): DeskCorner | undefined {
+  const c = raw as Record<string, unknown> | undefined;
+  if (!c || typeof c !== 'object' || (c.side !== 'left' && c.side !== 'right') || typeof c.bodyMM !== 'number' || !(c.bodyMM > 0)) return undefined;
+  return { side: c.side, bodyMM: c.bodyMM, ...(c.look === 'diag' ? { look: 'diag' as const } : {}) };
 }
 
 /** How it meets the piece round a corner, as stored (`metadata.corner`), only when well formed. */

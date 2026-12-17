@@ -20,6 +20,8 @@ import { isBoardId } from '../../objectLibrary/boards';
 import { isBoundary } from '../../utils/wallKind';
 import { wallPieces } from '../geometry/wallPassages';
 import { housingUnits } from './housing';
+import { deskReachAlong } from './deskReach';
+import { useFloorMapStore } from '../../store';
 import {
   Point,
   getObjectDef,
@@ -110,7 +112,11 @@ export const opensRound = (a: FloorMapShape | undefined, b: FloorMapShape): bool
   // another wall, or out in the room, still meets it (code review 17 dec).
   const ra = a.wallRelative;
   const rb = b.wallRelative;
-  return !!ra && !!rb && ra.wallId === rb.wallId && (ra.perpendicularOffset >= 0) === (rb.perpendicularOffset >= 0);
+  if (!ra || !rb) return false;
+  if (ra.wallId === rb.wallId) return (ra.perpendicularOffset >= 0) === (rb.perpendicularOffset >= 0);
+  // A corner desk's return along the bookcase's wall (deskReach.ts).
+  const [bookcase, desk] = adapts(a) ? [a, b] : [b, a];
+  return !!bookcase.wallRelative && !!deskReachAlong(desk, bookcase.wallRelative.wallId, bookcase.wallRelative.perpendicularOffset >= 0, useFloorMapStore.getState().shapes);
 };
 
 export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapShape[], placing?: FloorMapShape): WallRel[] {

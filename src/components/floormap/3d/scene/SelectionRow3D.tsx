@@ -10,6 +10,9 @@ import { execute } from '../../editor/core/commands';
 import { deleteWithUndo } from '../../editor/core/deleteWithUndo';
 import { objectColor } from '../../editor/objects/objectModel';
 import { BoardStandButton } from '../../editor/objects/BoardStandButton';
+import { CornerFormButton } from '../../editor/objects/CornerFormButton';
+
+const shapesOf = (ids: string[]) => useFloorMapStore.getState().shapes.filter((s) => ids.includes(s.id));
 
 const BUTTON = 'flex h-7 w-7 items-center justify-center rounded text-gray-600 hover:bg-gray-100 hover:text-gray-900';
 
@@ -47,6 +50,7 @@ export function SelectionRow3D({ id, ids, canRotate, onMenu }: Props) {
         </button>
       )}
       {!ids && <BoardStandButton selected={[shape]} className="flex h-7 items-center gap-1 rounded px-1.5 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900" />}
+      <CornerFormButton selected={ids ? shapesOf(ids) : [shape]} className="flex h-7 items-center gap-1 rounded px-1.5 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900" />
       <button className={`${BUTTON} hover:bg-red-50 hover:text-red-600`} data-testid="3d-row-delete" title={t('floormap.selection.delete', 'Ta bort (Delete)')} onClick={() => deleteWithUndo(all)}>
         <Trash2 className="h-4 w-4" />
       </button>

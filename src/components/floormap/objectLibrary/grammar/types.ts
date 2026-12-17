@@ -89,7 +89,7 @@ export type GrammarSpec =
    * the thing's own (`metadata.sofa`) win over them.
    */
   | { kind: 'sofa'; seats?: number; ends?: SofaShape }
-  | { kind: 'table'; corner?: CornerJoin }
+  | { kind: 'table'; corner?: CornerJoin; l?: DeskCorner }
   /**
    * A chair: `seatMM` the seat's height when not the usual (a bar stool 750); `back: false` a stool without a back
    * (`metadata.chairBack` 'none', read through `furnitureSpecWith`).
@@ -262,6 +262,17 @@ export interface BuiltinChoice {
  * end on its wall at the corner. `look`: Öppet (one L-shaped box, the default), Dolt (each whole), Snett (a corner part
  * with a 45° front: the bookcase's own box, a desk's top filled across the inside corner).
  */
+/**
+ * A corner desk (Carl 17 dec: "skapa ett hörn skrivbord av ett vanligt skrivbord"): one desk, its top an L in its box.
+ * The body along the back, `bodyMM` deep; the return on `side` (seen from its front), as wide as the body is deep,
+ * reaching the whole depth. Snett (`look: 'diag'`): the inside corner cut at 45°, where one sits.
+ */
+export interface DeskCorner {
+  side: 'left' | 'right';
+  bodyMM: number;
+  look?: 'diag';
+}
+
 export interface CornerJoin {
   side: 'left' | 'right';
   role: 'into' | 'onto';

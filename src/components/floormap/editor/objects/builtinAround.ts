@@ -12,6 +12,7 @@ import { getObjectDef, objectPlacement } from './objectModel';
 import { objectSize } from './objectSize';
 import { wallRowObstacles } from './fillToWall';
 import { adapts, opensFor } from './objectSnap';
+import { deskReachAlong } from './deskReach';
 import { addShapesPass } from '../../store';
 
 export { adapts, opensFor };
@@ -58,11 +59,15 @@ export function builtinHoles(b: FloorMapShape, shapes: FloorMapShape[]): { holes
   }
   const side = (rel.perpendicularOffset ?? 0) >= 0;
   for (const s of shapes) {
-    if (s.id === b.id || s.wallRelative?.wallId !== rel.wallId || ((s.wallRelative.perpendicularOffset ?? 0) >= 0) !== side || !opensFor(s)) continue;
+    if (s.id === b.id || !s.wallRelative?.wallId || !opensFor(s)) continue;
+    // On its wall on its side, or a corner desk on the next wall whose return reaches along this one.
+    const onIt = s.wallRelative.wallId === rel.wallId && ((s.wallRelative.perpendicularOffset ?? 0) >= 0) === side;
+    const reach = onIt ? null : deskReachAlong(s, rel.wallId, side, shapes);
+    if (!onIt && !reach) continue;
     const ss = objectSize(s);
     if (!ss?.height) continue;
-    const a0 = s.wallRelative.distanceFromWallStart;
-    const a1 = a0 + ss.width;
+    const a0 = reach ? reach.from : s.wallRelative.distanceFromWallStart;
+    const a1 = reach ? reach.to : a0 + ss.width;
     const sb = ss.bottom ?? 0;
     const st = sb + ss.height;
     if (Math.min(a1, start + width) - Math.max(a0, start) <= 1 || Math.min(st, top) - Math.max(sb, bottom) <= 1) continue;

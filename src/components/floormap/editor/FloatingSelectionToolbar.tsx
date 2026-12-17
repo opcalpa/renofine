@@ -55,6 +55,7 @@ import { pointInPolygon } from '../utils/roomItemLink';
 import { getObjectDef } from './objects/objectModel';
 import { ObjectInputs } from './objects/ObjectInputs';
 import { BoardStandButton } from './objects/BoardStandButton';
+import { CornerFormButton } from './objects/CornerFormButton';
 import { ShelfBetweenButton } from './objects/ShelfBetweenButton';
 import { PairGapField } from './objects/PairGapField';
 import { TidyUpButton } from './objects/TidyUpButton';
@@ -427,6 +428,7 @@ export const FloatingSelectionToolbar = () => {
           {detailsId !== selected[0].id && <ObjectInputs shape={selected[0]} />}
           {detailsId !== selected[0].id && <BuiltInHeightField shape={selected[0]} testId="selection-builtin-height" />}
           <BoardStandButton selected={selected} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" />
+          <CornerFormButton selected={selected} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" />
           <SelectionDetailsButton selected={selected} />
           {canTransform && rotateBtn}
         </>

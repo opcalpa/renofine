@@ -10953,7 +10953,27 @@
     "cornerSquare": "Square",
     "cornerDiag": "Angled",
     "cornerDeskHint": "Angled: the top is filled across the inside corner with a 45° edge, where you sit.",
-    "cornerHint": "Open: one big box in the corner. Closed: each bookcase whole, good with doors. Angled: a corner part with a 45° front; it takes more room."
+    "cornerHint": "Open: one big box in the corner. Closed: each bookcase whole, good with doors. Angled: a corner part with a 45° front; it takes more room.",
+    "deskForm": {
+      "square": "Square",
+      "round": "Round",
+      "corner": "Corner",
+      "diag": "Angled corner"
+    },
+    "deskFormHint": "Corner: an L toward the nearest corner. Angled corner: the inside corner at 45°.",
+    "cornerNext": {
+      "open": "Open corner",
+      "blind": "Closed corner",
+      "diag": "Angled corner"
+    },
+    "cornerNextTitle": "How the bookcases meet in the corner. The same choice as Details › Corner.",
+    "deskNext": {
+      "corner": "Corner desk",
+      "diag": "Angled corner",
+      "square": "Straight desk",
+      "round": "Round"
+    },
+    "deskNextTitle": "Make the desk an L in the corner, angled, or straight again. The same choice as Details › Form."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

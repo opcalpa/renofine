@@ -19,7 +19,7 @@ import { hoodStripPrims, platePrims, stoveElevation, stovePlan, HOOD_STRIP_MM } 
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { ArtMotif, BoxMaterial, BuiltinChoice, CornerJoin, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, PlantKind, Prim, SofaShape } from './types';
+import type { ArtMotif, BoxMaterial, BuiltinChoice, CornerJoin, DeskCorner, FireplaceLook, Hearth, LampShade, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, PillarForm, PlantKind, Prim, SofaShape } from './types';
 import { macroRows, presetRows, resolveRows, type FrontSort } from './frontRows';
 import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
@@ -81,6 +81,8 @@ export interface GrammarContext {
   builtin?: BuiltinChoice;
   /** How it meets the piece round a corner (`metadata.corner`). */
   corner?: CornerJoin;
+  /** A corner desk's L (`metadata.deskCorner`). */
+  deskCorner?: DeskCorner;
   /** A bookcase's Böcker (`metadata.books`): books on its shelves, part of the bookcase. */
   books?: boolean;
   /** The thing's own mix of book covers (Carl 17 dec: "färgerna blir mer random mellan flera olika hyllplan"): from its id. */
