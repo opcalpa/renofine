@@ -21,7 +21,7 @@ import { getUnifiedObjectById } from '../../objectLibrary';
 import { mmToWorld, worldPerMm } from '../../editor/core/units';
 import { placeObjectWithLinkage, type ObjectPlacement } from '../../editor/objects/placeObject';
 import { trySnapObjectToWall, worldFromWallRelative } from '../../editor/objects/objectModel';
-import { snapAlongWall, EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
+import { placingShape, snapAlongWall, EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from './clickSlop';
 import { wallCrossedTo, wallSidePoint } from '../utils/wallPick';
 import { GRID_NAME } from '../controls/CameraControls';
@@ -65,7 +65,7 @@ export function placementIn3D(definitionId: string, world: { x: number; y: numbe
   const { shapes, currentPlanId } = useFloorMapStore.getState();
   const snapped = trySnapObjectToWall(def, world, shapes, currentPlanId, mmToWorld(CAPTURE_MM));
   if (snapped) {
-    const start = snapAlongWall('', snapped.wallRelative, shapes, EDGE_SNAP_MM);
+    const start = snapAlongWall('', snapped.wallRelative, shapes, EDGE_SNAP_MM, placingShape(definitionId, snapped.wallRelative));
     const wall = shapes.find((s) => s.id === snapped.wallRelative.wallId);
     const rel = { ...snapped.wallRelative, distanceFromWallStart: start };
     const at = wall && start !== snapped.wallRelative.distanceFromWallStart ? worldFromWallRelative(rel, wall) : null;

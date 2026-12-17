@@ -89,6 +89,13 @@ export function flatOnWall(shape: FloorMapShape | undefined, rel: WallRel | unde
  * cabinet does not block a base unit, and a base unit passes under a window
  * but not through a door.
  */
+/**
+ * The thing being placed from the library, before it is in the plan: what the along-wall snap and the neighbours are
+ * told, so a built-in bookcase it goes into is no neighbour to stop at (builtinAround.ts).
+ */
+export const placingShape = (definitionId: string, rel: WallRel): FloorMapShape =>
+  ({ id: '', type: 'freehand', coordinates: { points: [] }, wallRelative: rel, metadata: { isUnifiedObject: true, unifiedObjectId: definitionId } }) as unknown as FloorMapShape;
+
 /** Whether the thing opens round what it meets: a built-in bookcase (builtinAround.ts, Carl 17 dec). */
 export const adapts = (shape: FloorMapShape | undefined): boolean => !!shape && !!getObjectDef(shape)?.wallBehavior.fillsWall;
 
@@ -99,7 +106,7 @@ export const opensFor = (shape: FloorMapShape): boolean =>
 /** A built-in bookcase and what it opens round pass into each other: neither stops, snaps or pushes the other. */
 export const opensRound = (a: FloorMapShape | undefined, b: FloorMapShape): boolean => !!a && ((adapts(a) && opensFor(b)) || (adapts(b) && opensFor(a)));
 
-export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapShape[]): WallRel[] {
+export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapShape[], placing?: FloorMapShape): WallRel[] {
   const band = (r: WallRel) => {
     const bottom = r.elevationBottom ?? 0;
     return [bottom, bottom + (r.height || Infinity)] as const;
@@ -110,7 +117,8 @@ export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapSha
   const side = (r: WallRel) => (r.perpendicularOffset ?? 0) >= 0;
   // Something flat on the wall (an outlet, a switch, a picture) and something standing before it pass each other:
   // a desk goes over the outlet (Carl 27 nov, Louisas skrivbord flipped past a double outlet). Two of a kind still meet.
-  const self = shapes.find((s) => s.id === selfId);
+  // A thing not in the plan yet (dropped from the library) is told by what is being placed.
+  const self = shapes.find((s) => s.id === selfId) ?? placing;
   const selfFlat = flatOnWall(self, rel);
   const units = shapes
     .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening' && !opensRound(self, s))
@@ -317,13 +325,13 @@ export function alongWallGuides(selfId: string, rel: WallRel, shapes: FloorMapSh
  * meets a neighbour's edge or the corner face when within `thresholdMm`, and
  * it is never left overlapping one. Returns the start (mm).
  */
-export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShape[], thresholdMm: number): number {
+export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShape[], thresholdMm: number, placing?: FloorMapShape): number {
   const f = wallFrame(rel, shapes);
   if (!f) return rel.distanceFromWallStart;
   const start = rel.distanceFromWallStart;
   const w = rel.width;
   const edges = [f.insets.start, f.lengthMm - f.insets.end];
-  const neighbours = wallNeighbours(selfId, rel, shapes);
+  const neighbours = wallNeighbours(selfId, rel, shapes, placing);
   for (const n of neighbours) {
     edges.push(n.distanceFromWallStart, n.distanceFromWallStart + n.width);
   }

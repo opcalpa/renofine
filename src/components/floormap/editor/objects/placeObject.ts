@@ -14,7 +14,7 @@ import type { UnifiedObjectDefinition } from '../../objectLibrary/types';
 import { execute } from '../core/commands';
 import { mmToWorld, worldToMm } from '../core/units';
 import { trySnapObjectToWall, worldFromWallRelative } from './objectModel';
-import { snapAlongWall } from './objectSnap';
+import { placingShape, snapAlongWall } from './objectSnap';
 import { placeInHousingAt } from './housing';
 import { placeInWorktopAt } from './inWorktop';
 import { findLinkedRoomAt, resolveRoomItemLinkage } from '../sync/roomItemSync';
@@ -52,10 +52,10 @@ export function objectCaptureMargin(def?: UnifiedObjectDefinition | null): numbe
  * when it is dragged there: it landed where the pointer was, 175 mm from the
  * corner (CW-F18) or 25 mm off it after the grid (C-F17), and nothing said so.
  */
-function settleAlongWall(placement: ObjectPlacement, shapes: FloorMapShape[]): ObjectPlacement {
+function settleAlongWall(definitionId: string, placement: ObjectPlacement, shapes: FloorMapShape[]): ObjectPlacement {
   const rel = placement.wallRelative;
   if (!rel) return placement;
-  const start = snapAlongWall('', rel, shapes, worldToMm(objectCaptureMargin()));
+  const start = snapAlongWall('', rel, shapes, worldToMm(objectCaptureMargin()), placingShape(definitionId, rel));
   if (Math.abs(start - rel.distanceFromWallStart) < 0.5) return placement;
   const wall = shapes.find((s) => s.id === rel.wallId);
   const next = { ...rel, distanceFromWallStart: start };
@@ -100,7 +100,7 @@ export function computeObjectPlacement(
       undefined,
       size
     );
-    if (snapped) return settleAlongWall(snapped, store.shapes);
+    if (snapped) return settleAlongWall(definitionId, snapped, store.shapes);
   }
   // Out in the room (a kitchen island): where it is dropped, but turned like
   // the nearest wall, so it stands square to the room instead of 3° off.

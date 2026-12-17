@@ -58,7 +58,7 @@ import { getObjectDef, isUnifiedObjectShape, objectColor, objectGrammarContext, 
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { chainLabelPlaces, objectChains } from './elevation/objectChains';
-import { snapAlongWall, wallNeighbours } from './editor/objects/objectSnap';
+import { placingShape, snapAlongWall, wallNeighbours } from './editor/objects/objectSnap';
 import { keepInView, settleBottom } from './elevation/placeInView';
 import { ElevationObjectRow } from './elevation/ElevationObjectRow';
 import { ChainToggle } from './elevation/ChainToggle';
@@ -1863,7 +1863,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         placedRelative = { ...clicked, distanceFromWallStart: into.distanceFromWallStart, elevationBottom: into.elevationBottom };
       } else if (!overLooseAppliance) {
         // Flush against the corner or the next unit, as a drop in the plan is, and still on this wall.
-        const delta = snapAlongWall('', clicked, shapesNow, reachMm) - clicked.distanceFromWallStart;
+        const delta = snapAlongWall('', clicked, shapesNow, reachMm, placingShape(selectedUnifiedObject.id, clicked)) - clicked.distanceFromWallStart;
         if (Math.abs(delta) > 0.5) {
           const c = shapesNow.find((s) => s.id === clicked.wallId)?.coordinates as LineCoordinates | undefined;
           const edge = currentSegment.edge;
@@ -1871,7 +1871,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           placedRelative = at(keepInView(viewLeft + delta * dir, objWidth, viewLength)) ?? clicked;
         }
         // A full wall has no room for it: say so instead of laying it over the dishwasher (blind review 22 okt).
-        const inTheWay = wallNeighbours('', placedRelative, shapesNow).some(
+        const inTheWay = wallNeighbours('', placedRelative, shapesNow, placingShape(selectedUnifiedObject.id, placedRelative)).some(
           (n) =>
             Math.min(n.distanceFromWallStart + n.width, placedRelative.distanceFromWallStart + objWidth) -
               Math.max(n.distanceFromWallStart, placedRelative.distanceFromWallStart) > 1
