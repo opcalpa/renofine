@@ -14,7 +14,7 @@ import { useAddStore } from '../import/addStore';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useStageShapes } from './phaseState';
 import { useRoomFocusShapes, viewShapes } from './roomFocus';
-import { RoomFocusGhost } from './render/RoomFocusGhost';
+import { RoomFocusClip, RoomFocusGhost } from './render/RoomFocusGhost';
 import { Stage, Layer } from 'react-konva';
 import Konva from 'konva';
 import { KonvaEventObject } from 'konva/lib/Node';
@@ -739,24 +739,26 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
             showZones={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.floorZones)}
             showHeating={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.floorHeating)}
           />
-          <WallsLayer
-            shapes={shapes}
-            planId={currentPlanId}
-            selectedIds={selectedShapeIds}
-            zoom={viewState.zoom}
-            showDimensions={projectSettings.showDimensions}
-            dimensionReference={projectSettings.dimensionReference}
-            showFinishLabels={projectSettings.showFinishLabels}
-            chainShown={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.dimensionChains)}
-            roomLabels={roomLabels}
-            objectBoxes={objectBoxes}
-          />
-          <OpeningsLayer
-            shapes={shapes}
-            planId={currentPlanId}
-            selectedIds={selectedShapeIds}
-            zoom={viewState.zoom}
-          />
+          <RoomFocusClip>
+            <WallsLayer
+              shapes={shapes}
+              planId={currentPlanId}
+              selectedIds={selectedShapeIds}
+              zoom={viewState.zoom}
+              showDimensions={projectSettings.showDimensions}
+              dimensionReference={projectSettings.dimensionReference}
+              showFinishLabels={projectSettings.showFinishLabels}
+              chainShown={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.dimensionChains)}
+              roomLabels={roomLabels}
+              objectBoxes={objectBoxes}
+            />
+            <OpeningsLayer
+              shapes={shapes}
+              planId={currentPlanId}
+              selectedIds={selectedShapeIds}
+              zoom={viewState.zoom}
+            />
+          </RoomFocusClip>
           <ObjectsLayer
             shapes={shapes}
             planId={currentPlanId}

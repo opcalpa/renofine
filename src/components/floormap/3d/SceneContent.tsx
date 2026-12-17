@@ -47,7 +47,7 @@ import { getWallGeometry } from './utils/geometryBuilder';
 import { faceRoomAt } from './wallFace';
 import { WallShift3D } from './scene/WallShift3D';
 import { WallFootLine } from './scene/WallFootLine';
-import { RoomFocusGhost3D } from './scene/RoomFocusGhost3D';
+import { RoomFocusGhost3D, useRoomFocusSpans } from './scene/RoomFocusGhost3D';
 import { OriginalGhost3D } from '../editor/originals/OriginalGhost3D';
 import { fadedFloor, look3d } from './utils/phase3d';
 import { InstructionProjector, type Anchor3d } from '../editor/instructions/Instructions3D';
@@ -115,6 +115,7 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
+  const focusSpans = useRoomFocusSpans();
   const { selectedShapeId, selectShape } = useSelectionSync();
   const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
   const startDrag = useObjectDrag(readOnly);
@@ -271,6 +272,7 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
           face={wallFace && selectedWall?.id === wall.id ? wallFace : null}
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
+          span={focusSpans?.get(wall.id)}
           onTopHover={readOnly || mode !== 'orbit' ? undefined : (over) => setTopHover((h) => (over ? wall.id : h === wall.id ? null : h))}
           onFaceMove={placingOpening && !readOnly ? (side, t, free) => setOpeningAt({ wallId: wall.id, side, t, free }) : undefined}
           onFaceOut={placingOpening ? () => setOpeningAt((a) => (a?.wallId === wall.id ? null : a)) : undefined}

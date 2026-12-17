@@ -28,6 +28,8 @@ interface WallMeshProps {
   cut?: boolean;
   /** Fasning shown and the wall is torn out: a see-through ghost with its edges inked. */
   demolish?: boolean;
+  /** Visa bara rummet: the stretch drawn, as parts of the length; the rest is the room's neighbours'. */
+  span?: { from: number; to: number };
   /** The face the click landed on (front is the wall's local +z, the plan's normal side) and where along it, 0–1. */
   onClick?: (side: 'front' | 'back', t: number, adding: boolean) => void;
   /** A double-click, on which face and where along it: Väggdetaljer opens there (dom 9 dec D8). */
@@ -70,7 +72,7 @@ const SELECTED_COLOR = '#64B5F6';
 const tone = (color: string) => `#${new THREE.Color(color).lerp(new THREE.Color(SELECTED_COLOR), 0.35).getHexString()}`;
 const NICHE_SHADE = '#cfcac2';
 
-export function WallMesh({ wall, renderData, isSelected, face = null, cut, demolish = false, onClick, onDoubleClick, onContextMenu, onTopHover, onFaceMove, onFaceOut }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, face = null, cut, demolish = false, span, onClick, onDoubleClick, onContextMenu, onTopHover, onFaceMove, onFaceOut }: WallMeshProps) {
   const overTop = useRef(false);
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
@@ -180,7 +182,12 @@ export function WallMesh({ wall, renderData, isSelected, face = null, cut, demol
   const bendEdges = [0, ...[...new Set(splits.filter((v) => v > 0 && v < bendTop))].sort((a, b) => a - b), bendTop];
   const bendSpans = bendEdges.slice(0, -1).map((bottom, i) => ({ bottom, top: bendEdges[i + 1] }));
   const frame = { centre: { x: centerX, y: centerZ }, u: { x: Math.cos(angle), y: Math.sin(angle) } };
-  const pieces = basePieces
+  // Visa bara rummet: only the stretch along the room is built, so the rest neither shows nor catches a click.
+  const lo = (span?.from ?? 0) * length;
+  const hi = (span?.to ?? 1) * length;
+  const inSpan = <P extends { start: number; end: number }>(list: P[]) =>
+    span ? list.map((p) => ({ ...p, start: Math.max(p.start, lo), end: Math.min(p.end, hi) })).filter((p) => p.end - p.start > 1) : list;
+  const pieces = inSpan(basePieces)
     .flatMap((piece) => {
       const along = runCuts.filter((v) => v > piece.start && v < piece.end);
       const xs = [piece.start, ...along, piece.end];
@@ -214,7 +221,7 @@ export function WallMesh({ wall, renderData, isSelected, face = null, cut, demol
       const band = side === 'front' ? r.frontBand : r.backBand;
       if (!band || band.top >= visibleTop - BAND_EDGE_MM) return [];
       // Only where the wall stands at that height: not across a door or a window.
-      return basePieces
+      return inSpan(basePieces)
         .filter((p) => !p.offset && p.bottom <= band.top && p.top >= band.top + BAND_EDGE_MM)
         .map((p) => ({ start: Math.max(p.start, r.start), end: Math.min(p.end, r.end) }))
         .filter((x) => x.end - x.start > 1)
@@ -296,8 +303,8 @@ export function WallMesh({ wall, renderData, isSelected, face = null, cut, demol
       ))}
       {/* The band's joints and top edge as hairlines, as the wall view draws them: a near-white glaze still reads in 3D (blind review 27 okt). */}
       {(!isSelected || !!faceSpan) && bandEdges.map((e) => <BandJoints key={`band-${e.side}-${e.start}`} {...e} x0={-length / 2} z={e.side === 'front' ? thickness / 2 + 1 : -thickness / 2 - 1} />)}
-      {faceSpan && <WallOutline length={length} thickness={thickness} top={visibleTop} edge={cut ? null : edge} />}
-      {renderData?.bends?.map((bend) =>
+      {faceSpan && <WallOutline length={length} thickness={thickness} top={visibleTop} edge={cut ? null : edge} lo={lo} hi={hi} />}
+      {renderData?.bends?.filter((bend) => (bend.end === 'start' ? lo <= 1 : hi >= length - 1)).map((bend) =>
         bendSpans.map((span) => {
           const m = materialFor(span);
           return (
@@ -390,13 +397,15 @@ function BendMesh({
 }
 
 /** A selected wall's outline as a hairline on both faces: the wall is what moves, the toned part is what is painted. */
-function WallOutline({ length, thickness, top, edge }: { length: number; thickness: number; top: number; edge: [number, number][] | null }) {
+function WallOutline({ length, thickness, top, edge, lo, hi }: { length: number; thickness: number; top: number; edge: [number, number][] | null; lo: number; hi: number }) {
   const loops = useMemo(() => {
-    const topLine: [number, number][] = edge ? [...edge].reverse() : [[length, top], [0, top]];
+    const topAt = (x: number) => (edge ? heightAlong(edge, x) : top);
+    const inner: [number, number][] = edge ? [...edge].reverse().filter(([x]) => x > lo && x < hi) : [];
+    const topLine: [number, number][] = [[hi, topAt(hi)], ...inner, [lo, topAt(lo)]];
     return [thickness / 2 + 2, -thickness / 2 - 2].map((z) =>
-      [[0, 0] as [number, number], [length, 0] as [number, number], ...topLine, [0, 0] as [number, number]].map(([x, y]) => [x - length / 2, Math.max(1, y), z] as [number, number, number])
+      [[lo, 0] as [number, number], [hi, 0] as [number, number], ...topLine, [lo, 0] as [number, number]].map(([x, y]) => [x - length / 2, Math.max(1, y), z] as [number, number, number])
     );
-  }, [length, thickness, top, edge]);
+  }, [length, thickness, top, edge, lo, hi]);
   return (
     <>
       {loops.map((pts, i) => (

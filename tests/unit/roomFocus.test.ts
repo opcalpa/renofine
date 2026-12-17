@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
-import { focusableRooms, hiddenWalls, roomFocusShapes } from '@/components/floormap/editor/roomFocus';
+import { focusClipPolygons, focusLayout, focusableRooms, hiddenWalls, roomFocusShapes } from '@/components/floormap/editor/roomFocus';
 import { sceneShapes } from '@/components/floormap/3d/isolate';
 
 const U = 0.1;
@@ -98,4 +98,40 @@ test('3D snaps and collides only with what the room shows; the möbel view still
 test('the rooms one can pick are those on the plan in view', () => {
   assert.deepEqual(ids(focusableRooms(SHAPES, 'p')), ['bath', 'hall']);
   assert.deepEqual(focusableRooms(SHAPES, 'other'), []);
+});
+
+// A kitchen (0–4000) and a living room (4000–8000) under one long north wall, with a door in each room's stretch.
+const LONG: FloorMapShape[] = [
+  wall('long', 0, 0, 8000, 0),
+  wall('k-w', 0, 0, 0, 3000),
+  wall('divider', 4000, 0, 4000, 3000),
+  wall('k-s', 0, 3000, 4000, 3000),
+  wall('lr-s', 4000, 3000, 8000, 3000),
+  wall('lr-e', 8000, 0, 8000, 3000),
+  { ...opening('k-door', 'long'), positionOnWall: 0.25, metadata: { widthMM: 900 } } as unknown as FloorMapShape,
+  { ...opening('lr-door', 'long'), positionOnWall: 0.75, metadata: { widthMM: 900 } } as unknown as FloorMapShape,
+  room('kitchen', 0, 4000),
+  room('living', 4000, 8000),
+];
+const longFocus = { roomId: 'kitchen', known: new Set(LONG.map((s) => s.id)) };
+
+test('a wall that runs on past the room is drawn to the far face of the wall across its corner (Carl 17 dec, "vi kör 2")', () => {
+  const spans = focusLayout(LONG, longFocus)!.spans;
+  assert.deepEqual([...spans.keys()], ['long']);
+  const span = spans.get('long')!;
+  assert.equal(span.from, 0);
+  assert.ok(Math.abs(span.to * 8000 - 4050) < 1, `cut at ${span.to * 8000}`);
+});
+
+test('the door in the stretch past the room goes with the rest of the home; the room keeps its own', () => {
+  const shown = ids(roomFocusShapes(LONG, longFocus));
+  assert.ok(shown.includes('long') && shown.includes('k-door'));
+  assert.ok(!shown.includes('lr-door'));
+});
+
+test('the stretch past the room is a hairline, and the plan is clipped to the room and its walls', () => {
+  const ghosts = hiddenWalls(LONG, longFocus, 'p');
+  assert.ok(ghosts.some((g) => g.id === 'long:end'));
+  assert.ok(focusClipPolygons(LONG, longFocus));
+  assert.equal(focusClipPolygons(SHAPES, focusOn('bath')), null, 'nothing cut, nothing clipped');
 });
