@@ -299,6 +299,12 @@ interface EditorUiState {
   /** "Visa bara möbeln" (2 dec): 3D shows only this möbel (groupId); its place in the plan never changes. */
   isolatedGroupId: string | null;
   setIsolatedGroupId: (id: string | null) => void;
+  /**
+   * "Visa bara rummet" (17 dec): every view shows one room and what is in it. `known` is what existed when it was
+   * turned on: whatever is made afterwards stays in sight, wherever it ends up (editor/roomFocus.ts).
+   */
+  roomFocus: { roomId: string; known: ReadonlySet<string> } | null;
+  setRoomFocus: (focus: { roomId: string; known: ReadonlySet<string> } | null) => void;
 }
 
 const RECENT_MENU_KEY = 'rf-menu-recent';
@@ -400,6 +406,7 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   focusRoomId: null,
   walkRoomId: null,
   isolatedGroupId: null,
+  roomFocus: null,
 
   setDraft: (points, cursor, label) =>
     set({ draftPoints: points, draftCursor: cursor, draftLabel: label }),
@@ -494,6 +501,7 @@ export const useEditorUiStore = create<EditorUiState>((set, get) => ({
   setFocusRoomId: (id) => set({ focusRoomId: id }),
   setWalkRoomId: (id) => set({ walkRoomId: id }),
   setIsolatedGroupId: (id) => set({ isolatedGroupId: id }),
+  setRoomFocus: (roomFocus) => set({ roomFocus }),
   setDrawingSheet: (s) => set({ drawingSheet: s }),
   setSaveTemplateIds: (ids) => set({ saveTemplateIds: ids }),
   setElevationRequest: (r) =>

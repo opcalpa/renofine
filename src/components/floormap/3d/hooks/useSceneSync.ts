@@ -56,7 +56,7 @@ function convertPolygonToMm(coords: PolygonCoordinates, pixelsPerMm: number): Po
 /**
  * Convert a shape's coordinates from pixels to mm
  */
-function convertShapeToMm(shape: FloorMapShape, pixelsPerMm: number): FloorMapShape {
+export function convertShapeToMm(shape: FloorMapShape, pixelsPerMm: number): FloorMapShape {
   const coords = shape.coordinates;
 
   // LineCoordinates (walls, doors, windows)
@@ -100,7 +100,9 @@ export function useSceneShapes(planId: string | null) {
   const staged = useStageShapes(useFloorMapStore((state) => state.shapes));
   // Möbelvyn: only the möbel shown alone (and the walls its parts hang on).
   const isolated = useEditorUiStore((state) => state.isolatedGroupId);
-  const shapes = useMemo(() => sceneShapes(staged, isolated), [staged, isolated]);
+  // Visa bara rummet: one room, its walls and what stands in it.
+  const roomFocus = useEditorUiStore((state) => state.roomFocus);
+  const shapes = useMemo(() => sceneShapes(staged, isolated, roomFocus), [staged, isolated, roomFocus]);
   const scaleSettings = useFloorMapStore((state) => state.scaleSettings);
   // Converted shapes kept per source shape and scale, so an unchanged wall stays the same object.
   const converted = useRef(new WeakMap<FloorMapShape, { ppm: number; shape: FloorMapShape }>());

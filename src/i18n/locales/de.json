@@ -2356,6 +2356,18 @@
       "mailFailed": "Die Einladung ist gespeichert, aber die E-Mail ging nicht raus. Sende sie erneut unter Team.",
       "duplicate": "{{email}} hat bereits eine Einladung zum Projekt",
       "failed": "Die Einladung konnte nicht gesendet werden. Versuche es erneut."
+    },
+    "roomFocus": {
+      "showing": "Nur sichtbar:",
+      "switchHint": "Raum wechseln, ohne die ganze Wohnung zu zeigen",
+      "exit": "Ganze Wohnung zeigen",
+      "exitHint": "Esc, wenn nichts ausgewählt ist",
+      "unnamed": "Raum ohne Namen",
+      "menu": "Nur dieser Raum: Rest der Wohnung ausblenden",
+      "choice": "Zeigen",
+      "wholeHome": "Ganze Wohnung",
+      "onlyRoom": "Nur {{name}}",
+      "choiceHint": "Ein Raum für sich, mit seinen Wänden und allem darin. Alles funktioniert wie gewohnt; der Rest der Wohnung wird eine dünne Linie."
     }
   },
   "heating": {

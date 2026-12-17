@@ -10,6 +10,7 @@ import type { TFunction } from 'i18next';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { useStageShapes } from '../phaseState';
+import { useRoomFocusShapes } from '../roomFocus';
 import { useLeftInset, usePanelInset } from '@/lib/sidePanel';
 import { instructionsOf, layoutCallouts, SIZES, type CalloutLayout } from './callouts';
 import { useWaitingNotes } from './useWaitingNotes';
@@ -51,7 +52,7 @@ export function openDetails(id: string) {
 export function InstructionCallouts({ size, bare = false }: { size: { width: number; height: number }; /** No tool rail beside the canvas (the landing page's scene). */ bare?: boolean }) {
   const { t } = useTranslation();
   const shown = useInstructionsShown();
-  const shapes = useStageShapes(useFloorMapStore((s) => s.shapes));
+  const shapes = useRoomFocusShapes(useStageShapes(useFloorMapStore((s) => s.shapes)));
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const hiddenCategories = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories);
   const view = useFloorMapStore((s) => s.viewState);

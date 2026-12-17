@@ -2356,6 +2356,18 @@
       "mailFailed": "L'invitation est enregistrée mais l'e-mail n'est pas parti. Renvoyez-la depuis Équipe.",
       "duplicate": "{{email}} a déjà une invitation au projet",
       "failed": "L'invitation n'a pas pu être envoyée. Réessayez."
+    },
+    "roomFocus": {
+      "showing": "Affiche seulement",
+      "switchHint": "Changer de pièce sans afficher tout le logement",
+      "exit": "Afficher tout le logement",
+      "exitHint": "Échap, quand rien n'est sélectionné",
+      "unnamed": "Pièce sans nom",
+      "menu": "Seulement cette pièce : masquer le reste du logement",
+      "choice": "Afficher",
+      "wholeHome": "Tout le logement",
+      "onlyRoom": "Seulement {{name}}",
+      "choiceHint": "Une pièce seule, avec ses murs et tout ce qu'elle contient. Tout fonctionne comme d'habitude ; le reste du logement devient un trait fin."
     }
   },
   "heating": {

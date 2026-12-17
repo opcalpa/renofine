@@ -27,6 +27,7 @@ import { faceRoomAt, wallFaceAtPoint } from '../../3d/wallFace';
 import { editTogether, openDetailsFor } from '../../details/openDetails';
 import { alongWallGuides, snapFreeEdge, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
+import { viewShapes } from '../roomFocus';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
 import { wallSideOf } from '../geometry/wallSides';
@@ -624,7 +625,7 @@ export class SelectTool extends BaseTool {
       lead,
       members: store.shapes.filter((s) => ids.includes(s.id) && s.id !== lead.id),
       target: { x: e.world.x + unit.grab.x, y: e.world.y + unit.grab.y },
-      shapes: store.shapes,
+      shapes: viewShapes(store.shapes),
       planId: store.currentPlanId,
       attached: false,
       free,
@@ -663,7 +664,7 @@ export class SelectTool extends BaseTool {
     const settled = settleMove({
       shape,
       target,
-      shapes: store.shapes,
+      shapes: viewShapes(store.shapes),
       planId: store.currentPlanId,
       attached: this.drag.attached,
       free: objFree,
@@ -785,12 +786,12 @@ export class SelectTool extends BaseTool {
       }
       const snappedEdge = objFree
         ? { edge: raw, snapped: false }
-        : snapFreeEdge(shape, axis, fixed, raw, store.shapes, store.currentPlanId, EDGE_SNAP_PX / zoom);
+        : snapFreeEdge(shape, axis, fixed, raw, viewShapes(store.shapes), store.currentPlanId, EDGE_SNAP_PX / zoom);
       const mm = ((snappedEdge.edge - fixed) * sign) / ppm;
       // Never into a wall: the side stops at the wall face (Carl 17 dec).
       const other = axis === 'x' ? 'y' : 'x';
       const acrossHalf = ((edge === 'left' || edge === 'right' ? start.depth ?? start.width : start.width) * ppm) / 2;
-      const wallRoom = objFree ? Infinity : wallRoomAlong(axis, fixed, sign, [center[other] - acrossHalf, center[other] + acrossHalf], start.bottom ?? 0, (start.bottom ?? 0) + (start.height ?? 1), store.shapes, store.currentPlanId);
+      const wallRoom = objFree ? Infinity : wallRoomAlong(axis, fixed, sign, [center[other] - acrossHalf, center[other] + acrossHalf], start.bottom ?? 0, (start.bottom ?? 0) + (start.height ?? 1), viewShapes(store.shapes), store.currentPlanId);
       const size = Math.min(wallRoom, snappedEdge.snapped ? Math.max(lim.min, Math.round(mm)) : step(mm));
       const moved = { ...center, [axis]: fixed + (sign * size * ppm) / 2 };
       next = edge === 'left' || edge === 'right' ? { width: size } : { depth: size };

@@ -11,10 +11,18 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { execute } from '../editor/core/commands';
 import { isGroupable } from '../editor/core/selectionOps';
 import { isUnifiedObjectShape } from '../editor/objects/objectModel';
+import { roomFocusShapes } from '../editor/roomFocus';
 
-/** The shapes 3D works with: all of them, or while a möbel is shown alone, its parts and the walls they hang on. */
-export function sceneShapes(shapes: FloorMapShape[], groupId = useEditorUiStore.getState().isolatedGroupId): FloorMapShape[] {
-  if (!groupId) return shapes;
+/**
+ * The shapes 3D works with: all of them, one room's while a room is shown alone (editor/roomFocus.ts), or while a
+ * möbel is shown alone, its parts and the walls they hang on.
+ */
+export function sceneShapes(
+  shapes: FloorMapShape[],
+  groupId = useEditorUiStore.getState().isolatedGroupId,
+  roomFocus = useEditorUiStore.getState().roomFocus,
+): FloorMapShape[] {
+  if (!groupId) return roomFocusShapes(shapes, roomFocus);
   const parts = shapes.filter((s) => s.groupId === groupId);
   const hosts = new Set(parts.map((s) => s.wallRelative?.wallId).filter(Boolean) as string[]);
   return shapes.filter((s) => s.groupId === groupId || hosts.has(s.id));

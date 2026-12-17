@@ -30,6 +30,7 @@ import { useEditorUiStore } from './state/uiStore';
 import { useInvertDrag } from '../3d/hooks/useInvertDrag';
 import { SHEETS, activeSheet, sheetSettings } from './sheets';
 import { useTreeStore } from './layersTree/treeStore';
+import { focusableRooms, showOnlyRoom, showWholeHome } from './roomFocus';
 
 const GRID_INTERVAL_OPTIONS = [
   { value: 50, labelKey: 'canvas.gridFine' },
@@ -52,6 +53,47 @@ const SubRow = ({ label, children }: { label: string; children: React.ReactNode 
     {children}
   </div>
 );
+
+const WHOLE_HOME = 'all';
+
+/** Visa bara rummet (17 dec): one room in every view, or the whole home. The same switch as the room's own menu. */
+function RoomFocusChoice({ onPicked }: { onPicked: () => void }) {
+  const { t } = useTranslation();
+  const focus = useEditorUiStore((s) => s.roomFocus);
+  const planId = useFloorMapStore((s) => s.currentPlanId);
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const rooms = focusableRooms(shapes, planId);
+  if (!rooms.length) return null;
+  return (
+    <>
+      <div className="px-1.5 pb-1">
+        <SubRow label={t('floormap.roomFocus.choice', 'Visa')}>
+          <Select value={focus?.roomId ?? WHOLE_HOME} onValueChange={(v) => {
+              if (v === WHOLE_HOME) showWholeHome();
+              else showOnlyRoom(v);
+              onPicked();
+            }}>
+            <SelectTrigger className="h-7 w-44 text-xs" data-testid="view-room-focus">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="z-[80]">
+              <SelectItem value={WHOLE_HOME}>{t('floormap.roomFocus.wholeHome', 'Hela bostaden')}</SelectItem>
+              {rooms.map((r) => (
+                <SelectItem key={r.id} value={r.id}>
+                  {t('floormap.roomFocus.onlyRoom', 'Bara {{name}}', { name: r.name?.trim() || t('floormap.roomFocus.unnamed', 'Rum utan namn') })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SubRow>
+        <p className="pl-1 pr-1 text-[11px] leading-snug text-muted-foreground">
+          {t('floormap.roomFocus.choiceHint', 'Ett rum för sig, med dess väggar och allt i det. Allt fungerar som vanligt; resten av bostaden blir en tunn linje.')}
+        </p>
+      </div>
+      <Separator className="my-1" />
+    </>
+  );
+}
 
 /** `treeToggle`: the plan's list of the home (was Lager) is the menu's first row (Carl 15 dec: one filter, not two). */
 export const ViewMenu = ({ treeToggle = false }: { treeToggle?: boolean }) => {
@@ -192,6 +234,7 @@ export const ViewMenu = ({ treeToggle = false }: { treeToggle?: boolean }) => {
             <Separator className="my-1" />
           </>
         )}
+        <RoomFocusChoice onPicked={() => setOpen(false)} />
         {onPlan && (
           <>
             <div role="radiogroup" aria-label={t('sheets.title', 'Välj vad ritningen ska visa')}>

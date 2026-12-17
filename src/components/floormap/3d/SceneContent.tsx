@@ -47,6 +47,7 @@ import { getWallGeometry } from './utils/geometryBuilder';
 import { faceRoomAt } from './wallFace';
 import { WallShift3D } from './scene/WallShift3D';
 import { WallFootLine } from './scene/WallFootLine';
+import { RoomFocusGhost3D } from './scene/RoomFocusGhost3D';
 import { OriginalGhost3D } from '../editor/originals/OriginalGhost3D';
 import { fadedFloor, look3d } from './utils/phase3d';
 import { InstructionProjector, type Anchor3d } from '../editor/instructions/Instructions3D';
@@ -257,6 +258,8 @@ export function SceneContent({ planId, drawingWall = false, measuring = false, o
 
       {/* Möbelvyn: the wall its parts hang on is a line on the floor, not a body (beslut 2 dec kväll). */}
       {isolated && walls.map((wall) => <WallFootLine key={wall.id} wall={wall} />)}
+      {/* Visa bara rummet: the rest of the home is a faint line on the floor. */}
+      {!isolated && <RoomFocusGhost3D planId={planId} />}
 
       {/* Render walls */}
       {!isolated && walls.map((wall) => (

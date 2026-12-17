@@ -83,6 +83,7 @@ import type { WallSideKey } from '../geometry/wallSides';
 import { splitWallByHand } from '../wallHandCut';
 import { findRoomForWall } from '../FloatingSelectionToolbar';
 import { isolateOffer, showOnly, showOnlyLabel } from '../../3d/isolate';
+import { showOnlyRoom, showWholeHome } from '../roomFocus';
 import { openingGhost } from '../../3d/utils/openingGhost';
 import { planWalls } from '../../3d/utils/openingFace';
 import { useLookCloser } from '../../3d/controls/lookCloser';
@@ -169,6 +170,7 @@ export function MenuRows(ctx: MenuContext) {
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const isolated = useEditorUiStore((s) => s.isolatedGroupId);
+  const roomFocus = useEditorUiStore((s) => s.roomFocus);
   const recent = useEditorUiStore((s) => s.recentMenuRows);
   const rememberMenuRow = useEditorUiStore((s) => s.rememberMenuRow);
   const [swapOpen, setSwapOpen] = useState(false);
@@ -694,6 +696,16 @@ export function MenuRows(ctx: MenuContext) {
           >
             <Footprints className="h-4 w-4" />
             {t('contextMenu.roomWalk', 'Gå: stå i rummet och titta dig omkring')}
+          </button>
+          <button
+            className={MENU_ITEM_CLASS}
+            data-testid="context-room-focus"
+            onClick={run(() => (roomFocus?.roomId === singleRoom.id ? showWholeHome() : showOnlyRoom(singleRoom.id)))}
+          >
+            <Focus className="h-4 w-4" />
+            {roomFocus?.roomId === singleRoom.id
+              ? t('floormap.roomFocus.exit', 'Visa hela bostaden')
+              : t('floormap.roomFocus.menu', 'Bara rummet: dölj resten av bostaden')}
           </button>
         </>
       ),

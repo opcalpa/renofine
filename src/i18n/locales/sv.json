@@ -2699,7 +2699,7 @@
       "imageUnderHint": "Lägg bilden under planen igen",
       "landedClear": "Lagd bredvid de andra rummen, så att inget rum hamnar ovanpå ett annat.",
       "menu": "Allt du kan göra med det markerade (samma som högerklick)",
-      "roomViews": "Visa rummet: väggvy, 3D eller gå runt",
+      "roomViews": "Visa rummet: väggvy, 3D, gå runt eller bara rummet",
       "shuffleBooks": "Blanda bokfärgerna"
     },
     "view2d": "2D",
@@ -3693,6 +3693,18 @@
       "mailFailed": "Inbjudan är sparad men mejlet gick inte iväg. Skicka den igen från Team.",
       "duplicate": "{{email}} har redan en inbjudan till projektet",
       "failed": "Inbjudan gick inte att skicka. Försök igen."
+    },
+    "roomFocus": {
+      "showing": "Visar bara",
+      "switchHint": "Byt rum utan att visa hela bostaden",
+      "exit": "Visa hela bostaden",
+      "exitHint": "Esc, när inget är markerat",
+      "unnamed": "Rum utan namn",
+      "menu": "Bara rummet: dölj resten av bostaden",
+      "choice": "Visa",
+      "wholeHome": "Hela bostaden",
+      "onlyRoom": "Bara {{name}}",
+      "choiceHint": "Ett rum för sig, med dess väggar och allt i det. Allt fungerar som vanligt; resten av bostaden blir en tunn linje."
     }
   },
   "canvas": {

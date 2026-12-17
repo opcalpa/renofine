@@ -4,6 +4,8 @@ import { useGuestEdits } from "./editor/proposals/useGuestEdits";
 import { EditorCanvas } from "./editor/EditorCanvas";
 import { EditorToolbar } from "./editor/EditorToolbar";
 import { PlanReturnBar } from "./editor/PlanReturnBar";
+import { RoomFocusBar } from "./editor/RoomFocusBar";
+import { showOnlyRoom } from "./editor/roomFocus";
 import { ObjectDetailsPanel } from "./details/ObjectDetailsPanel";
 import { WallDetailsPanel } from "./details/WallDetailsPanel";
 import { RoomFloorPanel } from "./details/RoomFloorPanel";
@@ -137,6 +139,12 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
     setRoomPickerOpen(false);
     useFloorMapStore.getState().setViewMode('elevation');
   }, [elevationRequest]);
+
+  // Visa bara rummet: the wall view shows one room, so the room shown alone becomes the one it opened.
+  useEffect(() => {
+    const focus = useEditorUiStore.getState().roomFocus;
+    if (elevationRoom && focus && focus.roomId !== elevationRoom.id) showOnlyRoom(elevationRoom.id);
+  }, [elevationRoom]);
 
   // Show room picker when entering elevation mode without a room selected
   // Auto-select room if one is already selected on the floor plan
@@ -384,6 +392,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
             {!isGuest && !isDemo && !viewOnly && <ProposalReview />}
             {/* Came here with a plan-only tool from 3D or the wall view: why, and the way back. */}
             {!viewOnly && <PlanReturnBar />}
+            {/* Visa bara rummet: which room, the next one, the way back. */}
+            <RoomFocusBar />
             {/* Lager: the home's tree, docked left while the details stand right (one selection, two views). */}
             {!viewOnly && <HomeTreePanel />}
           </main>
@@ -433,6 +443,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
                 <ThreeDFloorPlan projectId={projectId} isReadOnly={viewOnly} />
               </ThreeDBoundary>
             </Suspense>
+            <RoomFocusBar />
           </main>
         )}
 

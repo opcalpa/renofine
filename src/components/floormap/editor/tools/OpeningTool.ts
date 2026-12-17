@@ -8,6 +8,7 @@
  */
 
 import { FloorMapShape } from '../../types';
+import { viewShapes } from '../roomFocus';
 import { useFloorMapStore } from '../../store';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
@@ -43,7 +44,7 @@ export class OpeningTool extends BaseTool {
     const store = useFloorMapStore.getState();
     const maxDistance = SNAP_DISTANCE_PX / store.viewState.zoom;
     // A railing or a room boundary takes no door or window.
-    const hit = findNearestWall(e.world, store.shapes.filter((s) => !takesNoOpenings(s)), store.currentPlanId, maxDistance);
+    const hit = findNearestWall(e.world, viewShapes(store.shapes).filter((s) => !takesNoOpenings(s)), store.currentPlanId, maxDistance);
     if (!hit) {
       this.hover = null;
       useEditorUiStore.getState().setOpeningGhost(null);

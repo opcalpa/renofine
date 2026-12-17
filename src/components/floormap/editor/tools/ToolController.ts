@@ -32,6 +32,7 @@ import { copySelection, cutSelection, pasteClipboard } from '../core/clipboard';
 import { RoomSplitTool } from './RoomSplitTool';
 import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 import { askBeforeDeletingAll, selectAllIds } from '../clearPlan';
+import { showWholeHome, viewShapes } from '../roomFocus';
 
 /** True if the Konva node (or an ancestor) is a resize Transformer / its anchor. */
 export function isTransformerNode(node: Konva.Node | null | undefined): boolean {
@@ -317,7 +318,7 @@ export class ToolController {
       return hideSelection();
     }
     if (mod && e.key.toLowerCase() === 'a') {
-      store.setSelectedShapeIds(selectAllIds(store.shapes, store.currentPlanId));
+      store.setSelectedShapeIds(selectAllIds(viewShapes(store.shapes), store.currentPlanId));
       return true;
     }
 
@@ -374,6 +375,12 @@ export class ToolController {
         return true;
       }
       if (e.key === 'Escape') {
+        // Esc lets go of one thing at a time: the tool, then the selection (the tool's own Esc), last the room shown
+        // alone, so one can work long in a room without falling out of it.
+        if (this.active === this.tools.get('select') && useEditorUiStore.getState().roomFocus) {
+          showWholeHome();
+          return true;
+        }
         store.setActiveTool('select');
         return true;
       }

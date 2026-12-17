@@ -2356,6 +2356,18 @@
       "mailFailed": "La invitación está guardada pero el correo no salió. Envíala de nuevo desde Equipo.",
       "duplicate": "{{email}} ya tiene una invitación al proyecto",
       "failed": "No se pudo enviar la invitación. Inténtalo de nuevo."
+    },
+    "roomFocus": {
+      "showing": "Solo se ve",
+      "switchHint": "Cambiar de habitación sin mostrar toda la vivienda",
+      "exit": "Mostrar toda la vivienda",
+      "exitHint": "Esc, cuando no hay nada seleccionado",
+      "unnamed": "Habitación sin nombre",
+      "menu": "Solo esta habitación: ocultar el resto de la vivienda",
+      "choice": "Mostrar",
+      "wholeHome": "Toda la vivienda",
+      "onlyRoom": "Solo {{name}}",
+      "choiceHint": "Una habitación sola, con sus paredes y todo lo que contiene. Todo funciona como siempre; el resto de la vivienda se vuelve una línea fina."
     }
   },
   "heating": {

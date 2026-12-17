@@ -7,6 +7,7 @@ import { useEffect, type MutableRefObject } from 'react';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../../editor/state/uiStore';
 import { sceneShapes, showRoomAgain } from '../isolate';
+import { showWholeHome } from '../../editor/roomFocus';
 import { sceneGesture } from '../scene/clickSlop';
 import { arrowDirection, currentViewDir, nudgeStepMM } from '../utils/nudge3d';
 import { mmToWorld } from '../../editor/core/units';
@@ -64,6 +65,11 @@ export function useScene3DKeys({
         }
         if (useEditorUiStore.getState().isolatedGroupId) {
           showRoomAgain();
+          return;
+        }
+        // The room shown alone goes last, after the selection: one works long in it.
+        if (!useFloorMapStore.getState().selectedShapeIds.length && useEditorUiStore.getState().roomFocus) {
+          showWholeHome();
           return;
         }
         useFloorMapStore.getState().clearSelection();

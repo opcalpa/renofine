@@ -13,6 +13,8 @@ import { sortAdded, onlyDrawings } from '../import/sortAdded';
 import { useAddStore } from '../import/addStore';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useStageShapes } from './phaseState';
+import { useRoomFocusShapes, viewShapes } from './roomFocus';
+import { RoomFocusGhost } from './render/RoomFocusGhost';
 import { Stage, Layer } from 'react-konva';
 import Konva from 'konva';
 import { KonvaEventObject } from 'konva/lib/Node';
@@ -172,7 +174,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
         store.setSelectedShapeIds([name]);
       }
       // A right-click on a wall can set a door or window in at that spot.
-      const near = world ? findNearestWall(world, store.shapes, store.currentPlanId, 8 / zoom + mmToWorld(150)) : null;
+      const near = world ? findNearestWall(world, viewShapes(store.shapes), store.currentPlanId, 8 / zoom + mmToWorld(150)) : null;
       wallAt = near ? { wallId: near.wall.id, t: near.t } : null;
     }
     setContextMenu({ x: e.clientX, y: e.clientY, wallAt, world });
@@ -180,7 +182,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
 
   const allShapes = useFloorMapStore((s) => s.shapes);
   // Fasning's stage (Visning): the rivningsplan leaves out what is new, the finished layout what is torn out.
-  const shapes = useStageShapes(allShapes);
+  // The fasning stage and Visa bara rummet: what every layer below draws.
+  const shapes = useRoomFocusShapes(useStageShapes(allShapes));
   const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
   const selectedShapeIds = useFloorMapStore((s) => s.selectedShapeIds);
   const viewState = useFloorMapStore((s) => s.viewState);
@@ -766,6 +769,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
           {!isReadOnly && <ResizeTransformer zoom={viewState.zoom} />}
         </Layer>
         <Layer listening={false}>
+          <RoomFocusGhost zoom={viewState.zoom} />
           <ImportPreviewLayer zoom={viewState.zoom} />
           {!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.dimensionChains) && <DimensionChainLayer
             shapes={shapes}
