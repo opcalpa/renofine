@@ -57,16 +57,15 @@ test('varje sak i biblioteket ritas lika stor i 3D efter en ändring som när vy
   });
   expect(placed.length).toBeGreaterThan(80);
 
+  // Through the app's own commands, open in 3D: an imported copy of the store is another store (17 dec natt).
   const change = (patch: Record<string, unknown>, keys: string[]) =>
     page.evaluate(
-      async ({ ids, patch, keys }) => {
-        const path = '/src/components/floormap/editor/core/commands.ts', storePath = '/src/components/floormap/store.ts';
-        const { execute } = await import(/* @vite-ignore */ path);
-        const { useFloorMapStore } = await import(/* @vite-ignore */ storePath);
-        const shapes = useFloorMapStore.getState().shapes as { id: string; metadata?: object }[];
+      ({ ids, patch, keys }) => {
+        const scene = (window as unknown as { __rf3dScene: { getShapes: () => { id: string; metadata?: object }[]; execute: (name: string, params: unknown) => unknown } }).__rf3dScene;
+        const shapes = scene.getShapes();
         // `undefined` does not cross into the page: every key is named, the missing ones are cleared.
         const full = Object.fromEntries(keys.map((k) => [k, patch[k]]));
-        execute('shapes.update', { label: 'e2e', changes: ids.map((id) => ({ id, updates: { metadata: { ...shapes.find((s) => s.id === id)?.metadata, ...full } } })) });
+        scene.execute('shapes.update', { label: 'e2e', changes: ids.map((id) => ({ id, updates: { metadata: { ...shapes.find((s) => s.id === id)?.metadata, ...full } } })) });
       },
       { ids: placed.map((p) => p.id), patch, keys },
     );

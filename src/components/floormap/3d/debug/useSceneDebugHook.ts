@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import type { FloorMapShape } from '../../types';
 import { storeReaders } from '../../editor/debug/storeReaders';
+import { execute } from '../../editor/core/commands';
 import type { Phase } from '../../editor/phase';
 import { furnitureSolids, furnitureSpecWith } from '../../objectLibrary/grammar/furnitureRules';
 import { isStairSpec, stairLayout, stairRail, stairSolids } from '../../objectLibrary/grammar/stairRules';
@@ -41,6 +42,8 @@ useEffect(() => {
   const w = window as unknown as { __rf3dScene?: unknown };
   w.__rf3dScene = {
     ...storeReaders,
+    /** The plan's commands, as `__rfEditorDebug.execute`: a test changes a thing in place while 3D is open. */
+    execute,
     /** Walls drawn as bodies: none in the möbelvy, where the walls kept are lines on the floor. */
     wallBodies: () => (isolated ? 0 : walls.length),
     /** An opening as 3D cuts and draws it: its bottom and top, and the top of an överljus over it. */
