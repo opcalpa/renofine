@@ -13,6 +13,7 @@ import { isUnifiedObjectShape, liesOnFloor, objectPlacement, wallHalfThicknessMM
 import { isBoundary } from '../../utils/wallKind';
 import { worldPerMm } from '../core/units';
 import { objectSize } from './objectSize';
+import { openPartBoxes } from './openParts';
 
 export interface ClearBox {
   minX: number;
@@ -22,7 +23,15 @@ export interface ClearBox {
   /** Underside and top, mm above the floor. */
   bottom: number;
   top: number;
+  /** A board of something open (a bookcase's floor): it carries what is set on it, however low it is. */
+  carries?: boolean;
 }
+
+/**
+ * Lower than this, a thing carries nothing: a floor drain (50 mm) under a bath or a cabinet is not something to stand
+ * on, and a base unit lifted onto it would lose its worktop and plinth (code review 7 dec).
+ */
+export const CARRIES_FROM_MM = 100;
 
 /** Boxes this close only touch (world units across, mm up). */
 const TOUCH = 0.01;
@@ -169,7 +178,7 @@ export function clearanceOthersWithIds(shape: FloorMapShape, shapes: FloorMapSha
         s.id !== hostId &&
         objectHostOf(s)?.id !== shape.id,
     )
-    .map((s) => ({ id: s.id, box: clearBoxOf(s) }))
+    .flatMap((s) => (openPartBoxes(s) ?? [clearBoxOf(s)]).map((box) => ({ id: s.id, box })))
     .filter((o): o is { id: string; box: ClearBox } => o.box !== null);
 }
 

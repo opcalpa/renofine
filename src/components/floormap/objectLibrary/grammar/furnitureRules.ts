@@ -183,6 +183,16 @@ export function shelfBookRows(spec: GrammarSpec, w: number, h: number): ShelfRow
   return rows.filter((r) => r.wide >= MIN_BOOK_ROW_MM && r.tall >= MIN_BOOK_TALL_MM);
 }
 
+/**
+ * The boards of something open to put things in (a bookcase, a built-in bookcase), without what stands in it: what a
+ * thing set into it stands on and stops against, instead of one solid box (Carl 17 dec: "klicka med böckerna direkt på
+ * ett hyllplan så landar dom där"). Null for everything else: it is its box.
+ */
+export function openFrame(spec: GrammarSpec, dims: { w: number; d: number; h: number }): FurnitureSolid[] | null {
+  if (spec.kind !== 'shelf' && spec.kind !== 'builtin') return null;
+  return furnitureSolids({ ...spec, books: false }, dims);
+}
+
 /** How deep the books are in a bookcase `d` mm deep, and how far from its back they stand. */
 const booksDepth = (d: number) => ({ depth: Math.min(BOOK_DEPTH_MM, d - 20), back: 10 });
 

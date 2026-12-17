@@ -45,6 +45,7 @@ import { floorUnderHand } from '../utils/handOnFloor';
 import { roomOfThing } from '../../editor/objects/crossRoom';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
 import { useSnapFaces3D } from '../scene/SnapFaces3D';
+import { setsDown, surfaceUnderRay } from '../../editor/objects/surfaceUnder';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
 const CAPTURE_MM = 150;
@@ -73,7 +74,7 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
  * One step of a standing object's drag: the placement rule every view uses (dom 7 dec), for the whole unit it belongs to
  * (dom 8 dec): the furniture or the selection moves as one, held by the part the hand is on.
  */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }, onWallOnly = false, into?: { x: number; y: number }, startRoom?: string | null): boolean {
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }, onWallOnly = false, into?: { x: number; y: number }, startRoom?: string | null, standOn?: number): boolean {
   const store = useFloorMapStore.getState();
   const seen = sceneShapes(store.shapes);
   const members = seen.filter((s) => unitIds.includes(s.id) && s.id !== shape.id);
@@ -88,6 +89,7 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     noWall,
     hand,
     into,
+    standOn,
     reach: { capture: mmToWorld(CAPTURE_MM), release: mmToWorld(RELEASE_MM), edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM },
   });
   // A thing hung above the floor never comes off its walls into the air: a step that would is not taken.
@@ -172,6 +174,8 @@ export function useObjectDrag(readOnly: boolean) {
       // Only a standing unit moves as one box; a hung member (a wall cabinet over the base unit) keeps to its wall.
       const standing = !hung && isStandingUnit([shape, ...shapes.filter((s) => group.some((g) => g.id === s.id))]);
       let unitIds: string[] = standing ? group.map((g) => g.id) : [];
+      // A small thing standing on something follows what the hand points at: a shelf, a table, the floor (Carl 17 dec).
+      const followsSurfaces = !hung && !group.length && !unitIds.length && setsDown(shape, sceneShapes(shapes));
       const offset = { x: center.x - grab.x * ppm, y: center.y - grab.z * ppm };
 
       const raycaster = new THREE.Raycaster();
@@ -263,7 +267,11 @@ export function useObjectDrag(readOnly: boolean) {
           const moved = lastTarget ? { x: target.x - lastTarget.x, y: target.y - lastTarget.y } : undefined;
           if (moved && Math.hypot(moved.x, moved.y) > 0.01) hand = moved;
           lastTarget = target;
-          attached = moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand, false, handOnFloor(), startRoom);
+          const r = raycaster.ray;
+          const surface = followsSurfaces && !free ? surfaceUnderRay([r.origin.x, r.origin.y, r.origin.z], [r.direction.x, r.direction.y, r.direction.z], current, sceneShapes(useFloorMapStore.getState().shapes)) : null;
+          attached = surface
+            ? moveStanding(current, surface.at, attached, free, false, unitIds, hand, false, undefined, startRoom, surface.top)
+            : moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand, false, handOnFloor(), startRoom);
         }
         // A hung lead (a row of wall cabinets), or a selection with hung members: the rest moves along with the
         // lead, each hung one along its own wall.

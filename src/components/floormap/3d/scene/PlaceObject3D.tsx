@@ -26,6 +26,9 @@ import { CLICK_SLOP_PX, sceneGesture, swallowClick } from './clickSlop';
 import { wallCrossedTo, wallSidePoint } from '../utils/wallPick';
 import { GRID_NAME } from '../controls/CameraControls';
 import type { FloorMapShape } from '../../types';
+import { SETS_DOWN_BELOW_MM, surfaceUnderRay } from '../../editor/objects/surfaceUnder';
+import { applySettled, settleMove } from '../../editor/objects/settleMove';
+import { beginGesture, endGesture } from '../../editor/core/executor';
 
 const GHOST_INK = '#2563eb';
 
@@ -78,6 +81,35 @@ export function placeAt(definitionId: string, world: { x: number; y: number }): 
   const shape = placement ? placeObjectWithLinkage(definitionId, placement) : null;
   if (shape) useFloorMapStore.getState().setSelectedShapeId(shape.id);
   return shape?.id ?? null;
+}
+
+type Surface = { at: { x: number; y: number }; top: number };
+
+/** A small loose thing from the library goes where the pointer points: onto a shelf, a wall shelf, a table (Carl 17 dec). */
+function setsDownFromLibrary(definitionId: string): boolean {
+  const def = getUnifiedObjectById(definitionId);
+  return !!def && !def.wallBehavior.attachesToWall && !(def.wallBehavior.defaultElevationMM > 0) && def.dimensions.height < SETS_DOWN_BELOW_MM;
+}
+
+/** The surface the ray points a new `definitionId` onto, read as the thing would stand there. */
+function surfaceForNew(definitionId: string, ray: THREE.Ray): Surface | null {
+  const { shapes, currentPlanId } = useFloorMapStore.getState();
+  const probe = { id: '__placing', type: 'freehand', planId: currentPlanId ?? undefined, coordinates: { points: [] }, metadata: { isUnifiedObject: true, unifiedObjectId: definitionId } } as unknown as FloorMapShape;
+  return surfaceUnderRay([ray.origin.x, ray.origin.y, ray.origin.z], [ray.direction.x, ray.direction.y, ray.direction.z], probe, shapes);
+}
+
+/** Place on that surface through the placement rule (never into anything), one undo step. */
+function placeOnSurface(definitionId: string, surface: Surface): string | null {
+  beginGesture('Lägg in');
+  const id = placeAt(definitionId, surface.at);
+  const { shapes, currentPlanId } = useFloorMapStore.getState();
+  const shape = id ? shapes.find((s) => s.id === id) : undefined;
+  if (shape && surface.top > 0) {
+    const reach = { capture: mmToWorld(CAPTURE_MM), release: mmToWorld(CAPTURE_MM), edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM };
+    applySettled(shape.id, settleMove({ shape, target: surface.at, shapes, planId: currentPlanId, attached: false, free: false, reach, standOn: surface.top }));
+  }
+  endGesture();
+  return id;
 }
 
 interface PlaceObject3DProps {
@@ -137,16 +169,24 @@ export function PlaceObject3D({ definitionId, onPlaced, pickRef, focusRoomId = n
     if (!def) return;
     const el = gl.domElement;
     let press: { x: number; y: number; id: number } | null = null;
+    const small = setsDownFromLibrary(def.id);
+    const surfaceAt = (clientX: number, clientY: number): Surface | null => {
+      const rect = el.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1), camera);
+      return surfaceForNew(def.id, ray.ray);
+    };
 
     const showGhost = (clientX: number, clientY: number) => {
       const ghost = ghostRef.current;
       if (!ghost) return;
-      const world = pick(clientX, clientY, def.id);
+      const surface = small ? surfaceAt(clientX, clientY) : null;
+      const world = surface?.at ?? pick(clientX, clientY, def.id);
       const placement = world ? placementIn3D(def.id, world) : null;
       ghost.visible = !!placement;
       if (!placement) return;
       const ppm = worldPerMm();
-      ghost.position.set(placement.center.x / ppm, 0, placement.center.y / ppm);
+      ghost.position.set(placement.center.x / ppm, surface?.top ?? 0, placement.center.y / ppm);
       ghost.rotation.set(0, (-placement.rotation * Math.PI) / 180, 0);
     };
     const onMove = (e: PointerEvent) => showGhost(e.clientX, e.clientY);
@@ -159,6 +199,12 @@ export function PlaceObject3D({ definitionId, onPlaced, pickRef, focusRoomId = n
       const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
       press = null;
       if (moved > CLICK_SLOP_PX) return; // a look around, not a placement
+      const surface = small ? surfaceAt(e.clientX, e.clientY) : null;
+      if (surface) {
+        swallowClick();
+        onPlaced(placeOnSurface(def.id, surface));
+        return;
+      }
       const world = pick(e.clientX, e.clientY, def.id);
       if (!world) return;
       swallowClick();
@@ -175,7 +221,7 @@ export function PlaceObject3D({ definitionId, onPlaced, pickRef, focusRoomId = n
       el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('pointerup', onUp);
     };
-  }, [def, gl, pick, onPlaced]);
+  }, [def, gl, pick, onPlaced, camera]);
 
   if (!def) return null;
   const { width, depth, height } = def.dimensions;

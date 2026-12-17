@@ -11,7 +11,7 @@ import { getObjectDef, objectPlacement, trySnapObjectToWall, worldFromWallRelati
 import { EDGE_SNAP_MM, snapAlongWall, snapFreeObject, type SnapFace } from './objectSnap';
 import type { SnapGuideLine } from '../state/uiStore';
 import { objectSize, objectSizeUpdates } from './objectSize';
-import { clearBoxOf, clearShift, clearanceOthersWithIds, obstaclesWithIds, restOnTop, type ClearBox } from './objectClearance';
+import { CARRIES_FROM_MM, overOnPlan, clearBoxOf, clearShift, clearanceOthersWithIds, obstaclesWithIds, restOnTop, type ClearBox } from './objectClearance';
 import { flatOnWall } from './objectSnap';
 import { execute } from '../core/commands';
 import { useFloorMapStore } from '../../store';
@@ -58,6 +58,12 @@ export interface MoveIntent {
   hand?: Point;
   /** The floor point the hand points at, when it is on a floor (not on or in a wall): another room's takes it there. */
   into?: Point;
+  /**
+   * The top (mm) of what the hand points at in 3D, under `target` (surfaceUnder.ts): the thing is set down there, on a
+   * shelf of a bookcase, a wall shelf or a table (Carl 17 dec: "klicka med böckerna direkt på ett hyllplan så landar
+   * dom där"). Where it cannot stand there, the plain move.
+   */
+  standOn?: number;
 }
 
 export interface Settled {
@@ -100,23 +106,23 @@ function placedAt(shape: FloorMapShape, center: Point, rotation: number): FloorM
   return { ...shape, rotation, metadata: { ...shape.metadata, placementX: center.x, placementY: center.y, rotation } };
 }
 
-/**
- * Lower than this, a thing carries nothing: a floor drain (50 mm) under a bath or a cabinet is not something to stand
- * on, and a base unit lifted onto it would lose its worktop and plinth (code review 7 dec).
- */
-export const CARRIES_FROM_MM = 100;
+export { CARRIES_FROM_MM };
 
 /** Rule 4: sunk at most 60 mm into what is under it, it lies on top. */
 function restBottom(shape: FloorMapShape, center: Point, rotation: number, shapes: FloorMapShape[], skip: ReadonlySet<string>): number | undefined {
   const placed = placedAt(shape, center, rotation);
   const box = clearBoxOf(placed);
   if (!box) return undefined;
-  const others = clearanceOthersWithIds(placed, shapes, skip).map((o) => o.box).filter((o) => o.top >= CARRIES_FROM_MM);
+  const others = clearanceOthersWithIds(placed, shapes, skip).map((o) => o.box).filter((o) => o.top >= CARRIES_FROM_MM || o.carries);
   const bottom = Math.round(restOnTop(box, others));
   return bottom === Math.round(box.bottom) ? undefined : bottom;
 }
 
 export function settleMove(i: MoveIntent): Settled {
+  if (i.standOn !== undefined && !i.free) {
+    const landed = setDownOn(i, i.standOn);
+    if (landed) return landed;
+  }
   // Rule 6 (dom 11 dec): the hand on another room's floor takes it there, set down where the hand puts it and settled
   // from there as if it had stood in that room. If it does not fit there, it stays this side and stops at the wall.
   const room = i.free || i.noWall ? null : otherRoomAt([i.shape], i.into, i.shapes, i.planId);
@@ -127,6 +133,22 @@ export function settleMove(i: MoveIntent): Settled {
     if (landedIn(room, settled.center, shapes, i.planId)) return { ...settled, movedInto: room.id };
   }
   return settleHere(i);
+}
+
+/** Rule 7 (Carl 17 dec): set down on the top the hand points at, as if put there by hand; null when it cannot stand there. */
+function setDownOn(i: MoveIntent, top: number): Settled | null {
+  const there = setDownAt(i.shape, i.target);
+  const updates = objectSizeUpdates(there, { bottom: top }, i.shapes);
+  const placed: FloorMapShape = updates ? { ...there, ...updates, metadata: { ...there.metadata, ...updates.metadata } } : there;
+  const shapes = withSetDown(i.shapes, [placed]);
+  const settled = settleHere({ ...i, shape: placed, shapes, attached: false });
+  const bottom = settled.bottom ?? top;
+  if (bottom <= 0) return { ...settled, bottom };
+  // It must stand on something there: pushed off the board it was set on, it would float.
+  const box = boxAt(placed, settled.center, bottom);
+  const carriers = clearanceOthersWithIds(placed, shapes, i.skip ?? new Set()).map((o) => o.box).filter((o) => o.top >= CARRIES_FROM_MM || o.carries);
+  const stands = !!box && carriers.some((o) => Math.abs(o.top - bottom) < 2 && overOnPlan(box, o));
+  return stands ? { ...settled, bottom } : null;
 }
 
 function settleHere(i: MoveIntent): Settled {
