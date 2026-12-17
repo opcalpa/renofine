@@ -1089,6 +1089,7 @@ const Projects = () => {
         open={showWelcomeModal}
         profileId={profile?.id as string | undefined}
         onComplete={handleWelcomeComplete}
+        onDismiss={() => setShowWelcomeModal(false)}
       />
 
       {/* Safety net: offer migration of leftover guest projects */}

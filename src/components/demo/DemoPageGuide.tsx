@@ -69,7 +69,7 @@ export function DemoPageGuide({ pageKey, role }: DemoPageGuideProps) {
   };
 
   return (
-    <AlertDialog open={open}>
+    <AlertDialog open={open} onOpenChange={(next) => { if (!next) handleDismiss(); }}>
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
           {title && <AlertDialogTitle>{title}</AlertDialogTitle>}

@@ -43,9 +43,11 @@ interface WelcomeModalProps {
   open: boolean;
   profileId?: string | null;
   onComplete: (userType: UserType, quickStart?: QuickStartChoice) => void;
+  /** Closed with ✕, Esc or a tap outside: nothing is saved, the welcome comes back next visit. */
+  onDismiss: () => void;
 }
 
-export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps) {
+export function WelcomeModal({ open, profileId, onComplete, onDismiss }: WelcomeModalProps) {
   const { t, i18n } = useTranslation();
   const hasPreselectedType = !profileId && !!localStorage.getItem("guest_user_type");
   // Only what cannot be known is asked (onboarding betyg 1 nov): a guest who chose a role on the landing in a
@@ -203,12 +205,8 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
   if (step === null) return null;
 
   return (
-    <Dialog open={open}>
-      <DialogContent
-        className="sm:max-w-md p-0 gap-0 overflow-hidden border-0 shadow-lg"
-        onPointerDownOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
-      >
+    <Dialog open={open} onOpenChange={(next) => { if (!next && !saving) onDismiss(); }}>
+      <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden border-0 shadow-lg">
         {/* Brand header */}
         <div className="flex flex-col items-center pt-8 pb-4 px-6">
           <img
