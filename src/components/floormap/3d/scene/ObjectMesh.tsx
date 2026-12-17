@@ -11,6 +11,7 @@
  * edges so the model reads like the drawing.
  */
 
+import { shelfFixingSolids } from '../../objectLibrary/grammar/fixingRules';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
@@ -585,7 +586,9 @@ function ObjectBody({ object: drawn, isSelected, onClick, onDoubleClick, ceiling
     );
   }
   // Loose furniture as its silhouette (Carl 30 nov: a sofa and a table read as boxes), from the plan's own counts.
-  const figure = object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(furnitureSpecWith(object.spec, object.grammarCtx ?? {}), { w: width, d: depth, h: height }, object.grammarCtx?.round, object.grammarCtx?.sofa, object.grammarCtx?.tableBase) : null;
+  // A shelf on visible brackets or rails: the board and what holds it (fixingRules.ts).
+  const fixing = object.spec?.kind === 'box' ? object.grammarCtx?.fixing : undefined;
+  const figure = fixing && fixing !== 'hidden' ? shelfFixingSolids(fixing, width, depth, height, object.grammarCtx?.rail) : object.spec && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0) ? furnitureSolids(furnitureSpecWith(object.spec, object.grammarCtx ?? {}), { w: width, d: depth, h: height }, object.grammarCtx?.round, object.grammarCtx?.sofa, object.grammarCtx?.tableBase) : null;
   if (figure) {
     return (
       <group {...common} position={[centerX, bottom, centerY]}>

@@ -14,6 +14,7 @@ import { wallRowObstacles } from './fillToWall';
 import { adapts, opensFor } from './objectSnap';
 import { deskReachAlong } from './deskReach';
 import { addShapesPass } from '../../store';
+import './railSpan';
 
 export { adapts, opensFor };
 

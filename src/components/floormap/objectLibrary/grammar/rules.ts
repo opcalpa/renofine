@@ -13,6 +13,7 @@ import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
 import { buildingElevation, buildingPlan, isBuildingSpec, withShapeForm } from './buildingRules';
 import { isStairSpec, stairElevation, stairPlan } from './stairRules';
 import { furnitureElevation, furniturePlan, furnitureSpecWith, type TableBase } from './furnitureRules';
+import { shelfFixingElevation, type RailSpan, type ShelfFixing } from './fixingRules';
 import { coldElevation, hingeIsChoice, isColdSpec, microwaveElevation, swingPrims, DEFAULT_HINGE, FULL_HEIGHT_FROM } from './applianceRules';
 import { lightElevation, lightPlan } from './lightRules';
 import { hoodStripPrims, platePrims, stoveElevation, stovePlan, HOOD_STRIP_MM } from './cookingRules';
@@ -83,6 +84,10 @@ export interface GrammarContext {
   corner?: CornerJoin;
   /** A corner desk's L (`metadata.deskCorner`). */
   deskCorner?: DeskCorner;
+  /** A shelf's Fäste (`metadata.fixing`): Dolda konsoler unless set (fixingRules.ts). */
+  fixing?: ShelfFixing;
+  /** Where the rails it shares reach from it (`metadata.rail`, railSpan.ts). */
+  rail?: RailSpan;
   /** A bookcase's Böcker (`metadata.books`): books on its shelves, part of the bookcase. */
   books?: boolean;
   /** The thing's own mix of book covers (Carl 17 dec: "färgerna blir mer random mellan flera olika hyllplan"): from its id. */
@@ -564,6 +569,9 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       ];
     }
     case 'box':
+      // A shelf on visible brackets or rails: they hang under it (fixingRules.ts).
+      if (ctx.fixing && ctx.fixing !== 'hidden') return shelfFixingElevation(ctx.fixing, w, h, ctx.rail);
+      return materialBox(w, h, ctx, 'elevation');
     case 'rod':
       return materialBox(w, h, ctx, 'elevation');
     case 'light':

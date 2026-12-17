@@ -10897,7 +10897,9 @@
       "legs": "Four legs",
       "twin": "Two pillars",
       "pedestal": "One pillar",
-      "builtIn": "Built into the bookcase"
+      "builtIn": "Built into the bookcase",
+      "brackets": "Brackets",
+      "bracketsLeg": "Brackets and one leg"
     },
     "model": "Model",
     "undoModel": "Change model",
@@ -10973,7 +10975,14 @@
       "square": "Straight desk",
       "round": "Round"
     },
-    "deskNextTitle": "Make the desk an L in the corner, angled, or straight again. The same choice as Details › Form."
+    "deskNextTitle": "Make the desk an L in the corner, angled, or straight again. The same choice as Details › Form.",
+    "fixing": {
+      "hidden": "Hidden brackets",
+      "brackets": "Visible brackets",
+      "rail": "Rails"
+    },
+    "fixingLabel": "Fixing",
+    "fixingHint": "Rails: the shelf stands 15 mm off the wall; shelves above each other share the rails."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

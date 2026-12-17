@@ -475,6 +475,8 @@ export interface WallRelativePosition {
   width: number;                     // mm (along wall direction)
   height: number;                    // mm (vertical in elevation view)
   depth: number;                     // mm (perpendicular to wall into room)
+  /** Held off the wall's face by this much, mm: a shelf on rails stands in front of them (Fäste, fixingRules.ts). */
+  standoffMM?: number;
 }
 
 /**

@@ -9,6 +9,7 @@ import { box, handlePrim, seg, sheet } from './prims';
 import type { ArtMotif, BuiltinChoice, CornerJoin, DeskCorner, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
 import { CORNER_CUT_MM, cornerOf } from './builtinRules';
 import { deskFits, deskPlan, deskSolids } from './deskRules';
+import { deskBrackets, deskBracketElevation } from './fixingRules';
 import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids, shelfBooksElevation, shelfBooksSolids, type ShelfRow } from './decorRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
@@ -393,6 +394,13 @@ export function furnitureElevation(
       const leg = Math.min(60, w * 0.05);
       const inset = Math.min(60, w * 0.05);
       if (base === 'builtIn') return [sheet(w, top)];
+      if (base === 'brackets' || base === 'bracketsLeg') {
+        return [
+          sheet(w, top),
+          ...deskBracketElevation(w, top),
+          ...(base === 'bracketsLeg' ? [{ t: 'rect' as const, x: (w - leg) / 2, y: top, w: leg, h: h - top, line: 'outline' as const, fill: 'paper' as const }] : []),
+        ];
+      }
       if (base === 'twin') {
         // Two pillars seen from the long side: each a post on a low foot, in from the ends.
         const { post, plate, at } = twinSizes(w, h, top);
@@ -535,7 +543,9 @@ export interface FurnitureSolid {
  */
 export const TABLE_BASES = ['legs', 'twin', 'pedestal'] as const;
 /** `builtIn`: a desk in a built-in bookcase, its board between the bookcase's boards, no legs (builtinAround.ts). */
-export type TableBase = (typeof TABLE_BASES)[number] | 'builtIn';
+/** A desk's own (Fäste, Carl 17 dec): Konsoler under its back, or Konsoler och ett ben at the front (fixingRules.ts). */
+export const DESK_BASES = ['brackets', 'bracketsLeg'] as const;
+export type TableBase = (typeof TABLE_BASES)[number] | (typeof DESK_BASES)[number] | 'builtIn';
 
 /** A pedestal's post and foot across, mm, from the smaller side of the top. */
 const pedestalSizes = (w: number, d: number) => {
@@ -636,7 +646,7 @@ export function furnitureSolids(
   sofa?: SofaShape,
   base: TableBase = 'legs',
 ): FurnitureSolid[] | null {
-  if (spec.kind === 'table' && !round && deskFits(spec.l, w, d)) return deskSolids(spec.l, w, d, h, base !== 'builtIn');
+  if (spec.kind === 'table' && !round && deskFits(spec.l, w, d)) return deskSolids(spec.l, w, d, h, base);
   const fill = spec.kind === 'table' ? deskCornerFill(spec.corner, w, d) : null;
   if (fill) {
     const own = furnitureSolids({ kind: 'table' }, { w, d, h }, round, sofa, base) ?? [];
@@ -651,6 +661,9 @@ export function furnitureSolids(
       const inset = Math.min(60, w * 0.05, d * 0.08);
       const board = round ? { ...block(0, 0, h - top, w, d, top), round: true } : block(0, 0, h - top, w, d, top);
       if (base === 'builtIn') return [board];
+      if (base === 'brackets' || base === 'bracketsLeg') {
+        return [board, ...deskBrackets(w, d, h - top), ...(base === 'bracketsLeg' ? [block((w - leg) / 2, d - inset - leg, 0, leg, leg, h - top)] : [])];
+      }
       if (base === 'twin') {
         // Två pelare: a post in from each end, each on a low foot across most of the depth.
         const { post, plate, at } = twinSizes(w, h, top);

@@ -5,7 +5,8 @@
  */
 import { CORNER_CUT_MM } from './builtinRules';
 import type { DeskCorner, Prim } from './types';
-import type { FurnitureSolid } from './furnitureRules';
+import type { FurnitureSolid, TableBase } from './furnitureRules';
+import { deskBrackets } from './fixingRules';
 
 /** The smallest return and body, mm: below this the desk is drawn straight. */
 const MIN_PART_MM = 200;
@@ -30,13 +31,19 @@ export function deskPlan(l: DeskCorner, w: number, d: number): Prim[] {
 }
 
 /** The top as one board, and a leg under each outer corner of the L; none in a built-in bookcase. */
-export function deskSolids(l: DeskCorner, w: number, d: number, h: number, legs: boolean): FurnitureSolid[] {
+export function deskSolids(l: DeskCorner, w: number, d: number, h: number, base: TableBase = 'legs'): FurnitureSolid[] {
   const top = Math.min(40, h * 0.06);
   const board: FurnitureSolid = { x: 0, y: 0, z: h - top, w, d, h: top, poly: deskOutline(l, w, d) };
-  if (!legs) return [board];
+  if (base === 'builtIn') return [board];
   const leg = Math.min(60, l.bodyMM * 0.1);
   const inset = Math.min(60, l.bodyMM * 0.08);
   const arm = Math.min(l.bodyMM, w - MIN_PART_MM);
+  if (base === 'brackets' || base === 'bracketsLeg') {
+    // On both walls: along the back, and along the side wall under the return; a leg at the inside corner if asked.
+    const brackets = deskBrackets(w, l.bodyMM, h - top, { at: l.side, from: l.bodyMM, to: d, arm });
+    const x = l.side === 'right' ? w - arm - leg : arm;
+    return [board, ...brackets, ...(base === 'bracketsLeg' ? [{ x, y: l.bodyMM - leg, z: 0, w: leg, d: leg, h: h - top }] : [])];
+  }
   const at: [number, number][] = [
     [inset, inset],
     [inset, l.bodyMM - inset - leg],

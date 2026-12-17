@@ -10,7 +10,8 @@
  */
 
 import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
-import { TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
+import { DESK_BASES, TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
+import { SHELF_FIXINGS, type RailSpan, type ShelfFixing } from '../../objectLibrary/grammar/fixingRules';
 import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinHole, type CornerJoin, type DeskCorner, type PlantKind } from '../../objectLibrary/grammar/types';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
@@ -252,7 +253,9 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     board: boardContext(shape),
     round: shape.metadata?.form === 'round' || undefined,
     noBack: shape.metadata?.chairBack === 'none' || undefined,
-    tableBase: shape.metadata?.inBuiltin ? 'builtIn' : (TABLE_BASES as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : undefined,
+    tableBase: shape.metadata?.inBuiltin ? 'builtIn' : ([...TABLE_BASES, ...DESK_BASES] as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : undefined,
+    fixing: (SHELF_FIXINGS as readonly string[]).includes(shape.metadata?.fixing as string) ? (shape.metadata!.fixing as ShelfFixing) : undefined,
+    rail: railSpanOf(shape.metadata?.rail),
     sofa: sofaFromMeta(shape.metadata?.sofa),
     pillarForm: (PILLAR_FORMS as readonly string[]).includes(shape.metadata?.form as string) ? (shape.metadata!.form as PillarForm) : undefined,
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
@@ -269,6 +272,12 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     hearth: parseHearth(shape.metadata?.hearth),
     fireplace: parseFireplaceLook(shape.metadata?.fireplace),
   };
+}
+
+/** Where the shared rails reach from this shelf (`metadata.rail`, railSpan.ts), only when well formed. */
+function railSpanOf(raw: unknown): RailSpan | undefined {
+  const r = raw as Record<string, unknown> | undefined;
+  return r && typeof r.up === 'number' && typeof r.down === 'number' ? { up: r.up, down: r.down } : undefined;
 }
 
 /** A corner desk's L as stored (`metadata.deskCorner`), only when well formed. */
@@ -489,12 +498,15 @@ export function trySnapObjectToWall(
   const lo = insets.start;
   const hi = Math.max(lo, lengthMm - insets.end - width);
   const half = wallHalfThicknessMM(wall);
+  // Held off the face (a shelf on rails): the back that far out, whichever wall it goes to.
+  const so = existing?.standoffMM ?? 0;
   const wallRelative = {
     wallId: wall.id,
     distanceFromWallStart: Math.max(lo, Math.min(hi, along - width / 2)),
     // Signed along the wall's left normal to the object's near edge:
     // the back on the + side, the front on the − side.
-    perpendicularOffset: perp >= 0 ? half : -half - depth,
+    perpendicularOffset: perp >= 0 ? half + so : -half - depth - so,
+    ...(so ? { standoffMM: so } : {}),
     width,
     depth,
     height: size?.height ?? existing?.height ?? def.dimensions.height,

@@ -10897,7 +10897,9 @@
       "legs": "Fyra ben",
       "twin": "Två pelare",
       "pedestal": "En pelare",
-      "builtIn": "Inbyggt i hyllan"
+      "builtIn": "Inbyggt i hyllan",
+      "brackets": "Konsoler",
+      "bracketsLeg": "Konsoler och ett ben"
     },
     "model": "Modell",
     "undoModel": "Byt modell",
@@ -10973,7 +10975,14 @@
       "square": "Rakt skrivbord",
       "round": "Rund"
     },
-    "deskNextTitle": "Gör skrivbordet till ett L i hörnet, snett eller rakt igen. Samma val som Detaljer › Form."
+    "deskNextTitle": "Gör skrivbordet till ett L i hörnet, snett eller rakt igen. Samma val som Detaljer › Form.",
+    "fixing": {
+      "hidden": "Dolda konsoler",
+      "brackets": "Synliga konsoler",
+      "rail": "Skena"
+    },
+    "fixingLabel": "Fäste",
+    "fixingHint": "Skena: hyllan står 15 mm ut från väggen, hyllor över varandra delar skenorna."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

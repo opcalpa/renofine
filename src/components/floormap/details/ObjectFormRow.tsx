@@ -13,7 +13,7 @@ import { ObjectTiles } from './ObjectTiles';
 import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, SOFA_ENDS, type ArtMotif, type LampShade, type PillarForm, type SofaEnd, type SofaShape } from '../objectLibrary/grammar/types';
 import { SOFA_ARMS, armsOf, flippedEnds, isEndedSofa, sofaEndsOf, sofaEndsUpdates, withArms, withEnd, type SofaArms } from '../editor/objects/sofaEnds';
 import { isPillar, pillarFormOfShape, pillarFormUpdates } from '../editor/objects/pillarForm';
-import { TABLE_BASES, type TableBase } from '../objectLibrary/grammar/furnitureRules';
+import { DESK_BASES, TABLE_BASES, type TableBase } from '../objectLibrary/grammar/furnitureRules';
 import { DESK_FORMS, deskFormOf, deskFormUpdates, type DeskForm } from '../editor/objects/deskForm';
 import { ROD_FORMS, ROD_SIZES, isRod, rodFormOf, rodFormUpdates, rodLine, rodSectionLabel, rodSizeUpdates, type RodForm } from '../editor/objects/rodForm';
 
@@ -80,8 +80,11 @@ export function DeskFormRow({ shape, disabled, open, onToggle }: { shape: FloorM
 export function TableBaseRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
   if (getObjectDef(shape)?.grammar?.kind !== 'table') return null;
-  const base: TableBase = (TABLE_BASES as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : 'legs';
-  const label = (b: TableBase) => t(`objectDetails.tableBase.${b}`, { legs: 'Fyra ben', twin: 'Två pelare', pedestal: 'En pelare', builtIn: 'Inbyggt i hyllan' }[b]);
+  // A desk on a wall can hang on brackets instead (Fäste, Carl 17 dec).
+  const bases: TableBase[] = isCornerDesk(shape) && shape.wallRelative?.wallId ? [...TABLE_BASES, ...DESK_BASES] : [...TABLE_BASES];
+  const base: TableBase = (bases as string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : 'legs';
+  const label = (b: TableBase) =>
+    t(`objectDetails.tableBase.${b}`, { legs: 'Fyra ben', twin: 'Två pelare', pedestal: 'En pelare', brackets: 'Konsoler', bracketsLeg: 'Konsoler och ett ben', builtIn: 'Inbyggt i hyllan' }[b]);
   // In a built-in bookcase it is the bookcase's board (builtinAround.ts): the row says so and how to get the legs back.
   if (shape.metadata?.inBuiltin)
     return (
@@ -93,7 +96,7 @@ export function TableBaseRow({ shape, disabled, open, onToggle }: { shape: Floor
     <Row id="table-base" label={t('objectDetails.tableBaseLabel', 'Ben')} value={label(base)} open={open} onToggle={onToggle}>
       <Choice
         label={t('objectDetails.tableBaseLabel', 'Ben')}
-        options={TABLE_BASES.map((b) => ({ value: b, label: label(b) }))}
+        options={bases.map((b) => ({ value: b, label: label(b) }))}
         value={base}
         onPick={(b) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, tableBase: b === 'legs' ? undefined : b } } })}
         disabled={disabled}
