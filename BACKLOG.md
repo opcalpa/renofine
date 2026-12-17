@@ -13,6 +13,37 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: share-link-proposal-test-runs-once-2026-12-17
+status: todo
+priority: P2
+tags: [planerare, e2e, delning, kvalitet]
+created: 2026-12-17
+---
+## Delningslänkens förslagstest går bara att köra en gång
+Nattsvepet 17 dec: `e2e/plan-share-link.spec.ts:247` ("a visitor with an account proposes her change") var rött tills den
+kvarlämnade raden i `plan_proposals` togs bort för hand (6/6 sedan). **Orsak:** varje körning lämnar besökarens rad kvar
+(författare "Provgästen", alla ändringar nekade). Nästa körning öppnar länken som "redan föreslagit" (`openGuestView`:
+`proposedAs ??= own.authorName`), så ändringar skickas av sig själva och knappen "Spara ändringar" visas aldrig. Ingen väg i appen
+tar bort ett förslag (bara `save_plan_proposal` och `reject_plan_edit`).
+**Två vägar, Carls val:** (a) produkt: en besökare vars alla ändringar är nekade börjar om som ny ("Spara ändringar" igen);
+(b) bara testet: en städfunktion för testkontot, eller en ny plan per körning.
+**Measure:** specen grön två körningar i rad utan handpåläggning.
+
+---
+id: carl-room-undo-gets-new-row-2026-12-17
+status: todo
+priority: P3
+tags: [planerare, carl, rumslistan]
+created: 2026-12-17
+---
+## Carls dom: Ångra efter "Ta bort rum och ritning" ger rummet en ny rad i rumslistan
+Nattsvepet 17 dec, `e2e/planner-persistence.spec.ts`. Testet från 22 okt väntade sig att ett rum som tagits bort med sin rad och
+sedan kommit tillbaka med Ångra står utan rad. Sedan F801 (29 okt: varje namngivet rum i ritningen finns i rumslistan) får det en
+NY rad när ritningen laddas om; arbeten och inköp på den gamla raden följer inte med (de är borta med raden). Testet prövar nu bara
+att rummet aldrig pekar på den raderade raden. **Fråga till Carl:** är en ny tom rad rätt, eller ska Ångra ge tillbaka den gamla
+raden (med arbeten) eller låta rummet stå utan rad tills man namnger det igen?
+
+---
 id: decor-books-plants-builtin-2026-12-16
 status: doing
 priority: P2
