@@ -13,6 +13,66 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: books-on-shelf-by-hand-2026-12-17
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, möbler, blind-granskning]
+created: 2026-12-17
+---
+## Böcker ställda på en hylla hamnar på golvet, på tvären
+Blind granskning 17 dec natt ("ställ en bokhylla mot en vägg och fyll den med böcker", bilder i
+/Users/calpa/PA/Documents/Projekt/Renofine/Design/Granskning/2026-12-17-nattsvep-blind/c-bocker/): agenten gjorde det folk
+gör av sig själva, sökte "böcker" och klickade på hyllan. Raden blev "från golv 0", tvärs hyllan. Att dra dem in gav
+"Stannar mot Bokhylla" i plan och 3D; en rad hamnade i hyllan bara av en slump efter Vrid. "Fyll med böcker" finns men
+ligger under ⋯ › Bygg och ordna, och dit gick den aldrig. **Regeln:** Börja i det folk gör av sig själva.
+**Förslag (Carls val):** böcker som släpps på en hylla landar på närmaste hyllplan, längs hyllan (placeringsregeln:
+"vila på det under", hyllans fack är inte massiva); "Fyll med böcker" på raden när en tom hylla är markerad.
+**Measure:** blind granskning med samma önskan når en fylld hylla utan ⋯.
+
+---
+id: pendant-blind-findings-2026-12-17
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, 3d, el, blind-granskning]
+created: 2026-12-17
+---
+## Pendel över matbordet i 3D: fyra skav
+Blind granskning 17 dec natt ("pendel 70 cm över matbordet, i 3D", bilder i .../2026-12-17-nattsvep-blind/b-pendel/), målet
+nåddes delvis på ~34 steg. Pröva varje punkt mot koden före lagning:
+1. Placeringsraden säger "Klicka på väggen där Pendel ska sitta" (`ThreeDToolbar.tsx:163`, valet görs på
+   `defaultElevationMM > 0`, inte på `wallBehavior.mount === 'ceiling'`). Ett takföremål ska få en takrad.
+2. I läget "i taket" ritades pendeln med underkanten vid takhöjd, ovanför väggarnas överkant (15-orbit).
+3. Efter "Under 700" skrivet i fältet ritas ingen sladd och Mått står kvar på "i taket"; efter drag finns sladden.
+4. Avstånd "Under" säger inte vad som är under (bordet); inget snäpp "mitt över bordet". Ett drag på en hängande lampa
+   ändrar bara höjd, aldrig läge i sidled.
+**Measure:** samma önskan når en centrerad pendel med Under 700 över bordet, synlig i 3D.
+
+---
+id: blind-small-words-2026-12-17
+status: todo
+priority: P3
+tags: [planerare, ord, blind-granskning]
+created: 2026-12-17
+---
+## Små ordfel från nattens blinda granskningar
+1. "Samma utseende på alla 4 stol i rummet" / "alla 2 bokhylla": `AppearanceMenu.tsx:128` sätter in namnet i singular.
+   Två granskare hittade det. Pluralform per sort, eller omskrivning ("på alla 4 i rummet som är Stol").
+2. Väggen visar bara "Tjocklek 70 mm" efter valet Lättvägg; sorten syns inte i efterhand, och listan stängs inte efter valet
+   (d-lattvagg).
+3. "Byt mot…" på en stol föreslår soffor och sängar (e-barstol). Förslagen ska vara samma slag först (stolar, pallar).
+4. Tidigare: förhandsvisningen av dörrens tidigare läge hamnar under menyn (f-tidigare, 10-titta-tidigare).
+
+---
+id: demo-two-intro-dialogs-2026-12-17
+status: todo
+priority: P2
+tags: [demo, onboarding, blind-granskning, carl]
+created: 2026-12-17
+---
+## Exempelprojektet öppnar med två dialoger i rad
+Alla sex blinda granskningar 17 dec natt fick stänga "Projektöversikt" och sedan "Ytplanering" innan något gick att göra.
+Carls val: en av dem, ingen, eller bara första gången. **Measure:** en blind granskning noterar inte dialogerna.
+---
 id: share-link-proposal-test-runs-once-2026-12-17
 status: todo
 priority: P2
