@@ -215,7 +215,8 @@ test('3D: två skivor blir en möbel, ett klick markerar hela, och den delas upp
   await page.keyboard.press('Escape');
   await page.mouse.click(box.x + 12, box.y + 12);
   await expect.poll(() => call<string[]>(page, 'selectedIds')).toEqual([]);
-  const at1 = (await call<P2>(page, 'frontOf', ids[1]))!;
+  // On the board's top: a board lying flat has no front to aim at, 5 mm before its edge is air.
+  const at1 = (await call<P2>(page, 'screenOf', ids[1]))!;
   await page.mouse.click(box.x + at1.x, box.y + at1.y);
   await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual(ids.slice().sort());
   await page.waitForTimeout(800);
@@ -223,7 +224,7 @@ test('3D: två skivor blir en möbel, ett klick markerar hela, och den delas upp
 
   // And it splits again from the same menu.
   await expect(async () => {
-    const at = (await call<P2>(page, 'frontOf', ids[1]))!;
+    const at = (await call<P2>(page, 'screenOf', ids[1]))!;
     await page.mouse.click(box.x + at.x, box.y + at.y, { button: 'right' });
     const fold = page.getByTestId('3d-object-menu').getByTestId('3d-fold-build');
     if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
