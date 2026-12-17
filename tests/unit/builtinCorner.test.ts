@@ -184,3 +184,21 @@ test('round the corner the two pieces meet open: one box in the corner, no side 
   const blind = builtinSolids(1090, 350, 2380, layoutOf({ ...cb, corner: { ...cb.corner!, blind: true } }, 1090, 2380));
   assert.ok(blind.some((s) => Math.abs(s.x - open) < 0.5 && Math.abs(s.w - 18) < 0.5 && s.h >= 2379));
 });
+
+test('a desk round the corner is an L of two desks; in a bookcase round the corner its opening goes on into the corner (Carl 17 dec)', async () => {
+  const { layoutOf } = await import('@/components/floormap/objectLibrary/grammar/furnitureRules');
+  const id = setUp('furniture_desk', 600, 740);
+  beginGesture('Ändra storlek');
+  const drag = pull(id);
+  endGesture();
+  const a = getShapes().find((s) => s.id === id)!;
+  const b = getShapes().find((s) => s.id === drag.pieceId)!;
+  assert.equal(objectSize(a)!.width, 2940, 'to the corner face');
+  assert.equal(b.wallRelative?.wallId, 'w2');
+  assert.equal(Math.round(b.wallRelative!.distanceFromWallStart), 660, "from the first desk's front");
+  assert.ok(a.groupId && a.groupId === b.groupId, 'one desk');
+  // The bookcase piece standing at the corner: a desk opening starting in its corner reach goes to its open end.
+  const onto = { corner: { side: 'left' as const, role: 'onto' as const, mm: 350 }, holes: [{ kind: 'desk' as const, x0: 210, x1: 1430, z0: 0, z1: 1440 }] };
+  const laid = layoutOf(onto, 1790, 2380);
+  assert.ok(laid.holes[0].x <= 18, `no sliver of boxes in the corner: ${laid.holes[0].x}`);
+});

@@ -62,14 +62,20 @@ export interface BuiltinLayout {
  * its front board in line with the other piece's front; the other piece has no side at the corner, so the two boxes
  * are one L. Dolt hörn: each piece whole, as before.
  */
-export function cornerOf(spec: BuiltinChoice, w: number): { cols: BuiltinColumn[]; openSide?: 'left' | 'right' } {
+export function cornerOf(spec: BuiltinChoice, w: number): { cols: BuiltinColumn[]; holes: BuiltinHole[]; openSide?: 'left' | 'right' } {
   const own = spec.cols ?? [];
+  const holes = spec.holes ?? [];
   const c = spec.corner;
-  if (!c || c.blind || !(c.mm > 2 * T + 60) || c.mm > w - 2 * T) return { cols: own };
-  if (c.role === 'onto') return { cols: own, openSide: c.side };
+  if (!c || c.blind || !(c.mm > 2 * T + 60) || c.mm > w - 2 * T) return { cols: own, holes };
+  if (c.role === 'onto') {
+    // An opening that starts in the corner's reach (a desk round the corner) goes on into it: no sliver of boxes there.
+    const reach = c.mm + SLIVER_MM;
+    const open = holes.map((o) => (c.side === 'left' && o.x0 < reach ? { ...o, x0: 0 } : c.side === 'right' && o.x1 > w - reach ? { ...o, x1: w } : o));
+    return { cols: own, holes: open, openSide: c.side };
+  }
   const col = c.side === 'left' ? { x0: T, x1: c.mm - T } : { x0: w - c.mm + T, x1: w - T };
-  if (own.some((o) => o.x1 > col.x0 - T && o.x0 < col.x1 + T)) return { cols: own };
-  return { cols: [...own, col] };
+  if (own.some((o) => o.x1 > col.x0 - T && o.x0 < col.x1 + T)) return { cols: own, holes };
+  return { cols: [...own, col], holes };
 }
 
 const T = BOARD_MM;

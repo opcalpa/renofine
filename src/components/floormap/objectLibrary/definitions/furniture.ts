@@ -184,7 +184,8 @@ export const DESK: UnifiedObjectDefinition = grammarObject({
   category: 'furniture',
   dimensions: { width: 1200, height: 740, depth: 600 },
   grammar: { kind: 'table' },
-  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  // Round a corner it is an L of two desks (Carl 17 dec: "drar man skrivbordet från en vägg längs med hörn så kan det bli ett kantigt 90 gradigt hörn").
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, roundsCorner: 'piece' },
   tags: ['skrivbord', 'desk', 'arbetsrum', 'möbel'],
 });
 
