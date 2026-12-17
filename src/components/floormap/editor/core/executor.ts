@@ -46,7 +46,7 @@ interface ExecutorState {
   undoStack: HistoryEntry[];
   redoStack: HistoryEntry[];
   /** Non-null while inside a transaction: patches accumulate here. */
-  pending: { label: string; patches: Patch[]; effects?: HistoryEffect[]; settleRooms?: boolean } | null;
+  pending: { label: string; patches: Patch[]; effects?: HistoryEffect[]; settleRooms?: SettleRooms } | null;
   /** The entry the latest commit created — and only that commit. */
   fresh: HistoryEntry | null;
 }
@@ -355,6 +355,21 @@ export function savepoint(): () => void {
   };
 }
 
+/** true: a drawing dragged whole settles its own rooms at release. 'all': a copy of walls settles every room it makes. */
+export type SettleRooms = boolean | 'all';
+
+/** Each wall the gesture moved, from where it stood when the gesture began to where it stands now; added walls left out. */
+function wholeMoves(patches: Patch[]): Patch[] {
+  const added = new Set(patches.flatMap((p) => (p.op === 'add' ? [p.shape.id] : [])));
+  const moves = new Map<string, Extract<Patch, { op: 'update' }>>();
+  for (const p of patches) {
+    if (p.op !== 'update' || added.has(p.id)) continue;
+    const first = moves.get(p.id);
+    moves.set(p.id, first ? { ...first, after: { ...first.after, ...p.after } } : p);
+  }
+  return [...moves.values()];
+}
+
 /**
  * Pointer-gesture variant of transaction(): open at drag start, flush at
  * drag end. Commits in between accumulate into one undo entry.
@@ -365,7 +380,7 @@ export function savepoint(): () => void {
  */
 export function beginGesture(
   label: string,
-  { hideOverlays = true, settleRooms = false }: { hideOverlays?: boolean; settleRooms?: boolean } = {}
+  { hideOverlays = true, settleRooms = false }: { hideOverlays?: boolean; settleRooms?: SettleRooms } = {}
 ): void {
   if (state.pending) return; // nested — outer gesture/transaction wins
   state.pending = { label, patches: [], ...(settleRooms ? { settleRooms } : {}) };
@@ -378,13 +393,18 @@ export function endGesture(): void {
   if (state.pending.settleRooms) {
     // The rooms the walls make where the drawing was let go, in the same step: one Ångra takes it all back. Only
     // the dragged drawing's own rooms: a room it never touched keeps its shape, as it was before the drag.
+    // A copy of walls alone is drawn walls: where it lands it closes and splits rooms as drawing them there would.
+    const all = state.pending.settleRooms === 'all';
     state.pending.settleRooms = false;
     const idOf = (p: Patch) => (p.op === 'update' ? p.id : p.shape.id);
     const dragged = new Set(state.pending.patches.map(idOf));
-    const own = (p: Patch) => p.op !== 'add' && dragged.has(idOf(p));
+    const own = (p: Patch) => all || (p.op !== 'add' && dragged.has(idOf(p)));
     const rooms = buildRoomReconcilePatches(getShapes()).filter(own);
-    const merged = takeMergedRoomsWithRecord().filter((m) => dragged.has(m.shapeId));
+    const merged = takeMergedRoomsWithRecord().filter((m) => all || dragged.has(m.shapeId));
     if (rooms.length) commit(state.pending.label, rooms);
+    // Rooms no closed loop holds follow the walls they lay against when the drag began; never a copy's new walls.
+    const follow = buildFreeRoomFollowPatches(wholeMoves(state.pending.patches), getShapes());
+    if (follow.length) commit(state.pending.label, follow);
     if (merged.length) {
       useFloorMapStore.getState().setPendingRoomShapeDeletion({ shapeIds: merged.map((m) => m.shapeId), rooms: merged, via: 'v2' });
     }

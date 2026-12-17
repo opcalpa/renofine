@@ -398,12 +398,13 @@ export class SelectTool extends BaseTool {
       // A copy is a drawing of its own: it takes along no wall it lies on, and what it passes on the way is not its own.
       const now = useFloorMapStore.getState().shapes;
       const joined = 'copy' in copy ? [] : [...joinedWalls(now, wallsDragged(now, ids))];
-      const whole = picked.some((s) => s.type === 'room') && joined.length === 0;
+      // A drawing is its rooms with their walls: a room dragged by its name alone is no drawing, its walls hold it.
+      const whole = picked.some((s) => s.type === 'room') && picked.some((s) => s.type === 'wall') && joined.length === 0;
       this.drag = {
         kind: 'move', start: e.world, last: e.world, ids, joined, ...copy, ...(whole ? { whole: true as const } : {}),
         ...(wallFrom ? { wallFrom } : {}), ...(unit ? { unit } : {}),
       };
-      beginGesture('copy' in copy ? 'Kopiera' : 'Flytta', { settleRooms: whole || 'copy' in copy });
+      beginGesture('copy' in copy ? 'Kopiera' : 'Flytta', { settleRooms: whole || ('copy' in copy ? 'all' : false) });
       return;
     }
 
@@ -922,7 +923,8 @@ export class SelectTool extends BaseTool {
         const fit = dropped ? boardFitUpdates(dropped, now, EDGE_SNAP_PX / zoom) : null;
         if (fit && dropped) execute('shape.update', { id: dropped.id, updates: fit });
       }
-      if (this.drag.kind === 'move' && this.drag.whole) this.landClear(this.drag);
+      const moved = this.drag.kind === 'move' && (this.drag.last.x !== this.drag.start.x || this.drag.last.y !== this.drag.start.y);
+      if (this.drag.kind === 'move' && this.drag.whole && moved) this.landClear(this.drag);
       endGesture();
       ui.setSnapFeedback([], []);
       ui.setDraft([], null, null);

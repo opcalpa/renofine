@@ -8,6 +8,7 @@
  *   C3 Let go on top of other rooms: it goes on until its rooms lie clear
  *   C4 A copied room is a sketch: no project room, no row, until "Gör till eget rum"
  *   C5 A drag still takes along the walls that were joined when it began
+ *   C7 A copy of a wall alone is a drawn wall: let go across a room, it splits it (code review 17 dec)
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -171,4 +172,18 @@ test('C6 "Skapa en kopia" of a plan: fresh ids, every link kept, rooms as sketch
   const rooms = copies.filter((c) => c.type === 'room');
   assert.ok(rooms.every((r) => !r.roomId && isSketchCopy(r)), 'rooms are sketches');
   assert.equal(roomsWithoutRow(copies, 'plan-2').length, 0, 'the project gets no room');
+});
+
+test('C7 a copy of a wall alone splits the room it is let go across, in the same step', () => {
+  home();
+  const line = (s: FloorMapShape) => s.coordinates as { x1: number; y1: number; x2: number; y2: number };
+  const middle = getShapes().find((s) => s.type === 'wall' && line(s).x1 === 300 && line(s).x2 === 300)!;
+  beginGesture('Kopiera', { settleRooms: 'all' });
+  const copies = execute('selection.duplicate', { ids: [middle.id], offset: { x: 0, y: 0 } }) as string[];
+  for (let i = 0; i < 5; i++) execute('shape.move', { ids: copies, dx: -30, dy: 0, joined: [] });
+  assert.equal(getShapes().filter((s) => s.type === 'room').length, 2, 'nothing is split on the way');
+  endGesture();
+  assert.equal(getShapes().filter((s) => s.type === 'room').length, 3, 'let go at x 150 it splits the left room');
+  undo();
+  assert.equal(getShapes().filter((s) => s.type === 'room').length, 2, 'one Ångra takes the copy and the split back');
 });
