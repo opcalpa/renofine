@@ -107,35 +107,44 @@ test('every kind of art is a picture of its own', () => {
 test('a built-in bookcase: the boxes follow its size, the base cupboards take their height', () => {
   const wide = builtinLayout(2400, 2400);
   const narrow = builtinLayout(1200, 2400);
-  assert.ok(wide.cols.length > narrow.cols.length);
-  for (const c of wide.cols) assert.ok(Math.abs(c.w - 400) < 60, `box ${c.w}`);
+  assert.ok(wide.bands[0].cols > narrow.bands[0].cols);
+  for (const c of wide.cells) assert.ok(Math.abs(c.w - 400) < 60, `box ${c.w}`);
   const based = builtinLayout(2400, 2400, undefined, 800);
-  assert.ok(based.rows.length < wide.rows.length);
-  assert.ok(based.rows[0].z >= 800);
+  assert.ok(based.cells.length < wide.cells.length);
+  assert.ok(Math.min(...based.cells.map((c) => c.z)) >= 800);
   const solids = furnitureSolids({ kind: 'builtin', baseMM: 800 }, { w: 2400, d: 350, h: 2400 }) ?? [];
   assert.ok(solids.every((s) => s.x >= 0 && s.x + s.w <= 2400 + 0.01 && s.z + s.h <= 2400 + 0.01));
   // Books go in the boxes of a built-in bookcase too, some boxes left open.
   const rows = shelfBookRows({ kind: 'builtin', books: true }, 2400, 2400);
-  const boxes = wide.cols.length * wide.rows.length;
+  const boxes = wide.cells.length;
   assert.ok(rows.length > boxes / 2 && rows.length < boxes, `${rows.length} of ${boxes}`);
 });
 
-test('a built-in bookcase with a desk, a TV or a passage: open there, the boxes go on round it', () => {
-  const desk = builtinLayout(3600, 2500, undefined, 800, true, [{ kind: 'desk', at: 1800, width: 1200 }]);
-  const n = desk.niches[0];
-  assert.equal(n.c1 - n.c0 + 1, 3, 'a 1 200 desk takes three 400 boxes');
+test('a built-in bookcase opens round a desk, a TV or a door, the boxes go on round it', () => {
+  // A 1 200 desk at 740 with 40 of air: open from the floor to over the desk, the boxes beside it whole.
+  const deskHole = { kind: 'desk' as const, x0: 1160, x1: 2440, z0: 0, z1: 1440 };
+  const desk = builtinLayout(3600, 2500, undefined, 800, true, [deskHole]);
+  const n = desk.holes[0];
+  assert.ok(n.x <= 1160 && n.x + n.w >= 2440, `opening ${n.x}–${n.x + n.w}`);
   assert.equal(n.z0, 0);
-  assert.ok(n.z1 >= 1440);
-  const deskSolids = furnitureSolids({ kind: 'builtin', baseMM: 800, niches: [{ kind: 'desk', at: 1800, width: 1200 }] }, { w: 3600, d: 350, h: 2500 })!;
-  assert.ok(deskSolids.some((b) => Math.abs(b.z + b.h - 740) < 1 && b.w > 1000), 'a desk top at 740');
+  assert.ok(desk.cells.every((c) => c.x + c.w <= n.x + 1 || c.x >= n.x + n.w - 1 || c.z >= n.z1), 'no box in the opening');
+  assert.ok(desk.cells.some((c) => c.x >= n.x && c.z > n.z1), 'boxes over the desk');
+  const deskSolids = furnitureSolids({ kind: 'builtin', baseMM: 800, holes: [deskHole] }, { w: 3600, d: 350, h: 2500 })!;
   assert.ok(!deskSolids.some((b) => b.z === 0 && b.h === 800 && b.x <= n.x && b.x + b.w >= n.x + n.w), 'no cupboard under the desk');
-  const tv = builtinLayout(3600, 2500, undefined, 800, true, [{ kind: 'tv', at: 1800, width: 1400 }]).niches[0];
-  assert.ok(tv.z0 >= 790 && tv.z1 - tv.z0 > 700, `tv ${tv.z0}–${tv.z1}`);
-  const pass = furnitureSolids({ kind: 'builtin', niches: [{ kind: 'pass', at: 1000, width: 1000, heightMM: 2180 }] }, { w: 3600, d: 350, h: 2500 })!;
+  // The opening's edges take a sliver: never a box narrower than a hand.
+  const near = builtinLayout(2400, 2400, undefined, 0, true, [{ kind: 'tv', x0: 80, x1: 1300, z0: 800, z1: 1600 }]);
+  assert.equal(near.holes[0].x, 18);
+  assert.ok(near.cells.every((c) => c.w >= 120 && c.h >= 120));
+  const tv = builtinLayout(3600, 2500, undefined, 800, true, [{ kind: 'tv', x0: 1100, x1: 2500, z0: 760, z1: 1550 }]).holes[0];
+  assert.ok(tv.z0 >= 750 && tv.z1 - tv.z0 > 700, `tv ${tv.z0}–${tv.z1}`);
+  // Just over the base: the opening takes the sliver, never a row of 2 cm boxes.
+  const low = builtinLayout(3600, 2500, undefined, 800, true, [{ kind: 'tv', x0: 1100, x1: 2500, z0: 860, z1: 1650 }]);
+  assert.ok(low.cells.every((c) => c.h >= 120), `${Math.min(...low.cells.map((c) => c.h))}`);
+  const pass = furnitureSolids({ kind: 'builtin', holes: [{ kind: 'pass', x0: 480, x1: 1520, z0: 0, z1: 2170 }] }, { w: 3600, d: 350, h: 2500 })!;
   // Nothing stands in the passage below the door's top: one walks through.
   const inPass = pass.filter((b) => b.x < 1000 + 300 && b.x + b.w > 1000 - 300 && b.z < 2100 && b.z + b.h > 100);
   assert.deepEqual(inPass, []);
-  // And books never go into a niche.
-  const rows = shelfBookRows({ kind: 'builtin', books: true, baseMM: 800, niches: [{ kind: 'tv', at: 1800, width: 1400 }] }, 3600, 2500);
+  // And books never go into an opening.
+  const rows = shelfBookRows({ kind: 'builtin', books: true, baseMM: 800, holes: [{ kind: 'tv', x0: 1100, x1: 2500, z0: 760, z1: 1550 }] }, 3600, 2500);
   assert.ok(rows.every((r) => r.left + r.wide < tv.x + 1 || r.left > tv.x + tv.w - 1 || r.z + r.tall < tv.z0 + 20 || r.z > tv.z1 - 1));
 });

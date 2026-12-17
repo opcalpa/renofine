@@ -10907,24 +10907,16 @@
       "doors": "Med luckor",
       "open": "Öppna"
     },
-    "builtinPlace": {
-      "none": "Ingen",
-      "desk": "Skrivbord",
-      "tv": "TV"
-    },
-    "builtinSide": {
-      "left": "Vänster",
-      "middle": "Mitten",
-      "right": "Höger"
-    },
-    "builtinPlaceLabel": "Inbyggt",
-    "builtinPlaceHint": "Ett skrivbord eller en öppen plats för TV:n, inbyggd mellan facken.",
-    "builtinSideLabel": "Var",
     "builtinOverDoor": "Över dörren",
     "builtinOverDoorYes": "Ja, hyllor över",
     "builtinOverDoorNo": "Nej, fram till dörren",
     "builtinOverDoorShort": "över dörren",
-    "builtinOverDoorHint": "Bokhyllan går vidare över dörren med en passage, och fyller väggen till nästa hörn."
+    "builtinOverDoorHint": "Bokhyllan går vidare över dörren med en passage, och fyller väggen till nästa hörn.",
+    "builtinMargin": "Luft runt skrivbord och TV, mm",
+    "builtinMarginHint": "Ställ ett skrivbord eller en TV mot väggen i bokhyllan så öppnar den sig runt den. Ett skrivbord blir en skiva utan ben.",
+    "builtinDoorMargin": "Foder runt dörren, mm",
+    "builtinAround_one": "{{count}} öppning",
+    "builtinAround_other": "{{count}} öppningar"
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

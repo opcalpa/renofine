@@ -11,7 +11,7 @@
 
 import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
 import { TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
-import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinNiche, type PlantKind } from '../../objectLibrary/grammar/types';
+import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinHole, type PlantKind } from '../../objectLibrary/grammar/types';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
@@ -242,7 +242,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     board: boardContext(shape),
     round: shape.metadata?.form === 'round' || undefined,
     noBack: shape.metadata?.chairBack === 'none' || undefined,
-    tableBase: (TABLE_BASES as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : undefined,
+    tableBase: shape.metadata?.inBuiltin ? 'builtIn' : (TABLE_BASES as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : undefined,
     sofa: sofaFromMeta(shape.metadata?.sofa),
     pillarForm: (PILLAR_FORMS as readonly string[]).includes(shape.metadata?.form as string) ? (shape.metadata!.form as PillarForm) : undefined,
     lampShade: (LAMP_SHADES as string[]).includes(shape.metadata?.lampShade as string) ? (shape.metadata!.lampShade as LampShade) : undefined,
@@ -267,12 +267,14 @@ function builtinOf(raw: unknown): BuiltinChoice | undefined {
   if (box && typeof box.w === 'number' && typeof box.h === 'number' && box.w >= 150 && box.h >= 150) out.box = { w: box.w, h: box.h };
   if (typeof r.baseMM === 'number' && r.baseMM >= 0) out.baseMM = r.baseMM;
   if (typeof r.baseDoors === 'boolean') out.baseDoors = r.baseDoors;
-  if (Array.isArray(r.niches)) {
-    const niches = r.niches.filter(
-      (n): n is BuiltinNiche =>
-        !!n && typeof n === 'object' && ['desk', 'tv', 'pass'].includes((n as BuiltinNiche).kind) && typeof (n as BuiltinNiche).at === 'number' && typeof (n as BuiltinNiche).width === 'number' && (n as BuiltinNiche).width > 0,
+  if (typeof r.marginMM === 'number' && r.marginMM >= 0) out.marginMM = r.marginMM;
+  if (typeof r.doorMarginMM === 'number' && r.doorMarginMM >= 0) out.doorMarginMM = r.doorMarginMM;
+  if (Array.isArray(r.holes)) {
+    const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+    const holes = r.holes.filter(
+      (n): n is BuiltinHole => !!n && typeof n === 'object' && ['desk', 'tv', 'pass', 'thing'].includes((n as BuiltinHole).kind) && num((n as BuiltinHole).x0) && num((n as BuiltinHole).x1) && num((n as BuiltinHole).z0) && num((n as BuiltinHole).z1),
     );
-    if (niches.length) out.niches = niches;
+    if (holes.length) out.holes = holes;
   }
   return out;
 }

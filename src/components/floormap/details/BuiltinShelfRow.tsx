@@ -1,7 +1,7 @@
 /**
- * A built-in bookcase's Fack, Underskåp and open places (Carl 16–17 dec: "justera boxarnas storlek höjd/bredd", "med
- * eller utan luckskåp undertill", "bygga in skrivbord, ha urholkad plats för TV, bygga över hyllor över dörrar"). The
- * boxes follow the bookcase's size: a wider box gives fewer of them, the size stays.
+ * A built-in bookcase's Fack, Underskåp and the air round its openings (Carl 16–17 dec: "justera boxarnas storlek
+ * höjd/bredd", "med eller utan luckskåp undertill", "marginaler till ytterkanter, dörrposten, tv osv"). The openings
+ * themselves are read from the plan (builtinAround.ts): a desk, a TV or a door in its span. The boxes follow its size.
  */
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
@@ -9,22 +9,20 @@ import { execute } from '../editor/core/commands';
 import { beginGesture, endGesture } from '../editor/core/executor';
 import { useFloorMapStore } from '../store';
 import { getObjectDef, objectGrammarContext } from '../editor/objects/objectModel';
-import { objectSize } from '../editor/objects/objectSize';
 import { wallRowObstacles } from '../editor/objects/fillToWall';
 import { fitToWall, overDoors } from '../editor/objects/wallFit';
 import { BUILTIN_BOX_DEFAULT } from '../objectLibrary/grammar/decorRules';
-import type { BuiltinChoice, BuiltinNiche } from '../objectLibrary/grammar/types';
+import type { BuiltinChoice } from '../objectLibrary/grammar/types';
+import { DOOR_MARGIN_MM, HOLE_MARGIN_MM } from '../editor/objects/builtinAround';
 import { Choice, Row } from './panelParts';
 
 const BOX_WIDTHS = [300, 350, 400, 500, 600];
 const BOX_HEIGHTS = [250, 300, 350, 400, 450];
 type Base = 'none' | 'doors' | 'open';
 const BASE_MM = 800;
-type Place = 'none' | 'desk' | 'tv';
-type Side = 'left' | 'middle' | 'right';
-/** A desk and a TV's open place, mm wide: a desk for one, a 55-inch screen with air round it. */
-const NICHE_MM: Record<'desk' | 'tv', number> = { desk: 1200, tv: 1400 };
-const SIDE_AT: Record<Side, number> = { left: 1 / 5, middle: 1 / 2, right: 4 / 5 };
+/** Air round a desk or a TV in it, and the frame round a door, mm (builtinAround.ts). */
+const MARGINS = [20, 40, 60, 80];
+const FRAMES = [50, 70, 100];
 
 interface RowProps {
   shape: FloorMapShape;
@@ -40,26 +38,18 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
   const choice = objectGrammarContext(shape).builtin ?? {};
   const box = choice.box ?? BUILTIN_BOX_DEFAULT;
   const base: Base = !choice.baseMM ? 'none' : choice.baseDoors === false ? 'open' : 'doors';
-  const niches = choice.niches ?? [];
-  const place = niches.find((n) => n.kind !== 'pass');
-  const placeKind: Place = place ? (place.kind as Place) : 'none';
-  const width = objectSize(shape)?.width ?? 2400;
-  const side: Side = !place ? 'middle' : place.at < width * 0.35 ? 'left' : place.at > width * 0.65 ? 'right' : 'middle';
+  const holes = choice.holes ?? [];
+  const margin = choice.marginMM ?? HOLE_MARGIN_MM;
+  const frame = choice.doorMarginMM ?? DOOR_MARGIN_MM;
+  const around = holes.filter((n) => n.kind !== 'pass').length;
   const over = overDoors(shape);
   const doorOnWall = over || !!wallRowObstacles(shape, shapes)?.walkThrough.length;
   const baseLabel = (b: Base) => t(`objectDetails.builtinBase.${b}`, { none: 'Utan', doors: 'Med luckor', open: 'Öppna' }[b]);
-  const placeLabel = (p: Place) => t(`objectDetails.builtinPlace.${p}`, { none: 'Ingen', desk: 'Skrivbord', tv: 'TV' }[p]);
-  const sideLabel = (s: Side) => t(`objectDetails.builtinSide.${s}`, { left: 'Vänster', middle: 'Mitten', right: 'Höger' }[s]);
   const write = (next: BuiltinChoice) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, builtin: { ...choice, ...next } } } });
-  const writePlace = (kind: Place, at: Side) => {
-    const passes = niches.filter((n) => n.kind === 'pass');
-    const own: BuiltinNiche[] = kind === 'none' ? [] : [{ kind, at: Math.round(width * SIDE_AT[at]), width: NICHE_MM[kind] }];
-    write({ niches: [...passes, ...own] });
-  };
   const value = [
     `${box.w} × ${box.h} mm`,
     base !== 'none' ? `${t('objectDetails.builtinBaseLabel', 'Underskåp')} ${baseLabel(base).toLowerCase()}` : null,
-    place ? placeLabel(placeKind) : null,
+    around ? t('objectDetails.builtinAround', { count: around, defaultValue: '{{count}} öppningar' }) : null,
     over ? t('objectDetails.builtinOverDoorShort', 'över dörren') : null,
   ]
     .filter(Boolean)
@@ -92,24 +82,14 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
         testPrefix="builtin-base"
       />
       <Choice
-        label={t('objectDetails.builtinPlaceLabel', 'Inbyggt')}
-        options={(['none', 'desk', 'tv'] as Place[]).map((p) => ({ value: p, label: placeLabel(p) }))}
-        value={placeKind}
-        hint={t('objectDetails.builtinPlaceHint', 'Ett skrivbord eller en öppen plats för TV:n, inbyggd mellan facken.')}
-        onPick={(p) => writePlace(p as Place, side)}
+        label={t('objectDetails.builtinMargin', 'Luft runt skrivbord och TV, mm')}
+        options={MARGINS.map((m) => ({ value: String(m), label: String(m) }))}
+        value={MARGINS.includes(margin) ? String(margin) : null}
+        hint={t('objectDetails.builtinMarginHint', 'Ställ ett skrivbord eller en TV mot väggen i bokhyllan så öppnar den sig runt den. Ett skrivbord blir en skiva utan ben.')}
+        onPick={(m) => write({ marginMM: Number(m) })}
         disabled={disabled}
-        testPrefix="builtin-place"
+        testPrefix="builtin-margin"
       />
-      {place && (
-        <Choice
-          label={t('objectDetails.builtinSideLabel', 'Var')}
-          options={(['left', 'middle', 'right'] as Side[]).map((s) => ({ value: s, label: sideLabel(s) }))}
-          value={side}
-          onPick={(s) => writePlace(placeKind, s as Side)}
-          disabled={disabled}
-          testPrefix="builtin-side"
-        />
-      )}
       {doorOnWall && (
         <Choice
           label={t('objectDetails.builtinOverDoor', 'Över dörren')}
@@ -126,6 +106,16 @@ export function BuiltinShelfRow({ shape, disabled, open, onToggle }: RowProps) {
           }}
           disabled={disabled}
           testPrefix="builtin-over-door"
+        />
+      )}
+      {over && (
+        <Choice
+          label={t('objectDetails.builtinDoorMargin', 'Foder runt dörren, mm')}
+          options={FRAMES.map((m) => ({ value: String(m), label: String(m) }))}
+          value={FRAMES.includes(frame) ? String(frame) : null}
+          onPick={(m) => write({ doorMarginMM: Number(m) })}
+          disabled={disabled}
+          testPrefix="builtin-door-margin"
         />
       )}
     </Row>

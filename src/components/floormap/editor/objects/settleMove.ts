@@ -19,7 +19,7 @@ import i18n from '@/i18n/config';
 import { objectLabel, roomLabel } from '../layersTree/homeTree';
 import { landedIn, otherRoomAt, setDownAt, withSetDown } from './crossRoom';
 import { cornerFit } from './cornerFit';
-import { passageSpans } from './wallFit';
+import { adapts } from './builtinAround';
 import { fireplaceFootprintMM, fireplaceFormUpdates, isCornerFireplace, isFireplace } from './hearth';
 import { defWithPillarWall } from './pillarForm';
 import { worldToMm } from '../core/units';
@@ -215,8 +215,8 @@ function settleHere(i: MoveIntent): Settled {
     // unless a unit stands there (kodgranskning 13 dec: it jumped the door into its neighbour); then the near side, and
     // when neither side is free it stays where it stood.
     const taken = free ? () => false : unitAt(shape, wallRelative, shapes, skip);
-    // A built-in bookcase stands over a door it has a passage for (Carl 17 dec).
-    const clear = free ? null : clearOfOpenings(wallRelative, shapes, taken, passageSpans(shape, wallRelative, turned, shapes));
+    // A built-in bookcase goes over a door: it opens there (builtinAround.ts, Carl 17 dec).
+    const clear = free || adapts(shape) ? null : clearOfOpenings(wallRelative, shapes, taken);
     const stays = clear === 'stay' && shape.wallRelative?.wallId === wallRelative.wallId;
     if (stays) wallRelative = { ...wallRelative, distanceFromWallStart: shape.wallRelative!.distanceFromWallStart };
     if (stays && wall) {
@@ -313,7 +313,7 @@ function alongWallStop(shape: FloorMapShape, next: WallRel, shapes: FloorMapShap
  * A thing on a wall moved out of the doors, windows and openings in that wall that it would cover at its own height: to
  * the side of the opening its middle is on, so a drag across one jumps it. Null when it covers none.
  */
-export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[], taken: (start: number) => boolean = () => false, passes: [number, number][] = []): WallRel | 'stay' | null {
+export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[], taken: (start: number) => boolean = () => false): WallRel | 'stay' | null {
   const wall = shapes.find((s) => s.id === next.wallId);
   const c = wall?.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
   if (typeof c?.x1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y1 !== 'number' || typeof c.y2 !== 'number') return null;
@@ -330,8 +330,7 @@ export function clearOfOpenings(next: WallRel, shapes: FloorMapShape[], taken: (
       const mid = (o.positionOnWall ?? 0.5) * lengthMM;
       const half = openingWidthMM(o) / 2;
       return { s0: mid - half, s1: mid + half, mid };
-    })
-    .filter((o) => !passes.some(([a, b]) => o.s0 >= a - 1 && o.s1 <= b + 1));
+    });
   let start = next.distanceFromWallStart;
   let moved = false;
   for (let round = 0; round < 3; round++) {

@@ -234,21 +234,24 @@ export interface BuiltinChoice {
   box?: { w: number; h: number };
   baseMM?: number;
   baseDoors?: boolean;
-  /** Open places in it (Carl 17 dec): a desk, a TV, a passage over a door. */
-  niches?: BuiltinNiche[];
+  /**
+   * What it opens round (Carl 17 dec: "flexibel i sig själv, så att den gör en öppning automatiskt"): read from the plan,
+   * never chosen (builtinAround.ts): the doors in its wall and what stands against the same wall in it, a TV, a desk.
+   */
+  holes?: BuiltinHole[];
+  /** Air round what it opens round, mm; round a door, its frame. */
+  marginMM?: number;
+  doorMarginMM?: number;
 }
 
-/**
- * An open place in a built-in bookcase: `at` mm from its left end to the middle, `width` mm wide, taken as the whole
- * boxes it covers. Skrivbord: a desk top at desk height, open below; TV: an open stretch at eye height; Passage: open
- * from the floor to `heightMM` (a door's top and its frame), the boxes go on over it.
- */
-export type NicheKind = 'desk' | 'tv' | 'pass';
-export interface BuiltinNiche {
-  kind: NicheKind;
-  at: number;
-  width: number;
-  heightMM?: number;
+/** An opening in a built-in bookcase, its clear inside (margin included), mm from its left end and its floor. */
+export type HoleKind = 'desk' | 'tv' | 'pass' | 'thing';
+export interface BuiltinHole {
+  kind: HoleKind;
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
 }
 
 /** The plants homes have most (Carl 16 dec: "dom vanligast återkommande ... gröna växter"): species, never a brand. */

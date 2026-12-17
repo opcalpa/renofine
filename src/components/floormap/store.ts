@@ -325,12 +325,23 @@ interface FloorMapStore {
  * setState from outside, goes through withOneSizeAll: an object's size and its copy
  * on the wall cannot drift whoever writes (docs/beslut-fable-2026-12-11-ett-matt-per-sak.md).
  */
+/**
+ * Passes that read something from the plan into it on every new list, registered by their own module (it would be an
+ * import cycle from here): a built-in bookcase's openings (builtinAround.ts).
+ */
+type ShapesPass = (shapes: FloorMapShape[]) => FloorMapShape[];
+const shapesPasses: ShapesPass[] = [];
+export function addShapesPass(pass: ShapesPass): void {
+  if (!shapesPasses.includes(pass)) shapesPasses.push(pass);
+}
+
 const oneSize = (config: StateCreator<FloorMapStore>): StateCreator<FloorMapStore> => (set, get, api) => {
   const guarded: typeof set = ((partial: Parameters<typeof set>[0], replace?: boolean) =>
     set((state) => {
       const next = typeof partial === 'function' ? partial(state) : partial;
       if (!next || !('shapes' in next) || !next.shapes || next.shapes === state.shapes) return next;
-      return { ...next, shapes: withOneSizeAll(next.shapes, state.shapes) };
+      // A built-in bookcase's openings are read from the plan here too: whoever moves the desk or the door (Carl 17 dec).
+      return { ...next, shapes: shapesPasses.reduce((list, pass) => pass(list), withOneSizeAll(next.shapes, state.shapes)) };
     }, replace as false)) as typeof set;
   api.setState = guarded;
   return config(guarded, get, api);

@@ -22,6 +22,7 @@ import { wallPieces } from '../geometry/wallPassages';
 import { housingUnits } from './housing';
 import {
   Point,
+  getObjectDef,
   isUnifiedObjectShape,
   objectFootprintWorld,
   objectPlacement,
@@ -88,6 +89,16 @@ export function flatOnWall(shape: FloorMapShape | undefined, rel: WallRel | unde
  * cabinet does not block a base unit, and a base unit passes under a window
  * but not through a door.
  */
+/** Whether the thing opens round what it meets: a built-in bookcase (builtinAround.ts, Carl 17 dec). */
+export const adapts = (shape: FloorMapShape | undefined): boolean => !!shape && !!getObjectDef(shape)?.wallBehavior.fillsWall;
+
+/** Whether a built-in bookcase opens round it: a thing on a wall standing out from it (a desk, a TV), not one itself. */
+export const opensFor = (shape: FloorMapShape): boolean =>
+  isUnifiedObjectShape(shape) && !adapts(shape) && !!getObjectDef(shape)?.wallBehavior.attachesToWall && !(shape.wallRelative && flatOnWall(shape, shape.wallRelative));
+
+/** A built-in bookcase and what it opens round pass into each other: neither stops, snaps or pushes the other. */
+export const opensRound = (a: FloorMapShape | undefined, b: FloorMapShape): boolean => !!a && ((adapts(a) && opensFor(b)) || (adapts(b) && opensFor(a)));
+
 export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapShape[]): WallRel[] {
   const band = (r: WallRel) => {
     const bottom = r.elevationBottom ?? 0;
@@ -99,9 +110,10 @@ export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapSha
   const side = (r: WallRel) => (r.perpendicularOffset ?? 0) >= 0;
   // Something flat on the wall (an outlet, a switch, a picture) and something standing before it pass each other:
   // a desk goes over the outlet (Carl 27 nov, Louisas skrivbord flipped past a double outlet). Two of a kind still meet.
-  const selfFlat = flatOnWall(shapes.find((s) => s.id === selfId), rel);
+  const self = shapes.find((s) => s.id === selfId);
+  const selfFlat = flatOnWall(self, rel);
   const units = shapes
-    .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening')
+    .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening' && !opensRound(self, s))
     .filter((s) => flatOnWall(s, s.wallRelative!) === selfFlat)
     .map((s) => s.wallRelative!)
     .filter((r) => side(r) === side(rel));

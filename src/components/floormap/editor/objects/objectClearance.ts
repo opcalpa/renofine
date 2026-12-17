@@ -7,7 +7,7 @@
 import type { FloorMapShape } from '../../types';
 import { shapeBounds } from '../geometry/bounds';
 import { wallPieces } from '../geometry/wallPassages';
-import { flatOnWall } from './objectSnap';
+import { flatOnWall, opensRound } from './objectSnap';
 import { objectHostOf } from './objectHost';
 import { isUnifiedObjectShape, liesOnFloor, objectPlacement, wallHalfThicknessMM } from './objectModel';
 import { isBoundary } from '../../utils/wallKind';
@@ -176,7 +176,8 @@ export function clearanceOthersWithIds(shape: FloorMapShape, shapes: FloorMapSha
         liesOnFloor(s) === rug &&
         !(s.wallRelative && flatOnWall(s, s.wallRelative)) &&
         s.id !== hostId &&
-        objectHostOf(s)?.id !== shape.id,
+        objectHostOf(s)?.id !== shape.id &&
+        !opensRound(shape, s),
     )
     .flatMap((s) => (openPartBoxes(s) ?? [clearBoxOf(s)]).map((box) => ({ id: s.id, box })))
     .filter((o): o is { id: string; box: ClearBox } => o.box !== null);

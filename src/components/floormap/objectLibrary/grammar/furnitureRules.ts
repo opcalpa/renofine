@@ -8,7 +8,6 @@
 import { box, handlePrim, seg, sheet } from './prims';
 import type { ArtMotif, BuiltinChoice, GrammarDims, GrammarSpec, HandleStyle, PlantKind, Prim, SofaShape } from './types';
 import { BUILTIN_BOX_DEFAULT, booksElevation, booksPlan, booksSolids, builtinElevation, builtinLayout, builtinPlan, builtinSolids, plantElevation, plantPlan, plantSolids, shelfBooksElevation, shelfBooksSolids, type ShelfRow } from './decorRules';
-import { isBox } from './builtinRules';
 import { sofaElevation, sofaPlan, sofaShapeOf, sofaSolids } from './sofaRules';
 
 export type FurnitureSpec = Extract<
@@ -175,11 +174,9 @@ export function shelfBookRows(spec: GrammarSpec, w: number, h: number): ShelfRow
     });
   } else if (spec.kind === 'builtin' && spec.books) {
     const layout = layoutOf(spec, w, h);
-    layout.rows.forEach((r, ri) =>
-      layout.cols.forEach((c, ci) => {
-        if ((ri + ci * 2) % 3 !== 2 && isBox(layout, ci, ri)) rows.push({ left: c.x, wide: c.w, z: r.z, tall: booksTall(r.h) });
-      }),
-    );
+    layout.cells.forEach((c, i) => {
+      if (i % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: c.z, tall: booksTall(c.h) });
+    });
   }
   return rows.filter((r) => r.wide >= MIN_BOOK_ROW_MM && r.tall >= MIN_BOOK_TALL_MM);
 }
@@ -387,6 +384,7 @@ export function furnitureElevation(
       const top = Math.min(40, h * 0.06);
       const leg = Math.min(60, w * 0.05);
       const inset = Math.min(60, w * 0.05);
+      if (base === 'builtIn') return [sheet(w, top)];
       if (base === 'twin') {
         // Two pillars seen from the long side: each a post on a low foot, in from the ends.
         const { post, plate, at } = twinSizes(w, h, top);
@@ -526,7 +524,8 @@ export interface FurnitureSolid {
  * pelare, one post in the middle on a round foot. Never chosen by the size: the most common table is the default.
  */
 export const TABLE_BASES = ['legs', 'twin', 'pedestal'] as const;
-export type TableBase = (typeof TABLE_BASES)[number];
+/** `builtIn`: a desk in a built-in bookcase, its board between the bookcase's boards, no legs (builtinAround.ts). */
+export type TableBase = (typeof TABLE_BASES)[number] | 'builtIn';
 
 /** A pedestal's post and foot across, mm, from the smaller side of the top. */
 const pedestalSizes = (w: number, d: number) => {
@@ -577,7 +576,7 @@ export function furnitureSpecWith<S extends GrammarSpec>(
 }
 
 const layoutOf = (spec: BuiltinChoice, w: number, h: number) =>
-  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.niches ?? []);
+  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.holes ?? []);
 
 /** Four legs under a round top, on its diagonals inside the rim, up to `top`: front left, front right, back left, back right. */
 const diagonalLegs = (w: number, d: number, leg: number, top: number): FurnitureSolid[] => {
@@ -613,6 +612,7 @@ export function furnitureSolids(
       const leg = Math.min(60, w * 0.05, d * 0.1);
       const inset = Math.min(60, w * 0.05, d * 0.08);
       const board = round ? { ...block(0, 0, h - top, w, d, top), round: true } : block(0, 0, h - top, w, d, top);
+      if (base === 'builtIn') return [board];
       if (base === 'twin') {
         // Två pelare: a post in from each end, each on a low foot across most of the depth.
         const { post, plate, at } = twinSizes(w, h, top);
