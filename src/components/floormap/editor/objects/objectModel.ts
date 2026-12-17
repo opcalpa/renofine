@@ -220,6 +220,13 @@ export function rectCornersMM(shape: FloorMapShape): Point[] | null {
 }
 
 /** How the grammar draws this instance: where it hangs, its handles, its material. */
+/** A number of the thing's own for its books' covers: two shelves, or a row of books and its copy, never look the same. */
+function bookSeedOf(shape: FloorMapShape): number {
+  let h = 2166136261;
+  for (let i = 0; i < shape.id.length; i++) h = Math.imul(h ^ shape.id.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
 export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
   const handle = shape.metadata?.handle;
   const material = shape.metadata?.material;
@@ -250,6 +257,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     plant: (PLANT_KINDS as string[]).includes(shape.metadata?.plant as string) ? (shape.metadata!.plant as PlantKind) : undefined,
     builtin: builtinOf(shape.metadata?.builtin),
     books: shape.metadata?.books === true || undefined,
+    bookSeed: bookSeedOf(shape),
     underLight: shape.metadata?.underLight === true || undefined,
     topCabinetMM: topCabinetMM(shape) || undefined,
     hoodInCabinet: shape.metadata?.hoodMount === 'cabinet' || undefined,

@@ -108,18 +108,18 @@ export type GrammarSpec =
   /** A painting on the wall, its motif set on the thing. */
   | { kind: 'artwork' }
   /** A row of books standing on a shelf (Carl 16 dec): covers in a few muted colours, as many as fill the width. */
-  | { kind: 'books' }
+  | { kind: 'books'; seed?: number }
   /** A plant in its pot (Carl 16 dec): the species is on the thing (`metadata.plant`, Modell). */
   | { kind: 'plant'; plant?: PlantKind }
   /**
    * A built-in bookcase against the wall (Platsbyggd bokhylla, Carl 16 dec): open boxes in a grid over an optional row
    * of cupboards. Box size and the base are on the thing (`metadata.builtin`), the count follows the size.
    */
-  | ({ kind: 'builtin'; books?: boolean } & BuiltinChoice)
+  | ({ kind: 'builtin'; books?: boolean; seed?: number } & BuiltinChoice)
   /** Full-height doors, one code. `doors` omitted = one per ≤ 600 mm. */
   | { kind: 'wardrobe'; doors?: number }
   /** Open shelving. `shelves` omitted = one per ~380 mm of height; `books` = filled with books (`metadata.books`). */
-  | { kind: 'shelf'; shelves?: number; books?: boolean }
+  | { kind: 'shelf'; shelves?: number; books?: boolean; seed?: number }
   // Building parts — part of the house, not furnishing: drawn on the tone like built-ins.
   /** A column, round (Ø = the smaller side) or `half`: a half round with its flat side on the wall. */
   | { kind: 'pillar'; half?: boolean; form?: PillarForm }

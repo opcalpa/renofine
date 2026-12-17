@@ -178,7 +178,7 @@ export function shelfBookRows(spec: GrammarSpec, w: number, h: number): ShelfRow
     const xs = [...new Set(layout.cells.map((c) => Math.round(c.x)))].sort((p, q) => p - q);
     const zs = [...new Set(layout.cells.map((c) => Math.round(c.z)))].sort((p, q) => p - q);
     layout.cells.forEach((c) => {
-      if ((xs.indexOf(Math.round(c.x)) * 2 + zs.indexOf(Math.round(c.z))) % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: c.z, tall: booksTall(c.h) });
+      if ((xs.indexOf(Math.round(c.x)) * 2 + zs.indexOf(Math.round(c.z)) + ((spec.seed ?? 0) % 3)) % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: c.z, tall: booksTall(c.h) });
     });
   }
   return rows.filter((r) => r.wide >= MIN_BOOK_ROW_MM && r.tall >= MIN_BOOK_TALL_MM);
@@ -492,14 +492,14 @@ export function furnitureElevation(
         const y = side + ((h - 2 * side) * i) / (n + 1);
         out.push(seg(side, y, w - side, y));
       }
-      return [...out, ...shelfBooksElevation(shelfBookRows(spec, w, h), h)];
+      return [...out, ...shelfBooksElevation(shelfBookRows(spec, w, h), h, spec.seed)];
     }
     case 'books':
-      return booksElevation(w, h);
+      return booksElevation(w, h, spec.seed);
     case 'plant':
       return plantElevation(spec.plant ?? 'monstera', w, h);
     case 'builtin':
-      return [...builtinElevation(w, h, layoutOf(spec, w, h)), ...shelfBooksElevation(shelfBookRows(spec, w, h), h)];
+      return [...builtinElevation(w, h, layoutOf(spec, w, h)), ...shelfBooksElevation(shelfBookRows(spec, w, h), h, spec.seed)];
   }
 }
 
@@ -569,10 +569,12 @@ function chairParts(spec: { seatMM?: number; back?: boolean }, w: number, h: num
  */
 export function furnitureSpecWith<S extends GrammarSpec>(
   spec: S,
-  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean },
+  ctx: { noBack?: boolean; plant?: PlantKind; builtin?: BuiltinChoice; books?: boolean; bookSeed?: number },
 ): S {
-  if (spec.kind === 'shelf' && ctx.books) return { ...spec, books: true };
-  if (spec.kind === 'builtin' && (ctx.builtin || ctx.books)) return { ...spec, ...ctx.builtin, ...(ctx.books ? { books: true } : {}) };
+  const seed = ctx.bookSeed !== undefined ? { seed: ctx.bookSeed } : {};
+  if (spec.kind === 'books') return { ...spec, ...seed };
+  if (spec.kind === 'shelf' && ctx.books) return { ...spec, books: true, ...seed };
+  if (spec.kind === 'builtin' && (ctx.builtin || ctx.books)) return { ...spec, ...ctx.builtin, ...(ctx.books ? { books: true } : {}), ...seed };
   if (spec.kind === 'chair' && ctx.noBack) return { ...spec, back: false };
   if (spec.kind === 'plant' && ctx.plant) return { ...spec, plant: ctx.plant };
   return spec;
@@ -752,15 +754,15 @@ export function furnitureSolids(
       const out: FurnitureSolid[] = [block(0, 0, 0, side, d, h), block(w - side, 0, 0, side, d, h), block(side, 0, h - side, w - 2 * side, d, side), block(side, 0, 0, w - 2 * side, d, side), block(side, 0, side, w - 2 * side, 8, h - 2 * side)];
       for (const z of shelfLevels(w, h, spec.shelves)) out.push(block(side, 0, z - side / 2, w - 2 * side, d, side / 2 + 2));
       const { depth, back } = booksDepth(d);
-      return [...out, ...shelfBooksSolids(shelfBookRows(spec, w, h), depth, back)];
+      return [...out, ...shelfBooksSolids(shelfBookRows(spec, w, h), depth, back, spec.seed)];
     }
     case 'books':
-      return booksSolids(w, d, h);
+      return booksSolids(w, d, h, spec.seed);
     case 'plant':
       return plantSolids(spec.plant ?? 'monstera', w, d, h);
     case 'builtin': {
       const { depth, back } = booksDepth(d);
-      return [...builtinSolids(w, d, h, layoutOf(spec, w, h)), ...shelfBooksSolids(shelfBookRows(spec, w, h), depth, back)];
+      return [...builtinSolids(w, d, h, layoutOf(spec, w, h)), ...shelfBooksSolids(shelfBookRows(spec, w, h), depth, back, spec.seed)];
     }
     default:
       return null;

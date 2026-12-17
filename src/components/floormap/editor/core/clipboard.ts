@@ -14,7 +14,7 @@ import { useFloorMapStore } from '../../store';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { openingCopySlot } from '../geometry/openingGeometry';
-import { commit, getShapes } from './executor';
+import { beginGesture, commit, endGesture, getShapes } from './executor';
 import { Patch } from './patches';
 import { mapShapePoints, shapeBounds, unionBounds, type Bounds } from '../geometry/bounds';
 import { besideFreeShift } from '../geometry/besideFree';
@@ -28,6 +28,7 @@ import { asNew } from '../phase';
 import { pasteSpot } from '../objects/pasteSpot';
 import { isPhasingOn } from '../phaseState';
 import { asSketchCopy } from './sketchCopy';
+import { pasteShelfFor, setOnShelf } from '../objects/pasteOnShelf';
 
 let clipboard: FloorMapShape[] = [];
 /** The clipboard came from Klipp ut: a paste is the move's second half, and goes where the pointer is (dom 11 dec). */
@@ -75,6 +76,20 @@ export function cutSelection(): number {
  */
 export function pasteClipboard(at?: { x: number; y: number } | null): string[] {
   if (clipboard.length === 0) return [];
+  // A shelf marked: small things go onto it (Carl 17 dec), in the same Ångra step as the paste.
+  const shelf = pasteShelfFor(clipboard, getShapes(), useFloorMapStore.getState().selectedShapeIds);
+  if (shelf) {
+    beginGesture('Klistra in');
+    const ids = pasteHere(at);
+    setOnShelf(ids, shelf.target, shelf.spot);
+    endGesture();
+    useFloorMapStore.getState().setSelectedShapeIds(ids);
+    return ids;
+  }
+  return pasteHere(at);
+}
+
+function pasteHere(at?: { x: number; y: number } | null): string[] {
   const planId = useFloorMapStore.getState().currentPlanId || undefined;
   // Beside the original while it is still there — on top of it, a pasted
   // room's walls crossed the first room's and split it. Cut, or on another

@@ -34,10 +34,13 @@ export interface Book {
  * 22–48 mm, heights 72–100 % of the row, now and then a thin gap where a book was taken out.
  */
 export function booksAlong(w: number, h: number, d: number, salt = 0): Book[] {
-  let seed = (Math.round(w) * 73856093) ^ (Math.round(h) * 19349663) ^ (salt * 83492791) ^ 0x5bd1e995;
+  // A well mixed stream (mulberry32): nearby salts, two shelves of one bookcase, give unrelated rows.
+  let seed = (Math.imul(Math.round(w), 73856093) ^ Math.imul(Math.round(h), 19349663) ^ Math.imul(salt | 0, 83492791) ^ 0x5bd1e995) >>> 0;
   const next = () => {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    return seed / 0x7fffffff;
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   const out: Book[] = [];
   let x = 0;
@@ -55,10 +58,10 @@ export function booksAlong(w: number, h: number, d: number, salt = 0): Book[] {
 
 export const booksPlan = (w: number, d: number): Prim[] => [sheet(w, d)];
 
-export const booksElevation = (w: number, h: number): Prim[] =>
-  booksAlong(w, h, 1).map((b) => ({ t: 'rect', x: b.x, y: h - b.h, w: b.w, h: b.h, line: 'hair', fill: b.color }));
+export const booksElevation = (w: number, h: number, seed = 0): Prim[] =>
+  booksAlong(w, h, 1, seed).map((b) => ({ t: 'rect', x: b.x, y: h - b.h, w: b.w, h: b.h, line: 'hair', fill: b.color }));
 
-export const booksSolids = (w: number, d: number, h: number): FurnitureSolid[] => booksAlong(w, h, d).map((b) => block(b.x, d - b.d, 0, b.w, b.d, b.h, b.color));
+export const booksSolids = (w: number, d: number, h: number, seed = 0): FurnitureSolid[] => booksAlong(w, h, d, seed).map((b) => block(b.x, d - b.d, 0, b.w, b.d, b.h, b.color));
 
 /** A row of books inside a bookcase: `left` mm from its left side, `wide` mm long, standing on `z` mm, at most `tall` high. */
 export interface ShelfRow {
@@ -69,14 +72,14 @@ export interface ShelfRow {
 }
 
 /** The bookcase's books from the front, over its boards; each row its own mix, so two shelves never look copied. */
-export const shelfBooksElevation = (rows: ShelfRow[], h: number): Prim[] =>
+export const shelfBooksElevation = (rows: ShelfRow[], h: number, seed = 0): Prim[] =>
   rows.flatMap((r, i) =>
-    booksAlong(r.wide, r.tall, 1, i + 1).map((b) => ({ t: 'rect', x: r.left + b.x, y: h - r.z - b.h, w: b.w, h: b.h, line: 'hair', fill: b.color }) as Prim),
+    booksAlong(r.wide, r.tall, 1, seed + (i + 1) * 7919).map((b) => ({ t: 'rect', x: r.left + b.x, y: h - r.z - b.h, w: b.w, h: b.h, line: 'hair', fill: b.color }) as Prim),
   );
 
 /** The bookcase's books in 3D, `back` mm from its back, spines in line `depth` mm out; they keep their covers when the bookcase is painted. */
-export const shelfBooksSolids = (rows: ShelfRow[], depth: number, back: number): FurnitureSolid[] =>
-  rows.flatMap((r, i) => booksAlong(r.wide, r.tall, depth, i + 1).map((b) => ({ ...block(r.left + b.x, back + depth - b.d, r.z, b.w, b.d, b.h, b.color), ownColor: true })));
+export const shelfBooksSolids = (rows: ShelfRow[], depth: number, back: number, seed = 0): FurnitureSolid[] =>
+  rows.flatMap((r, i) => booksAlong(r.wide, r.tall, depth, seed + (i + 1) * 7919).map((b) => ({ ...block(r.left + b.x, back + depth - b.d, r.z, b.w, b.d, b.h, b.color), ownColor: true })));
 
 // ─── Plants ──────────────────────────────────────────────────────────────
 
