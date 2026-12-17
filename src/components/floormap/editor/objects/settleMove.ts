@@ -8,7 +8,7 @@
  */
 import type { FloorMapShape } from '../../types';
 import { getObjectDef, objectPlacement, trySnapObjectToWall, worldFromWallRelative } from './objectModel';
-import { EDGE_SNAP_MM, snapAlongWall, snapFreeObject, type SnapFace } from './objectSnap';
+import { EDGE_SNAP_MM, opensFor, snapAlongWall, snapFreeObject, type SnapFace } from './objectSnap';
 import type { SnapGuideLine } from '../state/uiStore';
 import { objectSize, objectSizeUpdates } from './objectSize';
 import { CARRIES_FROM_MM, overOnPlan, clearBoxOf, clearShift, clearanceOthersWithIds, obstaclesWithIds, restOnTop, type ClearBox } from './objectClearance';
@@ -152,6 +152,36 @@ function setDownOn(i: MoveIntent, top: number): Settled | null {
   return stands ? { ...settled, bottom } : null;
 }
 
+/** The built-in bookcase the hand is in, and where the thing stands in it: on its wall, back to the wall, at the hand. */
+function builtinIn(shape: FloorMapShape, target: Point, shapes: FloorMapShape[], planId: string | null, size: ReturnType<typeof objectSize>): Pick<Settled, 'center' | 'rotation' | 'wallRelative'> | null {
+  if (!size?.depth) return null;
+  const host = shapes.find((b) => {
+    if (b.id === shape.id || !adapts(b) || !b.wallRelative?.wallId || (planId && b.planId && b.planId !== planId)) return false;
+    const box = clearBoxOf(b);
+    return !!box && target.x >= box.minX && target.x <= box.maxX && target.y >= box.minY && target.y <= box.maxY;
+  });
+  const rb = host?.wallRelative;
+  const wall = rb ? shapes.find((s) => s.id === rb.wallId && s.type === 'wall') : undefined;
+  const c = wall?.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
+  if (!rb || !wall || typeof c?.x1 !== 'number' || typeof c.y1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y2 !== 'number') return null;
+  const len = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  const hostDepth = objectSize(host)?.depth ?? 0;
+  if (!len) return null;
+  const along = worldToMm(((target.x - c.x1) * (c.x2 - c.x1) + (target.y - c.y1) * (c.y2 - c.y1)) / len);
+  const out = rb.perpendicularOffset >= 0;
+  const rel: WallRel = {
+    wallId: rb.wallId,
+    distanceFromWallStart: along - size.width / 2,
+    perpendicularOffset: out ? rb.perpendicularOffset : rb.perpendicularOffset + hostDepth - size.depth,
+    width: size.width,
+    depth: size.depth,
+    height: size.height ?? 0,
+    elevationBottom: size.bottom ?? 0,
+  };
+  const placed = worldFromWallRelative(rel, wall);
+  return placed ? { center: placed.center, rotation: placed.rotation, wallRelative: rel } : null;
+}
+
 function settleHere(i: MoveIntent): Settled {
   const { shape, target, shapes, planId, free, reach } = i;
   const skip = i.skip ?? new Set<string>();
@@ -175,6 +205,12 @@ function settleHere(i: MoveIntent): Settled {
       if (straight && size) size = { ...size, width: straight.width, depth: straight.depth };
     }
   }
+
+  // 0b. Into a built-in bookcase (Carl 17 dec: "ska väl gå att dra in den så den byggs in"): what it opens round, with the
+  // hand in the bookcase, goes in there with its back to the bookcase's wall, turned as the bookcase, whichever way it
+  // stood; the bookcase opens round it (builtinAround.ts). The way any thing goes onto a wall, here through the bookcase.
+  const inBuiltin = free || i.noWall || !opensFor(shape) ? null : builtinIn(shape, target, shapes, planId, size);
+  if (inBuiltin) return { ...inBuiltin, attached: true, guides: [], faces: [] };
 
   // 1. The wall: what belongs against a wall catches it within reach.
   const snapped = def?.wallBehavior.attachesToWall && !i.noWall

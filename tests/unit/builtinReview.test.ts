@@ -46,3 +46,36 @@ test('placed from the wall view it takes the wall, as in the plan and 3D', () =>
   const plain = bookcase(1000, 2400);
   assert.equal(fittedToWall(plain, [wall], false), plain, 'anything else stays as it was');
 });
+
+test('a desk dragged into a built-in bookcase goes in, back to its wall, whichever way it stood, and the bookcase opens round it (Carl 17 dec)', async () => {
+  const { settleMove } = await import('@/components/floormap/editor/objects/settleMove');
+  const { execute } = await import('@/components/floormap/editor/core/commands');
+  const { getShapes, resetHistory } = await import('@/components/floormap/editor/core/executor');
+  const { objectPlacement } = await import('@/components/floormap/editor/objects/objectModel');
+  const { objectSizeUpdates } = await import('@/components/floormap/editor/objects/objectSize');
+  const { useFloorMapStore } = await import('@/components/floormap/store');
+  const K = 0.1;
+  const reach = { capture: 150 * K, release: 250 * K, edge: 60 * K, alongMm: 60 };
+  const w = { id: 'w', type: 'wall', planId: 'plan', thicknessMM: 120, heightMM: 2500, coordinates: { x1: 0, y1: 0, x2: 4000 * K, y2: 0 } } as unknown as FloorMapShape;
+  for (const turn of [0, 90, 180]) {
+    useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: K }, currentPlanId: 'plan', shapes: [w] });
+    resetHistory();
+    const rel = { wallId: 'w', distanceFromWallStart: 500, perpendicularOffset: 60, width: 3000, depth: 350, height: 2380, elevationBottom: 0 };
+    const b = execute('object.place', { definitionId: 'builtin_bookcase', center: { x: 200, y: 23.5 }, rotation: 0, wallRelative: rel })!.id as string;
+    const u = objectSizeUpdates(getShapes().find((s) => s.id === b)!, { width: 3000, depth: 350, height: 2380, bottom: 0 }, getShapes(), { along: 'start' });
+    if (u) execute('shape.update', { id: b, updates: u });
+    const d = execute('object.place', { definitionId: 'furniture_desk', center: { x: 200, y: 200 }, rotation: turn })!.id as string;
+    let attached = false;
+    for (let y = 1900; y >= 200; y -= 50) {
+      const now = getShapes().find((s) => s.id === d)!;
+      const r = settleMove({ shape: now, target: { x: 200, y: y * K }, shapes: getShapes(), planId: 'plan', attached, free: false, reach });
+      execute('object.moveTo', { id: d, center: r.center, rotation: r.rotation, wallRelative: r.wallRelative });
+      attached = r.attached;
+    }
+    const desk = getShapes().find((s) => s.id === d)!;
+    assert.equal(desk.wallRelative?.wallId, 'w', `turned ${turn}: on the bookcase's wall`);
+    assert.equal(Math.round(objectPlacement(desk).rotation) % 360, 0, `turned ${turn}: back to the wall`);
+    assert.equal(desk.metadata?.inBuiltin, true, `turned ${turn}: built in`);
+    assert.ok(((getShapes().find((s) => s.id === b)!.metadata?.builtin as { holes?: unknown[] })?.holes ?? []).length === 1, 'the bookcase opens round it');
+  }
+});
