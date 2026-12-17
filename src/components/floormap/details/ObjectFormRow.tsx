@@ -8,7 +8,7 @@ import { execute } from '../editor/core/commands';
 import { getObjectDef, objectDimensionsMM, objectHeightMM } from '../editor/objects/objectModel';
 import { objectSizeUpdates, roundFormUpdates } from '../editor/objects/objectSize';
 import { useFloorMapStore } from '../store';
-import { Choice, Row } from './panelParts';
+import { Choice, Hint, Row } from './panelParts';
 import { ObjectTiles } from './ObjectTiles';
 import { ART_MOTIFS, LAMP_SHADES, PILLAR_FORMS, SOFA_ENDS, type ArtMotif, type LampShade, type PillarForm, type SofaEnd, type SofaShape } from '../objectLibrary/grammar/types';
 import { SOFA_ARMS, armsOf, flippedEnds, isEndedSofa, sofaEndsOf, sofaEndsUpdates, withArms, withEnd, type SofaArms } from '../editor/objects/sofaEnds';
@@ -50,7 +50,14 @@ export function TableBaseRow({ shape, disabled, open, onToggle }: { shape: Floor
   const { t } = useTranslation();
   if (getObjectDef(shape)?.grammar?.kind !== 'table') return null;
   const base: TableBase = (TABLE_BASES as readonly string[]).includes(shape.metadata?.tableBase as string) ? (shape.metadata!.tableBase as TableBase) : 'legs';
-  const label = (b: TableBase) => t(`objectDetails.tableBase.${b}`, { legs: 'Fyra ben', twin: 'Två pelare', pedestal: 'En pelare' }[b]);
+  const label = (b: TableBase) => t(`objectDetails.tableBase.${b}`, { legs: 'Fyra ben', twin: 'Två pelare', pedestal: 'En pelare', builtIn: 'Inbyggt i hyllan' }[b]);
+  // In a built-in bookcase it is the bookcase's board (builtinAround.ts): the row says so and how to get the legs back.
+  if (shape.metadata?.inBuiltin)
+    return (
+      <Row id="table-base" label={t('objectDetails.tableBaseLabel', 'Ben')} value={label('builtIn')} open={open} onToggle={onToggle}>
+        <Hint text={t('objectDetails.tableBaseBuiltInHint', 'Skrivbordet står i en platsbyggd bokhylla och är en skiva mellan dess sidor. Flytta ut det så får det benen tillbaka.')} testId="table-base-built-in" />
+      </Row>
+    );
   return (
     <Row id="table-base" label={t('objectDetails.tableBaseLabel', 'Ben')} value={label(base)} open={open} onToggle={onToggle}>
       <Choice

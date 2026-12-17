@@ -276,6 +276,16 @@ function builtinOf(raw: unknown): BuiltinChoice | undefined {
     );
     if (holes.length) out.holes = holes;
   }
+  if (Array.isArray(r.cols)) {
+    const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+    const cols = r.cols.flatMap((c) => {
+      const o = c as { x0?: unknown; x1?: unknown; shelves?: unknown };
+      if (!c || typeof c !== 'object' || !num(o.x0) || !num(o.x1) || o.x1 <= o.x0) return [];
+      const shelves = Array.isArray(o.shelves) ? o.shelves.filter(num) : [];
+      return [{ x0: o.x0, x1: o.x1, ...(shelves.length ? { shelves } : {}) }];
+    });
+    if (cols.length) out.cols = cols;
+  }
   return out;
 }
 

@@ -81,6 +81,8 @@ import { useEditorUiStore } from './editor/state/uiStore';
 import { openDetailsFor } from './details/openDetails';
 import { SaveStatus } from './editor/SaveStatus';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
+import { ElevationBuiltinPart } from './elevation/ElevationBuiltinPart';
+import { builtinPartAt } from './editor/objects/builtinParts';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
 import { ElevationEndPanels } from './elevation/ElevationEndPanels';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
@@ -918,6 +920,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   useEffect(() => {
     if (selectedObjectId || elevSel.multiIds.length) useEditorUiStore.getState().setWorktopDetailsIds(null);
   }, [selectedObjectId, elevSel.multiIds.length]);
+  // A box gone into belongs to the bookcase marked: another mark, or none, leaves it.
+  useEffect(() => {
+    const part = useEditorUiStore.getState().builtinPart;
+    if (part && (part.id !== selectedObjectId || elevSel.multiIds.length > 1)) useEditorUiStore.getState().setBuiltinPart(null);
+  }, [selectedObjectId, elevSel.multiIds.length]);
   // Another wall, or leaving the wall view, closes it too.
   useEffect(() => () => useEditorUiStore.getState().setWorktopDetailsIds(null), [currentSegmentIndex]);
 
@@ -938,6 +945,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const [elevationImportOpen, setElevationImportOpen] = useState(false);
   const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
   const objectDetailsOpenId = useEditorUiStore((s) => s.objectDetailsId);
+  const builtinPart = useEditorUiStore((s) => s.builtinPart);
   const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string; view?: { x0: number; floorY: number } } | null>(null);
   // A wall view sheet chosen on the plan opens here, on the wall it fits, already read.
   useEffect(() => {
@@ -3179,6 +3187,14 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         // A click on one of several keeps them, so the second
                         // click of a double-click can open the panel for all.
                         if (elevSel.multiIds.includes(obj.id)) return;
+                        // A built-in bookcase already marked: the click goes in to the box under it (Carl 17 dec).
+                        const ui = useEditorUiStore.getState();
+                        const again = selectedObjectId === obj.id && elevSel.multiIds.length <= 1;
+                        const local = e.currentTarget.getRelativePointerPosition();
+                        const stored = useFloorMapStore.getState().shapes.find((s) => s.id === obj.id);
+                        const inBox = again && local && stored ? builtinPartAt(stored, local.x / visualization.effectiveScale, (pos.height - local.y) / visualization.effectiveScale) : null;
+                        ui.setBuiltinPart(inBox && local ? { id: obj.id, x: local.x / visualization.effectiveScale, z: (pos.height - local.y) / visualization.effectiveScale } : null);
+                        if (inBox) return;
                         elevSel.clickObject(obj.id, false);
                         if (useEditorUiStore.getState().objectDetailsId) {
                           useEditorUiStore.getState().setObjectDetailsId(obj.id);
@@ -3491,6 +3507,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   if (!pos || !here || !ahead || !currentSegment) return null;
                   const direction =
                     viewAlongMm(currentSegment.edge, ahead.center, pixelsPerMm) >= viewAlongMm(currentSegment.edge, here.center, pixelsPerMm) ? 1 : -1;
+                  const stored = shapes.find((s) => s.id === obj.id);
+                  if (builtinPart?.id === obj.id && stored && selectedObjectId === obj.id)
+                    return <ElevationBuiltinPart shape={stored} box={{ x: pos.x, y: pos.y, width: pos.width, height: pos.height }} scale={visualization.effectiveScale} />;
                   return (
                     <>
                       <ElevationResizeHandles

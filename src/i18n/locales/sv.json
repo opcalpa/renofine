@@ -10878,7 +10878,8 @@
     "tableBase": {
       "legs": "Fyra ben",
       "twin": "Två pelare",
-      "pedestal": "En pelare"
+      "pedestal": "En pelare",
+      "builtIn": "Inbyggt i hyllan"
     },
     "model": "Modell",
     "undoModel": "Byt modell",
@@ -10916,7 +10917,15 @@
     "builtinMarginHint": "Ställ ett skrivbord eller en TV mot väggen i bokhyllan så öppnar den sig runt den. Ett skrivbord blir en skiva utan ben.",
     "builtinDoorMargin": "Foder runt dörren, mm",
     "builtinAround_one": "{{count}} öppning",
-    "builtinAround_other": "{{count}} öppningar"
+    "builtinAround_other": "{{count}} öppningar",
+    "builtinOwn": "Fackens mått",
+    "builtinOwnKeep": "Eget där du ändrat",
+    "builtinOwnSame": "Alla lika",
+    "builtinOwnHint": "Klicka en gång till på ett fack i väggvyn och dra i dess kanter. Det facket behåller sitt mått, de andra delar på resten.",
+    "builtinOwnShort_one": "{{count}} med eget mått",
+    "builtinOwnShort_other": "{{count}} med eget mått",
+    "builtinBoxMove": "Ändra facket",
+    "tableBaseBuiltInHint": "Skrivbordet står i en platsbyggd bokhylla och är en skiva mellan dess sidor. Flytta ut det så får det benen tillbaka."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm i det här rummet",

@@ -242,6 +242,18 @@ export interface BuiltinChoice {
   /** Air round what it opens round, mm; round a door, its frame. */
   marginMM?: number;
   doorMarginMM?: number;
+  /**
+   * Columns given their own size (Carl 17 dec: "justera ALLA eller enstaka plan"): a box gone into and dragged. Kept
+   * where they are when the bookcase is laid again round a new opening; the rest share what is left.
+   */
+  cols?: BuiltinColumn[];
+}
+
+/** A column of its own: its clear inside, mm from the bookcase's left end, and its shelves' tops if moved, mm up. */
+export interface BuiltinColumn {
+  x0: number;
+  x1: number;
+  shelves?: number[];
 }
 
 /** An opening in a built-in bookcase, its clear inside (margin included), mm from its left end and its floor. */

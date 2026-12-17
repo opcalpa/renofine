@@ -6,7 +6,7 @@
  */
 import { box, seg } from './prims';
 import type { FurnitureSolid } from './furnitureRules';
-import type { BuiltinHole, HoleKind, Prim } from './types';
+import type { BuiltinColumn, BuiltinHole, HoleKind, Prim } from './types';
 
 export const BOARD_MM = 18;
 export const BUILTIN_BOX_DEFAULT = { w: 400, h: 350 };
@@ -19,6 +19,13 @@ export interface Cell {
   w: number;
   z: number;
   h: number;
+}
+
+/** A column of a band: its clear inside, and whether it has a size of its own (and which). */
+export interface Column {
+  x: number;
+  w: number;
+  own?: BuiltinColumn;
 }
 
 /** An opening as laid: its clear inside, widened to its band. */
@@ -38,7 +45,9 @@ export interface BuiltinLayout {
   baseMM: number;
   baseDoors: boolean;
   /** The bands across the width, clear between their boards, each with its openings and its box columns. */
-  bands: { x: number; w: number; holes: LaidHole[]; cols: number; segments: { z0: number; z1: number; rows: number }[] }[];
+  bands: { x: number; w: number; holes: LaidHole[]; columns: Column[]; segments: { z0: number; z1: number }[] }[];
+  /** The box height it aims at, mm. */
+  boxH: number;
 }
 
 const T = BOARD_MM;
@@ -85,8 +94,66 @@ function bandsOf(w: number, h: number, holes: BuiltinHole[]): { x: number; w: nu
   return out;
 }
 
+/** `n` boxes of what is near `aim` in `span` with boards between them, each `size` across. */
+const split = (span: number, aim: number) => {
+  const n = Math.max(1, Math.round((span + T) / (aim + T)));
+  return { n, size: (span - (n - 1) * T) / n };
+};
+
+/** A band's columns: those with a size of their own where they are, the stretches between them shared by the box. */
+function columnsOf(b: { x: number; w: number }, own: BuiltinColumn[], aim: number): Column[] {
+  const lo = b.x;
+  const hi = b.x + b.w;
+  // Its own columns inside the band, a box wide at least from its ends and from each other, or they snap to them.
+  const kept: BuiltinColumn[] = [];
+  for (const c of [...own].sort((p, q) => p.x0 - q.x0)) {
+    let x0 = Math.max(lo, c.x0);
+    let x1 = Math.min(hi, c.x1);
+    if (x1 - x0 < SLIVER_MM) continue;
+    const last = kept[kept.length - 1];
+    if (last && x0 < last.x1 + T) continue;
+    if (x0 - lo < SLIVER_MM + T) x0 = lo;
+    if (hi - x1 < SLIVER_MM + T) x1 = hi;
+    if (last && x0 - last.x1 < SLIVER_MM + T) x0 = last.x1 + T;
+    kept.push({ ...c, x0, x1 });
+  }
+  const out: Column[] = [];
+  let at = lo;
+  const fill = (to: number) => {
+    if (to - at < 1) return;
+    const { n, size } = split(to - at, aim);
+    for (let i = 0; i < n; i++) out.push({ x: at + i * (size + T), w: size });
+  };
+  for (const c of kept) {
+    fill(c.x0 - (c.x0 > lo ? T : 0));
+    out.push({ x: c.x0, w: c.x1 - c.x0, own: c });
+    at = c.x1 + T;
+  }
+  fill(hi);
+  return out;
+}
+
+/** A column's rows in a stretch: its own shelves where they fall in it (a box high apart), else shared by the box. */
+function rowsOf(s: { z0: number; z1: number }, own: number[] | undefined, aim: number): { z: number; h: number }[] {
+  const tops = (own ?? []).filter((z) => z - s.z0 >= SLIVER_MM && s.z1 - (z + T) >= SLIVER_MM).sort((p, q) => p - q);
+  const kept: number[] = [];
+  for (const z of tops) if (!kept.length || z - (kept[kept.length - 1] + T) >= SLIVER_MM) kept.push(z);
+  if (!own?.length) {
+    const { n, size } = split(s.z1 - s.z0, aim);
+    return Array.from({ length: n }, (_, r) => ({ z: s.z0 + r * (size + T), h: size }));
+  }
+  const out: { z: number; h: number }[] = [];
+  let z = s.z0;
+  for (const top of kept) {
+    out.push({ z, h: top - z });
+    z = top + T;
+  }
+  out.push({ z, h: s.z1 - z });
+  return out;
+}
+
 /** The boxes as near the chosen box as the size allows, round the openings: the count follows the size. */
-export function builtinLayout(w: number, h: number, boxMM = BUILTIN_BOX_DEFAULT, baseMM = 0, baseDoors = true, holes: BuiltinHole[] = []): BuiltinLayout {
+export function builtinLayout(w: number, h: number, boxMM = BUILTIN_BOX_DEFAULT, baseMM = 0, baseDoors = true, holes: BuiltinHole[] = [], own: BuiltinColumn[] = []): BuiltinLayout {
   const base = Math.max(0, Math.min(baseMM, h - 200));
   const cells: Cell[] = [];
   const laid: LaidHole[] = [];
@@ -95,28 +162,30 @@ export function builtinLayout(w: number, h: number, boxMM = BUILTIN_BOX_DEFAULT,
     const toFloor = b.holes.some((o) => o.z0 <= 0);
     const bottom = toFloor || !base ? 0 : base;
     if (base && !toFloor) baseRuns.push({ x: b.x, w: b.w });
-    const cols = Math.max(1, Math.round((b.w + T) / (boxMM.w + T)));
-    const cw = (b.w - (cols - 1) * T) / cols;
+    const columns = columnsOf(b, own, boxMM.w);
     // The stretches of the band that are boxes: between the floor (or the base), the openings and the top.
-    const segments: { z0: number; z1: number; rows: number }[] = [];
+    const segments: { z0: number; z1: number }[] = [];
     let z = bottom + T;
     for (const o of b.holes) {
       // Too low a stretch under it for a box (over the base, over the last opening): the opening takes it.
       const z0 = o.z0 - T - z < SLIVER_MM ? Math.min(o.z0, z) : o.z0;
-      if (z0 - T - z > 1) segments.push({ z0: z, z1: z0 - T, rows: 0 });
+      if (z0 - T - z > 1) segments.push({ z0: z, z1: z0 - T });
       laid.push({ kind: o.kind, x: b.x, w: b.w, z0, z1: o.z1 });
       z = o.z1 + T;
     }
-    if (h - T - z > 1) segments.push({ z0: z, z1: h - T, rows: 0 });
-    for (const s of segments) {
-      const rows = Math.max(1, Math.round((s.z1 - s.z0 + T) / (boxMM.h + T)));
-      s.rows = rows;
-      const rh = (s.z1 - s.z0 - (rows - 1) * T) / rows;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ x: b.x + c * (cw + T), w: cw, z: s.z0 + r * (rh + T), h: rh });
-    }
-    return { x: b.x, w: b.w, holes: laid.filter((o) => o.x === b.x), cols, segments };
+    if (h - T - z > 1) segments.push({ z0: z, z1: h - T });
+    for (const s of segments) for (const c of columns) for (const r of rowsOf(s, c.own?.shelves, boxMM.h)) cells.push({ x: c.x, w: c.w, z: r.z, h: r.h });
+    return { x: b.x, w: b.w, holes: laid.filter((o) => o.x === b.x), columns, segments };
   });
-  return { cells, holes: laid, base: baseRuns, baseMM: base, baseDoors, bands };
+  return { cells, holes: laid, base: baseRuns, baseMM: base, baseDoors, bands, boxH: boxMM.h };
+}
+
+/** The box at a point of the bookcase (mm from its left end and floor), and its column; null in an opening or a board. */
+export function cellAt(layout: BuiltinLayout, x: number, z: number): { cell: Cell; column: Column } | null {
+  const cell = layout.cells.find((c) => x >= c.x - T / 2 && x <= c.x + c.w + T / 2 && z >= c.z - T / 2 && z <= c.z + c.h + T / 2);
+  if (!cell) return null;
+  const column = layout.bands.flatMap((b) => b.columns).find((c) => Math.abs(c.x - cell.x) < 0.5);
+  return column ? { cell, column } : null;
 }
 
 export function builtinPlan(w: number, d: number, layout: BuiltinLayout): Prim[] {
@@ -177,13 +246,13 @@ export function builtinSolids(w: number, d: number, h: number, layout: BuiltinLa
       if (layout.baseDoors) out.push(block(b.x, 0, 0, b.w, d, layout.baseMM));
       else out.push(block(b.x, 0, 0, b.w, d, T), block(b.x, 0, layout.baseMM / 2 - T / 2, b.w, d, T));
     }
-    const cw = (b.w - (b.cols - 1) * T) / b.cols;
     for (const s of b.segments) {
-      // The board under the stretch (the floor's, the base's top, or an opening's ceiling) and between its rows.
+      // The board under the stretch (the floor's, the base's top, or an opening's ceiling), the dividers, each column's shelves.
       out.push(block(b.x, 0, s.z0 - T, b.w, d, T));
-      const rh = (s.z1 - s.z0 - (s.rows - 1) * T) / s.rows;
-      for (let r = 1; r < s.rows; r++) out.push(block(b.x, 0, s.z0 + r * (rh + T) - T, b.w, d, T));
-      for (let c = 1; c < b.cols; c++) out.push(block(b.x + c * (cw + T) - T, 0, s.z0, T, d, s.z1 - s.z0));
+      b.columns.forEach((c, ci) => {
+        if (ci > 0) out.push(block(c.x - T, 0, s.z0, T, d, s.z1 - s.z0));
+        for (const r of rowsOf(s, c.own?.shelves, layout.boxH).slice(1)) out.push(block(c.x, 0, r.z - T, c.w, d, T));
+      });
     }
     // An opening up in the band stands on a board of its own.
     for (const o of b.holes) if (o.z0 > T && !b.segments.some((s) => Math.abs(s.z1 - (o.z0 - T)) < 1)) out.push(block(b.x, 0, o.z0 - T, b.w, d, T));

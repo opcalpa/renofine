@@ -174,8 +174,11 @@ export function shelfBookRows(spec: GrammarSpec, w: number, h: number): ShelfRow
     });
   } else if (spec.kind === 'builtin' && spec.books) {
     const layout = layoutOf(spec, w, h);
-    layout.cells.forEach((c, i) => {
-      if (i % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: c.z, tall: booksTall(c.h) });
+    // Some boxes left open, scattered: by the box's column and row, never a whole row or column empty.
+    const xs = [...new Set(layout.cells.map((c) => Math.round(c.x)))].sort((p, q) => p - q);
+    const zs = [...new Set(layout.cells.map((c) => Math.round(c.z)))].sort((p, q) => p - q);
+    layout.cells.forEach((c) => {
+      if ((xs.indexOf(Math.round(c.x)) * 2 + zs.indexOf(Math.round(c.z))) % 3 !== 2) rows.push({ left: c.x, wide: c.w, z: c.z, tall: booksTall(c.h) });
     });
   }
   return rows.filter((r) => r.wide >= MIN_BOOK_ROW_MM && r.tall >= MIN_BOOK_TALL_MM);
@@ -575,8 +578,8 @@ export function furnitureSpecWith<S extends GrammarSpec>(
   return spec;
 }
 
-const layoutOf = (spec: BuiltinChoice, w: number, h: number) =>
-  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.holes ?? []);
+export const layoutOf = (spec: BuiltinChoice, w: number, h: number) =>
+  builtinLayout(w, h, spec.box ?? BUILTIN_BOX_DEFAULT, spec.baseMM ?? 0, spec.baseDoors ?? true, spec.holes ?? [], spec.cols ?? []);
 
 /** Four legs under a round top, on its diagonals inside the rim, up to `top`: front left, front right, back left, back right. */
 const diagonalLegs = (w: number, d: number, leg: number, top: number): FurnitureSolid[] => {

@@ -107,7 +107,7 @@ test('every kind of art is a picture of its own', () => {
 test('a built-in bookcase: the boxes follow its size, the base cupboards take their height', () => {
   const wide = builtinLayout(2400, 2400);
   const narrow = builtinLayout(1200, 2400);
-  assert.ok(wide.bands[0].cols > narrow.bands[0].cols);
+  assert.ok(wide.bands[0].columns.length > narrow.bands[0].columns.length);
   for (const c of wide.cells) assert.ok(Math.abs(c.w - 400) < 60, `box ${c.w}`);
   const based = builtinLayout(2400, 2400, undefined, 800);
   assert.ok(based.cells.length < wide.cells.length);

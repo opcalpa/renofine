@@ -10878,7 +10878,8 @@
     "tableBase": {
       "legs": "Four legs",
       "twin": "Two pillars",
-      "pedestal": "One pillar"
+      "pedestal": "One pillar",
+      "builtIn": "Built into the bookcase"
     },
     "model": "Model",
     "undoModel": "Change model",
@@ -10916,7 +10917,15 @@
     "builtinMarginHint": "Put a desk or a TV against the wall in the bookcase and it opens round it. A desk becomes a board without legs.",
     "builtinDoorMargin": "Frame round the door, mm",
     "builtinAround_one": "{{count}} opening",
-    "builtinAround_other": "{{count}} openings"
+    "builtinAround_other": "{{count}} openings",
+    "builtinOwn": "Box sizes",
+    "builtinOwnKeep": "Own where you changed them",
+    "builtinOwnSame": "All the same",
+    "builtinOwnHint": "Click a box once more in the wall view and drag its edges. That box keeps its size, the others share the rest.",
+    "builtinOwnShort_one": "{{count}} with its own size",
+    "builtinOwnShort_other": "{{count}} with their own size",
+    "builtinBoxMove": "Change the box",
+    "tableBaseBuiltInHint": "The desk stands in a built-in bookcase and is a board between its sides. Move it out and it gets its legs back."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",
