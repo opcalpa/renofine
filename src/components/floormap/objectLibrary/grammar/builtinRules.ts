@@ -133,12 +133,25 @@ function columnsOf(b: { x: number; w: number }, own: BuiltinColumn[], aim: numbe
   return out;
 }
 
-/** A column's rows in a stretch: its own shelves where they fall in it (a box high apart), else shared by the box. */
-function rowsOf(s: { z0: number; z1: number }, own: number[] | undefined, aim: number): { z: number; h: number }[] {
+/**
+ * The rows of the whole bookcase (Carl 17 dec: "platsbyggda hyllor borde alignas i alla lägen horisontellt"): one set of
+ * shelf lines from the bottom to the top, as a carpenter builds it, so a column beside a desk and the boxes over the
+ * desk line up. Each `{ z, h }` is a box's clear inside.
+ */
+function gridOf(bottom: number, top: number, aim: number): { z: number; h: number }[] {
+  const { n, size } = split(top - bottom, aim);
+  return Array.from({ length: n }, (_, r) => ({ z: bottom + r * (size + T), h: size }));
+}
+
+/** A column's rows in a stretch: its own shelves where they fall in it (a box high apart), else the bookcase's lines. */
+function rowsOf(s: { z0: number; z1: number }, own: number[] | undefined, aim: number, grid: { z: number; h: number }[] = []): { z: number; h: number }[] {
   const tops = (own ?? []).filter((z) => z - s.z0 >= SLIVER_MM && s.z1 - (z + T) >= SLIVER_MM).sort((p, q) => p - q);
   const kept: number[] = [];
   for (const z of tops) if (!kept.length || z - (kept[kept.length - 1] + T) >= SLIVER_MM) kept.push(z);
   if (!own?.length) {
+    const lined = grid.filter((r) => r.z >= s.z0 - 1 && r.z + r.h <= s.z1 + 1);
+    // The stretch is whole rows of the lines: it takes them; otherwise (between other openings) its own.
+    if (lined.length && Math.abs(lined[0].z - s.z0) < 1 && Math.abs(lined[lined.length - 1].z + lined[lined.length - 1].h - s.z1) < 1) return lined;
     const { n, size } = split(s.z1 - s.z0, aim);
     return Array.from({ length: n }, (_, r) => ({ z: s.z0 + r * (size + T), h: size }));
   }
@@ -158,7 +171,16 @@ export function builtinLayout(w: number, h: number, boxMM = BUILTIN_BOX_DEFAULT,
   const cells: Cell[] = [];
   const laid: LaidHole[] = [];
   const baseRuns: { x: number; w: number }[] = [];
-  const bands = bandsOf(w, h, holes).map((b) => {
+  // One set of shelf lines for the whole bookcase: from over the base (or the floor) to the top.
+  const grid = gridOf((base ? base : 0) + T, h - T, boxMM.h);
+  // An opening's top goes up to the next line, its bottom down to one: the boxes over and under it keep the lines.
+  const onLines = (o: { kind: HoleKind; z0: number; z1: number }) => {
+    const up = grid.find((r) => r.z + r.h >= o.z1 - 1);
+    const down = [...grid].reverse().find((r) => r.z <= o.z0 + 1);
+    return { ...o, z1: up ? up.z + up.h : o.z1, z0: o.z0 <= 0 || !down ? o.z0 : down.z };
+  };
+  const bands = bandsOf(w, h, holes).map((b0) => {
+    const b = { ...b0, holes: b0.holes.map(onLines) };
     const toFloor = b.holes.some((o) => o.z0 <= 0);
     const bottom = toFloor || !base ? 0 : base;
     if (base && !toFloor) baseRuns.push({ x: b.x, w: b.w });
@@ -174,7 +196,7 @@ export function builtinLayout(w: number, h: number, boxMM = BUILTIN_BOX_DEFAULT,
       z = o.z1 + T;
     }
     if (h - T - z > 1) segments.push({ z0: z, z1: h - T });
-    for (const s of segments) for (const c of columns) for (const r of rowsOf(s, c.own?.shelves, boxMM.h)) cells.push({ x: c.x, w: c.w, z: r.z, h: r.h });
+    for (const s of segments) for (const c of columns) for (const r of rowsOf(s, c.own?.shelves, boxMM.h, grid)) cells.push({ x: c.x, w: c.w, z: r.z, h: r.h });
     return { x: b.x, w: b.w, holes: laid.filter((o) => o.x === b.x), columns, segments };
   });
   return { cells, holes: laid, base: baseRuns, baseMM: base, baseDoors, bands, boxH: boxMM.h };

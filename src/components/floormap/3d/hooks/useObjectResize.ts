@@ -44,6 +44,7 @@ import {
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
 import { clearanceOthers, clearBoxOf, landBottom, LAND_SNAP_MM, stopVertical } from '../../editor/objects/objectClearance';
 import { stoppedAgainstLabel } from '../../editor/objects/settleMove';
+import { onWallWhereItStands, wallGripBoxes } from '../../editor/objects/gripWalls';
 import { aroundCorner, aroundCornerNote, applyAroundCorner, joinAroundCorner, leaveCorner, startCorner, type CornerDrag } from '../../editor/objects/builtinCorner';
 import i18n from '@/i18n/config';
 import { liesOnFloor } from '../../editor/objects/objectModel';
@@ -126,7 +127,8 @@ function neighbourBoxes(id: string, shapes: FloorMapShape[]): GripBox[] {
     const o = resolveSceneObject(s, ppm, shapes);
     if (o && !o.footprint) out.push(o);
   }
-  return out;
+  // The walls stop a side as a neighbour does: never into a wall (Carl 17 dec).
+  return [...out, ...wallGripBoxes(shapes, planId)];
 }
 
 function freeAnchor(box: SceneObject, edge: GripEdge, span: number): SizeAnchor {
@@ -146,7 +148,7 @@ export function useObjectResize() {
 
   return useCallback(
     (edge: GripEdge, e: PointerEvent, box: SceneObject, ceilingMM: number, readout: ResizeReadout): void => {
-      const stored = useFloorMapStore.getState().shapes.find((s) => s.id === box.id);
+      let stored = useFloorMapStore.getState().shapes.find((s) => s.id === box.id);
       const size = stored ? objectSize(stored) : null;
       if (!stored || !size) return;
       e.preventDefault();
@@ -221,6 +223,8 @@ export function useObjectResize() {
         if (!started) {
           started = true;
           beginGesture(copy ? 'Kopiera' : 'Ändra storlek');
+          // Standing with its back against a wall, it is on that wall: the wall's stops and corner apply (Carl 17 dec).
+          if (!copy && stored && (edge === 'left' || edge === 'right')) stored = onWallWhereItStands(stored, useFloorMapStore.getState().shapes, useFloorMapStore.getState().currentPlanId);
           if (copy) targetId = (execute('selection.duplicate', { ids: [box.id], offset: { x: 0, y: 0 } }) ?? [])[0] ?? box.id;
         }
         const current = useFloorMapStore.getState().shapes.find((s) => s.id === targetId);

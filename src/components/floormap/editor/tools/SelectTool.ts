@@ -31,6 +31,7 @@ import { shapeBounds } from '../geometry/bounds';
 import { wallSideOf } from '../geometry/wallSides';
 import { openingFaceGuides, planFaceOf, resizeOpeningFromEnd } from '../geometry/openingResize';
 import { OBJECT_CORNER_GAP_PX, dragObjectCorner } from '../objects/objectCornerGrip';
+import { onWallWhereItStands, wallRoomAlong } from '../objects/gripWalls';
 import { aroundCorner, aroundCornerLabel, applyAroundCorner, joinAroundCorner, leaveCorner, startCorner, type CornerDrag } from '../objects/builtinCorner';
 import i18n from '@/i18n/config';
 import { toast } from 'sonner';
@@ -238,9 +239,12 @@ export class SelectTool extends BaseTool {
     // Resize handle on a selected library object.
     if (e.hitName?.startsWith('objresize:')) {
       const [, id, edge] = e.hitName.split(':');
-      const shape = store.shapes.find((s) => s.id === id);
-      const size = shape ? objectSize(shape) : null;
-      if (shape && size && isUnifiedObjectShape(shape)) {
+      const found = store.shapes.find((s) => s.id === id);
+      const size = found ? objectSize(found) : null;
+      if (found && size && isUnifiedObjectShape(found)) {
+        beginGesture('Ändra storlek');
+        // Standing with its back against a wall, it is on that wall: the wall's stops and corner apply.
+        const shape = edge === 'left' || edge === 'right' ? onWallWhereItStands(found, store.shapes, store.currentPlanId) : found;
         const { center, rotation } = objectPlacement(shape);
         let wallEnd: 'start' | 'end' | null = null;
         const wall = shape.wallRelative && store.shapes.find((s) => s.id === shape.wallRelative!.wallId);
@@ -253,7 +257,6 @@ export class SelectTool extends BaseTool {
           wallEnd = dot >= 0 ? 'end' : 'start';
         }
         this.drag = { kind: 'object-resize', id, edge: edge as ResizeEdge, start: size, center, rotation, wallEnd };
-        beginGesture('Ändra storlek');
         return;
       }
     }
@@ -783,7 +786,11 @@ export class SelectTool extends BaseTool {
         ? { edge: raw, snapped: false }
         : snapFreeEdge(shape, axis, fixed, raw, store.shapes, store.currentPlanId, EDGE_SNAP_PX / zoom);
       const mm = ((snappedEdge.edge - fixed) * sign) / ppm;
-      const size = snappedEdge.snapped ? Math.max(lim.min, Math.round(mm)) : step(mm);
+      // Never into a wall: the side stops at the wall face (Carl 17 dec).
+      const other = axis === 'x' ? 'y' : 'x';
+      const acrossHalf = ((edge === 'left' || edge === 'right' ? start.depth ?? start.width : start.width) * ppm) / 2;
+      const wallRoom = objFree ? Infinity : wallRoomAlong(axis, fixed, sign, [center[other] - acrossHalf, center[other] + acrossHalf], start.bottom ?? 0, (start.bottom ?? 0) + (start.height ?? 1), store.shapes, store.currentPlanId);
+      const size = Math.min(wallRoom, snappedEdge.snapped ? Math.max(lim.min, Math.round(mm)) : step(mm));
       const moved = { ...center, [axis]: fixed + (sign * size * ppm) / 2 };
       next = edge === 'left' || edge === 'right' ? { width: size } : { depth: size };
       updates = objectSizeUpdates(shape, next, store.shapes, { center: moved });
