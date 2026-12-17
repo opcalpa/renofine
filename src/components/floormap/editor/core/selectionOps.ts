@@ -9,7 +9,7 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import { FloorMapShape } from '../../types';
-import { commit, getShapes } from './executor';
+import { commit, getShapes, transaction } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '../geometry/bounds';
 import { getObjectDef, isUnifiedObjectShape, objectPlacement, objectVerticalUpdates, worldFromWallRelative } from '../objects/objectModel';
@@ -32,6 +32,7 @@ import { asNew } from '../phase';
 import { settleTurn } from '../objects/settleMove';
 import { isPhasingOn } from '../phaseState';
 import { asSketchCopy } from './sketchCopy';
+import { flipSofaUpdates, isEndedSofa } from '../objects/sofaEnds';
 
 /** Structural shapes are never folded into a free-form group. */
 const NON_GROUPABLE = new Set<FloorMapShape['type']>(['wall', 'room', 'opening', 'image']);
@@ -259,7 +260,20 @@ export const selectionOps = {
       params.direction === 'horizontal'
         ? { x: 2 * center.x - p.x, y: p.y }
         : { x: p.x, y: 2 * center.y - p.y };
-    commit('Spegla', transformPatches(params.ids, mirror));
+    transaction('Spegla', () => {
+      commit('Spegla', transformPatches(params.ids, mirror));
+      // A sofa's ends are its own shape: mirrored across its width, its left end becomes its right, as Vänd does
+      // (blind review 17 dec: Spegla horisontellt left a corner sofa as it stood, twice, and said nothing).
+      for (const id of params.ids) {
+        const sofa = getShapes().find((s) => s.id === id);
+        if (!sofa || !isEndedSofa(sofa)) continue;
+        const r = (objectPlacement(sofa).rotation * Math.PI) / 180;
+        const alongX = Math.abs(Math.cos(r)) >= Math.abs(Math.sin(r));
+        if (alongX !== (params.direction === 'horizontal')) continue;
+        const updates = flipSofaUpdates(sofa, getShapes());
+        if (updates) commit('Spegla', [makeUpdatePatch(sofa, updates)]);
+      }
+    });
   },
 
   'selection.duplicate'(params: SelectionDuplicateParams): string[] {

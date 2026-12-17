@@ -83,3 +83,20 @@ test('an older stored end still reads: arm = straight with its armrest, none = s
   const { sofaFromMeta } = await import('@/components/floormap/objectLibrary/grammar/sofaRules');
   assert.deepEqual(sofaFromMeta({ left: 'none', right: 'arm' }), { left: 'straight', right: 'straight', leftArm: false, rightArm: true, leftMM: undefined, rightMM: undefined, bodyMM: undefined });
 });
+
+test('Spegla across a corner sofa turns its ends, as Vänd does, in one step (blind review 17 dec)', async () => {
+  const { execute } = await import('@/components/floormap/editor/core/commands');
+  const { resetHistory, getShapes, undo } = await import('@/components/floormap/editor/core/executor');
+  const corner = sofa('furniture_sofa_3', { sofa: { left: 'straight', right: 'corner' } });
+  useFloorMapStore.setState({ shapes: [corner] });
+  resetHistory();
+  execute('selection.mirror', { ids: ['s'], direction: 'vertical' });
+  assert.deepEqual(sofaEndsOf(getShapes()[0]).right, 'corner', 'mirrored front to back, its ends stay');
+  undo();
+  execute('selection.mirror', { ids: ['s'], direction: 'horizontal' });
+  const ends = sofaEndsOf(getShapes()[0]);
+  assert.equal(ends.left, 'corner');
+  assert.equal(ends.right, 'straight');
+  undo();
+  assert.equal(sofaEndsOf(getShapes()[0]).right, 'corner', 'one Ångra takes it back');
+});
