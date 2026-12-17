@@ -46,13 +46,16 @@ export function fillWidths(space: number, own: number): number[] {
   return out;
 }
 
-/** Where the row the cabinet stands in could grow, on each side; empty sides are left out. */
-export function fillToWallPlan(shape: FloorMapShape, shapes: FloorMapShape[]): FillSide[] {
+/**
+ * What stands in the way along the wall of a thing on it, mm from the wall's start, at the thing's own height: the
+ * wall's free ends (lo, hi), the units on it and round the corner, the doors and low windows, the walls across.
+ */
+export function wallRowObstacles(shape: FloorMapShape, shapes: FloorMapShape[]): { lo: number; hi: number; units: Interval[]; doors: Interval[]; walls: Interval[] } | null {
   const rel = shape.wallRelative;
-  if (!rel || !isUnifiedObjectShape(shape)) return [];
+  if (!rel || !isUnifiedObjectShape(shape)) return null;
   const wall = shapes.find((s) => s.id === rel.wallId && s.type === 'wall');
   const c = wall?.coordinates as LineCoordinates | undefined;
-  if (!wall || !c || typeof c.x1 !== 'number') return [];
+  if (!wall || !c || typeof c.x1 !== 'number') return null;
   const ppm = worldPerMm();
   const lengthMM = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / ppm;
   const insets = wallEndInsetsMM(wall, shapes.filter((s) => s.type === 'wall'));
@@ -115,6 +118,29 @@ export function fillToWallPlan(shape: FloorMapShape, shapes: FloorMapShape[]): F
     if (Math.max(...off) <= across[0] + 1 || Math.min(...off) >= across[1] - 1) continue;
     walls.push([Math.min(...along), Math.max(...along)]);
   }
+  return { lo, hi, units, doors, walls };
+}
+
+/**
+ * The free stretch of the wall around `atMM` (mm from its start) at the thing's height: from what stops it on one side
+ * to what stops it on the other. Null when `atMM` itself is in a door, a unit or a wall.
+ */
+export function freeWallSpan(shape: FloorMapShape, shapes: FloorMapShape[], atMM: number): { from: number; to: number } | null {
+  const o = wallRowObstacles(shape, shapes);
+  if (!o) return null;
+  const blocks = [...o.units, ...o.doors, ...o.walls];
+  if (atMM <= o.lo || atMM >= o.hi || blocks.some(([a, b]) => a < atMM && b > atMM)) return null;
+  const from = Math.max(o.lo, ...blocks.filter(([, b]) => b <= atMM).map(([, b]) => b));
+  const to = Math.min(o.hi, ...blocks.filter(([a]) => a >= atMM).map(([a]) => a));
+  return { from, to };
+}
+
+/** Where the row the cabinet stands in could grow, on each side; empty sides are left out. */
+export function fillToWallPlan(shape: FloorMapShape, shapes: FloorMapShape[]): FillSide[] {
+  const rel = shape.wallRelative;
+  const o = wallRowObstacles(shape, shapes);
+  if (!rel || !o) return [];
+  const { lo, hi, units, doors, walls } = o;
 
   // The row: the cabinet and the units edge to edge with it.
   let from = rel.distanceFromWallStart;

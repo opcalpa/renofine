@@ -23,6 +23,8 @@ import { useEditorUiStore } from '../state/uiStore';
 import { defWithPillarWall } from './pillarForm';
 import { roomAt } from '../geometry/objectRooms';
 import { stairPlacementIn } from './stairPlacement';
+import { fitToWall } from './wallFit';
+import { beginGesture, endGesture } from '../core/executor';
 
 export interface ObjectPlacement {
   center: { x: number; y: number };
@@ -152,7 +154,9 @@ export function placeObjectWithLinkage(
   // A form the library search asked for ("halvpelare"), on this card only, until another card is picked.
   const picked = useEditorUiStore.getState().placeMetadata;
   const preset = picked?.defId === definitionId ? picked.metadata : undefined;
-  const shape = execute('object.place', {
+  const fills = !!def.wallBehavior.fillsWall && !!placement.wallRelative;
+  if (fills) beginGesture('Lägg in');
+  const placed = execute('object.place', {
     definitionId,
     center: placement.center,
     rotation: placement.rotation,
@@ -160,6 +164,10 @@ export function placeObjectWithLinkage(
     roomId: linkedRoomId,
     metadata: preset,
   });
+  // A built-in bookcase takes the wall it is set on (Carl 17 dec), in the same undo step as the placing.
+  if (fills && placed) fitToWall(placed.id);
+  if (fills) endGesture();
+  const shape = placed ? (useFloorMapStore.getState().shapes.find((s) => s.id === placed.id) ?? placed) : placed;
   // A drop from the library is one placement: the form goes with it, not with the next card from elsewhere.
   if (picked && !store.pendingObjectId) useEditorUiStore.getState().setPlaceMetadata(null);
   if (shape) {

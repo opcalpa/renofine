@@ -82,6 +82,8 @@ export interface WallBehavior {
   canFlip: boolean;
   /** Can be rotated */
   canRotate: boolean;
+  /** Set on a wall it takes the free stretch there and the wall's height (a built-in bookcase, wallFit.ts). */
+  fillsWall?: boolean;
 }
 
 /**

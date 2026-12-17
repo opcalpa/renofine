@@ -134,7 +134,7 @@ export const BUILTIN_SHELF: UnifiedObjectDefinition = grammarObject({
   category: 'furniture',
   dimensions: { width: 2400, height: 2400, depth: 350 },
   grammar: { kind: 'builtin' },
-  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true, fillsWall: true },
   tags: ['platsbyggd', 'platsbyggd bokhylla', 'bokhylla', 'bokhyllevägg', 'hyllvägg', 'hyllsystem', 'fack', 'boxar', 'snickeri', 'built-in', 'bookcase'],
 });
 
