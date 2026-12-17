@@ -12,6 +12,7 @@ import { worldPerMm } from '../core/units';
 import { execute } from '../core/commands';
 import { useFloorMapStore } from '../../store';
 import { landedIn, otherRoomAt, setDownAt, withSetDown } from './crossRoom';
+import { followLead, isWallUnit } from './followLead';
 
 type Point = { x: number; y: number };
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
@@ -49,6 +50,24 @@ export function settleUnit(i: UnitIntent): SettledUnit {
     const lead = settleMove({ ...i, shape: i.lead });
     const part: PartMove = { id: i.lead.id, center: lead.center, rotation: lead.rotation, wallRelative: lead.wallRelative, bottom: lead.bottom };
     return { parts: [part], attached: lead.attached, guides: lead.guides, faces: lead.faces, stoppedBy: lead.stoppedBy, movedInto: lead.movedInto, single: lead };
+  }
+  // Things on one wall (shelves, their books): the held one by the rule for one thing, the rest follow it, onto another
+  // wall too, turned with it (Carl 17 dec).
+  if (isWallUnit([i.lead, ...i.members])) {
+    // What moves along is not in its way: out of the shapes, since not every step of the rule reads a skip list.
+    const skip = new Set(i.members.map((m) => m.id));
+    const lead = settleMove({ ...i, shape: i.lead, shapes: i.shapes.filter((s) => !skip.has(s.id)), skip, attached: true });
+    const at = objectPlacement(i.lead);
+    const from = { center: at.center, rotation: at.rotation, wallRelative: i.lead.wallRelative ?? null };
+    const to = { center: lead.center, rotation: lead.rotation, wallRelative: lead.wallRelative };
+    const parts: PartMove[] = [
+      { id: i.lead.id, center: lead.center, rotation: lead.rotation, wallRelative: lead.wallRelative, bottom: lead.bottom },
+      ...i.members.map((m) => {
+        const p = objectPlacement(m);
+        return followLead({ id: m.id, center: p.center, rotation: p.rotation, wallRelative: m.wallRelative ?? null }, from, to, i.shapes);
+      }),
+    ];
+    return { parts, attached: lead.attached, guides: lead.guides, faces: lead.faces, stoppedBy: lead.stoppedBy };
   }
   // Rule 6 (dom 11 dec): the hand on another room's floor takes the whole unit there, if it fits there clear of walls.
   const room = i.free || i.noWall ? null : otherRoomAt([i.lead, ...i.members], i.into, i.shapes, i.planId);

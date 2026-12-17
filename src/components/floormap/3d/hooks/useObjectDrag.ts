@@ -44,6 +44,7 @@ import { EDGE_SNAP_MM } from '../../editor/objects/objectSnap';
 import { floorUnderHand } from '../utils/handOnFloor';
 import { roomOfThing } from '../../editor/objects/crossRoom';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../../editor/objects/settleUnit';
+import { followLead, isWallUnit } from '../../editor/objects/followLead';
 import { useSnapFaces3D } from '../scene/SnapFaces3D';
 import { setsDown, surfaceUnderRay } from '../../editor/objects/surfaceUnder';
 
@@ -159,7 +160,7 @@ export function useObjectDrag(readOnly: boolean) {
       } else {
         plane.set(new THREE.Vector3(0, 1, 0), -grab.y);
       }
-      const { center } = objectPlacement(shape);
+      const { center, rotation: startRotation } = objectPlacement(shape);
       // The rest of a selection this object belongs to, where each stood at the press.
       const selection = useFloorMapStore.getState().selectedShapeIds;
       let group: MoveStart[] = selection.includes(id) && selection.length > 1
@@ -283,9 +284,12 @@ export function useObjectDrag(readOnly: boolean) {
           const moved = state.shapes.find((s) => s.id === dragId);
           if (!moved) return;
           const now = objectPlacement(moved).center;
-          for (const target of groupMoveTargets(group, { x: now.x - center.x, y: now.y - center.y }, state.shapes)) {
-            execute('object.moveTo', target);
-          }
+          // On one wall (shelves with their books): the rest follow the lead, onto another wall too (Carl 17 dec).
+          const members = state.shapes.filter((s) => group.some((g) => g.id === s.id));
+          const targets = isWallUnit([shape, ...members])
+            ? group.map((g) => followLead(g, { center, rotation: startRotation, wallRelative: shape.wallRelative ?? null }, { center: now, rotation: objectPlacement(moved).rotation, wallRelative: moved.wallRelative ?? null }, state.shapes))
+            : groupMoveTargets(group, { x: now.x - center.x, y: now.y - center.y }, state.shapes);
+          for (const target of targets) execute('object.moveTo', target);
         }
       };
       const onUp = (ev: PointerEvent) => {

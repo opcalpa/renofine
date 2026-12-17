@@ -21,6 +21,7 @@ import { onSizeLabel } from '../objects/sizeLabel';
 import { settleMove, applySettled, settleTurn, moveRowLabel } from '../objects/settleMove';
 import { roomOfThing } from '../objects/crossRoom';
 import { applySettledUnit, inPlaceCopy, isStandingUnit, settleUnit } from '../objects/settleUnit';
+import { isWallUnit } from '../objects/followLead';
 import { turnedRotation } from '../../3d/utils/objectGrips';
 import { faceRoomAt, wallFaceAtPoint } from '../../3d/wallFace';
 import { editTogether, openDetailsFor } from '../../details/openDetails';
@@ -398,7 +399,7 @@ export class SelectTool extends BaseTool {
       const wallFrom = 'copy' in copy ? null : wallDragStart(useFloorMapStore.getState().shapes, ids);
       // A furniture or a selection of standing objects moves by the placement rule as one (dom 8 dec), held by the hit.
       const picked = useFloorMapStore.getState().shapes.filter((s) => ids.includes(s.id));
-      const unit = ids.includes(hit.id) && isStandingUnit(picked)
+      const unit = ids.includes(hit.id) && (isStandingUnit(picked) || (!!hit.wallRelative?.wallId && isWallUnit([hit, ...picked.filter((s) => s.id !== hit.id)])))
         ? { lead: hit.id, grab: { x: objectPlacement(hit).center.x - e.world.x, y: objectPlacement(hit).center.y - e.world.y } }
         : undefined;
       // A copy is a drawing of its own: it takes along no wall it lies on, and what it passes on the way is not its own.

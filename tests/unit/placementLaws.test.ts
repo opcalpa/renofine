@@ -365,3 +365,45 @@ test('L8 Runt hörnet: a thing on a wall, taken toward the wall that meets it in
   }
   assert.equal(b.L8?.length ?? 0, 0, report(b, 'L8'));
 });
+
+test('L9 Tillsammans runt hörnet: things on one wall, moved together toward the wall that meets it, go onto it together, turned with it, at their heights and spacing (Carl 17 dec)', () => {
+  const b: Broken = {};
+  const meeting = { id: 'm', type: 'wall', thicknessMM: 120, heightMM: 2400, coordinates: { x1: 0, y1: 6000 * K, x2: 3000 * K, y2: 6000 * K } } as unknown as FloorMapShape;
+  let tried = 0;
+  for (const def of ON_WALL) {
+    const w = def.dimensions.width;
+    if (w > 1400) continue;
+    const at = (y: number, bottom: number) => {
+      const s = trySnapObjectToWall(def, { x: (FACE - def.dimensions.depth / 2) * K, y: y * K }, [wall], null, reach.capture);
+      if (!s) return null;
+      return object(`p${y}`, def.id, s.center.x / K, s.center.y / K, { rotation: s.rotation }, { wallRelative: { ...s.wallRelative, elevationBottom: bottom } });
+    };
+    const lead = at(4000, 1200);
+    const member = at(4000 - w - 200, 1600);
+    if (!lead || !member) continue;
+    const toFace = 5940 - def.dimensions.depth / 2;
+    const x = FACE - def.dimensions.depth / 2;
+    let now = [lead, member];
+    let attached = true;
+    for (let i = 1; i <= 110; i++) {
+      const hand = i <= 56 ? { x, y: Math.min(toFace, 4000 + i * 25) } : { x: x - (i - 56) * 25, y: toFace };
+      const shapes = [...now, wall, meeting];
+      const s = settleUnit({ lead: now[0], members: now.slice(1), target: { x: hand.x * K, y: hand.y * K }, shapes, planId: null, attached, free: false, reach });
+      attached = s.attached;
+      now = now.map((p) => movedShape(p, s.parts.find((m) => m.id === p.id)!, shapes));
+    }
+    const [l, m] = now;
+    if (l.wallRelative?.wallId !== 'm') continue; // L8 answers for the lead
+    tried++;
+    if (m.wallRelative?.wallId !== 'm') broke(b, 'L9', `${def.id}: den andra på ${m.wallRelative?.wallId ?? 'ingen vägg'}`);
+    else {
+      if (Math.abs(objectPlacement(l).rotation - objectPlacement(m).rotation) % 360 > 0.5) broke(b, 'L9', `${def.id}: olika vridning`);
+      if (m.wallRelative.elevationBottom !== 1600 || l.wallRelative.elevationBottom !== 1200) broke(b, 'L9', `${def.id}: höjden`);
+      const gap = Math.abs(l.wallRelative.distanceFromWallStart - m.wallRelative.distanceFromWallStart);
+      if (Math.abs(gap - (w + 200)) > 1) broke(b, 'L9', `${def.id}: avståndet ${Math.round(gap)}`);
+      if (Math.abs(l.wallRelative.perpendicularOffset - m.wallRelative.perpendicularOffset) > 1) broke(b, 'L9', `${def.id}: ut från väggen`);
+    }
+  }
+  assert.ok(tried > 20, `L9 tried only ${tried} sorts`);
+  assert.equal(b.L9?.length ?? 0, 0, report(b, 'L9'));
+});
