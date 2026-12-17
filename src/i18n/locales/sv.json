@@ -3662,6 +3662,12 @@
       "done": "\"{{name}}\" är skapad och öppen",
       "doneHint": "Kopian räknas inte i projektet: rum, arbeten, inköp och budget är orörda. Ett rum i kopian blir ett eget rum när du väljer det i rummets meny.",
       "failed": "Kopian skapades men ritningen kunde inte sparas i den"
+    },
+    "builtinCorner": {
+      "both": "Runt hörnet · {{a}} + {{b}} mm",
+      "into": "In i hörnet · {{a}} mm, dra vidare längs nästa vägg",
+      "note": "+ {{b}} mm runt hörnet",
+      "pull": "dra vidare längs nästa vägg"
     }
   },
   "canvas": {

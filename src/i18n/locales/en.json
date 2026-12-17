@@ -4323,6 +4323,12 @@
       "done": "\"{{name}}\" is made and open",
       "doneHint": "The copy does not count in the project: rooms, work, purchases and budget are untouched. A room in the copy becomes a room of its own when you choose it in the room's menu.",
       "failed": "The copy was made but the drawing could not be saved in it"
+    },
+    "builtinCorner": {
+      "both": "Round the corner · {{a}} + {{b}} mm",
+      "into": "Into the corner · {{a}} mm, drag on along the next wall",
+      "note": "+ {{b}} mm round the corner",
+      "pull": "drag on along the next wall"
     }
   },
   "canvas": {
