@@ -231,6 +231,7 @@ export interface PlanPreview {
 }
 
 interface PreviewShapeRow {
+  id: string;
   plan_id: string | null;
   room_id: string | null;
   project_id: string;
@@ -263,6 +264,33 @@ function readSegment(
   return null;
 }
 
+export interface PreviewPlanCandidate {
+  id: string;
+  pinned: boolean;
+  /** Rooms on the plan that are the project's own rooms (a copy has none). */
+  linkedRooms: number;
+  shapes: number;
+  createdAt: string;
+}
+
+/**
+ * Which of a project's plans stands for the home: the pinned one; else the one whose rooms are the project's
+ * (a copy draws, it owns no rooms), then the one with most drawn on it, then the first made. Never the order the
+ * database happens to return them in: two plans of equal size used to swap at random (Gotlandsgatan 17 dec,
+ * "0 rum" with the copy Kök A shown).
+ */
+export function choosePreviewPlan(candidates: PreviewPlanCandidate[]): PreviewPlanCandidate | null {
+  return (
+    [...candidates].sort(
+      (a, b) =>
+        Number(b.pinned) - Number(a.pinned) ||
+        b.linkedRooms - a.linkedRooms ||
+        b.shapes - a.shapes ||
+        a.createdAt.localeCompare(b.createdAt),
+    )[0] ?? null
+  );
+}
+
 /**
  * Enough geometry to draw a thumbnail of each project's floor plan.
  *
@@ -278,20 +306,20 @@ export async function fetchPlanPreviews(
 
   const { data: plans, error: planError } = await supabase
     .from('floor_map_plans')
-    .select('id, project_id')
+    .select('id, project_id, is_default, created_at')
     .in('project_id', projectIds);
 
   if (planError || !plans || plans.length === 0) return previews;
 
   const { data: shapes, error: shapeError } = await supabase
     .from('floor_map_shapes')
-    .select('plan_id, project_id, room_id, shape_type, shape_data, color, schema_version')
+    .select('id, plan_id, project_id, room_id, shape_type, shape_data, color, schema_version')
     .in('plan_id', plans.map((p) => p.id))
     .in('shape_type', ['room', 'wall']);
 
   if (shapeError || !shapes) return previews;
 
-  // A project can hold several plans; show the one with the most drawn on it.
+  // A project can hold several plans; choosePreviewPlan picks the one that stands for the home.
   const byPlan = new Map<string, PreviewShapeRow[]>();
   for (const raw of shapes as PreviewShapeRow[]) {
     if (!raw.plan_id) continue;
@@ -302,15 +330,36 @@ export async function fetchPlanPreviews(
     else byPlan.set(shape.plan_id, [shape]);
   }
 
-  for (const plan of plans) {
+  // A copied room (Kök A, Kök B) has no room of its own but remembers the room it was copied from.
+  const roomOfShape = new Map<string, string>();
+  for (const rows of byPlan.values()) for (const r of rows) if (r.room_id) roomOfShape.set(r.id, r.room_id);
+  const roomOf = (r: PreviewShapeRow): string | null => {
+    if (r.room_id) return r.room_id;
+    const from = (r.shape_data?.metadata as { copiedFrom?: unknown } | undefined)?.copiedFrom;
+    return typeof from === 'string' ? roomOfShape.get(from) ?? null : null;
+  };
+
+  const byProject = new Map<string, PreviewPlanCandidate[]>();
+  for (const plan of plans as { id: string; project_id: string; is_default: boolean | null; created_at: string }[]) {
     const rows = byPlan.get(plan.id);
     if (!rows || rows.length === 0) continue;
+    const list = byProject.get(plan.project_id) ?? [];
+    list.push({
+      id: plan.id,
+      pinned: !!plan.is_default,
+      linkedRooms: rows.filter((r) => r.shape_type === 'room' && r.room_id).length,
+      shapes: rows.length,
+      createdAt: plan.created_at,
+    });
+    byProject.set(plan.project_id, list);
+  }
 
-    const current = previews.get(plan.project_id);
-    const size = rows.length;
-    if (current && current.rooms.length + current.walls.length >= size) continue;
+  for (const [projectId, candidates] of byProject) {
+    const plan = choosePreviewPlan(candidates);
+    const rows = plan ? byPlan.get(plan.id) : undefined;
+    if (!plan || !rows) continue;
 
-    previews.set(plan.project_id, {
+    previews.set(projectId, {
       planId: plan.id,
       rooms: rows
         .filter((r) => r.shape_type === 'room')
@@ -321,7 +370,7 @@ export async function fetchPlanPreviews(
           color: r.color ?? (typeof r.shape_data?.fillColor === 'string'
             ? (r.shape_data.fillColor as string)
             : null),
-          roomId: r.room_id,
+          roomId: roomOf(r),
           name: typeof r.shape_data?.name === 'string' && r.shape_data.name.trim() ? r.shape_data.name.trim() : null,
         }))
         .filter((r) => r.points.length > 2),
