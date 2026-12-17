@@ -31,6 +31,11 @@ type Shape = {
   selected?: boolean;
   metadata?: Record<string, unknown>;
 };
+/**
+ * A name of its own per run: the planner links a room to a project room by its name, so a row left by an aborted run
+ * named "E2E Kök" took every later run's room on reload and kept the test red (17 dec natt).
+ */
+const RUN = Date.now().toString(36);
 const shapes = (page: Page) => page.evaluate(() => window.__rfEditorDebug!.getShapes() as unknown as Shape[]);
 /** Rows are stored in millimetres to a ten-thousandth (lib/shapeUnits.ts), so a world value comes back within 1e-5. */
 const settle = (_key: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
@@ -38,6 +43,22 @@ const comparable = (list: Shape[]) =>
   list
     .map(({ selected: _s, ...rest }) => JSON.parse(JSON.stringify(rest), settle) as Shape)
     .sort((a, b) => a.id.localeCompare(b.id));
+
+/** The rooms rows earlier runs of this file made ("E2E Kök <run>", "E2E Bad <run>"): gone before a run draws anew. */
+const dropEarlierRows = (page: Page) =>
+  page.evaluate(
+    async ({ project, base, anon }) => {
+      const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k))!;
+      const token = JSON.parse(localStorage.getItem(key)!).access_token as string;
+      for (const prefix of ['E2E Kök ', 'E2E Bad ']) {
+        await fetch(`${base}/rest/v1/rooms?project_id=eq.${project}&name=like.${encodeURIComponent(`${prefix}*`)}`, {
+          method: 'DELETE',
+          headers: { apikey: anon, Authorization: `Bearer ${token}` },
+        });
+      }
+    },
+    { project: PROJECT, base: process.env.VITE_SUPABASE_URL ?? '', anon: process.env.VITE_SUPABASE_ANON_KEY ?? '' }
+  );
 
 async function openPlanner(page: Page) {
   await page.goto(`/projects/${PROJECT}?tab=spaceplanner&subtab=floorplan`);
@@ -76,6 +97,7 @@ test('8 + 12: a room with a hidden sofa, a group and styled text saves whole; de
     await page.evaluate((ids) => window.__rfEditorDebug!.execute('shape.delete', { ids, confirmed: true }), existing);
     await waitSaved(page);
   }
+  await dropEarlierRows(page);
 
   await page.evaluate(() => window.__rfEditorDebug!.setView({ zoom: 1, panX: 0, panY: 0 }));
   const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
@@ -85,7 +107,7 @@ test('8 + 12: a room with a hidden sofa, a group and styled text saves whole; de
   for (const [x, y] of [[X, Y], [X + W, Y], [X + W, Y + H], [X, Y + H], [X, Y]]) await tap(page, x, y);
   const nameInput = page.locator('#room-name');
   await expect(nameInput).toBeVisible();
-  await nameInput.fill('E2E Kök');
+  await nameInput.fill(`E2E Kök ${RUN}`);
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await shapes(page)).find((s) => s.type === 'room')?.roomId ?? null, { timeout: 10000 }).not.toBeNull();
   const room = (await shapes(page)).find((s) => s.type === 'room')!;
@@ -127,8 +149,9 @@ test('8 + 12: a room with a hidden sofa, a group and styled text saves whole; de
   expect([...after.keys()].sort()).toEqual(before.map((s) => s.id));
   for (const b of before) expect(after.get(b.id), `${b.type} ${b.id}`).toMatchObject(b);
 
-  // 12: delete the room and its rooms row, then Cmd+Z. The room comes back without a link
-  // (its rooms row is gone for good), every save still lands, and the outlet never left.
+  // 12: delete the room and its rooms row, then Cmd+Z. The room never points at the row that is gone, every save
+  // still lands, and the outlet never left. Since F801 (29 okt, every named room in the drawing is in the rooms
+  // list) the room that came back gets a new row on the next load, not none.
   await page.getByTestId('tool-select').click();
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), room.id);
   await page.keyboard.press('Delete');
@@ -142,10 +165,10 @@ test('8 + 12: a room with a hidden sofa, a group and styled text saves whole; de
 
   await openPlanner(page);
   const left = await shapes(page);
-  expect(left.find((s) => s.id === room.id)?.roomId ?? null).toBeNull();
+  expect(left.find((s) => s.id === room.id)?.roomId ?? null).not.toBe(room.roomId);
   const kept = left.find((s) => s.id === outlet.id);
   expect(kept, 'the outlet that stood in the room is still on the plan').toBeTruthy();
-  expect(kept?.roomId ?? null).toBeNull();
+  expect(kept?.roomId ?? null).not.toBe(room.roomId);
 });
 
 /** room_items rows for a shape, read as the signed-in user (RLS applies). */
@@ -174,6 +197,7 @@ test('11: an outlet moved to another room is in that room on the plan and in the
     await page.evaluate((ids) => window.__rfEditorDebug!.execute('shape.delete', { ids, confirmed: true }), existing);
     await waitSaved(page);
   }
+  await dropEarlierRows(page);
 
   await page.evaluate(() => window.__rfEditorDebug!.setView({ zoom: 1, panX: 0, panY: 0 }));
   const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
@@ -189,8 +213,8 @@ test('11: an outlet moved to another room is in that room on the plan and in the
     await expect.poll(async () => (await shapes(page)).find((s) => s.type === 'room' && s.name === name)?.roomId ?? null, { timeout: 10000 }).not.toBeNull();
     return (await shapes(page)).find((s) => s.type === 'room' && s.name === name)!;
   };
-  const kok = await drawRoom(c.x + 120, 'E2E Kök');
-  const bad = await drawRoom(c.x + 520, 'E2E Bad');
+  const kok = await drawRoom(c.x + 120, `E2E Kök ${RUN}`);
+  const bad = await drawRoom(c.x + 520, `E2E Bad ${RUN}`);
 
   const at = { x: c.x + 220, y: c.y + 260 };
   await page.evaluate(({ at }) => {
