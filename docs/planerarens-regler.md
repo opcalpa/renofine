@@ -242,6 +242,10 @@ CLAUDE.md. Ordningen är kronologisk, som reglerna kom till.
   **Tillägg 16 dec (Carl: "dra ett matbord och placera det mellan denna öppning"):** en öppning utan dörr är luft upp till sin
   höjd. Det som får plats flyttas genom den och får stå i den; öppningens sidor, väggen över den och en dörr stoppar som förr.
   Lagar i `tests/unit/wallPassages.test.ts`.
+  **Tillägg 17 dec (Carl: hyllan med böckerna till en 45-gradersvägg "vridas enligt den nya önskade väggens riktning"):**
+  "det som sitter med ryggen mot en vägg" läses där flytten började, inte där saken är just nu. En hylla som släpper sin
+  vägg mitt i rummet vänder sig ändå mot nästa vägg den förs till, ensam, som Alt-kopia och flera hyllor med sina böcker
+  (planen räknar en sådan enhet från där den hängde, som vridgreppet gör). Lagar L10 och L11 i `placementLaws.test.ts`.
 - **Börja i det folk gör av sig själva (Carl 2026-12-15).** "Tror användare i första försöker aktivt manuellt markera
   alla skåp istället för att leta efter magisk 'markera alla skåp' knapp." Innan något nytt ritas: skriv vad en person provar
   först, och låt just det fungera. En genväg får finnas bredvid, aldrig i stället. Underlag: `docs/beslut-fable-2026-12-15-det-folk-gor-av-sig-sjalva.md`.

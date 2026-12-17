@@ -70,7 +70,7 @@ type DragMode =
   /** `copy`: Option/Alt was held at the press; the first move duplicates and drags the copies. */
   /** `wallFrom`: a joined wall moves only across itself; where its middle stood, for the hint (F209). */
   | {
-      kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point; unit?: { lead: string; grab: Point };
+      kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point; unit?: { lead: string; grab: Point; from?: FloorMapShape[] };
       /** Walls outside the selection joined to it when the drag began: only these stretch along. */
       joined: string[];
       /** A drawing dragged whole (a copy, or rooms joined to nothing): it lands clear of other rooms. */
@@ -87,7 +87,7 @@ type DragMode =
   /** A corner of a room drawn without walls (room-boundaries-and-free-rooms step 4). */
   /** `release`: the room still follows its walls; the first move gives it a shape of its own. */
   | { kind: 'room-vertex'; roomId: string; index: number; release?: true }
-  | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
+  | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; backToWall: boolean; copy?: true }
   | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number; startShape: FloorMapShape }
   /** The golvskydd's front edge on a fireplace: how far out it goes. */
   | { kind: 'hearth-front'; id: string }
@@ -392,6 +392,7 @@ export class SelectTool extends BaseTool {
           id: hit.id,
           grabOffset: { x: center.x - e.world.x, y: center.y - e.world.y },
           attached: !!hit.wallRelative?.wallId,
+          backToWall: !!hit.wallRelative?.wallId,
           ...copy,
         };
         beginGesture('copy' in copy ? 'Kopiera' : 'Flytta objekt');
@@ -400,8 +401,18 @@ export class SelectTool extends BaseTool {
       const wallFrom = 'copy' in copy ? null : wallDragStart(useFloorMapStore.getState().shapes, ids);
       // A furniture or a selection of standing objects moves by the placement rule as one (dom 8 dec), held by the hit.
       const picked = useFloorMapStore.getState().shapes.filter((s) => ids.includes(s.id));
-      const unit = ids.includes(hit.id) && (isStandingUnit(picked) || (!!hit.wallRelative?.wallId && isWallUnit([hit, ...picked.filter((s) => s.id !== hit.id)])))
-        ? { lead: hit.id, grab: { x: objectPlacement(hit).center.x - e.world.x, y: objectPlacement(hit).center.y - e.world.y } }
+      // Things on one wall are held by the one on the wall, whichever was grabbed: a press on the books on a shelf
+      // moves the shelf and its books as one (Carl 17 dec).
+      const wallLead = hit.wallRelative?.wallId ? hit : picked.find((s) => s.wallRelative?.wallId);
+      const leadOf = !ids.includes(hit.id)
+        ? undefined
+        : isStandingUnit(picked)
+          ? hit
+          : wallLead && isWallUnit([wallLead, ...picked.filter((s) => s.id !== wallLead.id)])
+            ? wallLead
+            : undefined;
+      const unit = leadOf
+        ? { lead: leadOf.id, grab: { x: objectPlacement(leadOf).center.x - e.world.x, y: objectPlacement(leadOf).center.y - e.world.y } }
         : undefined;
       // A copy is a drawing of its own: it takes along no wall it lies on, and what it passes on the way is not its own.
       const now = useFloorMapStore.getState().shapes;
@@ -613,9 +624,20 @@ export class SelectTool extends BaseTool {
   }
 
   /** A furniture or several standing objects, by the placement rule as one box (dom 8 dec), held by the part hit. */
-  private dragUnit(e: ToolPointerEvent, ids: string[], unit: { lead: string; grab: Point }): void {
+  private dragUnit(e: ToolPointerEvent, ids: string[], unit: { lead: string; grab: Point; from?: FloorMapShape[] }): void {
     const store = useFloorMapStore.getState();
-    const lead = store.shapes.find((s) => s.id === unit.lead);
+    // Things on one wall (shelves and their books) are settled from where they hung when the drag began, as the turn
+    // grip is: off the wall halfway across the room they are no wall unit any more, and would reach the next wall
+    // unturned (Carl 17 dec). Read on the first step, after an Alt-drag has made its copies.
+    let from = unit.from;
+    if (!from) {
+      const parts = store.shapes.filter((s) => ids.includes(s.id));
+      const held = parts.find((s) => s.id === unit.lead);
+      from = held && isWallUnit([held, ...parts.filter((s) => s.id !== held.id)]) ? parts : [];
+      if (this.drag.kind === 'move' && this.drag.unit) this.drag = { ...this.drag, unit: { ...this.drag.unit, from } };
+    }
+    const onWall = from.length > 0;
+    const lead = (onWall ? from : store.shapes).find((s) => s.id === unit.lead);
     if (!lead) return;
     const zoom = store.viewState.zoom || 1;
     const edge = EDGE_SNAP_PX / zoom;
@@ -623,11 +645,12 @@ export class SelectTool extends BaseTool {
     this.roomNow(lead);
     const settled = settleUnit({
       lead,
-      members: store.shapes.filter((s) => ids.includes(s.id) && s.id !== lead.id),
+      members: (onWall ? from : store.shapes).filter((s) => ids.includes(s.id) && s.id !== lead.id),
       target: { x: e.world.x + unit.grab.x, y: e.world.y + unit.grab.y },
       shapes: viewShapes(store.shapes),
       planId: store.currentPlanId,
       attached: false,
+      backToWall: onWall,
       free,
       noWall: e.metaOrCtrl,
       into: e.world,
@@ -667,6 +690,7 @@ export class SelectTool extends BaseTool {
       shapes: viewShapes(store.shapes),
       planId: store.currentPlanId,
       attached: this.drag.attached,
+      backToWall: this.drag.backToWall,
       free: objFree,
       noWall: e.metaOrCtrl,
       into: e.world,

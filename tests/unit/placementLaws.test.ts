@@ -407,3 +407,80 @@ test('L9 Tillsammans runt hörnet: things on one wall, moved together toward the
   assert.ok(tried > 20, `L9 tried only ${tried} sorts`);
   assert.equal(b.L9?.length ?? 0, 0, report(b, 'L9'));
 });
+
+// A wall at 45° across the room's far side (Carl 17 dec: "dra den till en diagonal vägg ... så kan hyllan och böckerna
+// snappas alltså vridas enligt den nya önskade väggens riktning"): the line x + y = 5 000 mm, this room on its + side.
+const diagonal = { id: 'd', type: 'wall', thicknessMM: 120, heightMM: 2400, coordinates: { x1: 0, y1: 5000 * K, x2: 3200 * K, y2: 1800 * K } } as unknown as FloorMapShape;
+/** Where a thing `depth` deep stands with its back on the diagonal wall, before the point (1 000, 4 000) on its line. */
+const onDiagonal = (depth: number) => {
+  const out = (60 + depth / 2) / Math.SQRT2;
+  return { x: 1000 + out, y: 4000 + out };
+};
+
+test('L10 Till nästa vägg tvärs över rummet: a thing that sat with its back to a wall, taken across the room to a wall at 45°, goes onto it turned with it (Carl 17 dec)', () => {
+  const b: Broken = {};
+  let tried = 0;
+  for (const def of ON_WALL) {
+    // A bed or a corner sofa is deeper than the way across this room is long: it never leaves the first wall here.
+    if (def.dimensions.depth > 1000) continue;
+    const start = trySnapObjectToWall(def, { x: (FACE - def.dimensions.depth / 2) * K, y: 4000 * K }, [wall], null, reach.capture);
+    if (!start) continue;
+    let now = object('o', def.id, start.center.x / K, start.center.y / K, { rotation: start.rotation }, { wallRelative: start.wallRelative });
+    const from = centerMM(now);
+    const to = onDiagonal(def.dimensions.depth);
+    const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 25);
+    let attached = true;
+    for (let i = 1; i <= steps; i++) {
+      const at = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps };
+      const all = [now, wall, diagonal];
+      const s = settleUnit({ lead: now, members: [], target: { x: at.x * K, y: at.y * K }, shapes: all, planId: null, attached, backToWall: true, free: false, reach });
+      attached = s.attached;
+      now = movedShape(now, s.parts[0], all);
+    }
+    const want = trySnapObjectToWall(def, { x: to.x * K, y: to.y * K }, [diagonal], null, reach.capture);
+    if (!want) continue;
+    tried++;
+    if (now.wallRelative?.wallId !== 'd') broke(b, 'L10', `${def.id} på ${now.wallRelative?.wallId ?? 'ingen vägg'} ${Math.round(objectPlacement(now).rotation)}°`);
+    else if (((objectPlacement(now).rotation - want.rotation) % 360 + 360) % 360 > 0.5) broke(b, 'L10', `${def.id} ${Math.round(objectPlacement(now).rotation)}° ≠ ${Math.round(want.rotation)}°`);
+  }
+  assert.ok(tried > 20, `L10 tried only ${tried} sorts`);
+  assert.equal(b.L10?.length ?? 0, 0, report(b, 'L10'));
+});
+
+test('L11 Tillsammans tvärs över rummet: things on one wall, settled from where they hung (the plan drag), go onto the 45° wall together, turned, at their heights and spacing (Carl 17 dec)', () => {
+  const b: Broken = {};
+  let tried = 0;
+  for (const def of ON_WALL) {
+    const w = def.dimensions.width;
+    if (w > 1400) continue;
+    const at = (id: string, y: number, bottom: number) => {
+      const s = trySnapObjectToWall(def, { x: (FACE - def.dimensions.depth / 2) * K, y: y * K }, [wall], null, reach.capture);
+      return s ? object(id, def.id, s.center.x / K, s.center.y / K, { rotation: s.rotation }, { wallRelative: { ...s.wallRelative, elevationBottom: bottom } }) : null;
+    };
+    const lead = at('l', 4000, 1200);
+    const member = at('m', 4000, 1700);
+    if (!lead || !member) continue;
+    const from = centerMM(lead);
+    const to = onDiagonal(def.dimensions.depth);
+    const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 25);
+    let now = [lead, member];
+    for (let i = 1; i <= steps; i++) {
+      const hand = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps };
+      const shapes = [...now, wall, diagonal];
+      // As SelectTool.dragUnit: the parts as they hung when the drag began, every step.
+      const s = settleUnit({ lead, members: [member], target: { x: hand.x * K, y: hand.y * K }, shapes, planId: null, attached: false, backToWall: true, free: false, reach });
+      now = [lead, member].map((p) => movedShape(p, s.parts.find((m) => m.id === p.id)!, shapes));
+    }
+    const [l, m] = now;
+    if (l.wallRelative?.wallId !== 'd') continue; // L10 answers for the lead
+    tried++;
+    if (m.wallRelative?.wallId !== 'd') broke(b, 'L11', `${def.id}: den andra på ${m.wallRelative?.wallId ?? 'ingen vägg'}`);
+    else {
+      if (Math.abs(objectPlacement(l).rotation - objectPlacement(m).rotation) % 360 > 0.5) broke(b, 'L11', `${def.id}: olika vridning`);
+      if (Math.abs((m.wallRelative.elevationBottom ?? 0) - (l.wallRelative.elevationBottom ?? 0) - 500) > 1) broke(b, 'L11', `${def.id}: höjden ${l.wallRelative.elevationBottom}/${m.wallRelative.elevationBottom}`);
+      if (Math.abs(l.wallRelative.distanceFromWallStart - m.wallRelative.distanceFromWallStart) > 1) broke(b, 'L11', `${def.id}: isär längs väggen`);
+    }
+  }
+  assert.ok(tried > 20, `L11 tried only ${tried} sorts`);
+  assert.equal(b.L11?.length ?? 0, 0, report(b, 'L11'));
+});

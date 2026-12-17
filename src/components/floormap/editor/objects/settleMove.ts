@@ -52,6 +52,12 @@ export interface MoveIntent {
   free: boolean;
   /** Cmd/Ctrl: it does not catch a wall either. */
   noWall?: boolean;
+  /**
+   * It sat with its back to a wall when the move began: the next wall it is brought to turns it, across the room too
+   * (En flytt flyttar: "bara det som sitter med ryggen mot en vägg vänder sig mot nästa vägg"). Off its wall on the way
+   * it is no longer on one, so the shape alone cannot say it (Carl 17 dec: a shelf dragged to a 45° wall stayed square).
+   */
+  backToWall?: boolean;
   reach: MoveReach;
   /** Moving along with it (the rest of a selection). */
   skip?: ReadonlySet<string>;
@@ -229,7 +235,7 @@ function settleHere(i: MoveIntent): Settled {
   // with its back to a wall and goes on to the next one round the corner. Anything else goes the free way: it lies
   // flat against the wall face as it stands (the free snap), and never into it.
   // A loose thing in front of an opening without a door has no wall there: it goes on into the opening (Carl 16 dec).
-  if (snapped && !inOpenWall(shape, snapped.wallRelative, shapes) && (shape.wallRelative?.wallId || sameTurn(rotation, snapped.rotation))) {
+  if (snapped && !inOpenWall(shape, snapped.wallRelative, shapes) && (shape.wallRelative?.wallId || i.backToWall || sameTurn(rotation, snapped.rotation))) {
     let { wallRelative, center, rotation: turned } = snapped;
     // 2. The neighbour along the wall.
     // Where it is going (this wall), so a built-in bookcase there that opens round it is no neighbour (code review 17 dec).

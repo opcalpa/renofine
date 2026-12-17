@@ -235,7 +235,6 @@ function furnitureNames(objects: FloorMapShape[]): Map<string, { id: string; nam
 const ObjectShape: React.FC<{
   shape: FloorMapShape;
   isSelected: boolean;
-  showRotateHandle: boolean;
   zoom: number;
   showPatterns: boolean;
   /** El & tak: electrical objects as the bare symbol. */
@@ -268,7 +267,7 @@ const ObjectShape: React.FC<{
   wallBehindMM?: number;
   /** A part of a furniture built from boards: the furniture's name is written once over the whole (FurnitureNames). */
   inFurniture?: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel, circuitTag, circuitStrong, wallBehindMM, inFurniture }) => {
+}> = ({ shape, isSelected, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor, hiddenLine = null, finishLabel, circuitTag, circuitStrong, wallBehindMM, inFurniture }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -279,7 +278,6 @@ const ObjectShape: React.FC<{
   // A socket is clicked and outlined by its symbol, not its 45 mm plate.
   const box = def.electrical ? electricalBox(def.electrical, w, d, onWall, zoom) : { x: -w / 2, y: -d / 2, w, h: d };
   const pad = 3 / zoom;
-  const gripOffset = 26 / zoom;
   // Trade colour-coding: a faint tinted pad + thin border behind work-item
   // objects (electrical/plumbing/kitchen/vent/appliance) so trades read at a
   // glance. Layout objects (furniture/custom) stay neutral, and so do objects
@@ -436,69 +434,6 @@ const ObjectShape: React.FC<{
           perfectDrawEnabled={false}
         />
       )}
-      {isSelected && (
-        <>
-          <Rect
-            x={box.x - pad}
-            y={box.y - pad}
-            width={box.w + pad * 2}
-            height={box.h + pad * 2}
-            stroke={SELECT_COLOR}
-            strokeWidth={1.5 / zoom}
-            dash={outline ? [4 / zoom, 3 / zoom] : undefined}
-            listening={false}
-            perfectDrawEnabled={false}
-          />
-          {/* A wall-hosted object turns with its wall; its grip would sit behind the wall. */}
-          {showRotateHandle && def.wallBehavior.canRotate && !shape.wallRelative?.wallId && (
-            <>
-              <Circle
-                name={`objrotate:${shape.id}`}
-                x={0}
-                y={-d / 2 - pad - gripOffset}
-                radius={7 / zoom}
-                fill="#ffffff"
-                stroke={SELECT_COLOR}
-                strokeWidth={1.5 / zoom}
-                perfectDrawEnabled={false}
-              />
-              <Path
-                x={-4.5 / zoom}
-                y={-d / 2 - pad - gripOffset - 4.5 / zoom}
-                data="M2,5 a3.5,3.5 0 1 1 1,2.5 M2.6,9 l0.4,-1.5 1.5,0.4"
-                stroke={SELECT_COLOR}
-                strokeWidth={1.2 / zoom}
-                scaleX={1 / zoom}
-                scaleY={1 / zoom}
-                listening={false}
-                perfectDrawEnabled={false}
-              />
-              <Rect
-                x={-0.5 / zoom}
-                y={-d / 2 - pad - gripOffset + 7 / zoom}
-                width={1 / zoom}
-                height={gripOffset - 7 / zoom}
-                fill={SELECT_COLOR}
-                listening={false}
-                perfectDrawEnabled={false}
-              />
-            </>
-          )}
-          {showRotateHandle && (
-            <ResizeHandles
-              id={shape.id}
-              w={w}
-              d={d}
-              pad={pad}
-              zoom={zoom}
-              rotation={rotation}
-              onWall={!!shape.wallRelative?.wallId}
-              hideBack={def.wallBehavior.canRotate && !shape.wallRelative?.wallId}
-            />
-          )}
-          {showRotateHandle && <HearthGrip shape={shape} zoom={zoom} />}
-        </>
-      )}
     </Group>
   );
 };
@@ -511,6 +446,87 @@ function axisCursor(deg: number): string {
   if (a < 112.5) return 'ns-resize';
   return 'nesw-resize';
 }
+
+/**
+ * The selected object's outline and grips, drawn after every object (Carl 17 dec: "kan inte längre justera djupet på
+ * skrivbordet"): drawn inside the object they lay under whatever came later in the list, so a chair at a desk's front
+ * covered the depth grip and a press there took the chair.
+ */
+const SelectionGrips: React.FC<{ shape: FloorMapShape; showRotateHandle: boolean; zoom: number }> = ({ shape, showRotateHandle, zoom }) => {
+  const def = getObjectDef(shape);
+  const footprint = objectFootprintWorld(shape);
+  if (!def || !footprint) return null;
+  const { center, rotation } = objectPlacement(shape);
+  const { w, d } = footprint;
+  const onWall = !!shape.wallRelative?.wallId;
+  const box = def.electrical ? electricalBox(def.electrical, w, d, onWall, zoom) : { x: -w / 2, y: -d / 2, w, h: d };
+  const pad = 3 / zoom;
+  const gripOffset = 26 / zoom;
+  const outline = !!objectOutlineMM(shape);
+  return (
+    <Group x={center.x} y={center.y} rotation={rotation}>
+      <Rect
+        x={box.x - pad}
+        y={box.y - pad}
+        width={box.w + pad * 2}
+        height={box.h + pad * 2}
+        stroke={SELECT_COLOR}
+        strokeWidth={1.5 / zoom}
+        dash={outline ? [4 / zoom, 3 / zoom] : undefined}
+        listening={false}
+        perfectDrawEnabled={false}
+      />
+      {/* A wall-hosted object turns with its wall; its grip would sit behind the wall. */}
+      {showRotateHandle && def.wallBehavior.canRotate && !shape.wallRelative?.wallId && (
+        <>
+          <Circle
+            name={`objrotate:${shape.id}`}
+            x={0}
+            y={-d / 2 - pad - gripOffset}
+            radius={7 / zoom}
+            fill="#ffffff"
+            stroke={SELECT_COLOR}
+            strokeWidth={1.5 / zoom}
+            perfectDrawEnabled={false}
+          />
+          <Path
+            x={-4.5 / zoom}
+            y={-d / 2 - pad - gripOffset - 4.5 / zoom}
+            data="M2,5 a3.5,3.5 0 1 1 1,2.5 M2.6,9 l0.4,-1.5 1.5,0.4"
+            stroke={SELECT_COLOR}
+            strokeWidth={1.2 / zoom}
+            scaleX={1 / zoom}
+            scaleY={1 / zoom}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+          <Rect
+            x={-0.5 / zoom}
+            y={-d / 2 - pad - gripOffset + 7 / zoom}
+            width={1 / zoom}
+            height={gripOffset - 7 / zoom}
+            fill={SELECT_COLOR}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        </>
+      )}
+      {showRotateHandle && (
+        <ResizeHandles
+          id={shape.id}
+          w={w}
+          d={d}
+          pad={pad}
+          zoom={zoom}
+          rotation={rotation}
+          onWall={!!shape.wallRelative?.wallId}
+          hideBack={def.wallBehavior.canRotate && !shape.wallRelative?.wallId}
+        />
+      )}
+      {showRotateHandle && <HearthGrip shape={shape} zoom={zoom} />}
+    </Group>
+  );
+};
 
 /**
  * Grips on the selected object's edges: sides change the width, the front
@@ -716,7 +732,6 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       key={shape.id}
       shape={shape}
       isSelected={selected.has(shape.id)}
-      showRotateHandle={selectedIds.length === 1}
       zoom={zoom}
       showPatterns={!!showPatterns}
       symbolOnly={onElectricalSheet}
@@ -772,6 +787,9 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
           perfectDrawEnabled={false}
           name={`furniture-name:${f.id}`}
         />
+      ))}
+      {objects.filter((s) => selected.has(s.id)).map((s) => (
+        <SelectionGrips key={`grips:${s.id}`} shape={s} showRotateHandle={selectedIds.length === 1} zoom={zoom} />
       ))}
       <ObjectCornerGrips shapes={objects} selectedIds={selectedIds} zoom={zoom} />
       <SwitchLinksLayer links={shownLinks} shapes={objects} zoom={zoom} />

@@ -335,6 +335,14 @@ export const selectionOps = {
       // A copy draws, it never touches the project: no link to the original's rooms row, and none of its own yet.
       asSketchCopy(copy, original);
       remapHost(copy, idMap);
+      // Books copied with their shelf are the copy's books; without it they are books of their own (shelfBooks.ts).
+      const shelfId = original.metadata?.onShelf;
+      if (typeof shelfId === 'string') {
+        const metadata = { ...copy.metadata } as Record<string, unknown>;
+        if (idMap.has(shelfId)) metadata.onShelf = idMap.get(shelfId);
+        else delete metadata.onShelf;
+        copy.metadata = metadata as FloorMapShape['metadata'];
+      }
       // One wall-hosted object, copied with Cmd+D or Duplicera: the copy is
       // the next unit in the row, edge to edge on the same wall.
       const slot =
@@ -371,13 +379,14 @@ export const selectionOps = {
         };
       } else if (isUnifiedObjectShape(copy)) {
         // Placement is authoritative for objects — offset it too, and let the
-        // copy start detached (it no longer sits flush against the wall).
+        // copy start detached (it no longer sits flush against the wall). A copy made in place (Alt-drag) still hangs
+        // on the wall, so the drag that follows carries it to the next wall turned (Carl 17 dec).
         copy.metadata = {
           ...copy.metadata,
           placementX: ((copy.metadata?.placementX as number) || 0) + offset.x,
           placementY: ((copy.metadata?.placementY as number) || 0) + offset.y,
         };
-        delete copy.wallRelative;
+        if (offset.x || offset.y) delete copy.wallRelative;
         if (stackBottom !== null && original === roots[0]) Object.assign(copy, objectVerticalUpdates(copy, { elevationMM: stackBottom }));
       }
       patches.push({ op: 'add', shape: copy });

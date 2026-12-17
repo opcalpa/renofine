@@ -75,7 +75,7 @@ function hungOn(shape: FloorMapShape, shapes: FloorMapShape[]): { rel: WallRel; 
  * One step of a standing object's drag: the placement rule every view uses (dom 7 dec), for the whole unit it belongs to
  * (dom 8 dec): the furniture or the selection moves as one, held by the part the hand is on.
  */
-function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }, onWallOnly = false, into?: { x: number; y: number }, startRoom?: string | null, standOn?: number): boolean {
+function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, attached: boolean, free: boolean, noWall: boolean, unitIds: readonly string[], hand?: { x: number; y: number }, onWallOnly = false, into?: { x: number; y: number }, startRoom?: string | null, standOn?: number, backToWall = false): boolean {
   const store = useFloorMapStore.getState();
   const seen = sceneShapes(store.shapes);
   const members = seen.filter((s) => unitIds.includes(s.id) && s.id !== shape.id);
@@ -86,6 +86,7 @@ function moveStanding(shape: FloorMapShape, target: { x: number; y: number }, at
     shapes: seen,
     planId: store.currentPlanId,
     attached,
+    backToWall,
     free,
     noWall,
     hand,
@@ -217,6 +218,8 @@ export function useObjectDrag(readOnly: boolean) {
       let started = false;
       let dragId = id;
       let attached = !!shape.wallRelative?.wallId;
+      // Back to a wall when the drag began: the next wall it is brought to turns it (settleMove's backToWall).
+      const backToWall = attached;
       let lastTarget: { x: number; y: number } | null = null;
       let hand: { x: number; y: number } | undefined;
       sceneGesture.objectDragging = true;
@@ -274,8 +277,8 @@ export function useObjectDrag(readOnly: boolean) {
           // so another room's floor still takes it there (code review 17 dec).
           const surface = hit && hit.top > 0 ? hit : null;
           attached = surface
-            ? moveStanding(current, { x: surface.at.x + offset.x, y: surface.at.y + offset.y }, attached, free, false, unitIds, hand, false, undefined, startRoom, surface.top)
-            : moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand, false, handOnFloor(), startRoom);
+            ? moveStanding(current, { x: surface.at.x + offset.x, y: surface.at.y + offset.y }, attached, free, false, unitIds, hand, false, undefined, startRoom, surface.top, backToWall)
+            : moveStanding(current, target, attached, free, ev.metaKey || ev.ctrlKey, unitIds, hand, false, handOnFloor(), startRoom, undefined, backToWall);
         }
         // A hung lead (a row of wall cabinets), or a selection with hung members: the rest moves along with the
         // lead, each hung one along its own wall.

@@ -60,11 +60,16 @@ export function settleUnit(i: UnitIntent): SettledUnit {
     const at = objectPlacement(i.lead);
     const from = { center: at.center, rotation: at.rotation, wallRelative: i.lead.wallRelative ?? null };
     const to = { center: lead.center, rotation: lead.rotation, wallRelative: lead.wallRelative };
+    // Up or down with it too: a shelf that comes to rest on another keeps its books on it. Every height is written, so
+    // a drag settled from where it began (SelectTool.dragUnit) takes back a step that rose.
+    const startBottom = clearBoxOf(i.lead)?.bottom ?? 0;
+    const bottom = lead.bottom ?? startBottom;
     const parts: PartMove[] = [
-      { id: i.lead.id, center: lead.center, rotation: lead.rotation, wallRelative: lead.wallRelative, bottom: lead.bottom },
+      { id: i.lead.id, center: lead.center, rotation: lead.rotation, wallRelative: lead.wallRelative, bottom },
       ...i.members.map((m) => {
         const p = objectPlacement(m);
-        return followLead({ id: m.id, center: p.center, rotation: p.rotation, wallRelative: m.wallRelative ?? null }, from, to, i.shapes);
+        const followed = followLead({ id: m.id, center: p.center, rotation: p.rotation, wallRelative: m.wallRelative ?? null }, from, to, i.shapes);
+        return { ...followed, bottom: (clearBoxOf(m)?.bottom ?? 0) + bottom - startBottom };
       }),
     ];
     return { parts, attached: lead.attached, guides: lead.guides, faces: lead.faces, stoppedBy: lead.stoppedBy };
