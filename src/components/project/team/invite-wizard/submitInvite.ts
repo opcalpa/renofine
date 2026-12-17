@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { FeatureAccess } from "../FeatureAccessEditor";
 import type { InstructionImage, InviteWizardState } from "./types";
-import { personaToAccess } from "./personaToAccess";
+import { drawingInviteAccess, personaToAccess } from "./personaToAccess";
 
 /**
  * Normalize a phone number to E.164-ish form so storage and duplicate
@@ -92,9 +92,31 @@ export async function submitInvite(
   return submitMember(state, ctx);
 }
 
+/**
+ * The planner's "Bjud in till projektet": an email and Får rita / Bara titta. A member with the planner open
+ * (drawingInviteAccess), who lands in the planner on accepting (start_tab).
+ */
+export async function submitDrawingInvite(
+  email: string,
+  canDraw: boolean,
+  ctx: SubmitContext,
+): Promise<MemberSubmitResult> {
+  const state = {
+    persona: "member",
+    profession: null,
+    mode: "none",
+    scope: { rule: "all" },
+    pmSubType: null,
+    expiresAt: null,
+    contact: { name: "", email, phone: "" },
+  } as unknown as InviteWizardState;
+  return submitMember(state, ctx, { access: drawingInviteAccess(canDraw), startTab: "spaceplanner" });
+}
+
 async function submitMember(
   state: InviteWizardState,
   ctx: SubmitContext,
+  override?: { access: FeatureAccess; startTab: string },
 ): Promise<MemberSubmitResult> {
   const normalizedEmail = state.contact.email.trim().toLowerCase();
   if (!normalizedEmail) {
@@ -125,7 +147,7 @@ async function submitMember(
 
   // V2: access is derived deterministically from persona + mode + scope.
   const permDb = accessToDb(
-    personaToAccess(state.persona, state.mode, state.scope, state.pmSubType),
+    override?.access ?? personaToAccess(state.persona, state.mode, state.scope, state.pmSubType),
   );
 
   // Map profession to contractor_role enum compatibility.
@@ -152,6 +174,7 @@ async function submitMember(
         ...permDb,
         role_type: roleType,
         expires_at: state.expiresAt,
+        ...(override ? { start_tab: override.startTab } : {}),
       },
     } as Record<string, unknown>)
     .select("id")

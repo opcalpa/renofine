@@ -1091,7 +1091,9 @@
       "viewTasks": "Follow tasks and progress",
       "viewBudget": "View budget overview",
       "reportMaterials": "Report materials",
-      "comment": "Comment and communicate"
+      "comment": "Comment and communicate",
+      "drawPlan": "Draw in the floor plan",
+      "viewPlan": "See the floor plan"
     },
     "rfqTitle": "Quote request",
     "rfqDescription": "A homeowner wants a quote for their renovation project",
@@ -4278,7 +4280,9 @@
       "label": "Share",
       "task": "Share a task",
       "drawing": "Share the drawing",
-      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
+      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes.",
+      "invite": "Invite to the project",
+      "inviteHint": "Draws with you, on their own account. Sees no prices."
     },
     "earlier": {
       "row": "Earlier",
@@ -4337,6 +4341,19 @@
       "pinned": "\"{{name}}\" is at the top and opens first",
       "unpinned": "\"{{name}}\" is no longer pinned",
       "failed": "Could not pin the floor plan"
+    },
+    "planInvite": {
+      "title": "Invite to the project",
+      "emailLabel": "Email",
+      "emailPlaceholder": "name@example.com",
+      "canDraw": "Can draw",
+      "viewOnly": "View only",
+      "send": "Send invitation",
+      "more": "More choices in Team",
+      "sent": "Invitation sent to {{email}}",
+      "mailFailed": "The invitation is saved but the email did not go out. Send it again from Team.",
+      "duplicate": "{{email}} already has an invitation to the project",
+      "failed": "The invitation could not be sent. Try again."
     }
   },
   "canvas": {

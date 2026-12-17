@@ -24,6 +24,8 @@ interface PermissionsSnapshot {
   teams_access?: string;
   budget_access?: string;
   files_access?: string;
+  /** Where the project opens on accepting, e.g. "spaceplanner" for an invite from the planner's share menu. */
+  start_tab?: string;
 }
 
 interface InvitationDetails {
@@ -70,6 +72,11 @@ const getAccessAbilities = (inv: InvitationDetails, t: (key: string, fallback?: 
     abilities.push(t("invitation.abilities.viewBudget", "View budget overview"));
   if (inv.purchases_access && inv.purchases_access !== "none" && inv.purchases_access !== "view")
     abilities.push(t("invitation.abilities.reportMaterials", "Report materials"));
+  const planner = inv.permissions_snapshot?.space_planner_access ?? inv.space_planner_access;
+  if (planner === "edit")
+    abilities.push(t("invitation.abilities.drawPlan", "Draw in the floor plan"));
+  else if (planner && planner !== "none")
+    abilities.push(t("invitation.abilities.viewPlan", "See the floor plan"));
   abilities.push(t("invitation.abilities.comment", "Comment and communicate"));
   return abilities;
 };
@@ -336,7 +343,9 @@ const InvitationResponse = () => {
         ? `/quotes/${invitation.related_quote_id}?returnTo=/projects/${invitation.project.id}`
         : invitation.related_invoice_id
           ? `/invoices/${invitation.related_invoice_id}?returnTo=/projects/${invitation.project.id}`
-          : `/projects/${invitation.project.id}?welcome=invited`;
+          : perms.start_tab
+            ? `/projects/${invitation.project.id}?tab=${encodeURIComponent(perms.start_tab)}&welcome=invited`
+            : `/projects/${invitation.project.id}?welcome=invited`;
 
       setTimeout(() => {
         navigate(redirectTarget);

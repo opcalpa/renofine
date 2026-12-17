@@ -2328,7 +2328,9 @@
       "label": "Share",
       "task": "Share a task",
       "drawing": "Share the drawing",
-      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
+      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes.",
+      "invite": "Zum Projekt einladen",
+      "inviteHint": "Zeichnet mit dir, mit eigenem Konto. Sieht keine Preise."
     },
     "tree": {
       "menuRow": "The home as a list",
@@ -2341,6 +2343,19 @@
       "pinned": "\"{{name}}\" steht oben und öffnet zuerst",
       "unpinned": "\"{{name}}\" ist nicht mehr angeheftet",
       "failed": "Der Grundriss konnte nicht angeheftet werden"
+    },
+    "planInvite": {
+      "title": "Zum Projekt einladen",
+      "emailLabel": "E-Mail",
+      "emailPlaceholder": "name@beispiel.de",
+      "canDraw": "Darf zeichnen",
+      "viewOnly": "Nur ansehen",
+      "send": "Einladung senden",
+      "more": "Mehr Optionen unter Team",
+      "sent": "Einladung an {{email}} gesendet",
+      "mailFailed": "Die Einladung ist gespeichert, aber die E-Mail ging nicht raus. Sende sie erneut unter Team.",
+      "duplicate": "{{email}} hat bereits eine Einladung zum Projekt",
+      "failed": "Die Einladung konnte nicht gesendet werden. Versuche es erneut."
     }
   },
   "heating": {
@@ -5984,7 +5999,9 @@
       "viewTasks": "Aufgaben und Fortschritt verfolgen",
       "viewBudget": "Budgetübersicht einsehen",
       "reportMaterials": "Materialien melden",
-      "comment": "Kommentieren und kommunizieren"
+      "comment": "Kommentieren und kommunizieren",
+      "drawPlan": "Im Grundriss zeichnen",
+      "viewPlan": "Den Grundriss sehen"
     },
     "rfqTitle": "Angebotsanfrage",
     "rfqDescription": "Ein Hausbesitzer möchte ein Angebot für sein Renovierungsprojekt",

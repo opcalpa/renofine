@@ -109,6 +109,26 @@ export function personaToAccess(
   };
 }
 
+/**
+ * Invited from the planner's share menu: a member who draws along (or only looks), and nothing else is
+ * opened. No economy, no team, no customer view; jobs and files only to read. canDraw = the planner in edit.
+ */
+export function drawingInviteAccess(canDraw: boolean): FeatureAccess {
+  return {
+    customerView: "none",
+    timeline: "none",
+    tasks: "view",
+    tasksScope: "all",
+    spacePlanner: canDraw ? "edit" : "view",
+    purchases: "none",
+    purchasesScope: "assigned",
+    overview: "view",
+    teams: "none",
+    budget: "none",
+    files: "view",
+  };
+}
+
 // ============================================================================
 // Reverse: detect persona+mode from existing FeatureAccess (for editing).
 // ============================================================================

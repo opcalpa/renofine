@@ -1091,7 +1091,9 @@
       "viewTasks": "Följa arbeten och framsteg",
       "viewBudget": "Se budgetöversikt",
       "reportMaterials": "Rapportera material",
-      "comment": "Kommentera och kommunicera"
+      "comment": "Kommentera och kommunicera",
+      "drawPlan": "Rita i planritningen",
+      "viewPlan": "Se planritningen"
     },
     "rfqTitle": "Offertförfrågan",
     "rfqDescription": "En hemägare vill ha en offert på sitt renoveringsprojekt",
@@ -3617,7 +3619,9 @@
       "label": "Dela",
       "task": "Dela uppgift",
       "drawing": "Dela ritning",
-      "drawingHint": "En länk som visar ritningen, utan konto. Din ritning ändras bara om du säger ja."
+      "drawingHint": "En länk som visar ritningen, utan konto. Din ritning ändras bara om du säger ja.",
+      "invite": "Bjud in till projektet",
+      "inviteHint": "Ritar med dig, med eget konto. Ser inga priser."
     },
     "earlier": {
       "row": "Tidigare",
@@ -3676,6 +3680,19 @@
       "pinned": "\"{{name}}\" ligger överst och öppnas först",
       "unpinned": "\"{{name}}\" är inte fäst längre",
       "failed": "Kunde inte fästa planritningen"
+    },
+    "planInvite": {
+      "title": "Bjud in till projektet",
+      "emailLabel": "E-post",
+      "emailPlaceholder": "namn@exempel.se",
+      "canDraw": "Får rita",
+      "viewOnly": "Bara titta",
+      "send": "Skicka inbjudan",
+      "more": "Fler val i Team",
+      "sent": "Inbjudan skickad till {{email}}",
+      "mailFailed": "Inbjudan är sparad men mejlet gick inte iväg. Skicka den igen från Team.",
+      "duplicate": "{{email}} har redan en inbjudan till projektet",
+      "failed": "Inbjudan gick inte att skicka. Försök igen."
     }
   },
   "canvas": {

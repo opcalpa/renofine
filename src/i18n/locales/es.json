@@ -2328,7 +2328,9 @@
       "label": "Share",
       "task": "Share a task",
       "drawing": "Share the drawing",
-      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes."
+      "drawingHint": "A link that shows the drawing, no account needed. Your drawing only changes if you say yes.",
+      "invite": "Invitar al proyecto",
+      "inviteHint": "Dibuja contigo, con su propia cuenta. No ve precios."
     },
     "tree": {
       "menuRow": "The home as a list",
@@ -2341,6 +2343,19 @@
       "pinned": "«{{name}}» está arriba y se abre primero",
       "unpinned": "«{{name}}» ya no está fijado",
       "failed": "No se pudo fijar el plano"
+    },
+    "planInvite": {
+      "title": "Invitar al proyecto",
+      "emailLabel": "Correo",
+      "emailPlaceholder": "nombre@ejemplo.es",
+      "canDraw": "Puede dibujar",
+      "viewOnly": "Solo ver",
+      "send": "Enviar invitación",
+      "more": "Más opciones en Equipo",
+      "sent": "Invitación enviada a {{email}}",
+      "mailFailed": "La invitación está guardada pero el correo no salió. Envíala de nuevo desde Equipo.",
+      "duplicate": "{{email}} ya tiene una invitación al proyecto",
+      "failed": "No se pudo enviar la invitación. Inténtalo de nuevo."
     }
   },
   "heating": {
@@ -5984,7 +5999,9 @@
       "viewTasks": "Seguir tareas y progreso",
       "viewBudget": "Ver resumen del presupuesto",
       "reportMaterials": "Informar sobre materiales",
-      "comment": "Comentar y comunicarse"
+      "comment": "Comentar y comunicarse",
+      "drawPlan": "Dibujar en el plano",
+      "viewPlan": "Ver el plano"
     },
     "rfqTitle": "Solicitud de presupuesto",
     "rfqDescription": "Un propietario quiere un presupuesto para su proyecto de reforma",
