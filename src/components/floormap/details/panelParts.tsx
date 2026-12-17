@@ -23,6 +23,13 @@ export const usePanelReadOnly = () => useContext(PanelReadOnly);
 const PanelStandalone = createContext(false);
 export const PanelStandaloneProvider = PanelStandalone.Provider;
 export const usePanelStandalone = () => useContext(PanelStandalone);
+/**
+ * A link visitor (/r/:kod) stands outside the project: no jobs and no purchases. Not the same as standalone: the
+ * landing page's scene shows the demo's jobs in the room (blind review 3 nov), the share link hid them there too.
+ */
+const PanelVisitor = createContext(false);
+export const PanelVisitorProvider = PanelVisitor.Provider;
+export const usePanelVisitor = () => useContext(PanelVisitor);
 
 export const Section = ({ title, children, testId }: { title: React.ReactNode; children: React.ReactNode; testId?: string }) => (
   <section className="border-b px-4 py-3.5" data-testid={testId}>

@@ -47,6 +47,8 @@ test('hjälten på telefonen: Lägg in planritningen öppnar filväljaren, sedan
 });
 
 test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ page }) => {
+  // The whole tour, 3D included: past the 30 s default once the client view no longer stopped it half way.
+  test.setTimeout(90000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await sv(page);
   const writes: string[] = [];
@@ -84,8 +86,9 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
   // The client sees the jobs: the list used to be empty for every client (it asked for tasks.deleted_at, which does not exist).
   await stage.getByTestId('stage-tab-customer').click();
   await expect(stage.getByTestId('stage-panel-customer').getByText(/tidslinje/i).first()).toBeVisible({ timeout: 15000 });
-  // Which jobs fall in "Denna vecka" moves with the date; the point is that the list is not empty.
-  await expect(stage.getByTestId('stage-panel-customer').getByRole('listitem').first()).toBeVisible({ timeout: 15000 });
+  // Which jobs are shown moves with the date; the point is that the list is not empty. Since the client view became
+  // "Så går det" the jobs are buttons with their status, not list items.
+  await expect(stage.getByTestId('stage-panel-customer').getByRole('button', { name: /(Att göra|Pågår|Klar[at]?)$/ }).first()).toBeVisible({ timeout: 15000 });
 
   // Rum → a room card puts the room on the plan.
   await stage.getByTestId('stage-tab-rooms').click();

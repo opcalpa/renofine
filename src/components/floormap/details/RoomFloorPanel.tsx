@@ -31,7 +31,7 @@ import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintCh
 import { floorStateOption, stateAfterMaterialChange } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
-import { Choice, Row, RowGroup, TextField, useOpenRow, usePanelStandalone } from './panelParts';
+import { Choice, Row, RowGroup, TextField, useOpenRow, usePanelStandalone, usePanelVisitor } from './panelParts';
 import { InstructionRow } from './InstructionRow';
 import { ROOM_TYPES, roomTypeAfterRename, roomTypeOf, type RoomType } from '../utils/roomType';
 import { roomRules } from '../utils/roomRules';
@@ -62,6 +62,7 @@ interface RoomFloorPanelProps {
 export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: RoomFloorPanelProps) {
   const { t } = useTranslation();
   const standalone = usePanelStandalone();
+  const visitor = usePanelVisitor();
   const navigate = useNavigate();
   const location = useLocation();
   const id = useEditorUiStore((s) => s.roomPanelId);
@@ -541,7 +542,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
                 placeholder={t('objectDetails.instructionPlaceholderRoom', 'Till den som bygger, t.ex. "Skydda parketten under rivningen"')}
               />
               <RoomTakeoffRow room={room} shapes={shapes} projectId={projectId} open={openId === 'room-takeoff'} onToggle={toggle} />
-              {!standalone && <RoomJobsRow projectId={jobsProjectId === undefined ? projectId : jobsProjectId} roomId={room.roomId} open={openId === 'room-jobs'} onToggle={toggle} />}
+              {!visitor && <RoomJobsRow projectId={jobsProjectId === undefined ? projectId : jobsProjectId} roomId={room.roomId} open={openId === 'room-jobs'} onToggle={toggle} />}
               <div data-testid="room-type-row">
                 <Row
                   id="room-type"

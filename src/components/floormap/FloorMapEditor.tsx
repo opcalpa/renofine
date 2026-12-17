@@ -13,7 +13,7 @@ import { useFieldInbox } from "@/hooks/useFieldInbox";
 import { OpeningDetailsPanel } from "./details/OpeningDetailsPanel";
 import { MultiDetailsPanel } from "./details/MultiDetailsPanel";
 import { WorktopDetailsPanel } from "./details/WorktopDetailsPanel";
-import { PanelReadOnlyProvider, PanelStandaloneProvider } from "./details/panelParts";
+import { PanelReadOnlyProvider, PanelStandaloneProvider, PanelVisitorProvider } from "./details/panelParts";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { supabase } from "@/integrations/supabase/client";
 import { RoomElevationView, type WallFacing } from "./RoomElevationView";
@@ -454,6 +454,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           <PanelReadOnlyProvider value={viewOnly}>
             {/* A link visitor has no project pages behind the panels: no "Rummets sida", jobs or purchases. */}
             <PanelStandaloneProvider value={isGuest}>
+            <PanelVisitorProvider value={isGuest}>
             <div
               ref={panelInsetRef}
               className={`absolute bottom-0 right-0 z-[45] max-md:z-[70] flex ${belowBars}`}
@@ -467,6 +468,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
               <WorktopDetailsPanel isReadOnly={viewOnly} />
               <TaskConversationPanel />
             </div>
+            </PanelVisitorProvider>
             </PanelStandaloneProvider>
           </PanelReadOnlyProvider>
         )}
