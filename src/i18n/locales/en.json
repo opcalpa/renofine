@@ -4329,6 +4329,14 @@
       "into": "Into the corner · {{a}} mm, drag on along the next wall",
       "note": "+ {{b}} mm round the corner",
       "pull": "drag on along the next wall"
+    },
+    "planPin": {
+      "pin": "Pin to top, opens first",
+      "unpin": "Unpin from top",
+      "isPinned": "Pinned to top, opens first",
+      "pinned": "\"{{name}}\" is at the top and opens first",
+      "unpinned": "\"{{name}}\" is no longer pinned",
+      "failed": "Could not pin the floor plan"
     }
   },
   "canvas": {

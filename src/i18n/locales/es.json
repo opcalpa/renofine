@@ -2333,6 +2333,14 @@
     "tree": {
       "menuRow": "The home as a list",
       "menuHint": "Rooms, floors, walls, fittings and electrics in a list on the left. Click in the list = select on the drawing."
+    },
+    "planPin": {
+      "pin": "Fijar arriba, se abre primero",
+      "unpin": "Desfijar",
+      "isPinned": "Fijado arriba, se abre primero",
+      "pinned": "«{{name}}» está arriba y se abre primero",
+      "unpinned": "«{{name}}» ya no está fijado",
+      "failed": "No se pudo fijar el plano"
     }
   },
   "heating": {

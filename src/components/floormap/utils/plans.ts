@@ -48,13 +48,13 @@ export const loadPlansFromDB = async (projectId: string): Promise<FloorMapPlan[]
 
       // Cache to localStorage
       savePlansToLocalStorage(projectId, plans);
-      return plans;
+      return pinnedFirst(plans);
     } else {
       // Load from localStorage if offline
       const cachedPlans = loadPlansFromLocalStorage(projectId);
       if (cachedPlans) {
         toast.info('Loaded from offline cache');
-        return cachedPlans;
+        return pinnedFirst(cachedPlans);
       }
       return [];
     }
@@ -65,7 +65,7 @@ export const loadPlansFromDB = async (projectId: string): Promise<FloorMapPlan[]
     const cachedPlans = loadPlansFromLocalStorage(projectId);
     if (cachedPlans) {
       toast.warning('Using offline cache due to connection error');
-      return cachedPlans;
+      return pinnedFirst(cachedPlans);
     }
     
     toast.error(i18n.t('floorPlans.loadFailed', 'Kunde inte ladda planritningarna'));
@@ -200,32 +200,39 @@ export const deletePlanFromDB = async (planId: string): Promise<boolean> => {
 };
 
 /**
- * Set a plan as default
+ * The pinned plan first, the rest in the order they were made. The plan menu
+ * lists them so and the planner opens the first one.
  */
-export const setDefaultPlan = async (
-  projectId: string,
-  planId: string
-): Promise<boolean> => {
+export const pinnedFirst = (plans: FloorMapPlan[]): FloorMapPlan[] =>
+  plans
+    .map((plan, i) => ({ plan, i }))
+    .sort((a, b) => Number(b.plan.isDefault) - Number(a.plan.isDefault) || a.i - b.i)
+    .map(({ plan }) => plan);
+
+/**
+ * Pin a plan for the whole project (null unpins): it stands first in the plan
+ * menu and is the one the planner opens. At most one plan is pinned.
+ */
+export const pinPlan = async (projectId: string, planId: string | null): Promise<boolean> => {
   try {
-    // First, unset all defaults for this project
-    await (supabase as any)
+    const { error: unpinError } = await (supabase as any)
       .from('floor_map_plans')
       .update({ is_default: false })
-      .eq('project_id', projectId);
+      .eq('project_id', projectId)
+      .eq('is_default', true);
+    if (unpinError) throw unpinError;
 
-    // Then set the new default
-    const { error } = await (supabase as any)
-      .from('floor_map_plans')
-      .update({ is_default: true })
-      .eq('id', planId);
-
-    if (error) throw error;
-
-    toast.success(i18n.t('floorPlans.defaultSet', 'Standardplan vald'));
+    if (planId) {
+      const { error } = await (supabase as any)
+        .from('floor_map_plans')
+        .update({ is_default: true })
+        .eq('id', planId);
+      if (error) throw error;
+    }
     return true;
   } catch (error) {
-    console.error('Error setting default plan:', error);
-    toast.error(i18n.t('floorPlans.defaultSetFailed', 'Kunde inte välja standardplan'));
+    console.error('Error pinning plan:', error);
+    toast.error(i18n.t('floormap.planPin.failed', 'Kunde inte fästa planritningen'));
     return false;
   }
 };

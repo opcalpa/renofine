@@ -3668,6 +3668,14 @@
       "into": "In i hörnet · {{a}} mm, dra vidare längs nästa vägg",
       "note": "+ {{b}} mm runt hörnet",
       "pull": "dra vidare längs nästa vägg"
+    },
+    "planPin": {
+      "pin": "Fäst överst, öppnas först",
+      "unpin": "Lossa från toppen",
+      "isPinned": "Fäst överst, öppnas först",
+      "pinned": "\"{{name}}\" ligger överst och öppnas först",
+      "unpinned": "\"{{name}}\" är inte fäst längre",
+      "failed": "Kunde inte fästa planritningen"
     }
   },
   "canvas": {

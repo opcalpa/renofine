@@ -1,6 +1,6 @@
 import { useSetLanguage } from '@/hooks/useSetLanguage';
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Layers, Sparkles, Trash2, Pencil, Copy, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Sparkles, Trash2, Pencil, Copy, Pin, PinOff, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -44,7 +44,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { createPlanInDB, deletePlanFromDB, loadShapesForPlan, saveShapesForPlan, updatePlanInDB } from "./utils/plans";
+import { createPlanInDB, deletePlanFromDB, loadShapesForPlan, pinnedFirst, pinPlan, saveShapesForPlan, updatePlanInDB } from "./utils/plans";
 import { copyPlanShapes } from "./editor/core/planCopy";
 import { writesToProject } from "./editor/sync/projectWrites";
 import { useVersionsStore } from "./editor/versions/versionsStore";
@@ -178,6 +178,28 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         name: plan.name,
         defaultValue: `"${plan.name}" är nu din egen plan i det här projektet`,
       }),
+    });
+  };
+
+  /** Pin a plan: it stands first in the menu and opens first, for everyone in the project. A second click unpins. */
+  const [pinningPlanId, setPinningPlanId] = useState<string | null>(null);
+  const handleTogglePin = async (plan: FloorMapPlan) => {
+    if (pinningPlanId) return;
+    if (isPlannerHome() || !writesToProject()) {
+      explainNeedsAccount();
+      return;
+    }
+    const pin = !plan.isDefault;
+    setPinningPlanId(plan.id);
+    const ok = await pinPlan(projectId, pin ? plan.id : null);
+    setPinningPlanId(null);
+    if (!ok) return;
+    const store = useFloorMapStore.getState();
+    store.setPlans(pinnedFirst(store.plans.map((p) => ({ ...p, isDefault: pin && p.id === plan.id }))));
+    toast({
+      title: pin
+        ? t('floormap.planPin.pinned', { name: plan.name, defaultValue: `"${plan.name}" ligger överst och öppnas först` })
+        : t('floormap.planPin.unpinned', { name: plan.name, defaultValue: `"${plan.name}" är inte fäst längre` }),
     });
   };
 
@@ -493,7 +515,16 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
                       onClick={() => setCurrentPlanId(plan.id)}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-medium">{plan.name}</span>
+                        <span className="flex min-w-0 items-center gap-1.5 font-medium">
+                          {plan.isDefault && (
+                            <Pin
+                              className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                              aria-label={t('floormap.planPin.isPinned', 'Fäst överst, öppnas först')}
+                              data-testid="plan-pinned-mark"
+                            />
+                          )}
+                          <span className="truncate">{plan.name}</span>
+                        </span>
                         {planShapes.length > 0 && (
                           <Badge variant="secondary" className="ml-2">
                             {planShapes.length} {t('floormap.objects', 'objects')}
@@ -508,6 +539,23 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
                     </div>
                     {!isReadOnly && (
                       <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity ml-2 flex-shrink-0">
+                        {!isGuest && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            data-testid="plan-pin"
+                            disabled={pinningPlanId !== null}
+                            title={plan.isDefault ? t('floormap.planPin.unpin', 'Lossa från toppen') : t('floormap.planPin.pin', 'Fäst överst, öppnas först')}
+                            aria-label={plan.isDefault ? t('floormap.planPin.unpin', 'Lossa från toppen') : t('floormap.planPin.pin', 'Fäst överst, öppnas först')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleTogglePin(plan);
+                            }}
+                          >
+                            {plan.isDefault ? <PinOff className="h-4 w-4 text-muted-foreground" /> : <Pin className="h-4 w-4 text-muted-foreground" />}
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="icon"
