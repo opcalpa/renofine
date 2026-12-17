@@ -10,7 +10,7 @@ import { deskCornerOf, wallEndInsetsMM } from './objectModel';
 import { objectSize, objectSizeUpdates, roundFormUpdates } from './objectSize';
 import { sofaSideAt } from './builtinCorner';
 
-export const DESK_FORMS = ['square', 'round', 'corner', 'diag'] as const;
+export const DESK_FORMS = ['square', 'round', 'corner', 'diag', 'across'] as const;
 export type DeskForm = (typeof DESK_FORMS)[number];
 
 /** How far the return reaches in front of the body, when Hörn is picked, mm. */
@@ -18,7 +18,7 @@ export const DESK_RETURN_MM = 800;
 
 export function deskFormOf(shape: FloorMapShape): DeskForm {
   const l = deskCornerOf(shape.metadata?.deskCorner);
-  if (l) return l.look === 'diag' ? 'diag' : 'corner';
+  if (l) return l.look ?? 'corner';
   return shape.metadata?.form === 'round' ? 'round' : 'square';
 }
 
@@ -48,7 +48,7 @@ export function deskFormUpdates(shape: FloorMapShape, form: DeskForm, shapes: Fl
     return roundFormUpdates({ ...plain, ...flat } as FloorMapShape, shapes);
   }
   const side = had?.side ?? (shape.wallRelative?.wallId ? sofaSideAt(shape, nearEnd(shape, shapes), shapes) : 'right');
-  const l: DeskCorner = { side, bodyMM: body, ...(form === 'diag' ? { look: 'diag' as const } : {}) };
+  const l: DeskCorner = { side, bodyMM: body, ...(form === 'diag' || form === 'across' ? { look: form } : {}) };
   const next = { ...shape, metadata: { ...metadata, form: undefined, deskCorner: l } } as FloorMapShape;
   const depth = had ? size.depth : body + DESK_RETURN_MM;
   const sized = objectSizeUpdates(next, { depth }, shapes);
@@ -74,5 +74,5 @@ export function deskAtCorner(shape: FloorMapShape, shapes: FloorMapShape[], isDe
   return atStart || atEnd;
 }
 
-/** What a press on the row's corner button makes of it: Rak → Hörn → Snett hörn → Rak. */
-export const nextDeskForm = (f: DeskForm): DeskForm => (f === 'corner' ? 'diag' : f === 'diag' ? 'square' : 'corner');
+/** What a press on the row's corner button makes of it: Rak → Hörn → Snett hörn → Tvärs över hörnet → Rak. */
+export const nextDeskForm = (f: DeskForm): DeskForm => (f === 'corner' ? 'diag' : f === 'diag' ? 'across' : f === 'across' ? 'square' : 'corner');

@@ -45,7 +45,7 @@ export function CornerFormButton({ selected, className }: { selected: FloorMapSh
   const def = getObjectDef(desk);
   if (!deskAtCorner(desk, shapes, def?.grammar?.kind === 'table' && def.wallBehavior.roundsCorner === 'form')) return null;
   const next = nextDeskForm(deskFormOf(desk));
-  const label = t(`objectDetails.deskNext.${next}`, { corner: 'Hörnskrivbord', diag: 'Snett hörn', square: 'Rakt skrivbord', round: 'Rund' }[next]);
+  const label = t(`objectDetails.deskNext.${next}`, { corner: 'Hörnskrivbord', diag: 'Snett hörn', across: 'Tvärs över hörnet', square: 'Rakt skrivbord', round: 'Rund' }[next]);
   return (
     <button
       className={className}

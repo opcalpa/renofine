@@ -10960,9 +10960,10 @@
       "square": "Kantig",
       "round": "Rund",
       "corner": "Hörn",
-      "diag": "Snett hörn"
+      "diag": "Snett hörn",
+      "across": "Tvärs över hörnet"
     },
-    "deskFormHint": "Hörn: ett L mot närmaste hörn. Snett hörn: innerhörnet i 45°.",
+    "deskFormHint": "Hörn: ett L mot närmaste hörn. Snett: innerhörnet i 45°. Tvärs: en rak framkant över hörnet.",
     "cornerNext": {
       "open": "Öppet hörn",
       "blind": "Dolt hörn",
@@ -10973,7 +10974,8 @@
       "corner": "Hörnskrivbord",
       "diag": "Snett hörn",
       "square": "Rakt skrivbord",
-      "round": "Rund"
+      "round": "Rund",
+      "across": "Tvärs över hörnet"
     },
     "deskNextTitle": "Gör skrivbordet till ett L i hörnet, snett eller rakt igen. Samma val som Detaljer › Form.",
     "fixing": {

@@ -270,7 +270,8 @@ export interface BuiltinChoice {
 export interface DeskCorner {
   side: 'left' | 'right';
   bodyMM: number;
-  look?: 'diag';
+  /** Snett: the inside corner cut at 45°. Tvärs: one straight front across the corner, from the body's front to the return's. */
+  look?: 'diag' | 'across';
 }
 
 export interface CornerJoin {

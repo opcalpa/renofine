@@ -227,12 +227,12 @@ test('a desk round the corner becomes one corner desk, an L; a bookcase round th
 });
 
 test('Form on a desk: Hörn and Snett hörn from a straight desk, Kantig back to its body (Carl 17 dec)', async () => {
-  const { deskFormUpdates, deskFormOf, DESK_RETURN_MM } = await import('@/components/floormap/editor/objects/deskForm');
+  const { deskFormUpdates, deskFormOf, nextDeskForm, DESK_RETURN_MM } = await import('@/components/floormap/editor/objects/deskForm');
   const { deskOutline } = await import('@/components/floormap/objectLibrary/grammar/deskRules');
   const { CORNER_CUT_MM } = await import('@/components/floormap/objectLibrary/grammar/builtinRules');
   const id = setUp('furniture_desk', 600, 740);
   const desk = () => getShapes().find((s) => s.id === id)!;
-  const pick = (f: 'square' | 'round' | 'corner' | 'diag') => execute('shape.update', { id, updates: deskFormUpdates(desk(), f, getShapes())! });
+  const pick = (f: 'square' | 'round' | 'corner' | 'diag' | 'across') => execute('shape.update', { id, updates: deskFormUpdates(desk(), f, getShapes())! });
   pick('corner');
   assert.equal(deskFormOf(desk()), 'corner');
   assert.equal(objectSize(desk())!.depth, 600 + DESK_RETURN_MM);
@@ -242,6 +242,13 @@ test('Form on a desk: Hörn and Snett hörn from a straight desk, Kantig back to
   const l = desk().metadata!.deskCorner as { side: 'left' | 'right'; bodyMM: number; look?: 'diag' };
   assert.equal(deskOutline(l, 2000, 1400).length, 7, 'the inside corner cut');
   assert.ok(deskOutline(l, 2000, 1400).some(([x, y]) => y === 600 + CORNER_CUT_MM || x === (l.side === 'right' ? 1400 - CORNER_CUT_MM : 600 + CORNER_CUT_MM)));
+  pick('across');
+  const across = desk().metadata!.deskCorner as { side: 'left' | 'right'; bodyMM: number; look?: 'across' };
+  assert.equal(across.look, 'across');
+  const outline = deskOutline(across, 2000, 1400);
+  assert.equal(outline.length, 5, 'Tvärs över hörnet: one straight front across the corner');
+  assert.ok(outline.some(([x, y]) => (x === 0 || x === 2000) && y === 600) && outline.some(([x, y]) => y === 1400 && x !== 0 && x !== 2000), 'from the body front to the return front');
+  assert.deepEqual(['diag', 'across'].map((f) => nextDeskForm(f as 'diag')), ['across', 'square']);
   pick('square');
   assert.equal(deskFormOf(desk()), 'square');
   assert.equal(objectSize(desk())!.depth, 600, 'its body again');
@@ -287,5 +294,5 @@ test('the row at the click offers Hörnskrivbord only for a desk with an end in 
   execute('shape.update', { id, updates: sized });
   assert.equal(deskAtCorner(desk(), getShapes(), true), true, 'its end in the corner');
   assert.equal(deskAtCorner(desk(), getShapes(), false), false, 'only a desk');
-  assert.deepEqual(['square', 'corner', 'diag'].map((f) => nextDeskForm(f as 'square')), ['corner', 'diag', 'square']);
+  assert.deepEqual(['square', 'corner', 'diag', 'across'].map((f) => nextDeskForm(f as 'square')), ['corner', 'diag', 'across', 'square']);
 });

@@ -54,14 +54,14 @@ const isCornerDesk = (shape: FloorMapShape) => {
 export function DeskFormRow({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
   const form = deskFormOf(shape);
-  const label = (f: DeskForm) => t(`objectDetails.deskForm.${f}`, { square: 'Kantig', round: 'Rund', corner: 'Hörn', diag: 'Snett hörn' }[f]);
+  const label = (f: DeskForm) => t(`objectDetails.deskForm.${f}`, { square: 'Kantig', round: 'Rund', corner: 'Hörn', diag: 'Snett hörn', across: 'Tvärs över hörnet' }[f]);
   return (
     <Row id="object-form" label={t('objectDetails.form', 'Form')} value={label(form)} open={open} onToggle={onToggle}>
       <Choice
         label={t('objectDetails.form', 'Form')}
         options={DESK_FORMS.map((f) => ({ value: f, label: label(f) }))}
         value={form}
-        hint={t('objectDetails.deskFormHint', 'Hörn: ett L mot närmaste hörn. Snett hörn: innerhörnet i 45°.')}
+        hint={t('objectDetails.deskFormHint', 'Hörn: ett L mot närmaste hörn. Snett: innerhörnet i 45°. Tvärs: en rak framkant över hörnet.')}
         onPick={(f) => {
           const updates = deskFormUpdates(shape, f, useFloorMapStore.getState().shapes);
           if (updates) execute('shape.update', { id: shape.id, updates });

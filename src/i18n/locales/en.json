@@ -10960,9 +10960,10 @@
       "square": "Square",
       "round": "Round",
       "corner": "Corner",
-      "diag": "Angled corner"
+      "diag": "Angled corner",
+      "across": "Across the corner"
     },
-    "deskFormHint": "Corner: an L toward the nearest corner. Angled corner: the inside corner at 45°.",
+    "deskFormHint": "Corner: an L toward the nearest corner. Angled: the inside corner at 45°. Across: one straight front across the corner.",
     "cornerNext": {
       "open": "Open corner",
       "blind": "Closed corner",
@@ -10973,7 +10974,8 @@
       "corner": "Corner desk",
       "diag": "Angled corner",
       "square": "Straight desk",
-      "round": "Round"
+      "round": "Round",
+      "across": "Across the corner"
     },
     "deskNextTitle": "Make the desk an L in the corner, angled, or straight again. The same choice as Details › Form.",
     "fixing": {

@@ -284,7 +284,7 @@ function railSpanOf(raw: unknown): RailSpan | undefined {
 export function deskCornerOf(raw: unknown): DeskCorner | undefined {
   const c = raw as Record<string, unknown> | undefined;
   if (!c || typeof c !== 'object' || (c.side !== 'left' && c.side !== 'right') || typeof c.bodyMM !== 'number' || !(c.bodyMM > 0)) return undefined;
-  return { side: c.side, bodyMM: c.bodyMM, ...(c.look === 'diag' ? { look: 'diag' as const } : {}) };
+  return { side: c.side, bodyMM: c.bodyMM, ...(c.look === 'diag' || c.look === 'across' ? { look: c.look } : {}) };
 }
 
 /** How it meets the piece round a corner, as stored (`metadata.corner`), only when well formed. */

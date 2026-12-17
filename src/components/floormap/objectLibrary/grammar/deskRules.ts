@@ -20,8 +20,9 @@ export function deskOutline(l: DeskCorner, w: number, d: number): [number, numbe
   const body = l.bodyMM;
   const arm = Math.min(body, w - MIN_PART_MM);
   const cut = l.look === 'diag' ? Math.min(CORNER_CUT_MM, d - body, w - arm) : 0;
-  // Drawn for a return on the right, then mirrored for one on the left.
-  const inner: [number, number][] = cut > 0 ? [[w - arm, body + cut], [w - arm - cut, body]] : [[w - arm, body]];
+  // Drawn for a return on the right, then mirrored for one on the left. Tvärs: no inside corner, the front goes
+  // straight from the body's front end to the return's.
+  const inner: [number, number][] = l.look === 'across' ? [] : cut > 0 ? [[w - arm, body + cut], [w - arm - cut, body]] : [[w - arm, body]];
   const right: [number, number][] = [[0, 0], [w, 0], [w, d], [w - arm, d], ...inner, [0, body]];
   return l.side === 'right' ? right : right.map(([x, y]) => [w - x, y] as [number, number]).reverse();
 }
