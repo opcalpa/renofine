@@ -50,7 +50,7 @@ export function fillWidths(space: number, own: number): number[] {
  * What stands in the way along the wall of a thing on it, mm from the wall's start, at the thing's own height: the
  * wall's free ends (lo, hi), the units on it and round the corner, the doors and low windows, the walls across.
  */
-export function wallRowObstacles(shape: FloorMapShape, shapes: FloorMapShape[]): { lo: number; hi: number; units: Interval[]; doors: Interval[]; walls: Interval[] } | null {
+export function wallRowObstacles(shape: FloorMapShape, shapes: FloorMapShape[]): { lo: number; hi: number; units: Interval[]; doors: Interval[]; walkThrough: { from: number; to: number; top: number }[]; walls: Interval[] } | null {
   const rel = shape.wallRelative;
   if (!rel || !isUnifiedObjectShape(shape)) return null;
   const wall = shapes.find((s) => s.id === rel.wallId && s.type === 'wall');
@@ -67,13 +67,20 @@ export function wallRowObstacles(shape: FloorMapShape, shapes: FloorMapShape[]):
   // What stands in the way along the wall, mm from its start.
   const units: Interval[] = wallNeighbours(shape.id, rel, shapes).map((r) => [r.distanceFromWallStart, r.distanceFromWallStart + r.width]);
   // A door, or a window coming down into the row's height.
-  const doors: Interval[] = shapes
-    .filter((s) => s.type === 'opening' && s.parentWallId === wall.id)
-    .filter((s) => openingHeights(s).sillMM < top - 1)
+  const inWall = shapes.filter((s) => s.type === 'opening' && s.parentWallId === wall.id).filter((s) => openingHeights(s).sillMM < top - 1);
+  const spanOf = (s: FloorMapShape): Interval => {
+    const mid = (s.positionOnWall ?? 0.5) * lengthMM;
+    const w = (s.metadata?.widthMM as number | undefined) ?? 900;
+    return [mid - w / 2, mid + w / 2];
+  };
+  const doors: Interval[] = inWall.map(spanOf);
+  // The ones one walks through (a door, an opening to the floor): a built-in bookcase may go on over them.
+  const walkThrough = inWall
+    .filter((s) => openingHeights(s).sillMM < 50)
     .map((s) => {
-      const mid = (s.positionOnWall ?? 0.5) * lengthMM;
-      const w = (s.metadata?.widthMM as number | undefined) ?? 900;
-      return [mid - w / 2, mid + w / 2] as Interval;
+      const [from, to] = spanOf(s);
+      const { sillMM, heightMM } = openingHeights(s);
+      return { from, to, top: sillMM + heightMM };
     });
   // Units on the next wall reach into this row round the corner: their footprint in the strip before this wall.
   const ux = (c.x2 - c.x1) / (lengthMM * ppm), uy = (c.y2 - c.y1) / (lengthMM * ppm);
@@ -118,21 +125,23 @@ export function wallRowObstacles(shape: FloorMapShape, shapes: FloorMapShape[]):
     if (Math.max(...off) <= across[0] + 1 || Math.min(...off) >= across[1] - 1) continue;
     walls.push([Math.min(...along), Math.max(...along)]);
   }
-  return { lo, hi, units, doors, walls };
+  return { lo, hi, units, doors, walkThrough, walls };
 }
 
 /**
  * The free stretch of the wall around `atMM` (mm from its start) at the thing's height: from what stops it on one side
  * to what stops it on the other. Null when `atMM` itself is in a door, a unit or a wall.
  */
-export function freeWallSpan(shape: FloorMapShape, shapes: FloorMapShape[], atMM: number): { from: number; to: number } | null {
+export function freeWallSpan(shape: FloorMapShape, shapes: FloorMapShape[], atMM: number, overDoors = false): { from: number; to: number; doors: { from: number; to: number; top: number }[] } | null {
   const o = wallRowObstacles(shape, shapes);
   if (!o) return null;
-  const blocks = [...o.units, ...o.doors, ...o.walls];
+  const through = (d: Interval) => overDoors && o.walkThrough.some((w) => Math.abs(w.from - d[0]) < 1 && Math.abs(w.to - d[1]) < 1);
+  // A door is in the way as an opening and, to the kitchen's row, as a unit on the wall: both go when it is gone over.
+  const blocks = [...o.units.filter((d) => !through(d)), ...o.doors.filter((d) => !through(d)), ...o.walls];
   if (atMM <= o.lo || atMM >= o.hi || blocks.some(([a, b]) => a < atMM && b > atMM)) return null;
   const from = Math.max(o.lo, ...blocks.filter(([, b]) => b <= atMM).map(([, b]) => b));
   const to = Math.min(o.hi, ...blocks.filter(([a]) => a >= atMM).map(([a]) => a));
-  return { from, to };
+  return { from, to, doors: overDoors ? o.walkThrough.filter((w) => w.from >= from - 1 && w.to <= to + 1) : [] };
 }
 
 /** Where the row the cabinet stands in could grow, on each side; empty sides are left out. */

@@ -33,3 +33,15 @@ test('a door stops it: it fills up to the door, never over it', () => {
   assert.ok(fit.start + fit.width <= 3000 - 450, `ends at ${fit.start + fit.width}`);
   assert.ok(fit.width > 2400, `width ${fit.width}`);
 });
+
+test('over the door: it takes the whole wall and says where the door is, for a passage', () => {
+  const fit = wallFit(bookcase(200), [wall, door, bookcase(200)], true)!;
+  assert.ok(fit.width >= 3970, `width ${fit.width}`);
+  assert.equal(fit.doors.length, 1);
+  assert.ok(Math.abs((fit.doors[0].from + fit.doors[0].to) / 2 - 3000) < 1);
+});
+
+test('standing in the door, Nej fills the wider free stretch beside it', () => {
+  const fit = wallFit(bookcase(1500), [wall, door, bookcase(1500)])!;
+  assert.ok(fit.start + fit.width <= 2550 && fit.width > 2400, `${fit.start} + ${fit.width}`);
+});

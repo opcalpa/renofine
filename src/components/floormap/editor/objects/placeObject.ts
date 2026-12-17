@@ -165,7 +165,8 @@ export function placeObjectWithLinkage(
     metadata: preset,
   });
   // A built-in bookcase takes the wall it is set on (Carl 17 dec), in the same undo step as the placing.
-  if (fills && placed) fitToWall(placed.id);
+  // Set down on a door, it goes on over it with a passage.
+  if (fills && placed && !fitToWall(placed.id)) fitToWall(placed.id, true);
   if (fills) endGesture();
   const shape = placed ? (useFloorMapStore.getState().shapes.find((s) => s.id === placed.id) ?? placed) : placed;
   // A drop from the library is one placement: the form goes with it, not with the next card from elsewhere.

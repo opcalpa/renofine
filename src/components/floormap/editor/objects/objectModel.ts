@@ -11,7 +11,7 @@
 
 import { sofaFromMeta } from '../../objectLibrary/grammar/sofaRules';
 import { TABLE_BASES, type TableBase } from '../../objectLibrary/grammar/furnitureRules';
-import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type PlantKind } from '../../objectLibrary/grammar/types';
+import { ART_MOTIFS, PLANT_KINDS, type ArtMotif, type BuiltinChoice, type BuiltinNiche, type PlantKind } from '../../objectLibrary/grammar/types';
 import { PILLAR_FORMS, type PillarForm } from '../../objectLibrary/grammar/types';
 import { LAMP_SHADES, type LampShade } from '../../objectLibrary/grammar/types';
 import { parseFireplaceLook, parseHearth } from '../../objectLibrary/grammar/buildingRules';
@@ -267,6 +267,13 @@ function builtinOf(raw: unknown): BuiltinChoice | undefined {
   if (box && typeof box.w === 'number' && typeof box.h === 'number' && box.w >= 150 && box.h >= 150) out.box = { w: box.w, h: box.h };
   if (typeof r.baseMM === 'number' && r.baseMM >= 0) out.baseMM = r.baseMM;
   if (typeof r.baseDoors === 'boolean') out.baseDoors = r.baseDoors;
+  if (Array.isArray(r.niches)) {
+    const niches = r.niches.filter(
+      (n): n is BuiltinNiche =>
+        !!n && typeof n === 'object' && ['desk', 'tv', 'pass'].includes((n as BuiltinNiche).kind) && typeof (n as BuiltinNiche).at === 'number' && typeof (n as BuiltinNiche).width === 'number' && (n as BuiltinNiche).width > 0,
+    );
+    if (niches.length) out.niches = niches;
+  }
   return out;
 }
 

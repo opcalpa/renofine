@@ -10906,7 +10906,25 @@
       "none": "None",
       "doors": "With doors",
       "open": "Open"
-    }
+    },
+    "builtinPlace": {
+      "none": "None",
+      "desk": "Desk",
+      "tv": "TV"
+    },
+    "builtinSide": {
+      "left": "Left",
+      "middle": "Middle",
+      "right": "Right"
+    },
+    "builtinPlaceLabel": "Built in",
+    "builtinPlaceHint": "A desk or an open place for the TV, built in between the boxes.",
+    "builtinSideLabel": "Where",
+    "builtinOverDoor": "Over the door",
+    "builtinOverDoorYes": "Yes, shelves over",
+    "builtinOverDoorNo": "No, up to the door",
+    "builtinOverDoorShort": "over the door",
+    "builtinOverDoorHint": "The bookcase goes on over the door with a passage, and fills the wall to the next corner."
   },
   "wallDetails": {
     "partInRoom": "{{mm}} mm in this room",

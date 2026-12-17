@@ -119,3 +119,23 @@ test('a built-in bookcase: the boxes follow its size, the base cupboards take th
   const boxes = wide.cols.length * wide.rows.length;
   assert.ok(rows.length > boxes / 2 && rows.length < boxes, `${rows.length} of ${boxes}`);
 });
+
+test('a built-in bookcase with a desk, a TV or a passage: open there, the boxes go on round it', () => {
+  const desk = builtinLayout(3600, 2500, undefined, 800, true, [{ kind: 'desk', at: 1800, width: 1200 }]);
+  const n = desk.niches[0];
+  assert.equal(n.c1 - n.c0 + 1, 3, 'a 1 200 desk takes three 400 boxes');
+  assert.equal(n.z0, 0);
+  assert.ok(n.z1 >= 1440);
+  const deskSolids = furnitureSolids({ kind: 'builtin', baseMM: 800, niches: [{ kind: 'desk', at: 1800, width: 1200 }] }, { w: 3600, d: 350, h: 2500 })!;
+  assert.ok(deskSolids.some((b) => Math.abs(b.z + b.h - 740) < 1 && b.w > 1000), 'a desk top at 740');
+  assert.ok(!deskSolids.some((b) => b.z === 0 && b.h === 800 && b.x <= n.x && b.x + b.w >= n.x + n.w), 'no cupboard under the desk');
+  const tv = builtinLayout(3600, 2500, undefined, 800, true, [{ kind: 'tv', at: 1800, width: 1400 }]).niches[0];
+  assert.ok(tv.z0 >= 790 && tv.z1 - tv.z0 > 700, `tv ${tv.z0}–${tv.z1}`);
+  const pass = furnitureSolids({ kind: 'builtin', niches: [{ kind: 'pass', at: 1000, width: 1000, heightMM: 2180 }] }, { w: 3600, d: 350, h: 2500 })!;
+  // Nothing stands in the passage below the door's top: one walks through.
+  const inPass = pass.filter((b) => b.x < 1000 + 300 && b.x + b.w > 1000 - 300 && b.z < 2100 && b.z + b.h > 100);
+  assert.deepEqual(inPass, []);
+  // And books never go into a niche.
+  const rows = shelfBookRows({ kind: 'builtin', books: true, baseMM: 800, niches: [{ kind: 'tv', at: 1800, width: 1400 }] }, 3600, 2500);
+  assert.ok(rows.every((r) => r.left + r.wide < tv.x + 1 || r.left > tv.x + tv.w - 1 || r.z + r.tall < tv.z0 + 20 || r.z > tv.z1 - 1));
+});
