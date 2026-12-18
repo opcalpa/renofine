@@ -132,14 +132,14 @@ export function CameraControls({
   }, [bounds, fitKey, planId, camera, minDistance, maxDistance, targetRef, view]);
 
   // Zoom by a factor toward the floor point under the cursor.
-  const zoomAt = useCallback((factor: number) => {
+  const zoomAt = useCallback((factor: number, at: THREE.Vector2 = pointer) => {
     const controls = controlsRef.current;
     if (!controls) return;
     const currentDistance = camera.position.distanceTo(controls.target);
     const newDistance = THREE.MathUtils.clamp(currentDistance * factor, minDistance, maxDistanceRef.current);
     if (Math.abs(newDistance - currentDistance) < 1) return;
 
-    raycaster.setFromCamera(pointer, camera);
+    raycaster.setFromCamera(at, camera);
     const hit = new THREE.Vector3();
     if (raycaster.ray.intersectPlane(floorPlane.current, hit)) {
       // Pull the target toward the point under the cursor as we close in.
@@ -231,7 +231,14 @@ export function CameraControls({
 
   useEffect(() => {
     const el = gl.domElement;
-    const pointers = new Set<number>();
+    const pointers = new Map<number, { x: number; y: number }>();
+    // Two fingers on a phone: the pinch zooms toward the point between them (Carl 18 dec: "kunde inte pinch zooma").
+    // OrbitControls keeps the two-finger pan; its own dolly is off because the wheel zoom is ours.
+    let pinchGap = 0;
+    const gap = () => {
+      const [a, b] = [...pointers.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
     let drag: { id: number; x: number; y: number; pivot: THREE.Vector3 } | null = null;
 
     const turn = (rotation: THREE.Quaternion, pivot: THREE.Vector3) => {
@@ -243,9 +250,9 @@ export function CameraControls({
     };
 
     const onDown = (e: PointerEvent) => {
-      pointers.add(e.pointerId);
-      // A second finger is a pinch or a swipe: OrbitControls takes it.
-      if (pointers.size > 1) { drag = null; return; }
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      // A second finger is a pinch or a swipe: the pinch is ours, the swipe OrbitControls'.
+      if (pointers.size > 1) { drag = null; pinchGap = pointers.size === 2 ? gap() : 0; return; }
       if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
       const controls = controlsRef.current;
       const pivot = pivotAt(e.clientX, e.clientY) ?? controls?.target.clone() ?? null;
@@ -253,6 +260,21 @@ export function CameraControls({
     };
     const onMove = (e: PointerEvent) => {
       const controls = controlsRef.current;
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2 && pinchGap > 0 && e.pointerType === 'touch') {
+        const now = gap();
+        if (now > 0) {
+          const [a, b] = [...pointers.values()];
+          const rect = el.getBoundingClientRect();
+          const mid = new THREE.Vector2(
+            (((a.x + b.x) / 2 - rect.left) / rect.width) * 2 - 1,
+            -(((a.y + b.y) / 2 - rect.top) / rect.height) * 2 + 1,
+          );
+          zoomAt(pinchGap / now, mid);
+          pinchGap = now;
+        }
+        return;
+      }
       if (!drag || e.pointerId !== drag.id || !controls) return;
       // The press landed on an object: it moves, the camera stands still.
       if (sceneGesture.objectDragging) { drag = null; return; }
@@ -275,6 +297,7 @@ export function CameraControls({
     };
     const onUp = (e: PointerEvent) => {
       pointers.delete(e.pointerId);
+      pinchGap = pointers.size === 2 ? gap() : 0;
       if (drag && e.pointerId === drag.id) drag = null;
     };
 
@@ -288,7 +311,7 @@ export function CameraControls({
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
     };
-  }, [camera, gl.domElement, pivotAt, minPolarAngle, maxPolarAngle]);
+  }, [camera, gl.domElement, pivotAt, zoomAt, minPolarAngle, maxPolarAngle]);
 
   // Centre the view on a spot: a double-click on a wall or the floor (as SketchUp and Floorplanner), or "Titta närmare" in a menu.
   const centreAt = useCallback((at: THREE.Vector3) => {
