@@ -137,15 +137,27 @@ export function withHostedDescendants(ids: Iterable<string>, shapes: FloorMapSha
   return out;
 }
 
-/** A copy keeps its host only when the host was copied with it. */
+/**
+ * A copy's pointers to other things follow the copy: it keeps its host only when the host was copied with it, and
+ * books copied with their shelf are the copy's books (without it they are books of their own, shelfBooks.ts).
+ * Every way of copying goes through here; pasted books used to stay the original shelf's (Fable review 18 Dec).
+ */
 export function remapHost(copy: FloorMapShape, idMap: Map<string, string>): void {
   const h = objectHostOf(copy);
-  if (!h) return;
-  const mapped = idMap.get(h.id);
-  const metadata = { ...copy.metadata };
-  if (mapped) metadata.host = { ...h, id: mapped };
-  else delete metadata.host;
-  copy.metadata = metadata;
+  const shelfId = copy.metadata?.onShelf;
+  if (!h && typeof shelfId !== 'string') return;
+  const metadata = { ...copy.metadata } as Record<string, unknown>;
+  if (h) {
+    const mapped = idMap.get(h.id);
+    if (mapped) metadata.host = { ...h, id: mapped };
+    else delete metadata.host;
+  }
+  if (typeof shelfId === 'string') {
+    const mapped = idMap.get(shelfId);
+    if (mapped) metadata.onShelf = mapped;
+    else delete metadata.onShelf;
+  }
+  copy.metadata = metadata as FloorMapShape['metadata'];
 }
 
 // ── Geometry ───────────────────────────────────────────────────────────

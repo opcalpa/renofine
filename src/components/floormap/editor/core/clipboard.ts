@@ -23,7 +23,7 @@ import { regroupCopies } from './regroupCopies';
 import { mmToWorld } from './units';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { remapHost, withHostedDescendants } from '../objects/objectHost';
-import { withRoomWalls } from '../geometry/roomWalls';
+import { wallsOnlyBounding, withRoomWalls } from '../geometry/roomWalls';
 import { asNew } from '../phase';
 import { pasteSpot } from '../objects/pasteSpot';
 import { isPhasingOn } from '../phaseState';
@@ -57,13 +57,22 @@ export function copyShapes(shapes: FloorMapShape[]): number {
 }
 
 export function cutSelection(): number {
+  const { shapes, selectedShapeIds } = useFloorMapStore.getState();
   const count = copySelection();
   if (count > 0) {
-    const ids = clipboard.map((s) => s.id);
+    // A room cut out takes the walls that are only its own, as Radera does: a wall a neighbour also lies against
+    // stays with the neighbour (and its doors with it), and comes along on the clipboard as a copy.
+    const picked = new Set(selectedShapeIds);
+    const rooms = shapes.filter((s) => picked.has(s.id) && s.type === 'room');
+    const own = new Set(wallsOnlyBounding(rooms, shapes, picked).map((w) => w.id));
+    const staying = new Set(clipboard.filter((s) => s.type === 'wall' && !picked.has(s.id) && !own.has(s.id)).map((s) => s.id));
+    const ids = new Set(
+      clipboard.filter((s) => !staying.has(s.id) && !(s.parentWallId && staying.has(s.parentWallId) && !picked.has(s.id))).map((s) => s.id)
+    );
     commit(
       'Klipp ut',
       getShapes()
-        .filter((s) => ids.includes(s.id))
+        .filter((s) => ids.has(s.id))
         .map((s) => ({ op: 'remove' as const, shape: s }))
     );
     useFloorMapStore.getState().clearSelection();
@@ -119,7 +128,17 @@ function pasteHere(at?: { x: number; y: number } | null): string[] {
   // plan: back in the same place.
   const live = new Set(getShapes().filter((s) => (s.planId ?? planId) === planId).map((s) => s.id));
   const bounds = unionBounds(clipboard.filter((s) => s.type !== 'opening'));
-  const besideOriginal = clipboard.some((s) => live.has(s.id));
+  // Or a paste of the same clipboard already lies exactly there (a second Cmd+V on another plan, or after Klipp ut):
+  // the next one goes beside it, never unseen on top of it (Fable review 18 Dec: quantities counted the walls twice).
+  const onPlan = getShapes().filter((s) => (s.planId ?? planId) === planId);
+  const sameSpot = (a: Bounds | null, b: Bounds | null) =>
+    !!a && !!b && Math.abs(a.minX - b.minX) < 0.01 && Math.abs(a.minY - b.minY) < 0.01 && Math.abs(a.maxX - b.maxX) < 0.01 && Math.abs(a.maxY - b.maxY) < 0.01;
+  const pastedThere = clipboard.some(
+    (c) =>
+      c.type !== 'opening' &&
+      onPlan.some((s) => s.type === c.type && s.metadata?.copiedFrom === (c.metadata?.copiedFrom ?? c.id) && sameSpot(shapeBounds(s), shapeBounds(c)))
+  );
+  const besideOriginal = pastedThere || clipboard.some((s) => live.has(s.id));
   // Beside, with air, past whatever already stands there (F413); each paste finds the next free place.
   const others = getShapes()
     .filter((s) => (s.planId ?? planId) === planId)
@@ -139,7 +158,13 @@ function pasteHere(at?: { x: number; y: number } | null): string[] {
     dx = spot.x;
     dy = spot.y;
   }
-  const idMap = new Map(clipboard.map((s) => [s.id, uuidv4()]));
+  // Klipp ut + Klistra in is a move: what was cut out comes back as itself, with its id and its room in the project
+  // (a cut room used to paste as a sketch copy, loose from its work, purchases and budget). Anything still on the
+  // sheet (a wall the neighbour kept, or the whole lot after Ångra) is copied like any paste.
+  const everywhere = new Set(getShapes().map((s) => s.id));
+  const moved = new Set(cut ? clipboard.filter((s) => !everywhere.has(s.id)).map((s) => s.id) : []);
+  const moving = moved.size > 0;
+  const idMap = new Map(clipboard.map((s) => [s.id, moved.has(s.id) ? s.id : uuidv4()]));
 
   const patches: Patch[] = [];
   for (const original of clipboard) {
@@ -159,7 +184,7 @@ function pasteHere(at?: { x: number; y: number } | null): string[] {
           parentWallId: wallComes ? idMap.get(original.parentWallId!)! : original.parentWallId,
           ...(slot !== null ? { positionOnWall: slot } : {}),
           // A door copied with its wall is the copy's door and remembers its original; a lone one beside itself is a new door.
-          ...(wallComes ? { metadata: { ...original.metadata, copiedFrom: original.metadata?.copiedFrom ?? original.id } } : {}),
+          ...(wallComes && !moving ? { metadata: { ...original.metadata, copiedFrom: original.metadata?.copiedFrom ?? original.id } } : {}),
           planId,
         },
       });
@@ -171,7 +196,8 @@ function pasteHere(at?: { x: number; y: number } | null): string[] {
       planId,
       ...mapShapePoints(original, (p) => ({ x: p.x + dx, y: p.y + dy })),
     };
-    asSketchCopy(copy, original);
+    if (!moving) asSketchCopy(copy, original);
+    else if (!moved.has(original.id)) delete copy.roomId;
     remapHost(copy, idMap);
     if (isUnifiedObjectShape(copy)) {
       copy.metadata = {
@@ -187,6 +213,8 @@ function pasteHere(at?: { x: number; y: number } | null): string[] {
   regroupCopies(patches.flatMap((p) => (p.op === 'add' ? [p.shape] : [])));
   commit('Klistra in', isPhasingOn() ? patches.map((p) => (p.op === 'add' ? { ...p, shape: asNew(p.shape) } : p)) : patches);
   const newIds = patches.map((p) => (p.op === 'add' ? p.shape.id : '')).filter(Boolean);
+  // The move is done: another Cmd+V is a copy of it.
+  if (moving) cut = false;
   useFloorMapStore.getState().setSelectedShapeIds(newIds);
   revealPaste(newIds, besideOriginal ? bounds : null);
   return newIds;

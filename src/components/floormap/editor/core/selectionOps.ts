@@ -335,14 +335,6 @@ export const selectionOps = {
       // A copy draws, it never touches the project: no link to the original's rooms row, and none of its own yet.
       asSketchCopy(copy, original);
       remapHost(copy, idMap);
-      // Books copied with their shelf are the copy's books; without it they are books of their own (shelfBooks.ts).
-      const shelfId = original.metadata?.onShelf;
-      if (typeof shelfId === 'string') {
-        const metadata = { ...copy.metadata } as Record<string, unknown>;
-        if (idMap.has(shelfId)) metadata.onShelf = idMap.get(shelfId);
-        else delete metadata.onShelf;
-        copy.metadata = metadata as FloorMapShape['metadata'];
-      }
       // One wall-hosted object, copied with Cmd+D or Duplicera: the copy is
       // the next unit in the row, edge to edge on the same wall.
       const slot =
