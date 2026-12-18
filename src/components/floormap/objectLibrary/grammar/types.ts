@@ -309,8 +309,8 @@ export interface BuiltinHole {
   z1: number;
 }
 
-/** Klädhängare's models: Kroklist, Hatthylla, Klädställ. */
-export type CoatRackForm = 'hooks' | 'hatShelf' | 'stand';
+/** Klädhängare's models: Kroklist, Hatthylla, Klädställ, and Hallställ (hat shelf, rail, hooks and shoes on the floor). */
+export type CoatRackForm = 'hooks' | 'hatShelf' | 'stand' | 'hallStand';
 /** What hangs under a hat shelf (`metadata.under`): a rail for hangers, hooks, or nothing. A rail unless set. */
 export const HAT_SHELF_UNDERS = ['rail', 'hooks', 'none'] as const;
 export type HatShelfUnder = (typeof HAT_SHELF_UNDERS)[number];

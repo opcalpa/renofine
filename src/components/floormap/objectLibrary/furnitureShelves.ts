@@ -51,7 +51,7 @@ export const FURNITURE_SHELVES: FurnitureShelf[] = [
     name: 'Hall',
     nameKey: 'objectLibrary.shelves.hall',
     iconDefId: 'furniture_hat_shelf',
-    ids: ['furniture_hat_shelf', 'furniture_hook_rail', 'furniture_coat_stand', 'furniture_shoe_rack', 'furniture_shoe_cabinet', 'furniture_bench', 'plumbing_mirror', 'furniture_dresser'],
+    ids: ['furniture_hat_shelf', 'furniture_hook_rail', 'furniture_coat_stand', 'furniture_hall_stand', 'furniture_shoe_rack', 'furniture_shoe_cabinet', 'furniture_bench', 'plumbing_mirror', 'furniture_dresser'],
   },
   {
     id: 'decor',

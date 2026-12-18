@@ -1,7 +1,7 @@
 /**
  * The hall and the drawers (Carl 17 dec: "bra hallmöbler, skohylla med hängrör för galgar ... hatthylla ovanpå,
  * sittbänk med skohylla under ... kroklister", "vi har inga nattduksbord heller"). Few cards, many models: Klädhängare
- * is Kroklist · Hatthylla · Klädställ, Skohylla is Öppen · Skoskåp (modelFamilies.ts). Sizes are what Swedish shops
+ * is Kroklist · Hatthylla · Klädställ · Hallställ, Skohylla is Öppen · Skoskåp (modelFamilies.ts). Sizes are what Swedish shops
  * sell most of; heights put a hat shelf's top at about 1 850 and a hook rail's hooks within reach.
  */
 
@@ -42,6 +42,22 @@ export const COAT_STAND: UnifiedObjectDefinition = grammarObject({
   grammar: { kind: 'coatRack', form: 'stand' },
   mount: 'loose',
   tags: ['klädställ', 'rockhängare', 'golvhängare', 'klädhängare', 'coat stand', 'hall', 'entré'],
+});
+
+/**
+ * The hall in one piece on the floor (Carl 18 dec: "smarta hatthyllor som har stång för galgar under sig, kanske även
+ * med några krokar på och ibland även multi funktion med sko hylla längst ned"): a hat shelf on two side frames, the
+ * rail for hangers under it, hooks at its ends, and shoes on the floor between the frames.
+ */
+export const HALL_STAND: UnifiedObjectDefinition = grammarObject({
+  id: 'furniture_hall_stand',
+  name: 'Hallställ',
+  nameKey: 'objects.furniture.hallStand',
+  category: 'furniture',
+  dimensions: { width: 1000, height: 1900, depth: 400 },
+  grammar: { kind: 'coatRack', form: 'hallStand' },
+  mount: 'floor',
+  tags: ['hallställ', 'hallmöbel', 'hallförvaring', 'klädhängare', 'galgstång', 'hängrör', 'klädstång', 'hatthylla', 'krokar', 'skohylla', 'hall stand', 'hall tree', 'hall', 'entré'],
 });
 
 /** Open sloping levels between two sides, a top to put things on. */
@@ -92,4 +108,4 @@ export const BEDSIDE_TABLE: UnifiedObjectDefinition = grammarObject({
   tags: ['sängbord', 'nattduksbord', 'nattygsbord', 'nattbord', 'bedside table', 'nightstand', 'sovrum', 'möbel'],
 });
 
-export const HALL_OBJECTS: UnifiedObjectDefinition[] = [HAT_SHELF, HOOK_RAIL, COAT_STAND, SHOE_RACK, SHOE_CABINET, DRESSER, BEDSIDE_TABLE];
+export const HALL_OBJECTS: UnifiedObjectDefinition[] = [HAT_SHELF, HOOK_RAIL, COAT_STAND, HALL_STAND, SHOE_RACK, SHOE_CABINET, DRESSER, BEDSIDE_TABLE];

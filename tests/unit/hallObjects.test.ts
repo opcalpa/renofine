@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { furnitureElevation, furniturePlan, furnitureSolids, furnitureSpecWith, type FurnitureSpec } from '@/components/floormap/objectLibrary/grammar/furnitureRules';
 import { flapsFor, hooksFor, shoeLevelsFor } from '@/components/floormap/objectLibrary/grammar/hallRules';
-import { BEDSIDE_TABLE, COAT_STAND, DRESSER, HAT_SHELF, HOOK_RAIL, SHOE_CABINET, SHOE_RACK } from '@/components/floormap/objectLibrary/definitions/hall';
+import { BEDSIDE_TABLE, COAT_STAND, DRESSER, HALL_STAND, HAT_SHELF, HOOK_RAIL, SHOE_CABINET, SHOE_RACK } from '@/components/floormap/objectLibrary/definitions/hall';
 import { BENCH } from '@/components/floormap/objectLibrary/definitions/furniture';
 import { FULL_MIRROR } from '@/components/floormap/objectLibrary/definitions/plumbing';
 import { ALL_OBJECTS, getUnifiedObjectById } from '@/components/floormap/objectLibrary/catalog';
@@ -18,7 +18,7 @@ import { planPrims, elevationPrims } from '@/components/floormap/objectLibrary/g
 import { surfaceOf } from '@/components/floormap/objectLibrary/grammar/objectStyle';
 import type { UnifiedObjectDefinition } from '@/components/floormap/objectLibrary/types';
 
-const HALL = [HAT_SHELF, HOOK_RAIL, COAT_STAND, SHOE_RACK, SHOE_CABINET];
+const HALL = [HAT_SHELF, HOOK_RAIL, COAT_STAND, HALL_STAND, SHOE_RACK, SHOE_CABINET];
 
 const inside = (def: UnifiedObjectDefinition, spec: FurnitureSpec) => {
   const { width: w, depth: d, height: h } = def.dimensions;
@@ -45,6 +45,7 @@ test('found by the words people use', () => {
     [HAT_SHELF, ['hatthylla', 'galgstång', 'hängrör', 'funkis']],
     [HOOK_RAIL, ['kroklist', 'krokar']],
     [COAT_STAND, ['klädställ', 'rockhängare']],
+    [HALL_STAND, ['hallställ', 'galgstång', 'skohylla', 'krokar']],
     [SHOE_RACK, ['skohylla']],
     [SHOE_CABINET, ['skoskåp']],
     [DRESSER, ['byrå', 'hallbyrå']],
@@ -114,7 +115,7 @@ test('one card per sort: Soffa, Klädhängare, Skohylla and Spegel show once, th
   const cards = ALL_OBJECTS.filter(isShelfCard).map((d) => d.id);
   const families: [string, string, string[]][] = [
     ['furniture_sofa_3', 'Soffa', ['furniture_sofa_2', 'furniture_sofa_corner']],
-    ['furniture_hat_shelf', 'Klädhängare', ['furniture_hook_rail', 'furniture_coat_stand']],
+    ['furniture_hat_shelf', 'Klädhängare', ['furniture_hook_rail', 'furniture_coat_stand', 'furniture_hall_stand']],
     ['furniture_shoe_rack', 'Skohylla', ['furniture_shoe_cabinet']],
     ['plumbing_mirror', 'Spegel', ['plumbing_mirror_full', 'plumbing_mirror_lit']],
   ];
@@ -139,4 +140,19 @@ test('a card on two shelves is found once by the search', () => {
   const found = searchCategories(categories, 'spegel', (o) => ({ name: o.name })).flatMap((c) => c.objects.map((o) => o.id));
   assert.equal(found.length, new Set(found).size);
   assert.ok(found.includes('plumbing_mirror'));
+});
+
+test('Hallställ (Carl 18 dec: "stång för galgar under sig ... några krokar ... sko hylla längst ned"): all of it in one piece on the floor', () => {
+  const { width: w, depth: d, height: h } = HALL_STAND.dimensions;
+  const solids = inside(HALL_STAND, HALL_STAND.grammar as FurnitureSpec);
+  const long = (b: (typeof solids)[number]) => b.w > w * 0.8;
+  // Standing: it reaches the floor, and nothing hangs it on a wall.
+  assert.equal(HALL_STAND.wallBehavior.defaultElevationMM ?? 0, 0);
+  assert.ok(solids.some((b) => b.z === 0));
+  // The hat shelf at the top, the rail for hangers under it, shoes low.
+  assert.ok(solids.filter((b) => long(b) && b.z + b.h >= h - 1).length >= 3);
+  assert.ok(solids.some((b) => long(b) && b.z > h - 400 && b.z < h - 150 && b.y > d * 0.3 && b.y < d * 0.7));
+  assert.ok(solids.filter((b) => long(b) && b.z < 400).length >= 3);
+  // Hooks: short thin uprights hanging from the front of the shelf.
+  assert.ok(solids.filter((b) => b.w < 20 && b.h > 100 && b.h < 300 && b.y > d * 0.8).length >= 2);
 });

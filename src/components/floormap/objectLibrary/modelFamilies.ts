@@ -106,6 +106,7 @@ export const MODEL_FAMILIES: ModelFamily[] = [
       { id: 'hatShelf', defId: 'furniture_hat_shelf', label: 'Hatthylla', labelKey: 'objects.models.hatShelf', sizeMM: { width: 900, depth: 320 }, heightMM: 300 },
       { id: 'hookRail', defId: 'furniture_hook_rail', label: 'Kroklist', labelKey: 'objects.models.hookRail', preset: { under: undefined }, sizeMM: { width: 800, depth: 80 }, heightMM: 120 },
       { id: 'coatStand', defId: 'furniture_coat_stand', label: 'Klädställ', labelKey: 'objects.models.coatStand', preset: { under: undefined }, sizeMM: { width: 450, depth: 450 }, heightMM: 1750 },
+      { id: 'hallStand', defId: 'furniture_hall_stand', label: 'Hallställ', labelKey: 'objects.models.hallStand', preset: { under: undefined }, sizeMM: { width: 1000, depth: 400 }, heightMM: 1900 },
     ],
   },
   {

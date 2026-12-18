@@ -1,6 +1,6 @@
 /**
  * The hall (Carl 17 dec: "skohylla med hängrör för galgar ... hatthylla ovanpå, sittbänk med skohylla under,
- * kroklister"): where coats hang (Klädhängare: Kroklist, Hatthylla, Klädställ), where shoes go (Skohylla: open
+ * kroklister"): where coats hang (Klädhängare: Kroklist, Hatthylla, Klädställ, Hallställ), where shoes go (Skohylla: open
  * sloping levels or a cabinet with tilt-out flaps), and the bench with what is under its seat. One rule per thing
  * for the plan, the wall view and 3D, from the same sizes, so the three views show the same rack.
  *
@@ -60,6 +60,21 @@ const benchParts = (w: number, h: number) => ({ seat: Math.min(40, h * 0.1), end
 /** Under a bench's seat: the shoe shelf's top, mm up. */
 const BENCH_SHELF_MM = 110;
 
+/**
+ * A hall stand's parts, mm up from the floor: the rail for hangers a hanger's height under the shelf, the hooks at the
+ * shelf's two ends (two each while there is room beside the rail), and two shoe levels between the frames' feet.
+ */
+const STAND_RAIL_DROP = 260;
+const STAND_HOOK_LEN = 160;
+const standRailY = (d: number) => d / 2 - TUBE / 2;
+const standHookXs = (w: number) => {
+  const zone = Math.min(180, (w - 2 * TUBE) * 0.2);
+  const per = zone >= 120 ? 2 : 1;
+  const xs = Array.from({ length: per }, (_, i) => TUBE + (zone * (i + 0.5)) / per);
+  return [...xs, ...xs.map((x) => w - x)];
+};
+const standShoeZs = (h: number) => (h >= 1400 ? [60, 230] : [60]);
+
 // ─── Plan ────────────────────────────────────────────────────────────────
 
 export function hallPlan(spec: HallSpec, { w, d }: GrammarDims): Prim[] {
@@ -85,6 +100,14 @@ export function hallPlan(spec: HallSpec, { w, d }: GrammarDims): Prim[] {
           for (const y of shelfTubeYs(d)) out.push({ t: 'rect', x: 0, y, w, h: TUBE, r: TUBE / 2, line: 'hair' });
           out.push(seg(e, 0, e, d, 'outline'), seg(w - e, 0, w - e, d, 'outline'));
           if ((spec.under ?? 'rail') === 'rail') out.push(seg(e, railY(d) + TUBE / 2, w - e, railY(d) + TUBE / 2, 'hidden'));
+          return out;
+        }
+        case 'hallStand': {
+          // From above: the hat shelf's tubes between the two side frames; the rail and the shoes under it, dashed.
+          const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h: d, line: 'outline', fill: 'paper' }];
+          for (const y of shelfTubeYs(d)) out.push({ t: 'rect', x: 0, y, w, h: TUBE, r: TUBE / 2, line: 'hair' });
+          out.push(seg(TUBE / 2, 0, TUBE / 2, d, 'outline'), seg(w - TUBE / 2, 0, w - TUBE / 2, d, 'outline'));
+          out.push(seg(TUBE, standRailY(d) + TUBE / 2, w - TUBE, standRailY(d) + TUBE / 2, 'hidden'));
           return out;
         }
         case 'stand': {
@@ -117,6 +140,8 @@ export function hallElevation(spec: HallSpec, { w, d: h }: GrammarDims): Prim[] 
           return hatShelfElevation(w, h, spec.under ?? 'rail');
         case 'stand':
           return standElevation(w, h);
+        case 'hallStand':
+          return hallStandElevation(w, h);
       }
   }
 }
@@ -197,6 +222,26 @@ function standElevation(w: number, h: number): Prim[] {
   ];
 }
 
+function hallStandElevation(w: number, h: number): Prim[] {
+  // Two side posts to the floor, the shelf's front tube across their tops, the rail under it, hooks at the ends, and
+  // the shoe levels low between the posts: each a front tube with its higher back behind it.
+  const out: Prim[] = [
+    { t: 'rect', x: 0, y: 0, w: TUBE, h, r: TUBE / 2, line: 'outline', fill: 'paper' },
+    { t: 'rect', x: w - TUBE, y: 0, w: TUBE, h, r: TUBE / 2, line: 'outline', fill: 'paper' },
+    { t: 'rect', x: 0, y: 0, w, h: TUBE, r: TUBE / 2, line: 'outline', fill: 'paper' },
+    { t: 'rect', x: TUBE, y: STAND_RAIL_DROP, w: w - 2 * TUBE, h: TUBE, r: TUBE / 2, line: 'outline', fill: 'paper' },
+  ];
+  for (const x of standHookXs(w)) {
+    out.push({ t: 'rect', x: x - HOOK / 2, y: TUBE, w: HOOK, h: STAND_HOOK_LEN, line: 'outline', fill: 'paper' });
+    out.push({ t: 'circle', x, y: TUBE + STAND_HOOK_LEN, r: HOOK * 0.8, line: 'outline', fill: 'paper' });
+  }
+  for (const z of standShoeZs(h)) {
+    out.push(seg(TUBE, h - z - SLOPE_MM - TUBE / 2, w - TUBE, h - z - SLOPE_MM - TUBE / 2));
+    out.push({ t: 'rect', x: TUBE, y: h - z - TUBE, w: w - 2 * TUBE, h: TUBE, r: TUBE / 2, line: 'outline', fill: 'paper' });
+  }
+  return out;
+}
+
 function shoeRackElevation(w: number, h: number): Prim[] {
   // The sides and the top as boards; each level a front tube, its back tube higher behind it.
   const out: Prim[] = [
@@ -240,6 +285,8 @@ export function hallSolids(spec: HallSpec, { w, d, h }: { w: number; d: number; 
           return hatShelfSolids(w, d, h, spec.under ?? 'rail');
         case 'stand':
           return standSolids(w, d, h);
+        case 'hallStand':
+          return hallStandSolids(w, d, h);
       }
   }
 }
@@ -304,6 +351,26 @@ function standSolids(w: number, d: number, h: number): FurnitureSolid[] {
     block(cx - arm / 2, 20, armZ, arm, arm, tip),
     block(cx - arm / 2, d - 20 - arm, armZ, arm, arm, tip),
   ];
+}
+
+function hallStandSolids(w: number, d: number, h: number): FurnitureSolid[] {
+  const out: FurnitureSolid[] = shelfTubeYs(d).map((y) => block(TUBE, y, h - TUBE, w - 2 * TUBE, TUBE, TUBE));
+  const railZ = h - STAND_RAIL_DROP - TUBE;
+  for (const x of [0, w - TUBE]) {
+    // A side frame: the post at the back, the foot along the floor, the arm under the shelf and the arm to the rail.
+    out.push(block(x, 0, 0, TUBE, TUBE, h));
+    out.push(block(x, TUBE, 0, TUBE, d - TUBE, TUBE));
+    out.push(block(x, TUBE, h - TUBE, TUBE, d - TUBE, TUBE));
+    out.push(block(x, TUBE, railZ, TUBE, standRailY(d), TUBE));
+  }
+  out.push(block(TUBE, standRailY(d), railZ, w - 2 * TUBE, TUBE, TUBE));
+  for (const x of standHookXs(w)) out.push(block(x - HOOK / 2, d - 2 * TUBE, h - TUBE - STAND_HOOK_LEN, HOOK, HOOK, STAND_HOOK_LEN));
+  for (const z of standShoeZs(h)) {
+    out.push(block(TUBE, d - 30 - TUBE, z, w - 2 * TUBE, TUBE, TUBE));
+    out.push(block(TUBE, d / 2 - TUBE / 2, z + SLOPE_MM / 2, w - 2 * TUBE, TUBE, TUBE));
+    out.push(block(TUBE, 20, z + SLOPE_MM, w - 2 * TUBE, TUBE, TUBE));
+  }
+  return out;
 }
 
 function shoeRackSolids(w: number, d: number, h: number): FurnitureSolid[] {
