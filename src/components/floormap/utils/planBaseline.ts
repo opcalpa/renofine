@@ -38,6 +38,15 @@ export function setPlanBaseline(planId: string, shapes: FloorMapShape[]): void {
   baselines.set(planId, new Map(shapes.map((s) => [s.id, signature(s)])));
 }
 
+/** The baseline as plain data (id → signature), or null when this session never saw the database's copy. */
+export function planBaselineSnapshot(planId: string): Record<string, string> | null {
+  const base = baselines.get(planId);
+  return base ? Object.fromEntries(base) : null;
+}
+
+/** A shape's signature, as the baseline keeps it. */
+export const shapeSignature = (shape: FloorMapShape): string => signature(shape);
+
 export function clearPlanBaseline(planId: string): void {
   baselines.delete(planId);
 }

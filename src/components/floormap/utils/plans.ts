@@ -14,7 +14,8 @@ import {
  * The floor_map_shapes row for a shape. Shared by the normal save and the
  * keepalive flush that runs while the page unloads, so both write the same row.
  */
-import { planDiff, setPlanBaseline } from './planBaseline';
+import { planBaselineSnapshot, planDiff, setPlanBaseline, shapeSignature } from './planBaseline';
+import { clearOfflineBase, markOfflineBase, mergeOfflineEdits, readOfflineBase } from './offlineEdits';
 import { rowToShape, shapeToRow, type ShapeRow } from './shapeRow';
 import { writesToProject } from '../editor/sync/projectWrites';
 
@@ -254,56 +255,88 @@ const rowsWithLiveRoomIds = async (shapes: FloorMapShape[], planId: string, proj
   return rows.map((r) => (r.room_id && !live.has(r.room_id) ? { ...r, room_id: null } : r));
 };
 
-/**
- * Load shapes for a specific plan
- */
-export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]> => {
-  // Loading shapes for plan
-  
+/** The API answers with at most this many rows at a time (the project's max_rows). */
+const PAGE_ROWS = 1000;
+/** Ids per delete request: 500 ids in one URL is about 19 KB. */
+const DELETE_CHUNK = 100;
+
+/** Every row of the plan, a page at a time: four copies of a home on one sheet pass 1 000 rows. */
+const fetchPlanRows = async (planId: string): Promise<ShapeRow[]> => {
+  const rows: ShapeRow[] = [];
+  for (let from = 0; ; from += PAGE_ROWS) {
+    const { data, error } = await supabase
+      .from('floor_map_shapes')
+      .select('*')
+      .eq('plan_id', planId)
+      .order('id')
+      .range(from, from + PAGE_ROWS - 1);
+    if (error) throw error;
+    const page = (data ?? []) as unknown as ShapeRow[];
+    rows.push(...page);
+    if (page.length < PAGE_ROWS) return rows;
+  }
+};
+
+export interface PlanLoad {
+  /** `failed`: the database did not answer. The shapes are then empty and say nothing about the plan. */
+  status: 'ok' | 'offline' | 'failed';
+  shapes: FloorMapShape[];
+  /** Drawn without a connection last time and laid over the database's copy: not saved yet. */
+  recovered?: boolean;
+}
+
+/** Load a plan, and say whether what came back is the plan. */
+export const loadPlan = async (planId: string): Promise<PlanLoad> => {
+  if (!isOnline()) {
+    return { status: 'offline', shapes: loadShapesFromLocalStorage(planId) ?? [] };
+  }
   try {
-    // Try loading from database if online
-    if (isOnline()) {
-      // Fetching from database
-      const { data, error } = await (supabase as any)
-        .from('floor_map_shapes')
-        .select('*')
-        .eq('plan_id', planId);
-
-      if (error) {
-        console.error('❌ Error loading shapes from database:', error);
-        throw error;
-      }
-
-      const shapes = (data || []).map((dbShape: ShapeRow) => rowToShape(dbShape));
-
-      // Mapped shapes successfully
-
-      // Cache to localStorage
-      saveShapesToLocalStorage(planId, shapes);
-      // What this session now knows is in the database: saves send only changes against it.
-      setPlanBaseline(planId, shapes);
-      return shapes;
-    } else {
-      // Load from localStorage if offline
-      const cachedShapes = loadShapesFromLocalStorage(planId);
-      if (cachedShapes) {
-        toast.info('Loaded shapes from offline cache');
-        return cachedShapes;
-      }
-      return [];
+    const shapes = (await fetchPlanRows(planId)).map((row) => rowToShape(row));
+    // What this session now knows is in the database: saves send only changes against it.
+    setPlanBaseline(planId, shapes);
+    const base = readOfflineBase(planId);
+    const local = base ? loadShapesFromLocalStorage(planId) : null;
+    if (base && local) {
+      // The local copy and the mark stay until a save has put the result in the database.
+      return { status: 'ok', shapes: mergeOfflineEdits(local, shapes, base, shapeSignature), recovered: true };
     }
+    clearOfflineBase(planId);
+    saveShapesToLocalStorage(planId, shapes);
+    return { status: 'ok', shapes };
   } catch (error) {
     console.error('Error loading shapes for plan:', error);
-    
-    // Fallback to localStorage on error
-    const cachedShapes = loadShapesFromLocalStorage(planId);
-    if (cachedShapes) {
-      toast.warning('Using offline cache due to connection error');
-      return cachedShapes;
-    }
-    
-    return [];
+    return { status: 'failed', shapes: [] };
   }
+};
+
+/**
+ * Load shapes for a specific plan. For callers that only read: an unanswered load is an empty list here, so anything
+ * that shows or saves the plan uses `loadPlan` and its status.
+ */
+export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]> => (await loadPlan(planId)).shapes;
+
+let toldOffline = false;
+
+/** Keep the plan in this browser and mark it as waiting for a connection. */
+export const keepPlanOffline = (planId: string, shapes: FloorMapShape[]): void => {
+  // What the database held: this session's baseline, else the local copy as it stood before this write.
+  const before = loadShapesFromLocalStorage(planId) ?? [];
+  const base = planBaselineSnapshot(planId) ?? Object.fromEntries(before.map((s) => [s.id, shapeSignature(s)]));
+  markOfflineBase(planId, base);
+  saveShapesToLocalStorage(planId, shapes);
+};
+
+const tellOfflineOnce = () => {
+  if (toldOffline) return;
+  toldOffline = true;
+  toast.warning(i18n.t('floormap.savedOffline', 'Sparat i den här webbläsaren. Det sparas i projektet när du har nät igen.'));
+};
+
+/** The plan is in the database: the local copy is the same and nothing waits. */
+const savedToProject = (planId: string, shapes: FloorMapShape[]) => {
+  saveShapesToLocalStorage(planId, shapes);
+  clearOfflineBase(planId);
+  toldOffline = false;
 };
 
 /**
@@ -321,18 +354,10 @@ export const saveShapesForPlan = async (
   if (!intoNewProject && !writesToProject()) return false;
   // Saving shapes for plan
   
-  // Always save to localStorage first (instant feedback)
-  saveShapesToLocalStorage(planId, shapes);
-
-  // If offline, inform user and return success
+  // Without a connection it waits in this browser; the caller sees `isOnline()` false and saves again when it is back.
   if (!isOnline()) {
-    // Offline mode, skipping database save
-    toast.warning(
-      i18n.t(
-        'floormap.savedOffline',
-        'Sparat lokalt. Ändringarna synkas när du är uppkopplad igen.'
-      )
-    );
+    keepPlanOffline(planId, shapes);
+    tellOfflineOnce();
     return true;
   }
 
@@ -367,21 +392,28 @@ export const saveShapesForPlan = async (
         if (upsertError) throw upsertError;
       }
       if (diff.deleteIds.length > 0) {
-        const { data: gone } = await (supabase as any)
-          .from('floor_map_shapes')
-          .select('id, room_id')
-          .in('id', diff.deleteIds);
-        const { error: deleteError } = await (supabase as any)
-          .from('floor_map_shapes')
-          .delete()
-          .in('id', diff.deleteIds);
-        if (deleteError) throw deleteError;
-        const roomIdsToClear = (gone || []).filter((s: any) => s.room_id).map((s: any) => s.room_id);
+        const gone: { room_id: string | null }[] = [];
+        for (let i = 0; i < diff.deleteIds.length; i += DELETE_CHUNK) {
+          const { data } = await supabase
+            .from('floor_map_shapes')
+            .select('id, room_id')
+            .in('id', diff.deleteIds.slice(i, i + DELETE_CHUNK));
+          gone.push(...(data ?? []));
+        }
+        for (let i = 0; i < diff.deleteIds.length; i += DELETE_CHUNK) {
+          const { error: deleteError } = await supabase
+            .from('floor_map_shapes')
+            .delete()
+            .in('id', diff.deleteIds.slice(i, i + DELETE_CHUNK));
+          if (deleteError) throw deleteError;
+        }
+        const roomIdsToClear = gone.map((s) => s.room_id).filter((id): id is string => !!id);
         if (roomIdsToClear.length > 0) {
           await (supabase as any).from('rooms').update({ floor_plan_position: null }).in('id', roomIdsToClear);
         }
       }
       setPlanBaseline(planId, shapes);
+      savedToProject(planId, shapes);
       return true;
     }
 
@@ -397,6 +429,7 @@ export const saveShapesForPlan = async (
     }
 
     setPlanBaseline(planId, shapes);
+    savedToProject(planId, shapes);
     return true;
   } catch (error) {
     console.error('❌ Error saving shapes for plan:', error);
@@ -407,12 +440,8 @@ export const saveShapesForPlan = async (
     // keeps repeating every 2.5 seconds. Say which one happened, and let the
     // caller decide what to show for the second.
     if (!isOnline()) {
-      toast.warning(
-        i18n.t(
-          'floormap.savedOffline',
-          'Sparat lokalt. Ändringarna synkas när du är uppkopplad igen.'
-        )
-      );
+      keepPlanOffline(planId, shapes);
+      tellOfflineOnce();
       return true;
     }
     return false;

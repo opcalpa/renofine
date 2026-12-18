@@ -16,6 +16,7 @@ export const SaveStatus = () => {
     pending: t('floormap.saveStatus.pending', 'Sparas strax'),
     saving: t('floormap.saveStatus.saving', 'Sparar…'),
     failed: t('floormap.saveStatus.failed', 'Inte sparat, försöker igen'),
+    offline: t('floormap.saveStatus.offline', 'Inget nät, sparas här'),
   }[saveState];
   const title =
     saveState === 'failed'
@@ -23,7 +24,12 @@ export const SaveStatus = () => {
           'floormap.saveStatus.failedHint',
           'Ritningen kunde inte sparas. Vi försöker igen var tionde sekund; stäng inte fliken förrän det står Sparat.'
         )
-      : t('floormap.saveStatus.hint', 'Allt du ritar sparas av sig självt.');
+      : saveState === 'offline'
+        ? t(
+            'floormap.saveStatus.offlineHint',
+            'Det du ritar sparas i den här webbläsaren och läggs in i projektet när du har nät igen.'
+          )
+        : t('floormap.saveStatus.hint', 'Allt du ritar sparas av sig självt.');
 
   return (
     <span

@@ -3358,7 +3358,9 @@
       "saving": "Sparar…",
       "failed": "Inte sparat, försöker igen",
       "hint": "Allt du ritar sparas av sig självt.",
-      "failedHint": "Ritningen kunde inte sparas. Vi försöker igen var tionde sekund; stäng inte fliken förrän det står Sparat."
+      "failedHint": "Ritningen kunde inte sparas. Vi försöker igen var tionde sekund; stäng inte fliken förrän det står Sparat.",
+      "offline": "Inget nät, sparas här",
+      "offlineHint": "Det du ritar sparas i den här webbläsaren och läggs in i projektet när du har nät igen."
     },
     "phoneView": "Dra för att flytta, nyp för att zooma, tryck på något för detaljer. Rita gör du på en dator.",
     "viewPlan": "Plan",
@@ -3706,7 +3708,11 @@
       "wholeHome": "Hela bostaden",
       "onlyRoom": "Bara {{name}}",
       "choiceHint": "Ett rum för sig, med dess väggar och allt i det. Allt fungerar som vanligt; resten av bostaden blir en tunn linje."
-    }
+    },
+    "planLoadFailed": "Kunde inte hämta ritningen",
+    "planLoadFailedHint": "Ritningen finns kvar i projektet. Vi försöker igen.",
+    "planLoadRetry": "Försök igen",
+    "offlineEditsBack": "Det du ritade utan nät finns kvar och sparas nu."
   },
   "canvas": {
     "settings": "Ritinställningar",

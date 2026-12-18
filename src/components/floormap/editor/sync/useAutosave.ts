@@ -15,7 +15,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFloorMapStore } from '../../store';
 import { FloorMapShape } from '../../types';
-import { saveShapesForPlan } from '../../utils/plans';
+import { keepPlanOffline, saveShapesForPlan } from '../../utils/plans';
+import { isOnline } from '../../utils/localStorage';
 import { useEditorUiStore } from '../state/uiStore';
 import { flushShapesWithKeepalive } from './keepaliveFlush';
 import { canRedo } from '../core/executor';
@@ -82,6 +83,10 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
       // Once per failing streak: the status line keeps saying it after that.
       if (!wasFailing) onFailureRef.current();
       retryTimerRef.current = setTimeout(() => void saveRef.current(), RETRY_AFTER_FAILURE_MS);
+    } else if (!isOnline()) {
+      // Kept in this browser, not in the project: it still waits, and the `online` listener below sends it.
+      pendingRef.current = true;
+      useEditorUiStore.getState().setSaveState('offline');
     } else {
       useEditorUiStore.getState().setSaveState(pendingRef.current ? 'pending' : 'saved');
     }
@@ -119,7 +124,8 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
   useEffect(() => {
     if (!enabled || dirtyCounter === 0) return;
     pendingRef.current = true;
-    if (useEditorUiStore.getState().saveState !== 'failed') useEditorUiStore.getState().setSaveState('pending');
+    const showing = useEditorUiStore.getState().saveState;
+    if (showing !== 'failed' && showing !== 'offline') useEditorUiStore.getState().setSaveState('pending');
     const generation = planGenerationRef.current;
     const timer = setTimeout(() => {
       if (generation !== planGenerationRef.current) return;
@@ -133,6 +139,16 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
     }, dirtyUrgent ? 0 : AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [dirtyCounter, dirtyUrgent, enabled, save]);
+
+  // The connection is back: what waited in this browser goes to the project.
+  useEffect(() => {
+    if (!enabled) return;
+    const onOnline = () => {
+      if (pendingRef.current) void saveRef.current();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [enabled]);
 
   // Switching plan with unsaved edits: save them to the plan they belong to,
   // before the next plan's shapes replace them in the store.
@@ -181,8 +197,15 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
       const { currentPlanId, currentProjectId, shapes } = useFloorMapStore.getState();
       const counter = useEditorUiStore.getState().dirtyCounter;
       const token = accessTokenRef.current;
-      if (!currentPlanId || !token || flushedAt === counter) return;
+      if (!currentPlanId || flushedAt === counter) return;
       if (holdEmptyAfterUndo(ofPlan(shapes, currentPlanId), canRedo())) return;
+      // No connection to flush over: the last seconds' edits wait in this browser with the rest.
+      if (!isOnline()) {
+        flushedAt = counter;
+        keepPlanOffline(currentPlanId, ofPlan(shapes, currentPlanId));
+        return;
+      }
+      if (!token) return;
       flushedAt = counter;
       flushShapesWithKeepalive({
         planId: currentPlanId,

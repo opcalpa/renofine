@@ -56,7 +56,8 @@ export interface Measurement {
 }
 
 /** saved: the database has it · pending: a change waits for the debounce · saving: on its way · failed: refused, retrying. */
-export type SaveState = 'saved' | 'pending' | 'saving' | 'failed';
+/** `offline`: kept in this browser, sent to the project when the connection is back. */
+export type SaveState = 'saved' | 'pending' | 'saving' | 'failed' | 'offline';
 
 interface EditorUiState {
   /** Wall polyline being drawn (committed vertices, world coords). */

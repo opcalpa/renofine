@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape } from '../../types';
-import { loadShapesForPlan } from '../../utils/plans';
+import { loadPlan, type PlanLoad } from '../../utils/plans';
 import { enrichShapesWithRoomData } from '../../utils/roomSurfaceSync';
 import { calculateFitToContent, fitPadding } from '../../canvas/utils/fitToContent';
 import { instructionsOf, MAX_FREE, SIZES } from '../instructions/callouts';
@@ -119,10 +119,31 @@ export function usePlanLoad({ containerRef, loadDirtyRef, isReadOnly, isDemo, ke
     const held = useFloorMapStore.getState();
     if (held.loadedPlanId === currentPlanId && held.shapes.every((s) => !s.planId || s.planId === currentPlanId)) return;
     let cancelled = false;
+    const failedToast = `plan-load-failed-${currentPlanId}`;
     (async () => {
-      const fromDatabase = await enrichShapesWithRoomData(
-        migrateShapes(await loadShapesForPlan(currentPlanId))
-      );
+      // An unanswered load is not an empty plan: say so, show nothing as if it were the drawing, and keep asking.
+      let load: PlanLoad = await loadPlan(currentPlanId);
+      for (let attempt = 0; load.status === 'failed' && !cancelled; attempt += 1) {
+        const retryNow: { go: (() => void) | null } = { go: null };
+        toast.error(t('floormap.planLoadFailed', 'Kunde inte hämta ritningen'), {
+          id: failedToast,
+          description: t('floormap.planLoadFailedHint', 'Ritningen finns kvar i projektet. Vi försöker igen.'),
+          duration: Infinity,
+          action: { label: t('floormap.planLoadRetry', 'Försök igen'), onClick: () => retryNow.go?.() },
+        });
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, Math.min(30000, 3000 * 2 ** attempt));
+          retryNow.go = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+        if (cancelled) break;
+        load = await loadPlan(currentPlanId);
+      }
+      toast.dismiss(failedToast);
+      if (cancelled || load.status === 'failed') return;
+      const fromDatabase = await enrichShapesWithRoomData(migrateShapes(load.shapes));
       if (cancelled) return;
       if (proposesRef.current) {
         await openGuestView(currentPlanId, fromDatabase);
@@ -155,6 +176,11 @@ export function usePlanLoad({ containerRef, loadDirtyRef, isReadOnly, isDemo, ke
       if (localUnsaved.length === 0) resetHistory();
       // Rooms measured to the old wall centrelines move to the inner faces once.
       if (settleLoadedRooms() && !isReadOnly) useEditorUiStore.getState().markDirty(false);
+      // Drawn without a connection last time: it is back on the sheet and goes to the project now.
+      if (load.recovered && !isReadOnly) {
+        useEditorUiStore.getState().markDirty(false);
+        toast.info(t('floormap.offlineEditsBack', 'Det du ritade utan nät finns kvar och sparas nu.'));
+      }
       // Changes the load itself made are not the guest's.
       loadDirtyRef.current = useEditorUiStore.getState().dirtyCounter;
       // Settled, so the load's own corrections don't count as the visitor's.
@@ -185,6 +211,7 @@ export function usePlanLoad({ containerRef, loadDirtyRef, isReadOnly, isDemo, ke
     })();
     return () => {
       cancelled = true;
+      toast.dismiss(failedToast);
     };
   }, [currentPlanId]);
 }

@@ -4019,7 +4019,9 @@
       "saving": "Saving…",
       "failed": "Not saved, retrying",
       "hint": "Everything you draw saves by itself.",
-      "failedHint": "The drawing could not be saved. We try again every ten seconds; keep the tab open until it says Saved."
+      "failedHint": "The drawing could not be saved. We try again every ten seconds; keep the tab open until it says Saved.",
+      "offline": "No connection, kept here",
+      "offlineHint": "What you draw is kept in this browser and goes into the project when you are back online."
     },
     "phoneView": "Drag to move, pinch to zoom, tap something for details. Drawing is done on a computer.",
     "viewPlan": "Plan",
@@ -4367,7 +4369,11 @@
       "wholeHome": "The whole home",
       "onlyRoom": "Only {{name}}",
       "choiceHint": "One room on its own, with its walls and everything in it. Everything works as usual; the rest of the home becomes a thin line."
-    }
+    },
+    "planLoadFailed": "Could not fetch the drawing",
+    "planLoadFailedHint": "The drawing is still in the project. We will try again.",
+    "planLoadRetry": "Try again",
+    "offlineEditsBack": "What you drew offline is still here and is being saved now."
   },
   "canvas": {
     "settings": "Drawing Settings",
