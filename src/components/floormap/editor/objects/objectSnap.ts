@@ -105,6 +105,25 @@ export const adapts = (shape: FloorMapShape | undefined): boolean => !!shape && 
 export const opensFor = (shape: FloorMapShape): boolean =>
   isUnifiedObjectShape(shape) && !adapts(shape) && !!getObjectDef(shape)?.wallBehavior.attachesToWall && !(shape.wallRelative && flatOnWall(shape, shape.wallRelative));
 
+/** Everything hosted by `id`, at any depth (metadata.host), as objectHost's withHostedDescendants without its import. */
+function carriedBy(id: string, shapes: FloorMapShape[]): Set<string> {
+  const out = new Set<string>();
+  if (!id) return out;
+  const hostOf = (s: FloorMapShape) => (s.metadata?.host as { id?: unknown } | undefined)?.id;
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const s of shapes) {
+      const h = hostOf(s);
+      if (typeof h === 'string' && (h === id || out.has(h)) && !out.has(s.id)) {
+        out.add(s.id);
+        grew = true;
+      }
+    }
+  }
+  return out;
+}
+
 /** A built-in bookcase and what it opens round, on its wall, pass into each other: neither stops, snaps or pushes the other. */
 export const opensRound = (a: FloorMapShape | undefined, b: FloorMapShape): boolean => {
   if (!a || !((adapts(a) && opensFor(b)) || (adapts(b) && opensFor(a)))) return false;
@@ -133,8 +152,11 @@ export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapSha
   // What is placed or moved where it is going (a thing not in the plan yet, or one coming onto this wall).
   const self = placing ?? shapes.find((s) => s.id === selfId);
   const selfFlat = flatOnWall(self, rel);
+  // What the unit carries goes with it, never in its way: the oven in its tall unit is no neighbour of the unit
+  // (nattvandraren 18 dec: a 50 mm drag in the wall view threw the tall unit 600 mm onto the fridge).
+  const carried = carriedBy(selfId, shapes);
   const units = shapes
-    .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening' && !opensRound(self, s))
+    .filter((s) => s.id !== selfId && !carried.has(s.id) && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening' && !opensRound(self, s))
     .filter((s) => flatOnWall(s, s.wallRelative!) === selfFlat)
     .map((s) => s.wallRelative!)
     .filter((r) => side(r) === side(rel));
