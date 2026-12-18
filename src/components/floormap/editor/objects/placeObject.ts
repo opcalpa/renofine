@@ -125,32 +125,65 @@ export function stairPlacementAt(def: UnifiedObjectDefinition, world: { x: numbe
   return { ...stairPlacementIn(pts, world, size, prefer), wallRelative: null };
 }
 
-/**
- * Put out is set down by the same rule as a move (nattvandraren 18 dec: clicked out of the library, things landed with
- * gaps, across the room, inside the neighbour or inside the built-in bookcase; a drag went through the rule, a click did
- * not). The hand is where it was put: the wall, the neighbour along it, never into anything, into the bookcase it is in.
- * A thing on the ceiling or in the wall is left as placed.
- */
-function settlePlaced(id: string): void {
-  const store = useFloorMapStore.getState();
-  const shape = store.shapes.find((s) => s.id === id);
-  const def = shape ? getUnifiedObjectById(String(shape.metadata?.unifiedObjectId ?? '')) : undefined;
-  if (!shape || !def || def.wallBehavior.mount === 'ceiling' || def.wallBehavior.penetratesWall) return;
-  const capture = objectCaptureMargin(def);
+/** Things on the ceiling or in the wall are left as placed: the rule is for what stands or hangs in the room. */
+const settles = (def: UnifiedObjectDefinition | undefined): def is UnifiedObjectDefinition => !!def && def.wallBehavior.mount !== 'ceiling' && !def.wallBehavior.penetratesWall;
+
+/** Where the rule for a move sets `shape` down with the hand at its own centre (see settlePlaced). */
+function settleWhereItIs(shape: FloorMapShape, def: UnifiedObjectDefinition, shapes: FloorMapShape[], planId: string | null) {
   const at = { x: Number(shape.metadata?.placementX), y: Number(shape.metadata?.placementY) };
-  if (!Number.isFinite(at.x) || !Number.isFinite(at.y)) return;
-  const settled = settleMove({
+  if (!Number.isFinite(at.x) || !Number.isFinite(at.y)) return null;
+  const capture = objectCaptureMargin(def);
+  return settleMove({
     shape,
     target: at,
-    shapes: store.shapes,
-    planId: store.currentPlanId,
+    shapes,
+    planId,
     attached: !!shape.wallRelative?.wallId,
     backToWall: !!shape.wallRelative?.wallId,
     free: false,
     into: at,
     reach: { capture, release: capture, edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM },
   });
-  applySettled(id, settled);
+}
+
+/**
+ * Put out is set down by the same rule as a move (nattvandraren 18 dec: clicked out of the library, things landed with
+ * gaps, across the room, inside the neighbour or inside the built-in bookcase; a drag went through the rule, a click did
+ * not). The hand is where it was put: the wall, the neighbour along it, never into anything, into the bookcase it is in.
+ */
+function settlePlaced(id: string): void {
+  const store = useFloorMapStore.getState();
+  const shape = store.shapes.find((s) => s.id === id);
+  const def = shape ? getUnifiedObjectById(String(shape.metadata?.unifiedObjectId ?? '')) : undefined;
+  if (!shape || !settles(def)) return;
+  const settled = settleWhereItIs(shape, def, store.shapes, store.currentPlanId);
+  if (settled) applySettled(id, settled);
+}
+
+/**
+ * Where a placement will end once set down (settlePlaced), for the ghost: it shows where the click puts the thing, so
+ * nothing jumps at the click. The rule on its own answer changes nothing, so placing at this spot settles to it.
+ */
+export function settledPlacement(definitionId: string, placement: ObjectPlacement): ObjectPlacement {
+  const def = getUnifiedObjectById(definitionId);
+  if (!settles(def) || def.wallBehavior.fillsWall) return placement;
+  const store = useFloorMapStore.getState();
+  const picked = useEditorUiStore.getState().placeMetadata;
+  const probe = {
+    id: '__placing',
+    type: 'freehand',
+    planId: store.currentPlanId ?? undefined,
+    rotation: placement.rotation,
+    coordinates: { points: [] },
+    wallRelative: placement.wallRelative ?? undefined,
+    metadata: { isUnifiedObject: true, unifiedObjectId: definitionId, placementX: placement.center.x, placementY: placement.center.y, rotation: placement.rotation, ...(picked?.defId === definitionId ? picked.metadata : {}) },
+  } as unknown as FloorMapShape;
+  const once = settleWhereItIs(probe, def, [...store.shapes, probe], store.currentPlanId);
+  if (!once) return placement;
+  // Once more from where it landed: pushed out of a chair it may still meet an edge to line up with, as the click will.
+  const there = { ...probe, rotation: once.rotation, wallRelative: once.wallRelative ?? undefined, metadata: { ...probe.metadata, placementX: once.center.x, placementY: once.center.y, rotation: once.rotation } } as FloorMapShape;
+  const settled = settleWhereItIs(there, def, [...store.shapes, there], store.currentPlanId) ?? once;
+  return { center: settled.center, rotation: settled.rotation, wallRelative: settled.wallRelative ?? null };
 }
 
 /**

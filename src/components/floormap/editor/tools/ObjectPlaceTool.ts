@@ -14,7 +14,7 @@
 import { useFloorMapStore } from '../../store';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { mmToWorld } from '../core/units';
-import { computeObjectPlacement, placeObjectWithLinkage, placingAs } from '../objects/placeObject';
+import { computeObjectPlacement, placeObjectWithLinkage, placingAs, settledPlacement } from '../objects/placeObject';
 import { useEditorUiStore } from '../state/uiStore';
 import { CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
 import { CustomObjectDrawTool } from './CustomObjectDrawTool';
@@ -59,8 +59,10 @@ export class ObjectPlaceTool extends BaseTool {
 
     // The same placement as a drop from the panel (computeObjectPlacement): the wall, the neighbour along it, the
     // housing and the worktop, turned square to the room. The ghost shows where the click will put it.
-    const placed = computeObjectPlacement(defId, e.world, e.metaOrCtrl);
-    if (!placed) return;
+    const snapped = computeObjectPlacement(defId, e.world, e.metaOrCtrl);
+    if (!snapped) return;
+    // Where the click will set it down, so the ghost never lies about the spot.
+    const placed = e.metaOrCtrl ? snapped : settledPlacement(defId, snapped);
     const { center, rotation } = placed;
     const wallRelative = placed.wallRelative;
 

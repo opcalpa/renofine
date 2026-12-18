@@ -1067,8 +1067,19 @@ test.describe('Floor planner v2', () => {
 
     // Open Objektdetaljer → the colour code goes in its paint picker and is
     // written back as the one-line finish the wall view and worker view read.
+    // Where the toilet stands: the spot is one of the demo's dining chairs, and a thing is never set down in another
+    // (nattvandraren 18 dec), so it stands clear of the chair, where the ghost showed it.
+    const at = await page.evaluate(() => {
+      const d = window.__rfEditorDebug!;
+      const o = d.getShapes().find((s) => {
+        const m = (s as { metadata?: { isUnifiedObject?: boolean; demoFixture?: string } }).metadata;
+        return m?.isUnifiedObject && !m.demoFixture;
+      }) as unknown as { metadata: { placementX: number; placementY: number } };
+      const v = d.getView();
+      return { x: o.metadata.placementX * v.zoom + v.panX, y: o.metadata.placementY * v.zoom + v.panY };
+    });
     await page.keyboard.press('v');
-    await page.mouse.dblclick(box.x + 500, box.y + 400);
+    await page.mouse.dblclick(box.x + at.x, box.y + at.y);
     await expect(page.getByTestId('object-details-panel')).toBeVisible();
     await page.getByTestId('row-object-look-toggle').click();
     const finishInput = page.getByTestId('object-details-panel').getByLabel('Kulörkod');
