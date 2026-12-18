@@ -30,6 +30,25 @@ async function pendingInvitationEmails(projectId: string): Promise<Set<string>> 
   );
 }
 
+/**
+ * The project's members by email, as Team lists them (display email, else the profile's). An invite to one of them is
+ * refused: accepting it would overwrite their share with drawing-only access (code review 18 dec).
+ */
+async function memberEmails(projectId: string): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from('project_shares')
+    .select('display_email, profiles:shared_with_user_id ( email )')
+    .eq('project_id', projectId)
+    .is('plan_link_id', null);
+  if (error) throw error;
+  return new Set(
+    ((data ?? []) as unknown as { display_email: string | null; profiles: { email: string | null } | null }[])
+      .flatMap((row) => [row.display_email, row.profiles?.email])
+      .filter((e): e is string => !!e)
+      .map((e) => e.trim().toLowerCase()),
+  );
+}
+
 export function InviteToProjectDialog({ projectId, onClose }: { projectId: string; onClose: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -45,14 +64,16 @@ export function InviteToProjectDialog({ projectId, onClose }: { projectId: strin
     try {
       const result = await submitDrawingInvite(address, canDraw, {
         projectId,
-        existingMemberEmails: new Set(),
+        existingMemberEmails: await memberEmails(projectId),
         existingInvitationEmails: await pendingInvitationEmails(projectId),
       });
       if (result.emailSendFailed) toast.warning(t('floormap.planInvite.mailFailed', 'Inbjudan är sparad men mejlet gick inte iväg. Skicka den igen från Team.'));
       else toast.success(t('floormap.planInvite.sent', { email: address, defaultValue: `Inbjudan skickad till ${address}` }));
       onClose();
     } catch (error) {
-      if (error instanceof DuplicateContactError) {
+      if (error instanceof DuplicateContactError && error.kind === 'active_member') {
+        toast.error(t('floormap.planInvite.member', { email: address, defaultValue: `${address} är redan med i projektet. Ändra vad hen får göra under Team.` }));
+      } else if (error instanceof DuplicateContactError) {
         toast.error(t('floormap.planInvite.duplicate', { email: address, defaultValue: `${address} har redan en inbjudan till projektet` }));
       } else {
         console.error('Planner invite failed:', error);

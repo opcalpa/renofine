@@ -53,12 +53,21 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
       <RoomPhotosFlow onClose={() => setOpen(false)} presetRoom={name} />
     </Suspense>
   );
+  // The flow is a portal; it stays first so it keeps its state when finishing it fills the room and the section below
+  // turns into the folded group (code review 18 dec: the done screen closed as it opened).
+  return (
+    <>
+      {flow}
+      {sectionBody()}
+    </>
+  );
+
+  function sectionBody() {
   // Nothing from the photos yet: only the way to fill the room from them.
   if (!waiting && !fromPhotos.length)
     return (
       <div className="flex flex-col gap-1 border-b px-4 py-2.5 text-xs" data-testid="room-photos-section">
         {fill}
-        {flow}
       </div>
     );
   const summary = [
@@ -176,8 +185,8 @@ export function RoomPhotosSection({ room }: { room: FloorMapShape }) {
         </div>
       )}
       {fill}
-      {flow}
     </div>
     </RowGroup>
   );
+}
 }

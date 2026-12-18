@@ -31231,3 +31231,23 @@ klicket) eller testets klickpunkt. Första steg: kör testet på `2fb20cd4`, sed
 
 Samma kväll: `e2e/plan-share-link.spec.ts:247` faller när en tidigare körning lämnat Provgästens förslag kvar
 (`plan_proposals`, unik per ritning och författare). Testet behöver städa sitt förslag före eller efter sig.
+
+---
+id: code-review-push-2026-12-18
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, kodgranskning]
+created: 2026-12-18
+---
+## Fyra fel ur kodgranskningen före pushen 18 dec
+`/code-review high` på origin/main..main före pushen 18 dec gav sju fynd. Tre är lagade i samma push: inbjudan från ritverktyget
+skrev över en befintlig medlems behörighet, flera saker på en vägg flimrade mellan väggarna i 3D, och fotoflödets klart-ruta stängdes.
+Fyra är kvar, prövade mot koden men inte lagade:
+1. **Klistra in på en vägg drar bort vyn** (`editor/core/clipboard.ts:86`): `pasteHere(null)` visar först kopian bredvid originalet
+   (revealPaste), sedan flyttas den till väggen under pekaren. Visa bara slutläget, eller inget alls.
+2. **Ett tryck på sidogreppet fäster en fristående sak vid väggen** (`editor/tools/SelectTool.ts:249`): `onWallWhereItStands` körs vid
+   tryck, inte vid första draget som i 3D (`useObjectResize`). En soffa 20 mm från väggen flyttas och får ett ångrasteg utan att man drog.
+3. **Hyllan på skena tappar sitt avstånd när den klistras in på en vägg eller dras runt hörnet** (`objects/pasteOnWall.ts:79`,
+   `builtinCorner.ts:131`): offset utan `standoffMM`, som ändå står kvar; byte av Fäste flyttar den då 15 mm in i väggen.
+4. **Skrivbord på konsoler som dras ut i rummet svävar** (`details/ObjectFormRow.tsx:84`): `tableBase: 'brackets'` står kvar, raden
+   visar Fyra ben men ett klick på den gör inget. Rensa `tableBase` när bordet lämnar väggen, eller läs konsoler som ben utan vägg.

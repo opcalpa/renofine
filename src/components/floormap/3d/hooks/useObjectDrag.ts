@@ -176,6 +176,7 @@ export function useObjectDrag(readOnly: boolean) {
       // Only a standing unit moves as one box; a hung member (a wall cabinet over the base unit) keeps to its wall.
       const standing = !hung && isStandingUnit([shape, ...shapes.filter((s) => group.some((g) => g.id === s.id))]);
       let unitIds: string[] = standing ? group.map((g) => g.id) : [];
+      const onOneWall = isWallUnit([shape, ...shapes.filter((s) => group.some((g) => g.id === s.id))]);
       // A small thing standing on something follows what the hand points at: a shelf, a table, the floor (Carl 17 dec).
       const followsSurfaces = !hung && !group.length && !unitIds.length && setsDown(shape, sceneShapes(shapes));
       const offset = { x: center.x - grab.x * ppm, y: center.y - grab.z * ppm };
@@ -287,9 +288,9 @@ export function useObjectDrag(readOnly: boolean) {
           const moved = state.shapes.find((s) => s.id === dragId);
           if (!moved) return;
           const now = objectPlacement(moved).center;
-          // On one wall (shelves with their books): the rest follow the lead, onto another wall too (Carl 17 dec).
-          const members = state.shapes.filter((s) => group.some((g) => g.id === s.id));
-          const targets = isWallUnit([shape, ...members])
+          // On one wall (shelves with their books): the rest follow the lead, onto another wall too (Carl 17 dec). Decided
+          // at the press: read from the store, the followers already on the new wall would break the unit every other step.
+          const targets = onOneWall
             ? group.map((g) => followLead(g, { center, rotation: startRotation, wallRelative: shape.wallRelative ?? null }, { center: now, rotation: objectPlacement(moved).rotation, wallRelative: moved.wallRelative ?? null }, state.shapes))
             : groupMoveTargets(group, { x: now.x - center.x, y: now.y - center.y }, state.shapes);
           for (const target of targets) execute('object.moveTo', target);

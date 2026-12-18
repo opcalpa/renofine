@@ -4353,6 +4353,7 @@
       "sent": "Invitation sent to {{email}}",
       "mailFailed": "The invitation is saved but the email did not go out. Send it again from Team.",
       "duplicate": "{{email}} already has an invitation to the project",
+      "member": "{{email}} is already in the project. Change what they can do under Team.",
       "failed": "The invitation could not be sent. Try again."
     },
     "roomFocus": {

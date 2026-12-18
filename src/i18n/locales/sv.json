@@ -3692,6 +3692,7 @@
       "sent": "Inbjudan skickad till {{email}}",
       "mailFailed": "Inbjudan är sparad men mejlet gick inte iväg. Skicka den igen från Team.",
       "duplicate": "{{email}} har redan en inbjudan till projektet",
+      "member": "{{email}} är redan med i projektet. Ändra vad hen får göra under Team.",
       "failed": "Inbjudan gick inte att skicka. Försök igen."
     },
     "roomFocus": {
