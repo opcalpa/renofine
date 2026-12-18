@@ -201,7 +201,7 @@ function gridOf(bottom: number, top: number, aim: number, lines?: number[]): { z
 }
 
 /** A column's rows in a stretch: its own shelves where they fall in it (a box high apart), else the bookcase's lines. */
-function rowsOf(s: { z0: number; z1: number }, own: number[] | undefined, aim: number, grid: { z: number; h: number }[] = []): { z: number; h: number }[] {
+function rowsOf(s: { z0: number; z1: number }, own: number[] | undefined, aim: number, grid: { z: number; h: number }[]): { z: number; h: number }[] {
   const tops = (own ?? []).filter((z) => z - s.z0 >= SLIVER_MM && s.z1 - (z + T) >= SLIVER_MM).sort((p, q) => p - q);
   const kept: number[] = [];
   for (const z of tops) if (!kept.length || z - (kept[kept.length - 1] + T) >= SLIVER_MM) kept.push(z);
@@ -257,7 +257,7 @@ export function builtinLayout(w: number, h: number, boxMM = BUILTIN_BOX_DEFAULT,
     for (const s of segments) for (const c of columns) for (const r of rowsOf(s, c.own?.shelves, boxMM.h, grid)) cells.push({ x: c.x, w: c.w, z: r.z, h: r.h });
     return { x: b.x, w: b.w, holes: laid.filter((o) => o.x === b.x), columns, segments };
   });
-  return { cells, holes: laid, base: baseRuns, baseMM: base, baseDoors, bands, boxH: boxMM.h, lines: grid.slice(0, -1).map((r) => r.z + r.h), linesFrom, linesTo: h - T };
+  return { cells, holes: laid, base: baseRuns, baseMM: base, baseDoors, bands, boxH: boxMM.h, grid, lines: grid.slice(0, -1).map((r) => r.z + r.h), linesFrom, linesTo: h - T };
 }
 
 /** The box at a point of the bookcase (mm from its left end and floor), and its column; null in an opening or a board. */
@@ -380,7 +380,8 @@ function closedSolids(w: number, d: number, h: number, layout: BuiltinLayout): F
       out.push(block(b.x, 0, s.z0 - T, b.w, d, T));
       b.columns.forEach((c, ci) => {
         if (ci > 0) out.push(block(c.x - T, 0, s.z0, T, d, s.z1 - s.z0));
-        for (const r of rowsOf(s, c.own?.shelves, layout.boxH).slice(1)) out.push(block(c.x, 0, r.z - T, c.w, d, T));
+        // The same rows the compartments were laid with: a moved line moves its board (the boards used to stay evenly spread).
+        for (const r of rowsOf(s, c.own?.shelves, layout.boxH, layout.grid).slice(1)) out.push(block(c.x, 0, r.z - T, c.w, d, T));
       });
     }
     // An opening up in the band stands on a board of its own.

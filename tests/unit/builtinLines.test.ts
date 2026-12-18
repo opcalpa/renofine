@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { lineNear, linesOf, movedLines, shelfTop, withLines } from '@/components/floormap/editor/objects/builtinLines';
 import { MIN_BOX_MM } from '@/components/floormap/editor/objects/builtinParts';
-import { layoutOf } from '@/components/floormap/objectLibrary/grammar/furnitureRules';
-import { objectGrammarContext } from '@/components/floormap/editor/objects/objectModel';
+import { furnitureSolids, furnitureSpecWith, layoutOf } from '@/components/floormap/objectLibrary/grammar/furnitureRules';
+import { getObjectDef, objectGrammarContext } from '@/components/floormap/editor/objects/objectModel';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const K = 0.1;
@@ -47,4 +47,18 @@ test('picked lines move together, a box from the rest; every column follows them
   for (const l of up) assert.ok(tops.has(Math.round(l)), `a box under the line at ${l}`);
   assert.equal(shelfTop(up[1]), up[1] + 18);
   assert.equal(objectGrammarContext({ ...moved, metadata: withLines(moved, undefined) } as FloorMapShape).builtin?.lines, undefined, 'Alla lika: even again');
+});
+
+test('a moved line moves its board in 3D: every compartment stands on a board (Fable review 18 Dec)', () => {
+  const b = bookcase();
+  const of = linesOf(b)!;
+  const moved = bookcase({ builtin: { lines: movedLines(of, [2], 150) } });
+  const ctx = objectGrammarContext(moved);
+  const layout = layoutOf(ctx.builtin!, 2400, 2400);
+  const solids = furnitureSolids(furnitureSpecWith(getObjectDef(moved)!.grammar!, ctx), { w: 2400, d: 350, h: 2400 })!;
+  const boards = solids.filter((s) => Math.abs(s.h - 18) < 0.5);
+  for (const c of layout.cells) {
+    const under = boards.some((s) => Math.abs(s.z + s.h - c.z) < 1 && s.x <= c.x + 1 && s.x + s.w >= c.x + c.w - 1);
+    assert.ok(under, `a board under the compartment at x ${Math.round(c.x)}, z ${Math.round(c.z)}`);
+  }
 });
