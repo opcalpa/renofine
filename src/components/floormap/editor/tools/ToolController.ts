@@ -33,6 +33,7 @@ import { RoomSplitTool } from './RoomSplitTool';
 import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 import { askBeforeDeletingAll, selectAllIds } from '../clearPlan';
 import { showWholeHome, viewShapes } from '../roomFocus';
+import { modalOpen } from '../core/modalOpen';
 
 /** True if the Konva node (or an ancestor) is a resize Transformer / its anchor. */
 export function isTransformerNode(node: Konva.Node | null | undefined): boolean {
@@ -282,6 +283,8 @@ export class ToolController {
     const target = e.target as HTMLElement | null;
     if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return false;
     if (target?.isContentEditable) return false;
+    // Nothing happens behind a modal: it takes the keys it wants, Esc closes it.
+    if (modalOpen()) return false;
     // Esc inside a dialog closes the dialog (panels with focus keep Cmd+D and the rest).
     if (e.key === 'Escape' && (useEditorUiStore.getState().shortcutsOpen || target?.closest?.('[role="dialog"], [role="alertdialog"]'))) return false;
 

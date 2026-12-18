@@ -116,6 +116,7 @@ import { ElevationFrontJoints } from './elevation/ElevationFrontJoints';
 import { useArrangeShortcuts } from './editor/ArrangeMenu';
 import { ObjectMenu3D } from './3d/ObjectMenu3D';
 import { isBoundary } from './utils/wallKind';
+import { modalOpen } from './editor/core/modalOpen';
 
 /** Which way a wall faces, and a point on it: how the same wall is found in another room or drawing. */
 export interface WallFacing {
@@ -1112,6 +1113,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     const isMac = typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Nothing happens behind a modal: it takes the keys it wants, Esc closes it.
+      if (modalOpen()) return;
       // Check if typing in input
       const target = e.target as HTMLElement;
       const isTyping = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable;

@@ -13,6 +13,7 @@ import { arrowDirection, currentViewDir, nudgeStepMM } from '../utils/nudge3d';
 import { mmToWorld } from '../../editor/core/units';
 import { beginGesture, endGesture, redo, undo } from '../../editor/core/executor';
 import { execute } from '../../editor/core/commands';
+import { modalOpen } from '../../editor/core/modalOpen';
 import { deleteWithUndo } from '../../editor/core/deleteWithUndo';
 import { copySelection, cutSelection, pasteClipboard } from '../../editor/core/clipboard';
 import { pointerFloor, pointerWall } from './usePointerFloor';
@@ -51,6 +52,7 @@ export function useScene3DKeys({
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+      if (modalOpen()) return;
       // Esc lets go of one thing at a time (dom 3 dec § 1.2, rättad samma natt): what is being placed or drawn, then
       // the möbel shown alone, last the selection. The möbel view comes before the selection because its bar says
       // "Visa rummet igen (Esc)" and the möbel is nearly always selected there: one press must keep that promise,

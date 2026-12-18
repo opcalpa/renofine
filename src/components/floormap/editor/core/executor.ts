@@ -319,6 +319,29 @@ function pushEntry(entry: HistoryEntry) {
   syncUiFlags();
 }
 
+/** Same value, whatever the key order: an update taken back leaves the keys in another order. */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a).filter((k) => (a as Record<string, unknown>)[k] !== undefined);
+  const kb = Object.keys(b).filter((k) => (b as Record<string, unknown>)[k] !== undefined);
+  if (ka.length !== kb.length) return false;
+  return ka.every((k) => sameValue((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
+/**
+ * A step that changed nothing in the end (a boundary drawn and taken away again as a wall is finished) is no step:
+ * Ångra on it did nothing visible and the wall took two presses (nattvandraren 18 dec, B-77).
+ */
+function leavesNoTrace(before: FloorMapShape[], after: FloorMapShape[], patches: Patch[]): boolean {
+  const ids = new Set(patches.map((p) => (p.op === 'update' ? p.id : p.shape.id)));
+  const was = new Map(before.filter((s) => ids.has(s.id)).map((s) => [s.id, s]));
+  const is = new Map(after.filter((s) => ids.has(s.id)).map((s) => [s.id, s]));
+  for (const id of ids) if (!sameValue(was.get(id), is.get(id))) return false;
+  return true;
+}
+
 /**
  * Group several commits into one undo step. Nested transactions join the
  * outermost one. If `fn` throws, everything applied inside is rolled back.
@@ -326,11 +349,12 @@ function pushEntry(entry: HistoryEntry) {
 export function transaction<T>(label: string, fn: () => T): T {
   if (state.pending) return fn(); // already inside — join it
   state.pending = { label, patches: [] };
+  const before = getShapes();
   try {
     const result = fn();
     const { patches, effects } = state.pending;
     state.pending = null;
-    if (patches.length > 0) pushEntry({ label, patches, effects });
+    if (patches.length > 0 && (effects?.length || !leavesNoTrace(before, getShapes(), patches))) pushEntry({ label, patches, effects });
     if (patches.some((p) => p.op === 'remove')) useEditorUiStore.getState().markDirty(true);
     return result;
   } catch (err) {
