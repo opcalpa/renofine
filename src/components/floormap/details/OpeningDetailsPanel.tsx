@@ -333,7 +333,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
                     disabled={disabled}
                     aria-pressed={active}
                     data-testid={`opening-hinge-${side}`}
-                    onClick={() => !active && execute('opening.flip', { id: opening.id })}
+                    onClick={() => !active && execute('opening.setHinge', { id: opening.id, side })}
                     className={cn(
                       'h-8 flex-1 rounded-md border text-sm text-gray-800 hover:bg-gray-50',
                       active && 'border-primary bg-primary/5 ring-1 ring-primary'

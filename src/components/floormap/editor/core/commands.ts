@@ -587,6 +587,17 @@ export const commands = {
     ]);
   },
 
+  /**
+   * Gångjärn Vänster/Höger: the hinge moves to the other jamb and the door still opens to the same side of the wall.
+   * Vänd (F) mirrors the whole door; the two together reach all four doors (nattvandraren 18 dec: both did the same).
+   */
+  'opening.setHinge'(params: { id: string; side: 'left' | 'right' }): void {
+    const shape = getShapes().find((s) => s.id === params.id);
+    if (!shape || shape.type !== 'opening' || (shape.openingDirection ?? 'left') === params.side) return;
+    const opensTo = (shape.metadata?.swingSide as 'left' | 'right' | undefined) ?? (shape.openingDirection === 'right' ? 'right' : 'left');
+    commit('Byt gångjärnssida', [makeUpdatePatch(shape, { openingDirection: params.side, metadata: { ...shape.metadata, swingSide: opensTo } })]);
+  },
+
   'junction.move'(params: JunctionMoveParams): void {
     const shapes = getShapes();
     const patches: Patch[] = [];
