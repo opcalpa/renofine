@@ -22,6 +22,8 @@ import { shownObjectName } from '../editor/objects/objectName';
 import { isColdSpec } from '../objectLibrary/grammar/applianceRules';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { pointInPolygon, updateRoomItemFinishForShape } from './roomItemLink';
+import { wallKindOf } from './wallKind';
+import { isGlassWall } from './wallGlass';
 
 export interface SiblingTarget {
   id: string;
@@ -118,6 +120,12 @@ interface WallOfferInput {
   bandName: (lower: WallSideFinish['lower']) => string;
 }
 
+/**
+ * A wall that bounds the room, as against a shower glass or a half wall standing in it. Only those are offered as
+ * "the room's other walls": a shower glass set to 2 000 never offers to lower the room's walls (nattvandraren 18 dec).
+ */
+const boundsRoom = (wall: FloorMapShape): boolean => wallKindOf(wall) === 'wall' && !isGlassWall(wall);
+
 /** After a face's paint changed: the room's other faces with a different paint. */
 export function wallPaintOffer(input: WallOfferInput): SiblingOffer | null {
   const { wall, side, shapes, planId } = input;
@@ -128,7 +136,7 @@ export function wallPaintOffer(input: WallOfferInput): SiblingOffer | null {
   const paint = mine?.paint ?? null;
   if (!hex && !paintLabel(paint)) return null;
   const targets = facesOfRoom(room.id, shapes, planId)
-    .filter((f) => faceKey(f) !== `${wall.id}:${side}`)
+    .filter((f) => faceKey(f) !== `${wall.id}:${side}` && boundsRoom(f.wall))
     .filter((f) => (finishOf(f)?.color ?? null) !== hex || !samePaint(finishOf(f)?.paint, paint))
     .map((f) => ({
       id: faceKey(f),
@@ -155,7 +163,7 @@ export function wallBandOffer(input: WallOfferInput): SiblingOffer | null {
   const same = (l: WallSideFinish['lower']) =>
     (l ?? null) === lower || (!!l && !!lower && l.material === lower.material && l.heightMM === lower.heightMM && (l.color ?? null) === (lower.color ?? null));
   const targets = facesOfRoom(room.id, shapes, planId)
-    .filter((f) => faceKey(f) !== `${wall.id}:${side}`)
+    .filter((f) => faceKey(f) !== `${wall.id}:${side}` && boundsRoom(f.wall))
     .filter((f) => !same(finishOf(f)?.lower))
     .map((f) => ({
       id: faceKey(f),
@@ -180,12 +188,13 @@ export function wallBandOffer(input: WallOfferInput): SiblingOffer | null {
  */
 export function wallHeightOffer(input: Omit<WallOfferInput, 'colourName' | 'bandName'>): SiblingOffer | null {
   const { wall, side, shapes, planId } = input;
+  if (!boundsRoom(wall)) return null;
   const room = roomsBesideWall(wall, shapes, planId)[side];
   if (!room) return null;
   const heightMM = wall.heightMM ?? 2400;
   const seen = new Set([wall.id]);
   const targets = facesOfRoom(room.id, shapes, planId)
-    .filter((f) => !seen.has(f.wall.id) && seen.add(f.wall.id))
+    .filter((f) => !seen.has(f.wall.id) && seen.add(f.wall.id) && boundsRoom(f.wall))
     .filter((f) => (f.wall.heightMM ?? 2400) !== heightMM)
     .map((f) => ({
       id: f.wall.id,
