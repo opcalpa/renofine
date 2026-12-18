@@ -13,11 +13,612 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: placement-leaves-the-room-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, placering, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## En vriden, inklistrad eller indragen sak hamnar utanför rummet eller ovanpå annat
+Fyra vägar, en rot. (1) Nora vred skrivbordet i hörnet med vridgreppet: det landade utanför rummet, två av två gånger
+(G-17-vrid45.png, G-64-repro2-handle.png); mitt på en vägg stannade det inne. (2) Elin tryckte R två gånger på en soffa
+vid nedre väggen: den stod utanför och kom inte tillbaka (F-54-zoomout.png). (3) Klipp ut + Klistra in med pekaren vid
+vänsterväggen lade fåtöljen mot väggens utsida (F-45-cutpaste.png). (4) En soffa dragen tillbaka in i rummet lades ovanpå
+båda fåtöljerna och raden sa bara "Moves to Living Room" (F-57a-dragsofa.png).
+**Orsak (läst, 7a54a9fd):** `editor/objects/objectClearance.ts:52-77` `clearShift` prövar bara rena x- eller y-knuffar ut
+ur varje låda den krockar med, väggens bortre sida också, och tar den första som går fri från allt. I ett hörn går ingen
+kort knuff fri från båda väggarna, så en lång knuff förbi väggen vinner (räknat på G-16: +1 346 mm). Hittar den inget på
+sex varv lämnar den sitt sista försök (`:71-76`), och regel 6 i `settleMove.ts:133-141` kollar bara att mitten landat i
+rummet (`crossRoom.ts:50-52`). Gäller allt via `settleTurn` (`settleMove.ts:443-453`: vridgreppet i plan och 3D, R,
+Rotera 90°) och `keepClearAt` (`settleMove.ts:406-418`: inklistring).
+**Samma kort:** Rotera 90° i ett hörn nollar `wallRelative` (`core/selectionOps.ts:512-519`), lämnar 260–300 mm glapp mot
+sidoväggen och tar bort knappen Hörnskrivbord (`deskForm.ts:69-72`) (G-16-vrid.png). Osäkert, prova för hand: ett 45°-bord
+draget in i hörnet sticker ca 50 mm in i väggen (G-26a-under.png).
+**Förslag:** en lag i `tests/unit/placementLaws.test.ts` för alla sorter: "saken lämnar aldrig rummet handen är i; får den
+inte plats står den kvar och raden säger 'Får inte plats här'". `clearShift` prövar kombinationen x+y före en lång knuff och
+aldrig en knuff genom en vägg. En sak som stod i ett hörn vrids runt hörnet och behåller sin vägg.
+Bryter klarkriteriet för D3 i [[3d-round-verdict-2026-12-08]]; släkt med [[slanted-walls-no-obstacle-2026-12-17]] och
+[[click-place-skips-placement-rule-2026-12-17]].
+Delat: Nora (G) och Elin (F).
+👤 En möbel du vrider, klistrar in eller drar stannar alltid i rummet, aldrig ute genom väggen eller ovanpå en annan.
+
+---
+id: slanted-walls-no-obstacle-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, placering, vandrare-2026-12-17, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## En möbel går rakt igenom en sned vägg och blir stående utanför huset
+Elin drog en dubbelsäng mot sovrummets sneda yttervägg i en importerad ritning: den gick igenom och låg kvar halvvägs
+utanför efter släppet (J-44-sangdrag.png). Mot raka väggar stannade den.
+**Orsak (läst):** `editor/objects/objectClearance.ts:204-205` `wallClearBoxes`: `if (!axis) continue;` hoppar över varje
+vägg som inte är vågrät eller lodrät. En sned vägg är alltså inget hinder i något grepp i någon vy, och det gäller också
+importens nästan raka väggar (upp till 3,8°) innan de rättats. Carls egen 45°-vägg (7a54a9fd) vrider hyllan rätt men
+stoppar den inte.
+**Förslag:** ett hinder som följer väggens riktning (vriden rektangel eller väggens fyra hörn i `clearShift` och
+`firstStopOnTheWay`). Lag i `placementLaws.test.ts` för alla sorter, sned vägg 3°, 20° och 45°.
+En sorts provare (blind nattvandrare).
+👤 En möbel du drar mot en vinklad vägg stannar vid väggen, som mot en rak.
+
+---
+id: click-place-skips-placement-rule-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, placering, bibliotek, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal, pelare-smart]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Klick från biblioteket går förbi placeringsregeln: glapp, på tvären, in i grannen, in i bokhyllan
+Nästan alla provare klickade ut saker (dra från paletten hänger i Playwright), och klickvägen gör mindre än släppvägen:
+- Elin, L-kök: fem glapp på 35–75 mm mot hörn och grannar, spöket lika osnäppt som resultatet (B-14-clickbase.png, B-52-wallview.png).
+- Nora, hallen: kroklisten lades vinkelrätt ut i rummet (I-23), och hatthyllan landade inne i kroklisten, 1 550 mot
+  1 600–1 720, utan ett ord (I-26-hatthylla.png).
+- Nora, bokhyllan: skrivbordet som klickades framför den platsbyggda hyllan hamnade 0° vridet inne i hyllan, och hyllan
+  öppnade sig inte; Avstånd sa "bak 1 515 mm" fast det överlappade (C-32-skrivhover.png, C-34-deskdet.png).
+- Nora, tvåan: underskåpet ca 370 mm från kökets hörn (A-64). Elin: en soffa klickad 250 mm från väggen står baklänges (F-13, F-51).
+**Orsak (läst):** `editor/tools/ObjectPlaceTool.ts:66-91` kör bara `trySnapObjectToWall` (fångst 150 mm från väggytan,
+`placeObject.ts:44`; en tunn kroklist på 80 mm fångas bara ca 190 mm ut) och börjar på `rotation = 0`. `settleAlongWall`
+(`placeObject.ts:55-64`) och steget in i en platsbyggd bokhylla (`builtinIn`, `settleMove.ts:162,218`) körs bara vid släpp
+och flytt. Höjdkrocken "never over a neighbour at the same height" (`objectSnap.ts:363-380`) nås alltså aldrig.
+**Förslag:** klicket går genom samma `computeObjectPlacement` + `settleMove` som släppet, och spöket visar resultatet före
+klicket. Lag: "klick och släpp på samma punkt ger samma läge" för alla sorter. Blind granskning: "bygg in ett skrivbord i bokhyllan".
+Steg S3/P3 i [[one-placement-rule-all-views-2026-12-07]].
+Delat: Nora (A, C, I) och Elin (B, F).
+👤 Det du klickar ut hamnar kant i kant, vänt rätt och aldrig inuti något annat, precis som när du drar.
+
+---
+id: wall-view-drag-jumps-onto-neighbour-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, väggvy, placering, kök, vandrare-2026-12-17, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Ett kort drag i väggvyn lägger högskåpet ovanpå kylen
+Ett drag på ca 50 mm åt vänster fick högskåpet för inbyggd ugn att hoppa ca 600 mm och landa i kyl/frysens läge; planen
+visade dem staplade (B-59, B-60-fridgefix.png, B-61).
+**Orsak (läst):** `snapAlongWall` (`editor/objectSnap.ts:341-382`) räknar skåpets egen ugn som granne (den ligger kvar i
+store under draget), så överlappet kastar skåpet till `oven.start - w`; ingen omprövning efter hoppet.
+`RoomElevationView.tsx:1659-1723` skriver läget utan `settleMove`.
+**Förslag:** undanta den dragna sakens inbyggda delar (`withHostedDescendants`, `objectHost.ts:124`), pröva om efter ett
+hopp och skicka draget genom regeln (P4 i [[one-placement-rule-all-views-2026-12-07]]). Lag i `placementLaws.test.ts`.
+En sorts provare (blind nattvandrare).
+👤 Ett litet drag i väggvyn flyttar skåpet lite, aldrig upp på grannen.
+
+---
+id: dresser-gets-worktop-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, bibliotek, 3d, vandrare-2026-12-17, nora-nyborjare, pelare-smart]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## En byrå i sovrummet får en bänkskiva
+Ett klick på Byrån i 3D markerar "Bänkskiva 800 × 420 × 30 mm, över 1 skåp" med Kaplista "1 bit · 0,8 lpm"; ett drag
+vrider då kameran, eftersom skivan inte går att dra. I planen får byrån skivans streckade framkant (E-59a-byra-vald.png, E-35).
+**Orsak (läst):** `elevation/worktops.ts:104-108` `isBaseUnit` godtar varje golvstående `kind: 'cabinet'` med höjd 700–950
+och tittar inte på `spec.loose`. Byrån (`definitions/hall.ts:72-81`, `loose: true`, h 800) kom in i db492e26 i går kväll.
+**Förslag:** `!spec.loose` i `isBaseUnit`; lag i bänkskivans unit-test (byrå och sängbord bredvid underskåp ger ingen skiva
+och bryter inte raden); kontrollera att Mängder och kaplistan inte räknar någon skiva i sovrummet. En rads lagning.
+En sorts provare (blind nattvandrare).
+👤 En byrå är en byrå: ingen bänkskiva, ingen kaplista.
+
+---
+id: project-page-skeleton-on-auth-event-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, stabilitet, vandrare-2026-12-17, nora-nyborjare, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Hela projektsidan blinkar till ett grått skelett mitt i ritandet
+Efter ett klick på hyllan i 3D byttes hela sidan mot laddningsskelettet i några sekunder och kom sedan tillbaka
+(C-61, C-62-efter.png). Ritverktyget avmonteras: en öppen meny, ett halvskrivet fält eller ett drag går förlorat.
+**Orsak (läst; vad som utlöste just detta är inte visat):** `hooks/useAuthSession.ts:27` sätter ett nytt `user`-objekt vid
+varje auth-händelse (tokenförnyelse, SIGNED_IN när fliken får fokus). `hooks/useProjectPermissions.ts:170,292` kör om med
+`setLoading(true)` på `[user, projectId]`, och `pages/ProjectDetail.tsx:1481` visar då `ProjectDetailSkeleton`.
+**Förslag:** ladda om behörigheten bara när `user.id` byts, skelettet bara vid första laddningen, uppdatera tyst i bakgrunden.
+Prov: förnya token (eller byt flik och tillbaka) med ritningen öppen; sidan står kvar.
+En sorts provare (blind nattvandrare).
+👤 Ritningen blinkar aldrig bort mitt i arbetet.
+
+---
+id: undo-does-what-you-cant-see-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, ångra, vandrare-2026-12-17, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Ångra gör saker man inte ser: bakom en öppen dialog, och ett tomt steg efter en vägg
+1. **Bakom dialogen:** med "Ta bort allt på planen?" öppen ångrade Cmd+Z en ändring i bakgrunden (dörrens höjd 2 100 från
+   3D blev 2 200 igen) utan en rad som sa det (H-66b, H-66-angrat.png). `editor/tools/ToolController.ts:285-295` släpper bara
+   Escape när fokus ligger i `[role=dialog]`; Cmd+Z/Y går rakt till `undo()`/`redo()`. Lagningen gäller modala dialoger
+   (alertdialog/aria-modal), inte paneler: ett tidigare försök tog Cmd+D från detaljpanelen (`planner-cad-basics-polish`).
+2. **Tomt steg:** en vägg med skriven längd (2000, Enter, Esc) krävde två Cmd+Z; det första gjorde inget synligt men tände
+   Gör om (B-77-undowall.png). Trolig orsak: Esc → `finish()` → `closeDoorways` (`WallTool.ts:218-220`,
+   `doorwayClose.ts:28-38`) ritar och tar bort en gräns i samma transaktion, och `core/executor.ts:333` sparar steget ändå.
+   Förslag: inget steg när nettoändringen är noll.
+3. Osäkert, prova för hand: ⌘Z direkt efter Gå → Plan ångrade något osynligt i tvåan (A-59b), orsak inte hittad.
+Golden-test: dialogen öppen + Cmd+Z ändrar ingenting.
+En sorts provare (blind nattvandrare); A (Nora) träffade något liknande men osäkert.
+👤 Ångra ändrar bara det du ser, ett tryck per sak.
+
+---
+id: door-four-swing-variants-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, öppningar, vandrare-2026-12-17, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## En dörr kan bara slå på två av fyra sätt
+Vänd (F, ⇄) och Gångjärn Vänster/Höger gör samma sak: dörren speglas genom väggen och gångjärnet följer med. En dörr som
+slår in i köket med gångjärnet till höger går inte att rita (H-18, H-20-hoger.png, H-68).
+**Orsak (läst):** `opening.flip` (`editor/core/commands.ts:576-588`) växlar bara `openingDirection`; `doorLeaf`
+(`geometry/openingGeometry.ts:228-231`) tar gångjärnsände och slagsida ur samma värde, och `metadata.swingSide` skrivs bara
+av importen. Panelens Gångjärn-knappar (`details/OpeningDetailsPanel.tsx:336`) anropar samma flip.
+**Förslag:** Gångjärn Vänster/Höger byter bara gångjärnsände, Vänd (F) byter bara slagsida (inåt/utåt); två klick når alla
+fyra. Kvarleva sedan `import-questions-v2-carl-2026-10-18` ("kan inte byta slagsida för sig").
+En sorts provare (blind nattvandrare).
+👤 Du väljer gångjärnssida och slagriktning var för sig, som på en riktig dörr.
+
+---
+id: shower-glass-wall-and-sibling-offer-2026-12-17
+status: todo
+priority: P1
+tags: [floorplanner, väggar, badrum, vandrare-2026-12-17, elin-proffs, pelare-smart, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Duschväggen av glas: förvalet sänker ytterväggarna, och väggen blir 150 mm in i duschen
+1. **Förslaget (P1):** höjden 2 000 på glasväggen gav "Same height on 4 more walls in Bathroom? Yes, all" (D-38-glass-thin.png):
+   det förvalda trycket sänker rummets fyra ytterväggar till 2 m. Kakel på en yttervägg gav "Same lower part on 5 more walls"
+   med glasväggens båda sidor förbockade, namngivna som ytterväggar (D-59-choose.png). `utils/siblings.ts:181-196`
+   (`wallHeightOffer`) och `:150-162` (`wallBandOffer`) går över `facesOfRoom` utan att skilja ut skiljevägg eller glas.
+   Förslag: skiljevägg och glas ger inget höjdförslag och är aldrig mål för höjd, nedre del eller färg; sidorna heter efter
+   sorten ("Glasvägg · 825 mm"). Lag i siblings-testet.
+2. **Glasväggen själv (P2):** åtta steg (D-24 till D-39), och väggen blev 150 mm och lade sig halvvägs över duschen (D-29c);
+   10 mm avvisades med "At least 30 mm". `utils/wallKind.ts:51-54` ger glas ingen egen storlek,
+   `details/WallDetailsPanel.tsx:235` har `min={30}` för alla sorter. Väggtypsmenyn bockar "Ordinary wall" när väggen är
+   Partition (`FloatingSelectionInputs.tsx:677-682`). Etiketten "Glas h 2000" är liten och krockar (D-80). Förslag: glas får
+   egen storlek (10 mm, 2 000 hög) med kanten mot det den ritas längs, min 6 mm, rätt bock, och sökningens "duschvägg"
+   startar väggverktyget med glas förvalt i stället för "rita väggen först".
+En sorts provare (blind nattvandrare).
+👤 En duschvägg blir tunn och glasig på några klick, och ett förslag rör aldrig rummets riktiga väggar.
+
+---
+id: first-drawing-start-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, oversikt, onboarding, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Första ritningen: "rita själv" öppnar importen, Rum säger inte hur, och första rummet växer åt fel håll
+1. **"rita själv" öppnar Lägg in.** Fem av fem nybörjare som skulle rita klickade orden "rita själv" och fick
+   uppladdningsdialogen (A-06-ritasjalv.png, C-05, E-05, G-05, I-06). `project/overview/HomeBand.tsx:152` är EN knapp med
+   `onOpenDrawing({ add: {} })` för hela meningen "eller lägg in en planritning eller rita själv". Förslag: två länkar,
+   "lägg in en planritning" (Lägg in) och "rita själv" (tom ritning med Rum valt). Copywriter för raden.
+2. **Ingen hjälprad när Rum är valt.** Efter "Rita ett rum" är ritytan tom och tyst (A-08-ritarum.png, G-07-ritarum.png,
+   B-06-drawroom.png). `EmptyPlanInvite.tsx:23,38` försvinner med verktyget, och `roomHint` (`EditorToolbar.tsx:325`) syns
+   bara som tooltip. Förslag: inbjudan byter till rumsverktygets rad ("Dra upp rummet, eller klicka två hörn · skriv
+   måtten") tills första rummet finns, som Gå:s rad.
+3. **Skriven bredd växer åt vänster.** Nora skrev 5 000 på första rummets 2 900 och rummet växte in under verktygsraden
+   (A-15-5000.png). `editor/geometry/wallStretch.ts:302-305` `moveEnd = joins(b) <= joins(a)`: vid lika avgör ritvarvet.
+   Förslag: vid lika växer rummet åt höger/nedåt; unit-test för ett ensamt rum ritat åt båda hållen.
+Delat: punkt 1 bara Nora (A, C, E, G, I); punkt 2 Nora (A, E, G, I) och Elin (B, F), plus UX-ronden 4 dec.
+👤 Den som vill rita själv kommer rakt till ritningen, får veta att man drar upp ett rum, och rummet växer dit man väntar sig.
+
+---
+id: finish-text-two-truths-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, 3d, vandrare-2026-12-17, nora-nyborjare, pelare-visuell, pelare-smart]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Ett ord i Kulör/finish ritar ingenting men står kvar som etikett när färgen byts
+Nora skrev "ek" på bokhyllan och "mörkgrå" på mattan: inget ändrades i 3D eller planen, men ordet lades som etikett under
+saken (C-58, E-53). Hon valde sedan Salvia och Greige med färgrutorna: färgen bytte, men "ek" och "mörkgrå" stod kvar i
+planen, även efter omladdning, och "Samma utseende på alla 2" kopierade "ek" till den andra hyllan (C-74-delete.png,
+E-60-omladdad.png). Etiketten och ritningen säger olika saker om samma sak ("Vyerna visar samma bostad").
+**Orsak (läst):** `editor/objects/ObjectInputs.tsx:306-307` gör all text som inte är hex till en kod utan hex
+(`lib/paintColour.ts:86-92`). `AppearanceMenu.tsx:48-52` behåller koden när en färgruta väljs (`spec ?? objectPaint(s)`), och
+planen skriver den (`render/ObjectsLayer.tsx:424-430`, väggvyn `RoomElevationView.tsx:3441`).
+**Förslag:** ett färgord ger hex via `colourFromLabel` (`photos/labelColour.ts`, finns redan); ett materialord (ek, valnöt,
+björk) ger materialet eller sägs ärligt ("ek ritas inte, skrivs i listan"); en färgruta ersätter ett ord som inte är en
+kulörkod; NCS/RAL som i dag. Etiketten läggs fritt från handtagen. P3 i samma kort: det inbyggda skrivbordets skiva följer
+hyllans utseende (C-65).
+En sorts provare (blind nattvandrare), två träffar (C, E).
+👤 Skriver du "ek" eller "mörkgrå" blir det så, och byter du färg byts ordet också.
+
+---
+id: selection-row-covers-work-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, markering, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Raden vid klicket täcker det man just gjorde, och rummets rad tar klicket för grannrummet
+Nio av tio provare såg raden lägga sig över det de arbetade med. Tre fall är värre än skav:
+1. **Dörren man just satte in:** raden ligger över slagbågen och handtaget, så man ser inte åt vilket håll den slår
+   (D-17-doorplaced.png, H-13-dorr-placerad.png, I-16). `editor/FloatingSelectionToolbar.tsx:157` räknar en öppnings ram ur
+   `openingLine` (väggens linje), inte ur bladet och bågen. Förslag: ta med `doorLeaf`-bågen i ramen.
+2. **Rummets rad över grannrummet:** med Entré markerad låg raden över "Room 10"; Elins klick på Room 10 hamnade i raden och
+   namnet hon skrev hamnade på fel rum (J-37-namn2.png). Förslag: raden täcker aldrig ett annat rums namn, och ett klick på
+   ett annat rum medan raden visas byter markering.
+3. **Möbler, väggar och mått:** `editor/toolbarPlacement.ts:17-33` undviker bara rumsnamn, legend och verktygsrad (A-34,
+   B-42, E-33, F-19, G-24). I 3D ligger vridikonen över måttraden "240⟳ × 1700" (E-54).
+Samlar raden "Raden vid klicket täcker det man arbetar med" i [[planner-review-night-2026-12-16]] och
+[[carl-feedback-2026-12-10]].
+Delat: Nora (A, E, G, I) och Elin (B, D, F, H, J).
+👤 Raden vid det du markerat lägger sig bredvid, aldrig över dörren du just satt in eller rummet bredvid.
+
+---
+id: room-label-placement-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, etiketter, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Rumsnamnet hamnar i dörrbågen, under soffbordet, klipps och hoppar
+- I dörrens slagbåge: "Sovrum 14,0 m²" (E-35, E-60), "Hall 6,0 m²" och "2 000 mm" (I-27-sittbank.png).
+  `editor/render/roomLabels.ts:53-56` utesluter öppningar ur hindren (`s.type !== 'opening'`).
+- Under möbler: "Living Room" över soffbordet och "11.3 m²" under det (F-56-cmdD2.png). `geometry/roomLabel.ts:71-90`
+  söker en *punkt* med störst avstånd, inte namnets ruta (två rader).
+- Klippt: "aundry .3 m²" i en tvättstuga på 2,3 m² med två garderober (J-33-klar.png).
+- Hoppar vid nästan varje ny möbel, också ett bord långt bort i hörnet (C-29 till C-47, G-15 till G-51): `KEEP_MIDDLE = 0.85`.
+**Förslag:** pröva namnets ruta (bredd ur `roomLabelLinePx`, två rader) mot sakerna OCH dörrens båge (lådan `swingBoxes` i
+dimensionLabels redan räknar); namnet står kvar så länge rutan är fri; ryms det inte, skriv det ovanpå med vit kant hellre
+än att klippa. Följer upp `room-label-fits-narrow-room-2026-12-14` (done). Bågen sågs också i import-blind-review-2026-11-05 p. 4.
+Delat: Nora (C, E, G, I) och Elin (F, J).
+👤 Rummets namn står still och går alltid att läsa, aldrig i dörröppningen eller under en möbel.
+
+---
+id: plan-text-and-dims-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, etiketter, mått, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Text och mått i planen: försvinner, flödar ut, döljs och läses fel
+1. **Väggmåtten försvinner när en dörr eller möbel är markerad:** fyra mått kvar mot ett tjugotal (A-27-dorr1.png, A-37, A-64
+   mot A-50). Ingen orsak hittad: `WallsLayer.tsx:459-495` och `dimensionLabels.ts` läser inte markeringen. Börja med att
+   räkna `dim:`-noderna med en möbel markerad, sedan `useStageShapes` och `roomsBesideWall`.
+2. **Hyllans etikett flödar ut:** "Hylla 800×250×18 mm" i tre rader över skrivbordet och väggmåttet (G-29-hylla-placerad.png).
+   `ObjectsLayer.tsx:395-419` sätter teckenstorlek efter bredden, aldrig djupet. Förslag: anpassa efter båda, annars en rad bredvid.
+3. **Diskmaskinens "DM" försvinner under bänkskivan** när den inte är markerad (B-30 mot B-75): skivans fyllning
+   (`WorktopsPlan.tsx:68,106`) ritas över underskåpen (`ObjectsLayer.tsx:688-690,715`).
+4. **"Bedroom 3 2 616 · Bedroom 2 790"** läses som "Bedroom 2, 790" (J-59-vaggklick.png): `floormap.wallLength.readRoom`
+   = "{{room}} {{mm}}" utan enhet eller skiljetecken. Förslag: "Bedroom 3: 2 616 mm".
+5. **Måttkedjan över en markerad vägg** har utvändiga bitar utan etikett, och summans "utvändigt" ligger under raden (B-51;
+   `DimensionChainLayer.tsx:155-176`). Rest av `dimensions-inside-not-centreline-2026-10-21` (done).
+6. **Måttetiketten under drag** är ca 30 % för bred (B-07; `OverlayLayer.tsx:418-420`, `*7.5` mot `*6` för grannarna).
+Delat som tema: Nora (A, G) och Elin (B, J); varje punkt har en provare.
+👤 Måtten står kvar, får plats och säger vad de är.
+
+---
+id: type-what-you-see-angle-and-position-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, mått, öppningar, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Vinkeln och dörrens läge syns men går inte att skriva
+"Ett mått som syns går att dra och skriva" håller inte på två ställen som båda sorters provare letade efter:
+1. **Vinkeln:** Nora ville ställa skrivbordet i 45°, Elin fåtöljen i 45°; båda letade i raden, Detaljer och ⋯ och fick dra
+   (G-19-detaljer.png, F-43-armdetails.png). Greppet visar gradtalet (`tools/SelectTool.ts:893`), men inget tar en siffra,
+   och `objects/measures.ts` har ingen vinkel. 3D-greppets hjälptext lovar "Fäster vid var 45°, Shift = steg om 15°"
+   (`3d/scene/ObjectSelection3D.tsx:51`), men greppet tar 15°-steg och Cmd är fritt (`objectGrips.ts:101-106`), så Shift
+   gör ingenting (G-35). Förslag: siffror + Enter under draget och raden Vinkel i Detaljer › Placering, båda genom
+   `settleTurn`; hjälptexten rättas.
+2. **Öppningens läge:** Elin ville skriva "600 från hörnet" för dörren och fönstret och letade i Detaljer, ⋯ och väggvyns
+   mått (H-35-detaljer2.png, B-47). Bara 3D har skrivbara avstånd (`OpeningGrips3D.tsx:180-195`); planen visar inga,
+   väggvyns 380/1 430 är döda tal och står still medan dörren dras (bara `onDragEnd`, `RoomElevationView.tsx:2747-2800`).
+   Förslag: samma skrivbara avstånd i väggvyn och planen, levande under draget, och raden Läge i Öppningsdetaljer.
+Delat: Nora (G) och Elin (B, F, H).
+👤 Det du ser som en siffra kan du klicka och skriva: vinkeln, och dörrens avstånd till hörnet.
+
+---
+id: measures-say-what-they-measure-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, mått, mät, vandrare-2026-12-17, elin-proffs, pelare-smart, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Mät fäster i rutnätet, och öppningens avstånd mäts genom grannrummet
+1. **Mät (T) i planen** fäster bara i rutnät och väggars mittlinjer: Elin mätte ett rum med insidan 1 970 och fick 2 100
+   (J-40-mat.png), och kunde inte ta fritt mått mellan wc och tvättmaskin (D-63b-measure.png). `MeasureTool.ts:31` → `snap()`
+   (`SnapEngine.ts:57-66, 286-344`): inga väggytor, inga objektkanter. 3D:s Mät fäster i sakernas lådor
+   (`3d/utils/measureSnap.ts`), så samma verktyg svarar olika per vy. Förslag: samma fästpunkter som 3D plus väggens insida,
+   markerad före klicket; Cmd släpper som i dag. Fråga Carl om "Behåll måttet".
+2. **Dörrens avstånd** mäts till väggsidans ände genom grannrummet ("…466 mm", första siffran under den mörka väggen,
+   H-34a-drar-dorr.png); 3D säger 4 555 / 1 505 längs utsidan, väggvyn 1 430 / 1 430 (H-54, H-59): tre tal, inget säger vad
+   det mäter. `openingFaceGuides`/`openingGaps` (`geometry/openingResize.ts:186-200`) via `faceEnds`
+   (`faceLength.ts:97-116`), som inte ser en T-vägg mitt på; 3D tar sidan kameran ser (`OpeningGrips3D.tsx:167`). Förslag:
+   avstånd till närmaste mötande vägg på rummets sida, "utvändigt" när det är utsidan, vit bakgrund på etiketten.
+En sorts provare (blind nattvandrare), tre träffar (D, H, J).
+👤 Mäter du mellan två väggar får du rummets riktiga mått, och varje avstånd säger vad det mäter till.
+
+---
+id: views-are-one-angle-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, 3d, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Väggvy och 3D gör inte som planen: öppnar ingenting, visar annat, har en egen rad
+"Vyn är en vinkel" och "Vyerna visar samma bostad" brister på sex ställen:
+1. **Vy › Vägg öppnar ingenting eller fel vägg.** Med ett enda rum och inget markerat: bara en notis (E-66-vaggvy.png, B-50).
+   Med ett fönster markerat: förra väggen i ett annat rum (H-69). `PlannerViewSwitch.tsx:53-75,122-129` `wallTarget` tar
+   inte en öppning och väljer inget rum själv, fast Gå gör det (`walkRoomFrom`). Förslag: som Gå, plus den markerade
+   öppningens vägg; raden säger vilket rum och vilken vägg.
+2. **TV:n i den platsbyggda hyllans nisch syns i 3D men inte i väggvyn** (C-70-vaggvy2.png mot C-51). Orsak ej hittad
+   (`RoomElevationView.tsx:861` `segmentObjects`). "Tak 2 400" ligger över hyllans gavel (C-71).
+3. **Balkongdörren** heter "Door" och ritas utan glas i väggvyn men med glas i plan och 3D (H-48-vaggvy.png;
+   `RoomElevationView.tsx:529,647`). Fönstret får ingen bröstningshöjd till golvet, och "1 200|mm" klipps mot fodret (H-72).
+4. **Öppningens rad** är tre olika: planen har typ, bredd, ⇄, Detaljer, papperskorg, ⋯; väggvyn "Door 990 mm ⇄ 🗑" med
+   emoji och tecken (`RoomElevationView.tsx:2280-2326`); 3D saknar Vänd och Detaljer (H-52-dorr-vald-vaggvy.png). Elin
+   kallade det den tydligaste AI-slop-känslan. Förslag: väggvyn använder planens rad med lucide-ikoner.
+5. **"Mängder för hela planen" gör ingenting i 3D och väggvyn** (B-70-qty.png): `PlanTakeoffDialog` monteras bara i
+   `EditorCanvas.tsx:695`. Montera den på editornivå som `DrawingSheetDialog`.
+6. Verktygsmenyn saknar Balkongdörr (`EditorToolbar.tsx:54-60`), och väggvyns och 3D:s saknar Nisch.
+Delat: Nora (C, E) och Elin (B, H).
+👤 Väggvyn och 3D öppnar där du är, visar samma saker som planen och har samma knappar.
+
+---
+id: select-what-lies-underneath-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, markering, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## En sak under en annan går inte att markera i planen
+Elin klickade på överskåpet framför fönstret och träffade diskhon (B-48-selwc.png). Nora nådde aldrig skohyllan under
+hatthyllan: varje klick tog hatthyllan och ett andra klick gick in till hatthyllans del (I-43-klick-igen.png, I-50). Båda
+fick gå via väggvyn. `editor/tools/SelectTool.ts` har inget klick igenom (Alt = kopiera, :385); Lager-trädet (rum ›
+Inredning) har listan men står bakom en brytare i Vy-menyn.
+**Fråga till Carl** (regeln "ett klick till går in till delen" står i vägen): (a) högerklick "Markera under: Skohylla",
+(b) raden visar "1 sak under ›", (c) rummets Detaljer får raden Saker (n) som öppnar trädet.
+Delat: Nora (I) och Elin (B).
+👤 Det som står under något annat går att nå direkt i planen.
+
+---
+id: fit-to-content-ignores-objects-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, import, vandrare-2026-12-17, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## "Anpassa till ritningen" och "Visa var" ser inte möbler
+Två hörnsoffor bredvid rummet hamnade utanför bild efter Fit to plan (F-40-fit.png), och "Show where" för "The sink has no
+cabinet under it" flyttade inte vyn alls (J-32-diskho.png). Samma rot: `canvas/utils/fitToContent.ts:21-58` läser `points`
+bara för rum; biblioteksobjekt (`coordinates.points`, annan typ) ger inga gränser. Används av zoommenyn
+(`ZoomCluster.tsx:56`), tangenten 0 (`ToolController.ts:78-82`) och `showFinding` (`review/reviewActions.ts:85`).
+**Förslag:** ta med `objectBounds`; "Visa var" använder `frameBesideDock(boxOf(ids))` som frågepanelen; visa genvägen `0`
+på menyraden "Fit to plan".
+En sorts provare (blind nattvandrare), två träffar (F, J).
+👤 "Anpassa" och "Visa var" visar alltid det du letar efter.
+
+---
+id: import-end-questions-and-tidy-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, import, ai, vandrare-2026-12-17, elin-proffs, pelare-basal]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Importens slut: en raderingsfråga efter sista svaret, ett tyst AI-fel och frågor som tar slut utan att säga det
+1. **"Delete 'Laundry'?" med röd knapp** dök upp när Elin svarade på sista namnfrågan, samtidigt som "10 small things
+   righted" (J-25-wc.png); hon avbröt och tvättstugan stod kvar. Enter är inte orsaken (`ImportQuestionsPanel.tsx:226-238`).
+   Sista svaret kör `importOver()` → `tidyAfterImport()` (`review/reviewActions.ts:238`); dialogen kan bara komma ur
+   `takeMergedRoomsWithRecord()` (`core/executor.ts:274`). Hypotes: ett mellanläge inne i tidy slår ihop rummet med grannen.
+   Återskapa först; ett test låser att tidy aldrig frågar om radering. (P1 om det återskapas.)
+2. **AI-namnläsningen misslyckades** två gånger efter ca 25 s och panelen gick tillbaka till samma betalda knapp
+   (J-09-ai2.png): felet är bara en toast (`VectorImportDialog.tsx:320-323`). Förslag: felet står i panelen och knappen
+   försvinner; vid 429 "försök om en stund". Läs loggarna för `read-plan-names` 17 dec (flera vandrare delade konto).
+3. **Frågorna slutar vid åtta** (`MAX_QUESTIONS = 8`, `importQuestions.ts:25,186`) utan att säga att tre rum saknar namn;
+   en halva som delas av under serien frågas aldrig (J-34 till J-38). Fokusringen står på förra chipet medan ⏎ tar förslaget
+   (`ImportQuestionsPanel.tsx:301-331`), och rubriken "I couldn't read a name here." upprepas åtta gånger.
+4. Efter Fix på "två väggar ovanpå varandra" står nästa par med exakt samma text och 910 mm, så det ser ut som att inget
+   hänt (J-28 → J-29).
+En sorts provare (blind nattvandrare).
+👤 När importen är klar vet du vad som saknar namn, ser när AI:n inte gick, och blir aldrig tillfrågad om att radera ett rum.
+
+---
+id: front-door-by-position-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, öppningar, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-smart, carl]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Ytterdörren finns inte som ord någonstans
+Nora (hallen) och Elin (dörrar och fönster) letade båda efter Ytterdörr i Öppning-menyn, typlistan och Detaljer
+(I-17-dorr-detaljer.png, H-21). Den finns bara som härledning i Se över ritningen (`review/entranceFindings.ts`), inte i
+`OPENING_KINDS` (`openingGeometry.ts:105-112`). Mönstret finns för fönster: `geometry/openingName.ts` ger Innerfönster av läget.
+**Förslag:** en dörr i en yttervägg mot hall eller trapphus heter Ytterdörr av sig själv, med ytterdörrens förval (10M,
+tröskel) som rad i Detaljer; ingen ny sort. **Fråga till Carl:** ska slaget (utåt) följa läget, eller bara namnet?
+(A såg att ytterdörren redan slog utåt i tvåan; I fick den inåt.)
+Delat: Nora (I) och Elin (H).
+👤 Dörren ut från hallen heter Ytterdörr utan att du behöver leta.
+
+---
+id: kitchen-row-exactness-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, kök, vandrare-2026-12-17, elin-proffs, pelare-smart]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Köksraden: 585 mm-skåp, överskåp som inte linjerar och en front som byter utan att säga varför
+1. "Sätt ett bänkskåp där" (granskningen) gav ett skåp på 585 mm (B-52-wallview.png): `baseUnitUnder` (`ovenInRow.ts:62,
+   97-110`) tar hons spann + glappet utan avrundning. Förslag: närmaste modulbredd, och raden säger "600 mm, kant i kant med X".
+2. Överskåpen började på 625 i stället för 600: `wallNeighbours` (`objectSnap.ts:122-145`) räknar bara grannar på samma
+   höjd, så bänkskåpens kanter är aldrig mål. Förslag: lodräta kanter i raden under som snäppmål, med linje före släpp.
+3. Fronten bytte från "3 lådor" till "Dörrar" när skåpet nådde hörnet (B-33): beslutat (`keepsDoors`), men raden
+   (`ObjectDetailsPanel.tsx:554`) säger inte "Dörrar · hörnskåp".
+En sorts provare (blind nattvandrare).
+👤 Köket blir modulmått och kant i kant utan handpåläggning.
+
+---
+id: 3d-forms-read-wrong-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, 3d, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## 3D: spegeln är en svart tavla, duschen en golvlampa, golvet lila
+1. **Spegeln** är en mörkgrå skiva som läses som tavla eller tv (I-30-3d.png, I-62). Trolig regression: glaset `#b9c4c9`
+   med `metalness 0.7` (`3d/scene/WetRoomMesh.tsx:18,119`) tar tonen ur reflexerna, som sänktes till 0,12 den 14 dec
+   (`3d/utils/lighting.ts:30`, e51e6216); spegeln lagades 22 okt mot det gamla ljuset. Förslag: lägre metalness eller egen
+   envMapIntensity, rör inte rummets ljus.
+2. **Duschen** står på en fri stång med blandaren som fotklots när väggen bakom är bortklippt: en golvlampa (A-57-zoomut3d.png;
+   `3d/utils/wetRoomForms.ts:160-174`). Förslag: blandaren mitt på stången och ett väggfäste upptill.
+3. **Golvet** utan valt material får rumstypens lila ton och läses som en markering (D-72-3d-retry.png;
+   `3d/utils/sceneModel.ts:141-143`). Fråga till Carl: neutralt golv tills ett golv är valt?
+4. **Den vägghängda wc:n** ser golvstående ut (skålen 100 mm upp, kroppen full höjd, `definitions/plumbing.ts:86-88`).
+5. **Höga garderober** står i full höjd framför den nerkapade väggen ovanifrån (E-50-3d-vrid.png; bara väggar får `cut`,
+   `3d/SceneContent.tsx:273`). Fråga till Carl: kapas, kontur, eller stå kvar?
+Delat: Nora (A, E, I) och Elin (D).
+👤 I 3D känns spegeln, duschen och golvet igen för vad de är.
+
+---
+id: library-missing-typical-objects-2026-12-17
+status: todo
+priority: P2
+tags: [floorplanner, bibliotek, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal, pelare-smart]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Det provarna sökte och inte hittade (enligt "få kort, många modeller")
+Noll träffar eller fel träff, sökt av provarna i natt:
+- **Kontorsstol** (C, G; G-30-sok-kontorsstol.png): som Modell under Stol (`modelFamilies.ts:132-137`).
+- **Golvlampa, bordslampa, skrivbordslampa** (C, E, G; C-72-sok-golvlampa.png): "golvlampa" ger "Golv och golvlist", och
+  "Golvlampa (uttag)" är ett eluttag. Står redan i [[planner-review-night-2026-12-16]] och [[furniture-styles-2026-12-16]];
+  nu tre provare.
+- **Matbord med stolar** (A; A-38-matbord.png): en rad Stolar (0 · 2 · 4 · 6) som ställer ut stolar som egna saker, och en
+  egen plansymbol så matbordet inte ser ut som soffbordet.
+- **Gardin, persienn** (E; E-62-saknar.png). **Stege** till golv-till-tak-hyllan (C, som rad på hyllan). **Högtalare** (C, med Modell Golv · Hylla · Vägg).
+- **Pardörr och fönsterbågar** (H; H-72-sovrum-vagg-ost.png): Blad (Ett · Två · Ett och ett halvt) och Bågar (1 · 2 · 3) som rad.
+- **Torktumlare** (D; sorten finns i `types.ts:72`, inget kort), **spegelskåp** (D), **hörnskåp/blindhörn** (B, se kitchen-parity K6).
+- **Sökord:** snett, tvärs, diagonal → Skrivbord med Tvärs över hörnet (G hittade formen först av en slump, G-51 till G-55);
+  jacka, jackor, ytterkläder → Klädhängare (I).
+Delat: Nora (A, C, E, G, I) och Elin (B, D, H).
+👤 Det man vanligen ställer i ett vardagsrum, sovrum och en hall finns, och hittas med det ord man själv använder.
+
+---
+id: english-mode-swedish-leftovers-2026-12-17
+status: todo
+priority: P3
+tags: [floorplanner, i18n, vandrare-2026-12-17, elin-proffs, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Svenska rester och glapp i det engelska läget
+PRO-testkontot visade appen på engelska, och svenska ord stack ut:
+- Tidigare-menyn: `As before "Rotera objekt"`, `As before "Vänd öppning"` (F-24-more.png, H-21): `earlier/EarlierMenuRow.tsx:42`
+  visar historikstegets svenska etikett (`commit('Rotera objekt', …)` och 22 till i `core/commands.ts`). Etiketterna som i18n-nycklar.
+- "Hörnsoffa deleted", "Garderob deleted" (F-59, J-51-vymeny.png): `core/deleteWithUndo.ts:22` tar sparade svenska
+  `shape.name`; dessutom ska ordet vara Removed (notisen har Undo, Ordlistan).
+- "Glas" som material (D-36; `utils/wallGlass.ts:8`).
+- Talformat: "11.3 m²" på ritningen men "Floor 11,3 m²" i hörnet (`LegendDock.tsx:44` hårdkodar 'sv-SE'); väggvyns dragetikett
+  "2,200 mm" (H-53a-drar-hojd.png; `ElevationOpeningHandles.tsx:66`) mot mellanslag överallt annars.
+- Versaler: "Base Cabinet", "Range Hood" bredvid "Tall cabinet for built-in oven" (B-12; `en.json:7080-7090, 3228-3237`).
+En sorts provare (blind nattvandrare), fem träffar (B, D, F, H, J).
+👤 Den som kör appen på engelska ser bara engelska.
+
+---
+id: small-words-ai-tells-2026-12-17
+status: todo
+priority: P3
+tags: [floorplanner, ord, copy, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Ord som ser genererade eller ofärdiga ut (samlingskort)
+1. **"Projektet är skapat! 🎉"** (D-04, E-04-namn.png, I-05; `sv.json:9698` och 9575-9582, `RenaidaProjectDialog.tsx:1102,1246`).
+   Delat: Nora (E, I) och Elin (D). Förslag: "Projektet är skapat." utan emoji, genom copywritern.
+2. **Gnistikonen** på "Samma nedre del på 5 till väggar?" (D-59): `details/SiblingOfferBar.tsx:37` `Sparkles` på en räkning, ingen AI.
+3. "Heltäckni…" kapas i golvvalet (E-43-parkett.png; `FloorSpecSections.tsx:217,235` `truncate`).
+4. "DOUBLE- / CLICK" bryts i menyn (`menu/MenuRows.tsx:116` saknar `whitespace-nowrap shrink-0`); "Laundry R…" kapas i
+   Name the room (`NameRoomDialog.tsx:254`); 3D-menyns första rad sticker ut ur menyn (`3d/ObjectMenu3D.tsx:67`, H-62).
+5. "Stays, torn out or new" (panel) mot "Existing, demolish or new" (meny); en passage får dörrikon och raden "Above the door"
+   (`OpeningDetailsPanel.tsx:143,232`, H-39).
+6. "Hämta kakel och skåp från en ritning" på en hallvägg (I-56-vaggvy2.png; `sv.json:11844`): låt rumstypen styra.
+7. "Tillagt i rummets objektlista" pekar på en lista som inte syns i ritverktyget (I-28-spegel.png; `roomItemSync.ts:81-85`).
+8. "Det står redan en vägg där" staplas en gång per rum (A-23-badrum.png): `commands.ts:346` `toast.info` utan `id`; visa den
+   inte alls när Rum återanvänder en delad vägg.
+9. Väggvyns måttkort i monospace (`HoverInfoTooltip.tsx:240-264`, I-57).
+En sorts provare per punkt utom 1 (delat).
+👤 Texterna låter som en människa skrev dem för just den här saken.
+
+---
+id: small-rubs-planner-2026-12-17
+status: todo
+priority: P3
+tags: [floorplanner, vandrare-2026-12-17, nora-nyborjare, elin-proffs, pelare-basal, pelare-visuell]
+created: 2026-12-18
+updated: 2026-12-18
+---
+## Småskav i ritverktyget ur nattvandraren 17 dec (samlingskort)
+1. **Ritytans papper krymper efter 3D** (B-61, E-52, I-36): `editor/render/useBoardSheet.ts:35-45` minns det tomma arket i
+   en `useRef` som töms när ritytan monteras om. Spara arket i store per plan. Delat: Nora (E, I) och Elin (B).
+2. **Avstånd försvinner ur Detaljer** när saken står några grader snett (G-35; `objectGaps.ts:44`,
+   `ObjectDetailsPanel.tsx:210`). Låt raden stå med en förklaring.
+3. **Högra hyllan säger "vänster 360 mm till väggen"** fast den första hyllan står i hörnet (C-42; `objectGaps.ts:58-69`
+   räknar bara längs den egna väggen).
+4. **Färgrutorna byter ordning** när man valt en (C-64-salvia.png; `PaintSwatches.tsx:34-38`): ordningen ligger fast medan menyn är öppen.
+5. **Raden säger inte hur många som är markerade** efter Cmd+A (B-75; `FloatingSelectionToolbar.tsx`): "12 markerade" först.
+6. **"Hör till" för öppningen kök–vardagsrum säger "Vägg mot Sovrum"** (H-39-oppning-detaljer.png): `lineage.ts:96-101` tar
+   väggens namn ur `wallLabel`, som ser hela väggen; ta rummet vid öppningen (`roomsBesideOpening`).
+7. **Sök och Markera lyser samtidigt** (I-54; `EditorToolbar.tsx:264`). **Väggvyns minikarta täcker "Golv"** (I-58-skohylla-detaljer.png).
+   **Måttkedjans ikon** i väggvyns verktygsrad saknar etikett (C-70; `elevation/ChainToggle.tsx:39-60`).
+8. **Väggnumren börjar på olika sida** i olika rum (H-49, H-72; `elevation/roomSides.ts`).
+9. **Rutnätets storlek** står ingenstans (A): "ruta 500 mm" i zoomrutan.
+Delat där det står; annars en sorts provare.
+👤 Små saker som var för sig inte stoppar någon, men avgör om verktyget känns färdigt.
+
+---
 id: hall-library-2026-12-17
 status: doing
 priority: P2
 tags: [planerare, pelare-basal, möbler, bibliotek, blind-granskning]
 created: 2026-12-17
+updated: 2026-12-18
 ---
 ## Hallen i biblioteket: få kort, många modeller
 Carl 17 dec: "bra hallmöbler, skohylla med hängrör för galgar ... hatthylla ovanpå, sittbänk med skohylla under ...
@@ -32,6 +633,8 @@ kort på två hyllor en gång. Regler i `grammar/hallRules.ts` för plan, väggv
 testkön; blind granskning ("du vill inreda hallen med hatthylla och en bänk med skor under").
 **Goal:** Carl inreder en hall ur biblioteket utan att söka. **Measure:** blind granskning hittar hyllan Hall och raden Under.
 **Plan B:** om hatthyllans väggvy läses som ett bord, rita konsolerna som snedstag i stället för raka rör.
+
+**Nattvandraren 17 dec (I):** Blind granskning gjord: Nora inredde hallen och hittade Modell och Under (I-47). Kvar: (a) förvalda höjder krockar på samma vägg, hatthylla 1 550–1 850 mot kroklist 1 600–1 720 (`definitions/hall.ts:19,31`; klickvägen hoppar dessutom över höjdkrocken, [[click-place-skips-placement-rule-2026-12-17]]). (b) Sökorden jacka, jackor, ytterkläder saknas. (c) 3D uppifrån: hatthylla och kroklist läses som en hög vita stavar, bänken som ett bord tills den får skohylla (I-30-3d.png mot I-62); skohyllan syntes inte i förvald 3D (I-49, osäkert, prova för hand).
 
 ---
 id: hall-finish-row-2026-12-17
@@ -127,6 +730,7 @@ status: todo
 priority: P3
 tags: [planerare, ord, blind-granskning]
 created: 2026-12-17
+updated: 2026-12-18
 ---
 ## Små ordfel från nattens blinda granskningar
 1. "Samma utseende på alla 4 stol i rummet" / "alla 2 bokhylla": `AppearanceMenu.tsx:128` sätter in namnet i singular.
@@ -135,6 +739,8 @@ created: 2026-12-17
    (d-lattvagg).
 3. "Byt mot…" på en stol föreslår soffor och sängar (e-barstol). Förslagen ska vara samma slag först (stolar, pallar).
 4. Tidigare: förhandsvisningen av dörrens tidigare läge hamnar under menyn (f-tidigare, 10-titta-tidigare).
+
+**Nattvandraren 17 dec (C, I):** (1) "Samma utseende på alla 2 platsbyggd bokhylla i rumm…" nu sett av tre provare, och den klipps i 3D-menyn (C-63). (3) andra träffen: "Byt mot…" på Hatthylla visar 3-sits soffa och Dubbelsäng först (I-45; `objectRetype.ts:33`). (5, ny) "Bygg vidare på bara de här, i 3D" erbjuds för en enda hel bokhylla, med "de här" i plural; provaren vågade inte trycka (C-26; `3d/isolate.ts:32-40,84`). (6, ny) menyn säger "Ändra mått, färg och typ" där raden och Ordlistan säger Detaljer (I-44; `floormap.3dMenu.details`).
 
 ---
 id: demo-two-intro-dialogs-2026-12-17
@@ -438,6 +1044,7 @@ status: todo
 priority: P2
 tags: [planerare, bibliotek, 3d, pelare-visuell, gtm]
 created: 2026-12-16
+updated: 2026-12-18
 ---
 ## Stil på möblerna: en stol ska kunna kännas gustaviansk eller Bauhaus
 
@@ -468,6 +1075,8 @@ kannelerade ben, böjt rör, avsmalnande ben, rundade kuddar, ryggens form.
 **Goal:** en förstagångsanvändare ser vilken stil ett rum har utan att läsa något.
 **Measure:** blind gissning rätt på minst 5 av 6 bilder i steg 2; kontaktarket före och efter bredvid varandra.
 **Plan B:** om byggstenarna blir för tunga i 3D: stilen bara i material, kulör och benform först (steg 1 utan svarvat).
+
+**Nattvandraren 17 dec (E, G, J):** Sovrummet i 3D: säng, matta, byrå och sängbord helvita "som en lermodell", sängen en låda med kuddklossar (E-49). Sökt utan träff: sänggavel, kudde, överkast, pläd, och inget sätt att ge överkastet egen färg (nya önskemål: sänggavel och överkast som del). Golv- och bordslampa sökta av två nybörjare (E-62, G-37, G-38). Elin: "möblerna vita lådor" (J-57).
 
 ---
 id: stylist-talks-and-ip-check-2026-12-16
@@ -641,6 +1250,7 @@ status: todo
 priority: P1
 tags: [planerare, pelare-basal, ångra]
 created: 2026-12-16
+updated: 2026-12-18
 ---
 ## Tidigare: backa bara det markerade
 
@@ -657,6 +1267,7 @@ dörr och fönster; under Mer för vägg, sak, rum och blandat (högst åtta rad
 ### Läge 2026-12-16
 Byggt och committat lokalt (1d698ee0): ett klick på ett läge tittar och strecken ligger kvar (Esc, zoom, 3D), "Sätt tillbaka" är egen knapp, Esc i planens meny behåller markeringen. Unit 1695/0, planner-copy-original 2/2, 24/24 i åtta menyspecar. Blind granskning: titta och sätta tillbaka gick utan hjälp, inget ändrades av att titta. Kvar att laga, ur granskningen (bilder och setup.mjs i Design/Granskning/2026-12-16-blind-tidigare/): (1) klick utanför menyn avmarkerar dörren och släcker strecken fast texten lovar att de ligger kvar; första klicket utanför bör bara stänga menyn. (2) menyn täcker halva dörren man jämför. (3) ↶ i Detaljer öppnade ingen lista vid snabbt första klick, 3 av 3 under hög last, orsak okänd. (4) efter Sätt tillbaka tänds strecken för det läge man lämnade; gissning: pekaren vilar kvar på listan. (5) "3 steg sedan" och "↶ 2" lästes fel (steg av vad, ångra två steg). Inte provat: Sätt tillbaka från panelen och i 3D, väggvyn, Tidigare för vägg och möbel.
 
+**Nattvandraren 17 dec (G):** Punkt (5): "Som före 'Rotera objekt' 1 steg sedan" lästes som en konstig historikrad av en nybörjare (G-23).
 
 ---
 id: earlier-includes-versions-2026-12-16
@@ -930,7 +1541,7 @@ status: todo
 priority: P2
 tags: [planner, quality, pelare-basal, pelare-visuell]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 ## Nattens granskning av ritverktyget: det som återstår
 Tre granskare 16 dec: objekten, en blind förstagångsanvändare (stabilt 6, snyggt 7, proffsigt 6, smart 7) och
@@ -959,6 +1570,8 @@ vyerna. Det tydligaste lagades samma natt. Kvar, det viktigaste först. Pröva v
 - Fläktens skorsten slutar 500 mm under taket. Bokhyllan ser målad ut i 3D.
 
 **Saknas i biblioteket:** nattduksbord, byrå, torktumlare, golvlampa, hörnskåp, barstol, hörnsoffa, gardin.
+
+**Nattvandraren 17 dec (A, C, D, E, G, J):** "3D öppnade för nära" är nu återskapat, utan omladdning, av båda sorters provare: tvåan (A-53), badrummet (D-72) och importen (J-52). Börja i `useSceneCamera` `startBox`. "See the room in 3D" fäller inte ned väggarna framför rummet (J-57; nedfällningen finns bara i väggvyläget, `useSceneCamera.ts:110`). Väggmått över möbler: "5 000" över soffa och tv-bänk, "2 900" över kylens dörrslag (en dörr på ett föremål är inget `opening` för swingBoxes), "1 900" över duschen (A-50, E-28, E-35). Golvlampa saknas: nu tre provare (C, E, G), se [[library-missing-typical-objects-2026-12-17]]. Raden som täcker: samlat i [[selection-row-covers-work-2026-12-17]].
 
 ---
 id: menu-review-leftovers-2026-12-15
@@ -1001,7 +1614,7 @@ status: todo
 priority: P2
 tags: [floorplanner, import, oversikt, pelare-visuell]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-18
 ---
 ## Fotona som hör till ett rum sparas som rummets Före, och Översikt visar bostaden
 
@@ -1096,6 +1709,7 @@ Storlek, beskärning, rund form och ordning behålls. Väntar: kulörer ur ritni
 ### Läge 2026-12-16
 Pushat t.o.m. 91974933. Kvar: Carls provlista, blind granskning, steg 3 (rummets foto bredvid 3D: delvis byggt av annan session i bb113e7f).
 
+**Nattvandraren 17 dec (A, C, E, G, I):** Blind granskning av bandet: fem av fem nybörjare klickade "rita själv" och fick Lägg in (`HomeBand.tsx:152`, en knapp för hela meningen). Eget kort: [[first-drawing-start-2026-12-17]].
 
 ---
 id: request-access-project-link-2026-12-14
@@ -1129,7 +1743,7 @@ status: todo
 priority: P2
 tags: [floorplanner, 3d, pelare-basal]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-18
 ---
 ## En väggsaks Djup går bara att ändra under Detaljer
 Carl 15 dec, skärmbild av köksfläkten i 3D: "varför kan jag inte ändra Djup?". 3D-etiketten visar
@@ -1143,6 +1757,8 @@ regeln "Ett mått som syns går att dra och skriva°" väntar på Carls ja, och 
 - **Evidence:** sett en gång (Carl, köksfläkten på Gotlandsgatan).
 - **Measure:** Carl ändrar ett djup i 3D utan att fråga.
 - **Plan B:** går det inte att få plats i etiketten: en rad "Djup ändras under Detaljer" vid klick.
+
+**Nattvandraren 17 dec (J):** Elin ville ändra sängens 1 600 × 2 000 i raden (bara H och "from floor"), klickade väggmåttet "1 970 mm" för att skriva 2 000 (inget hände, J-61a) och letade efter ett lägesfält i Väggdetaljer (J-62). Nu en andra sorts provare efter Carl: delat.
 
 ---
 id: import-pipeline-stages-and-quantize-2026-12-12
@@ -2378,7 +2994,7 @@ status: todo
 priority: P2
 tags: [floorplanner, feedback, pelare-basal, pelare-visuell]
 created: 2026-12-10
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 ## Carls prov 10 dec: punkterna efter steg 3
 3d/scene/ObjectSelection3D.tsx, 3d/scene/ObjectMesh.tsx, 3d/utils/electricalForms.ts, 3d/utils/sceneObjects.ts,
@@ -2420,6 +3036,8 @@ Allt byggt och committat 10 dec; kvar: Carls prov på localhost:5002, sedan gold
 
 ### Läge 2026-12-13 (8e4faf, kortgenomgång)
 Allt byggt och pushat (dd5ffaaa, 94a5a3b6, db24d2f3). Mät i 3D finns nu (3df3f3a5), så tabellraden om linjalen är inaktuell. Kvar: Carls prov, sedan done.
+
+**Nattvandraren 17 dec (A, B, D, E, F, G, H, I, J):** "Raden täcker" träffades av nio av tio provare; tre värre fall (dörren man just satte in, rummets rad som tar klicket för grannrummet) har nu eget kort: [[selection-row-covers-work-2026-12-17]].
 
 ---
 id: one-truth-step3-2026-12-09
@@ -2486,7 +3104,7 @@ status: todo
 priority: P4
 tags: [floorplanner, refactor, en-sanning, pelare-basal]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-18
 ---
 ## En sanning per sak, steg 5: greppen ur en beskrivning (egen dom först)
 
@@ -2498,13 +3116,15 @@ Dom och fynd med fil och rad: `docs/beslut-fable-2026-12-09-en-sanning-per-sak.m
 - **Measure:** domen skriven; regeln i CLAUDE.md sann.
 - **Plan B:** ta bort measuresOf och regelraden.
 
+**Nattvandraren 17 dec (B):** En proffsanvändare sökte "avstånd från hörnet" för fönstret i raden och i Detaljer (B-47): `measures.ts:36` `gap` läses bara av OpeningGrips3D. Eget kort: [[type-what-you-see-angle-and-position-2026-12-17]].
+
 ---
 id: house-wide-finishes-and-forms-2026-12-08
 status: todo
 priority: P2
 tags: [floorplanner, reflektion, pelare-smart, pelare-basal]
 created: 2026-12-08
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 ## Hela bostaden på en gång: sockel, fönsterkarm, taklinjen; och formen som egenskap, inte nytt objekt
 
@@ -2590,13 +3210,15 @@ Byggt och committat lokalt, ej pushat. Provet delat 8 dec sent (Carls beslut): C
 ### Läge 2026-12-13 (8e4faf, kortgenomgång)
 Claude har provat allt byggt (provlistan bockad 8 dec), Carls eget prov syns inte. Inte byggt ur domen: golvlist i väggens klickrad, hörnets grepp i 3D, sökorden karm/foder.
 
+**Nattvandraren 17 dec (D):** Fråga 2: Mängder räknar "Skirting 7,6 m" i ett badrum med kakel till 2 050 på alla väggar (D-79).
+
 ---
 id: 3d-round-verdict-2026-12-08
 status: todo
 priority: P1
 tags: [floorplanner, 3d, ux-rond, pelare-smart, pelare-visuell, pelare-basal]
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-18
 ---
 ## 3D-ronden 8 dec: raden vid klicket, skivan mot väggen, aldrig in i något, köket i 3D, vyn som står still
 
@@ -2697,6 +3319,7 @@ Kvar:
 ### Läge 2026-12-08
 D4 förslag på utseendet (canvas), D6: kopians glapp b-79, Cmd+A i 3D, mattan a-52; D5 omätta hypoteser
 
+**Nattvandraren 17 dec (D, F, G, J):** D3 håller inte: R och vridgreppet skickar en soffa och ett skrivbord ut genom väggen i hörn, för båda sorters provare (F-54, G-17, G-64); eget kort [[placement-leaves-the-room-2026-12-17]]. D2: "left 1 500 mm to the wall · right 0 mm" på duschen i hörnet säger inte längs vilken vägg (D-25), och "right 600 mm to 3-seat sofa" på en fåtölj i 135° (F-43). D5: första 3D-kameran står tätt inne i rummet (D-72, J-52). D4: "helvitt, möblerna vita lådor, känns ofärdigt jämfört med planen" (J-54, J-57).
 
 ---
 id: import-units-on-legs-carry-worktop-2026-12-07
@@ -2820,7 +3443,7 @@ status: todo
 priority: P2
 tags: [floorplanner, pelare-basal, carl-request]
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-18
 ---
 ## En sökning över allt verktygsraden kan skapa
 
@@ -2845,6 +3468,7 @@ e2e `planner-search-all`. Kvar: Carls prov. I väggvy och 3D hittar Sök bara sa
 ### Läge 2026-12-08
 Byggt och committat lokalt, ej pushat. Provet delat 8 dec sent (Carls beslut): Claude går provlistan i ny session enligt .claude/NASTA-UPP.md (testkonton + demot), Carl gör sitt eget projekt (stegen i /Users/calpa/PA/l/prov-steg.md del B och E). Sedan /code-review high på origin/main..main, golden, push på Carls ord. Kvar efter push: en rad efter valet om att klicka där saken ska stå (se elcentral-kortets Prov 8 dec).
 
+**Nattvandraren 17 dec (C, D, I):** Provarnas egna ord som gav noll eller fel träff: "kontorsstol", "skrivbordsstol" (ska ge Stol), "golvlampa" (ger Golv och golvlist), "skåp med lucka" (C-72, C-73); "tile", "tiles", "kakel" (ger bara badkaret; kaklet heter Nedre del under Väggdetaljer, D-52, D-53a, D-57: en sökpost kakel/klinker/tile/kakelhöjd som öppnar Nedre del); "jacka" (I). Saknade sorter: [[library-missing-typical-objects-2026-12-17]].
 
 ---
 id: 3d-cursor-shows-move-or-orbit-2026-12-07
@@ -3009,7 +3633,7 @@ status: todo
 priority: P1
 tags: [floorplanner, 3d, väggvy, architecture, pelare-basal]
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-18
 ---
 ## En placeringsregel för plan, väggvy och 3D, och en bänkskiva per rad
 
@@ -3071,6 +3695,7 @@ Pausen för nya grepp kan släppas när Carl provat S0–S2. S3 i ordning, läst
 - Egna kort för resterna: [[hung-along-wall-stops-2026-12-09]], [[back-to-wall-in-row-2026-12-09]],
   [[turn-handle-3d-2026-12-09]].
 
+**Nattvandraren 17 dec (A, B, C, F, G, I, J):** Steg S3/P3 ("ställa ut") har nu ett eget kort med fyra provares bevis: [[click-place-skips-placement-rule-2026-12-17]]. P4 (väggvyn): ett drag på 50 mm lade högskåpet ovanpå kylen, [[wall-view-drag-jumps-onto-neighbour-2026-12-17]]. `clearShift` lämnar rummet vid vridning i hörn, R, inklistring och drag: [[placement-leaves-the-room-2026-12-17]]. Sneda väggar är inga hinder alls: [[slanted-walls-no-obstacle-2026-12-17]].
 
 ---
 id: corner-snap-fireplace-hearth-2026-12-07
@@ -3358,7 +3983,7 @@ status: todo
 priority: P1
 tags: [floorplanner, 3d, pelare-basal, vantar-pa-carl]
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-18
 ---
 ## Flytta en sak till ett annat rum: peka på golvet där, eller klipp ut och klistra in där pekaren står
 
@@ -3413,6 +4038,7 @@ full höjd: från utsidan lågt kan handen inte nå golvet bakom en klippt vägg
 ### Läge 2026-12-11
 Kvar: Carls prov (provlistan). Byggt af0ad867.
 
+**Nattvandraren 17 dec (F):** En soffa dragen tillbaka in i rummet lades ovanpå båda fåtöljerna och raden sa bara "Moves to Living Room" (F-57a); regel 6 kollar bara att mitten landat (`crossRoom.ts:50-52`). Klipp ut + Klistra in vid vänsterväggen lade fåtöljen utanför rummet (F-45). Samma rot som vridningen: [[placement-leaves-the-room-2026-12-17]].
 
 ---
 id: wall-snap-turns-and-crosses-wall-2026-12-08
@@ -3490,7 +4116,7 @@ status: todo
 priority: P2
 tags: [floorplanner, 3d, pelare-basal]
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-18
 ---
 ## "Ställ ryggen mot väggen" i raden vid klicket
 
@@ -3514,6 +4140,8 @@ updated: 2026-12-09
 4. Lag i `placementLaws`: alla stående sorter × 4 vridningar, en vägg i varje väderstreck: efter valet står ryggen mot
    väggen, kant i kant, ingen del i väggen.
 Rör: `selectionOps.ts`, `settleUnit.ts`, `SelectionRow3D.tsx`, planens objektrad, i18n en/sv.
+
+**Nattvandraren 17 dec (F):** En soffa klickad 250 mm från väggen (utanför fångsten på 150 mm) blev fri med vridning 0 och stod med sitsen mot väggen; det syntes först i 3D (F-13, F-51). Fråga till Carl: ska en ny sak som ställs ut fritt vända ryggen mot närmaste vägg? Se [[click-place-skips-placement-rule-2026-12-17]].
 
 ---
 id: turn-handle-3d-2026-12-09
@@ -3765,7 +4393,7 @@ status: todo
 priority: P2
 tags: [floorplanner, rumstyper, pelare-smart]
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-18
 ---
 ## Rumstypen fyller i hyllan, kontrollerna och listan (R1 till R7)
 
@@ -3787,6 +4415,8 @@ updated: 2026-12-06
 | R7 | Uteyta med trall i listan | liten | |
 
 **Före R3 och R6:** belägg källorna (fri yta, boytans 1,90 m) med nummer och år; utan källa stryks raden.
+
+**Nattvandraren 17 dec (A, B, D, F):** R1: biblioteket öppnade på El i kök (B-11), badrum (D-19) och vardagsrum (F-09); `ObjectLibraryPanel.tsx:96-108` sorterar bara på roll. R2: Mängder i ett kaklat badrum saknar kakelyta per sida, glasvägg och golvbrunn (D-79); torktumlare har sort (`types.ts:72`) men inget kort. R3, nu delat (Nora A och Elin D): en dusch i hörnet täcker halva badrumsdörren och Se över ritningen säger inget, eftersom `objectInDoorwayFindings.ts:47-60` bara prövar saker på dörrens egen vägg (A-49, A-50); tvättmaskinen och dess Cmd+D-kopia kan stå mitt i dörrens slagbåge (D-76b, D-78a). Förslag: pröva varje sak på golvet mot öppningens fria yta (bredd × gångdjup), oavsett vägg.
 
 ---
 id: quality-lanes-2026-12-03
@@ -3959,7 +4589,7 @@ status: todo
 priority: P3
 tags: [floorplanner, import, photos, ux-rond-2026-12-04, pelare-basal]
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-18
 ---
 ## Småskav ur UX-ronden 4 dec (samlingskort)
 
@@ -3981,13 +4611,16 @@ pushat): väggvyn körs om efter den pushen innan något kort skrivs.
 **Mätning att bära med sig:** import + putsning 20 min och 34 rättningar för 11 rum; ett rektangulärt rum ritat från noll
 1 min. Importen vinner inte säkert på tid än (hypotes: agentens takt, enkelt rum). Korten ovan är de fel som kostade mest.
 👤 Många små saker som var för sig inte stoppar någon, men tillsammans avgör om verktyget känns färdigt.
+
+**Nattvandraren 17 dec (A, J):** Igen, nu av två sorters provare (UX-ronden 4 dec och vandrarna): inget säger "dra" när Rum är valt (A-08-ritarum.png), och ett rum döps bara om via Detaljer + rubriken eller dubbelklick (A-10 till A-12, J-35). Importen (J, engelskt UI): tvättmaskin och torktumlare blev WR (J-13, J-21), kök och vardagsrum blev ett rum, ingen förhandsbild medan PDF:en lästes (J-06), underlägget dolt efter importen och vägen tillbaka hittades inte (J-26), andra Cmd+D gick runt hörnet och vreds (J-50; samma rot som [[placement-leaves-the-room-2026-12-17]]). Rumsraden och hjälpraden: se [[first-drawing-start-2026-12-17]].
+
 ---
 id: photos-blind-review-findings-2026-12-02
 status: todo
 priority: P1
 tags: [floorplanner, import, photos, blind-review, pelare-basal]
 created: 2026-12-02
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 ## Blind granskning av fotona + PDF:en (2 dec): vägen hittades, men bara den andra vägen
 
@@ -4015,6 +4648,8 @@ lade fotona i RUM 2 av sig själv (fiskbensparkett, väggkulör, tak, dubbelsän
 
 ### Läge 2026-12-13 (8e4faf, kortgenomgång)
 Fynd 1 (släpp i Nytt projekt ger "Hittade inget att lägga in") står kvar: RenaidaProjectDialog.tsx:697–720 oförändrad sedan 2 dec. Commitsen 547dcde7/eea30bb1 är från 26 nov, före fynden, och lagar dem inte.
+
+**Nattvandraren 17 dec (J):** Fynd 6: efter en vanlig Dela rum står "doesn't follow the walls" i rött i ena halvan och i grått i den andra, för gott (J-16, J-18, J-58).
 
 ---
 id: library-shape-variants-2026-11-30
@@ -4231,7 +4866,7 @@ status: todo
 priority: P1
 tags: [floorplanner, kok, pelare-basal, pelare-smart, export, reflektion, carl-request]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-18
 ---
 ## Köket i nivå med IKEA:s köksplanerare, på vårt sätt
 
@@ -4267,6 +4902,8 @@ ut tillhörande kran, ska den komma med automatiskt i diskhon?"
   `sceneWorktops.ts` redan räknar.
 - **Measure:** Carls diskho ser ut som på fotot i 3D, utan att något ställs ut för hand.
 - Hänger på `import-units-on-legs-carry-worktop-2026-12-07`: utan radens bänkskiva finns inget urtag att rita i.
+
+**Nattvandraren 17 dec (B):** L-köket: inget hörnskåp eller blindhörn i biblioteket (K6), så hörnet byggdes av två vanliga skåp. Granskningen sa inget om två överskåp som täckte 220 mm av fönstret på var sida (B-52-wallview.png) eller om arbetsavstånd häll–diskho (K4/K9). Resten av köksfynden: [[kitchen-row-exactness-2026-12-17]], [[wall-view-drag-jumps-onto-neighbour-2026-12-17]].
 
 ---
 id: cabinet-front-first-and-ready-kinds-2026-12-03
@@ -6230,6 +6867,7 @@ status: todo
 priority: P3
 tags: [ux-rond-2026-11-13, smaskav]
 created: 2026-11-13
+updated: 2026-12-18
 ---
 ## Småskav, ett samlingskort (18 saker)
 
@@ -6241,6 +6879,8 @@ UX-rond 13 nov, bedömning 13 (bildrapport: `~/PA/Documents/Projekt/Renofine/Des
 
 ### Läge 2026-11-13 (renofine-3f)
 Del 1 klar (0e64e604): ROT 30 % i help-bot (EJ driftsatt), rå nyckel, "11 DAYS AGO" på kontots språk, Ägare/Hantverkare i stället för Owner/Workers, Delningens tomrad översatt. Kvar: resten av listan.
+
+**Nattvandraren 17 dec (A):** Inloggningen landade i senast öppnade projekt, och den som skulle göra ett nytt fick först leta sig ut med ← (A-01, A-02). Obs: i natt delade vandrarna konto, så det var andras projekt; själva hoppet är kortets punkt.
 
 ---
 id: import-blind-review-2026-11-05
@@ -6339,7 +6979,7 @@ status: todo
 priority: P1
 tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-04
-updated: 2026-11-05
+updated: 2026-12-18
 ---
 ## Kvar efter blind granskning av Visa-menyn och väggvyn (4 nov kväll)
 
@@ -6363,6 +7003,7 @@ Kvar för Carl/omdömesmodellen: 5 (rundturerna) och 6 (rumssidan). Kvar att mä
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 30927e54 (Ta bort/Ångra i väggvyn, swingBoxes i dimensionLabels, Visa ryms); ProjectDetail.tsx:2283 roomManagement kvar. Kvar: 4 av 6 rättade; kvar 5 rundturerna i demot och 6 rumssidan (Carls beslut)
 
+**Nattvandraren 17 dec (D):** Punkt 2: "1 800 mm" över handdukstorken och dörrbågen, "Bathroom 4.3 m²" i dörrbågen (D-47, D-80), och väggvyns "2 1?5 mm" bakom handdukstorken (D-69a).
 
 ---
 id: landing-stage-editable-chain-2026-11-04
@@ -7260,7 +7901,7 @@ status: todo
 priority: P1
 tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-01
-updated: 2026-11-05
+updated: 2026-12-18
 ---
 ## Markeringsraden efter blind granskning 1 nov: kvittens, kedjan, väggen som är längre än man tror
 
@@ -7290,6 +7931,7 @@ Esc i ⋯-fält, "Hela planen i fel skala?" i väggmenyn.
 ### Läge 2026-11-05
 Delvis byggt (genomlysningen). 137f6976 kvittens + 34c17d31 väggdelning; EditorContextMenu.tsx:467 'Hela planen i fel skala?' står kvar i väggmenyn. Kvar: Huvudfynd 1-3 rättade; kvar spegling lådskåp, Utförande efter höjd, Esc i ⋯-fält, fel-skala-raden. Kortet står todo trots att (a) och (b) är byggda
 
+**Nattvandraren 17 dec (F):** Punkt 3, orsaken: Spegla horisontellt eller vertikalt på en fåtölj ändrar ingenting men sparar ett steg (F-25, F-26). `core/selectionOps.ts:256-276` speglar bara lägen kring markeringens mitt, och `transformPatches` (rad 109-135) behåller vridningen; bara soffor med ändar vänds (7ec88160). Förslag: vertikalt = +180°, horisontellt = −θ per sak; finns inget att ändra säger raden det i stället för ett tomt steg.
 
 ---
 id: planner-pdf-export-dimensions-2026-10-31
@@ -30531,6 +31173,7 @@ status: todo
 priority: P2
 tags: [planerare, bibliotek, import, kök, pelare-smart]
 created: 2026-12-15
+updated: 2026-12-18
 ---
 ## Fast inredning i riktiga modulmått: importen hamnar på 600, inte 588
 
@@ -30569,6 +31212,7 @@ beslut); valet "Skåp ovanpå" i raden Överskåp för väggskåp (§ 1.4, kräv
 ### Läge 2026-12-15
 Kvar: frågan i skåpets rad på ritytan, Cmd-klick i planen, valet Skåp ovanpå (§ 1.4)
 
+**Nattvandraren 17 dec (D):** Spegelskåp över kommoden efterfrågat av en inredningsarkitekt som ritade ett badrum.
 
 ---
 id: e2e-table-form-dblclick-opens-room-2026-12-15
