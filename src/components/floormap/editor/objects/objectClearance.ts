@@ -25,6 +25,8 @@ export interface ClearBox {
   top: number;
   /** A board of something open (a bookcase's floor): it carries what is set on it, however low it is. */
   carries?: boolean;
+  /** A wall's box: its centre line, which no shift may carry a thing across (plan world units). */
+  wall?: { x1: number; y1: number; x2: number; y2: number };
 }
 
 /**
@@ -44,29 +46,56 @@ const clash = (a: ClearBox, b: ClearBox): boolean =>
 
 const shifted = (b: ClearBox, dx: number, dy: number): ClearBox => ({ ...b, minX: b.minX + dx, maxX: b.maxX + dx, minY: b.minY + dy, maxY: b.maxY + dy });
 
+/** Do segments p→q and a→b cross (touching ends do not count)? */
+function crosses(p: { x: number; y: number }, q: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): boolean {
+  const side = (o: { x: number; y: number }, s: { x: number; y: number }, e: { x: number; y: number }) => (e.x - s.x) * (o.y - s.y) - (e.y - s.y) * (o.x - s.x);
+  const d1 = side(p, a, b);
+  const d2 = side(q, a, b);
+  const d3 = side(a, p, q);
+  const d4 = side(b, p, q);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+
+/** Would shifting `box` by (dx, dy) carry its middle across a wall's centre line? */
+function throughWall(box: ClearBox, dx: number, dy: number, walls: ClearBox[]): boolean {
+  if (!dx && !dy) return false;
+  const from = { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
+  const to = { x: from.x + dx, y: from.y + dy };
+  return walls.some((w) => crosses(from, to, { x: w.wall!.x1, y: w.wall!.y1 }, { x: w.wall!.x2, y: w.wall!.y2 }));
+}
+
+/** How many of the cheapest straight ways out are combined into a diagonal one (corners need one along each wall). */
+const COMBINE = 8;
+
 /**
  * The smallest shift that leaves `moving` clear of every box in `others`; {0, 0} when it already is. `back` is the way
  * back to where the drag came from: then the way out nearest to that place wins, so a thing pushed against another
  * stops at its face and never jumps through to the far side (Carl 1 dec: "då ska det väl ta stopp").
+ *
+ * A way out is straight along x or y out of a box it clashes with, or one of each together: in a corner no straight
+ * way is clear of both walls, and the long one past a wall used to win (nattvandraren 18 dec: a desk turned in a corner
+ * landed outside the room). No way carries the thing's middle across a wall; when nothing is clear, the least of the
+ * ways that stay inside is taken rather than one through a wall.
  */
 export function clearShift(moving: ClearBox, others: ClearBox[], back?: { dx: number; dy: number }): { dx: number; dy: number } {
   let dx = 0;
   let dy = 0;
+  const walls = others.filter((o) => o.wall);
   // Nearest to where it came from when that is known, else the smallest shift.
   const cost = (w: { dx: number; dy: number }) => (back ? Math.hypot(dx + w.dx - back.dx, dy + w.dy - back.dy) : Math.hypot(w.dx, w.dy));
   for (let round = 0; round < 6; round++) {
     const at = shifted(moving, dx, dy);
     const hits = others.filter((o) => clash(at, o));
     if (!hits.length) return { dx, dy };
-    // Every way out of every box it clashes with, nearest first; the first that is clear of all wins.
-    const ways = hits
-      .flatMap((o) => [
-        { dx: o.minX - at.maxX, dy: 0 },
-        { dx: o.maxX - at.minX, dy: 0 },
-        { dx: 0, dy: o.minY - at.maxY },
-        { dx: 0, dy: o.maxY - at.minY },
-      ])
+    const alongX = hits.flatMap((o) => [o.minX - at.maxX, o.maxX - at.minX]).map((v) => ({ dx: v, dy: 0 }));
+    const alongY = hits.flatMap((o) => [o.minY - at.maxY, o.maxY - at.minY]).map((v) => ({ dx: 0, dy: v }));
+    const cheapest = (ws: { dx: number; dy: number }[]) => [...ws].sort((a, b) => cost(a) - cost(b)).slice(0, COMBINE);
+    const both = cheapest(alongX).flatMap((x) => cheapest(alongY).map((y) => ({ dx: x.dx, dy: y.dy })));
+    // Every way out, nearest first; never one through a wall from where it stands now (moving + dx, dy).
+    const ways = [...alongX, ...alongY, ...both]
+      .filter((w) => !throughWall(moving, dx + w.dx, dy + w.dy, walls))
       .sort((a, b) => cost(a) - cost(b));
+    if (!ways.length) return { dx, dy };
     const clear = ways.find((w) => !others.some((o) => clash(shifted(at, w.dx, w.dy), o)));
     const step = clear ?? ways[0];
     dx += step.dx;
@@ -189,7 +218,8 @@ const WALL_TOP_MM = 100_000;
 /**
  * The drawn walls on the plan as boxes to keep clear of (Carl 1 dec: "krocka mot ... skåp, väggar, golv, tak"):
  * straight along x or y, from the floor to their height; an invisible room boundary is no wall, and an opening without
- * a door is open up to its height (wallPassages). A slanted wall has no box and is left out.
+ * a door is open up to its height (wallPassages). A slanted wall is a row of small boxes along it, a staircase no
+ * wider than the wall (nattvandraren 18 dec: a bed went straight through a slanted outer wall).
  */
 export function wallClearBoxes(shapes: FloorMapShape[], planId: string | null): ClearBox[] {
   const ppm = worldPerMm();
@@ -201,14 +231,44 @@ export function wallClearBoxes(shapes: FloorMapShape[], planId: string | null): 
     if (typeof c?.x1 !== 'number' || typeof c.y1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y2 !== 'number') continue;
     const half = wallHalfThicknessMM(s) * ppm;
     const top = s.heightMM ?? WALL_TOP_MM;
+    const wall = { x1: c.x1, y1: c.y1, x2: c.x2, y2: c.y2 };
     const axis = Math.abs(c.y1 - c.y2) < 0.5 ? 'x' : Math.abs(c.x1 - c.x2) < 0.5 ? 'y' : null;
-    if (!axis) continue;
+    if (!axis) {
+      out.push(...slantedWallBoxes(wall, half, ppm).map((b) => ({ ...b, bottom: 0, top, wall })));
+      continue;
+    }
     const [from, to] = axis === 'x' ? [c.x1, c.x2] : [c.y1, c.y2];
     for (const p of wallPieces(s, axis, Math.min(from, to), Math.max(from, to), shapes)) {
       if (p.bottom >= top) continue;
       const across = axis === 'x' ? { minX: p.from, maxX: p.to, minY: c.y1 - half, maxY: c.y1 + half } : { minX: c.x1 - half, maxX: c.x1 + half, minY: p.from, maxY: p.to };
-      out.push({ ...across, bottom: p.bottom, top });
+      out.push({ ...across, bottom: p.bottom, top, wall });
     }
+  }
+  return out;
+}
+
+/** A slanted wall's steps are this long along it, mm: short enough that a step stands out little beyond the wall. */
+const SLANT_STEP_MM = 40;
+
+/**
+ * A slanted wall as axis-aligned boxes: short pieces along its centre line, each as wide across as the wall. A step
+ * stands out of the wall's face by at most half a step's run, so a sofa stops within a few centimetres of the face.
+ */
+function slantedWallBoxes(w: { x1: number; y1: number; x2: number; y2: number }, half: number, ppm: number): { minX: number; minY: number; maxX: number; maxY: number }[] {
+  const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+  if (!len) return [];
+  const ux = (w.x2 - w.x1) / len;
+  const uy = (w.y2 - w.y1) / len;
+  const n = Math.max(1, Math.ceil(len / (SLANT_STEP_MM * ppm)));
+  // Half the wall across, projected on each axis: the centre line moved out to either face.
+  const hx = Math.abs(uy) * half;
+  const hy = Math.abs(ux) * half;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = { x: w.x1 + ((w.x2 - w.x1) * i) / n, y: w.y1 + ((w.y2 - w.y1) * i) / n };
+    const b = { x: w.x1 + ((w.x2 - w.x1) * (i + 1)) / n, y: w.y1 + ((w.y2 - w.y1) * (i + 1)) / n };
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    out.push({ minX: mid.x - hx - Math.abs(b.x - a.x) / 2, maxX: mid.x + hx + Math.abs(b.x - a.x) / 2, minY: mid.y - hy - Math.abs(b.y - a.y) / 2, maxY: mid.y + hy + Math.abs(b.y - a.y) / 2 });
   }
   return out;
 }

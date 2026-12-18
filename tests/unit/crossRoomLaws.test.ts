@@ -168,3 +168,17 @@ test('Klistra in: what was cut goes where the pointer is; a copy goes beside unl
   // A wall on the clipboard: as before.
   assert.equal(pasteSpot([wall], { x: 5000 * K, y: 3000 * K }, true, shapes, null), null);
 });
+
+test('R6 Inte ovanpå: carried into a room where armchairs stand at the hand, a sofa stands beside them, never on them (F-57)', () => {
+  const chairs = [object('c1', 'furniture_armchair', 4200, 4000), object('c2', 'furniture_armchair', 5100, 4000)];
+  const sofa = object('s', 'furniture_sofa_3', 1500, 4000);
+  const all = [sofa, ...chairs, ...WORLD];
+  const s = settleUnit({ lead: sofa, members: [], target: { x: 4650 * K, y: 4000 * K }, shapes: all, planId: null, attached: false, free: false, reach, hand: { x: 4650 * K, y: 4000 * K }, into: { x: 4650 * K, y: 4000 * K } });
+  const moved = movedShape(sofa, s.parts.find((p) => p.id === 's')!, all);
+  const box = clearBoxOf(moved)!;
+  const over = chairs.filter((c) => {
+    const b = clearBoxOf(c)!;
+    return Math.min(box.maxX, b.maxX) - Math.max(box.minX, b.minX) > 1 * K && Math.min(box.maxY, b.maxY) - Math.max(box.minY, b.minY) > 1 * K;
+  });
+  assert.deepEqual(over.map((c) => c.id), [], `sofa at ${Math.round(xOf(moved))}`);
+});
