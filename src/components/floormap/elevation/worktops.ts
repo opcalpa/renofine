@@ -100,11 +100,12 @@ export interface WallUnit {
   worktop?: WorktopSpec;
 }
 
-/** A base unit carries the worktop: standing on the floor, at counter height. */
+/** A base unit carries the worktop: standing on the floor, at counter height. A loose piece of
+ *  furniture (a dresser, a bedside table) is never one, whatever its height. */
 export function isBaseUnit(u: WallUnit): boolean {
   if (u.bottomMM > 50 || u.heightMM < 700 || u.heightMM > 950) return false;
   const s = u.spec;
-  return s?.kind === 'cabinet' || (s?.kind === 'appliance' && s.front === 'panel');
+  return (s?.kind === 'cabinet' && !s.loose) || (s?.kind === 'appliance' && s.front === 'panel');
 }
 
 export interface Worktop {

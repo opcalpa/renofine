@@ -28,6 +28,12 @@ test('length adds the end overhangs', () => {
   assert.deepEqual(worktopRect(run, 2400), { x: -20, y: 2400 - 870 - 12, w: 1250, h: 12 });
 });
 
+test('a dresser carries no worktop, alone or beside base units', () => {
+  const dresser = (id: string, leftMM: number) => cab(id, leftMM, { heightMM: 800, depthMM: 420, spec: { kind: 'cabinet', front: 'drawers', loose: true } });
+  assert.equal(worktopRuns([dresser('d', 0)]).length, 0);
+  assert.deepEqual(worktopRuns([cab('a', 0), dresser('d', 600), cab('b', 1400)]).map((r) => r.ids), [['a'], ['b']]);
+});
+
 test('a wall cabinet carries no worktop', () => {
   assert.equal(worktopRuns([cab('w', 0, { bottomMM: 1400, heightMM: 700 })]).length, 0);
 });
