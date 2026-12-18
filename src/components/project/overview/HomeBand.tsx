@@ -149,9 +149,17 @@ function ListingStart({ isMobile, onOpenDrawing, quiet }: { isMobile: boolean; o
               <Button type="submit" variant={quiet ? 'outline' : 'default'} data-testid="home-band-fetch">{t('overview.home.fetch', 'Hämta')}</Button>
             </form>
             {bad && <p className="text-sm text-destructive">{t('addSheet.linkBadUrl', 'Det där ser inte ut som en länk. Klistra in hela adressen till annonsen.')}</p>}
-            <button type="button" className="self-start text-sm text-primary hover:underline" onClick={() => onOpenDrawing({ add: {} })} data-testid="home-band-draw">
-              {t('overview.home.orDraw', 'eller lägg in en planritning eller rita själv')}
-            </button>
+            {/* Two ways, two links: "rita själv" opened the upload (nattvandraren 18 dec, five of five beginners). */}
+            <p className="text-sm text-muted-foreground">
+              {t('overview.home.or', 'eller')}{' '}
+              <button type="button" className="text-primary hover:underline" onClick={() => onOpenDrawing({ add: {} })} data-testid="home-band-draw">
+                {t('overview.home.orUploadPlan', 'lägg in en planritning')}
+              </button>{' '}
+              {t('overview.home.or', 'eller')}{' '}
+              <button type="button" className="text-primary hover:underline" onClick={() => onOpenDrawing({})} data-testid="home-band-draw-self">
+                {t('overview.home.drawYourself', 'rita själv')}
+              </button>
+            </p>
           </>
         )}
       </div>
