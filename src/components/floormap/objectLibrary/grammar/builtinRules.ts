@@ -48,6 +48,8 @@ export interface BuiltinLayout {
   bands: { x: number; w: number; holes: LaidHole[]; columns: Column[]; segments: { z0: number; z1: number }[] }[];
   /** The box height it aims at, mm. */
   boxH: number;
+  /** The bookcase's rows from floor to top, as its lines lay them: compartments and boards are both built from these. */
+  grid: { z: number; h: number }[];
   /** The shelf lines over the whole bookcase: each board's underside, mm up, bottom to top. */
   lines: number[];
   /** Where the lines live: over the base (or the floor) to under the top board, mm. */
