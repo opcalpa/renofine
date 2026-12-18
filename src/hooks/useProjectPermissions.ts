@@ -127,6 +127,9 @@ const ALL_NONE: Omit<ProjectPermissions, "loading" | "viewerMode"> = {
 
 export function useProjectPermissions(projectId: string | undefined): ProjectPermissions {
   const { user } = useAuthSession();
+  // The same person after a token refresh is no reason to load again: keyed on the id, not the user object
+  // (nattvandraren 18 dec: the whole project page turned into its loading skeleton mid-drawing).
+  const userId = user?.id ?? null;
   const [perms, setPerms] = useState<Omit<ProjectPermissions, "loading" | "viewerMode">>(ALL_NONE);
   const [loading, setLoading] = useState(true);
   // Additive, feature-gated. Stays null when the flag is off → no consumer
@@ -134,7 +137,7 @@ export function useProjectPermissions(projectId: string | undefined): ProjectPer
   const [viewerMode, setViewerMode] = useState<ViewerMode | null>(null);
 
   useEffect(() => {
-    if (!isTeamV2MaskingEnabled() || !user || !projectId) {
+    if (!isTeamV2MaskingEnabled() || !userId || !projectId) {
       setViewerMode(null);
       return;
     }
@@ -149,17 +152,17 @@ export function useProjectPermissions(projectId: string | undefined): ProjectPer
     return () => {
       cancelled = true;
     };
-  }, [user, projectId]);
+  }, [userId, projectId]);
 
   useEffect(() => {
     // Handle public demo project for anonymous users
-    if (!user && projectId === PUBLIC_DEMO_PROJECT_ID) {
+    if (!userId && projectId === PUBLIC_DEMO_PROJECT_ID) {
       setPerms(DEMO_VIEW_ONLY);
       setLoading(false);
       return;
     }
 
-    if (!user || !projectId) {
+    if (!userId || !projectId) {
       setLoading(false);
       return;
     }
@@ -172,7 +175,7 @@ export function useProjectPermissions(projectId: string | undefined): ProjectPer
       const { data: profile } = await supabase
         .from("profiles")
         .select("id, is_system_admin")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .single();
 
       if (!profile || cancelled) {
@@ -289,7 +292,7 @@ export function useProjectPermissions(projectId: string | undefined): ProjectPer
     return () => {
       cancelled = true;
     };
-  }, [user, projectId]);
+  }, [userId, projectId]);
 
   return useMemo(
     () => ({ ...perms, loading, viewerMode }),

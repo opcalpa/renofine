@@ -24,7 +24,10 @@ export const useAuthSession = (): AuthSession => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
         setSession(currentSession);
-        setUser(currentSession?.user ?? null);
+        // A token refresh brings a new user object for the same person: keep the one we have, so nothing keyed on
+        // the user loads again mid-work (nattvandraren 18 dec: the project page blinked to its skeleton).
+        const next = currentSession?.user ?? null;
+        setUser((prev) => (event !== 'USER_UPDATED' && prev && next && prev.id === next.id ? prev : next));
         setLoading(false);
 
         // Hydrate view preferences from server on sign in
@@ -67,7 +70,8 @@ export const useAuthSession = (): AuthSession => {
     // Then check for existing session
     supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
       setSession(currentSession);
-      setUser(currentSession?.user ?? null);
+      const next = currentSession?.user ?? null;
+      setUser((prev) => (prev && next && prev.id === next.id ? prev : next));
       setLoading(false);
     }).catch(() => {
       setLoading(false);
