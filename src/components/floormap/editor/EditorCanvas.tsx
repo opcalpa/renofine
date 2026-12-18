@@ -648,7 +648,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, instru
           const world = dropWorld(e);
           if (!world) return;
           const placement = computeObjectPlacement(defId, world, e.metaKey || e.ctrlKey);
-          if (placement) placeObjectWithLinkage(defId, placement);
+          if (placement) placeObjectWithLinkage(defId, placement, e.metaKey || e.ctrlKey);
           useFloorMapStore.getState().setPendingObjectId(null);
           useEditorUiStore.getState().setObjectGhost(null);
           useEditorUiStore.getState().setPaletteDragging(false);

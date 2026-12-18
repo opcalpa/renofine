@@ -86,7 +86,6 @@ const PLACEMENT_CEILINGS: Record<string, number> = {
   '3d/utils/objectGrips.ts': 1,
   '3d/utils/openingGhost.ts': 1,
   'RoomElevationView.tsx': 3,
-  'editor/tools/ObjectPlaceTool.ts': 1,
   'editor/tools/SelectTool.ts': 5,
   'elevation/ElevationResizeHandles.tsx': 2,
 };

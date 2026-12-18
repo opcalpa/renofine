@@ -14,8 +14,7 @@
 import { useFloorMapStore } from '../../store';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { mmToWorld } from '../core/units';
-import { trySnapObjectToWall } from '../objects/objectModel';
-import { objectCaptureMargin, placeObjectWithLinkage, placingAs, stairPlacementAt } from '../objects/placeObject';
+import { computeObjectPlacement, placeObjectWithLinkage, placingAs } from '../objects/placeObject';
 import { useEditorUiStore } from '../state/uiStore';
 import { CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
 import { CustomObjectDrawTool } from './CustomObjectDrawTool';
@@ -46,10 +45,6 @@ export class ObjectPlaceTool extends BaseTool {
     useEditorUiStore.getState().setSnapFeedback([], []);
   }
 
-  private captureMargin(def: Parameters<typeof objectCaptureMargin>[0]): number {
-    return objectCaptureMargin(def);
-  }
-
   onPointerMove(e: ToolPointerEvent): void {
     if (isDrawMode()) {
       this.draw.onPointerMove(e);
@@ -62,33 +57,12 @@ export class ObjectPlaceTool extends BaseTool {
     const { def, size } = placingAs(defId);
     if (!def) return;
 
-    let center = e.world;
-    let rotation = 0;
-    let wallRelative: import('../../types').FloorMapShape['wallRelative'] | null = null;
-
-    if (!e.metaOrCtrl) {
-      const snapped = trySnapObjectToWall(
-        def,
-        e.world,
-        store.shapes,
-        store.currentPlanId,
-        this.captureMargin(def),
-        undefined,
-        size
-      );
-      if (snapped) {
-        center = snapped.center;
-        rotation = snapped.rotation;
-        wallRelative = snapped.wallRelative;
-      } else {
-        // A stair follows the room's long side, inside its walls (the ghost shows where it lands).
-        const stair = stairPlacementAt(def, e.world);
-        if (stair) {
-          center = stair.center;
-          rotation = stair.rotation;
-        }
-      }
-    }
+    // The same placement as a drop from the panel (computeObjectPlacement): the wall, the neighbour along it, the
+    // housing and the worktop, turned square to the room. The ghost shows where the click will put it.
+    const placed = computeObjectPlacement(defId, e.world, e.metaOrCtrl);
+    if (!placed) return;
+    const { center, rotation } = placed;
+    const wallRelative = placed.wallRelative;
 
     this.last = { center, rotation, wallRelative };
     useEditorUiStore.getState().setObjectGhost({
@@ -110,8 +84,8 @@ export class ObjectPlaceTool extends BaseTool {
     const store = useFloorMapStore.getState();
     const defId = store.pendingObjectId;
     if (!defId) return;
-    const placement = this.last ?? { center: e.world, rotation: 0, wallRelative: null };
-    placeObjectWithLinkage(defId, placement);
+    const placement = this.last ?? computeObjectPlacement(defId, e.world, e.metaOrCtrl) ?? { center: e.world, rotation: 0, wallRelative: null };
+    placeObjectWithLinkage(defId, placement, e.metaOrCtrl);
 
     // Placed + selected (drop semantics) — return to the select tool.
     store.setPendingObjectId(null);

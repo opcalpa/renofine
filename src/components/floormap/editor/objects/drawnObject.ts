@@ -170,7 +170,7 @@ export function placeDrawnObject(points: Point[]): FloorMapShape | null {
       center: geometry.center,
       rotation: geometry.rotation,
       wallRelative: geometry.wallRelative,
-    });
+    }, true);
     if (!placed) return null;
     const fresh = useFloorMapStore.getState().shapes.find((s) => s.id === placed.id) ?? placed;
     execute('shape.update', {

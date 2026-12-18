@@ -24,7 +24,9 @@ import { defWithPillarWall } from './pillarForm';
 import { roomAt } from '../geometry/objectRooms';
 import { stairPlacementIn } from './stairPlacement';
 import { fitToWall } from './wallFit';
-import { beginGesture, endGesture } from '../core/executor';
+import { beginGesture, endGesture, transaction } from '../core/executor';
+import { applySettled, settleMove } from './settleMove';
+import { EDGE_SNAP_MM } from './objectSnap';
 
 export interface ObjectPlacement {
   center: { x: number; y: number };
@@ -124,12 +126,42 @@ export function stairPlacementAt(def: UnifiedObjectDefinition, world: { x: numbe
 }
 
 /**
+ * Put out is set down by the same rule as a move (nattvandraren 18 dec: clicked out of the library, things landed with
+ * gaps, across the room, inside the neighbour or inside the built-in bookcase; a drag went through the rule, a click did
+ * not). The hand is where it was put: the wall, the neighbour along it, never into anything, into the bookcase it is in.
+ * A thing on the ceiling or in the wall is left as placed.
+ */
+function settlePlaced(id: string): void {
+  const store = useFloorMapStore.getState();
+  const shape = store.shapes.find((s) => s.id === id);
+  const def = shape ? getUnifiedObjectById(String(shape.metadata?.unifiedObjectId ?? '')) : undefined;
+  if (!shape || !def || def.wallBehavior.mount === 'ceiling' || def.wallBehavior.penetratesWall) return;
+  const capture = objectCaptureMargin(def);
+  const at = { x: Number(shape.metadata?.placementX), y: Number(shape.metadata?.placementY) };
+  if (!Number.isFinite(at.x) || !Number.isFinite(at.y)) return;
+  const settled = settleMove({
+    shape,
+    target: at,
+    shapes: store.shapes,
+    planId: store.currentPlanId,
+    attached: !!shape.wallRelative?.wallId,
+    backToWall: !!shape.wallRelative?.wallId,
+    free: false,
+    into: at,
+    reach: { capture, release: capture, edge: mmToWorld(EDGE_SNAP_MM), alongMm: EDGE_SNAP_MM },
+  });
+  applySettled(id, settled);
+}
+
+/**
  * Place an object (one undo step) and resolve its E3 room linkage.
  * Returns the placed shape, or null if the definition is unknown.
  */
 export function placeObjectWithLinkage(
   definitionId: string,
-  placement: ObjectPlacement
+  placement: ObjectPlacement,
+  /** Cmd/Ctrl when it was put out: where the hand put it, nothing settled. */
+  free = false
 ): FloorMapShape | null {
   // "Egen möbel": an ordinary board, made a möbel and opened alone in 3D (beslut 2 dec).
   if (definitionId === OWN_FURNITURE_ID) {
@@ -156,14 +188,19 @@ export function placeObjectWithLinkage(
   const preset = picked?.defId === definitionId ? picked.metadata : undefined;
   const fills = !!def.wallBehavior.fillsWall && !!placement.wallRelative;
   if (fills) beginGesture('Lägg in');
-  const placed = execute('object.place', {
-    definitionId,
-    center: placement.center,
-    rotation: placement.rotation,
-    wallRelative: placement.wallRelative,
-    roomId: linkedRoomId,
-    metadata: preset,
-  });
+  const put = () => {
+    const shape = execute('object.place', {
+      definitionId,
+      center: placement.center,
+      rotation: placement.rotation,
+      wallRelative: placement.wallRelative,
+      roomId: linkedRoomId,
+      metadata: preset,
+    });
+    if (shape && !free && !fills) settlePlaced(shape.id);
+    return shape;
+  };
+  const placed = fills ? put() : transaction('Lägg in', put);
   // A built-in bookcase takes the wall it is set on (Carl 17 dec), in the same undo step as the placing.
   // Set down on a door, it goes on over it with a passage.
   if (fills && placed && !fitToWall(placed.id)) fitToWall(placed.id, true);
