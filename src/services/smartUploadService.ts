@@ -135,6 +135,7 @@ export interface SettledType {
  * be looked for in the document. That is the whole reason it replaced the
  * number (which measured constant at 0.95).
  *
+ * `floor_plan` needs no quotation (only a believable one, if it gives any): it is a picture before it is a text.
  * `product_image` and `other` are exempt — they are already the humble answers,
  * and demoting them costs the person a question they cannot usefully answer.
  * `product_image` in particular is decided from the image, not from text there
@@ -158,7 +159,10 @@ export function settleDocumentType(
   if (!demotable) return { type: suggested, suggested, needsTypeReview: false };
 
   const unbacked = typeof typeEvidence === "string" && !typeEvidence.trim();
-  const missingEvidence = typeEvidence === null || unbacked;
+  // A floor plan is recognised from its lines, and often carries no printed word to quote (atlasen 18 dec:
+  // maklarbild-tre-rum.png, floor_plan · 1 · no evidence, three times out of three, filed as Övrigt). The planner's
+  // reader is the independent check: it says so when it cannot read a plan. Weak or fabricated readings still demote.
+  const missingEvidence = suggested !== "floor_plan" && (typeEvidence === null || unbacked);
   const weak = typeof confidence === "number" && confidence < TYPE_CONFIDENCE_FLOOR;
 
   // `undefined` means the caller does not carry the field yet (an older cached
